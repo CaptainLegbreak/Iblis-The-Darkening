@@ -19,7 +19,8 @@ For the chat that picks this up on the owner's PC. Read `README.md` and `docs/PI
   - `tools/dc6.py` + `tools/convert_sprites.py`: every sprite to DC6 in `out/d2/` (2,000 of 2,001; see
     PIPELINE.md). Long runs on the PC: the shell there stops a command after about 3 minutes and kills anything
     left in the background, so the converter takes `--seconds 160` and continues where it stopped on the next run.
-    `out/d2test/` is a leftover test run; deleting files there needs the owner's permission.
+  - `tools/convert_levels.py`: tilesets, collision (SOL) and the 44 fixed layouts plus Old Tristram to
+    `out/d2/levels/` (JSON). `tools/extract_media.py`: sounds, music, speech and videos to `out/d2/media/`.
 - **Where it runs:** the owner's PC, `Desktop\Diablo Mod\IBLIS_DARKENING_D1\work` (`tools\` is a copy of the
   repo's tools, `out\` the output). The install is `C:\Program Files (x86)\GOG Galaxy\Games\Diablo`. The
   listfile is `Desktop\Diablo Mod\IBLIS_DARKENING_D1\tools\listfile_diablo.txt` + `listfile_hellfire.txt`

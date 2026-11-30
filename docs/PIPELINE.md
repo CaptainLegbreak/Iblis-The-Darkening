@@ -40,8 +40,20 @@ player's machine; nothing it produces is committed (README, "No game files").
    - **DC6, not DCC, for units for now.** Diablo II draws units from DCC through COF layers; Darkening units are
      whole sprites, which the engine's whole-sprite mode (decision 2) reads from DC6 losslessly. A DCC encoder is
      only needed if the engine ends up wanting DCC for them.
-   - Next: SOL into collision data, TIL/MIN kept as they are (decision 1), the DUN layouts to the engine's level
-     format, sounds as WAV.
+   - **Levels: done (2026-11-30, `tools/convert_levels.py`).** Per tileset (town, Cathedral, Catacombs, Caves,
+     Hell, Crypt, Hive) the tile files unchanged (decision 1) and a `tileset.json` (megatiles, pillar height, each
+     pillar's SOL properties named: block walk, block sight, block missile, see-through wall, trap). Per fixed
+     layout (44 DUNs: Leoric's tomb, the Chamber of Bone, Lazarus's lair, the Warlord, Diablo's lair...) and Old
+     Tristram as the game assembles it, a level JSON: the megatile and square grids, the collision flags per
+     square, and the placed monsters, objects, items and see-through regions as the game's type numbers (names
+     come with the data tables). The Crypt and Hive have no fixed layouts; they are generated.
+     There is no engine level format yet (engine work after parity); the JSON carries everything the files hold,
+     ready to be turned into it.
+   - **Sounds and video: done (`tools/extract_media.py`).** 1,408 WAVs and 11 Smacker videos (402 MB), all plain
+     PCM (mostly 22 kHz mono 8-bit) and SMK2, which Diablo II plays as they are: extracted, not converted. Where
+     Diablo I and Hellfire have a sound of the same name, Diablo I's is taken.
+   - Next: the Darkening data tables (monsters, items, spells, quests under `darkening:`, with frame timings
+     retimed from 20 to 25 ticks); then the engine side (whole-sprite players, the Diablo I tile layer).
 5. **In the engine** (after Iblis Engine reaches 1.14d parity, per its architecture decision that registries come
    after parity): Old Tristram loaded as a real level behind the Black Reliquary portal
    (`BLACK_RELIQUARY_OLD_TRISTRAM_ROUTING_SPEC.md`), then the fixed quest levels, then the generators.
