@@ -18,6 +18,7 @@ agreement per field; fields under 90 % are left out.
     python tools/exetables.py discover hellfire.exe HELLFIRE_REFERENCE_DIR --label hellfire
 """
 import argparse
+import collections
 import hashlib
 import json
 import os
@@ -173,29 +174,55 @@ MANUAL = {
                           F('qlvlt', -14, 1, signed=True), F('qdtype', -13, 1), F('qdrnd', -12, 1),
                           F('qslvl', -11, 1), F('qflags', -8, 4), F('qdmsg', -4, 4)],
                'drop': ['bookOrder', 'isSinglePlayerOnly']},
-    'unique_items': {'fields': [F('power%d' % i, 12 + 12 * i, 1) for i in range(6)] +
+    # power 44 is IPL_INVCURS (the item's inventory graphic), which DevilutionX keeps in its own column
+    'unique_items': {'fields': [F('power%d' % i, 12 + 12 * i, 1, 'enum', pool='power', fixed={'44': 'INVCURS'})
+                                for i in range(6)] +
                      [F('power%d.value1' % i, 16 + 12 * i, 4, signed=True) for i in range(6)] +
                      [F('power%d.value2' % i, 20 + 12 * i, 4, signed=True) for i in range(6)] +
-                     [F('uniqueBaseItem', 4, 1), F('minLevel', 5, 1), F('powerCount', 6, 1), F('value', 8, 4)],
+                     [F('uniqueBaseItem', 4, 1, 'enum'), F('minLevel', 5, 1), F('powerCount', 6, 1), F('value', 8, 4)],
                      'drop': ['cursorGraphic']},
-    'items': {'fields': [F('specialEffects', 36, 4)], 'drop': ['id']},
+    'items': {'fields': [F('specialEffects', 36, 4), F('uniqueBaseItem', -3, 1, 'enum')], 'drop': ['id']},
     'text': {'fields': [F('scrlltxt', 4, 4, 'bool'), F('txtspd', 8, 4), F('sfxnr', 12, 4)],
              'drop': ['txtstrid']},
 }
 
 
-def apply_manual(tname, t, head):
+def apply_manual(tname, t, head, pe=None, rows=None):
+    """Put the hand-checked fields in. An enum field set by hand gets its labels from the reference rows the
+    records were paired with (fields with the same 'pool' share one set of labels, e.g. the six powers)."""
+    pairs = t.pop('pairs', [])
     m = MANUAL.get(tname)
     if not m:
         return
     names = {f['name'] for f in m['fields']}
     t['fields'] = [f for f in t['fields'] if f['name'] not in names and f['name'] not in m['drop']]
     order = {c: i for i, c in enumerate(head)}
+    votes = {}
+    for i, f in enumerate(m['fields']):
+        if f['kind'] == 'enum' and pe and rows:
+            box = votes.setdefault(f.get('pool', f['name']), {})
+            for k, r in pairs:
+                lbl = rows[r].get(f['name'], '')
+                if lbl:
+                    v = str(pe.read(t['va'] + k * t['stride'] + f['rel'], f['width'], False))
+                    box.setdefault(v, collections.Counter())[lbl] += 1
+    pools = {}
+    for pool, box in votes.items():
+        labels = pools[pool] = {}
+        for v, c in box.items():
+            lbl, n = c.most_common(1)[0]
+            if n >= 0.75 * sum(c.values()):
+                labels[v] = lbl
+            else:
+                print('   %s value %s: labels disagree %s; left as a number' % (pool, v, dict(c)))
     for i, f in enumerate(m['fields']):
         g = dict(f)
         g['order'] = order.get(f['name'], 1000 + i)
         if g['kind'] == 'enum':
-            g.setdefault('labels', {})
+            pool = g.pop('pool', g['name'])
+            labels = dict(pools.get(pool, {}))
+            labels.update(g.pop('fixed', {}))
+            g['labels'] = labels
         t['fields'].append(g)
 
 
@@ -454,7 +481,7 @@ def discover_table(pe, head, rows, anchor):
             fields.append(best[1])
         else:
             print('   %-22s not found (best %.0f%%)' % (col, 100 * (best[0] if best else 0)))
-    return {'va': a0, 'stride': stride, 'count': count, 'fields': fields}, \
+    return {'va': a0, 'stride': stride, 'count': count, 'fields': fields, 'pairs': pairs}, \
         '%d records in the program, %d paired with reference rows by name' % (count, ok)
 
 
@@ -477,7 +504,7 @@ def cmd_discover(args):
             t, msg = discover_table(pe, head, rows, anchor)
             print('   ' + msg)
             if t:
-                apply_manual(tname, t, head)
+                apply_manual(tname, t, head, pe, rows)
                 t['va_hex'] = hex(t['va'])
                 prog['tables'][tname] = t
                 print('   record %d bytes at %s; %d of %d columns placed' % (t['stride'], hex(t['va']),

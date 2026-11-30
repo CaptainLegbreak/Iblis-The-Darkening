@@ -99,8 +99,33 @@ player's machine; nothing it produces is committed (README, "No game files").
      Open for layer 3 or the owner: the Butcher in Hell comes out stronger than Hell Andariel (58,748 HP against
      45,023); whether Lazarus should be anchored too; experience follows Diablo I's spread and is a little under
      Diablo II's at the same level.
-   - Next: layer 2 for items (bases, prefixes and suffixes, uniques, Diablo I's item levels against Diablo II's
-     treasure classes), then spells, then layer 3 from the design docs.
+   - **Game data, layer 2 (translate), items: done (2026-11-30, `tools/translate_items.py` +
+     `rules/items.json`).** Diablo I's item bases, prefixes, suffixes and unique items as rows in Diablo II's
+     weapons, armor, misc, magicprefix, magicsuffix and uniqueitems columns, plus treasure classes, in
+     out/d2/tables/ (Hellfire: 47 weapons, 35 armours, 84 misc, 86 prefixes, 98 suffixes, 110 uniques). The rules:
+     - **Levels** use the monsters' Normal level map, so a monster still drops what it dropped in Diablo I; affixes
+       above Diablo I's Normal range (Godly, King's...) need Nightmare or Hell monsters, as they did in Diablo I.
+     - **Bases** move to Diablo II's scale by one factor per stat, fitted over the 62 bases that both games have
+       (Short Sword, Full Plate Mail, Long War Bow...): armour x2.35, damage x1.25, strength x1.17, dexterity x0.81,
+       durability x0.80, price x2.29. Every Diablo I base keeps its own numbers relative to the others; the
+       Diablo II namesake is noted (d2Match) but its stats aren't used. Full Plate Mail: 141-176 defence
+       (Diablo II's: 150-161).
+     - **Prefixes and suffixes** keep their Diablo I values as Diablo II properties (King's: +151-175 % damage,
+       +76-100 % attack rating; Obsidian: +31-40 all resistances; of haste: +40 attack speed). Diablo I's to-hit
+       is a percentage, so it becomes Diablo II's percentage attack rating, which keeps its weight in Nightmare
+       and Hell. Cursed affixes (Tin, Dull...) stay, negative, as in Diablo I. No level requirements, as in
+       Diablo I.
+     - **Uniques** keep their powers; "sets damage / armour / durability" becomes the difference from the base.
+     - **23 Diablo I powers have no Diablo II property** (piercing, the Hellfire oddities like Jester's and
+       Doppelganger's, The Grandfather's one-handed grip, staff spells on uniques...). They are kept as d1_ codes
+       and listed with every item that uses them in out/d2/tables/items_unmapped.txt: work for the engine or
+       layer 3.
+     - **Treasure classes:** 'Darkening weap/armo/misc N' per 3 levels hold every base Diablo I would allow at
+       that level, weighted by Diablo I's drop rate. Which monster uses which, and the magic / unique odds, are
+       layer 3.
+     For this, `tools/exetables.py` now also reads each item's unique-base id and names the unique items'
+     powers (labels voted from the paired DevilutionX rows; power 44 is the inventory graphic).
+   - Next: layer 2 for spells, then layer 3 from the design docs.
 5. **In the engine** (after Iblis Engine reaches 1.14d parity, per its architecture decision that registries come
    after parity): Old Tristram loaded as a real level behind the Black Reliquary portal
    (`BLACK_RELIQUARY_OLD_TRISTRAM_ROUTING_SPEC.md`), then the fixed quest levels, then the generators.
