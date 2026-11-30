@@ -145,9 +145,9 @@ player's machine; nothing it produces is committed (README, "No game files").
        II's Windforce: 73); The Grandfather 87 on an elite Great Sword (Diablo II's: 81). Item level and rarity
        follow Diablo II's uniques at that requirement, so the strong ones only drop from high-level monsters.
        "Sets damage / armour / durability" becomes the difference from the chosen base.
-     - **"Relic" (owner, 2026-11-30; the Iblis: Relics mod name is retired, merged into Uber Iblis).** The 67
-       bases that share a Diablo II base's name (Relic Short Sword, Relic Full Plate Mail...) and the uniques that
-       share a Diablo II unique's name (Relic Windforce, Relic The Grandfather, Relic Harlequin Crest...). One
+     - **"Heirloom" (owner, 2026-11-30; replaces "Relic" and "Displaced").** The 67 bases that share a
+       Diablo II base's name (Heirloom Short Sword, Heirloom Full Plate Mail...) and the uniques that share a
+       Diablo II unique's name (Heirloom Windforce, Heirloom The Grandfather, Heirloom Harlequin Crest...). One
        setting in rules/items.json.
      - **Diablo I look.** Every item keeps its Diablo I inventory picture (160 cut from objcurs, uniques with their
        own) and carries d1Tooltip = 1: the engine draws Diablo I's item box for it instead of Diablo II's.
