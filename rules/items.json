@@ -709,8 +709,8 @@
     }
   },
   "naming": {
-    "about": "Items with a Diablo II counterpart of the same name get a marker so the two are never confused (owner, 2026-11-30: 'Displaced' or 'Relic'; 'Displaced' chosen because Iblis: Relics is a mod name). Applies to bases that share a Diablo II base's name and to uniques that share a Diablo II unique's name (Windforce, The Grandfather, Harlequin Crest...).",
-    "marker": "Displaced",
+    "about": "Items with a Diablo II counterpart of the same name get a marker so the two are never confused: 'Relic' (owner, 2026-11-30; the Iblis: Relics mod name is retired, merged into Uber Iblis). Applies to bases that share a Diablo II base's name (Relic Short Sword, Relic Full Plate Mail...) and to uniques that share a Diablo II unique's name (Relic Windforce, Relic The Grandfather, Relic Harlequin Crest...).",
+    "marker": "Relic",
     "format": "{marker} {name}",
     "aliases": {
       "sabre": "saber",
