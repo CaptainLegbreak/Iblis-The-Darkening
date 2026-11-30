@@ -1,4 +1,4 @@
-# Handoff: Iblis: The Darkening, asset work (2026-11-30, 01:45 PT)
+# Handoff: Iblis: The Darkening, asset work (updated 2026-11-30, 02:30 PT)
 
 For the chat that picks this up on the owner's PC. Read `README.md` and `docs/PIPELINE.md` first.
 
@@ -6,10 +6,17 @@ For the chat that picks this up on the owner's PC. Read `README.md` and `docs/PI
 
 - Repo started 2026-11-30 (commit 0bc5b9f on `main`).
   - `tools/blast.py`: PKWARE explode, a port of zlib's blast.c; self-test passes.
-  - `tools/mpq.py`: an MPQ reader for Diablo I and Hellfire archives. Its hash keys check out against the MPQ
-    format's known constants, but **it has not yet read a real Diablo I archive.** Testing it on the owner's
-    files is the first job.
-  - `tools/inventory.py`: step 1, the archives listed by kind.
+  - `tools/mpq.py`: an MPQ reader for Diablo I and Hellfire archives. **Works on the owner's files as written**
+    (all five archives; every file is imploded or stored, no wave compression).
+  - `tools/inventory.py`: step 1, the archives listed by kind. Run 2026-11-30; results in PIPELINE.md.
+  - `tools/d1gfx.py`: decoders for PAL, the level CEL (all six piece encodings), MIN, TIL and DUN.
+  - `tools/render_town.py`: **Old Tristram rendered from the owner's DIABDAT.MPQ** (5,888 x 3,168 PNG, 9 s).
+  - `tools/palettes.py`: the palette comparison for decision 3 (settled: see PIPELINE.md).
+- **Where it runs:** the owner's PC, `Desktop\Diablo Mod\IBLIS_DARKENING_D1\work` (`tools\` is a copy of the
+  repo's tools, `out\` the output). The install is `C:\Program Files (x86)\GOG Galaxy\Games\Diablo`. The
+  listfile is `Desktop\Diablo Mod\IBLIS_DARKENING_D1\tools\listfile_diablo.txt` + `listfile_hellfire.txt`
+  (from earlier extraction work; origin unknown, not committed); concatenated in `work\out\listfile.txt`.
+  That folder also has an earlier extraction (`IBLIS_DARKENING_D1\extracted`) and an older reader (`mpq1.py`).
 - **Rule:** no game files in the repo, converted or not. Everything the tools produce goes to `out/`, which git
   ignores along with every archive and asset extension.
 - **The design** is on the owner's Drive: `IBLIS_MODS_DESIGN_r5.md` §6.2 (the Black Reliquary entry, the campaign,
@@ -21,9 +28,13 @@ For the chat that picks this up on the owner's PC. Read `README.md` and `docs/PI
 - **Players are full-body sprites,** with no layers: one set per class x armour weight x weapon mix. Recorded in
   PIPELINE.md decision 2.
 - **Resolution: decided.** Fixed and adjustable, as in DevilutionX and Iblis Engine (decision 4).
-- **Palette:** the owner remembers one palette for the whole game. The archives have a PAL file per tileset, and
-  Caves and Hell cycle part of theirs. Settle it from the files (decision 3): compare the PALs, report which
-  colour ranges are shared and which differ, and show the owner.
+- **Palette:** the owner remembered one palette for the whole game. The files say half: indices 0 and 128-255
+  are identical in all 33 level palettes (what sprites, items and the UI use); 1-127 change per tileset. Shown
+  to the owner 2026-11-30 with out/palettes.png; what the engine does with it is still decision 3.
+- **The Desktop notes** (`Diablo Mod\Project Iblis.txt`, 2026-10-28): Diablo I and Hellfire as their own act,
+  reached with a key item the Countess drops; the four classes with their original assets; Diablo II difficulty
+  and mechanics; Diablo I spells plus abilities from later Diablo games. The Drive design (r5, Black Reliquary)
+  is newer; the Countess's key is how the owner first described the way in.
 
 ## Recommendation for the tile grid (decision 1, the owner asked)
 
@@ -45,6 +56,9 @@ tiles.**
 Ask the owner to confirm before recording it as decided.
 
 ## Next steps, in order
+
+Steps 1, 2 and 4 below are done (2026-11-30), and step 5's first goal and palette comparison. Next is step 5's
+sprites (CEL/CL2 with TRN), then the dungeon tilesets (L1-L4, Hive, Crypt) as previews, then a quest DUN.
 
 1. **Find the GOG install.** The owner gave the Start-menu folder
    `C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Diablo [GOG.com]`. Its shortcuts point at the install,

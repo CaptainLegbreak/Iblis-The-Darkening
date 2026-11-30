@@ -16,11 +16,16 @@ extension are git-ignored for that reason.
 ## Layout
 
 - `tools/`: the converter. `mpq.py` reads Diablo I's archives (with `blast.py`, the PKWARE explode they use),
-  `inventory.py` is step 1 of the pipeline.
+  `inventory.py` is step 1 of the pipeline, `d1gfx.py` decodes the level graphics, `render_town.py` and
+  `palettes.py` make the first previews.
 - `docs/PIPELINE.md`: what gets converted to what, in which order, and the decisions still open.
 - `out/`: local output on the player's machine (ignored).
 
-## Step 1
+## Running it
 
     python tools/blast.py        # self-test
-    python tools/inventory.py --listfile <a Diablo I listfile> <path>/DIABDAT.MPQ <path>/hellfire.mpq ...
+    python tools/inventory.py --listfile <a Diablo I listfile> <path>/DIABDAT.MPQ <path>/hellfire/hellfire.mpq ...
+    python tools/render_town.py <path>/DIABDAT.MPQ                       # out/old_tristram.png
+    python tools/palettes.py --listfile <listfile> <path>/DIABDAT.MPQ <path>/hellfire/hellfire.mpq
+
+Pillow is needed for the PNGs.

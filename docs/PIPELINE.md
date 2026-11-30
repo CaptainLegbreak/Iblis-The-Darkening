@@ -21,7 +21,9 @@ player's machine; nothing it produces is committed (README, "No game files").
 
 1. **Inventory** (`tools/inventory.py`): what the player's archives hold, by kind.
 2. **Decoders to previews**: sprites, tiles and levels to PNG in `out/`, to prove the decoding before any
-   conversion. First target: **Old Tristram rendered from the player's files to one picture.**
+   conversion. First target: **Old Tristram rendered from the player's files to one picture** (done 2026-11-30:
+   `tools/render_town.py`, with `tools/d1gfx.py` for PAL, level CEL, MIN, TIL and DUN). Next: CEL/CL2 sprites with
+   their TRN tables, then the dungeon tilesets.
 3. **Decisions 1 to 4** below, made by the owner.
 4. **Converters**: to DC6/DCC, DT1, DS1 and the palettes.
 5. **In the engine** (after Iblis Engine reaches 1.14d parity, per its architecture decision that registries come
@@ -40,16 +42,36 @@ player's machine; nothing it produces is committed (README, "No game files").
    legs and weapons. Either (a) a "whole-sprite player" mode in the engine that picks
    the sprite set from the worn gear, or (b) split Diablo I's sprites into layers at conversion time (hard,
    lossy).
-3. **Palettes.** The owner remembers one palette for the whole game. The archives have a PAL file per tileset
-   (and several for some), and Caves and Hell animate part of theirs. Step 2 settles it from the files: which
-   colour ranges differ between the PALs and which are shared. Then: per-level palettes in the engine (faithful),
-   or one palette per Darkening "act".
+3. **Palettes.** Settled from the files (2026-11-30, `tools/palettes.py` on the owner's GOG copy): **half of the
+   palette is one palette for the whole game, half is per tileset.** All 33 level palettes (town, Cathedral,
+   Catacombs, Caves, Hell, Hive, Crypt and their variants l1_1..l1_5, l3pwater, l6base1..5 ...) have the same
+   colours at index 0 and 128-255: the shared half players, monsters, items, spells and the interface are drawn in.
+   Only 1-127 change with the tileset (the walls and floors; Caves and Hell cycle part of it for lava and water).
+   The cutscene and loading-screen palettes (gendata\cut*.pal, quotes.pal, items\swrdflip.pal) are separate
+   full palettes for full-screen pictures, and the grey `*palg.pal` variants replace almost everything.
+   Still to decide: keep the per-tileset lower half in the engine (faithful; the sprites need nothing, since they
+   only use the shared half), or bake each level's tiles to one palette per Darkening "act".
 4. **Resolution: decided (owner, 2026-11-30).** Fixed and adjustable, as in DevilutionX and Iblis Engine: the
    player picks the resolution, as for the rest of the game.
 
+## What the owner's files hold (step 1, 2026-11-30)
+
+GOG install, `C:\Program Files (x86)\GOG Galaxy\Games\Diablo` (archives in the root and in `hellfire\`). Every
+file is named by the listfile, and every file is PKWARE-imploded or stored: no wave compression, so `mpq.py`
+needs nothing more.
+
+| Archive | Files | Mostly |
+|---|---|---|
+| DIABDAT.MPQ | 2,910 | 1,146 sounds, 1,121 CL2 and 281 CEL sprites, 10 videos, 48 DUN layouts, 41 palettes, 146 TRN tables, 5 tilesets |
+| hellfire.mpq | 584 | 284 CL2 and 39 CEL sprites, 202 sounds, 3 tilesets (Hive, Crypt, Hellfire's town), 9 palettes |
+| hfmonk.mpq | 336 | the Monk: 291 CL2, 45 sounds |
+| hfmusic.mpq, hfvoice.mpq | 2, 90 | music, speech |
+
+No hfbard.mpq / hfbarb.mpq (the design leaves them out anyway). Players: each class (Warrior, Rogue, Sorcerer, and
+the Monk in hfmonk.mpq) has 27 full-body sprite sets, 3 armour weights x 9 weapon mixes, each with its own
+animations (stand, walk, attack, hit, block, cast, death...): no layers, as decision 2 says.
+
 ## Open questions
 
-- A Diablo I listfile for step 1: a community listfile, or one built from DevilutionX's references to asset
-  paths. Licence of whatever is used to be checked before it is committed.
-- Hellfire's archives may use a compression `tools/mpq.py` doesn't read yet (wave ADPCM); the inventory will
-  show it.
+- The listfile: the one used (`listfile_diablo.txt` + `listfile_hellfire.txt` from the owner's earlier extraction
+  work) names every file; its origin and licence are unknown, so it stays out of the repo.
