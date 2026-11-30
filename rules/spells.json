@@ -178,7 +178,7 @@
     }
   },
   "trees": {
-    "about": "Where each spell goes, from the design (IBLIS_MODS_DESIGN_r5 \u00a76.2, owner 2026-11-12 and 2026-11-20): two class trees each plus the shared Diablo I spellbook. 'book' is the shared tree; a class name is that class's tree; 'item' is a scroll or rune only (Hellfire's), not a skill. Proposed placements the owner hasn't confirmed are marked.",
+    "about": "Where each spell goes, from the design (IBLIS_MODS_DESIGN_r5 \u00a76.2, owner 2026-11-12 and 2026-11-20): two class trees each plus the shared Diablo I spellbook. 'book' is the shared tree; a class name is that class's tree; 'item' is a scroll or rune only (Hellfire's), not a skill. Proposed placements the owner hasn't confirmed are marked. Item Repair and Staff Recharge are class skills again, the Warrior's and the Sorcerer's as in Diablo I (owner, 2026-11-30, for consistency with the other class skills).",
     "Firebolt": "book",
     "Charged Bolt": "book",
     "Lightning": "book",
@@ -192,8 +192,8 @@
     "Blood Star": "book",
     "Bone Spirit": "book",
     "Town Portal": "book",
-    "Item Repair": "book",
-    "Staff Recharge": "book",
+    "Item Repair": "warrior",
+    "Staff Recharge": "sorcerer",
     "Blood Ritual": "book",
     "Invisibility": "book",
     "Immolation": "book",

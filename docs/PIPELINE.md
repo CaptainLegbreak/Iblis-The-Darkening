@@ -195,12 +195,12 @@ player's machine; nothing it produces is committed (README, "No game files").
        shared book's spells are raised only by reading tomes (owner, 2026-11-30), gated by Diablo I's Magic
        requirement read as Energy (Firebolt 15, Nova 87, Apocalypse 149), so they carry no level requirement, the missiles and graphics are Diablo I's, and so are the behaviours (Holy Bolt hurts only
        undead, Bone Spirit takes a third of the target's life, Blood Star and Bone Spirit cost life).
-     - **Trees, from the design:** the shared book holds 20 (the fire and lightning spells, Blood Star, Bone
-       Spirit, Town Portal, Item Repair, Staff Recharge, the restored Blood Ritual and Invisibility, and
-       Hellfire's Immolation, Lightning Wall and Ring of Fire, the last two proposed for the Rogue's trap tree);
-       Sorcerer 9, Monk 6, Warrior 5, Rogue 3; Hellfire's Mana, Magi, Jester and the five runes stay scrolls and
-       runes. The design counts 19 book spells; the twentieth is Immolation, Hellfire's, not yet placed by the
-       owner.
+     - **Trees, from the design:** the shared book holds 18 (the fire and lightning spells, Blood Star, Bone
+       Spirit, Town Portal, the restored Blood Ritual and Invisibility, and Hellfire's Immolation, Lightning
+       Wall and Ring of Fire, the last two proposed for the Rogue's trap tree); Sorcerer 10, Monk 6, Warrior 6,
+       Rogue 3 (Item Repair and Staff Recharge are the Warrior's and Sorcerer's class skills again, as in
+       Diablo I: owner, 2026-11-30); Hellfire's Mana, Magi, Jester and the five runes stay scrolls and
+       runes. The design counted 19 book spells with Item Repair and Staff Recharge; without them the book has 18.
      - **Staff charges** on uniques now point at these skills (Gleamsong: Phasing, Thundercall: Lightning, The
        Protector: Healing, Naj's Puzzler: Teleport, Mindcry: Guardian, Rod of Onan: Golem).
      For this, `tools/exetables.py` also reads the missile table (found by its shape: no strings) and the
