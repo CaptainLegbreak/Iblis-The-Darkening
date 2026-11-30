@@ -27,6 +27,21 @@ player's machine; nothing it produces is committed (README, "No game files").
    CEL/CL2 sprites with their TRN colour variants (`tools/d1sprite.py`, `tools/preview_sprites.py`).
 3. **Decisions 1 to 4** below, made by the owner.
 4. **Converters**: to DC6/DCC, DT1, DS1 and the palettes.
+   - **Sprites to DC6: done (2026-11-30, `tools/convert_sprites.py`, `tools/dc6.py`).** 2,000 of the 2,001
+     sprites in the owner's archives convert, each read back pixel for pixel: 1,056 player animations, 330
+     monster, 380 missile, 85 item, 79 object, 21 towner files and the interface art (296 MB in out/d2/). The
+     one failure, monsters\darkmage\dmagew.cl2, is a truncated file in the archive itself (the Dark Mage is
+     unused in the game). Directions are put in Diablo II's order, frames cropped with their offsets kept,
+     colour variants written as palshift.dat per folder, the level palettes as pal.dat.
+   - **Which palette each kind needs** (measured on the converted files): players, monsters, missiles, items,
+     towners and the interface use only the shared half (0, 128-255), so one palette draws them anywhere. The
+     tileset-specific objects (the doors of each tileset, the Crypt's books, ...: 10 of 79) and the full-screen
+     cutscene pictures use the per-level half or their own palette, so they need their level's palette.
+   - **DC6, not DCC, for units for now.** Diablo II draws units from DCC through COF layers; Darkening units are
+     whole sprites, which the engine's whole-sprite mode (decision 2) reads from DC6 losslessly. A DCC encoder is
+     only needed if the engine ends up wanting DCC for them.
+   - Next: SOL into collision data, TIL/MIN kept as they are (decision 1), the DUN layouts to the engine's level
+     format, sounds as WAV.
 5. **In the engine** (after Iblis Engine reaches 1.14d parity, per its architecture decision that registries come
    after parity): Old Tristram loaded as a real level behind the Black Reliquary portal
    (`BLACK_RELIQUARY_OLD_TRISTRAM_ROUTING_SPEC.md`), then the fixed quest levels, then the generators.

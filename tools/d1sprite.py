@@ -30,7 +30,12 @@ def groups(data):
     out = []
     for base in offs:
         blob = data[base:]  # a group's frame offsets count from the group's start; the frames may lie past the next group's header
+        if len(blob) < 8:
+            out.append([])
+            continue
         cnt = struct.unpack_from('<I', blob, 0)[0]
+        if 4 * cnt + 8 > len(blob):
+            raise ValueError('group at %d claims %d frames but the file ends first (a truncated sprite)' % (base, cnt))
         fo = struct.unpack_from('<%dI' % (cnt + 1), blob, 4)
         out.append([blob[fo[i]:fo[i + 1]] for i in range(cnt)])
     return out

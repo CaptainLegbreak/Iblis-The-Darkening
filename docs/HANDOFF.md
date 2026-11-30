@@ -16,6 +16,10 @@ For the chat that picks this up on the owner's PC. Read `README.md` and `docs/PI
     atlas, and the fixed quest layouts (Leoric's tomb, Lazarus's lair, the Chamber of Bone, Diablo's lair...).
   - `tools/d1sprite.py` + `tools/preview_sprites.py`: CEL and CL2 sprites (8 directions, widths found from the
     frame headers) with their TRN colour variants: all four classes, monsters, towners, inventory items.
+  - `tools/dc6.py` + `tools/convert_sprites.py`: every sprite to DC6 in `out/d2/` (2,000 of 2,001; see
+    PIPELINE.md). Long runs on the PC: the shell there stops a command after about 3 minutes and kills anything
+    left in the background, so the converter takes `--seconds 160` and continues where it stopped on the next run.
+    `out/d2test/` is a leftover test run; deleting files there needs the owner's permission.
 - **Where it runs:** the owner's PC, `Desktop\Diablo Mod\IBLIS_DARKENING_D1\work` (`tools\` is a copy of the
   repo's tools, `out\` the output). The install is `C:\Program Files (x86)\GOG Galaxy\Games\Diablo`. The
   listfile is `Desktop\Diablo Mod\IBLIS_DARKENING_D1\tools\listfile_diablo.txt` + `listfile_hellfire.txt`
