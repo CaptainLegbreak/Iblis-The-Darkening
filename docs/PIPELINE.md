@@ -25,7 +25,7 @@ player's machine; nothing it produces is committed (README, "No game files").
    `tools/render_town.py`, with `tools/d1gfx.py` for PAL, level CEL, MIN, TIL and DUN). Also done: every
    tileset (Cathedral, Catacombs, Caves, Hell, Crypt, Hive) and the quest layouts (`tools/render_dun.py`), and
    CEL/CL2 sprites with their TRN colour variants (`tools/d1sprite.py`, `tools/preview_sprites.py`).
-3. **Decisions 1 to 4** below, made by the owner.
+3. **Decisions 1 to 5** below, made by the owner.
 4. **Converters**: to DC6/DCC, DT1, DS1 and the palettes.
    - **Sprites to DC6: done (2026-11-30, `tools/convert_sprites.py`, `tools/dc6.py`).** 2,000 of the 2,001
      sprites in the owner's archives convert, each read back pixel for pixel: 1,056 player animations, 330
@@ -87,7 +87,7 @@ player's machine; nothing it produces is committed (README, "No game files").
    full palettes for full-screen pictures, and the grey `*palg.pal` variants replace almost everything.
    Still to decide: keep the per-tileset lower half in the engine (faithful; the sprites need nothing, since they
    only use the shared half), or bake each level's tiles to one palette per Darkening "act".
-5. **Animation timing: decided (owner, 2026-11-30): Diablo I's look, the engine's clock.** Diablo I's game ran at
+4. **Animation timing: decided (owner, 2026-11-30): Diablo I's look, the engine's clock.** Diablo I's game ran at
    20 ticks a second and Iblis Engine's runs at 25. The animations keep Diablo I's speed on screen while
    everything they do runs on 25 ticks:
    - A Diablo I frame held d ticks lasts d x 50 ms. Each animation gets Diablo II's own fractional frame rate
@@ -99,7 +99,7 @@ player's machine; nothing it produces is committed (README, "No game files").
      cycle). The renderer can remove even that by choosing the frame from real elapsed time between ticks;
      that is engine work for the whole-sprite mode (decision 2), and the data is the same either way.
    - Movement speed is per second, not per tick, so walking covers the same ground per second as in Diablo I.
-6. **Resolution: decided (owner, 2026-11-30).** Fixed and adjustable, as in DevilutionX and Iblis Engine: the
+5. **Resolution: decided (owner, 2026-11-30).** Fixed and adjustable, as in DevilutionX and Iblis Engine: the
    player picks the resolution, as for the rest of the game.
 
 ## What the owner's files hold (step 1, 2026-11-30)
