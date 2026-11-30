@@ -12,6 +12,10 @@ For the chat that picks this up on the owner's PC. Read `README.md` and `docs/PI
   - `tools/d1gfx.py`: decoders for PAL, the level CEL (all six piece encodings), MIN, TIL and DUN.
   - `tools/render_town.py`: **Old Tristram rendered from the owner's DIABDAT.MPQ** (5,888 x 3,168 PNG, 9 s).
   - `tools/palettes.py`: the palette comparison for decision 3 (settled: see PIPELINE.md).
+  - `tools/render_dun.py`: every dungeon tileset (Cathedral, Catacombs, Caves, Hell, Crypt, Hive) as a megatile
+    atlas, and the fixed quest layouts (Leoric's tomb, Lazarus's lair, the Chamber of Bone, Diablo's lair...).
+  - `tools/d1sprite.py` + `tools/preview_sprites.py`: CEL and CL2 sprites (8 directions, widths found from the
+    frame headers) with their TRN colour variants: all four classes, monsters, towners, inventory items.
 - **Where it runs:** the owner's PC, `Desktop\Diablo Mod\IBLIS_DARKENING_D1\work` (`tools\` is a copy of the
   repo's tools, `out\` the output). The install is `C:\Program Files (x86)\GOG Galaxy\Games\Diablo`. The
   listfile is `Desktop\Diablo Mod\IBLIS_DARKENING_D1\tools\listfile_diablo.txt` + `listfile_hellfire.txt`
@@ -36,7 +40,7 @@ For the chat that picks this up on the owner's PC. Read `README.md` and `docs/PI
   and mechanics; Diablo I spells plus abilities from later Diablo games. The Drive design (r5, Black Reliquary)
   is newer; the Countess's key is how the owner first described the way in.
 
-## Recommendation for the tile grid (decision 1, the owner asked)
+## The tile grid (decision 1): decided by the owner 2026-11-30, as recommended below
 
 **Give Iblis Engine a Diablo I tile layer for Darkening levels, rather than re-cutting the art into Diablo II
 tiles.**
@@ -53,12 +57,13 @@ tiles.**
 - **It waits for parity.** It's engine work, so it comes after Iblis Engine reaches 1.14d parity (its
   architecture decision). The asset side runs now.
 
-Ask the owner to confirm before recording it as decided.
+The owner confirmed it ("do it", 2026-11-30); PIPELINE.md records it as decided.
 
 ## Next steps, in order
 
-Steps 1, 2 and 4 below are done (2026-11-30), and step 5's first goal and palette comparison. Next is step 5's
-sprites (CEL/CL2 with TRN), then the dungeon tilesets (L1-L4, Hive, Crypt) as previews, then a quest DUN.
+Steps 1, 2, 4 and 5 below are done (2026-11-30): every kind of graphic decodes (palettes, tilesets, layouts,
+sprites with colour variants). Decision 1 is decided; decision 3's facts are settled, the choice is open. Next:
+the converters (step 6): sprites to DC6/DCC first (needs the 20 -> 25 ticks retiming), and SOL into collision.
 
 1. **Find the GOG install.** The owner gave the Start-menu folder
    `C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Diablo [GOG.com]`. Its shortcuts point at the install,

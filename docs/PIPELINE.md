@@ -22,8 +22,9 @@ player's machine; nothing it produces is committed (README, "No game files").
 1. **Inventory** (`tools/inventory.py`): what the player's archives hold, by kind.
 2. **Decoders to previews**: sprites, tiles and levels to PNG in `out/`, to prove the decoding before any
    conversion. First target: **Old Tristram rendered from the player's files to one picture** (done 2026-11-30:
-   `tools/render_town.py`, with `tools/d1gfx.py` for PAL, level CEL, MIN, TIL and DUN). Next: CEL/CL2 sprites with
-   their TRN tables, then the dungeon tilesets.
+   `tools/render_town.py`, with `tools/d1gfx.py` for PAL, level CEL, MIN, TIL and DUN). Also done: every
+   tileset (Cathedral, Catacombs, Caves, Hell, Crypt, Hive) and the quest layouts (`tools/render_dun.py`), and
+   CEL/CL2 sprites with their TRN colour variants (`tools/d1sprite.py`, `tools/preview_sprites.py`).
 3. **Decisions 1 to 4** below, made by the owner.
 4. **Converters**: to DC6/DCC, DT1, DS1 and the palettes.
 5. **In the engine** (after Iblis Engine reaches 1.14d parity, per its architecture decision that registries come
@@ -32,11 +33,12 @@ player's machine; nothing it produces is committed (README, "No game files").
 
 ## Decisions for the owner
 
-1. **The tile grid.** Diablo I's floor squares are 64x32; Diablo II's floor tiles are 160x80, five sub-tiles of
-   32x16. A Diablo I square is two Diablo II sub-tiles wide, so 2.5 squares make one Diablo II tile and the art
-   doesn't divide evenly. Either (a) re-cut Diablo I's rendered floors and walls into Diablo II tiles at
-   conversion time (no engine change, but seams and walls need care), or (b) teach Iblis Engine a Diablo I tile
-   grid for Darkening levels (faithful and simpler art, but engine work).
+1. **The tile grid: decided (owner, 2026-11-30).** Iblis Engine gets a Diablo I tile layer for Darkening levels;
+   the art is not re-cut into Diablo II tiles. A Diablo I floor square (64x32) is exactly 2x2 Diablo II sub-tiles
+   (32x16), so positions, collision (SOL) and pathing map with no rounding; only the drawing differs (Diablo I's
+   pillars, up to 256 pixels tall, drawn bottom to top, instead of DT1/DS1). Re-cutting into 160x80 tiles
+   (2.5 squares wide) would break the megatiles the random-dungeon generator builds with. It is engine work, so
+   it comes after Iblis Engine's 1.14d parity; the converter keeps Diablo I's CEL/MIN/TIL/SOL as they are.
 2. **Player graphics.** Diablo I has no layers: each class is drawn as full-body sprites, one set per armour weight
    (light, medium, heavy) and weapon mix, for every animation and direction. Diablo II layers head, torso, arms,
    legs and weapons. Either (a) a "whole-sprite player" mode in the engine that picks
