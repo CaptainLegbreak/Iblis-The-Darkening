@@ -109,6 +109,15 @@ def cmd_extract(args):
         odir = os.path.join(args.out, prog['name'])
         os.makedirs(odir, exist_ok=True)
         for tname, t in prog['tables'].items():
+            if t.get('type') == 'drop_anims':  # cursor picture -> the drop animation shown on the ground
+                names = [pe.cstr(pe.read(t['names_va'] + 4 * k, 4, False)) for k in range(t['names_count'])]
+                lines = ['cursor\tanimation']
+                for k in range(t['count']):
+                    v = pe.read(t['va'] + k, 1, False)
+                    lines.append('%d\t%s' % (k, names[v] if v < len(names) else ''))
+                open(os.path.join(odir, tname + '.tsv'), 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
+                print('%s %-16s %4d rows' % (prog['name'], tname, t['count']))
+                continue
             if t.get('type') == 'ints':  # a plain array of numbers, e.g. experience per level
                 lines = ['index\t' + t['column']]
                 for k in range(t['count']):
@@ -523,6 +532,56 @@ def cmd_discover(args):
     print('wrote', LAYOUT)
 
 
+def cmd_discover_anims(args):
+    """Where the program keeps the cursor -> drop animation table (ItemCAnimTbl) and the animation names
+    (ItemDropNames). The names are found as a run of pointers to strings starting with the first name;
+    the table, as the place whose bytes best match the start of DevilutionX's copy (read from its source,
+    as a reference only). Stores offsets and counts only."""
+    import re
+    import zipfile
+    layout = json.load(open(LAYOUT))
+    pe = PE(args.program)
+    prog = layout.setdefault(pe.sha, {'name': args.label, 'file': os.path.basename(args.program), 'tables': {}})
+    src = zipfile.ZipFile(args.source).read(args.source_file).decode('utf-8', 'ignore') \
+        if args.source.endswith('.zip') else open(args.source, encoding='utf-8').read()
+    body = src[src.index('ItemCAnimTbl[] = {'):]
+    body = body[body.index('{') + 1:body.index('};')]
+    ref = [int(x) for x in re.findall(r'\d+', body)]
+    d = pe.d
+    first = args.first_name.encode() + b'\0'
+    best = None
+    o = d.find(first)
+    while o >= 0:
+        va = pe.va(o)
+        p = d.find(struct.pack('<I', va))
+        while p >= 0:
+            n, q = 0, p
+            while True:
+                s = pe.cstr(struct.unpack_from('<I', d, q)[0])
+                if not s or not s.isprintable() or len(s) > 12:
+                    break
+                n += 1
+                q += 4
+            if n > 5 and (not best or n > best[1]):
+                best = (p, n)
+            p = d.find(struct.pack('<I', va), p + 1)
+        o = d.find(first, o + 1)
+    if not best:
+        raise SystemExit('animation names not found')
+    names_off, names_count = best
+    k = min(150, len(ref))
+    score, start = max((sum(1 for i in range(k) if d[s0 + i] == ref[i]), s0)
+                       for s0 in range(max(0, names_off - 1024), names_off - k))
+    count = names_off - start
+    while count and d[start + count - 1] == 0 and count > len(ref):
+        count -= 1
+    prog['tables']['item_drop_anims'] = {'type': 'drop_anims', 'va': pe.va(start), 'va_hex': hex(pe.va(start)),
+                                          'count': count, 'names_va': pe.va(names_off), 'names_count': names_count}
+    json.dump(layout, open(LAYOUT, 'w'), indent=1, sort_keys=True)
+    print('%s: %d animation names at %s; table of %d at %s (%d of the first %d bytes match the reference)' % (
+        args.label, names_count, hex(pe.va(names_off)), count, hex(pe.va(start)), score, k))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -535,8 +594,14 @@ def main():
     d.add_argument('--hellfire', nargs=2)
     d.add_argument('--only', nargs='*')
     d.add_argument('--label', default='diablo', help='name for the program in the layout (diablo, hellfire)')
+    a = sub.add_parser('discover-anims')
+    a.add_argument('program')
+    a.add_argument('source', help="DevilutionX's items.cpp, or its source zip")
+    a.add_argument('--source-file', default='DevilutionX-master/Source/items.cpp')
+    a.add_argument('--first-name', default='Armor2')
+    a.add_argument('--label', default='diablo')
     args = ap.parse_args()
-    {'extract': cmd_extract, 'discover': cmd_discover}[args.cmd](args)
+    {'extract': cmd_extract, 'discover': cmd_discover, 'discover-anims': cmd_discover_anims}[args.cmd](args)
 
 
 if __name__ == '__main__':

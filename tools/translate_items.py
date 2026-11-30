@@ -213,7 +213,7 @@ def scaled(v, f, lo=0):
     return max(lo, round(v * f)) if v else 0
 
 
-def base_rows(items, rules, mrules, factors, bases, cursor_frame):
+def base_rows(items, rules, mrules, factors, bases, cursor_frame, drop_anims):
     br, tr, nm = rules["bases"], rules["tiers"], rules["naming"]
     out = {"weapons": [], "armor": [], "misc": []}
     codes = {}          # (d1 index, tier) -> code
@@ -222,10 +222,12 @@ def base_rows(items, rules, mrules, factors, bases, cursor_frame):
         ns = bases.namesake(it["name"]) if it["class"] in ("Weapon", "Armor") else None
         name = nm["format"].format(marker=nm["marker"], name=it["name"]) if ns else it["name"]
         frame = cursor_frame(it["cursorGraphic"])
+        anim = drop_anims.get(frame - 12) if frame is not None else None
         common = {"version": 100, "d1Index": i, "d1Name": it["name"], "d1Class": it["class"],
                   "d1DropRate": it["dropRate"], "d1Graphic": it["cursorGraphic"],
                   "d1UniqueBase": it.get("uniqueBaseItem", ""), "d2Match": ns["code"] if ns else "",
-                  "d1Tooltip": 1, "invfile": inv_name(rules, frame) if frame is not None else ""}
+                  "d1Tooltip": 1, "d1Label": 1, "invfile": inv_name(rules, frame) if frame is not None else "",
+                  "flippyfile": flip_name(rules, anim) if anim else "", "d1DropAnim": anim or ""}
         lvl0 = map_level(mrules, max(1, num(it["minMonsterLevel"])), "normal")
         if it["class"] not in ("Weapon", "Armor"):
             code = "%s%02x" % (tr["code_prefixes"]["normal"], i)
@@ -292,6 +294,18 @@ def base_rows(items, rules, mrules, factors, bases, cursor_frame):
 
 def inv_name(rules, frame):
     return "%s\\invd1_%03d" % (rules["presentation"]["inv_dir"], frame)
+
+
+def flip_name(rules, anim):
+    return "%s\\%s" % (rules["presentation"]["flip_dir"], anim.lower())
+
+
+def load_drop_anims(src):
+    """Diablo I cursor picture number -> drop animation name, as tools/exetables.py read it from the program."""
+    p = os.path.join(src, "item_drop_anims.tsv")
+    if not os.path.exists(p):
+        return {}
+    return {num(r["cursor"]): r["animation"] for r in tsv(p) if r.get("animation")}
 
 
 # ---------------------------------------------------------------- powers
@@ -513,7 +527,8 @@ def unique_group(item):
     return "jewellery"
 
 
-def unique_rows(uniques, items, codes, rows_by_code, bases, rules, powers, ufit, d2_unique_names, report):
+def unique_rows(uniques, items, codes, rows_by_code, bases, rules, powers, ufit, d2_unique_names, report,
+                drop_anims):
     bal, nm = rules["balance"], rules["naming"]
     al = bal["aliases"]
     by_ubase = {}
@@ -572,10 +587,51 @@ def unique_rows(uniques, items, codes, rows_by_code, bases, rules, powers, ufit,
         if inv:
             row["uniqueinvfile"] = inv_name(rules, inv[0] + 12)
             row["d1InvFrame"] = inv[0] + 12
+            if drop_anims.get(inv[0]):
+                row["flippyfile"] = flip_name(rules, drop_anims[inv[0]])
         report["uniques"].append("%-26s rank %.2f in %-9s -> req %2d, item level %2d, %s base" % (
             u["name"], ranks[u["name"]], group, req, lvl, tier))
         rows.append(row)
     return rows
+
+
+def automagic_rows(rules, weapons):
+    """Diablo I's sword / mace rule as Diablo II automatic modifiers; each weapon row points at its group."""
+    wc = rules["weapon_classes"]["groups"]
+    rows, seen = [], set()
+    for w in weapons:
+        g = wc.get(w["type"])
+        if not g:
+            continue
+        w["auto prefix"] = g["group"]
+        if g["group"] in seen:
+            continue
+        seen.add(g["group"])
+        row = {"Name": g["name"], "version": 100, "spawnable": 1, "rare": 0, "level": 1, "levelreq": 0,
+               "frequency": 1, "group": g["group"]}
+        for n, m in enumerate(g["mods"], 1):
+            row.update({"mod%dcode" % n: m["code"], "mod%dparam" % n: "", "mod%dmin" % n: m["min"],
+                        "mod%dmax" % n: m["max"]})
+        row["itype1"] = "weap"
+        rows.append(row)
+    return rows
+
+
+def namesake_audit(uniques, d2_uniques, rules):
+    """Each unique that shares a Diablo II unique's name, against it: what is shared, what differs."""
+    d2 = {norm(u["index"]): u for u in d2_uniques if u.get("index")}
+    lines = []
+    for u in uniques:
+        twin = d2.get(norm(u["d1Name"]))
+        if not twin:
+            continue
+        mine = {u["prop%d" % n] for n in range(1, 30) if u.get("prop%d" % n)}
+        theirs = {twin["prop%d" % n] for n in range(1, 13) if twin.get("prop%d" % n)}
+        shared = sorted(mine & theirs)
+        lines.append("%-22s req %2s vs %2s | shared: %s | Diablo I only: %s | Diablo II only: %s" % (
+            u["d1Name"], u["lvl req"], twin.get("lvl req"), ", ".join(shared) or "-",
+            ", ".join(sorted(mine - theirs)) or "-", ", ".join(sorted(theirs - mine)) or "-"))
+    return lines
 
 
 def treasure_rows(tr, groups):
@@ -630,6 +686,22 @@ def write_pictures(objcurs_dir, frames, out_dir, rules):
     return n
 
 
+def copy_flips(items_dir, anims, out_dir, rules):
+    """The drop animations, already converted to DC6 by tools/convert_sprites.py (out/d2/items/), copied
+    under the names the rows use."""
+    have = {f.lower()[:-4]: f for f in os.listdir(items_dir)} if os.path.isdir(items_dir) else {}
+    n = 0
+    for anim in anims:
+        f = have.get(anim.lower())
+        if not f:
+            continue
+        dst = os.path.join(out_dir, flip_name(rules, anim).replace("\\", os.sep) + ".dc6")
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        open(dst, "wb").write(open(os.path.join(items_dir, f), "rb").read())
+        n += 1
+    return n
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--game", default="hellfire", choices=("diablo", "hellfire"))
@@ -665,7 +737,8 @@ def main():
     frame_of = cursor_frames(a.layout, a.game)
     report = {"trimmed": [], "uniques": []}
 
-    tables, codes, rows_by_code = base_rows(items, rules, mrules, factors, bases, frame_of)
+    drop_anims = load_drop_anims(src)
+    tables, codes, rows_by_code = base_rows(items, rules, mrules, factors, bases, frame_of, drop_anims)
     d1_pre, d1_suf = tsv(os.path.join(src, "item_prefixes.tsv")), tsv(os.path.join(src, "item_suffixes.tsv"))
     tohit = {int(k): v for k, v in rules["powers"]["tohit_damp"].items() if k.isdigit()}
     fitted, fit_n = fit_namesake_scales(rules["powers"], a.game, d1_pre + d1_suf, d2_affixes, tohit)
@@ -683,7 +756,9 @@ def main():
     suffixes = affix_rows(d1_suf, rules, mrules, powers, curves, "suffix", report, d2_aff_by_name, req_ratio)
     d2_unique_names = {norm(u["index"]) for u in d2_uniques if u.get("index")}
     uniques = unique_rows(tsv(os.path.join(src, "unique_items.tsv")), items, codes, rows_by_code, bases, rules,
-                          powers, ufit, d2_unique_names, report)
+                          powers, ufit, d2_unique_names, report, drop_anims)
+    automagic = automagic_rows(rules, tables["weapons"])
+    audit = namesake_audit(uniques, d2_uniques, rules)
     tcs = treasure_rows(rules["treasure_classes"], {
         "weap": tables["weapons"], "armo": tables["armor"],
         "misc": [r for r in tables["misc"] if r["type"] not in ("ques", "gold")]})
@@ -691,17 +766,20 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     for name, rows in (("weapons", tables["weapons"]), ("armor", tables["armor"]), ("misc", tables["misc"]),
                        ("magicprefix", prefixes), ("magicsuffix", suffixes), ("uniqueitems", uniques),
-                       ("treasureclass", tcs)):
+                       ("treasureclass", tcs), ("automagic", automagic)):
         write(os.path.join(a.out, name + ".tsv"), rows)
 
-    pictures = 0
+    pictures = flips = 0
     if a.objcurs:
         frames = {r["d1InvFrame"] for r in uniques if r.get("d1InvFrame")}
         frames |= {frame_of(it["cursorGraphic"]) for it in items if frame_of(it["cursorGraphic"]) is not None}
         pictures = write_pictures(a.objcurs, frames, a.pictures, rules)
+        flips = copy_flips(os.path.join(os.path.dirname(os.path.dirname(a.objcurs.rstrip("/\\"))), "items"),
+                           {r["d1DropAnim"] for r in tables["weapons"] + tables["armor"] + tables["misc"] if r["d1DropAnim"]}
+                           | set(drop_anims.values()), a.pictures, rules)
 
     used = collections.Counter()
-    for r in prefixes + suffixes:
+    for r in prefixes + suffixes + automagic:
         for n in (1, 2, 3):
             if r.get("mod%dcode" % n):
                 used[r["mod%dcode" % n]] += 1
@@ -709,7 +787,10 @@ def main():
         for n in range(1, 30):
             if r.get("prop%d" % n):
                 used[r["prop%d" % n]] += 1
-    bad = sorted(c for c in used if not c.startswith("d1_") and c not in d2_props)
+    bad = sorted(c for c in used if not c.startswith(("d1_", "darkening:")) and c not in d2_props)
+    stats = json.load(open(os.path.join(a.rules, "stats.json"), encoding="utf-8"))["stats"]
+    bad += sorted(c for c in used if c.startswith("darkening:") and c not in stats)
+    new_stats = sorted((c, n) for c, n in used.items() if c.startswith("darkening:"))
     marked = [r["name"] for r in tables["weapons"] + tables["armor"] if r["d2Match"] and r["d1Tier"] == ""]
     with open(os.path.join(a.out, "items_report.txt"), "w", encoding="utf-8") as f:
         f.write("Base factors (Diablo II / Diablo I, median over same-name bases): %s\n" %
@@ -726,22 +807,26 @@ def main():
             rules["naming"]["marker"], len(marked), ", ".join(marked)))
         f.write("Affix values trimmed to Diablo II's top level (%d):\n" % len(report["trimmed"]))
         f.writelines("  %s\n" % t for t in report["trimmed"])
+        f.write("\nUniques that share a Diablo II unique's name, against it (familiar where shared, different elsewhere):\n")
+        f.writelines("  %s\n" % x for x in audit)
         f.write("\nUniques:\n")
         f.writelines("  %s\n" % t for t in report["uniques"])
-        f.write("\nDiablo I powers with no Diablo II property (kept as d1_<NAME>), and where they are used:\n")
+        f.write("\nThe Darkening's own stats (rules/stats.json) and how many affixes and uniques use each:\n")
+        f.writelines("  %s: %d\n" % cn for cn in new_stats)
+        f.write("\nDiablo I powers with no Diablo II property and no Darkening stat yet (kept as d1_<NAME>):\n")
         for p, where in sorted(powers.unmapped.items()):
             f.write("  %s (%d): %s\n" % (p, len(where), ", ".join(where)))
         if bad:
             f.write("\nCodes in the rules that Diablo II's properties.txt doesn't have: %s\n" % ", ".join(bad))
 
     print("%d weapon rows, %d armour rows (3 tiers each), %d misc, %d prefixes, %d suffixes, %d uniques, "
-          "%d treasure classes, %d inventory pictures -> %s" % (
+          "%d treasure classes, %d inventory pictures, %d drop animations -> %s" % (
               len(tables["weapons"]), len(tables["armor"]), len(tables["misc"]), len(prefixes), len(suffixes),
-              len(uniques), len(tcs), pictures, a.out))
-    print("Diablo II uniques per group: %s; %d affix values trimmed; %d powers without a Diablo II property"
-          % (ufit.n, len(report["trimmed"]), len(powers.unmapped)))
+              len(uniques), len(tcs), pictures, flips, a.out))
+    print("Diablo II uniques per group: %s; %d affix values trimmed; %d Darkening stats used; %d powers unmapped"
+          % (ufit.n, len(report["trimmed"]), len(new_stats), len(powers.unmapped)))
     if bad:
-        print("WARNING: unknown Diablo II property codes:", ", ".join(bad))
+        print("WARNING: unknown property codes:", ", ".join(bad))
 
 
 if __name__ == "__main__":

@@ -111,7 +111,7 @@ player's machine; nothing it produces is committed (README, "No game files").
        flags).
      - **Animation.** Each mode's rate is 256 x 20 / 25 / (Diablo I delay + 1), decision 4.
      Open for layer 3 or the owner: the Butcher in Hell comes out stronger than Hell Andariel (65,778 HP against
-     45,023); whether Lazarus should be anchored too; experience follows Diablo I's spread and is a little under
+     45,023), kept for now and to be judged in balance testing (owner, 2026-11-30); whether Lazarus should be anchored too; experience follows Diablo I's spread and is a little under
      Diablo II's at the same level.
    - **Game data, layer 2 (translate), items: done (2026-11-30, `tools/translate_items.py` +
      `rules/items.json`), balanced against Diablo II (owner, 2026-11-30).** The owner's direction: Diablo I items
@@ -145,32 +145,44 @@ player's machine; nothing it produces is committed (README, "No game files").
        II's Windforce: 73); The Grandfather 87 on an elite Great Sword (Diablo II's: 81). Item level and rarity
        follow Diablo II's uniques at that requirement, so the strong ones only drop from high-level monsters.
        "Sets damage / armour / durability" becomes the difference from the chosen base.
-     - **"Displaced" (owner: 'Displaced' or 'Relic'; chosen 'Displaced' because Iblis: Relics is a mod name).**
+     - **"Displaced" for now (owner: 'Displaced' or 'Relic', or something cooler; one setting in
+       rules/items.json; 'Relic' is out because Iblis: Relics is a mod name).**
        The 67 bases that share a Diablo II base's name (Displaced Short Sword, Displaced Full Plate Mail...) and
        the uniques that share a Diablo II unique's name (Displaced Windforce, Displaced The Grandfather,
        Displaced Harlequin Crest...).
      - **Diablo I look.** Every item keeps its Diablo I inventory picture (160 cut from objcurs, uniques with their
        own) and carries d1Tooltip = 1: the engine draws Diablo I's item box for it instead of Diablo II's.
-       Still to do: the drop animations (Diablo I picks them per picture from a table in the program, to be read
-       like the others).
+       Each item also drops with its Diablo I animation (42, linked through Diablo I's own picture-to-animation
+       table, which `tools/exetables.py discover-anims` locates in the player's program), and its name on the
+       ground is drawn in Diablo I's small font and colours inside a border made from Diablo I's text-box frame
+       (d1Label = 1). All of this works in Diablo II's areas too: the engine draws Darkening graphics with
+       Diablo I's palette wherever they are (owner, 2026-11-30).
      - **Hellfire's changed powers** are read per game: of piercing lowers armour by 25 / 50 / 75 % in Hellfire
        (Diablo II's -% target defence), by points in Diablo; Blitzen's lightning arrows, Thunderclap's charged
        bolts on hit and Flambeau's fire arrows map to lightning damage, a level 1 Charged Bolt on every hit and
        explosive arrows. Crystalline (+200-280 % damage, -30-70 % durability), drain life (-5 life regeneration)
        and Diablo I's "+n spell levels" (+n to the Darkening's spellbook tree) map too; unique staves' spells
        become charges of the Darkening's own spells, filled in with the spells pass.
-     - **14 powers have no Diablo II property** (Jester's, peril, corruption, thieves, devastation, the
-       resistances-to-zero armours, Gladiator's Ring and Acolyte's Amulet, armour against demons and undead, The
-       Grandfather's one-handed grip, the Rift Bow's random arrow speed, Gnat Sting's three arrows, Plentiful and
-       Bountiful): kept as d1_ codes and listed in items_report.txt as new engine stats.
+     - **New stats in the mod (owner, 2026-11-30).** The powers Diablo II has no property for become the
+       Darkening's own stats, defined in `rules/stats.json` from what the 1.09 and Hellfire code does: Jester's,
+       peril, corruption, thieves, devastation, decay, Doppelganger's, zero resistances, life to mana, mana to
+       life, armour against demons and undead, one-handed, random arrow speed, multishot (Gnat Sting fires its
+       three arrows; Hellfire 1.01 never reads the flag) and staff charges; with the animal damage below, 17 stats.
+     - **Familiar but different (owner, 2026-11-30).** Same-named items should feel familiar and play
+       differently. Every Diablo I sword and mace carries Diablo I's own weapon rule as a built-in property
+       (Diablo II's automatic modifiers): swords +50 % damage to animals and -50 % to undead, maces and clubs the
+       reverse, where an animal is any monster that is neither undead nor a demon. items_report.txt sets each
+       unique that shares a Diablo II unique's name against it: most share one or two properties and differ in
+       the rest, but Windforce, Veil of Steel and Constricting Ring are close to subsets of their Diablo II
+       namesakes and are candidates for a Diablo I signature in layer 3.
      - **Treasure classes:** 'Darkening weap/armo/misc N' per 3 levels, every tier included. Which monster uses
        which, and the magic / unique odds, are layer 3.
      For this, `tools/exetables.py` also reads each item's unique-base id and names the unique items' powers
      (labels voted from the paired DevilutionX rows; power 44 is the inventory picture).
    - Next: layer 2 for spells, then layer 3 from the design docs.
 5. **In the engine** (after Iblis Engine reaches 1.14d parity, per its architecture decision that registries come
-   after parity): a Diablo I item box for items marked d1Tooltip, the new item stats listed in
-   items_report.txt, Old Tristram loaded as a real level behind the Black Reliquary portal
+   after parity): a Diablo I item box for items marked d1Tooltip, Diablo I ground labels for d1Label, Diablo I
+   palettes for Darkening graphics in every area, the new item stats in `rules/stats.json`, Old Tristram loaded as a real level behind the Black Reliquary portal
    (`BLACK_RELIQUARY_OLD_TRISTRAM_ROUTING_SPEC.md`), then the fixed quest levels, then the generators.
 
 ## Decisions for the owner

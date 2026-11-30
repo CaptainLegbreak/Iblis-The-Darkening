@@ -84,7 +84,7 @@
     "cursed_spawnable": 1
   },
   "powers": {
-    "about": "Each Diablo I power (IPL_*) to Diablo II properties. A plain entry is a list of properties; value = Diablo I value * scale, negated for curses (sign -1). Kinds: 'tohit_damp' adds att% from Diablo I's table keyed by the damage roll's low end; 'set_*' turn a unique's fixed value into the difference from its base item; 'drop' keeps the power out (graphics). Powers that map to 'd1_<NAME>' have no Diablo II property; they are kept under that code and listed in out/d2/tables/items_unmapped.txt for layer 3 or the engine. An entry can also be split by game ({\"diablo\": [...], \"hellfire\": [...]}) where Hellfire changed what a power does: of piercing lowers target armour by points in Diablo but by 25/50/75 % in Hellfire; Blitzen, Thunderclap and Flambeau reuse old powers for lightning arrows, charged bolts on hit and fire arrows. 'add' is added after scaling; 'table' maps the Diablo I value to the Diablo II one. Approximations, to tune in play: drain life (about 1.25 life a second in Diablo I) as -5 life regeneration; Diablo's flat armour piercing as 2.5 % per point; Thunderclap as a level 1 Charged Bolt on every hit (three bolts, as in Hellfire). Staff spells become charges of the Darkening's own version of the spell ('darkening:<spell>'), defined when the spells are translated. To-hit: Diablo I's '+% to hit' is a chance; Diablo II's same-named affixes (Bronze to Strange, Sharp to King's) give flat attack rating instead. scale 'fit' measures that conversion from the affixes both games share by name, so a Diablo I King's gives about what Diablo II's King's gives. Diablo I's '+n spell levels' (Angel's, Arch-Angel's) becomes +n to the Darkening's shared spellbook tree, measured against Diablo II's +skill-tree affixes.",
+    "about": "Each Diablo I power (IPL_*) to Diablo II properties. A plain entry is a list of properties; value = Diablo I value * scale, negated for curses (sign -1). Kinds: 'tohit_damp' adds att% from Diablo I's table keyed by the damage roll's low end; 'set_*' turn a unique's fixed value into the difference from its base item; 'drop' keeps the power out (graphics). Powers that map to 'd1_<NAME>' have no Diablo II property; they are kept under that code and listed in out/d2/tables/items_unmapped.txt for layer 3 or the engine. An entry can also be split by game ({\"diablo\": [...], \"hellfire\": [...]}) where Hellfire changed what a power does: of piercing lowers target armour by points in Diablo but by 25/50/75 % in Hellfire; Blitzen, Thunderclap and Flambeau reuse old powers for lightning arrows, charged bolts on hit and fire arrows. 'add' is added after scaling; 'table' maps the Diablo I value to the Diablo II one. Approximations, to tune in play: drain life (about 1.25 life a second in Diablo I) as -5 life regeneration; Diablo's flat armour piercing as 2.5 % per point; Thunderclap as a level 1 Charged Bolt on every hit (three bolts, as in Hellfire). Staff spells become charges of the Darkening's own version of the spell ('darkening:<spell>'), defined when the spells are translated. To-hit: Diablo I's '+% to hit' is a chance; Diablo II's same-named affixes (Bronze to Strange, Sharp to King's) give flat attack rating instead. scale 'fit' measures that conversion from the affixes both games share by name, so a Diablo I King's gives about what Diablo II's King's gives. Diablo I's '+n spell levels' (Angel's, Arch-Angel's) becomes +n to the Darkening's shared spellbook tree, measured against Diablo II's +skill-tree affixes. Powers Diablo II has no property for map to the Darkening's own stats ('darkening:...'), defined in rules/stats.json (owner, 2026-11-30: new stats in the mod).",
     "map": {
       "TOHIT": [
         {
@@ -452,29 +452,33 @@
           "fixed": -5
         }
       ],
-      "DOPPELGANGER": [
-        {
-          "code": "dmg%"
-        },
-        {
-          "kind": "tohit_damp",
-          "code": "att",
-          "scale": "fit"
-        },
-        {
-          "code": "d1_DOPPELGANGER",
-          "fixed": 1
-        }
-      ],
-      "DECAY": [
-        {
-          "code": "dmg%"
-        },
-        {
-          "code": "d1_DECAY",
-          "fixed": 1
-        }
-      ],
+      "DOPPELGANGER": {
+        "hellfire": [
+          {
+            "code": "dmg%"
+          },
+          {
+            "kind": "tohit_damp",
+            "code": "att",
+            "scale": "fit"
+          },
+          {
+            "code": "darkening:doppelganger",
+            "fixed": 10
+          }
+        ]
+      },
+      "DECAY": {
+        "hellfire": [
+          {
+            "code": "dmg%"
+          },
+          {
+            "code": "darkening:decay",
+            "fixed": 5
+          }
+        ]
+      },
       "ADDACLIFE": {
         "hellfire": [
           {
@@ -509,7 +513,101 @@
         {
           "kind": "spell_charges"
         }
-      ]
+      ],
+      "ABSHALFTRAP": [
+        {
+          "code": "darkening:half-trap-damage",
+          "fixed": 1
+        }
+      ],
+      "ACDEMON": {
+        "hellfire": [
+          {
+            "code": "darkening:ac-vs-demons",
+            "fixed": 40
+          }
+        ]
+      },
+      "ACUNDEAD": {
+        "hellfire": [
+          {
+            "code": "darkening:ac-vs-undead",
+            "fixed": 20
+          }
+        ]
+      },
+      "ALLRESZERO": [
+        {
+          "code": "darkening:zero-resistances",
+          "fixed": 1
+        }
+      ],
+      "CHARGES": [
+        {
+          "code": "darkening:staff-charges"
+        }
+      ],
+      "JESTERS": [
+        {
+          "code": "darkening:jesters",
+          "fixed": 1
+        }
+      ],
+      "LIFETOMANA": {
+        "hellfire": [
+          {
+            "code": "darkening:life-to-mana"
+          }
+        ]
+      },
+      "MANATOLIFE": {
+        "hellfire": [
+          {
+            "code": "darkening:mana-to-life"
+          }
+        ]
+      },
+      "MULT_ARROWS": {
+        "hellfire": [
+          {
+            "code": "darkening:multishot"
+          }
+        ]
+      },
+      "NOMANA": [
+        {
+          "code": "darkening:no-mana",
+          "fixed": 1
+        }
+      ],
+      "ONEHAND": [
+        {
+          "code": "darkening:one-handed",
+          "fixed": 1
+        }
+      ],
+      "PERIL": {
+        "hellfire": [
+          {
+            "code": "darkening:peril",
+            "fixed": 1
+          }
+        ]
+      },
+      "RNDARROWVEL": [
+        {
+          "code": "darkening:random-arrow-speed",
+          "fixed": 1
+        }
+      ],
+      "DEVASTATION": {
+        "hellfire": [
+          {
+            "code": "darkening:devastation",
+            "fixed": 5
+          }
+        ]
+      }
     },
     "tohit_damp": {
       "about": "Diablo I's to-hit bonus for the 'Sharp'..'Gladiator's' family, keyed by the damage range's low end (DAMP 20.. gives to-hit 1-5, and so on; the cursed Dull and Clumsy are keyed 25 and 50).",
@@ -621,7 +719,71 @@
     }
   },
   "presentation": {
-    "about": "Every Darkening item keeps its Diablo I look (owner, 2026-11-30): its Diablo I inventory picture (out/d2/darkening/inv/, one DC6 per picture, cut from Diablo I's objcurs) and, when hovered, Diablo I's item text box instead of Diablo II's, so the player sees at once which game it is from. The rows carry d1Tooltip = 1 for the engine; drawing that box is engine work.",
-    "inv_dir": "darkening\\inv"
+    "about": "Every Darkening item keeps its Diablo I look (owner, 2026-11-30), in Diablo II's areas as well as the Darkening's: its Diablo I inventory picture (darkening/inv/, one DC6 per picture, cut from Diablo I's objcurs), its Diablo I drop animation when it falls (darkening/flp/, the one Diablo I's own table picks for its picture), and, when hovered, Diablo I's item text box instead of Diablo II's. Its name on the ground is drawn in Diablo I's font inside a Diablo I border. The rows carry d1Tooltip and d1Label = 1 for the engine. Diablo I's graphics use Diablo I's colours (the half of its palette every level shares), so the engine draws them with Diablo I's palette wherever they are, Diablo II's areas included.",
+    "inv_dir": "darkening\\inv",
+    "flip_dir": "darkening\\flp",
+    "label": {
+      "about": "Ground labels (owner, 2026-11-30): a Darkening item's name on the ground is drawn in Diablo I's small font (ctrlpan\\smaltext) in Diablo I's colours (white for normal, blue for magic, gold for unique), inside a border built from Diablo I's text-box frame (data\\textbox2), in Diablo II's areas too. The original Diablo I showed hovered names in its panel and had no ground labels, so the border is ours, made from its art.",
+      "font": "ctrlpan\\smaltext",
+      "border": "data\\textbox2",
+      "colours": {
+        "normal": "white",
+        "magic": "blue",
+        "unique": "gold"
+      }
+    }
+  },
+  "weapon_classes": {
+    "about": "Diablo I's own weapon rule, kept on every Diablo I weapon (owner, 2026-11-30: same-named items should feel familiar but play differently): swords deal +50 % damage to animals and -50 % to undead; maces and clubs the reverse (Diablo 1.09 and Hellfire, player hit code). Diablo I calls every monster that is neither undead nor a demon an animal, so in Diablo II's areas 'animal' means any monster that is neither. Written as Diablo II automatic modifiers (automagic rows the bases point to with 'auto prefix'), the way Diablo II gives bases built-in properties.",
+    "groups": {
+      "swor": {
+        "group": 3001,
+        "name": "Diablo I sword",
+        "mods": [
+          {
+            "code": "darkening:dmg-animal",
+            "min": 50,
+            "max": 50
+          },
+          {
+            "code": "dmg-undead",
+            "min": -50,
+            "max": -50
+          }
+        ]
+      },
+      "mace": {
+        "group": 3002,
+        "name": "Diablo I mace",
+        "mods": [
+          {
+            "code": "dmg-undead",
+            "min": 50,
+            "max": 50
+          },
+          {
+            "code": "darkening:dmg-animal",
+            "min": -50,
+            "max": -50
+          }
+        ]
+      },
+      "club": {
+        "group": 3002,
+        "name": "Diablo I mace",
+        "mods": [
+          {
+            "code": "dmg-undead",
+            "min": 50,
+            "max": 50
+          },
+          {
+            "code": "darkening:dmg-animal",
+            "min": -50,
+            "max": -50
+          }
+        ]
+      }
+    }
   }
 }

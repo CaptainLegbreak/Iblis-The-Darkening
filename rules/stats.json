@@ -1,0 +1,107 @@
+{
+  "about": "New item stats the Darkening adds (owner, 2026-11-30: 'we'll add new stats in the mod'), one per Diablo I power Diablo II has no property for. Each says what the power does in Diablo 1.09 and Hellfire 1.01 (read from the reconstructed code), which is what the mod's stat must do. Items name them by code; the numbers are the stat's value on that item. Engine work: these stats need code in the mod.",
+  "stats": {
+    "darkening:half-trap-damage": {
+      "from": "ABSHALFTRAP",
+      "items": "suffix 'of thieves', Empyrean Band",
+      "does": "Halves the damage the wearer takes from traps. In Hellfire it halves the damage of every projectile that hits the wearer (traps, arrows and spells alike).",
+      "value": "none (on or off)"
+    },
+    "darkening:ac-vs-demons": {
+      "from": "ACDEMON",
+      "items": "Demon Plate Armor",
+      "does": "Adds the value to the wearer's armour against attacks from demons.",
+      "value": "armour (Hellfire: 40)"
+    },
+    "darkening:ac-vs-undead": {
+      "from": "ACUNDEAD",
+      "items": "Bone Chain Armor",
+      "does": "Adds the value to the wearer's armour against attacks from undead.",
+      "value": "armour (Hellfire: 20)"
+    },
+    "darkening:zero-resistances": {
+      "from": "ALLRESZERO",
+      "items": "Gotterdamerung, Armor of Gloom",
+      "does": "Sets the wearer's fire, lightning and magic resistances to 0, whatever else they wear.",
+      "value": "none"
+    },
+    "darkening:staff-charges": {
+      "from": "CHARGES",
+      "items": "prefixes Plentiful, Bountiful",
+      "does": "Multiplies the staff's spell charges (current and maximum).",
+      "value": "multiplier (2 or 3)"
+    },
+    "darkening:jesters": {
+      "from": "JESTERS",
+      "items": "prefix Jester's",
+      "does": "Each hit's damage is multiplied by a random 0 to 600 %: a roll of 0-200, where every point above 100 counts five times (100 + 5 x (roll - 100)).",
+      "value": "none"
+    },
+    "darkening:life-to-mana": {
+      "from": "LIFETOMANA",
+      "items": "Gladiator's Ring",
+      "does": "Moves the value's percentage of the wearer's base life into mana.",
+      "value": "percent (40)"
+    },
+    "darkening:mana-to-life": {
+      "from": "MANATOLIFE",
+      "items": "Acolyte's Amulet",
+      "does": "Moves the value's percentage of the wearer's base mana into life.",
+      "value": "percent (50)"
+    },
+    "darkening:multishot": {
+      "from": "MULT_ARROWS",
+      "items": "Gnat Sting",
+      "does": "Each shot fires the value's number of arrows. Hellfire 1.01 sets the flag but never reads it, so Gnat Sting fires one arrow there; the Darkening makes it work as written, as DevilutionX does.",
+      "value": "arrows (3)"
+    },
+    "darkening:no-mana": {
+      "from": "NOMANA",
+      "items": "suffix 'of corruption'",
+      "does": "The wearer's mana is emptied and stays at 0; mana steal does nothing.",
+      "value": "none"
+    },
+    "darkening:one-handed": {
+      "from": "ONEHAND",
+      "items": "The Grandfather, Shirotachi",
+      "does": "A two-handed weapon is held in one hand, leaving the other free for a shield.",
+      "value": "none"
+    },
+    "darkening:peril": {
+      "from": "PERIL",
+      "items": "suffix 'of peril'",
+      "does": "Melee hits deal double damage to the monster, and the wearer takes the hit's own damage (plus any damage-taken modifiers) as well, never below 1 life.",
+      "value": "none"
+    },
+    "darkening:random-arrow-speed": {
+      "from": "RNDARROWVEL",
+      "items": "The Rift Bow",
+      "does": "Each arrow flies at a random speed, from half to almost one and a half times the usual.",
+      "value": "none"
+    },
+    "darkening:devastation": {
+      "from": "DEVASTATION",
+      "items": "suffix 'of devastation'",
+      "does": "The value's percentage chance per hit to deal triple damage.",
+      "value": "percent chance (5)"
+    },
+    "darkening:doppelganger": {
+      "from": "DOPPELGANGER",
+      "items": "prefix Doppelganger's (with its damage and attack rating)",
+      "does": "The value's percentage chance per hit, against a normal monster (not a unique, not Diablo), to spawn a hostile copy of it.",
+      "value": "percent chance (10)"
+    },
+    "darkening:decay": {
+      "from": "DECAY",
+      "items": "suffix 'of decay' (with its +150-250 % damage)",
+      "does": "The weapon's damage bonus drops by 5 percentage points after every hit; the weapon crumbles when the bonus reaches -100 %.",
+      "value": "points lost per hit (5)"
+    },
+    "darkening:dmg-animal": {
+      "from": "Diablo I's weapon rule (no item power)",
+      "items": "every Diablo I sword (+50) and mace or club (-50), through rules/items.json weapon_classes",
+      "does": "Adds the value's percentage to damage against animals: in Diablo I every monster that is neither undead nor a demon; in Diablo II's areas, likewise any monster without Diablo II's undead or demon flag.",
+      "value": "percent (+50 or -50)"
+    }
+  }
+}

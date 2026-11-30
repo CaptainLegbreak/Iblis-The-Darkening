@@ -11,6 +11,14 @@
     "va": 4853844,
     "va_hex": "0x4a1054"
    },
+   "item_drop_anims": {
+    "count": 172,
+    "names_count": 35,
+    "names_va": 4795620,
+    "type": "drop_anims",
+    "va": 4795448,
+    "va_hex": "0x492c38"
+   },
    "item_prefixes": {
     "count": 83,
     "fields": [
@@ -2157,6 +2165,14 @@
     "type": "ints",
     "va": 4939312,
     "va_hex": "0x4b5e30"
+   },
+   "item_drop_anims": {
+    "count": 229,
+    "names_count": 43,
+    "names_va": 4872328,
+    "type": "drop_anims",
+    "va": 4872096,
+    "va_hex": "0x4a57a0"
    },
    "item_prefixes": {
     "count": 86,

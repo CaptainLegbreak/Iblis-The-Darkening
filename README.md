@@ -31,6 +31,7 @@ extension are git-ignored for that reason.
     python tools/convert_levels.py <path>/DIABDAT.MPQ --hellfire <path>/hellfire/hellfire.mpq --listfile <listfile>
     python tools/convert_ui.py --listfile <listfile> <path>/DIABDAT.MPQ <path>/hellfire/hellfire.mpq
     python tools/extract_media.py --listfile <listfile> <path>/DIABDAT.MPQ <path>/hellfire/*.mpq
+    python tools/exetables.py discover-anims <path>/Diablo.exe <DevilutionX source zip>   # once per program (layout)
     python tools/exetables.py extract <path>/Diablo.exe <path>/hellfire/hellfire.exe   # out/tables/
     python tools/translate_monsters.py --game hellfire --d2 <Diablo II>/patch_d2.mpq      # out/d2/tables/
     python tools/translate_items.py --game hellfire --d2 <Diablo II>/patch_d2.mpq --objcurs out/d2/data/inv
