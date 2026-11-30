@@ -354,7 +354,7 @@ class Powers:
                 out.append((code, "", lo, hi) if sign > 0 else (code, "", -hi, -lo))
                 continue
             if kind == "spell_charges":
-                name = self.spells[v1] if 0 <= v1 < len(self.spells) else str(v1)
+                name = self.spells.get(v1, str(v1))      # by Diablo I's spell number
                 out.append(("charged", "darkening:" + name, max(1, v2), 1))
                 continue
             if kind in ("set_damage", "set_ac", "set_dur"):
@@ -719,7 +719,8 @@ def main():
     mrules = json.load(open(os.path.join(a.rules, "monsters.json"), encoding="utf-8"))
     src = os.path.join(a.tables, a.game)
     items = tsv(os.path.join(src, "items.tsv"))
-    spells = [s["name"] for s in tsv(os.path.join(src, "spells.tsv"))] if os.path.exists(os.path.join(src, "spells.tsv")) else []
+    spells = {num(s["id"]): s["name"] for s in tsv(os.path.join(src, "spells.tsv"))} \
+        if os.path.exists(os.path.join(src, "spells.tsv")) else {}
     d2w, d2a = d2_text(a.d2, "weapons.txt"), d2_text(a.d2, "armor.txt")
     d2_affixes = d2_text(a.d2, "magicprefix.txt") + d2_text(a.d2, "magicsuffix.txt")
     d2_uniques = d2_text(a.d2, "uniqueitems.txt")

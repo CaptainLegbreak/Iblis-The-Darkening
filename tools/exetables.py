@@ -148,6 +148,8 @@ TABLES = {
     'text': ('text/textdat.tsv', 'txtstr'),
     'towners': ('towners/towners.tsv', 'name'),
     'quests': ('quests/questdat.tsv', 'qlstr'),
+    'missile_sprites': ('missiles/missile_sprites.tsv', 'name'),
+    'objects': ('objects/objdat.tsv', 'file'),
 }
 
 
@@ -191,6 +193,11 @@ MANUAL = {
                      [F('uniqueBaseItem', 4, 1, 'enum'), F('minLevel', 5, 1), F('powerCount', 6, 1), F('value', 8, 4)],
                      'drop': ['cursorGraphic']},
     'items': {'fields': [F('specialEffects', 36, 4), F('uniqueBaseItem', -3, 1, 'enum')], 'drop': ['id']},
+    # MisFileData: graphic number, frame count, name, flags, 16 animation pointers, delays, lengths, widths
+    'missile_sprites': {'fields': [F('graphic', -4, 1), F('numFrames', -3, 1), F('flags', 4, 4),
+                                   F('frameDelay', 72, 1, 'array', count=16), F('frameLength', 88, 1, 'array', count=16),
+                                   F('width', 104, 4), F('width2', 168, 4)],
+                        'drop': ['id']},
     'text': {'fields': [F('scrlltxt', 4, 4, 'bool'), F('txtspd', 8, 4), F('sfxnr', 12, 4)],
              'drop': ['txtstrid']},
 }
@@ -247,7 +254,15 @@ def norm(s):
 
 
 def find_pointer_sites(pe, s):
-    """All positions (VAs) holding a pointer to a string that starts like s (NUL-terminated if s is short)."""
+    """All positions (VAs) holding a pointer to a string that starts like s (NUL-terminated if s is short).
+    A reference name in lower case also matches the program's capitalised spelling (missile graphics)."""
+    sites = _pointer_sites(pe, s)
+    if not sites and s[:1].islower():
+        sites = _pointer_sites(pe, s[:1].upper() + s[1:])
+    return sites
+
+
+def _pointer_sites(pe, s):
     sites = []
     s = ' '.join(s.split())
     needle = s.encode('latin-1')
@@ -582,6 +597,54 @@ def cmd_discover_anims(args):
         args.label, names_count, hex(pe.va(names_off)), count, hex(pe.va(start)), score, k))
 
 
+def cmd_discover_missiles(args):
+    """Where the program keeps its missile table (MissileData: id, add and process functions, draw flag,
+    type, element, graphic, cast and hit sounds; 28 bytes a record). It has no strings, so it is found by
+    shape: a run of records whose first byte counts 0, 1, 2... and whose next two fields point into the
+    program's code. Row names are DevilutionX's ids in the same order (labels only)."""
+    layout = json.load(open(LAYOUT))
+    pe = PE(args.program)
+    prog = layout.setdefault(pe.sha, {'name': args.label, 'file': os.path.basename(args.program), 'tables': {}})
+    head, rows = read_tsv(os.path.join(args.reference, 'missiles', 'misdat.tsv'))
+    d, stride = pe.d, 28
+    text = [(sva, sva + vs) for name, sva, vs, ra, rs in pe.secs if name.startswith('.text')]
+
+    def is_code(v):
+        if text:
+            return any(a <= v < b for a, b in text)
+        return pe.off(v) is not None
+
+    best = None
+    data = [(ra, ra + rs) for name, sva, vs, ra, rs in pe.secs if name.startswith('.data') or name.startswith('.rdata')]
+    for o in (x for a, b in data for x in range(a, b - stride * 8, 4)):
+        if d[o] != 0 or d[o + stride] != 1 or d[o + 2 * stride] != 2:
+            continue
+        n = 0
+        while o + (n + 1) * stride <= len(d) and d[o + n * stride] == n:
+            a, b = struct.unpack_from('<2I', d, o + n * stride + 4)
+            if not ((is_code(a) or a == 0) and (is_code(b) or b == 0)):   # unused rows have no functions
+                break
+            n += 1
+        if n > 10 and (not best or n > best[1]):
+            best = (o, n)
+    if not best:
+        raise SystemExit('missile table not found')
+    o, n = best
+    resist = {'0': 'None', '1': 'Fire', '2': 'Lightning', '3': 'Magic', '4': 'Acid'}
+    prog['tables']['missiles'] = {
+        'va': pe.va(o), 'va_hex': hex(pe.va(o)), 'stride': stride, 'count': n,
+        'fields': [dict(name='id', rel=0, width=1, kind='enum', order=0, agreement='set by hand',
+                        labels={str(i): r['id'] for i, r in enumerate(rows)}),
+                   dict(name='draw', rel=12, width=4, kind='bool', order=1, agreement='set by hand'),
+                   dict(name='type', rel=16, width=1, kind='number', order=2, agreement='set by hand'),
+                   dict(name='element', rel=17, width=1, kind='enum', order=3, agreement='set by hand', labels=resist),
+                   dict(name='graphic', rel=18, width=1, kind='number', order=4, agreement='set by hand'),
+                   dict(name='castSound', rel=20, width=4, kind='number', signed=True, order=5, agreement='set by hand'),
+                   dict(name='hitSound', rel=24, width=4, kind='number', signed=True, order=6, agreement='set by hand')]}
+    json.dump(layout, open(LAYOUT, 'w'), indent=1, sort_keys=True)
+    print('%s: %d missiles at %s (reference has %d)' % (args.label, n, hex(pe.va(o)), len(rows)))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -600,8 +663,13 @@ def main():
     a.add_argument('--source-file', default='DevilutionX-master/Source/items.cpp')
     a.add_argument('--first-name', default='Armor2')
     a.add_argument('--label', default='diablo')
+    m = sub.add_parser('discover-missiles')
+    m.add_argument('program')
+    m.add_argument('reference', help="DevilutionX's assets/txtdata (for the row names)")
+    m.add_argument('--label', default='diablo')
     args = ap.parse_args()
-    {'extract': cmd_extract, 'discover': cmd_discover, 'discover-anims': cmd_discover_anims}[args.cmd](args)
+    {'extract': cmd_extract, 'discover': cmd_discover, 'discover-anims': cmd_discover_anims,
+     'discover-missiles': cmd_discover_missiles}[args.cmd](args)
 
 
 if __name__ == '__main__':

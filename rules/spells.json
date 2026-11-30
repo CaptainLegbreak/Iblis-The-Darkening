@@ -1,0 +1,315 @@
+{
+  "about": "Layer 2 rules for spells: how Diablo I's and Hellfire's spells become Diablo II skills. Read by tools/translate_spells.py. The formulas are what Diablo 1.09 and Hellfire 1.01 do (read from the reconstructed code: the spell's damage as the game shows it, and the missile code where that differs); everything else here is ours (design).",
+  "formulas": {
+    "about": "Each damage spell's Diablo I damage per hit (per tick for walls and Inferno), as expressions of clvl (character level), slvl (spell level, 1-15 in Diablo I) and mag (Magic). grow(x) is Diablo I's +1/8 per spell level, compounded (x * 9/8 ^ slvl). heal(...) and the special cases are described in 'does'.",
+    "Firebolt": {
+      "min": "mag/8 + slvl + 1",
+      "max": "mag/8 + slvl + 10",
+      "element": "fire"
+    },
+    "Lightning": {
+      "min": "2",
+      "max": "clvl + 2",
+      "element": "ltng",
+      "does": "a bolt that hits everything along its path, several times on a large monster"
+    },
+    "Flash": {
+      "min": "grow(clvl) * 1.5",
+      "max": "grow(clvl) * 3",
+      "element": "mag",
+      "does": "a burst of light around the caster"
+    },
+    "Fire Wall": {
+      "min": "(4*clvl + 8) / 2",
+      "max": "(4*clvl + 80) / 2",
+      "element": "fire",
+      "per": "second",
+      "does": "a wall of fire across the target for a few seconds"
+    },
+    "Fireball": {
+      "min": "grow(2*clvl + 4)",
+      "max": "grow(2*clvl + 40)",
+      "element": "fire",
+      "does": "a ball that explodes on impact, hurting everything around it"
+    },
+    "Guardian": {
+      "min": "grow(clvl/2 + 1)",
+      "max": "grow(clvl/2 + 10)",
+      "element": "fire",
+      "does": "a three-headed guardian that spits firebolts for (slvl + clvl/2) seconds"
+    },
+    "Chain Lightning": {
+      "min": "4",
+      "max": "2*clvl + 4",
+      "element": "ltng",
+      "does": "lightning to every monster within (slvl + 3) squares"
+    },
+    "Flame Wave": {
+      "min": "6 * (clvl + 1)",
+      "max": "6 * (clvl + 10)",
+      "element": "fire",
+      "per": "second",
+      "does": "a wall of fire that rolls forward"
+    },
+    "Nova": {
+      "min": "grow((clvl + 5) / 2) * 5",
+      "max": "grow((clvl + 30) / 2) * 5",
+      "element": "ltng",
+      "does": "a ring of lightning outward from the caster"
+    },
+    "Inferno": {
+      "min": "3",
+      "max": "(clvl + 4) * 1.5",
+      "element": "fire",
+      "per": "second",
+      "does": "a short jet of flame"
+    },
+    "Apocalypse": {
+      "min": "clvl",
+      "max": "6 * clvl",
+      "element": "phys",
+      "does": "explosions on every monster in sight"
+    },
+    "Elemental": {
+      "min": "grow(2*clvl + 4)",
+      "max": "grow(2*clvl + 40)",
+      "element": "fire",
+      "does": "a fireball that seeks the nearest monster (the game shows half this; it deals the full amount)"
+    },
+    "Charged Bolt": {
+      "min": "1",
+      "max": "mag/4 + 1",
+      "element": "ltng",
+      "does": "several wandering sparks, each dealing this"
+    },
+    "Holy Bolt": {
+      "min": "clvl + 9",
+      "max": "clvl + 18",
+      "element": "mag",
+      "does": "a bolt that only hurts undead (and Diablo)"
+    },
+    "Blood Star": {
+      "min": "mag/2 + 3*slvl - mag/8",
+      "max": "mag/2 + 3*slvl - mag/8",
+      "element": "mag",
+      "does": "a bolt of the caster's blood: costs 5 life a cast"
+    },
+    "Golem": {
+      "min": "11",
+      "max": "17",
+      "element": "phys",
+      "does": "a fighting golem; this is its hit"
+    },
+    "Lightning Wall": {
+      "min": "(clvl + 2) / 4",
+      "max": "(clvl + 20) / 4",
+      "element": "ltng",
+      "per": "tick",
+      "does": "a wall of lightning across the target"
+    },
+    "Ring of Fire": {
+      "min": "(clvl + 2) / 8",
+      "max": "(clvl + 20) / 8",
+      "element": "fire",
+      "per": "tick",
+      "does": "a ring of fire walls around the caster"
+    },
+    "Immolation": {
+      "min": "grow(2*clvl + 4)",
+      "max": "grow(2*clvl + 40)",
+      "element": "fire",
+      "does": "a ring of fireballs outward from the caster"
+    },
+    "Bone Spirit": {
+      "special": "takes a third of the target's current life (never kills); costs 6 life a cast",
+      "element": "mag"
+    },
+    "Healing": {
+      "heal": "1 + clvl + slvl to 10 + 4*clvl + 6*slvl life (x2 for Warrior and Monk, x1.5 for Rogue)"
+    },
+    "Heal Other": {
+      "heal": "as Healing, on another player"
+    },
+    "Mana": {
+      "heal": "as Healing, but restores mana"
+    }
+  },
+  "reference": {
+    "about": "Diablo I's damage depends on character level and spell level. For measuring a spell against its twin, both are taken at the reference point in 'models' (character level 20, spell level 10, Magic 35 + 2 per level).",
+    "magic": [
+      35,
+      2
+    ],
+    "d1_slvl_cap": 15,
+    "d2_slvl_max": 20
+  },
+  "requirements": {
+    "about": "Diablo I's book level (the depth where its book can be found; the staff level when there is no book) maps linearly onto Diablo II's skill tiers, then to the nearest tier: book level 1 is a level 1 skill, book level 19 (Apocalypse) a level 30 skill. Spells with no book or staff level take a fixed requirement: Diablo I's class skills (Identify, Trap Disarm, Rage, Search) and Item Repair and Staff Recharge are there from level 1, as in Diablo I; Infravision 6; the unused spells restored as tomes and skills by our choice: Blood Ritual 12, Invisibility 18, Etherealize and Doom Serpents 24.",
+    "tiers": [
+      1,
+      6,
+      12,
+      18,
+      24,
+      30
+    ],
+    "from_book": [
+      1,
+      19
+    ],
+    "fixed": {
+      "Identify": 1,
+      "Trap Disarm": 1,
+      "Rage": 1,
+      "Item Repair": 1,
+      "Staff Recharge": 1,
+      "Search": 1,
+      "Infravision": 6,
+      "Blood Ritual": 12,
+      "Invisibility": 18,
+      "Etherealize": 24,
+      "Doom Serpents": 24
+    }
+  },
+  "trees": {
+    "about": "Where each spell goes, from the design (IBLIS_MODS_DESIGN_r5 \u00a76.2, owner 2026-11-12 and 2026-11-20): two class trees each plus the shared Diablo I spellbook. 'book' is the shared tree; a class name is that class's tree; 'item' is a scroll or rune only (Hellfire's), not a skill. Proposed placements the owner hasn't confirmed are marked.",
+    "Firebolt": "book",
+    "Charged Bolt": "book",
+    "Lightning": "book",
+    "Fire Wall": "book",
+    "Fireball": "book",
+    "Chain Lightning": "book",
+    "Flame Wave": "book",
+    "Nova": "book",
+    "Inferno": "book",
+    "Apocalypse": "book",
+    "Blood Star": "book",
+    "Bone Spirit": "book",
+    "Town Portal": "book",
+    "Item Repair": "book",
+    "Staff Recharge": "book",
+    "Blood Ritual": "book",
+    "Invisibility": "book",
+    "Immolation": "book",
+    "Lightning Wall": "book (proposed: Rogue trap tree)",
+    "Ring of Fire": "book (proposed: Rogue trap tree)",
+    "Rage": "warrior; also the book's Blood Boil tome",
+    "Mana Shield": "sorcerer",
+    "Stone Curse": "sorcerer",
+    "Teleport": "sorcerer",
+    "Phasing": "sorcerer",
+    "Warp": "sorcerer",
+    "Elemental": "sorcerer",
+    "Golem": "sorcerer",
+    "Identify": "sorcerer",
+    "Doom Serpents": "sorcerer",
+    "Infravision": "rogue",
+    "Telekinesis": "rogue",
+    "Trap Disarm": "rogue",
+    "Healing": "monk",
+    "Heal Other": "monk",
+    "Resurrect": "monk",
+    "Holy Bolt": "monk",
+    "Flash": "monk",
+    "Search": "monk",
+    "Berserk": "warrior",
+    "Reflect": "warrior",
+    "Guardian": "warrior",
+    "Etherealize": "warrior (proposed)",
+    "Mana": "item (proposed: Monk)",
+    "the Magi": "item (proposed: Monk)",
+    "the Jester": "item",
+    "Rune of Fire": "item",
+    "Rune of Light": "item",
+    "Rune of Nova": "item",
+    "Rune of Immolation": "item",
+    "Rune of Stone": "item"
+  },
+  "marker": {
+    "about": "Diablo I spells keep their names with a Diablo I marker, in the book and in the trees (design \u00a76.2). The marker's look is engine work; the rows carry d1Spell = 1."
+  },
+  "models": {
+    "about": "Each damage spell follows the Diablo II skill closest to it in role (its namesake where there is one): it takes that skill's damage and mana at each skill level, times r, its strength against its Diablo I twin (the Diablo I spell that corresponds to the model). r is measured from Diablo I's own numbers at the reference point (character level 20, spell level 10) unless set here. So Diablo I's namesakes hit as hard as Diablo II's at the same skill level, and the rest keep their Diablo I standing against them (Flame Wave against Fire Wall, Flash against Nova). They still differ from Diablo II's in what they do (Diablo I's missiles: Firebolt speeding up with level, Charged Bolt's wandering sparks, Holy Bolt hurting only undead, Bone Spirit taking a third of life), in their requirement (Diablo I's book order) and in their place (the shared book). A first pass converted Diablo I's own damage curves directly; Diablo I's +1/8 per spell level, compounded, put Fireball and Nova at four to ten times Diablo II's at level 20, so the curves are Diablo II's. A spell's strength is capped at max_strength (1.5): Flame Wave measures 2.5 times Fire Wall in Diablo I, which in Diablo II's terms would out-hit Meteor at a third of its requirement.",
+    "reference": {
+      "clvl": 20,
+      "slvl": 10
+    },
+    "Firebolt": {
+      "d2": "Fire Bolt",
+      "twin": "Firebolt"
+    },
+    "Charged Bolt": {
+      "d2": "Charged Bolt",
+      "twin": "Charged Bolt"
+    },
+    "Lightning": {
+      "d2": "Lightning",
+      "twin": "Lightning"
+    },
+    "Chain Lightning": {
+      "d2": "Chain Lightning",
+      "twin": "Chain Lightning"
+    },
+    "Fireball": {
+      "d2": "Fire Ball",
+      "twin": "Fireball"
+    },
+    "Nova": {
+      "d2": "Nova",
+      "twin": "Nova"
+    },
+    "Holy Bolt": {
+      "d2": "Holy Bolt",
+      "twin": "Holy Bolt"
+    },
+    "Inferno": {
+      "d2": "Inferno",
+      "twin": "Inferno"
+    },
+    "Fire Wall": {
+      "d2": "Fire Wall",
+      "twin": "Fire Wall"
+    },
+    "Flame Wave": {
+      "d2": "Fire Wall",
+      "twin": "Fire Wall"
+    },
+    "Lightning Wall": {
+      "d2": "Fire Wall",
+      "r": 1,
+      "why": "Hellfire's copy of Fire Wall in lightning: same mana, same make-up"
+    },
+    "Ring of Fire": {
+      "d2": "Fire Wall",
+      "r": 0.5,
+      "why": "Hellfire builds it from Fire Wall pieces at half the Lightning Wall damage"
+    },
+    "Flash": {
+      "d2": "Nova",
+      "twin": "Nova"
+    },
+    "Elemental": {
+      "d2": "Fire Ball",
+      "twin": "Fireball"
+    },
+    "Immolation": {
+      "d2": "Fire Ball",
+      "twin": "Fireball",
+      "why": "a ring of fireballs, each a Fireball"
+    },
+    "Guardian": {
+      "d2": "Hydra",
+      "r": 1
+    },
+    "Apocalypse": {
+      "d2": "Meteor",
+      "r": 1,
+      "why": "the book's last and strongest spell, on par with Diablo II's"
+    },
+    "Blood Star": {
+      "d2": "Bone Spear",
+      "r": 1
+    },
+    "max_strength": 1.5
+  }
+}

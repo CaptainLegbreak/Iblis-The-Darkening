@@ -177,7 +177,36 @@ player's machine; nothing it produces is committed (README, "No game files").
        which, and the magic / unique odds, are layer 3.
      For this, `tools/exetables.py` also reads each item's unique-base id and names the unique items' powers
      (labels voted from the paired DevilutionX rows; power 44 is the inventory picture).
-   - Next: layer 2 for spells, then layer 3 from the design docs.
+   - **Game data, layer 2 (translate), spells: done (2026-11-30, `tools/translate_spells.py` +
+     `rules/spells.json`).** All 51 Diablo I and Hellfire spells as Diablo II skill rows (skills.tsv, plus
+     skill_levels.tsv and spells_report.txt for checking):
+     - **Damage follows a Diablo II model skill.** Each damage spell takes the damage and mana of the Diablo II
+       skill closest to it in role (its namesake where there is one: Fire Bolt, Charged Bolt, Lightning, Chain
+       Lightning, Fire Ball, Nova, Holy Bolt, Inferno, Fire Wall; otherwise Hydra for Guardian, Meteor for
+       Apocalypse, Bone Spear for Blood Star, Nova for Flash, Fire Ball for Elemental and Immolation, Fire Wall
+       for Flame Wave, Lightning Wall and Ring of Fire) at every skill level, times its strength against its
+       Diablo I twin measured from Diablo I's own formulas at character level 20, spell level 10 (Flash 0.48 of
+       Nova, Flame Wave 2.5 of Fire Wall capped at 1.5, Ring of Fire half of Lightning Wall). A first pass that
+       converted Diablo I's own curves put Fireball and Nova at four to ten times Diablo II's at level 20
+       (Diablo I's +1/8 per spell level compounds), so the curves are Diablo II's.
+     - **What stays Diablo I's:** the formulas are recorded for each spell (`formulas`), the requirement follows
+       Diablo I's book order (book level 1 to 19 onto Diablo II's tiers 1 to 30: Lightning needs 6, Nova 24,
+       Apocalypse 30), the missiles and graphics are Diablo I's, and so are the behaviours (Holy Bolt hurts only
+       undead, Bone Spirit takes a third of the target's life, Blood Star and Bone Spirit cost life).
+     - **Trees, from the design:** the shared book holds 20 (the fire and lightning spells, Blood Star, Bone
+       Spirit, Town Portal, Item Repair, Staff Recharge, the restored Blood Ritual and Invisibility, and
+       Hellfire's Immolation, Lightning Wall and Ring of Fire, the last two proposed for the Rogue's trap tree);
+       Sorcerer 9, Monk 6, Warrior 5, Rogue 3; Hellfire's Mana, Magi, Jester and the five runes stay scrolls and
+       runes. The design counts 19 book spells; the twentieth is Immolation, Hellfire's, not yet placed by the
+       owner.
+     - **Staff charges** on uniques now point at these skills (Gleamsong: Phasing, Thundercall: Lightning, The
+       Protector: Healing, Naj's Puzzler: Teleport, Mindcry: Guardian, Rod of Onan: Golem).
+     For this, `tools/exetables.py` also reads the missile table (found by its shape: no strings) and the
+     missile graphics table (`discover-missiles`, and missile_sprites in `discover`). Not extracted yet: the
+     object table (chests, shrines, doors), which keeps its file names in a separate list.
+   - Next: layer 3 from the design docs (which monster drops what and the magic / unique odds, signatures for
+     the three uniques closest to their Diablo II namesakes, spellbook prices, the Hellfire Torch line, the
+     class skill trees), and the object table.
 5. **In the engine** (after Iblis Engine reaches 1.14d parity, per its architecture decision that registries come
    after parity): a Diablo I item box for items marked d1Tooltip, Diablo I ground labels for d1Label, Diablo I
    palettes for Darkening graphics in every area, the new item stats in `rules/stats.json`, Old Tristram loaded as a real level behind the Black Reliquary portal
