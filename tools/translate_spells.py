@@ -185,6 +185,12 @@ def main():
             row.update(mana=max(1, round(mana1 * mana_scale)), lvlmana=0)
         elif mana1 is None:
             row["d1ManaCost"] = "all"
+        if tree.startswith("book") and rules["requirements"]["tomes"].get("book_only"):
+            row["bookTier"] = row["reqlevel"]     # kept for ordering the book; tomes, not skill points, raise it
+            row["reqlevel"] = ""
+            row["raisedBy"] = "tomes"
+        else:
+            row["raisedBy"] = "skill points" if tree and not tree.startswith("item") else ""
         rows.append(row)
 
     for lv in levels:

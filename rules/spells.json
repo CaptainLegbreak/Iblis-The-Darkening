@@ -171,9 +171,10 @@
       "Doom Serpents": 24
     },
     "tomes": {
-      "about": "Reading a spellbook (tome) to raise a book spell, as in Diablo I, is gated the Diablo I way instead: by Diablo I's Magic requirement, read as Energy one for one (both games start a caster at 35). Firebolt 15, Fireball 48, Nova 87, Apocalypse 149. The skill-point level requirement above doesn't apply to reading. Whether a book spell can be raised by both skill points and tomes is the design's open question (section 6.2 says tomes raise them).",
+      "about": "Spells in the shared book are raised only by reading tomes, never with skill points (owner, 2026-11-30), so they have no level requirement; reading a tome is gated the Diablo I way, by Diablo I's Magic requirement read as Energy one for one (both games start a caster at 35): Firebolt 15, Fireball 48, Nova 87, Apocalypse 149. Class-tree spells are bought with skill points and gated by reqlevel.",
       "stat": "Energy",
-      "scale": 1
+      "scale": 1,
+      "book_only": true
     }
   },
   "trees": {
