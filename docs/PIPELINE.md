@@ -35,14 +35,17 @@ player's machine; nothing it produces is committed (README, "No game files").
    doesn't divide evenly. Either (a) re-cut Diablo I's rendered floors and walls into Diablo II tiles at
    conversion time (no engine change, but seams and walls need care), or (b) teach Iblis Engine a Diablo I tile
    grid for Darkening levels (faithful and simpler art, but engine work).
-2. **Player graphics.** Diablo I draws each class as whole sprites per armour weight and weapon mix; Diablo II
-   layers head, torso, arms, legs and weapons. Either (a) a "whole-sprite player" mode in the engine that picks
+2. **Player graphics.** Diablo I has no layers: each class is drawn as full-body sprites, one set per armour weight
+   (light, medium, heavy) and weapon mix, for every animation and direction. Diablo II layers head, torso, arms,
+   legs and weapons. Either (a) a "whole-sprite player" mode in the engine that picks
    the sprite set from the worn gear, or (b) split Diablo I's sprites into layers at conversion time (hard,
    lossy).
-3. **Palettes.** Per-level palettes in the engine (faithful), or one palette per Darkening "act" (fewer engine
-   changes, colours shift).
-4. **Resolution.** Diablo I is 640x480; Iblis Engine offers resolution options. Darkening levels at the player's
-   resolution (more of the map visible than in Diablo I) or a fixed 640x480-like view.
+3. **Palettes.** The owner remembers one palette for the whole game. The archives have a PAL file per tileset
+   (and several for some), and Caves and Hell animate part of theirs. Step 2 settles it from the files: which
+   colour ranges differ between the PALs and which are shared. Then: per-level palettes in the engine (faithful),
+   or one palette per Darkening "act".
+4. **Resolution: decided (owner, 2026-11-30).** Fixed and adjustable, as in DevilutionX and Iblis Engine: the
+   player picks the resolution, as for the rest of the game.
 
 ## Open questions
 
