@@ -63,6 +63,12 @@ def d2_mana(row, n):
     return (num(row.get("mana")) + num(row.get("lvlmana")) * (n - 1)) * 2 ** num(row.get("manashift"), 8) / 256
 
 
+def magic_req(sp):
+    """Diablo I's Magic requirement to learn the spell from a book (none when the program stores -1)."""
+    v = num(sp.get("minIntelligence"))
+    return v if 0 < v < 2 ** 31 else 0
+
+
 def tier_for(rules, sp):
     req = rules["requirements"]
     lvl = num(sp["bookLevel"]) if num(sp["bookLevel"]) > 0 else num(sp["staffLevel"])
@@ -142,7 +148,9 @@ def main():
                "EType": {"fire": "fire", "ltng": "ltng", "mag": "mag", "phys": ""}.get(f.get("element", ""), ""),
                "manashift": 8, "d1Spell": 1, "d1Id": sp["id"], "d1ManaCost": sp["manaCost"],
                "d1ManaPerLevel": sp["manaMultiplier"], "d1MinMana": sp["minMana"], "d1BookLevel": sp["bookLevel"],
-               "d1StaffLevel": sp["staffLevel"], "d1MinIntelligence": sp.get("minIntelligence", ""),
+               "d1StaffLevel": sp["staffLevel"], "d1MinMagic": magic_req(sp),
+               "tomeReq" + rules["requirements"]["tomes"]["stat"]: (
+                   round(magic_req(sp) * rules["requirements"]["tomes"]["scale"]) if magic_req(sp) else ""),
                "d1Targeted": sp["targeted"], "d1TownSpell": sp["townSpell"],
                "d1Missiles": ",".join(x["id"] for x in m if x),
                "d1MissileGraphics": ",".join(sprites.get(num(x["graphic"]), "") for x in m if x and num(x["graphic"]) != 255),

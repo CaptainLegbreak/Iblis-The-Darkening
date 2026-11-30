@@ -191,7 +191,8 @@ player's machine; nothing it produces is committed (README, "No game files").
        (Diablo I's +1/8 per spell level compounds), so the curves are Diablo II's.
      - **What stays Diablo I's:** the formulas are recorded for each spell (`formulas`), the requirement follows
        Diablo I's book order (book level 1 to 19 onto Diablo II's tiers 1 to 30: Lightning needs 6, Nova 24,
-       Apocalypse 30), the missiles and graphics are Diablo I's, and so are the behaviours (Holy Bolt hurts only
+       Apocalypse 30; the level before skill points can be spent on it, owner 2026-11-30; reading a tome stays
+       gated by Diablo I's Magic requirement, as Energy: Firebolt 15, Nova 87, Apocalypse 149), the missiles and graphics are Diablo I's, and so are the behaviours (Holy Bolt hurts only
        undead, Bone Spirit takes a third of the target's life, Blood Star and Bone Spirit cost life).
      - **Trees, from the design:** the shared book holds 20 (the fire and lightning spells, Blood Star, Bone
        Spirit, Town Portal, Item Repair, Staff Recharge, the restored Blood Ritual and Invisibility, and

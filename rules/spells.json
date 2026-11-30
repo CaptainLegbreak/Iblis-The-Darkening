@@ -144,7 +144,7 @@
     "d2_slvl_max": 20
   },
   "requirements": {
-    "about": "Diablo I's book level (the depth where its book can be found; the staff level when there is no book) maps linearly onto Diablo II's skill tiers, then to the nearest tier: book level 1 is a level 1 skill, book level 19 (Apocalypse) a level 30 skill. Spells with no book or staff level take a fixed requirement: Diablo I's class skills (Identify, Trap Disarm, Rage, Search) and Item Repair and Staff Recharge are there from level 1, as in Diablo I; Infravision 6; the unused spells restored as tomes and skills by our choice: Blood Ritual 12, Invisibility 18, Etherealize and Doom Serpents 24.",
+    "about": "reqlevel is the level a character needs before skill points can be spent on the skill in its tree (owner, 2026-11-30), as in Diablo II. Diablo I's book level (the depth where its book can be found; the staff level when there is no book) maps linearly onto Diablo II's skill tiers, then to the nearest tier: book level 1 is a level 1 skill, book level 19 (Apocalypse) a level 30 skill. Spells with no book or staff level take a fixed requirement: Diablo I's class skills (Identify, Trap Disarm, Rage, Search) and Item Repair and Staff Recharge are there from level 1, as in Diablo I; Infravision 6; the unused spells restored as tomes and skills by our choice: Blood Ritual 12, Invisibility 18, Etherealize and Doom Serpents 24.",
     "tiers": [
       1,
       6,
@@ -169,6 +169,11 @@
       "Invisibility": 18,
       "Etherealize": 24,
       "Doom Serpents": 24
+    },
+    "tomes": {
+      "about": "Reading a spellbook (tome) to raise a book spell, as in Diablo I, is gated the Diablo I way instead: by Diablo I's Magic requirement, read as Energy one for one (both games start a caster at 35). Firebolt 15, Fireball 48, Nova 87, Apocalypse 149. The skill-point level requirement above doesn't apply to reading. Whether a book spell can be raised by both skill points and tomes is the design's open question (section 6.2 says tomes raise them).",
+      "stat": "Energy",
+      "scale": 1
     }
   },
   "trees": {
