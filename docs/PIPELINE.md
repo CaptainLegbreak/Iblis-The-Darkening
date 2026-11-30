@@ -52,6 +52,13 @@ player's machine; nothing it produces is committed (README, "No game files").
    - **Sounds and video: done (`tools/extract_media.py`).** 1,408 WAVs and 11 Smacker videos (402 MB), all plain
      PCM (mostly 22 kHz mono 8-bit) and SMK2, which Diablo II plays as they are: extracted, not converted. Where
      Diablo I and Hellfire have a sound of the same name, Diablo I's is taken.
+   - **Menu art: done (`tools/convert_ui.py`).** The 89 front-end pictures (title, main menus of Diablo and
+     Hellfire, hero select and creation, multiplayer screens, buttons, scroll bars, logos, cursor, the menu fonts)
+     to DC6 in out/d2/ui_art/, each with its own palette, and the four font width tables. The in-game art was
+     already in the sprite conversion: the control panel, spell icons (ctrlpan\spelicon, data\spelicon,
+     spelli2), spellbook, inventory, character and quest panels, the in-game fonts, item graphics, and all spell
+     effects (380 missile files). Not converted: 13 GIFs in levels\l4data, which are developer leftovers the
+     game never loads.
    - Next: the Darkening data tables (monsters, items, spells, quests under `darkening:`, with frame timings
      retimed from 20 to 25 ticks); then the engine side (whole-sprite players, the Diablo I tile layer).
 5. **In the engine** (after Iblis Engine reaches 1.14d parity, per its architecture decision that registries come
@@ -80,7 +87,19 @@ player's machine; nothing it produces is committed (README, "No game files").
    full palettes for full-screen pictures, and the grey `*palg.pal` variants replace almost everything.
    Still to decide: keep the per-tileset lower half in the engine (faithful; the sprites need nothing, since they
    only use the shared half), or bake each level's tiles to one palette per Darkening "act".
-4. **Resolution: decided (owner, 2026-11-30).** Fixed and adjustable, as in DevilutionX and Iblis Engine: the
+5. **Animation timing: decided (owner, 2026-11-30): Diablo I's look, the engine's clock.** Diablo I's game ran at
+   20 ticks a second and Iblis Engine's runs at 25. The animations keep Diablo I's speed on screen while
+   everything they do runs on 25 ticks:
+   - A Diablo I frame held d ticks lasts d x 50 ms. Each animation gets Diablo II's own fractional frame rate
+     (frames advance by a fraction of a frame per tick, in 256ths): 256 x 20/25 / d = 204.8 / d, so a 10-frame
+     swing that took 500 ms still takes 500 ms. The extra frames are not invented and none are dropped.
+   - What an action does (the hit, the spell's release, the end of a step) is keyed to the frame it happens on,
+     as in both games, so it happens at the same moment as in Diablo I, to within one engine tick (40 ms).
+   - On a 25-per-second clock a 50 ms frame shows for one or two ticks in turn (40, 40, 40, 80 ms in a 200 ms
+     cycle). The renderer can remove even that by choosing the frame from real elapsed time between ticks;
+     that is engine work for the whole-sprite mode (decision 2), and the data is the same either way.
+   - Movement speed is per second, not per tick, so walking covers the same ground per second as in Diablo I.
+6. **Resolution: decided (owner, 2026-11-30).** Fixed and adjustable, as in DevilutionX and Iblis Engine: the
    player picks the resolution, as for the rest of the game.
 
 ## What the owner's files hold (step 1, 2026-11-30)
