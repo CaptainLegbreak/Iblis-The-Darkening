@@ -1,23 +1,23 @@
 {
   "about": "Layer 2 rules for monsters: how Diablo I's monster numbers become Diablo II monstats values. Read by tools/translate_monsters.py. Every number here is ours (design), not game data; change them and re-run.",
   "level_map": {
-    "about": "Diablo I's monster level (mLevel: 1 for a Zombie, about 30 for Diablo's company, 40 for Na-Krul) to Diablo II monster level per difficulty, linearly: level = from + (d1_level - 1) * per_level, then clamped. Normal starts where the Black Reliquary is found (the Countess, around level 11) and ends near Act III; Nightmare and Hell follow Diablo II's own bands.",
+    "about": "A Diablo I monster level (the usual monster level of a dungeon level: about 1 in the first Cathedral level, 8-14 in the Catacombs, 15-22 in the Caves, 24-29 in Hell; each monster sits at its dungeon's level moved part of the way toward its own, see 'spread') to a Diablo II monster level per difficulty, linearly: level = from + (d1_level - 1) * per_level, then clamped. The Darkening runs parallel to Diablo II (owner, 2026-11-30): it is entered from the Countess, so each difficulty starts near Diablo II's Cathedral (Normal 11, Nightmare 40, Hell 75), and the dungeons climb alongside Diablo II's acts: the Catacombs with Act II, the Caves with Act III, Hell with Act IV and Diablo at Diablo II's Diablo; Hellfire's Hive and Crypt sit with the Caves and Hell, as they do in Hellfire. A player can do some Tristram quests, go back to Diablo II when they fall behind, and return. In Nightmare and Hell, Diablo II uses the area's level for every monster; out/d2/tables/darkening_levels.tsv gives each dungeon level's area level, with the nearest Diablo II areas.",
     "normal": {
       "from": 11,
-      "per_level": 0.69,
+      "per_level": 0.62,
       "min": 1,
-      "max": 50
+      "max": 40
     },
     "nightmare": {
       "from": 40,
-      "per_level": 0.62,
+      "per_level": 0.65,
       "min": 36,
-      "max": 70
+      "max": 66
     },
     "hell": {
-      "from": 70,
-      "per_level": 0.4,
-      "min": 67,
+      "from": 75,
+      "per_level": 0.36,
+      "min": 68,
       "max": 87
     }
   },
@@ -94,5 +94,7 @@
       "The Dark Lord": "diablo",
       "Na-Krul": "diablo"
     }
-  }
+  },
+  "spread": 0.4,
+  "spread_about": "How far a monster's level moves from its dungeon's usual level toward its own Diablo I level (0: every monster at its dungeon's level, 1: its own level). The relative-strength rule still keeps its stats relative to its own Diablo I level."
 }

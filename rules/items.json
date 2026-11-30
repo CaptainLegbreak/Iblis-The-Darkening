@@ -1,82 +1,627 @@
 {
   "about": "Layer 2 rules for items: how Diablo I's item bases, prefixes, suffixes and unique items become rows in Diablo II's weapons, armor, misc, magicprefix, magicsuffix, uniqueitems and treasureclassex columns. Read by tools/translate_items.py. Every number here is ours (design), not game data; change them and re-run.",
-
   "levels": {
-    "about": "Item, affix and unique levels use the Normal column of rules/monsters.json's level map, the same one monsters use, so a Diablo I monster of level n still drops what Diablo I let it drop. Nightmare and Hell monsters are higher level and can roll everything, as in Diablo II.",
+    "about": "Base items keep Diablo I's order: their normal tier uses the Normal column of rules/monsters.json's level map, the same as monsters. Affix and unique levels come from 'balance'.",
     "from": "monsters.json:level_map.normal"
   },
-
   "bases": {
     "about": "62 Diablo I bases share a name with a Diablo II base. For damage, armour, strength and dexterity requirements, durability and price, the tool fits one factor per stat: the median of Diablo II value / Diablo I value over those pairs. Every Diablo I base is multiplied by those factors, so the whole set moves to Diablo II's scale together and keeps Diablo I's own spread. A number set in 'factors' replaces the fitted one. The matching Diablo II code is kept in d2Match for reference; its stats are not used.",
     "factors": {},
     "code_prefix": "d",
     "types": {
-      "Sword": "swor", "Axe": "axe", "Bow": "bow", "Mace": "mace", "Staff": "staf",
-      "Shield": "shie", "Helm": "helm", "LightArmor": "tors", "MediumArmor": "tors", "HeavyArmor": "tors",
-      "Ring": "ring", "Amulet": "amul", "Gold": "gold"
+      "Sword": "swor",
+      "Axe": "axe",
+      "Bow": "bow",
+      "Mace": "mace",
+      "Staff": "staf",
+      "Shield": "shie",
+      "Helm": "helm",
+      "LightArmor": "tors",
+      "MediumArmor": "tors",
+      "HeavyArmor": "tors",
+      "Ring": "ring",
+      "Amulet": "amul",
+      "Gold": "gold"
     },
-    "club_names": ["Club", "Spiked Club"],
+    "club_names": [
+      "Club",
+      "Spiked Club"
+    ],
     "misc_types": {
-      "HEAL": "hpot", "FULLHEAL": "hpot", "MANA": "mpot", "FULLMANA": "mpot", "REJUV": "rpot", "FULLREJUV": "rpot",
-      "ELIXSTR": "elix", "ELIXMAG": "elix", "ELIXDEX": "elix", "ELIXVIT": "elix",
-      "SCROLL": "scro", "SCROLLT": "scro", "BOOK": "book", "RING": "ring", "AMULET": "amul"
+      "HEAL": "hpot",
+      "FULLHEAL": "hpot",
+      "MANA": "mpot",
+      "FULLMANA": "mpot",
+      "REJUV": "rpot",
+      "FULLREJUV": "rpot",
+      "ELIXSTR": "elix",
+      "ELIXMAG": "elix",
+      "ELIXDEX": "elix",
+      "ELIXVIT": "elix",
+      "SCROLL": "scro",
+      "SCROLLT": "scro",
+      "BOOK": "book",
+      "RING": "ring",
+      "AMULET": "amul"
     },
     "quest_type": "ques",
     "misc_default": "misc",
-    "shield_block": {"about": "Diablo I shields have no block value of their own (block comes from class, level and dexterity). A shield takes its Diablo II namesake's block, or this default.", "default": 20}
+    "shield_block": {
+      "about": "Diablo I shields have no block value of their own (block comes from class, level and dexterity). A shield takes its Diablo II namesake's block, or this default.",
+      "default": 20
+    }
   },
-
   "affixes": {
-    "about": "Diablo I's item types to Diablo II item types (itype) for magicprefix/magicsuffix. Diablo I gives staves their own affixes, so melee weapons exclude staves.",
-    "itypes": {"Weapon": ["mele"], "Bow": ["miss"], "Staff": ["staf"], "Armor": ["tors", "helm"], "Shield": ["shld"], "Misc": ["ring", "amul"]},
-    "etypes": {"Weapon": ["staf"]},
+    "about": "Diablo I's item types to Diablo II item types (itype) for magicprefix/magicsuffix. Diablo I gives staves their own affixes, so melee weapons exclude staves. Levels and requirements come from 'balance' below.",
+    "itypes": {
+      "Weapon": [
+        "mele"
+      ],
+      "Bow": [
+        "miss"
+      ],
+      "Staff": [
+        "staf"
+      ],
+      "Armor": [
+        "tors",
+        "helm"
+      ],
+      "Shield": [
+        "shld"
+      ],
+      "Misc": [
+        "ring",
+        "amul"
+      ]
+    },
+    "etypes": {
+      "Weapon": [
+        "staf"
+      ]
+    },
     "frequency": 1,
     "cursed_spawnable": 1
   },
-
   "powers": {
-    "about": "Each Diablo I power (IPL_*) to Diablo II properties. A plain entry is a list of properties; value = Diablo I value * scale, negated for curses (sign -1). Kinds: 'tohit_damp' adds att% from Diablo I's table keyed by the damage roll's low end; 'set_*' turn a unique's fixed value into the difference from its base item; 'drop' keeps the power out (graphics). Powers that map to 'd1_<NAME>' have no Diablo II property; they are kept under that code and listed in out/d2/tables/items_unmapped.txt for layer 3 or the engine.",
+    "about": "Each Diablo I power (IPL_*) to Diablo II properties. A plain entry is a list of properties; value = Diablo I value * scale, negated for curses (sign -1). Kinds: 'tohit_damp' adds att% from Diablo I's table keyed by the damage roll's low end; 'set_*' turn a unique's fixed value into the difference from its base item; 'drop' keeps the power out (graphics). Powers that map to 'd1_<NAME>' have no Diablo II property; they are kept under that code and listed in out/d2/tables/items_unmapped.txt for layer 3 or the engine. An entry can also be split by game ({\"diablo\": [...], \"hellfire\": [...]}) where Hellfire changed what a power does: of piercing lowers target armour by points in Diablo but by 25/50/75 % in Hellfire; Blitzen, Thunderclap and Flambeau reuse old powers for lightning arrows, charged bolts on hit and fire arrows. 'add' is added after scaling; 'table' maps the Diablo I value to the Diablo II one. Approximations, to tune in play: drain life (about 1.25 life a second in Diablo I) as -5 life regeneration; Diablo's flat armour piercing as 2.5 % per point; Thunderclap as a level 1 Charged Bolt on every hit (three bolts, as in Hellfire). Staff spells become charges of the Darkening's own version of the spell ('darkening:<spell>'), defined when the spells are translated. To-hit: Diablo I's '+% to hit' is a chance; Diablo II's same-named affixes (Bronze to Strange, Sharp to King's) give flat attack rating instead. scale 'fit' measures that conversion from the affixes both games share by name, so a Diablo I King's gives about what Diablo II's King's gives. Diablo I's '+n spell levels' (Angel's, Arch-Angel's) becomes +n to the Darkening's shared spellbook tree, measured against Diablo II's +skill-tree affixes.",
     "map": {
-      "TOHIT": [{"code": "att%"}], "TOHIT_CURSE": [{"code": "att%", "sign": -1}],
-      "DAMP": [{"code": "dmg%"}], "DAMP_CURSE": [{"code": "dmg%", "sign": -1}],
-      "TOHIT_DAMP": [{"code": "dmg%"}, {"kind": "tohit_damp"}], "TOHIT_DAMP_CURSE": [{"code": "dmg%", "sign": -1}, {"kind": "tohit_damp", "sign": -1}],
-      "ACP": [{"code": "ac%"}], "ACP_CURSE": [{"code": "ac%", "sign": -1}],
-      "FIRERES": [{"code": "res-fire"}], "LIGHTRES": [{"code": "res-ltng"}], "MAGICRES": [{"code": "res-mag"}], "ALLRES": [{"code": "res-all"}],
-      "FIRERES_CURSE": [{"code": "res-fire", "sign": -1}], "LIGHTRES_CURSE": [{"code": "res-ltng", "sign": -1}], "MAGICRES_CURSE": [{"code": "res-mag", "sign": -1}],
-      "SPLLVLADD": [{"code": "allskills"}],
-      "FIREDAM": [{"code": "dmg-fire"}], "LIGHTDAM": [{"code": "dmg-ltng"}],
-      "FIRE_ARROWS": [{"code": "dmg-fire"}], "LIGHT_ARROWS": [{"code": "dmg-ltng"}],
-      "STR": [{"code": "str"}], "STR_CURSE": [{"code": "str", "sign": -1}],
-      "MAG": [{"code": "enr"}], "MAG_CURSE": [{"code": "enr", "sign": -1}],
-      "DEX": [{"code": "dex"}], "DEX_CURSE": [{"code": "dex", "sign": -1}],
-      "VIT": [{"code": "vit"}], "VIT_CURSE": [{"code": "vit", "sign": -1}],
-      "ATTRIBS": [{"code": "all-stats"}], "ATTRIBS_CURSE": [{"code": "all-stats", "sign": -1}],
-      "GETHIT": [{"code": "red-dmg"}], "GETHIT_CURSE": [{"code": "red-dmg", "sign": -1}],
-      "LIFE": [{"code": "hp"}], "LIFE_CURSE": [{"code": "hp", "sign": -1}],
-      "MANA": [{"code": "mana"}], "MANA_CURSE": [{"code": "mana", "sign": -1}],
-      "DUR": [{"code": "dur%"}], "DUR_CURSE": [{"code": "dur%", "sign": -1}],
-      "INDESTRUCTIBLE": [{"code": "indestruct", "fixed": 1}],
-      "LIGHT": [{"code": "light"}], "LIGHT_CURSE": [{"code": "light", "sign": -1}],
-      "THORNS": [{"code": "thorns"}],
-      "KNOCKBACK": [{"code": "knock", "fixed": 1}],
-      "STEALMANA": [{"code": "manasteal"}], "STEALLIFE": [{"code": "lifesteal"}], "RNDSTEALLIFE": [{"code": "lifesteal", "fixed_range": [3, 5]}],
-      "FASTATTACK": [{"code": "swing2", "scale": 10}], "FASTRECOVER": [{"code": "balance2", "scale": 10}], "FASTBLOCK": [{"code": "block2", "scale": 30}],
-      "DAMMOD": [{"code": "dmg-min"}, {"code": "dmg-max"}],
-      "NOMINSTR": [{"code": "ease", "fixed": -100}],
-      "3XDAMVDEM": [{"code": "dmg-demon", "fixed": 200}],
-      "AC_CURSE": [{"code": "ac", "sign": -1}],
-      "SETDAM": [{"kind": "set_damage"}], "SETAC": [{"kind": "set_ac"}], "SETDUR": [{"kind": "set_dur"}],
-      "INVCURS": [{"kind": "drop"}]
+      "TOHIT": [
+        {
+          "code": "att",
+          "scale": "fit"
+        }
+      ],
+      "TOHIT_CURSE": [
+        {
+          "code": "att",
+          "scale": "fit",
+          "sign": -1
+        }
+      ],
+      "DAMP": [
+        {
+          "code": "dmg%"
+        }
+      ],
+      "DAMP_CURSE": [
+        {
+          "code": "dmg%",
+          "sign": -1
+        }
+      ],
+      "TOHIT_DAMP": [
+        {
+          "code": "dmg%"
+        },
+        {
+          "kind": "tohit_damp",
+          "code": "att",
+          "scale": "fit"
+        }
+      ],
+      "TOHIT_DAMP_CURSE": [
+        {
+          "code": "dmg%",
+          "sign": -1
+        },
+        {
+          "kind": "tohit_damp",
+          "code": "att",
+          "scale": "fit",
+          "sign": -1
+        }
+      ],
+      "ACP": [
+        {
+          "code": "ac%"
+        }
+      ],
+      "ACP_CURSE": [
+        {
+          "code": "ac%",
+          "sign": -1
+        }
+      ],
+      "FIRERES": [
+        {
+          "code": "res-fire"
+        }
+      ],
+      "LIGHTRES": [
+        {
+          "code": "res-ltng"
+        }
+      ],
+      "MAGICRES": [
+        {
+          "code": "res-mag"
+        }
+      ],
+      "ALLRES": [
+        {
+          "code": "res-all"
+        }
+      ],
+      "FIRERES_CURSE": [
+        {
+          "code": "res-fire",
+          "sign": -1
+        }
+      ],
+      "LIGHTRES_CURSE": [
+        {
+          "code": "res-ltng",
+          "sign": -1
+        }
+      ],
+      "MAGICRES_CURSE": [
+        {
+          "code": "res-mag",
+          "sign": -1
+        }
+      ],
+      "SPLLVLADD": [
+        {
+          "code": "skilltab",
+          "param": "darkening:spellbook"
+        }
+      ],
+      "FIREDAM": [
+        {
+          "code": "dmg-fire"
+        }
+      ],
+      "LIGHTDAM": [
+        {
+          "code": "dmg-ltng"
+        }
+      ],
+      "FIRE_ARROWS": [
+        {
+          "code": "dmg-fire"
+        }
+      ],
+      "LIGHT_ARROWS": [
+        {
+          "code": "dmg-ltng"
+        }
+      ],
+      "STR": [
+        {
+          "code": "str"
+        }
+      ],
+      "STR_CURSE": [
+        {
+          "code": "str",
+          "sign": -1
+        }
+      ],
+      "MAG": [
+        {
+          "code": "enr"
+        }
+      ],
+      "MAG_CURSE": [
+        {
+          "code": "enr",
+          "sign": -1
+        }
+      ],
+      "DEX": [
+        {
+          "code": "dex"
+        }
+      ],
+      "DEX_CURSE": [
+        {
+          "code": "dex",
+          "sign": -1
+        }
+      ],
+      "VIT": [
+        {
+          "code": "vit"
+        }
+      ],
+      "VIT_CURSE": [
+        {
+          "code": "vit",
+          "sign": -1
+        }
+      ],
+      "ATTRIBS": [
+        {
+          "code": "all-stats"
+        }
+      ],
+      "ATTRIBS_CURSE": [
+        {
+          "code": "all-stats",
+          "sign": -1
+        }
+      ],
+      "GETHIT": [
+        {
+          "code": "red-dmg"
+        }
+      ],
+      "GETHIT_CURSE": [
+        {
+          "code": "red-dmg",
+          "sign": -1
+        }
+      ],
+      "LIFE": [
+        {
+          "code": "hp"
+        }
+      ],
+      "LIFE_CURSE": [
+        {
+          "code": "hp",
+          "sign": -1
+        }
+      ],
+      "MANA": [
+        {
+          "code": "mana"
+        }
+      ],
+      "MANA_CURSE": [
+        {
+          "code": "mana",
+          "sign": -1
+        }
+      ],
+      "DUR": [
+        {
+          "code": "dur%"
+        }
+      ],
+      "DUR_CURSE": [
+        {
+          "code": "dur%",
+          "sign": -1
+        }
+      ],
+      "INDESTRUCTIBLE": [
+        {
+          "code": "indestruct",
+          "fixed": 1
+        }
+      ],
+      "LIGHT": [
+        {
+          "code": "light"
+        }
+      ],
+      "LIGHT_CURSE": [
+        {
+          "code": "light",
+          "sign": -1
+        }
+      ],
+      "THORNS": [
+        {
+          "code": "thorns"
+        }
+      ],
+      "KNOCKBACK": [
+        {
+          "code": "knock",
+          "fixed": 1
+        }
+      ],
+      "STEALMANA": [
+        {
+          "code": "manasteal"
+        }
+      ],
+      "STEALLIFE": [
+        {
+          "code": "lifesteal"
+        }
+      ],
+      "RNDSTEALLIFE": [
+        {
+          "code": "lifesteal",
+          "fixed_range": [
+            3,
+            5
+          ]
+        }
+      ],
+      "FASTATTACK": [
+        {
+          "code": "swing2",
+          "scale": 10
+        }
+      ],
+      "FASTRECOVER": [
+        {
+          "code": "balance2",
+          "scale": 10
+        }
+      ],
+      "FASTBLOCK": [
+        {
+          "code": "block2",
+          "scale": 30
+        }
+      ],
+      "DAMMOD": [
+        {
+          "code": "dmg-min"
+        },
+        {
+          "code": "dmg-max"
+        }
+      ],
+      "NOMINSTR": [
+        {
+          "code": "ease",
+          "fixed": -100
+        }
+      ],
+      "3XDAMVDEM": [
+        {
+          "code": "dmg-demon",
+          "fixed": 200
+        }
+      ],
+      "AC_CURSE": [
+        {
+          "code": "ac",
+          "sign": -1
+        }
+      ],
+      "SETDAM": [
+        {
+          "kind": "set_damage"
+        }
+      ],
+      "SETAC": [
+        {
+          "kind": "set_ac"
+        }
+      ],
+      "SETDUR": [
+        {
+          "kind": "set_dur"
+        }
+      ],
+      "INVCURS": [
+        {
+          "kind": "drop"
+        }
+      ],
+      "TARGAC": {
+        "hellfire": [
+          {
+            "code": "reduce-ac",
+            "table": {
+              "1": 25,
+              "2": 50,
+              "3": 75
+            }
+          }
+        ],
+        "diablo": [
+          {
+            "code": "reduce-ac",
+            "scale": 2.5
+          }
+        ]
+      },
+      "CRYSTALLINE": [
+        {
+          "code": "dmg%",
+          "scale": 2,
+          "add": 140
+        },
+        {
+          "code": "dur%",
+          "sign": -1
+        }
+      ],
+      "DRAINLIFE": [
+        {
+          "code": "regen",
+          "fixed": -5
+        }
+      ],
+      "DOPPELGANGER": [
+        {
+          "code": "dmg%"
+        },
+        {
+          "kind": "tohit_damp",
+          "code": "att",
+          "scale": "fit"
+        },
+        {
+          "code": "d1_DOPPELGANGER",
+          "fixed": 1
+        }
+      ],
+      "DECAY": [
+        {
+          "code": "dmg%"
+        },
+        {
+          "code": "d1_DECAY",
+          "fixed": 1
+        }
+      ],
+      "ADDACLIFE": {
+        "hellfire": [
+          {
+            "code": "dmg-ltng"
+          }
+        ]
+      },
+      "ADDMANAAC": {
+        "hellfire": [
+          {
+            "code": "hit-skill",
+            "param": "Charged Bolt",
+            "fixed_range": [
+              100,
+              1
+            ]
+          }
+        ]
+      },
+      "FIREBALL": {
+        "hellfire": [
+          {
+            "code": "explosivearrow",
+            "fixed": 1
+          },
+          {
+            "code": "dmg-fire"
+          }
+        ]
+      },
+      "SPELL": [
+        {
+          "kind": "spell_charges"
+        }
+      ]
     },
     "tohit_damp": {
       "about": "Diablo I's to-hit bonus for the 'Sharp'..'Gladiator's' family, keyed by the damage range's low end (DAMP 20.. gives to-hit 1-5, and so on; the cursed Dull and Clumsy are keyed 25 and 50).",
-      "20": [1, 5], "25": [1, 5], "36": [6, 10], "51": [11, 15], "66": [16, 20], "81": [21, 30], "96": [31, 40], "111": [41, 50], "126": [51, 75], "151": [76, 100], "50": [6, 10]
+      "20": [
+        1,
+        5
+      ],
+      "25": [
+        1,
+        5
+      ],
+      "36": [
+        6,
+        10
+      ],
+      "51": [
+        11,
+        15
+      ],
+      "66": [
+        16,
+        20
+      ],
+      "81": [
+        21,
+        30
+      ],
+      "96": [
+        31,
+        40
+      ],
+      "111": [
+        41,
+        50
+      ],
+      "126": [
+        51,
+        75
+      ],
+      "151": [
+        76,
+        100
+      ],
+      "50": [
+        6,
+        10
+      ]
     }
   },
-
   "treasure_classes": {
     "about": "Diablo I picks any base whose level is at most the monster's level, weighted by its drop rate (0: never dropped at random, 2: twice as often). Diablo II's equivalent is a treasure class per level band; these are 'Darkening weap N', 'Darkening armo N' and 'Darkening misc N' for N = 3, 6, 9 ... like Diablo II's own weapN / armoN. Which class a monster uses, and the magic / unique odds, are layer 3.",
     "band": 3,
     "picks": 1
+  },
+  "balance": {
+    "about": "Diablo I items are balanced against Diablo II (owner, 2026-11-30): same power at the same level, reasonable level and stat requirements, high-end items rare and only from high-level areas. The tool measures Diablo II itself: for every property it reads Diablo II's magic affixes (those for weapons, armour, rings and amulets, any class) and finds the lowest level at which Diablo II gives at least each value (+40 % damage is a level-n affix, +100 life a level-m affix...). A Diablo I affix gets the level and requirement Diablo II would give its strongest property, so it shows up exactly when a Diablo II affix of the same power would. Values stay Diablo I's; a value no Diablo II level could carry (above max_level) is trimmed to what max_level allows, and the report lists it. Cursed affixes keep Diablo I's level and need no level. This table of affixes with a level per strength is also what Equilibrium's reforged magic items need, so the Darkening's affixes can join that system. Where Diablo II kept a Diablo I affix's name but expresses its property differently ('namesake_values': attack rating for Diablo I's to-hit), the Diablo I affix takes the Diablo II affix's numbers. Vitality and all attributes use Diablo II's strength curve (+1 to all attributes counted as +2 strength) (Diablo II magic items have no vitality or all-attribute affixes). An affix with no Diablo II curve keeps Diablo I's level and gets Diablo II's usual requirement for that level.",
+    "aliases": {
+      "swing1": "swing2",
+      "swing3": "swing2",
+      "balance1": "balance2",
+      "balance3": "balance2",
+      "block1": "block2",
+      "block3": "block2",
+      "vit": "str",
+      "all-stats": "str"
+    },
+    "max_level": 90,
+    "unique": {
+      "about": "Unique items take the spread of Diablo II's uniques: within weapons, armour and jewellery, Diablo I's uniques are ranked by power (their Diablo I price, which Diablo I sets from their powers) and get the level requirement Diablo II's uniques have at the same rank, an item level and rarity like Diablo II's at that requirement, and the highest tier of their base whose requirement they meet. So the weakest Diablo I unique is found where Diablo II's weakest are, and the strongest only drop from high-level monsters, as rare as Diablo II's best. (A score built from each property's Diablo II level was tried first; it explained only 5 % of Diablo II's own requirements, so ranking is used.)"
+    },
+    "skip_types": [
+      "jewl",
+      "char",
+      "scha",
+      "mcha",
+      "lcha"
+    ],
+    "namesake_values": [
+      "att"
+    ],
+    "param_curves": [
+      "skilltab"
+    ],
+    "alias_scale": {
+      "all-stats": 2
+    }
+  },
+  "tiers": {
+    "about": "Diablo I has one version of each base; Diablo II has normal, exceptional and elite. Each Diablo I base gets all three, so a Darkening item can stay a real choice against Diablo II's gear in Nightmare and Hell. A base with a Diablo II namesake follows its namesake's tiers (Short Sword -> Gladius -> Falcata: their levels, requirements and stat ratios); the others use the median ratios and level fits over all of Diablo II's tier families. The name stays the Diablo I name; the tier is shown on its own line in the Diablo I item box.",
+    "code_prefixes": {
+      "normal": "d",
+      "exceptional": "e",
+      "elite": "f"
+    },
+    "line": {
+      "normal": "",
+      "exceptional": "Exceptional",
+      "elite": "Elite"
+    }
+  },
+  "naming": {
+    "about": "Items with a Diablo II counterpart of the same name get a marker so the two are never confused (owner, 2026-11-30: 'Displaced' or 'Relic'; 'Displaced' chosen because Iblis: Relics is a mod name). Applies to bases that share a Diablo II base's name and to uniques that share a Diablo II unique's name (Windforce, The Grandfather, Harlequin Crest...).",
+    "marker": "Displaced",
+    "format": "{marker} {name}",
+    "aliases": {
+      "sabre": "saber",
+      "cap": "cap/hat",
+      "studded leather armor": "studded leather"
+    }
+  },
+  "presentation": {
+    "about": "Every Darkening item keeps its Diablo I look (owner, 2026-11-30): its Diablo I inventory picture (out/d2/darkening/inv/, one DC6 per picture, cut from Diablo I's objcurs) and, when hovered, Diablo I's item text box instead of Diablo II's, so the player sees at once which game it is from. The rows carry d1Tooltip = 1 for the engine; drawing that box is engine work.",
+    "inv_dir": "darkening\\inv"
   }
 }

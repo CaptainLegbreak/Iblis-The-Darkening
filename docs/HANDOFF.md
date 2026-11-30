@@ -25,8 +25,10 @@ For the chat that picks this up on the owner's PC. Read `README.md` and `docs/PI
   - `tools/translate_monsters.py` + `rules/monsters.json`: layer 2 for monsters, Diablo I's numbers as Diablo II
     monstats rows for Normal, Nightmare and Hell in `out/d2/tables/`. Reads monstats.txt and monlvl.txt from the
     owner's Diablo II 1.14d `patch_d2.mpq` (`Diablo Mod\Diablo II`); the rules are explained in PIPELINE.md.
-  - `tools/translate_items.py` + `rules/items.json`: layer 2 for items (bases, affixes, uniques, treasure classes)
-    in `out/d2/tables/`; powers Diablo II can't express go to `items_unmapped.txt`.
+    Also writes `darkening_levels.tsv`: each dungeon level's area level beside the nearest Diablo II areas.
+  - `tools/translate_items.py` + `rules/items.json`: layer 2 for items, balanced against Diablo II (bases in
+    three tiers, affixes and uniques at Diablo II levels, "Displaced" names, Diablo I pictures) in
+    `out/d2/tables/` and `out/d2/darkening/inv/`; `items_report.txt` lists the fits and every exception.
   - `tools/convert_levels.py`: tilesets, collision (SOL) and the 44 fixed layouts plus Old Tristram to
     `out/d2/levels/` (JSON). `tools/extract_media.py`: sounds, music, speech and videos to `out/d2/media/`.
 - **Where it runs:** the owner's PC, `Desktop\Diablo Mod\IBLIS_DARKENING_D1\work` (`tools\` is a copy of the

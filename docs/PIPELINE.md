@@ -79,14 +79,28 @@ player's machine; nothing it produces is committed (README, "No game files").
      monstats.txt columns, with Normal, Nightmare and Hell values, in out/d2/tables/ (monstats.tsv, plus
      monsters_effective.tsv: what the player meets after Diablo II's monlvl.txt scaling, for checking). The rules,
      all in the JSON file and changed there:
-     - **Level.** Diablo I's monster level maps linearly to a Diablo II level per difficulty: Normal 11-38 (starts
-       at the Countess, where the Black Reliquary drops), Nightmare 40-64, Hell 70-86.
+     - **Level: parallel to Diablo II (owner, 2026-11-30).** A player can do some Tristram quests, go back to
+       Diablo II when they fall behind, and return. Each dungeon level gets an area level from the Diablo I
+       monsters that live there, mapped so the Darkening climbs alongside Diablo II's acts (the full table, with
+       the nearest Diablo II areas, is out/d2/tables/darkening_levels.tsv):
+
+       | Darkening | Normal | Nightmare | Hell | Diablo II alongside |
+       |---|---|---|---|---|
+       | Cathedral 1-4 | 11-14 | 40-44 | 75-77 | Act I's Cathedral and Catacombs |
+       | Catacombs 1-4 | 15-19 | 44-48 | 77-80 | Act II |
+       | Caves 1-4 | 20-24 | 49-54 | 80-83 | Act III |
+       | Hell 1-4 | 25-28 | 55-58 | 83-85 | Act IV (Chaos Sanctuary 28 / 58 / 85) |
+       | Hive, Crypt | 24-26 | 54-56 | 83-84 | Hellfire's place: alongside the Caves and Hell |
+       | Diablo, Na-Krul | 40 | 62 | 94 | Diablo II's Diablo |
+
+       Each monster sits at its dungeon's level, moved 40 % of the way toward its own Diablo I level, so a
+       Black Knight is a little above its neighbours (level 25 in Normal) without jumping an act.
      - **Strength.** Each monster keeps its strength relative to Diablo I monsters of its level: its HP, damage,
        to-hit, armour and experience are divided by Diablo I's typical value at that level (fitted over all of
        Diablo I's monsters) and multiplied by Diablo II's typical base value (the median of Diablo II's regular
        monsters, read from the owner's 1.14d monstats.txt). Diablo II's own level table then scales them like any
-       Diablo II monster. A Zombie comes out at Diablo II level 11 with 15-28 HP; a Black Knight at level 27 with
-       160 HP (Diablo II's Doom Knight at 24: 123).
+       Diablo II monster. A Zombie comes out at Diablo II level 11 with 15-28 HP; a Black Knight at level 25 with
+       142 HP (Diablo II's Doom Knight at 24: 123).
      - **Unique monsters** get their own rows, marked boss, 2-3 levels above their base monster, with a higher
        ratio limit (40) so the Butcher stays a wall: 911 HP at level 13 in Normal (Andariel: 1,024 at 12).
      - **Final bosses are anchored.** Diablo I's Diablo is only about three times a level-30 monster, which in
@@ -96,38 +110,67 @@ player's machine; nothing it produces is committed (README, "No game files").
        become 50 / 100 % in Normal, 60 / 110 % in Nightmare, 75 / 125 % in Hell (Hell reads Diablo I's separate Hell
        flags).
      - **Animation.** Each mode's rate is 256 x 20 / 25 / (Diablo I delay + 1), decision 4.
-     Open for layer 3 or the owner: the Butcher in Hell comes out stronger than Hell Andariel (58,748 HP against
+     Open for layer 3 or the owner: the Butcher in Hell comes out stronger than Hell Andariel (65,778 HP against
      45,023); whether Lazarus should be anchored too; experience follows Diablo I's spread and is a little under
      Diablo II's at the same level.
    - **Game data, layer 2 (translate), items: done (2026-11-30, `tools/translate_items.py` +
-     `rules/items.json`).** Diablo I's item bases, prefixes, suffixes and unique items as rows in Diablo II's
-     weapons, armor, misc, magicprefix, magicsuffix and uniqueitems columns, plus treasure classes, in
-     out/d2/tables/ (Hellfire: 47 weapons, 35 armours, 84 misc, 86 prefixes, 98 suffixes, 110 uniques). The rules:
-     - **Levels** use the monsters' Normal level map, so a monster still drops what it dropped in Diablo I; affixes
-       above Diablo I's Normal range (Godly, King's...) need Nightmare or Hell monsters, as they did in Diablo I.
-     - **Bases** move to Diablo II's scale by one factor per stat, fitted over the 62 bases that both games have
-       (Short Sword, Full Plate Mail, Long War Bow...): armour x2.35, damage x1.25, strength x1.17, dexterity x0.81,
-       durability x0.80, price x2.29. Every Diablo I base keeps its own numbers relative to the others; the
-       Diablo II namesake is noted (d2Match) but its stats aren't used. Full Plate Mail: 141-176 defence
-       (Diablo II's: 150-161).
-     - **Prefixes and suffixes** keep their Diablo I values as Diablo II properties (King's: +151-175 % damage,
-       +76-100 % attack rating; Obsidian: +31-40 all resistances; of haste: +40 attack speed). Diablo I's to-hit
-       is a percentage, so it becomes Diablo II's percentage attack rating, which keeps its weight in Nightmare
-       and Hell. Cursed affixes (Tin, Dull...) stay, negative, as in Diablo I. No level requirements, as in
-       Diablo I.
-     - **Uniques** keep their powers; "sets damage / armour / durability" becomes the difference from the base.
-     - **23 Diablo I powers have no Diablo II property** (piercing, the Hellfire oddities like Jester's and
-       Doppelganger's, The Grandfather's one-handed grip, staff spells on uniques...). They are kept as d1_ codes
-       and listed with every item that uses them in out/d2/tables/items_unmapped.txt: work for the engine or
-       layer 3.
-     - **Treasure classes:** 'Darkening weap/armo/misc N' per 3 levels hold every base Diablo I would allow at
-       that level, weighted by Diablo I's drop rate. Which monster uses which, and the magic / unique odds, are
-       layer 3.
-     For this, `tools/exetables.py` now also reads each item's unique-base id and names the unique items'
-     powers (labels voted from the paired DevilutionX rows; power 44 is the inventory graphic).
+     `rules/items.json`), balanced against Diablo II (owner, 2026-11-30).** The owner's direction: Diablo I items
+     on par with Diablo II's, a real choice between the two at the same level, with Diablo II's kind of level and
+     stat requirements; high-end items rare and only from high-level areas; items with a Diablo II counterpart
+     marked; Diablo I's pictures and item box kept. Out: weapons, armor, misc, magicprefix, magicsuffix,
+     uniqueitems and treasure-class rows in out/d2/tables/, inventory pictures in out/d2/darkening/inv/, and
+     items_report.txt with every fit and exception. How:
+     - **Diablo II is the measuring stick.** For each property the tool reads Diablo II's own magic affixes (for
+       weapons, armour, rings and amulets, any class) and finds the lowest level at which Diablo II gives at least
+       a value: +81-100 life is a level-50 affix needing level 37, as Diablo II's "of the Whale". A Diablo I affix
+       keeps its Diablo I values and gets the level and requirement Diablo II would give its strongest property,
+       so it appears when a Diablo II affix of the same power would. King's (+151-175 % damage, +121-150 attack
+       rating) is level 41, requirement 33; Godly (+171-200 % defence) 45 / 38, as Diablo II's Godly; Obsidian
+       (+31-40 all resistances) 69 / 59; "of the zodiac" (+15-19 all attributes, trimmed from 20 because no
+       Diablo II level carries more) 90 / 80, a chase affix. This per-strength level table is also what
+       Equilibrium's reforged magic items need, so the Darkening's affixes can join that system.
+     - **To-hit becomes attack rating.** Diablo II kept Diablo I's to-hit affix names (Bronze to Strange, Sharp
+       to King's) but gives flat attack rating; those affixes take Diablo II's numbers, and the rest (Mithril,
+       Champion's...) the fitted conversion (x4).
+     - **Bases, three tiers each.** The normal tier is Diablo I's base moved to Diablo II's scale by one factor per
+       stat, fitted over the 67 bases both games share (armour x2.30, damage x1.24, price x2.36...). Exceptional
+       and elite versions follow the namesake's Diablo II family where there is one (Short Sword: requirement 0,
+       18, 42), otherwise the median over Diablo II's 165 families. The name stays Diablo I's; the tier is a line
+       in the item box. Full Plate Mail: 138-172 / 291-364 / 445-556 defence, requirement 0 / 25 / 64 (Diablo II's Full Plate
+       Mail, Chaos Armor, Shadow Plate: 150-161 / 315-342 / 446-557, 0 / 25 / 64).
+     - **Uniques** take the spread of Diablo II's uniques: within weapons, armour and jewellery, Diablo I's uniques
+       are ranked by power (their Diablo I price, which Diablo I sets from their powers) and get the requirement
+       Diablo II's uniques have at the same rank, then the highest tier of their base whose requirement they meet.
+       The Butcher's Cleaver needs level 19 on a normal Cleaver; Windforce 69 on an elite Long War Bow (Diablo
+       II's Windforce: 73); The Grandfather 87 on an elite Great Sword (Diablo II's: 81). Item level and rarity
+       follow Diablo II's uniques at that requirement, so the strong ones only drop from high-level monsters.
+       "Sets damage / armour / durability" becomes the difference from the chosen base.
+     - **"Displaced" (owner: 'Displaced' or 'Relic'; chosen 'Displaced' because Iblis: Relics is a mod name).**
+       The 67 bases that share a Diablo II base's name (Displaced Short Sword, Displaced Full Plate Mail...) and
+       the uniques that share a Diablo II unique's name (Displaced Windforce, Displaced The Grandfather,
+       Displaced Harlequin Crest...).
+     - **Diablo I look.** Every item keeps its Diablo I inventory picture (160 cut from objcurs, uniques with their
+       own) and carries d1Tooltip = 1: the engine draws Diablo I's item box for it instead of Diablo II's.
+       Still to do: the drop animations (Diablo I picks them per picture from a table in the program, to be read
+       like the others).
+     - **Hellfire's changed powers** are read per game: of piercing lowers armour by 25 / 50 / 75 % in Hellfire
+       (Diablo II's -% target defence), by points in Diablo; Blitzen's lightning arrows, Thunderclap's charged
+       bolts on hit and Flambeau's fire arrows map to lightning damage, a level 1 Charged Bolt on every hit and
+       explosive arrows. Crystalline (+200-280 % damage, -30-70 % durability), drain life (-5 life regeneration)
+       and Diablo I's "+n spell levels" (+n to the Darkening's spellbook tree) map too; unique staves' spells
+       become charges of the Darkening's own spells, filled in with the spells pass.
+     - **14 powers have no Diablo II property** (Jester's, peril, corruption, thieves, devastation, the
+       resistances-to-zero armours, Gladiator's Ring and Acolyte's Amulet, armour against demons and undead, The
+       Grandfather's one-handed grip, the Rift Bow's random arrow speed, Gnat Sting's three arrows, Plentiful and
+       Bountiful): kept as d1_ codes and listed in items_report.txt as new engine stats.
+     - **Treasure classes:** 'Darkening weap/armo/misc N' per 3 levels, every tier included. Which monster uses
+       which, and the magic / unique odds, are layer 3.
+     For this, `tools/exetables.py` also reads each item's unique-base id and names the unique items' powers
+     (labels voted from the paired DevilutionX rows; power 44 is the inventory picture).
    - Next: layer 2 for spells, then layer 3 from the design docs.
 5. **In the engine** (after Iblis Engine reaches 1.14d parity, per its architecture decision that registries come
-   after parity): Old Tristram loaded as a real level behind the Black Reliquary portal
+   after parity): a Diablo I item box for items marked d1Tooltip, the new item stats listed in
+   items_report.txt, Old Tristram loaded as a real level behind the Black Reliquary portal
    (`BLACK_RELIQUARY_OLD_TRISTRAM_ROUTING_SPEC.md`), then the fixed quest levels, then the generators.
 
 ## Decisions for the owner

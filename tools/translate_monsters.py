@@ -9,6 +9,8 @@ and the rules in rules/monsters.json. Writes, under out/d2/tables/:
                         animation columns for Iblis Engine
   monsters_effective.tsv  what a player meets: base x monlvl.txt at the
                         mapped level, for Normal, Nightmare and Hell
+  darkening_levels.tsv  each dungeon level's area level per difficulty, with
+                        the nearest Diablo II areas
 
 Nothing here is committed; only this script and the rules are.
 
@@ -137,7 +139,7 @@ def monlvl_factor(lvl, key, diff):
 
 def map_level(rules, d1_level, diff):
     r = rules["level_map"][diff]
-    v = round(r["from"] + (d1_level - 1) * r["per_level"])
+    v = round(r["from"] + (max(1, d1_level) - 1) * r["per_level"])
     return max(r["min"], min(r["max"], v))
 
 
@@ -240,6 +242,65 @@ def effective(row, lvl_table):
     return out
 
 
+DUNGEONS = [(1, 4, "Cathedral"), (5, 8, "Catacombs"), (9, 12, "Caves"), (13, 16, "Hell"),
+            (17, 20, "Hive"), (21, 24, "Crypt")]
+
+
+def dungeon_range(m):
+    """Diablo I's monster table counts dungeon depth in 30ths of 15 levels: a monster spawns on
+    levels 15 * min / 30 + 1 to 15 * max / 30 + 1 (Hellfire's Hive and Crypt are 17-24)."""
+    lo, hi = num(m["minDunLvl"]), num(m["maxDunLvl"])
+    if hi <= 0:
+        return None
+    return 15 * lo // 30 + 1, 15 * hi // 30 + 1
+
+
+def d1_area_levels(monsters):
+    """Average Diablo I monster level on each dungeon level."""
+    avg = {}
+    for lo, hi, _ in DUNGEONS:
+        for dl in range(lo, hi + 1):
+            here = [num(m["level"]) for m in monsters
+                    if dungeon_range(m) and dungeon_range(m)[0] <= dl <= dungeon_range(m)[1]]
+            if here:
+                avg[dl] = sum(here) / len(here)
+    return avg
+
+
+def effective_d1_level(rules, m, avg):
+    """A monster's level as the Darkening places it: the level of the dungeon it lives in, moved
+    part of the way (rules: spread) toward its own Diablo I level, so a strong monster stays a bit
+    above its neighbours without jumping acts. Monsters that only appear in quests use the dungeon
+    whose usual level is nearest to theirs."""
+    lvl = num(m["level"])
+    rng = dungeon_range(m)
+    dls = [d for d in range(rng[0], rng[1] + 1) if d in avg] if rng else []
+    if not dls:
+        dls = [min(avg, key=lambda d: abs(avg[d] - lvl))]
+    area = sum(avg[d] for d in dls) / len(dls)
+    return area + rules["spread"] * (lvl - area)
+
+
+def area_levels(rules, avg, d2_levels):
+    """Each Diablo I dungeon level's area level per difficulty (Diablo II gives every monster in a
+    Nightmare or Hell area that area's level), with the nearest Diablo II areas for comparison."""
+    d2 = [(r.get("LevelName") or r["Name"], [num(r.get(c)) for c in ("MonLvl1Ex", "MonLvl2Ex", "MonLvl3Ex")])
+          for r in d2_levels if num(r.get("MonLvl1Ex")) > 1 and not r["Name"].startswith("Pandemonium")]
+    rows = []
+    for lo, hi, name in DUNGEONS:
+        for dl in range(lo, hi + 1):
+            if dl not in avg:
+                continue
+            row = {"Area": "%s %d" % (name, dl - lo + 1), "d1DungeonLevel": dl, "d1MonsterLevel": round(avg[dl], 1)}
+            for k, diff in enumerate(DIFFS):
+                lvl = map_level(rules, avg[dl], diff)
+                row["MonLvl%dEx" % (k + 1)] = lvl
+                near = sorted(d2, key=lambda a: abs(a[1][k] - lvl))[:3]
+                row["Diablo II %s" % diff] = ", ".join("%s %d" % (n, v[k]) for n, v in near)
+            rows.append(row)
+    return rows
+
+
 def write(path, rows):
     cols = []
     for r in rows:
@@ -274,10 +335,14 @@ def main():
         seen[name] = seen.get(name, 0) + 1
         return name if seen[name] == 1 else "%s (%d)" % (name, seen[name])
 
-    for m in monsters:
+    avg = d1_area_levels(monsters)
+    eff = {}
+    for k, m in enumerate(monsters):
         rid = row_id(m["name"])
-        lvl = num(m["level"])
-        rows.append(translate(rules, curves, med, m, lambda d, l=lvl: map_level(rules, l, d), rid, m["name"]))
+        lvl = eff[k] = effective_d1_level(rules, m, avg)
+        row = translate(rules, curves, med, m, lambda d, l=lvl: map_level(rules, l, d), rid, m["name"])
+        row["d1EffectiveLevel"] = round(lvl, 1)
+        rows.append(row)
 
     bonus = rules["uniques"]["boss_level_bonus"]
     for u in uniques:
@@ -286,7 +351,7 @@ def main():
         m["hitPointsMinimum"] = m["hitPointsMaximum"] = u["maxHp"]
         m["minDamage"], m["maxDamage"] = u["minDamage"], u["maxDamage"]
         m["resistance"] = m["resistanceHell"] = u["resistance"]
-        lvl = num(base["level"])
+        lvl = eff[num(u["type"])]
         row = translate(rules, curves, med, m,
                         lambda d, l=lvl: min(rules["level_map"][d]["max"], map_level(rules, l, d) + bonus[d]),
                         row_id(u["name"]), u["name"], boss=True)
@@ -299,9 +364,14 @@ def main():
             anchor(r, d2_by_id[target])
 
     os.makedirs(a.out, exist_ok=True)
+    areas = area_levels(rules, avg, d2_text(a.d2, "levels.txt"))
+    write(os.path.join(a.out, "darkening_levels.tsv"), areas)
     write(os.path.join(a.out, "monstats.tsv"), rows)
     write(os.path.join(a.out, "monsters_effective.tsv"), [effective(r, lvl_table) for r in rows])
-    print("%d monsters, %d uniques -> %s" % (len(monsters), len(uniques), a.out))
+    print("%d monsters, %d uniques, %d dungeon levels -> %s" % (len(monsters), len(uniques), len(areas), a.out))
+    for r in areas:
+        print("  %-12s Diablo I monster level %4.1f -> Normal %2d, Nightmare %2d, Hell %2d" % (
+            r["Area"], r["d1MonsterLevel"], r["MonLvl1Ex"], r["MonLvl2Ex"], r["MonLvl3Ex"]))
     for k, (ca, cb) in sorted(curves.items()):
         print("  Diablo I typical %-15s level 1: %6.0f  level 30: %6.0f" % (k, typical(curves, k, 1), typical(curves, k, 30)))
 
