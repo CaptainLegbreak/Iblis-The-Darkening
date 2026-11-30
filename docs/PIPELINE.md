@@ -74,7 +74,33 @@ player's machine; nothing it produces is committed (README, "No game files").
      **2 translate** (written rules that turn Diablo I's numbers into Diablo II tables at Diablo II's scales and
      three difficulties; committed), **3 the Darkening's changes** (the design decisions applied on top as their
      own files; committed). Each layer can be re-run and checked on its own.
-   - Next: layer 2, the translation rules (monsters and items first), then layer 3 from the design docs.
+   - **Game data, layer 2 (translate), monsters: done (2026-11-30, `tools/translate_monsters.py` +
+     `rules/monsters.json`).** Every Diablo I and Hellfire monster and unique monster becomes a row in Diablo II's
+     monstats.txt columns, with Normal, Nightmare and Hell values, in out/d2/tables/ (monstats.tsv, plus
+     monsters_effective.tsv: what the player meets after Diablo II's monlvl.txt scaling, for checking). The rules,
+     all in the JSON file and changed there:
+     - **Level.** Diablo I's monster level maps linearly to a Diablo II level per difficulty: Normal 11-38 (starts
+       at the Countess, where the Black Reliquary drops), Nightmare 40-64, Hell 70-86.
+     - **Strength.** Each monster keeps its strength relative to Diablo I monsters of its level: its HP, damage,
+       to-hit, armour and experience are divided by Diablo I's typical value at that level (fitted over all of
+       Diablo I's monsters) and multiplied by Diablo II's typical base value (the median of Diablo II's regular
+       monsters, read from the owner's 1.14d monstats.txt). Diablo II's own level table then scales them like any
+       Diablo II monster. A Zombie comes out at Diablo II level 11 with 15-28 HP; a Black Knight at level 27 with
+       160 HP (Diablo II's Doom Knight at 24: 123).
+     - **Unique monsters** get their own rows, marked boss, 2-3 levels above their base monster, with a higher
+       ratio limit (40) so the Butcher stays a wall: 911 HP at level 13 in Normal (Andariel: 1,024 at 12).
+     - **Final bosses are anchored.** Diablo I's Diablo is only about three times a level-30 monster, which in
+       Diablo II terms would make him weaker than Andariel. Diablo and Na-Krul therefore take Diablo II's Diablo's
+       base values and levels (13,818 HP in Normal); their resistances and animations stay Diablo I's.
+     - **Resistances.** Diablo I's resistant / immune flags per element (magic, fire, lightning, Hellfire's acid)
+       become 50 / 100 % in Normal, 60 / 110 % in Nightmare, 75 / 125 % in Hell (Hell reads Diablo I's separate Hell
+       flags).
+     - **Animation.** Each mode's rate is 256 x 20 / 25 / (Diablo I delay + 1), decision 4.
+     Open for layer 3 or the owner: the Butcher in Hell comes out stronger than Hell Andariel (58,748 HP against
+     45,023); whether Lazarus should be anchored too; experience follows Diablo I's spread and is a little under
+     Diablo II's at the same level.
+   - Next: layer 2 for items (bases, prefixes and suffixes, uniques, Diablo I's item levels against Diablo II's
+     treasure classes), then spells, then layer 3 from the design docs.
 5. **In the engine** (after Iblis Engine reaches 1.14d parity, per its architecture decision that registries come
    after parity): Old Tristram loaded as a real level behind the Black Reliquary portal
    (`BLACK_RELIQUARY_OLD_TRISTRAM_ROUTING_SPEC.md`), then the fixed quest levels, then the generators.

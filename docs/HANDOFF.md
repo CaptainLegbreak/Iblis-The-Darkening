@@ -22,6 +22,9 @@ For the chat that picks this up on the owner's PC. Read `README.md` and `docs/PI
   - `tools/exetables.py` + `tools/exetables_layout.json`: the game data tables read from the owner's Diablo.exe
     and hellfire.exe to `out/tables/` (layer 1 of the data plan in PIPELINE.md). Re-finding the layout needs
     DevilutionX's assets/txtdata as a reference (in `Diablo Mod\DevilutionX-master.zip`); extraction doesn't.
+  - `tools/translate_monsters.py` + `rules/monsters.json`: layer 2 for monsters, Diablo I's numbers as Diablo II
+    monstats rows for Normal, Nightmare and Hell in `out/d2/tables/`. Reads monstats.txt and monlvl.txt from the
+    owner's Diablo II 1.14d `patch_d2.mpq` (`Diablo Mod\Diablo II`); the rules are explained in PIPELINE.md.
   - `tools/convert_levels.py`: tilesets, collision (SOL) and the 44 fixed layouts plus Old Tristram to
     `out/d2/levels/` (JSON). `tools/extract_media.py`: sounds, music, speech and videos to `out/d2/media/`.
 - **Where it runs:** the owner's PC, `Desktop\Diablo Mod\IBLIS_DARKENING_D1\work` (`tools\` is a copy of the

@@ -1,0 +1,98 @@
+{
+  "about": "Layer 2 rules for monsters: how Diablo I's monster numbers become Diablo II monstats values. Read by tools/translate_monsters.py. Every number here is ours (design), not game data; change them and re-run.",
+  "level_map": {
+    "about": "Diablo I's monster level (mLevel: 1 for a Zombie, about 30 for Diablo's company, 40 for Na-Krul) to Diablo II monster level per difficulty, linearly: level = from + (d1_level - 1) * per_level, then clamped. Normal starts where the Black Reliquary is found (the Countess, around level 11) and ends near Act III; Nightmare and Hell follow Diablo II's own bands.",
+    "normal": {
+      "from": 11,
+      "per_level": 0.69,
+      "min": 1,
+      "max": 50
+    },
+    "nightmare": {
+      "from": 40,
+      "per_level": 0.62,
+      "min": 36,
+      "max": 70
+    },
+    "hell": {
+      "from": 70,
+      "per_level": 0.4,
+      "min": 67,
+      "max": 87
+    }
+  },
+  "relative_strength": {
+    "about": "A monster keeps its strength relative to Diablo I monsters of its level. Diablo I's typical value at each level is fitted from all of Diablo I's monsters (log of the value against level); a monster's ratio to that typical value multiplies Diablo II's typical base value (the median over Diablo II's regular monsters, per difficulty). Diablo II then scales the base by its monster-level table (monlvl.txt) as for any monster. Ratios are clamped so no monster becomes absurd.",
+    "ratio_min": 0.25,
+    "ratio_max": 6.0,
+    "stats": [
+      "hp",
+      "damage",
+      "damage_special",
+      "to_hit",
+      "to_hit_special",
+      "armor",
+      "exp"
+    ]
+  },
+  "resistances": {
+    "about": "Diablo I has three states per element: none, resistant (takes a quarter of the damage) and immune. Normal and Nightmare read Diablo I's 'resistance' flags, Hell reads 'resistanceHell'. Values are Diablo II percentages.",
+    "resist": {
+      "normal": 50,
+      "nightmare": 60,
+      "hell": 75
+    },
+    "immune": {
+      "normal": 100,
+      "nightmare": 110,
+      "hell": 125
+    },
+    "bits": {
+      "magic_resist": 1,
+      "fire_resist": 2,
+      "lightning_resist": 4,
+      "magic_immune": 8,
+      "fire_immune": 16,
+      "lightning_immune": 32,
+      "acid_immune": 128
+    },
+    "elements": {
+      "magic": "ResMa",
+      "fire": "ResFi",
+      "lightning": "ResLi",
+      "acid": "ResPo"
+    }
+  },
+  "monster_class": {
+    "Undead": "lUndead",
+    "Demon": "demon",
+    "Animal": ""
+  },
+  "animation": {
+    "about": "Diablo I shows a frame for (rate + 1) ticks of its 20-tick second; Diablo II advances an animation by rate/256 frames per 25-tick second. So the Diablo II rate is 256 * 20 / 25 / (rate + 1) (PIPELINE.md decision 4). Modes in Diablo I's order: stand, walk, attack, get hit, death, special.",
+    "modes": [
+      "NU",
+      "WL",
+      "A1",
+      "GH",
+      "DT",
+      "S1"
+    ]
+  },
+  "uniques": {
+    "about": "Diablo I's unique monsters (Gharbad, the Skeleton King, Lazarus...) become their own rows, marked boss, with their own numbers translated the same way at their base monster's level plus boss_level_bonus. Their ratios may go up to ratio_max: Diablo II adds no unique bonus to a row marked boss, so the Butcher keeps the gap he has over Diablo I's level 1 monsters.",
+    "boss_level_bonus": {
+      "normal": 2,
+      "nightmare": 3,
+      "hell": 3
+    },
+    "ratio_max": 40.0
+  },
+  "anchors": {
+    "about": "Rows that take a Diablo II monster's base values and levels instead of the relative rule (resistances and animation still come from Diablo I). Diablo I's final bosses are only a few times stronger than the monsters around them, which in Diablo II terms would make them weaker than Andariel; anchoring them keeps them final bosses. Keys are Diablo I names (every row with that name), values Diablo II monstats Ids.",
+    "rows": {
+      "The Dark Lord": "diablo",
+      "Na-Krul": "diablo"
+    }
+  }
+}
