@@ -709,14 +709,17 @@
     }
   },
   "naming": {
-    "about": "Items with a Diablo II counterpart of the same name get a marker so the two are never confused: 'Heirloom' (owner, 2026-11-30; replaces 'Relic' and 'Displaced'). Applies to bases that share a Diablo II base's name (Heirloom Short Sword, Heirloom Full Plate Mail...) and to uniques that share a Diablo II unique's name (Heirloom Windforce, Heirloom The Grandfather, Heirloom Harlequin Crest...).",
+    "about": "Uniques that share a Diablo II unique's name get a marker so the two are never confused: 'Heirloom' (owner, 2026-11-30) \u2014 Heirloom Windforce, Heirloom The Grandfather, Heirloom Harlequin Crest... Normal items keep their usual names (owner, 2026-11-30): a Short Sword is a Short Sword. 'apply_to' can also list 'bases'. The aliases are used to find a base's Diablo II namesake (for tiers and d2Match).",
     "marker": "Heirloom",
     "format": "{marker} {name}",
     "aliases": {
       "sabre": "saber",
       "cap": "cap/hat",
       "studded leather armor": "studded leather"
-    }
+    },
+    "apply_to": [
+      "uniques"
+    ]
   },
   "presentation": {
     "about": "Every Darkening item keeps its Diablo I look (owner, 2026-11-30), in Diablo II's areas as well as the Darkening's: its Diablo I inventory picture (darkening/inv/, one DC6 per picture, cut from Diablo I's objcurs), its Diablo I drop animation when it falls (darkening/flp/, the one Diablo I's own table picks for its picture), and, when hovered, Diablo I's item text box instead of Diablo II's. Its name on the ground is drawn in Diablo I's font inside a Diablo I border. The rows carry d1Tooltip and d1Label = 1 for the engine. Diablo I's graphics use Diablo I's colours (the half of its palette every level shares), so the engine draws them with Diablo I's palette wherever they are, Diablo II's areas included.",

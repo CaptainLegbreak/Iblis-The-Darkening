@@ -27,7 +27,7 @@ For the chat that picks this up on the owner's PC. Read `README.md` and `docs/PI
     owner's Diablo II 1.14d `patch_d2.mpq` (`Diablo Mod\Diablo II`); the rules are explained in PIPELINE.md.
     Also writes `darkening_levels.tsv`: each dungeon level's area level beside the nearest Diablo II areas.
   - `tools/translate_items.py` + `rules/items.json`: layer 2 for items, balanced against Diablo II (bases in
-    three tiers, affixes and uniques at Diablo II levels, "Heirloom" names, Diablo I pictures) in
+    three tiers, affixes and uniques at Diablo II levels, "Heirloom" on same-named uniques, Diablo I pictures) in
     `out/d2/tables/`, `out/d2/darkening/inv/` (pictures) and `out/d2/darkening/flp/` (drop animations);
     `items_report.txt` lists the fits and every exception. `rules/stats.json` defines the Darkening's new item
     stats. The drop-animation table is located once per program with `exetables.py discover-anims`.

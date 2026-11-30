@@ -220,7 +220,8 @@ def base_rows(items, rules, mrules, factors, bases, cursor_frame, drop_anims):
     rows_by_code = {}
     for i, it in enumerate(items):
         ns = bases.namesake(it["name"]) if it["class"] in ("Weapon", "Armor") else None
-        name = nm["format"].format(marker=nm["marker"], name=it["name"]) if ns else it["name"]
+        mark = ns and "bases" in nm.get("apply_to", ["bases", "uniques"])
+        name = nm["format"].format(marker=nm["marker"], name=it["name"]) if mark else it["name"]
         frame = cursor_frame(it["cursorGraphic"])
         anim = drop_anims.get(frame - 12) if frame is not None else None
         common = {"version": 100, "d1Index": i, "d1Name": it["name"], "d1Class": it["class"],
@@ -574,7 +575,7 @@ def unique_rows(uniques, items, codes, rows_by_code, bases, rules, powers, ufit,
         la, lb = ufit.lvl
         lvl = max(req, round(la * req + lb))
         name = u["name"]
-        if norm(name) in d2_unique_names:
+        if norm(name) in d2_unique_names and "uniques" in nm.get("apply_to", ["bases", "uniques"]):
             name = nm["format"].format(marker=nm["marker"], name=name)
         row = {"index": name, "version": 100, "enabled": 1, "rarity": ufit.rarity_at(lvl), "lvl": lvl,
                "lvl req": req, "code": code or "", "*type": base["name"] if base else "",
@@ -791,7 +792,7 @@ def main():
     stats = json.load(open(os.path.join(a.rules, "stats.json"), encoding="utf-8"))["stats"]
     bad += sorted(c for c in used if c.startswith("darkening:") and c not in stats)
     new_stats = sorted((c, n) for c, n in used.items() if c.startswith("darkening:"))
-    marked = [r["name"] for r in tables["weapons"] + tables["armor"] if r["d2Match"] and r["d1Tier"] == ""]
+    marked = [r["index"] for r in uniques if r["index"] != r["d1Name"]]
     with open(os.path.join(a.out, "items_report.txt"), "w", encoding="utf-8") as f:
         f.write("Base factors (Diablo II / Diablo I, median over same-name bases): %s\n" %
                 ", ".join("%s %.2f (%d pairs)" % (k, v, counts.get(k, 0)) for k, v in sorted(factors.items())))
@@ -803,7 +804,7 @@ def main():
                                                               ufit.lvl[0], ufit.lvl[1]))
         f.write("Affixes with no Diablo II curve get Diablo II's usual requirement: %.2f x level\n" % report["req_ratio"])
         f.write("Scales fitted from affixes both games share by name: %s\n" % report.get("fitted", ""))
-        f.write("Marked '%s' (%d bases with a Diablo II namesake): %s\n\n" % (
+        f.write("Marked '%s' (%d uniques with a Diablo II namesake): %s\n\n" % (
             rules["naming"]["marker"], len(marked), ", ".join(marked)))
         f.write("Affix values trimmed to Diablo II's top level (%d):\n" % len(report["trimmed"]))
         f.writelines("  %s\n" % t for t in report["trimmed"])
