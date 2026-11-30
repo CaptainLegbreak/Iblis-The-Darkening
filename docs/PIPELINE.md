@@ -59,8 +59,22 @@ player's machine; nothing it produces is committed (README, "No game files").
      spelli2), spellbook, inventory, character and quest panels, the in-game fonts, item graphics, and all spell
      effects (380 missile files). Not converted: 13 GIFs in levels\l4data, which are developer leftovers the
      game never loads.
-   - Next: the Darkening data tables (monsters, items, spells, quests under `darkening:`, with frame timings
-     retimed from 20 to 25 ticks); then the engine side (whole-sprite players, the Diablo I tile layer).
+   - **Game data, layer 1 of 3 (extract): done (2026-11-30, `tools/exetables.py`).** Diablo I keeps its game data
+     in the program. The tool reads it from the player's own Diablo.exe (1.09) and hellfire.exe (1.01) into TSV
+     files in out/tables/, unchanged: monsters (112 / 138 with Hellfire), unique monsters (97 / 100), item bases
+     (156 / 166), prefixes (83 / 86), suffixes (95 / 98), unique items (90 / 110), spells (36 / 51), quests
+     (17 / 25), all dialogue and book text (259 / 338) and the experience table. Where each table sits and how its
+     records are laid out is in `tools/exetables_layout.json` (offsets and widths only, no game data; checked by
+     each program's SHA-256). The layout was found by lining DevilutionX's tables up against the programs
+     (`exetables.py discover`; used as a reference only, nothing taken from it but the column names and enum
+     labels), with the fields where DevilutionX deliberately differs from 1.09 set by reading the records
+     directly. Not extracted yet: missiles and objects (their tables have no name strings to find them by) and
+     the towners, whose data is in code rather than a table.
+     The plan for the data is three layers (owner, 2026-11-30): **1 extract** (above; never committed),
+     **2 translate** (written rules that turn Diablo I's numbers into Diablo II tables at Diablo II's scales and
+     three difficulties; committed), **3 the Darkening's changes** (the design decisions applied on top as their
+     own files; committed). Each layer can be re-run and checked on its own.
+   - Next: layer 2, the translation rules (monsters and items first), then layer 3 from the design docs.
 5. **In the engine** (after Iblis Engine reaches 1.14d parity, per its architecture decision that registries come
    after parity): Old Tristram loaded as a real level behind the Black Reliquary portal
    (`BLACK_RELIQUARY_OLD_TRISTRAM_ROUTING_SPEC.md`), then the fixed quest levels, then the generators.

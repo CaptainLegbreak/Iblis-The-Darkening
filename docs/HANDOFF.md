@@ -19,6 +19,9 @@ For the chat that picks this up on the owner's PC. Read `README.md` and `docs/PI
   - `tools/dc6.py` + `tools/convert_sprites.py`: every sprite to DC6 in `out/d2/` (2,000 of 2,001; see
     PIPELINE.md). Long runs on the PC: the shell there stops a command after about 3 minutes and kills anything
     left in the background, so the converter takes `--seconds 160` and continues where it stopped on the next run.
+  - `tools/exetables.py` + `tools/exetables_layout.json`: the game data tables read from the owner's Diablo.exe
+    and hellfire.exe to `out/tables/` (layer 1 of the data plan in PIPELINE.md). Re-finding the layout needs
+    DevilutionX's assets/txtdata as a reference (in `Diablo Mod\DevilutionX-master.zip`); extraction doesn't.
   - `tools/convert_levels.py`: tilesets, collision (SOL) and the 44 fixed layouts plus Old Tristram to
     `out/d2/levels/` (JSON). `tools/extract_media.py`: sounds, music, speech and videos to `out/d2/media/`.
 - **Where it runs:** the owner's PC, `Desktop\Diablo Mod\IBLIS_DARKENING_D1\work` (`tools\` is a copy of the

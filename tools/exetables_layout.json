@@ -1,0 +1,3378 @@
+{
+ "66ccafdd6d33925e00645afd56e2999fce3932e198e6dfde66f055ece04f227e": {
+  "file": "Diablo.exe",
+  "name": "diablo",
+  "tables": {
+   "experience": {
+    "column": "experience",
+    "count": 51,
+    "first_index": 0,
+    "type": "ints",
+    "va": 4853844,
+    "va_hex": "0x4a1054"
+   },
+   "item_prefixes": {
+    "count": 83,
+    "fields": [
+     {
+      "agreement": 1.0,
+      "kind": "string",
+      "name": "name",
+      "order": 0,
+      "rel": 0,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "enum",
+      "labels": {
+       "0": "TOHIT",
+       "1": "TOHIT_CURSE",
+       "10": "MAGICRES",
+       "11": "ALLRES",
+       "14": "SPLLVLADD",
+       "15": "CHARGES",
+       "16": "FIREDAM",
+       "17": "LIGHTDAM",
+       "2": "DAMP",
+       "3": "DAMP_CURSE",
+       "33": "MANA",
+       "34": "MANA_CURSE",
+       "4": "TOHIT_DAMP",
+       "5": "TOHIT_DAMP_CURSE",
+       "6": "ACP",
+       "7": "ACP_CURSE",
+       "8": "FIRERES",
+       "9": "LIGHTRES"
+      },
+      "name": "power",
+      "order": 1,
+      "rel": 4,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "power.value1",
+      "order": 2,
+      "rel": 8,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "power.value2",
+      "order": 3,
+      "rel": 12,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "minLevel",
+      "order": 4,
+      "rel": 16,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "bits": {
+       "Armor": 268435456,
+       "Bow": 4096,
+       "Misc": 256,
+       "Shield": 16777216,
+       "Staff": 65536,
+       "Weapon": 1048576
+      },
+      "kind": "flags",
+      "name": "itemTypes",
+      "order": 5,
+      "rel": 19,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "enum",
+      "labels": {
+       "0": "Any",
+       "1": "Evil",
+       "16": "Good"
+      },
+      "name": "alignment",
+      "order": 6,
+      "rel": 24,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 1.0,
+      "kind": "bool",
+      "name": "useful",
+      "order": 8,
+      "rel": 32,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "minVal",
+      "order": 9,
+      "rel": 36,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "maxVal",
+      "order": 10,
+      "rel": 40,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "multVal",
+      "order": 11,
+      "rel": 44,
+      "signed": true,
+      "width": 4
+     }
+    ],
+    "stride": 48,
+    "va": 4698280,
+    "va_hex": "0x47b0a8"
+   },
+   "item_suffixes": {
+    "count": 95,
+    "fields": [
+     {
+      "agreement": 1.0,
+      "kind": "string",
+      "name": "name",
+      "order": 0,
+      "rel": 0,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "enum",
+      "labels": {
+       "19": "STR",
+       "20": "STR_CURSE",
+       "21": "MAG",
+       "22": "MAG_CURSE",
+       "23": "DEX",
+       "24": "DEX_CURSE",
+       "25": "VIT",
+       "26": "VIT_CURSE",
+       "27": "ATTRIBS",
+       "28": "ATTRIBS_CURSE",
+       "29": "GETHIT_CURSE",
+       "30": "GETHIT",
+       "31": "LIFE",
+       "32": "LIFE_CURSE",
+       "35": "DUR",
+       "36": "DUR_CURSE",
+       "37": "INDESTRUCTIBLE",
+       "38": "LIGHT",
+       "39": "LIGHT_CURSE",
+       "42": "FIRE_ARROWS",
+       "43": "LIGHT_ARROWS",
+       "45": "THORNS",
+       "46": "NOMANA",
+       "52": "ABSHALFTRAP",
+       "53": "KNOCKBACK",
+       "55": "STEALMANA",
+       "56": "STEALLIFE",
+       "57": "TARGAC",
+       "58": "FASTATTACK",
+       "59": "FASTRECOVER",
+       "60": "FASTBLOCK",
+       "61": "DAMMOD"
+      },
+      "name": "power",
+      "order": 1,
+      "rel": 4,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "power.value1",
+      "order": 2,
+      "rel": 8,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "power.value2",
+      "order": 3,
+      "rel": 12,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "minLevel",
+      "order": 4,
+      "rel": 16,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "bits": {
+       "Armor": 268435456,
+       "Bow": 4096,
+       "Misc": 256,
+       "Shield": 16777216,
+       "Staff": 65536,
+       "Weapon": 1048576
+      },
+      "kind": "flags",
+      "name": "itemTypes",
+      "order": 5,
+      "rel": 19,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "enum",
+      "labels": {
+       "0": "Any",
+       "1": "Evil",
+       "16": "Good"
+      },
+      "name": "alignment",
+      "order": 6,
+      "rel": 24,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 1.0,
+      "kind": "bool",
+      "name": "useful",
+      "order": 8,
+      "rel": 32,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "minVal",
+      "order": 9,
+      "rel": 36,
+      "signed": true,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "maxVal",
+      "order": 10,
+      "rel": 40,
+      "signed": true,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "multVal",
+      "order": 11,
+      "rel": 44,
+      "signed": true,
+      "width": 4
+     }
+    ],
+    "stride": 48,
+    "va": 4702312,
+    "va_hex": "0x47c068"
+   },
+   "items": {
+    "count": 156,
+    "fields": [
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "dropRate",
+      "order": 1,
+      "rel": -16,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "enum",
+      "labels": {
+       "1": "Weapon",
+       "2": "Armor",
+       "3": "Misc",
+       "4": "Gold",
+       "5": "Quest"
+      },
+      "name": "class",
+      "order": 2,
+      "rel": -12,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 1.0,
+      "kind": "enum",
+      "labels": {
+       "1": "One-handed",
+       "2": "Two-handed",
+       "3": "Armor",
+       "4": "Helm",
+       "5": "Ring",
+       "6": "Amulet",
+       "7": "Unequippable"
+      },
+      "name": "equipType",
+      "order": 3,
+      "rel": -11,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 0.993,
+      "kind": "enum",
+      "labels": {
+       "0": "POTION_OF_FULL_MANA",
+       "1": "SCROLL_OF",
+       "10": "RING_OF_TRUTH",
+       "101": "BATTLE_AXE",
+       "102": "HUNTERS_BOW",
+       "103": "FIELD_PLATE",
+       "105": "SMALL_SHIELD",
+       "106": "CLEAVER",
+       "107": "STUDDED_LEATHER_ARMOR",
+       "109": "SHORT_STAFF",
+       "110": "TWO_HANDED_SWORD",
+       "111": "CHAIN_MAIL",
+       "112": "SMALL_AXE",
+       "113": "KITE_SHIELD",
+       "114": "SCALE_MAIL",
+       "118": "SHORT_BOW",
+       "119": "LONG_WAR_BOW",
+       "12": "RING",
+       "121": "WAR_HAMMER",
+       "122": "MAUL",
+       "123": "LONG_STAFF",
+       "124": "WAR_STAFF",
+       "126": "TAVERN_SIGN",
+       "127": "HARD_LEATHER_ARMOR",
+       "128": "RAGS",
+       "129": "QUILTED_ARMOR",
+       "131": "FLAIL",
+       "132": "TOWER_SHIELD",
+       "133": "COMPOSITE_BOW",
+       "134": "GREAT_SWORD",
+       "135": "LEATHER_ARMOR",
+       "136": "SPLINT_MAIL",
+       "137": "ROBE",
+       "140": "ANVIL_OF_FURY",
+       "141": "BROAD_AXE",
+       "142": "LARGE_AXE",
+       "143": "GREAT_AXE",
+       "144": "AXE",
+       "147": "LARGE_SHIELD",
+       "148": "GOTHIC_SHIELD",
+       "149": "CLOAK",
+       "15": "SPECTRAL_ELIXIR",
+       "150": "CAPE",
+       "151": "FULL_PLATE_MAIL",
+       "152": "GOTHIC_PLATE",
+       "153": "BREAST_PLATE",
+       "154": "RING_MAIL",
+       "155": "STAFF_OF_LAZARUS",
+       "157": "ARKAINES_VALOR",
+       "165": "SHORT_WAR_BOW",
+       "166": "COMPOSITE_STAFF",
+       "167": "SHORT_BATTLE_BOW",
+       "168": "GOLD_SMALL",
+       "17": "GOLDEN_ELIXIR",
+       "18": "EMPYREAN_BAND",
+       "25": "BLOOD_STONE",
+       "31": "ELIXIR_OF_VITALITY",
+       "32": "POTION_OF_HEALING",
+       "33": "POTION_OF_FULL_REJUVENATION",
+       "34": "ELIXIR_OF_MAGIC",
+       "35": "POTION_OF_FULL_HEALING",
+       "36": "ELIXIR_OF_DEXTERITY",
+       "37": "POTION_OF_REJUVENATION",
+       "38": "ELIXIR_OF_STRENGTH",
+       "39": "POTION_OF_MANA",
+       "40": "BRAIN",
+       "44": "OPTIC_AMULET",
+       "45": "AMULET",
+       "51": "DAGGER",
+       "56": "BLADE",
+       "57": "BASTARD_SWORD",
+       "59": "MACE",
+       "60": "LONG_SWORD",
+       "61": "BROAD_SWORD",
+       "62": "FALCHION",
+       "63": "MORNING_STAR",
+       "64": "SHORT_SWORD",
+       "65": "CLAYMORE",
+       "66": "CLUB",
+       "67": "SABRE",
+       "70": "SPIKED_CLUB",
+       "72": "SCIMITAR",
+       "75": "FULL_HELM",
+       "76": "MAGIC_ROCK",
+       "78": "THE_UNDEAD_CROWN",
+       "82": "HELM",
+       "83": "BUCKLER",
+       "85": "VEIL_OF_STEEL",
+       "88": "BOOK_BLUE",
+       "89": "BLACK_MUSHROOM",
+       "90": "SKULL_CAP",
+       "91": "CAP",
+       "93": "HARLEQUIN_CREST",
+       "95": "CROWN",
+       "97": "FUNGAL_TOME",
+       "98": "GREAT_HELM"
+      },
+      "name": "cursorGraphic",
+      "order": 4,
+      "rel": -8,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 1.0,
+      "kind": "enum",
+      "labels": {
+       "0": "Misc",
+       "1": "Sword",
+       "10": "Staff",
+       "11": "Gold",
+       "12": "Ring",
+       "13": "Amulet",
+       "2": "Axe",
+       "3": "Bow",
+       "4": "Mace",
+       "5": "Shield",
+       "6": "LightArmor",
+       "7": "Helm",
+       "8": "MediumArmor",
+       "9": "HeavyArmor"
+      },
+      "name": "itemType",
+      "order": 5,
+      "rel": -4,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 1.0,
+      "kind": "string",
+      "name": "name",
+      "order": 7,
+      "rel": 0,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "string",
+      "name": "shortName",
+      "order": 8,
+      "rel": 4,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "minMonsterLevel",
+      "order": 9,
+      "rel": 8,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 0.985,
+      "kind": "number",
+      "name": "durability",
+      "order": 10,
+      "rel": 12,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "minDamage",
+      "order": 11,
+      "rel": 16,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "maxDamage",
+      "order": 12,
+      "rel": 20,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "minArmor",
+      "order": 13,
+      "rel": 24,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "maxArmor",
+      "order": 14,
+      "rel": 28,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "minStrength",
+      "order": 15,
+      "rel": 32,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "minMagic",
+      "order": 16,
+      "rel": 33,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "minDexterity",
+      "order": 17,
+      "rel": 34,
+      "signed": false,
+      "width": 2
+     },
+     {
+      "agreement": 1.0,
+      "kind": "enum",
+      "labels": {
+       "0": "NONE",
+       "10": "ELIXSTR",
+       "11": "ELIXMAG",
+       "12": "ELIXDEX",
+       "13": "ELIXVIT",
+       "18": "REJUV",
+       "19": "FULLREJUV",
+       "2": "FULLHEAL",
+       "21": "SCROLL",
+       "22": "SCROLLT",
+       "23": "STAFF",
+       "24": "BOOK",
+       "25": "RING",
+       "26": "AMULET",
+       "27": "UNIQUE",
+       "3": "HEAL",
+       "44": "SPECELIX",
+       "6": "MANA",
+       "7": "FULLMANA"
+      },
+      "name": "miscId",
+      "order": 19,
+      "rel": 40,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 1.0,
+      "kind": "enum",
+      "labels": {
+       "0": "Null",
+       "10": "Phasing",
+       "11": "ManaShield",
+       "12": "Fireball",
+       "13": "Guardian",
+       "14": "ChainLightning",
+       "15": "FlameWave",
+       "18": "Nova",
+       "2": "Healing",
+       "20": "Inferno",
+       "21": "Golem",
+       "23": "Teleport",
+       "24": "Apocalypse",
+       "3": "Lightning",
+       "32": "Resurrect",
+       "4": "Flash",
+       "5": "Identify",
+       "6": "FireWall",
+       "7": "TownPortal",
+       "8": "StoneCurse",
+       "9": "Infravision"
+      },
+      "name": "spell",
+      "order": 20,
+      "rel": 44,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 0.993,
+      "kind": "bool",
+      "name": "usable",
+      "order": 21,
+      "rel": 48,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 0.985,
+      "kind": "number",
+      "name": "value",
+      "order": 22,
+      "rel": 52,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "specialEffects",
+      "order": 18,
+      "rel": 36,
+      "signed": false,
+      "width": 4
+     }
+    ],
+    "stride": 76,
+    "va": 4781592,
+    "va_hex": "0x48f618"
+   },
+   "monsters": {
+    "count": 112,
+    "fields": [
+     {
+      "agreement": 1.0,
+      "kind": "string",
+      "name": "name",
+      "order": 1,
+      "rel": 0,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "string",
+      "name": "assetsSuffix",
+      "order": 2,
+      "rel": -72,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "string",
+      "name": "trnFile",
+      "order": 4,
+      "rel": -52,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "width",
+      "order": 6,
+      "rel": -80,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 0.981,
+      "kind": "number",
+      "name": "image",
+      "order": 7,
+      "rel": -76,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "bool",
+      "name": "hasSpecial",
+      "order": 8,
+      "rel": -68,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "bool",
+      "name": "hasSpecialSound",
+      "order": 9,
+      "rel": -60,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "count": 6,
+      "kind": "array",
+      "name": "frames[6]",
+      "order": 10,
+      "rel": -48,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 0.991,
+      "kind": "number",
+      "name": "level",
+      "order": 14,
+      "rel": 6,
+      "signed": false,
+      "width": 2
+     },
+     {
+      "agreement": 1.0,
+      "kind": "enum",
+      "labels": {
+       "0": "Zombie",
+       "1": "Fat",
+       "10": "SkeletonKing",
+       "11": "Bat",
+       "12": "Gargoyle",
+       "13": "Butcher",
+       "14": "Succubus",
+       "15": "Sneak",
+       "16": "Storm",
+       "17": "FireMan",
+       "19": "Acid",
+       "2": "SkeletonMelee",
+       "21": "Golem",
+       "24": "Snake",
+       "25": "Counselor",
+       "26": "Mega",
+       "27": "Diablo",
+       "3": "SkeletonRanged",
+       "4": "Scavenger",
+       "5": "Rhino",
+       "6": "GoatMelee",
+       "7": "GoatRanged",
+       "8": "Fallen",
+       "9": "Magma"
+      },
+      "name": "ai",
+      "order": 17,
+      "rel": 16,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "intelligence",
+      "order": 19,
+      "rel": 24,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "toHit",
+      "order": 20,
+      "rel": 25,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "animFrameNum",
+      "order": 21,
+      "rel": 26,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "minDamage",
+      "order": 22,
+      "rel": 27,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "maxDamage",
+      "order": 23,
+      "rel": 28,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "toHitSpecial",
+      "order": 24,
+      "rel": 29,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "animFrameNumSpecial",
+      "order": 25,
+      "rel": 30,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "minDamageSpecial",
+      "order": 26,
+      "rel": 31,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "maxDamageSpecial",
+      "order": 27,
+      "rel": 32,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 0.981,
+      "kind": "number",
+      "name": "armorClass",
+      "order": 34,
+      "rel": 33,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 1.0,
+      "kind": "enum",
+      "labels": {
+       "0": "Undead",
+       "1": "Demon",
+       "2": "Animal"
+      },
+      "name": "monsterClass",
+      "order": 35,
+      "rel": 34,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "string",
+      "name": "soundSuffix",
+      "order": 3,
+      "rel": -64,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "bool",
+      "name": "hasTrans",
+      "order": 1001,
+      "rel": -56,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "count": 6,
+      "kind": "array",
+      "name": "rate[6]",
+      "order": 11,
+      "rel": -24,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "minDunLvl",
+      "order": 12,
+      "rel": 4,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "maxDunLvl",
+      "order": 13,
+      "rel": 5,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "hitPointsMinimum",
+      "order": 15,
+      "rel": 8,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "hitPointsMaximum",
+      "order": 16,
+      "rel": 12,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "abilityFlags",
+      "order": 18,
+      "rel": 20,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "resistance",
+      "order": 36,
+      "rel": 36,
+      "signed": false,
+      "width": 2
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "resistanceHell",
+      "order": 37,
+      "rel": 38,
+      "signed": false,
+      "width": 2
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "treasure",
+      "order": 39,
+      "rel": 40,
+      "signed": false,
+      "width": 2
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "selectionRegion",
+      "order": 38,
+      "rel": 42,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "exp",
+      "order": 40,
+      "rel": 44,
+      "signed": false,
+      "width": 2
+     }
+    ],
+    "stride": 128,
+    "va": 4816472,
+    "va_hex": "0x497e58"
+   },
+   "quests": {
+    "count": 17,
+    "fields": [
+     {
+      "agreement": 1.0,
+      "kind": "string",
+      "name": "qlstr",
+      "order": 8,
+      "rel": 0,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "qdlvl",
+      "order": 0,
+      "rel": -16,
+      "signed": true,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "qdmultlvl",
+      "order": 1,
+      "rel": -15,
+      "signed": true,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "qlvlt",
+      "order": 2,
+      "rel": -14,
+      "signed": true,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "qdtype",
+      "order": 1003,
+      "rel": -13,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "qdrnd",
+      "order": 4,
+      "rel": -12,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "qslvl",
+      "order": 5,
+      "rel": -11,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "qflags",
+      "order": 1006,
+      "rel": -8,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "qdmsg",
+      "order": 7,
+      "rel": -4,
+      "signed": false,
+      "width": 4
+     }
+    ],
+    "stride": 20,
+    "va": 4856560,
+    "va_hex": "0x4a1af0"
+   },
+   "spells": {
+    "count": 36,
+    "fields": [
+     {
+      "agreement": 1.0,
+      "kind": "string",
+      "name": "name",
+      "order": 1,
+      "rel": 0,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "id",
+      "order": 0,
+      "rel": -4,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "manaCost",
+      "order": 5,
+      "rel": -3,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "type",
+      "order": 1002,
+      "rel": -2,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "string",
+      "name": "skillName",
+      "order": 1003,
+      "rel": 4,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "bookLevel",
+      "order": 7,
+      "rel": 8,
+      "signed": true,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "staffLevel",
+      "order": 8,
+      "rel": 12,
+      "signed": true,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "bool",
+      "name": "targeted",
+      "order": 1006,
+      "rel": 16,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "bool",
+      "name": "townSpell",
+      "order": 1007,
+      "rel": 20,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "minIntelligence",
+      "order": 9,
+      "rel": 24,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "soundId",
+      "order": 2,
+      "rel": 28,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "count": 3,
+      "kind": "array",
+      "name": "missiles",
+      "order": 10,
+      "rel": 29,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "manaMultiplier",
+      "order": 11,
+      "rel": 32,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "minMana",
+      "order": 12,
+      "rel": 33,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "staffMin",
+      "order": 13,
+      "rel": 36,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "staffMax",
+      "order": 14,
+      "rel": 40,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "bookCost",
+      "order": 1015,
+      "rel": 44,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "staffCost",
+      "order": 1016,
+      "rel": 48,
+      "signed": false,
+      "width": 4
+     }
+    ],
+    "stride": 56,
+    "va": 4858884,
+    "va_hex": "0x4a2404"
+   },
+   "text": {
+    "count": 259,
+    "fields": [
+     {
+      "agreement": 1.0,
+      "kind": "string",
+      "name": "txtstr",
+      "order": 1,
+      "rel": 0,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "bool",
+      "name": "scrlltxt",
+      "order": 2,
+      "rel": 4,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "txtspd",
+      "order": 1001,
+      "rel": 8,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "sfxnr",
+      "order": 3,
+      "rel": 12,
+      "signed": false,
+      "width": 4
+     }
+    ],
+    "stride": 16,
+    "va": 4715128,
+    "va_hex": "0x47f278"
+   },
+   "unique_items": {
+    "count": 90,
+    "fields": [
+     {
+      "agreement": 1.0,
+      "kind": "string",
+      "name": "name",
+      "order": 0,
+      "rel": 0,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "power0",
+      "order": 5,
+      "rel": 12,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "power1",
+      "order": 8,
+      "rel": 24,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "power2",
+      "order": 11,
+      "rel": 36,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "power3",
+      "order": 14,
+      "rel": 48,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "power4",
+      "order": 17,
+      "rel": 60,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "power5",
+      "order": 20,
+      "rel": 72,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "power0.value1",
+      "order": 6,
+      "rel": 16,
+      "signed": true,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "power1.value1",
+      "order": 9,
+      "rel": 28,
+      "signed": true,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "power2.value1",
+      "order": 12,
+      "rel": 40,
+      "signed": true,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "power3.value1",
+      "order": 15,
+      "rel": 52,
+      "signed": true,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "power4.value1",
+      "order": 18,
+      "rel": 64,
+      "signed": true,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "power5.value1",
+      "order": 21,
+      "rel": 76,
+      "signed": true,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "power0.value2",
+      "order": 7,
+      "rel": 20,
+      "signed": true,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "power1.value2",
+      "order": 10,
+      "rel": 32,
+      "signed": true,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "power2.value2",
+      "order": 13,
+      "rel": 44,
+      "signed": true,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "power3.value2",
+      "order": 16,
+      "rel": 56,
+      "signed": true,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "power4.value2",
+      "order": 19,
+      "rel": 68,
+      "signed": true,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "power5.value2",
+      "order": 22,
+      "rel": 80,
+      "signed": true,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "uniqueBaseItem",
+      "order": 2,
+      "rel": 4,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "minLevel",
+      "order": 3,
+      "rel": 5,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "powerCount",
+      "order": 1020,
+      "rel": 6,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "value",
+      "order": 4,
+      "rel": 8,
+      "signed": false,
+      "width": 4
+     }
+    ],
+    "stride": 84,
+    "va": 4706920,
+    "va_hex": "0x47d268"
+   },
+   "unique_monsters": {
+    "count": 97,
+    "fields": [
+     {
+      "agreement": 1.0,
+      "kind": "string",
+      "name": "name",
+      "order": 1,
+      "rel": 0,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "string",
+      "name": "trn",
+      "order": 2,
+      "rel": 4,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "type",
+      "order": 0,
+      "rel": -4,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "level",
+      "order": 3,
+      "rel": 8,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "maxHp",
+      "order": 4,
+      "rel": 10,
+      "signed": false,
+      "width": 2
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "ai",
+      "order": 5,
+      "rel": 12,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "intelligence",
+      "order": 6,
+      "rel": 13,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "minDamage",
+      "order": 7,
+      "rel": 14,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "maxDamage",
+      "order": 8,
+      "rel": 15,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "resistance",
+      "order": 15,
+      "rel": 16,
+      "signed": false,
+      "width": 2
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "packFlags",
+      "order": 1008,
+      "rel": 18,
+      "signed": false,
+      "width": 2
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "packVar1",
+      "order": 1009,
+      "rel": 20,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "packVar2",
+      "order": 1010,
+      "rel": 21,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "talkMessage",
+      "order": 19,
+      "rel": 24,
+      "signed": true,
+      "width": 4
+     }
+    ],
+    "stride": 32,
+    "va": 4830972,
+    "va_hex": "0x49b6fc"
+   }
+  }
+ },
+ "cd81486d3c879c5531dc990cbcf79d0d0416fa52549221d24a8267fb83136547": {
+  "file": "hellfire.exe",
+  "name": "hellfire",
+  "tables": {
+   "experience": {
+    "column": "experience",
+    "count": 51,
+    "first_index": 0,
+    "type": "ints",
+    "va": 4939312,
+    "va_hex": "0x4b5e30"
+   },
+   "item_prefixes": {
+    "count": 86,
+    "fields": [
+     {
+      "agreement": 1.0,
+      "kind": "string",
+      "name": "name",
+      "order": 0,
+      "rel": 0,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "enum",
+      "labels": {
+       "0": "TOHIT",
+       "1": "TOHIT_CURSE",
+       "10": "MAGICRES",
+       "11": "ALLRES",
+       "14": "SPLLVLADD",
+       "15": "CHARGES",
+       "16": "FIREDAM",
+       "17": "LIGHTDAM",
+       "2": "DAMP",
+       "3": "DAMP_CURSE",
+       "33": "MANA",
+       "34": "MANA_CURSE",
+       "4": "TOHIT_DAMP",
+       "5": "TOHIT_DAMP_CURSE",
+       "6": "ACP",
+       "7": "ACP_CURSE",
+       "8": "FIRERES",
+       "87": "JESTERS",
+       "88": "CRYSTALLINE",
+       "89": "DOPPELGANGER",
+       "9": "LIGHTRES"
+      },
+      "name": "power",
+      "order": 1,
+      "rel": 4,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "power.value1",
+      "order": 2,
+      "rel": 8,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "power.value2",
+      "order": 3,
+      "rel": 12,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "minLevel",
+      "order": 4,
+      "rel": 16,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "bits": {
+       "Armor": 268435456,
+       "Bow": 4096,
+       "Misc": 256,
+       "Shield": 16777216,
+       "Staff": 65536,
+       "Weapon": 1048576
+      },
+      "kind": "flags",
+      "name": "itemTypes",
+      "order": 5,
+      "rel": 19,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "enum",
+      "labels": {
+       "0": "Any",
+       "1": "Evil",
+       "16": "Good"
+      },
+      "name": "alignment",
+      "order": 6,
+      "rel": 24,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 1.0,
+      "kind": "bool",
+      "name": "useful",
+      "order": 8,
+      "rel": 32,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "minVal",
+      "order": 9,
+      "rel": 36,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "maxVal",
+      "order": 10,
+      "rel": 40,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "multVal",
+      "order": 11,
+      "rel": 44,
+      "signed": true,
+      "width": 4
+     }
+    ],
+    "stride": 48,
+    "va": 4765728,
+    "va_hex": "0x48b820"
+   },
+   "item_suffixes": {
+    "count": 98,
+    "fields": [
+     {
+      "agreement": 1.0,
+      "kind": "string",
+      "name": "name",
+      "order": 0,
+      "rel": 0,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "enum",
+      "labels": {
+       "19": "STR",
+       "20": "STR_CURSE",
+       "21": "MAG",
+       "22": "MAG_CURSE",
+       "23": "DEX",
+       "24": "DEX_CURSE",
+       "25": "VIT",
+       "26": "VIT_CURSE",
+       "27": "ATTRIBS",
+       "28": "ATTRIBS_CURSE",
+       "29": "GETHIT_CURSE",
+       "30": "GETHIT",
+       "31": "LIFE",
+       "32": "LIFE_CURSE",
+       "35": "DUR",
+       "36": "DUR_CURSE",
+       "37": "INDESTRUCTIBLE",
+       "38": "LIGHT",
+       "39": "LIGHT_CURSE",
+       "42": "FIRE_ARROWS",
+       "43": "LIGHT_ARROWS",
+       "45": "THORNS",
+       "46": "NOMANA",
+       "52": "ABSHALFTRAP",
+       "53": "KNOCKBACK",
+       "55": "STEALMANA",
+       "56": "STEALLIFE",
+       "57": "TARGAC",
+       "58": "FASTATTACK",
+       "59": "FASTRECOVER",
+       "60": "FASTBLOCK",
+       "61": "DAMMOD",
+       "84": "DEVASTATION",
+       "85": "DECAY",
+       "86": "PERIL"
+      },
+      "name": "power",
+      "order": 1,
+      "rel": 4,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "power.value1",
+      "order": 2,
+      "rel": 8,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "power.value2",
+      "order": 3,
+      "rel": 12,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "minLevel",
+      "order": 4,
+      "rel": 16,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "bits": {
+       "Armor": 268435456,
+       "Bow": 4096,
+       "Misc": 256,
+       "Shield": 16777216,
+       "Staff": 65536,
+       "Weapon": 1048576
+      },
+      "kind": "flags",
+      "name": "itemTypes",
+      "order": 5,
+      "rel": 19,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "enum",
+      "labels": {
+       "0": "Any",
+       "1": "Evil",
+       "16": "Good"
+      },
+      "name": "alignment",
+      "order": 6,
+      "rel": 24,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 1.0,
+      "kind": "bool",
+      "name": "useful",
+      "order": 8,
+      "rel": 32,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "minVal",
+      "order": 9,
+      "rel": 36,
+      "signed": true,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "maxVal",
+      "order": 10,
+      "rel": 40,
+      "signed": true,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "multVal",
+      "order": 11,
+      "rel": 44,
+      "signed": true,
+      "width": 4
+     }
+    ],
+    "stride": 48,
+    "va": 4769904,
+    "va_hex": "0x48c870"
+   },
+   "items": {
+    "count": 166,
+    "fields": [
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "dropRate",
+      "order": 1,
+      "rel": -16,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "enum",
+      "labels": {
+       "1": "Weapon",
+       "2": "Armor",
+       "3": "Misc",
+       "4": "Gold",
+       "5": "Quest"
+      },
+      "name": "class",
+      "order": 2,
+      "rel": -12,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 1.0,
+      "kind": "enum",
+      "labels": {
+       "1": "One-handed",
+       "2": "Two-handed",
+       "3": "Armor",
+       "4": "Helm",
+       "5": "Ring",
+       "6": "Amulet",
+       "7": "Unequippable"
+      },
+      "name": "equipType",
+      "order": 3,
+      "rel": -11,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 0.994,
+      "kind": "enum",
+      "labels": {
+       "0": "POTION_OF_FULL_MANA",
+       "1": "SCROLL_OF",
+       "10": "RING_OF_TRUTH",
+       "101": "BATTLE_AXE",
+       "102": "HUNTERS_BOW",
+       "103": "FIELD_PLATE",
+       "105": "SMALL_SHIELD",
+       "106": "CLEAVER",
+       "107": "STUDDED_LEATHER_ARMOR",
+       "109": "SHORT_STAFF",
+       "110": "TWO_HANDED_SWORD",
+       "111": "CHAIN_MAIL",
+       "112": "SMALL_AXE",
+       "113": "KITE_SHIELD",
+       "114": "SCALE_MAIL",
+       "118": "SHORT_BOW",
+       "119": "LONG_WAR_BOW",
+       "12": "RING",
+       "121": "WAR_HAMMER",
+       "122": "MAUL",
+       "123": "LONG_STAFF",
+       "124": "WAR_STAFF",
+       "126": "TAVERN_SIGN",
+       "127": "HARD_LEATHER_ARMOR",
+       "128": "RAGS",
+       "129": "QUILTED_ARMOR",
+       "131": "FLAIL",
+       "132": "TOWER_SHIELD",
+       "133": "COMPOSITE_BOW",
+       "134": "GREAT_SWORD",
+       "135": "LEATHER_ARMOR",
+       "136": "SPLINT_MAIL",
+       "137": "ROBE",
+       "140": "ANVIL_OF_FURY",
+       "141": "BROAD_AXE",
+       "142": "LARGE_AXE",
+       "143": "GREAT_AXE",
+       "144": "AXE",
+       "147": "LARGE_SHIELD",
+       "148": "GOTHIC_SHIELD",
+       "149": "CLOAK",
+       "15": "SPECTRAL_ELIXIR",
+       "150": "CAPE",
+       "151": "FULL_PLATE_MAIL",
+       "152": "GOTHIC_PLATE",
+       "153": "BREAST_PLATE",
+       "154": "RING_MAIL",
+       "155": "STAFF_OF_LAZARUS",
+       "157": "ARKAINES_VALOR",
+       "165": "SHORT_WAR_BOW",
+       "166": "COMPOSITE_STAFF",
+       "167": "SHORT_BATTLE_BOW",
+       "168": "GOLD_SMALL",
+       "17": "GOLDEN_ELIXIR",
+       "18": "EMPYREAN_BAND",
+       "180": "AURIC_AMULET",
+       "187": "RUNE_BOMB",
+       "188": "THEODORE",
+       "189": "TORN_NOTE_1",
+       "190": "TORN_NOTE_2",
+       "191": "TORN_NOTE_3",
+       "192": "RECONSTRUCTED_NOTE",
+       "193": "RUNE_OF_FIRE",
+       "194": "GREATER_RUNE_OF_FIRE",
+       "195": "RUNE_OF_LIGHTNING",
+       "196": "GREATER_RUNE_OF_LIGHTNING",
+       "197": "RUNE_OF_STONE",
+       "198": "GREY_SUIT",
+       "199": "BROWN_SUIT",
+       "226": "BOVINE",
+       "25": "BLOOD_STONE",
+       "30": "OIL",
+       "31": "ELIXIR_OF_VITALITY",
+       "32": "POTION_OF_HEALING",
+       "33": "POTION_OF_FULL_REJUVENATION",
+       "34": "ELIXIR_OF_MAGIC",
+       "35": "POTION_OF_FULL_HEALING",
+       "36": "ELIXIR_OF_DEXTERITY",
+       "37": "POTION_OF_REJUVENATION",
+       "38": "ELIXIR_OF_STRENGTH",
+       "39": "POTION_OF_MANA",
+       "40": "BRAIN",
+       "44": "OPTIC_AMULET",
+       "45": "AMULET",
+       "51": "DAGGER",
+       "56": "BLADE",
+       "57": "BASTARD_SWORD",
+       "59": "MACE",
+       "60": "LONG_SWORD",
+       "61": "BROAD_SWORD",
+       "62": "FALCHION",
+       "63": "MORNING_STAR",
+       "64": "SHORT_SWORD",
+       "65": "CLAYMORE",
+       "66": "CLUB",
+       "67": "SABRE",
+       "70": "SPIKED_CLUB",
+       "72": "SCIMITAR",
+       "75": "FULL_HELM",
+       "76": "MAGIC_ROCK",
+       "78": "THE_UNDEAD_CROWN",
+       "82": "HELM",
+       "83": "BUCKLER",
+       "85": "VEIL_OF_STEEL",
+       "88": "BOOK_BLUE",
+       "89": "BLACK_MUSHROOM",
+       "90": "SKULL_CAP",
+       "91": "CAP",
+       "93": "HARLEQUIN_CREST",
+       "95": "CROWN",
+       "96": "MAP_OF_THE_STARS",
+       "97": "FUNGAL_TOME",
+       "98": "GREAT_HELM"
+      },
+      "name": "cursorGraphic",
+      "order": 4,
+      "rel": -8,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 1.0,
+      "kind": "enum",
+      "labels": {
+       "0": "Misc",
+       "1": "Sword",
+       "10": "Staff",
+       "11": "Gold",
+       "12": "Ring",
+       "13": "Amulet",
+       "2": "Axe",
+       "3": "Bow",
+       "4": "Mace",
+       "5": "Shield",
+       "6": "LightArmor",
+       "7": "Helm",
+       "8": "MediumArmor",
+       "9": "HeavyArmor"
+      },
+      "name": "itemType",
+      "order": 5,
+      "rel": -4,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 1.0,
+      "kind": "string",
+      "name": "name",
+      "order": 7,
+      "rel": 0,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "string",
+      "name": "shortName",
+      "order": 8,
+      "rel": 4,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "minMonsterLevel",
+      "order": 9,
+      "rel": 8,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 0.988,
+      "kind": "number",
+      "name": "durability",
+      "order": 10,
+      "rel": 12,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "minDamage",
+      "order": 11,
+      "rel": 16,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "maxDamage",
+      "order": 12,
+      "rel": 20,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "minArmor",
+      "order": 13,
+      "rel": 24,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "maxArmor",
+      "order": 14,
+      "rel": 28,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "minStrength",
+      "order": 15,
+      "rel": 32,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 0.994,
+      "kind": "number",
+      "name": "minMagic",
+      "order": 16,
+      "rel": 33,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "minDexterity",
+      "order": 17,
+      "rel": 34,
+      "signed": false,
+      "width": 2
+     },
+     {
+      "agreement": 1.0,
+      "kind": "enum",
+      "labels": {
+       "0": "NONE",
+       "10": "ELIXSTR",
+       "11": "ELIXMAG",
+       "12": "ELIXDEX",
+       "13": "ELIXVIT",
+       "18": "REJUV",
+       "19": "FULLREJUV",
+       "2": "FULLHEAL",
+       "21": "SCROLL",
+       "22": "SCROLLT",
+       "23": "STAFF",
+       "24": "BOOK",
+       "25": "RING",
+       "26": "AMULET",
+       "27": "UNIQUE",
+       "3": "HEAL",
+       "30": "OILOF",
+       "31": "OILACC",
+       "33": "OILSHARP",
+       "36": "OILBSMTH",
+       "42": "MAPOFDOOM",
+       "44": "SPECELIX",
+       "47": "RUNEF",
+       "48": "RUNEL",
+       "49": "GR_RUNEL",
+       "50": "GR_RUNEF",
+       "51": "RUNES",
+       "53": "AURIC",
+       "54": "NOTE",
+       "6": "MANA",
+       "7": "FULLMANA"
+      },
+      "name": "miscId",
+      "order": 19,
+      "rel": 40,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 1.0,
+      "kind": "enum",
+      "labels": {
+       "0": "Null",
+       "10": "Phasing",
+       "11": "ManaShield",
+       "12": "Fireball",
+       "13": "Guardian",
+       "14": "ChainLightning",
+       "15": "FlameWave",
+       "18": "Nova",
+       "2": "Healing",
+       "20": "Inferno",
+       "21": "Golem",
+       "23": "Teleport",
+       "24": "Apocalypse",
+       "3": "Lightning",
+       "32": "Resurrect",
+       "37": "Mana",
+       "4": "Flash",
+       "46": "Search",
+       "5": "Identify",
+       "6": "FireWall",
+       "7": "TownPortal",
+       "8": "StoneCurse",
+       "9": "Infravision"
+      },
+      "name": "spell",
+      "order": 20,
+      "rel": 44,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 0.994,
+      "kind": "bool",
+      "name": "usable",
+      "order": 21,
+      "rel": 48,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 0.982,
+      "kind": "number",
+      "name": "value",
+      "order": 22,
+      "rel": 52,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "specialEffects",
+      "order": 18,
+      "rel": 36,
+      "signed": false,
+      "width": 4
+     }
+    ],
+    "stride": 76,
+    "va": 4856792,
+    "va_hex": "0x4a1bd8"
+   },
+   "monsters": {
+    "count": 138,
+    "fields": [
+     {
+      "agreement": 1.0,
+      "kind": "string",
+      "name": "name",
+      "order": 1,
+      "rel": 0,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "string",
+      "name": "assetsSuffix",
+      "order": 2,
+      "rel": -72,
+      "width": 4
+     },
+     {
+      "agreement": 0.986,
+      "kind": "string",
+      "name": "trnFile",
+      "order": 4,
+      "rel": -52,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "width",
+      "order": 6,
+      "rel": -80,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "image",
+      "order": 7,
+      "rel": -76,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "bool",
+      "name": "hasSpecial",
+      "order": 8,
+      "rel": -68,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "bool",
+      "name": "hasSpecialSound",
+      "order": 9,
+      "rel": -60,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 0.993,
+      "count": 6,
+      "kind": "array",
+      "name": "frames[6]",
+      "order": 10,
+      "rel": -48,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 0.993,
+      "kind": "number",
+      "name": "level",
+      "order": 14,
+      "rel": 6,
+      "signed": false,
+      "width": 2
+     },
+     {
+      "agreement": 1.0,
+      "kind": "enum",
+      "labels": {
+       "0": "Zombie",
+       "1": "Fat",
+       "10": "SkeletonKing",
+       "11": "Bat",
+       "12": "Gargoyle",
+       "13": "Butcher",
+       "14": "Succubus",
+       "15": "Sneak",
+       "16": "Storm",
+       "17": "FireMan",
+       "19": "Acid",
+       "2": "SkeletonMelee",
+       "21": "Golem",
+       "24": "Snake",
+       "25": "Counselor",
+       "26": "Mega",
+       "27": "Diablo",
+       "3": "SkeletonRanged",
+       "32": "FireBat",
+       "33": "Torchant",
+       "35": "Lich",
+       "36": "ArchLich",
+       "37": "Psychorb",
+       "38": "Necromorb",
+       "39": "BoneDemon",
+       "4": "Scavenger",
+       "5": "Rhino",
+       "6": "GoatMelee",
+       "7": "GoatRanged",
+       "8": "Fallen",
+       "9": "Magma"
+      },
+      "name": "ai",
+      "order": 17,
+      "rel": 16,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "intelligence",
+      "order": 19,
+      "rel": 24,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "toHit",
+      "order": 20,
+      "rel": 25,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "animFrameNum",
+      "order": 21,
+      "rel": 26,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "minDamage",
+      "order": 22,
+      "rel": 27,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "maxDamage",
+      "order": 23,
+      "rel": 28,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "toHitSpecial",
+      "order": 24,
+      "rel": 29,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "animFrameNumSpecial",
+      "order": 25,
+      "rel": 30,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "minDamageSpecial",
+      "order": 26,
+      "rel": 31,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "maxDamageSpecial",
+      "order": 27,
+      "rel": 32,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 1.0,
+      "kind": "number",
+      "name": "armorClass",
+      "order": 34,
+      "rel": 33,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": 0.993,
+      "kind": "enum",
+      "labels": {
+       "0": "Undead",
+       "1": "Demon",
+       "2": "Animal"
+      },
+      "name": "monsterClass",
+      "order": 35,
+      "rel": 34,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "string",
+      "name": "soundSuffix",
+      "order": 3,
+      "rel": -64,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "bool",
+      "name": "hasTrans",
+      "order": 1001,
+      "rel": -56,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "count": 6,
+      "kind": "array",
+      "name": "rate[6]",
+      "order": 11,
+      "rel": -24,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "minDunLvl",
+      "order": 12,
+      "rel": 4,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "maxDunLvl",
+      "order": 13,
+      "rel": 5,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "hitPointsMinimum",
+      "order": 15,
+      "rel": 8,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "hitPointsMaximum",
+      "order": 16,
+      "rel": 12,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "abilityFlags",
+      "order": 18,
+      "rel": 20,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "resistance",
+      "order": 36,
+      "rel": 36,
+      "signed": false,
+      "width": 2
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "resistanceHell",
+      "order": 37,
+      "rel": 38,
+      "signed": false,
+      "width": 2
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "treasure",
+      "order": 39,
+      "rel": 40,
+      "signed": false,
+      "width": 2
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "selectionRegion",
+      "order": 38,
+      "rel": 42,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "exp",
+      "order": 40,
+      "rel": 44,
+      "signed": false,
+      "width": 2
+     }
+    ],
+    "stride": 128,
+    "va": 4898624,
+    "va_hex": "0x4abf40"
+   },
+   "quests": {
+    "count": 25,
+    "fields": [
+     {
+      "agreement": 1.0,
+      "kind": "string",
+      "name": "qlstr",
+      "order": 8,
+      "rel": 0,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "qdlvl",
+      "order": 0,
+      "rel": -16,
+      "signed": true,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "qdmultlvl",
+      "order": 1,
+      "rel": -15,
+      "signed": true,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "qlvlt",
+      "order": 2,
+      "rel": -14,
+      "signed": true,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "qdtype",
+      "order": 1003,
+      "rel": -13,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "qdrnd",
+      "order": 4,
+      "rel": -12,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "qslvl",
+      "order": 5,
+      "rel": -11,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "qflags",
+      "order": 1006,
+      "rel": -8,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "qdmsg",
+      "order": 7,
+      "rel": -4,
+      "signed": false,
+      "width": 4
+     }
+    ],
+    "stride": 20,
+    "va": 4942104,
+    "va_hex": "0x4b6918"
+   },
+   "spells": {
+    "count": 51,
+    "fields": [
+     {
+      "agreement": 1.0,
+      "kind": "string",
+      "name": "name",
+      "order": 1,
+      "rel": 0,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "id",
+      "order": 0,
+      "rel": -4,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "manaCost",
+      "order": 5,
+      "rel": -3,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "type",
+      "order": 1002,
+      "rel": -2,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "string",
+      "name": "skillName",
+      "order": 1003,
+      "rel": 4,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "bookLevel",
+      "order": 7,
+      "rel": 8,
+      "signed": true,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "staffLevel",
+      "order": 8,
+      "rel": 12,
+      "signed": true,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "bool",
+      "name": "targeted",
+      "order": 1006,
+      "rel": 16,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "bool",
+      "name": "townSpell",
+      "order": 1007,
+      "rel": 20,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "minIntelligence",
+      "order": 9,
+      "rel": 24,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "soundId",
+      "order": 2,
+      "rel": 28,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "count": 3,
+      "kind": "array",
+      "name": "missiles",
+      "order": 10,
+      "rel": 29,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "manaMultiplier",
+      "order": 11,
+      "rel": 32,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "minMana",
+      "order": 12,
+      "rel": 33,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "staffMin",
+      "order": 13,
+      "rel": 36,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "staffMax",
+      "order": 14,
+      "rel": 40,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "bookCost",
+      "order": 1015,
+      "rel": 44,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "staffCost",
+      "order": 1016,
+      "rel": 48,
+      "signed": false,
+      "width": 4
+     }
+    ],
+    "stride": 56,
+    "va": 4945444,
+    "va_hex": "0x4b7624"
+   },
+   "text": {
+    "count": 338,
+    "fields": [
+     {
+      "agreement": 1.0,
+      "kind": "string",
+      "name": "txtstr",
+      "order": 1,
+      "rel": 0,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "bool",
+      "name": "scrlltxt",
+      "order": 2,
+      "rel": 4,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "txtspd",
+      "order": 1001,
+      "rel": 8,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "sfxnr",
+      "order": 3,
+      "rel": 12,
+      "signed": false,
+      "width": 4
+     }
+    ],
+    "stride": 16,
+    "va": 4785168,
+    "va_hex": "0x490410"
+   },
+   "unique_items": {
+    "count": 110,
+    "fields": [
+     {
+      "agreement": 1.0,
+      "kind": "string",
+      "name": "name",
+      "order": 0,
+      "rel": 0,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "power0",
+      "order": 5,
+      "rel": 12,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "power1",
+      "order": 8,
+      "rel": 24,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "power2",
+      "order": 11,
+      "rel": 36,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "power3",
+      "order": 14,
+      "rel": 48,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "power4",
+      "order": 17,
+      "rel": 60,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "power5",
+      "order": 20,
+      "rel": 72,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "power0.value1",
+      "order": 6,
+      "rel": 16,
+      "signed": true,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "power1.value1",
+      "order": 9,
+      "rel": 28,
+      "signed": true,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "power2.value1",
+      "order": 12,
+      "rel": 40,
+      "signed": true,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "power3.value1",
+      "order": 15,
+      "rel": 52,
+      "signed": true,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "power4.value1",
+      "order": 18,
+      "rel": 64,
+      "signed": true,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "power5.value1",
+      "order": 21,
+      "rel": 76,
+      "signed": true,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "power0.value2",
+      "order": 7,
+      "rel": 20,
+      "signed": true,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "power1.value2",
+      "order": 10,
+      "rel": 32,
+      "signed": true,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "power2.value2",
+      "order": 13,
+      "rel": 44,
+      "signed": true,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "power3.value2",
+      "order": 16,
+      "rel": 56,
+      "signed": true,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "power4.value2",
+      "order": 19,
+      "rel": 68,
+      "signed": true,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "power5.value2",
+      "order": 22,
+      "rel": 80,
+      "signed": true,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "uniqueBaseItem",
+      "order": 2,
+      "rel": 4,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "minLevel",
+      "order": 3,
+      "rel": 5,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "powerCount",
+      "order": 1020,
+      "rel": 6,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "value",
+      "order": 4,
+      "rel": 8,
+      "signed": false,
+      "width": 4
+     }
+    ],
+    "stride": 84,
+    "va": 4774656,
+    "va_hex": "0x48db00"
+   },
+   "unique_monsters": {
+    "count": 100,
+    "fields": [
+     {
+      "agreement": 1.0,
+      "kind": "string",
+      "name": "name",
+      "order": 1,
+      "rel": 0,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "string",
+      "name": "trn",
+      "order": 2,
+      "rel": 4,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "type",
+      "order": 0,
+      "rel": -4,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "level",
+      "order": 3,
+      "rel": 8,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "maxHp",
+      "order": 4,
+      "rel": 10,
+      "signed": false,
+      "width": 2
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "ai",
+      "order": 5,
+      "rel": 12,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "intelligence",
+      "order": 6,
+      "rel": 13,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "minDamage",
+      "order": 7,
+      "rel": 14,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "maxDamage",
+      "order": 8,
+      "rel": 15,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "resistance",
+      "order": 15,
+      "rel": 16,
+      "signed": false,
+      "width": 2
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "packFlags",
+      "order": 1008,
+      "rel": 18,
+      "signed": false,
+      "width": 2
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "packVar1",
+      "order": 1009,
+      "rel": 20,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "packVar2",
+      "order": 1010,
+      "rel": 21,
+      "signed": false,
+      "width": 1
+     },
+     {
+      "agreement": "set by hand",
+      "kind": "number",
+      "name": "talkMessage",
+      "order": 19,
+      "rel": 24,
+      "signed": true,
+      "width": 4
+     }
+    ],
+    "stride": 32,
+    "va": 4917380,
+    "va_hex": "0x4b0884"
+   }
+  }
+ }
+}

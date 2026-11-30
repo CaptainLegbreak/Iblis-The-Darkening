@@ -27,5 +27,10 @@ extension are git-ignored for that reason.
     python tools/inventory.py --listfile <a Diablo I listfile> <path>/DIABDAT.MPQ <path>/hellfire/hellfire.mpq ...
     python tools/render_town.py <path>/DIABDAT.MPQ                       # out/old_tristram.png
     python tools/palettes.py --listfile <listfile> <path>/DIABDAT.MPQ <path>/hellfire/hellfire.mpq
+    python tools/convert_sprites.py --listfile <listfile> <path>/DIABDAT.MPQ <path>/hellfire/*.mpq --seconds 160
+    python tools/convert_levels.py <path>/DIABDAT.MPQ --hellfire <path>/hellfire/hellfire.mpq --listfile <listfile>
+    python tools/convert_ui.py --listfile <listfile> <path>/DIABDAT.MPQ <path>/hellfire/hellfire.mpq
+    python tools/extract_media.py --listfile <listfile> <path>/DIABDAT.MPQ <path>/hellfire/*.mpq
+    python tools/exetables.py extract <path>/Diablo.exe <path>/hellfire/hellfire.exe   # out/tables/
 
 Pillow is needed for the PNGs.
