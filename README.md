@@ -1,0 +1,26 @@
+# Iblis: The Darkening
+
+Diablo I and Hellfire played inside Diablo II, on [Iblis Engine](https://github.com/CaptainLegbreak/Iblis-Engine):
+Old Tristram, the Cathedral, Catacombs, Caves and Hell, the Hive and the Crypt, and the Warrior, Rogue, Sorcerer
+and Monk, with Diablo II's controls, items, skills and multiplayer. The mod's design is `IBLIS_MODS_DESIGN_r5.md`
+§6.2 and `IBLIS_CLASS_SKILLS.md` on the owner's Drive.
+
+## No game files in this repository
+
+The mod is built from **the player's own** Diablo I and Hellfire files (`DIABDAT.MPQ`, and for Hellfire
+`hellfire.mpq`, `hfmonk.mpq`, `hfmusic.mpq`, `hfvoice.mpq`), converted on the player's machine, the way
+DevilutionX works. This repository holds the converter, the data that is ours (tables, design), and docs. It never
+holds Blizzard's art, sound, video, text or level data, converted or not; `out/` and every archive and asset
+extension are git-ignored for that reason.
+
+## Layout
+
+- `tools/`: the converter. `mpq.py` reads Diablo I's archives (with `blast.py`, the PKWARE explode they use),
+  `inventory.py` is step 1 of the pipeline.
+- `docs/PIPELINE.md`: what gets converted to what, in which order, and the decisions still open.
+- `out/`: local output on the player's machine (ignored).
+
+## Step 1
+
+    python tools/blast.py        # self-test
+    python tools/inventory.py --listfile <a Diablo I listfile> <path>/DIABDAT.MPQ <path>/hellfire.mpq ...
