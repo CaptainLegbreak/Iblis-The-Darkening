@@ -1412,6 +1412,39 @@
     "va": 4856560,
     "va_hex": "0x4a1af0"
    },
+   "sounds": {
+    "count": 858,
+    "fields": [
+     {
+      "agreement": 0.998,
+      "bits": {
+       "Misc": 33554432,
+       "Rogue": 268435456,
+       "Sorcerer": 1073741824,
+       "Stream": 16777216,
+       "Ui": 67108864,
+       "Warrior": 536870912
+      },
+      "kind": "flags",
+      "name": "flags",
+      "order": 1,
+      "rel": -4,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "string",
+      "name": "path",
+      "order": 2,
+      "rel": 0,
+      "width": 4
+     }
+    ],
+    "stride": 9,
+    "va": 4744049,
+    "va_hex": "0x486371"
+   },
    "spells": {
     "count": 36,
     "fields": [
@@ -3876,6 +3909,40 @@
     "stride": 20,
     "va": 4942104,
     "va_hex": "0x4b6918"
+   },
+   "sounds": {
+    "count": 1022,
+    "fields": [
+     {
+      "agreement": 0.998,
+      "bits": {
+       "Misc": 33554432,
+       "Monk": 134217728,
+       "Rogue": 268435456,
+       "Sorcerer": 1073741824,
+       "Stream": 16777216,
+       "Ui": 67108864,
+       "Warrior": 536870912
+      },
+      "kind": "flags",
+      "name": "flags",
+      "order": 1,
+      "rel": -4,
+      "signed": false,
+      "width": 4
+     },
+     {
+      "agreement": 1.0,
+      "kind": "string",
+      "name": "path",
+      "order": 2,
+      "rel": 0,
+      "width": 4
+     }
+    ],
+    "stride": 9,
+    "va": 4814257,
+    "va_hex": "0x4975b1"
    },
    "spells": {
     "count": 51,

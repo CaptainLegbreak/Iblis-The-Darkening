@@ -33,6 +33,11 @@ For the chat that picks this up on the owner's PC. Read `README.md` and `docs/PI
     stats. The drop-animation table is located once per program with `exetables.py discover-anims`.
   - `tools/translate_spells.py` + `rules/spells.json`: layer 2 for spells, all 51 as Diablo II skill rows on
     Diablo II model skills, with Diablo I's formulas, requirements and the design's trees (`out/d2/tables/`).
+  - `tools/exearrays.py` (+ `tools/exearrays_layout.json`): every other initialised table in the programs
+    (classes, objects, shrines, quest dialog, townspeople, dungeon patterns, stores, sounds, interface), found
+    by matching the Devilution source (github.com/diasurgical/devilution, cloned to scratch on the PC) and read
+    from the player's program into `out/tables/<game>/arrays/`. Discovery takes 2-3 minutes a program, close to
+    the shell's 3-minute limit; `--towners-only` redoes just the townspeople.
   - `tools/convert_levels.py`: tilesets, collision (SOL) and the 44 fixed layouts plus Old Tristram to
     `out/d2/levels/` (JSON). `tools/extract_media.py`: sounds, music, speech and videos to `out/d2/media/`.
 - **Where it runs:** the owner's PC, `Desktop\Diablo Mod\IBLIS_DARKENING_D1\work` (`tools\` is a copy of the

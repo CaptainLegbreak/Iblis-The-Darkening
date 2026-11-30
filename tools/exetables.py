@@ -149,7 +149,7 @@ TABLES = {
     'towners': ('towners/towners.tsv', 'name'),
     'quests': ('quests/questdat.tsv', 'qlstr'),
     'missile_sprites': ('missiles/missile_sprites.tsv', 'name'),
-    'objects': ('objects/objdat.tsv', 'file'),
+    'sounds': ('sound/effects.tsv', 'path'),
 }
 
 
@@ -194,6 +194,7 @@ MANUAL = {
                      'drop': ['cursorGraphic']},
     'items': {'fields': [F('specialEffects', 36, 4), F('uniqueBaseItem', -3, 1, 'enum')], 'drop': ['id']},
     # MisFileData: graphic number, frame count, name, flags, 16 animation pointers, delays, lengths, widths
+    'sounds': {'fields': [], 'drop': ['id']},     # the id is the row number (an enum), not stored
     'missile_sprites': {'fields': [F('graphic', -4, 1), F('numFrames', -3, 1), F('flags', 4, 4),
                                    F('frameDelay', 72, 1, 'array', count=16), F('frameLength', 88, 1, 'array', count=16),
                                    F('width', 104, 4), F('width2', 168, 4)],
@@ -257,13 +258,20 @@ def find_pointer_sites(pe, s):
     """All positions (VAs) holding a pointer to a string that starts like s (NUL-terminated if s is short).
     A reference name in lower case also matches the program's capitalised spelling (missile graphics)."""
     sites = _pointer_sites(pe, s)
-    if not sites and s[:1].islower():
-        sites = _pointer_sites(pe, s[:1].upper() + s[1:])
+    if not sites:
+        sites = _pointer_sites(pe, s, fold=True)
     return sites
 
 
-def _pointer_sites(pe, s):
+def _pointer_sites(pe, s, fold=False):
+    """fold: compare without case (the program spells paths Sfx\\Misc\\Walk1.wav, the reference sfx\\misc\\walk1.wav)."""
     sites = []
+    hay = pe.d
+    if fold:
+        if not hasattr(pe, 'dl'):
+            pe.dl = pe.d.lower()
+        hay = pe.dl
+        s = s.lower()
     s = ' '.join(s.split())
     needle = s.encode('latin-1')
     if len(needle) < 40:
@@ -272,7 +280,7 @@ def _pointer_sites(pe, s):
         needle = needle[:40]
     start = 0
     while True:
-        o = pe.d.find(needle, start)
+        o = hay.find(needle, start)
         if o < 0:
             break
         start = o + 1

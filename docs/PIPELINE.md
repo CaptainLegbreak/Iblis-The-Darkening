@@ -206,6 +206,33 @@ player's machine; nothing it produces is committed (README, "No game files").
      For this, `tools/exetables.py` also reads the missile table (found by its shape: no strings) and the
      missile graphics table (`discover-missiles`, and missile_sprites in `discover`). Not extracted yet: the
      object table (chests, shrines, doors), which keeps its file names in a separate list.
+   - **Game data, layer 1, the rest of the programs: done (2026-11-30, `tools/exearrays.py`).** Every table
+     the game starts with is now read from the player's own Diablo.exe and hellfire.exe: 313 in Diablo, 488
+     in Hellfire, written to out/tables/<game>/arrays/ with an _index.tsv. The tool finds each array by
+     matching it as the Devilution source reconstruction declares it (C initialisers read with brace elision,
+     enums and macros resolved, Hellfire's differences by its #ifdefs; short arrays looked for next to their
+     file's other tables), keeps only offsets, types, field names and enum labels in
+     tools/exearrays_layout.json, and reads the values from the program. What that covers:
+     - **Classes:** base and maximum stats, block, animation lengths, walk speeds, class names and letters.
+     - **Objects:** every object record (AllObjects: graphic, levels, dungeon, theme, quest, animation,
+       solid / missile / light flags, breakable, selectable, trap), the graphic lists for the Cathedral,
+       Crypt and Hive, the type conversion table, story books.
+     - **Shrines:** names, level ranges, single / multiplayer availability.
+     - **Quests:** the quest list, who says what about each quest (Qtalklist), set-level names, trigger
+       text, quest groups.
+     - **Town:** the townspeople's places and animation orders (set up in the code; the pushes beside each
+       name are read: 8 of 10 in Diablo, 12 of 13 in Hellfire), the cows, the warps and stairs.
+     - **Dungeon building:** the room and set-piece patterns, stairs, tile conversion and shadow tables for
+       all four dungeon types (about 320 arrays).
+     - **Items and stores:** inventory sizes, drop and inventory sounds, oils (Hellfire), premium store
+       levels, the smith's and witch's talk names.
+     - **Sounds and music:** the 858 / 1022 sound effects (`exetables.py`, path and flags) and the music lists.
+     - **Interface and engine tables:** panel buttons, fonts and kerning, lighting and crawl tables,
+       movement offsets, monster speeds.
+     Not read, because they are code, not tables: the formulas (life and mana per level, spell damage,
+     to-hit), monster AI, how dungeons are built and how stores stock; the ones the mod needs are written
+     down from the source in the rules files (spells.json, stats.json). Also not read: arrays declared inside
+     functions, Diablo's XDirAdd / YDirAdd (two equal places), and a few Diablo string lists Hellfire has.
    - Next: layer 3 from the design docs (which monster drops what and the magic / unique odds, signatures for
      the three uniques closest to their Diablo II namesakes, spellbook prices, the Hellfire Torch line, the
      class skill trees), and the object table.
