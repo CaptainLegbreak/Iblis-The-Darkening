@@ -413,6 +413,17 @@ player's machine; nothing it produces is committed (README, "No game files").
      all converted), frames, animation speed retimed to 25 ticks, element, and its cast and hit sounds (49).
      Diablo I's town portal is a missile that makes the portal; in Diablo II the portal is an object, which the
      Darkening's function makes.
+   - **Game data, layer 2 (translate), sounds: done (2026-12-01, `tools/translate_sounds.py` +
+     `rules/sounds.json`).** Diablo I's sound table as Diablo II sounds.txt rows (1,300: its 1,016 sounds and
+     284 monster takes), each named by Diablo I's path and keeping its flags (streamed speech stays streamed).
+     Monsters: Diablo I's attack, hit, death and special sounds, two takes each, as 51 monsounds.txt sets given
+     to all 238 monstats rows (uniques and bosses take the family they are built on, as in Diablo I). Items:
+     the drop and inventory sounds Diablo I picks by drop animation (329 items). Speech: every text line's
+     sound (text_sounds.tsv; 334 of 338). Missiles: their cast and hit sounds as TravelSound and HitSound. The
+     Darkening classes speak Diablo I's lines for Diablo II's voice events where Diablo I has one (can't use yet,
+     no room, not in town, no mana, hurt, dying; class_sounds.tsv); the rest stay silent, as do other classes
+     where nothing fits (owner). Six sounds Hellfire's table names were never shipped in any of its archives;
+     their four text lines are silent in Hellfire and stay silent here.
    - Next in layer 3: the Black Reliquary item waits for the owner's choice of picture
      (2026-12-01: later; recommended a Diablo I quest tome darkened with Diablo I's own colour tables, so the
      key reads as Diablo I and needs no D2R files).

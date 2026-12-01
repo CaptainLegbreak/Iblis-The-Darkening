@@ -111,10 +111,10 @@ def cmd_extract(args):
         for tname, t in prog['tables'].items():
             if t.get('type') == 'drop_anims':  # cursor picture -> the drop animation shown on the ground
                 names = [pe.cstr(pe.read(t['names_va'] + 4 * k, 4, False)) for k in range(t['names_count'])]
-                lines = ['cursor\tanimation']
+                lines = ['cursor\tanimation\tindex']
                 for k in range(t['count']):
                     v = pe.read(t['va'] + k, 1, False)
-                    lines.append('%d\t%s' % (k, names[v] if v < len(names) else ''))
+                    lines.append('%d\t%s\t%d' % (k, names[v] if v < len(names) else '', v))
                 open(os.path.join(odir, tname + '.tsv'), 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
                 print('%s %-16s %4d rows' % (prog['name'], tname, t['count']))
                 continue

@@ -52,6 +52,8 @@ For the chat that picks this up on the owner's PC. Read `README.md` and `docs/PI
     folder), to `out/previews/inv/classic_ui.png`.
   - `tools/translate_missiles.py` + `rules/missiles.json`: layer 2 for the missiles as Diablo II missiles rows
     (`out/d2/tables/missiles.tsv`, `missiles_report.txt`).
+  - `tools/translate_sounds.py` + `rules/sounds.json`: layer 2 for the sounds (sounds, monsounds, item, speech and
+    class voice tables, `sounds_report.txt`); run after the monsters, items and missiles.
   - `tools/translate_levels.py` + `rules/levels.json`: layer 2 for the areas as Diablo II levels, their monster pools
     and Diablo I's ways between them (`out/d2/tables/levels.tsv`, `level_travel.tsv`, `levels_report.txt`).
   - `tools/translate_quests.py` + `rules/quests.json`: layer 2 for the 24 quests, 1:1 with Diablo I (`out/d2/tables/

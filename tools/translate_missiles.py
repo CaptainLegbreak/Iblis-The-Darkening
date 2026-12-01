@@ -13,6 +13,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 from translate_monsters import d2_text, num, tsv, write  # noqa: E402
+from translate_sounds import sound_name  # noqa: E402
 
 HERE = os.path.dirname(__file__)
 ELEMENTS = {"Fire": "fire", "Lightning": "ltng", "Magic": "mag", "Acid": "pois", "None": ""}
@@ -37,11 +38,15 @@ def main():
     d2 = {r["Missile"]: r for r in d2_text(a.d2, "missiles.txt") if r.get("Missile")}
     group = {m: g for g in R["groups"] for m in g["missiles"]}
     rows, report, problems = [], [], []
+    sr = json.load(open(os.path.join(os.path.dirname(a.rules), "sounds.json"), encoding="utf-8"))
+    absent = {x.lower() for x in sr.get("absent", {}).get("paths", [])}
 
     def sound(i):
         i = num(i, -1)
         if 0 <= i < len(snd):
-            return snd[i].get("path") or snd[i].get("name") or snd[i].get(list(snd[i])[0], "")
+            path = snd[i].get("path", "")
+            # Hellfire's never-shipped sounds stay silent (rules/sounds.json)
+            return "" if not path or path.lower() in absent else sound_name(path)
         return ""
     for i, m in enumerate(mis):
         g = group.get(m["id"])
@@ -85,6 +90,8 @@ def main():
                     "d1FrameLengths": ",".join(map(str, lens)), "d1FrameDelays": ",".join(map(str, delays)),
                     "d1Width": s["width"] if s else "", "d1CastSound": sound(m["castSound"]),
                     "d1HitSound": sound(m["hitSound"]), "d2Model": g["model"]})
+        # Diablo I plays the cast sound when the missile starts: Diablo II's TravelSound does the same
+        row["TravelSound"], row["HitSound"] = row["d1CastSound"], row["d1HitSound"]
         rows.append(row)
         report.append("%3d %-22s %-6s %-9s %-16s %-3s sets  %s" % (i, m["id"], row["d1Kind"], m["element"],
                                                                 g["model"], dirs or "-", row["d1Art"][:40] or "-"))

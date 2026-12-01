@@ -1,0 +1,62 @@
+{
+  "about": "Layer 2 for the sounds: Diablo I's sound effects, monster sounds, item sounds, the townspeople's speech and the classes' voices as Diablo II sounds.txt and monsounds.txt rows. Read by tools/translate_sounds.py with Diablo I's sound table (sounds.tsv: path and flags) and its ids (the sound labels exearrays.py voted, tools/exearrays_layout.json), the item and monster tables, the text table, and the extracted files (out/d2/media, tools/extract_media.py). Sound files are the player's own, never committed; rows name them by Diablo I's path.",
+  "volume": 255,
+  "monsters": {
+    "about": "Diablo I gives each monster family a sound pattern (its table's soundSuffix, Monsters\\<dir>\\<name>%c%i.WAV): a for attack, h for getting hit, d for death, s for its special (only where the table's hasSpecialSound is set), each in two takes played at random. They become Diablo II monster sounds (monsounds.txt: Attack1, HitSound, DeathSound, Skill1), each a group of two.",
+    "letters": {
+      "a": "Attack1",
+      "h": "HitSound",
+      "d": "DeathSound",
+      "s": "Skill1"
+    },
+    "takes": 2
+  },
+  "items": {
+    "about": "Diablo I plays an item's sound by its drop animation (ItemCAnimTbl): ItemDropSnds when it lands, ItemInvSnds when it is put down in the inventory. Each Darkening item gets them as Diablo II's dropsound and usesound columns (item_sounds.tsv)."
+  },
+  "speech": {
+    "about": "Every line of Diablo I's text (text.tsv) names the speech it plays (sfxnr): the townspeople, the quests, the books, the narrator. text_sounds.tsv gives each text row its sound."
+  },
+  "voices": {
+    "about": "The Darkening classes keep Diablo I's voices: their lines for Diablo II's voice events, where Diablo I has a line for the same thing (devilution: 13 when an item cannot be used yet, 14-16 when there is no room, 27 when a spell cannot be cast in town, 35 when there is not enough mana, 69 when hurt, 71 on dying). Diablo II's events Diablo I has no line for (impossible, needkey, the chat lines) stay silent for them. Their quest and dungeon lines (entering the Cathedral, the quest items...) play from Diablo I's own code, by label. Other classes keep their Diablo II voices (owner, 2026-12-01: silent where nothing fits).",
+    "classes": {
+      "warrior": "PS_WARR",
+      "rogue": "PS_ROGUE",
+      "sorcerer": "PS_MAGE",
+      "monk": "PS_MONK"
+    },
+    "events": {
+      "cantuseyet": [
+        13
+      ],
+      "cantcarry": [
+        14,
+        15,
+        16
+      ],
+      "not_in_town": [
+        27
+      ],
+      "needmana": [
+        35
+      ],
+      "hit": [
+        69
+      ],
+      "death": [
+        71
+      ]
+    }
+  },
+  "absent": {
+    "about": "Sounds Hellfire's table names but its archives never shipped (checked in DIABDAT.MPQ, hellfire.mpq, hfmonk.mpq, hfmusic.mpq and hfvoice.mpq). Their lines play silently in Hellfire, so they stay silent here: no row, and text lines that name them get no sound.",
+    "paths": [
+      "Sfx\\Hellfire\\DEFILER1.wav",
+      "Sfx\\Hellfire\\DEFILER2.wav",
+      "Sfx\\Hellfire\\DEFILER3.wav",
+      "Sfx\\Hellfire\\DEFILER4.wav",
+      "Sfx\\Hellfire\\Skljrn1.wav",
+      "Sfx\\Hellfire\\TRADER1.wav"
+    ]
+  }
+}
