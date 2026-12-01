@@ -42,6 +42,8 @@ For the chat that picks this up on the owner's PC. Read `README.md` and `docs/PI
     `uniques` (rules/darkening/uniques.json): signatures for the Heirlooms too close to their namesakes.
     `books` (rules/darkening/books.json, `--d2r` D2R's armor.txt from `Desktop\Diablo Mod\D2R_EXTRACT`):
     which spells books carry and their grimoire prices.
+  - `tools/translate_objects.py` + `rules/objects.json`: layer 2 for the objects as Diablo II objects rows, each
+    on a Diablo II object of the same role (`out/d2/tables/objects.tsv`, `objects_report.txt`).
   - `tools/translate_classes.py` + `rules/classes.json`: layer 2 for the four classes as Diablo II charstats rows
     (`out/d2/tables/charstats.tsv`, `classes_report.txt`).
   - `tools/exearrays.py` (+ `tools/exearrays_layout.json`): every other initialised table in the programs

@@ -1,0 +1,576 @@
+{
+ "about": "Layer 2 for the objects: Diablo I's object table (AllObjects, read from the player's program) as Diablo II objects.txt rows. Read by tools/translate_objects.py. Diablo I keeps each object's behaviour in code (devilution objects.cpp OperateObject, BreakObject), so each object follows a Diablo II object of the same role (a chest, a door, a barrel, a shrine, a well, a torch, scenery): the model gives the operating, populating and client functions, modes and flags. Diablo I gives the look and placement: its art (per tileset: the Crypt and Hive swap some files), frames and animation speed (20 ticks a second retimed to Diablo II's 25), collision (a Diablo I square is 2x2 Diablo II sub-tiles), missiles passing, full-bright drawing, selectability, traps, its levels, theme and quest, and the name shown on hover (devilution GetObjectStr). Where Diablo I does something Diablo II has no function for, 'operate' names the Darkening's own (darkening:...), for the engine.",
+ "ids": {
+  "about": "Diablo I's object ids, in table order (devilution enums.h _object_id): labels only.",
+  "names": [
+   "L1LIGHT",
+   "L1LDOOR",
+   "L1RDOOR",
+   "SKFIRE",
+   "LEVER",
+   "CHEST1",
+   "CHEST2",
+   "CHEST3",
+   "CANDLE1",
+   "CANDLE2",
+   "CANDLEO",
+   "BANNERL",
+   "BANNERM",
+   "BANNERR",
+   "SKPILE",
+   "SKSTICK1",
+   "SKSTICK2",
+   "SKSTICK3",
+   "SKSTICK4",
+   "SKSTICK5",
+   "CRUX1",
+   "CRUX2",
+   "CRUX3",
+   "STAND",
+   "ANGEL",
+   "BOOK2L",
+   "BCROSS",
+   "NUDEW2R",
+   "SWITCHSKL",
+   "TNUDEM1",
+   "TNUDEM2",
+   "TNUDEM3",
+   "TNUDEM4",
+   "TNUDEW1",
+   "TNUDEW2",
+   "TNUDEW3",
+   "TORTURE1",
+   "TORTURE2",
+   "TORTURE3",
+   "TORTURE4",
+   "TORTURE5",
+   "BOOK2R",
+   "L2LDOOR",
+   "L2RDOOR",
+   "TORCHL",
+   "TORCHR",
+   "TORCHL2",
+   "TORCHR2",
+   "SARC",
+   "FLAMEHOLE",
+   "FLAMELVR",
+   "WATER",
+   "BOOKLVR",
+   "TRAPL",
+   "TRAPR",
+   "BOOKSHELF",
+   "WEAPRACK",
+   "BARREL",
+   "BARRELEX",
+   "SHRINEL",
+   "SHRINER",
+   "SKELBOOK",
+   "BOOKCASEL",
+   "BOOKCASER",
+   "BOOKSTAND",
+   "BOOKCANDLE",
+   "BLOODFTN",
+   "DECAP",
+   "TCHEST1",
+   "TCHEST2",
+   "TCHEST3",
+   "BLINDBOOK",
+   "BLOODBOOK",
+   "PEDISTAL",
+   "L3LDOOR",
+   "L3RDOOR",
+   "PURIFYINGFTN",
+   "ARMORSTAND",
+   "ARMORSTANDN",
+   "GOATSHRINE",
+   "CAULDRON",
+   "MURKYFTN",
+   "TEARFTN",
+   "ALTBOY",
+   "MCIRCLE1",
+   "MCIRCLE2",
+   "STORYBOOK",
+   "STORYCANDLE",
+   "STEELTOME",
+   "WARARMOR",
+   "WARWEAP",
+   "TBCROSS",
+   "WEAPONRACK",
+   "WEAPONRACKN",
+   "MUSHPATCH",
+   "LAZSTAND",
+   "SLAINHERO",
+   "SIGNCHEST",
+   "NULL_98"
+  ]
+ },
+ "subtiles_per_square": 2,
+ "groups": [
+  {
+   "objects": [
+    "L1LDOOR",
+    "L2LDOOR",
+    "L3LDOOR"
+   ],
+   "model": "Door Cathedral Left",
+   "name": "Door",
+   "operate": "",
+   "why": "Diablo II's doors open, close and block the same way; Diablo I calls them Open, Closed or Blocked Door"
+  },
+  {
+   "objects": [
+    "L1RDOOR",
+    "L2RDOOR",
+    "L3RDOOR"
+   ],
+   "model": "Door Cathedral Right",
+   "name": "Door",
+   "operate": ""
+  },
+  {
+   "objects": [
+    "CHEST1",
+    "TCHEST1"
+   ],
+   "model": "gchest1L general",
+   "name": "Small Chest",
+   "operate": "darkening:chest 1",
+   "why": "a Diablo II chest; Diablo I's drop 1, 2 or 3 items (the parameter), and the T chests are always trapped"
+  },
+  {
+   "objects": [
+    "CHEST2",
+    "TCHEST2"
+   ],
+   "model": "gchest1L general",
+   "name": "Chest",
+   "operate": "darkening:chest 2"
+  },
+  {
+   "objects": [
+    "CHEST3",
+    "TCHEST3"
+   ],
+   "model": "gchest1L general",
+   "name": "Large Chest",
+   "operate": "darkening:chest 3"
+  },
+  {
+   "objects": [
+    "SIGNCHEST"
+   ],
+   "model": "gchest1L general",
+   "name": "Large Chest",
+   "operate": "darkening:quest sign-chest",
+   "why": "Ogden's sign quest: holds the Tavern Sign"
+  },
+  {
+   "objects": [
+    "SARC"
+   ],
+   "model": "mummy coffinL, tomb",
+   "name": "Sarcophagus",
+   "operate": "darkening:sarcophagus",
+   "why": "opens to drop an item or let out a skeleton (Diablo I OperateSarc)"
+  },
+  {
+   "objects": [
+    "BARREL"
+   ],
+   "model": "Barrel",
+   "name": "Barrel",
+   "operate": "",
+   "why": "breaks for an item, gold or a monster; called Urn in the Crypt and Pod in the Hive"
+  },
+  {
+   "objects": [
+    "BARRELEX"
+   ],
+   "model": "BarrelExploding",
+   "name": "Barrel",
+   "operate": ""
+  },
+  {
+   "objects": [
+    "CRUX1",
+    "CRUX2",
+    "CRUX3"
+   ],
+   "model": "Barrel",
+   "name": "Crucified Skeleton",
+   "operate": "darkening:crux",
+   "why": "breaks when struck; breaking every one on the level opens its sealed area (Diablo I BreakCrux); drops nothing"
+  },
+  {
+   "objects": [
+    "BOOKCASEL",
+    "BOOKCASER"
+   ],
+   "model": "bookshelf1",
+   "name": "Bookcase",
+   "operate": "",
+   "why": "drops a book or scroll, as Diablo II's bookshelves"
+  },
+  {
+   "objects": [
+    "SKELBOOK"
+   ],
+   "model": "bookshelf1",
+   "name": "Skeleton Tome",
+   "operate": "",
+   "why": "drops a book or scroll (Diablo I OperateSkelBook)"
+  },
+  {
+   "objects": [
+    "BOOKSTAND"
+   ],
+   "model": "bookshelf1",
+   "name": "Library Book",
+   "operate": ""
+  },
+  {
+   "objects": [
+    "ARMORSTAND",
+    "WARARMOR"
+   ],
+   "model": "Armor Stand 1R",
+   "name": "Armor",
+   "operate": "",
+   "why": "drops a piece of armour, as Diablo II's armour stands; the Warlord's guards his own"
+  },
+  {
+   "objects": [
+    "WEAPONRACK",
+    "WARWEAP"
+   ],
+   "model": "Weapon Rack 1R",
+   "name": "Weapon Rack",
+   "operate": ""
+  },
+  {
+   "objects": [
+    "DECAP"
+   ],
+   "model": "corpse",
+   "name": "Decapitated Body",
+   "operate": "",
+   "why": "drops an item, as Diablo II's corpses"
+  },
+  {
+   "objects": [
+    "SLAINHERO"
+   ],
+   "model": "corpse",
+   "name": "Slain Hero",
+   "operate": "darkening:quest slain-hero",
+   "why": "drops a magic item for the player's class: a breastplate, a war bow, a Lightning book or a staff (Diablo I OperateSlainHero)"
+  },
+  {
+   "objects": [
+    "SHRINEL",
+    "SHRINER"
+   ],
+   "model": "act 1 cathedral",
+   "name": "Shrine",
+   "operate": "darkening:shrine",
+   "why": "one of Diablo I's shrine effects, chosen when the level is made"
+  },
+  {
+   "objects": [
+    "GOATSHRINE"
+   ],
+   "model": "act 1 cathedral",
+   "name": "Goat Shrine",
+   "operate": "darkening:shrine any",
+   "why": "a random shrine effect each use, as Diablo I"
+  },
+  {
+   "objects": [
+    "CAULDRON"
+   ],
+   "model": "act 1 cathedral",
+   "name": "Cauldron",
+   "operate": "darkening:shrine any"
+  },
+  {
+   "objects": [
+    "BLOODFTN"
+   ],
+   "model": "cathedralwell act 1 inside",
+   "name": "Blood Fountain",
+   "operate": "darkening:fountain blood",
+   "why": "Diablo I: one life per use, without end"
+  },
+  {
+   "objects": [
+    "PURIFYINGFTN"
+   ],
+   "model": "cathedralwell act 1 inside",
+   "name": "Purifying Spring",
+   "operate": "darkening:fountain purifying",
+   "why": "Diablo I: one mana per use, without end"
+  },
+  {
+   "objects": [
+    "MURKYFTN"
+   ],
+   "model": "cathedralwell act 1 inside",
+   "name": "Murky Pool",
+   "operate": "darkening:fountain murky",
+   "why": "Diablo I: casts Infravision"
+  },
+  {
+   "objects": [
+    "TEARFTN"
+   ],
+   "model": "cathedralwell act 1 inside",
+   "name": "Fountain of Tears",
+   "operate": "darkening:fountain tears",
+   "why": "Diablo I: +1 to one attribute, -1 to another"
+  },
+  {
+   "objects": [
+    "L1LIGHT"
+   ],
+   "model": "Floor brazier",
+   "name": "",
+   "operate": ""
+  },
+  {
+   "objects": [
+    "TORCHL",
+    "TORCHR",
+    "TORCHL2",
+    "TORCHR2"
+   ],
+   "model": "Torch2 Wall",
+   "name": "",
+   "operate": ""
+  },
+  {
+   "objects": [
+    "CANDLE2",
+    "BOOKCANDLE",
+    "STORYCANDLE"
+   ],
+   "model": "Candles1",
+   "name": "",
+   "operate": ""
+  },
+  {
+   "objects": [
+    "SKFIRE",
+    "BCROSS",
+    "TBCROSS"
+   ],
+   "model": "fire small",
+   "name": "",
+   "operate": ""
+  },
+  {
+   "objects": [
+    "LEVER"
+   ],
+   "model": "lever for act 3 sewer quest",
+   "name": "Lever",
+   "operate": "darkening:lever",
+   "why": "opens the area it is linked to in a fixed layout (Diablo I OperateLever)"
+  },
+  {
+   "objects": [
+    "SWITCHSKL"
+   ],
+   "model": "lever for act 3 sewer quest",
+   "name": "Skull Lever",
+   "operate": "darkening:lever"
+  },
+  {
+   "objects": [
+    "FLAMELVR"
+   ],
+   "model": "lever for act 3 sewer quest",
+   "name": "Lever",
+   "operate": "darkening:lever flames",
+   "why": "switches its room's fire traps (Diablo I OperateTrapLvr)"
+  },
+  {
+   "objects": [
+    "BOOKLVR"
+   ],
+   "model": "Tower Tome",
+   "name": "",
+   "operate": "darkening:lever",
+   "why": "unused in Diablo I's levels"
+  },
+  {
+   "objects": [
+    "BOOK2L"
+   ],
+   "model": "Tower Tome",
+   "name": "Ancient Tome",
+   "operate": "darkening:quest vileness",
+   "why": "in Lazarus's quest the Book of Vileness: reading it opens the way (Diablo I OperateBook)"
+  },
+  {
+   "objects": [
+    "BOOK2R"
+   ],
+   "model": "Tower Tome",
+   "name": "Mythical Book",
+   "operate": "darkening:quest chamber-of-bone",
+   "why": "teaches Guardian and opens the Chamber of Bone (Diablo I OperateSChambBk)"
+  },
+  {
+   "objects": [
+    "BLINDBOOK"
+   ],
+   "model": "Tower Tome",
+   "name": "Book of the Blind",
+   "operate": "darkening:quest book-lever",
+   "why": "reading it opens a sealed area (Diablo I OperateBookLever)"
+  },
+  {
+   "objects": [
+    "BLOODBOOK"
+   ],
+   "model": "Tower Tome",
+   "name": "Book of Blood",
+   "operate": "darkening:quest book-lever"
+  },
+  {
+   "objects": [
+    "STEELTOME"
+   ],
+   "model": "Tower Tome",
+   "name": "Steel Tome",
+   "operate": "darkening:quest book-lever"
+  },
+  {
+   "objects": [
+    "STORYBOOK"
+   ],
+   "model": "Tower Tome",
+   "name": "",
+   "operate": "darkening:story-book",
+   "why": "reads a piece of the story aloud; the name is the book's own (Diablo I StoryBookName)"
+  },
+  {
+   "objects": [
+    "PEDISTAL"
+   ],
+   "model": "Tower Tome",
+   "name": "Pedestal of Blood",
+   "operate": "darkening:quest pedestal",
+   "why": "takes the Blood Stones in turn (Diablo I OperatePedistal)"
+  },
+  {
+   "objects": [
+    "MUSHPATCH"
+   ],
+   "model": "corpse",
+   "name": "Mushroom Patch",
+   "operate": "darkening:quest mushroom-patch",
+   "why": "drops the Black Mushroom"
+  },
+  {
+   "objects": [
+    "LAZSTAND"
+   ],
+   "model": "Tower Tome",
+   "name": "Vile Stand",
+   "operate": "darkening:quest vile-stand",
+   "why": "Diablo I OperateLazStand"
+  },
+  {
+   "objects": [
+    "ALTBOY"
+   ],
+   "model": "Standard1",
+   "name": "",
+   "operate": "",
+   "why": "Lazarus's altar boy, scenery"
+  },
+  {
+   "objects": [
+    "MCIRCLE1",
+    "MCIRCLE2"
+   ],
+   "model": "Standard1",
+   "name": "",
+   "operate": "darkening:quest magic-circle",
+   "why": "Lazarus's lair: stepping on the circle warps the player (Diablo I, handled each tick, not by clicking)"
+  },
+  {
+   "objects": [
+    "TRAPL",
+    "TRAPR"
+   ],
+   "model": "test data floortrap",
+   "name": "",
+   "operate": "darkening:wall-trap",
+   "why": "a hole in the wall that fires when the object it is wired to (a door, chest or lever) is used (Diablo I)"
+  },
+  {
+   "objects": [
+    "FLAMEHOLE"
+   ],
+   "model": "test data floortrap",
+   "name": "",
+   "operate": "darkening:flame-trap",
+   "why": "fire that bursts from the floor while its lever is on"
+  },
+  {
+   "objects": [
+    "STAND"
+   ],
+   "model": "Standard1",
+   "name": "",
+   "operate": "",
+   "why": "the stand of the Magic Rock (the Rock is an item lying on it)"
+  },
+  {
+   "objects": [
+    "BANNERL",
+    "BANNERM",
+    "BANNERR",
+    "SKPILE",
+    "ANGEL",
+    "NUDEW2R",
+    "TNUDEM1",
+    "TNUDEM2",
+    "TNUDEM3",
+    "TNUDEM4",
+    "TNUDEW1",
+    "TNUDEW2",
+    "TNUDEW3",
+    "TORTURE1",
+    "TORTURE2",
+    "TORTURE3",
+    "TORTURE4",
+    "TORTURE5",
+    "WATER",
+    "BOOKSHELF",
+    "WEAPRACK",
+    "ARMORSTANDN",
+    "WEAPONRACKN"
+   ],
+   "model": "Standard1",
+   "name": "",
+   "operate": "",
+   "why": "scenery"
+  }
+ ],
+ "skip": {
+  "about": "Rows Diablo I's table holds but never uses: placeholders on the brazier's art with no size, and the end marker.",
+  "objects": [
+   "CANDLE1",
+   "CANDLEO",
+   "SKSTICK1",
+   "SKSTICK2",
+   "SKSTICK3",
+   "SKSTICK4",
+   "SKSTICK5",
+   "NULL_98"
+  ]
+ }
+}

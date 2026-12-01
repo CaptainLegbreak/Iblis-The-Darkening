@@ -306,7 +306,23 @@ player's machine; nothing it produces is committed (README, "No game files").
      as Diablo I items; the Sorcerer knows Firebolt at level 2. Class skills are row-1 tree skills, so none is
      free.
      classes_report.txt sets each against Diablo II's classes.
-   - Next in layer 3: the object table. The Black Reliquary item waits for the owner's choice of picture
+   - **Game data, layer 2 (translate), objects: done (2026-12-01, `tools/translate_objects.py` +
+     `rules/objects.json`).** Diablo I's 91 object types (AllObjects; the table's unused placeholders left out)
+     as Diablo II objects.txt rows in out/d2/tables/objects.tsv. Diablo I keeps object behaviour in code, so each
+     follows a Diablo II object of the same role, which gives the functions, modes and flags: doors the
+     Cathedral doors, chests a general chest, barrels Diablo II's barrels (exploding ones too), sarcophagi the
+     tomb coffin, bookcases and tomes the bookshelf, armour stands and weapon racks their namesakes, the
+     decapitated body a corpse, shrines a shrine, fountains a well, braziers, torches, candles and fires
+     Diablo II's lights, the rest scenery. Diablo I gives the look and placement: its art per tileset (the Crypt
+     swaps doors, levers, candles, sarcophagi, urns and story books; the Hive its pods), frames, animation speed
+     retimed to 25 ticks, opening and breaking animations as the operating mode, collision (2x2 sub-tiles per
+     solid square), missiles passing, full-bright drawing, selectability, traps, levels, theme, quest and the
+     hover name. Where Diablo II has no function for what Diablo I does, the row names the Darkening's own for
+     the engine (25: chests with 1-3 items, sarcophagi that may hold a skeleton, the crucified skeletons that
+     open a sealed area, levers, wall and flame traps, Diablo I's shrines and fountains, story books and the
+     quest objects). objects_report.txt lists every object, its model and function.
+   - Next in layer 3: Diablo I's shrine effects (an owner call: Diablo II remakes levels every game, so Diablo
+     I's permanent shrine gains could be farmed). The Black Reliquary item waits for the owner's choice of picture
      (2026-12-01: later; recommended a Diablo I quest tome darkened with Diablo I's own colour tables, so the
      key reads as Diablo I and needs no D2R files).
    - **Attribute caps (owner agreed, 2026-12-01):** Diablo I's per-class caps stay unenforced; Diablo II's items
