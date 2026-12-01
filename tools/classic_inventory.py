@@ -159,7 +159,13 @@ def main():
         x0, y0, x1, y1 = layout[k]
         row.update({col + "Left": px + x0, col + "Right": px + x1, col + "Top": y0, col + "Bottom": y1,
                     col + "Width": x1 - x0, col + "Height": y1 - y0})
-    write(os.path.join(a.out, "tables", "inventory_classic.tsv"), [row])
+    rows_t = []
+    for panel, classes in L.get("panel_for", {}).items():
+        if panel == "about":
+            continue
+        for c in classes:
+            rows_t.append(dict(row, **{"class": c, "panel": "data\\inv\\classic\\" + panel}))
+    write(os.path.join(a.out, "tables", "inventory_classic.tsv"), rows_t or [row])
     print("classic inventory: %d panels -> %s; layout -> %s" % (
         len([n for n in L["panels"] if os.path.exists(os.path.join(a.art, n + ".dc6"))]), outdir,
         os.path.join(a.out, "tables", "inventory_classic.tsv")))

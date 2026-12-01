@@ -188,5 +188,30 @@
         186
       ]
     }
-  ]
+  ],
+  "panel_for": {
+    "about": "Which of Diablo I's three panels each class sees (owner, 2026-12-01): the Rogue's (a woman's silhouette) for the female classes, the Sorcerer's for the Monk and the magic-based classes, the Warrior's for the fighters. The Scions follow the same rule (proposed, not yet owner-confirmed).",
+    "inv_rog": [
+      "darkening:rogue",
+      "Amazon",
+      "Sorceress",
+      "Assassin",
+      "scions:huntress"
+    ],
+    "inv_sor": [
+      "darkening:sorcerer",
+      "darkening:monk",
+      "Necromancer",
+      "Druid",
+      "Warlock",
+      "scions:magus"
+    ],
+    "inv": [
+      "darkening:warrior",
+      "Barbarian",
+      "Paladin",
+      "scions:dervish",
+      "scions:berserker"
+    ]
+  }
 }

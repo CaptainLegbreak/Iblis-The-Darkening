@@ -427,7 +427,11 @@ player's machine; nothing it produces is committed (README, "No game files").
    under the body with a ring on each side. The new frames are cut from Diablo I's own (every pixel Diablo
    I's), for the default panel and Hellfire's Rogue and Sorcerer panels; it writes the panels
    (out/d2/data/inv/classic/) and the layout in Diablo II's inventory.txt columns (inventory_classic.tsv).
-   (A first try lengthened the panel with mirrored stone; the owner found it bad, 2026-12-01.) Still to place: the weapon-swap tabs, the gold count, the
+   (A first try lengthened the panel with mirrored stone; the owner found it bad, 2026-12-01.) Each class sees
+   one of Diablo I's three panels (owner, 2026-12-01): the Rogue's for the female classes (Amazon, Sorceress,
+   Assassin), the Sorcerer's for the Monk and the magic-based classes (Necromancer, Druid, Warlock), the
+   Warrior's for the fighters (Barbarian, Paladin); the Scions by the same rule, proposed (Huntress the Rogue's,
+   Magus the Sorcerer's, Dervish and Berserker the Warrior's). Still to place: the weapon-swap tabs, the gold count, the
    close button, the belt's rows (Diablo I's belt is eight slots in the control panel), and Diablo II's item
    pictures on Diablo I's 28-pixel cells. The data marks what is Diablo I's (ui = diablo1 on townspeople and shops);
    the screens themselves are engine work, drawn from the converted interface art (`tools/convert_ui.py`).
