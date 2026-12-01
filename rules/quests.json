@@ -272,15 +272,15 @@
    "steps": [
     "In the Chamber the Ancient Tome (OBJ_BOOK2L) waits at the end."
    ],
-   "done": "Reading the Ancient Tome in the Chamber: it teaches Guardian, or raises it by one.",
+   "done": "Reading the Ancient Tome in the Chamber: it teaches Bone Spirit, or raises it by one.",
    "reward": [
     {
-     "spell": "Guardian",
+     "spell": "Bone Spirit",
      "levels": 1
     }
    ],
    "set_level": "SL_BONECHAMB",
-   "notes": "Owner call: Guardian is the Warrior's tree skill in the Darkening. Diablo I teaches it to everyone."
+   "notes": "Diablo I's tome teaches Guardian, which is the Warrior's tree skill in the Darkening; owner, 2026-12-01: a different spell. Bone Spirit, from the shared book, for every class: the Chamber's own theme, and the same book level as Guardian in Diablo I (9), so the reward is worth what it was."
   },
   {
    "id": "Q_BETRAYER",

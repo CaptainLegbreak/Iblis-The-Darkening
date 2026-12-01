@@ -383,8 +383,9 @@ player's machine; nothing it produces is committed (README, "No game files").
      'Close Quest Log') shows the Darkening's quests; Diablo II's stay in Diablo II's log. Hellfire's unfinished
      Little Girl and its unused Wandering Trader and Cornerstone are kept as Hellfire left them. Quest voice lines
      (owner, 2026-12-01): the Darkening classes speak Diablo I's; other classes use their own Diablo II voice
-     lines, the nearest in meaning, and stay silent where none fits. Open: the Chamber of Bone teaches Guardian to
-     every class in Diablo I, but Guardian is the Warrior's tree skill here.
+     lines, the nearest in meaning, and stay silent where none fits. The Chamber of Bone's tome teaches Bone Spirit
+     instead of Guardian (owner, 2026-12-01: a different spell; Guardian is the Warrior's tree skill here), for
+     every class: the Chamber's own theme, at Guardian's Diablo I book level.
    - Next in layer 3: the Black Reliquary item waits for the owner's choice of picture
      (2026-12-01: later; recommended a Diablo I quest tome darkened with Diablo I's own colour tables, so the
      key reads as Diablo I and needs no D2R files).
