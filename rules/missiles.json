@@ -1,0 +1,251 @@
+{
+ "about": "Layer 2 for the missiles: Diablo I's missile table (missiledata, read from the player's program: name, drawn or not, kind, element, art, cast and hit sounds) as Diablo II missiles.txt rows. Read by tools/translate_missiles.py. Diablo I moves its missiles in code (an Add... and an MI_... function per missile, devilution missiles.cpp), so each row names the Darkening's function for it (darkening:<name>), which the engine runs as Diablo I does: Firebolt speeding up with spell level, Charged Bolt's wandering sparks, Lightning hitting along its line, Bone Spirit taking a third of life, and the rest. A Diablo II missile of the same role gives the other columns (collision, client functions, flags). Diablo I gives the look: its art (one file per direction where it has several), frames per direction and animation speed (Diablo I's 20 ticks retimed to 25), its element and its sounds. Diablo I's sprite sets hold one file per direction (16 or 8) or per phase (the Guardian's rise, stand and fall; a wall's start and loop; a portal's opening and standing): d1Sets counts them.",
+ "groups": [
+  {
+   "model": "arrow",
+   "missiles": [
+    "Arrow",
+    "SpectralArrow",
+    "LightningArrow"
+   ],
+   "why": "an arrow; Diablo I's lightning arrow keeps its element and art"
+  },
+  {
+   "model": "firearrow",
+   "missiles": [
+    "FireArrow"
+   ]
+  },
+  {
+   "model": "firebolt",
+   "missiles": [
+    "Firebolt",
+    "Krull"
+   ],
+   "why": "a fire bolt (Diablo I's speeds up with spell level)"
+  },
+  {
+   "model": "fireball",
+   "missiles": [
+    "Fireball",
+    "FireballBow",
+    "SpiralFireball",
+    "MagmaBall",
+    "Immolation",
+    "Elemental",
+    "DoomSerpents"
+   ],
+   "why": "a fire ball that bursts; Immolation's ring, the Elemental's and the Doom Serpents' seeking are Diablo I's code"
+  },
+  {
+   "model": "hydra",
+   "missiles": [
+    "Guardian"
+   ],
+   "why": "a fire-breathing turret that holds a spot"
+  },
+  {
+   "model": "firewallmaker",
+   "missiles": [
+    "FireWall",
+    "FireWallControl",
+    "FireOnly",
+    "FlameWave",
+    "FlameWaveControl",
+    "RingOfFire",
+    "LightningWall",
+    "LightningWallControl"
+   ],
+   "why": "walls of fire or lightning; Flame Wave's wall moves"
+  },
+  {
+   "model": "lightningbolt",
+   "missiles": [
+    "Lightning",
+    "LightningControl",
+    "ThinLightning",
+    "ThinLightningControl",
+    "LightningBow"
+   ],
+   "why": "Diablo I's lightning: a line that hits everything along it"
+  },
+  {
+   "model": "chainlightning",
+   "missiles": [
+    "ChainLightning",
+    "ChainBall"
+   ]
+  },
+  {
+   "model": "nova",
+   "missiles": [
+    "Nova",
+    "NovaBall",
+    "RingOfLightning",
+    "FlashBottom",
+    "FlashTop",
+    "Aura",
+    "Aura2",
+    "Apocalypse",
+    "DiabloApocalypse"
+   ],
+   "why": "rings and bursts around the caster; Apocalypse hits every monster in sight"
+  },
+  {
+   "model": "chargedbolt",
+   "missiles": [
+    "ChargedBolt",
+    "ChargedBoltBow"
+   ],
+   "why": "Diablo I's charged bolts wander"
+  },
+  {
+   "model": "holybolt",
+   "missiles": [
+    "HolyBolt",
+    "HolyBoltBow"
+   ],
+   "why": "hurts only the undead"
+  },
+  {
+   "model": "bonespirit",
+   "missiles": [
+    "BoneSpirit"
+   ],
+   "why": "takes a third of the target's life"
+  },
+  {
+   "model": "unholybolt1",
+   "missiles": [
+    "BloodStar"
+   ],
+   "why": "the Succubi's magic bolt"
+  },
+  {
+   "model": "infernoflame1",
+   "missiles": [
+    "Inferno",
+    "InfernoControl"
+   ]
+  },
+  {
+   "model": "goospit1",
+   "missiles": [
+    "Acid"
+   ],
+   "why": "the Acid Beasts' spit"
+  },
+  {
+   "model": "goosplat",
+   "missiles": [
+    "AcidSplat",
+    "AcidPuddle"
+   ],
+   "why": "the puddle burns whoever stands in it"
+  },
+  {
+   "model": "redlightmissile",
+   "missiles": [
+    "OrangeFlare",
+    "RedFlare",
+    "YellowFlare"
+   ],
+   "why": "Hellfire's monsters' flares"
+  },
+  {
+   "model": "bluelightmissile",
+   "missiles": [
+    "BlueFlare",
+    "BlueFlare2"
+   ]
+  },
+  {
+   "model": "fireexplode",
+   "missiles": [
+    "MagmaBallExplosion",
+    "BloodHit",
+    "BoneHit",
+    "MetalHit",
+    "Spurt",
+    "ApocalypseBoom",
+    "DiabloApocalypseBoom",
+    "BigExplosion",
+    "WeaponExplosion",
+    "BloodStarExplosion",
+    "YellowExplosion",
+    "RedExplosion",
+    "BlueExplosion",
+    "BlueExplosion2",
+    "OrangeExplosion"
+   ],
+   "why": "bursts and hit effects"
+  },
+  {
+   "model": "sparkle",
+   "missiles": [
+    "TownPortal",
+    "RedPortal"
+   ],
+   "why": "Diablo I's portal is a missile; Diablo II's town portal is an object ('Town portal', objects.txt), which the Darkening's function makes, as Diablo I's makes its portal; the red portal is Lazarus's"
+  },
+  {
+   "model": "teleport",
+   "missiles": [
+    "Teleport",
+    "Phasing",
+    "Warp"
+   ]
+  },
+  {
+   "model": "bomb on ground",
+   "missiles": [
+    "RuneOfFire",
+    "RuneOfLight",
+    "RuneOfNova",
+    "RuneOfImmolation",
+    "RuneOfStone"
+   ],
+   "why": "a rune on the floor that bursts when stepped near"
+  },
+  {
+   "model": "sparkle",
+   "missiles": [
+    "ManaShield",
+    "StoneCurse",
+    "BloodRitual",
+    "Invisibility",
+    "Golem",
+    "Healing",
+    "Infravision",
+    "Identify",
+    "Rage",
+    "ItemRepair",
+    "StaffRecharge",
+    "TrapDisarm",
+    "Resurrect",
+    "ResurrectBeam",
+    "Telekinesis",
+    "HealOther",
+    "Mana",
+    "Magi",
+    "Berserk",
+    "Reflect",
+    "Etherealize",
+    "Search",
+    "Jester",
+    "StealPotions",
+    "StealMana",
+    "OpenNest",
+    "HorkSpawn",
+    "FireMan",
+    "Rhino"
+   ],
+   "why": "a spell's effect with no flying missile of its own (Diablo I runs it in code); some draw an effect of their own (Mana Shield, Etherealize, Reflect, Resurrect's beam)"
+  }
+ ],
+ "kinds": {
+  "0": "arrow",
+  "1": "spell",
+  "2": "effect"
+ }
+}

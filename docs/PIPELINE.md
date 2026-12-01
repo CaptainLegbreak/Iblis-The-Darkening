@@ -401,6 +401,18 @@ player's machine; nothing it produces is committed (README, "No game files").
      Town Portal, the town's shortcuts to the Catacombs, Caves and Hell (opened by visiting them, or in Hellfire
      at character level 10, 15 and 20; always open in multiplayer), the Hive's and Crypt's town entrances opened
      by their quests, and the quest areas' entrances (level_travel.tsv).
+   - **Game data, layer 2 (translate), missiles: done (2026-12-01, `tools/translate_missiles.py` +
+     `rules/missiles.json`).** Diablo I's 108 missiles (Hellfire's included) as Diablo II missiles.txt rows.
+     Diablo I moves its missiles in code, so each row names the Darkening's function for it (darkening:<name>),
+     which runs Diablo I's behaviour (Firebolt speeding up with level, Charged Bolt's wandering sparks, Lightning
+     hitting along its line, Bone Spirit taking a third of life, Apocalypse hitting all in sight...); a Diablo II
+     missile of the same role gives collision, client functions and flags (fire bolt, fire ball, Hydra for the
+     Guardian, fire wall, lightning, chain lightning, nova, charged bolt, holy bolt, bone spirit, inferno, the
+     Acid Beasts' goo, the Assassin's ground trap for the runes, explosions; spells with no missile of their own
+     on a plain effect). Diablo I gives the look and sound: its art (74 drawn, one file per direction or phase,
+     all converted), frames, animation speed retimed to 25 ticks, element, and its cast and hit sounds (49).
+     Diablo I's town portal is a missile that makes the portal; in Diablo II the portal is an object, which the
+     Darkening's function makes.
    - Next in layer 3: the Black Reliquary item waits for the owner's choice of picture
      (2026-12-01: later; recommended a Diablo I quest tome darkened with Diablo I's own colour tables, so the
      key reads as Diablo I and needs no D2R files).

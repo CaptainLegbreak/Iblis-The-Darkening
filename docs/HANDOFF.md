@@ -50,6 +50,8 @@ For the chat that picks this up on the owner's PC. Read `README.md` and `docs/PI
     Diablo II's slots, and its layout (`out/d2/data/inv/classic/`, `out/d2/tables/inventory_classic.tsv`).
   - `tools/preview_classic_ui.py`: a mock-up of the classic screen with Diablo II's extras (`--d2` the Diablo II
     folder), to `out/previews/inv/classic_ui.png`.
+  - `tools/translate_missiles.py` + `rules/missiles.json`: layer 2 for the missiles as Diablo II missiles rows
+    (`out/d2/tables/missiles.tsv`, `missiles_report.txt`).
   - `tools/translate_levels.py` + `rules/levels.json`: layer 2 for the areas as Diablo II levels, their monster pools
     and Diablo I's ways between them (`out/d2/tables/levels.tsv`, `level_travel.tsv`, `levels_report.txt`).
   - `tools/translate_quests.py` + `rules/quests.json`: layer 2 for the 24 quests, 1:1 with Diablo I (`out/d2/tables/
