@@ -266,7 +266,7 @@ player's machine; nothing it produces is committed (README, "No game files").
      columns). A skill's required level is its row's (a Diablo I spell's own tier is kept as d1ReqLevel); the
      arrows between skills and the columns are this file's proposal. Item Repair is the Warrior's (Bulwark,
      row 1, leading to Veteran) and Staff Recharge the Sorcerer's (Lore, row 2, leading to Jester's Gambit);
-     Bulwark and Lore have eleven skills, the rest ten. The Hellfire runes are Rogue Traps skills. The design's
+     Bulwark and Lore have eleven skills, the rest ten. The Hellfire runes are Rogue Traps skills: as Hellfire's items they cost no mana and had no damage model, so each now follows the spell it sets off (Rune of Fire and Rune of Immolation Fireball, Rune of Light Lightning, Rune of Nova Nova, on the same Diablo II models) and costs that spell's mana (Rune of Stone: Stone Curse's). The design's
      proposed moves (Etherealize, Lightning Wall, Ring of Fire, Mana, the Magi) are in the trees, marked; one
      setting sends them back to the book. The shared book is its own page of 17 spells, raised only by tomes,
      with Blood Boil using Rage's numbers. Diablo I spells carry their layer 2 numbers; the 48 designed skills

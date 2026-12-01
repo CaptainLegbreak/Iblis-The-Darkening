@@ -181,6 +181,8 @@ def main():
                 lv["mana %d" % n] = round(ms[n])
             levels.append(lv)
         mana1 = d1_mana(sp, 1)
+        if mana1 is None and name in rules.get("mana_from", {}):
+            mana1 = d1_mana(by_name[rules["mana_from"][name]], 1)
         if r and name not in models and mana1 is not None:
             row.update(mana=max(1, round(mana1 * mana_scale)), lvlmana=0)
         elif mana1 is None:
