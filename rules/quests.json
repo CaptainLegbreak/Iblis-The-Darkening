@@ -1,0 +1,412 @@
+{
+ "about": "Layer 2 for the quests, 1:1 with Diablo I and Hellfire (owner, 2026-12-01: the quest menu, every trigger and every reward identical to Diablo I). Diablo I keeps its quests in code; each quest here is written down from devilution (quests.cpp InitQuests, CheckQuests, CheckQuestKill, ResyncQuests and the Draw... set pieces; towners.cpp TalkToTowner; monster.cpp M_DoTalk and the talkers' AI; objects.cpp's quest objects; inv.cpp's quest items), with Diablo I's own ids and text rows, so the engine can be checked against the code. The table (levels, set levels, single / multiplayer, log text) and who says what about each quest (Qtalklist) are read from the player's program by tools/translate_quests.py; rewards are named here and found in the layer 2 tables.",
+ "state": {
+  "about": "Diablo I's quest state, per character and per difficulty (a Diablo I game per difficulty starts its quests anew): active (not available, init, active, done), log (shown in the quest log), message (the text the log replays), var1 and var2 (each quest's own steps). Diablo II games are made anew each time, so the Darkening keeps this state with the character, as Diablo II keeps its own quest flags.",
+  "single_player": "Diablo I's single-player rules: every quest the game has is available, then (InitQuests) one of the Curse of King Leoric and Poisoned Water Supply is left out, and one quest of each group. In the Darkening the choice is made once per character and difficulty, when it first enters the Darkening in that difficulty, and kept.",
+  "multiplayer": "Diablo I's multiplayer rules: only quests marked for any game (QUEST_ANY), on their multiplayer levels, no groups. A Diablo II multiplayer game uses these, as Diablo I's multiplayer did.",
+  "groups": [
+   [
+    "Q_BUTCHER",
+    "Q_LTBANNER",
+    "Q_GARBUD"
+   ],
+   [
+    "Q_BLIND",
+    "Q_ROCK",
+    "Q_BLOOD"
+   ],
+   [
+    "Q_MUSHROOM",
+    "Q_ZHAR",
+    "Q_ANVIL"
+   ],
+   [
+    "Q_VEIL",
+    "Q_WARLORD"
+   ]
+  ],
+  "either": [
+   "Q_SKELKING",
+   "Q_PWATER"
+  ]
+ },
+ "quest_log": {
+  "about": "Diablo I's quest log (DrawQuestLog): the 'Quest Log' panel (quest.cel) titled 'Quest Log', listing in Diablo I's order every quest whose log flag is set, two lines apart, the pentagram cursor spinning beside the selected line; choosing a quest replays its message (the voiced text box); 'Close Quest Log' at the bottom. It opens from the control panel's Quests button. The Darkening's quests show in Diablo I's log; Diablo II's own quests stay in Diablo II's log.",
+  "title": "Quest Log",
+  "close": "Close Quest Log"
+ },
+ "quests": [
+  {
+   "id": "Q_ROCK",
+   "name": "The Magic Rock",
+   "start": "Single player, dungeon level 5. Griswold tells of it (TEXT_INFRA5) the first time he is spoken to after the player has visited level 4; the quest goes in the log. Finding the rock first also starts it, without the log entry until Griswold speaks.",
+   "steps": [
+    "The Magic Rock lies on its stand (OBJ_STAND) in a room of level 5.",
+    "Picking it up starts the quest if not started."
+   ],
+   "done": "Talking to Griswold while carrying the Magic Rock: he takes it (TEXT_INFRA7).",
+   "reward": [
+    {
+     "unique": "Empyrean Band"
+    }
+   ],
+   "notes": "Group 2: in single player one of the Magic Rock, Halls of the Blind and Valor is left out of each game."
+  },
+  {
+   "id": "Q_MUSHROOM",
+   "name": "Black Mushroom",
+   "start": "Single player, dungeon level 9. The Fungal Tome lies on the level (placed when the player first comes to level 9). Giving it to Adria starts the quest (TEXT_MUSH8).",
+   "steps": [
+    "The Mushroom Patch appears on level 9 once the tome is given; it yields the Black Mushroom (QS_MUSHSPAWNED, then QS_MUSHPICKED when taken).",
+    "Adria takes the Black Mushroom (TEXT_MUSH10) and asks for a demon's brain; until then she repeats TEXT_MUSH9.",
+    "A monster killed on the level after that drops the Brain (QS_BRAINSPAWNED).",
+    "Pepin takes the Brain and gives the Spectral Elixir (TEXT_MUSH4, QS_BRAINGIVEN); Adria comments if the player still holds the brain (TEXT_MUSH11).",
+    "Showing Adria the Spectral Elixir ends the quest (TEXT_MUSH12) and makes the elixir drinkable."
+   ],
+   "done": "Bringing the Spectral Elixir back to Adria.",
+   "reward": [
+    {
+     "item": "Spectral Elixir"
+    }
+   ],
+   "notes": "The Spectral Elixir gives +3 to every attribute for good, as in Diablo I; it is a quest reward and outside the elixir allowance. Group 3: one of Black Mushroom, Zhar the Mad and Anvil of Fury is left out."
+  },
+  {
+   "id": "Q_GARBUD",
+   "name": "Gharbad The Weak",
+   "start": "Single player, dungeon level 4: Gharbad the Weak begs for his life (TEXT_GARBUD1) and the quest goes in the log.",
+   "steps": [
+    "Talking to him again: he promises a gift (TEXT_GARBUD2) and drops a magic item at his level.",
+    "Next time: he is still making something (TEXT_GARBUD3); then he turns on the player (TEXT_GARBUD4) and fights."
+   ],
+   "done": "Killing Gharbad.",
+   "reward": [
+    {
+     "special": "a magic item when he first pays up (SpawnItem at his level)"
+    },
+    {
+     "special": "a magic mace when he dies (CreateTypeItem mace, good quality)"
+    }
+   ],
+   "notes": "Group 1: one of the Butcher, Ogden's Sign and Gharbad the Weak is left out."
+  },
+  {
+   "id": "Q_ZHAR",
+   "name": "Zhar the Mad",
+   "start": "Single player, dungeon level 8: Zhar the Mad is found in a library room; speaking (TEXT_ZHAR1) starts the quest.",
+   "steps": [
+    "He drops a spellbook on first speaking, then talks again when the player is out of sight (TEXT_ZHAR2) and attacks."
+   ],
+   "done": "Killing Zhar.",
+   "reward": [
+    {
+     "special": "a spellbook (CreateTypeItem book) when he first speaks; in the Darkening books carry the shared book's spells (rules/darkening/books.json)"
+    }
+   ],
+   "notes": "Group 3."
+  },
+  {
+   "id": "Q_VEIL",
+   "name": "Lachdanan",
+   "start": "Single player, dungeon level 14: Lachdanan, a unique Black Knight, asks for help (TEXT_VEIL9).",
+   "steps": [
+    "The Golden Elixir appears on level 15 when the player first reaches it (while the quest is active).",
+    "Talking to Lachdanan without it: TEXT_VEIL10."
+   ],
+   "done": "Bringing him the Golden Elixir (TEXT_VEIL11): he takes it and dies at peace.",
+   "reward": [
+    {
+     "unique": "Veil of Steel"
+    }
+   ],
+   "notes": "Group 4: one of Lachdanan and the Warlord of Blood is left out."
+  },
+  {
+   "id": "Q_DIABLO",
+   "name": "Diablo",
+   "start": "Dungeon level 16. Becomes active when Lazarus dies; goes in the log when Cain is told (TEXT_VILE3).",
+   "steps": [
+    "In single player the stairs down to level 16 stay closed until the quest is active."
+   ],
+   "done": "Killing Diablo: the end of the game's story (in single player the ending video).",
+   "reward": [],
+   "notes": "In multiplayer Lazarus's death opens the way down from level 15."
+  },
+  {
+   "id": "Q_BUTCHER",
+   "name": "The Butcher",
+   "start": "Dungeon level 2. The Wounded Townsman at the edge of town tells of the Butcher (TEXT_BUTCH9) and dies; the quest goes in the log.",
+   "steps": [
+    "The Butcher waits in his room on level 2 (a fixed piece)."
+   ],
+   "done": "Killing the Butcher.",
+   "reward": [
+    {
+     "unique": "The Butcher's Cleaver"
+    }
+   ],
+   "multiplayer": {
+    "level": 2
+   },
+   "notes": "Group 1. The Butcher's Cleaver is his own drop (rules/darkening/drops.json)."
+  },
+  {
+   "id": "Q_LTBANNER",
+   "name": "Ogden's Sign",
+   "start": "Single player, dungeon level 4. Ogden asks about his sign (TEXT_BANNER2) once the player has visited level 3.",
+   "steps": [
+    "Snotspill guards the sign's room on level 4 (Banner1 piece): his first words (TEXT_BANNER10) open part of the room; he wants the sign back.",
+    "The Tavern Sign lies in the chest in the room (OBJ_SIGNCHEST).",
+    "Giving the sign to Ogden ends the quest (TEXT_BANNER3); Snotspill then fights."
+   ],
+   "done": "Giving the Tavern Sign to Ogden.",
+   "reward": [
+    {
+     "unique": "Harlequin Crest"
+    }
+   ],
+   "notes": "Group 1."
+  },
+  {
+   "id": "Q_BLIND",
+   "name": "Halls of the Blind",
+   "start": "Single player, dungeon level 7: reading the Book of the Blind (OBJ_BLINDBOOK) starts it and opens the halls (Blind1 piece).",
+   "steps": [
+    "The illusion-walled halls hold the Optic Amulet's guardians."
+   ],
+   "done": "Picking up the Optic Amulet.",
+   "reward": [
+    {
+     "unique": "Optic Amulet"
+    }
+   ],
+   "notes": "Group 2."
+  },
+  {
+   "id": "Q_BLOOD",
+   "name": "Valor",
+   "start": "Single player, dungeon level 5: reading the Book of Blood (OBJ_BLOODBOOK) starts it.",
+   "steps": [
+    "Three Blood Stones lie on the level; each placed on the Pedestal of Blood (OBJ_PEDISTAL) in turn opens more of the room (Blood2 piece)."
+   ],
+   "done": "Picking up Arkaine's Valor from the opened room.",
+   "reward": [
+    {
+     "unique": "Arkaine's Valor"
+    }
+   ],
+   "notes": "Group 2."
+  },
+  {
+   "id": "Q_ANVIL",
+   "name": "Anvil of Fury",
+   "start": "Single player, dungeon level 10. Griswold tells of the Anvil (TEXT_ANVIL5) once the player has visited level 9 (after the Magic Rock was dealt with or is active). Finding the Anvil first also starts it.",
+   "steps": [
+    "The Anvil of Fury lies on level 10."
+   ],
+   "done": "Giving the Anvil to Griswold (TEXT_ANVIL7).",
+   "reward": [
+    {
+     "unique": "Griswold's Edge"
+    }
+   ],
+   "notes": "Group 3."
+  },
+  {
+   "id": "Q_WARLORD",
+   "name": "Warlord of Blood",
+   "start": "Single player, dungeon level 13: reading the Steel Tome (OBJ_STEELTOME) starts it and opens the Warlord's hall (Warlord2 piece).",
+   "steps": [
+    "The Warlord speaks (TEXT_WARLRD9) and attacks with his guards; his armour and weapon racks hold items (OBJ_WARARMOR, OBJ_WARWEAP)."
+   ],
+   "done": "Killing the Warlord of Blood.",
+   "reward": [
+    {
+     "special": "the racks' items and the Warlord's own drop"
+    }
+   ],
+   "notes": "Group 4."
+  },
+  {
+   "id": "Q_SKELKING",
+   "name": "The Curse of King Leoric",
+   "start": "Dungeon level 3. Ogden tells of the King (TEXT_KING2) once the player has visited level 2 or 4; the quest goes in the log.",
+   "steps": [
+    "In single player the tomb's entrance on level 3 leads to King Leoric's Tomb (set level SL_SKELKING, a Cathedral level).",
+    "Ogden's later lines follow the quest (TEXT_KING4 after the King's death)."
+   ],
+   "done": "Killing the Skeleton King.",
+   "reward": [
+    {
+     "unique": "The Undead Crown"
+    }
+   ],
+   "set_level": "SL_SKELKING",
+   "multiplayer": {
+    "level": 3,
+    "note": "the King is on level 3 itself"
+   },
+   "notes": "In single player each game has either this quest or Poisoned Water Supply."
+  },
+  {
+   "id": "Q_PWATER",
+   "name": "Poisoned Water Supply",
+   "start": "Single player, dungeon level 2. Pepin tells of the poisoned water (TEXT_POISON3) once the player has visited level 1 (Hellfire: or level 5).",
+   "steps": [
+    "An entrance on level 2 leads to the poisoned caves (set level SL_POISONWATER, a Caves level with Diablo I's foul-water palette).",
+    "Clearing the caves' monsters cleans the water: the palette fades to clean water."
+   ],
+   "done": "Clearing the caves, then talking to Pepin (TEXT_POISON5).",
+   "reward": [
+    {
+     "unique": "Ring of Truth"
+    }
+   ],
+   "set_level": "SL_POISONWATER",
+   "notes": "Either this quest or the Curse of King Leoric."
+  },
+  {
+   "id": "Q_SCHAMB",
+   "name": "The Chamber of Bone",
+   "start": "Single player, dungeon level 6: reading the Mythical Book (OBJ_BOOK2R) starts it and opens the stairs to the Chamber of Bone (set level SL_BONECHAMB, a Catacombs level). The player reads it in their own class's words (TEXT_BONER Warrior, TEXT_RBONER Rogue, TEXT_MBONER Sorcerer, TEXT_HBONER Monk).",
+   "steps": [
+    "In the Chamber the Ancient Tome (OBJ_BOOK2L) waits at the end."
+   ],
+   "done": "Reading the Ancient Tome in the Chamber: it teaches Guardian, or raises it by one.",
+   "reward": [
+    {
+     "spell": "Guardian",
+     "levels": 1
+    }
+   ],
+   "set_level": "SL_BONECHAMB",
+   "notes": "Owner call: Guardian is the Warrior's tree skill in the Darkening. Diablo I teaches it to everyone."
+  },
+  {
+   "id": "Q_BETRAYER",
+   "name": "Archbishop Lazarus",
+   "start": "Dungeon level 15. In single player Cain takes the Staff of Lazarus (TEXT_VILE1); a red portal then opens on level 15 to Lazarus's lair (set level SL_VILEBETRAYER).",
+   "steps": [
+    "Stepping on the magic circle in the lair (OBJ_MCIRCLE) and the Vile Stand (OBJ_LAZSTAND) move the quest on; Lazarus speaks (TEXT_VILE13) and fights with Red Vex and Black Jade.",
+    "In multiplayer the lair is a piece of level 15 itself, and the quest starts on reaching level 14."
+   ],
+   "done": "Killing Lazarus; Cain then speaks of Diablo (TEXT_VILE3) and the Diablo quest goes in the log.",
+   "reward": [],
+   "set_level": "SL_VILEBETRAYER",
+   "multiplayer": {
+    "level": 15
+   }
+  },
+  {
+   "id": "Q_GRAVE",
+   "name": "Grave Matters",
+   "start": "Hellfire. Gillian speaks of it (TEXT_GRAVE8) if the player carries the Cathedral Map and has not yet been to the Crypt; picking up the map also starts it.",
+   "steps": [
+    "Using the Cathedral Map in town by the graveyard opens the Crypt's entrance."
+   ],
+   "done": "The entrance opens (the quest stays in the log until Crypt level 1 is reached).",
+   "reward": [],
+   "multiplayer": {
+    "level": 17
+   }
+  },
+  {
+   "id": "Q_FARMER",
+   "name": "Farmer's Orchard",
+   "start": "Hellfire. Lester the farmer asks for help; he hands over the Rune Bomb once the player has visited dungeon level 9 or is character level 15 or higher (TEXT_FARMER1), and otherwise talks of the lands below by the deepest level visited.",
+   "steps": [
+    "Using the Rune Bomb on the hive mound by the farm opens the Hive."
+   ],
+   "done": "Talking to Lester after the Hive is open (TEXT_FARMER4).",
+   "reward": [
+    {
+     "item": "Auric Amulet"
+    }
+   ],
+   "multiplayer": {
+    "level": 9
+   }
+  },
+  {
+   "id": "Q_GIRL",
+   "name": "Little Girl",
+   "start": "Hellfire, single player: Celia has lost her toy bear Theodore (TEXT_GIRL2).",
+   "steps": [
+    "Theodore is found in the Hive."
+   ],
+   "done": "Unfinished in Hellfire: the quest has no ending in the game.",
+   "reward": [],
+   "notes": "Kept as Hellfire left it (Celia and her lines); its ending is not invented."
+  },
+  {
+   "id": "Q_TRADER",
+   "name": "Wandering Trader",
+   "start": "Unused in Hellfire.",
+   "steps": [],
+   "done": "Unused.",
+   "reward": [],
+   "notes": "Never in the game; left out."
+  },
+  {
+   "id": "Q_DEFILER",
+   "name": "The Defiler",
+   "start": "Hellfire, the Hive. Starts on reaching the level before the quest's level (Hellfire's ResyncMPQuests, multiplayer).",
+   "steps": [
+    "The Defiler waits on the Hive's last level."
+   ],
+   "done": "Killing the Defiler.",
+   "reward": [
+    {
+     "special": "the Defiler's drop: the Cathedral Map"
+    }
+   ],
+   "multiplayer": {
+    "level": 17
+   }
+  },
+  {
+   "id": "Q_NAKRUL",
+   "name": "Na-Krul",
+   "start": "Hellfire, the Crypt's last level. Reading the books by Na-Krul's sealed door starts it (the book's text goes in the log).",
+   "steps": [
+    "The three Torn Notes found in the Crypt join into the Reconstructed Note, which tells the order to read the books in.",
+    "Reading the books in that order (or pulling the lever) opens Na-Krul's prison; reading them in order weakens him."
+   ],
+   "done": "Killing Na-Krul.",
+   "reward": [
+    {
+     "special": "Na-Krul's drop"
+    }
+   ],
+   "multiplayer": {
+    "level": 21
+   }
+  },
+  {
+   "id": "Q_CORNSTN",
+   "name": "Cornerstone of the World",
+   "start": "Hellfire: the Cornerstone on Crypt level 1 keeps one item between games.",
+   "steps": [],
+   "done": "No ending.",
+   "reward": [],
+   "notes": "An item store, not a quest the log shows."
+  },
+  {
+   "id": "Q_JERSEY",
+   "name": "The Jersey's Jersey",
+   "start": "Hellfire, the Complete Nut (cow farmer). He rambles (TEXT_JERSEY1-3, then by depth); once the player has visited level 9 or is level 15 or higher he hands over a Rune Bomb (TEXT_JERSEY4), or if the player already has one (TEXT_JERSEY5).",
+   "steps": [
+    "The Brown Suit is found in the Hive (the Grey Suit is the wrong one: TEXT_JERSEY7)."
+   ],
+   "done": "Giving him the Brown Suit (TEXT_JERSEY8).",
+   "reward": [
+    {
+     "unique": "Bovine Plate"
+    }
+   ],
+   "multiplayer": {
+    "level": 9
+   }
+  }
+ ]
+}

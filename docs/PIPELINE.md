@@ -369,6 +369,21 @@ player's machine; nothing it produces is committed (README, "No game files").
      II's own Lam Esen's Tome gives 15); after that it gives +5 for 96 seconds, like a Diablo II shrine, so
      elixirs stay worth finding and selling. Each difficulty a mod adds (Uber Iblis's harder ones) opens another
      allowance, as it opens another round of permanent shrines. Diablo I's per-class caps play no part.
+   - **Game data, layer 2 (translate), quests: done (2026-12-01, `tools/translate_quests.py` +
+     `rules/quests.json`).** Owner, 2026-12-01: the quest menu, every trigger and every reward 1:1 with Diablo I.
+     All 24 of Diablo I's and Hellfire's quests, each written down from Diablo I's code (what starts it, its
+     steps, what ends it, its reward, the ids of the texts, objects and monsters involved, with the code that
+     does it), with the table read from the player's program (levels, multiplayer levels, set levels, single or
+     any game, the log text) and the 111 lines the townspeople say about them (Qtalklist, as text rows) in
+     quests.tsv and quest_talk.tsv. The rewards are the Darkening's translations of Diablo I's (the Empyrean Band,
+     Heirloom Veil of Steel, Griswold's Edge, the Spectral Elixir's +3 to every attribute, outside the elixir
+     allowance, and so on). Diablo I's rules for which quests a game has are kept: in single player one of the King
+     and the Poisoned Water, and one of each quest group, chosen once per character and difficulty; in
+     multiplayer the multiplayer set. Diablo I's quest log ('Quest Log', the spinning pentagram, the replayed text,
+     'Close Quest Log') shows the Darkening's quests; Diablo II's stay in Diablo II's log. Hellfire's unfinished
+     Little Girl and its unused Wandering Trader and Cornerstone are kept as Hellfire left them. Open: the Chamber
+     of Bone teaches Guardian to every class in Diablo I, but Guardian is the Warrior's tree skill here; and which
+     class's lines other classes speak (proposed: the class whose inventory panel they share).
    - Next in layer 3: the Black Reliquary item waits for the owner's choice of picture
      (2026-12-01: later; recommended a Diablo I quest tome darkened with Diablo I's own colour tables, so the
      key reads as Diablo I and needs no D2R files).
@@ -388,11 +403,11 @@ player's machine; nothing it produces is committed (README, "No game files").
    pillars, up to 256 pixels tall, drawn bottom to top, instead of DT1/DS1). Re-cutting into 160x80 tiles
    (2.5 squares wide) would break the megatiles the random-dungeon generator builds with. It is engine work, so
    it comes after Iblis Engine's 1.14d parity; the converter keeps Diablo I's CEL/MIN/TIL/SOL as they are.
-2. **Player graphics.** Diablo I has no layers: each class is drawn as full-body sprites, one set per armour weight
-   (light, medium, heavy) and weapon mix, for every animation and direction. Diablo II layers head, torso, arms,
-   legs and weapons. Either (a) a "whole-sprite player" mode in the engine that picks
-   the sprite set from the worn gear, or (b) split Diablo I's sprites into layers at conversion time (hard,
-   lossy).
+2. **Player graphics: decided (owner, 2026-12-01): whole sprites.** Diablo I has no layers: each class is drawn as
+   full-body sprites, one set per armour weight (light, medium, heavy) and weapon mix, for every animation and
+   direction. Iblis Engine gets a whole-sprite player mode that picks the sprite set from the worn gear (Diablo
+   I's rule: the armour's weight and the weapon and shield class), instead of cutting Diablo I's sprites into
+   Diablo II's layers.
 3. **Palettes.** Settled from the files (2026-11-30, `tools/palettes.py` on the owner's GOG copy): **half of the
    palette is one palette for the whole game, half is per tileset.** All 33 level palettes (town, Cathedral,
    Catacombs, Caves, Hell, Hive, Crypt and their variants l1_1..l1_5, l3pwater, l6base1..5 ...) have the same
@@ -400,8 +415,9 @@ player's machine; nothing it produces is committed (README, "No game files").
    Only 1-127 change with the tileset (the walls and floors; Caves and Hell cycle part of it for lava and water).
    The cutscene and loading-screen palettes (gendata\cut*.pal, quotes.pal, items\swrdflip.pal) are separate
    full palettes for full-screen pictures, and the grey `*palg.pal` variants replace almost everything.
-   Still to decide: keep the per-tileset lower half in the engine (faithful; the sprites need nothing, since they
-   only use the shared half), or bake each level's tiles to one palette per Darkening "act".
+   **Decided (owner, 2026-12-01): Diablo I's per-dungeon colouring.** The engine keeps each tileset's lower half
+   (and the Caves' and Hell's colour cycling, and the quest palettes such as the poisoned water), as Diablo I does;
+   the sprites need nothing, since they only use the shared half.
 4. **Animation timing: decided (owner, 2026-11-30): Diablo I's look, the engine's clock.** Diablo I's game ran at
    20 ticks a second and Iblis Engine's runs at 25. The animations keep Diablo I's speed on screen while
    everything they do runs on 25 ticks:
