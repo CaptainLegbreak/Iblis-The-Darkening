@@ -260,8 +260,23 @@ player's machine; nothing it produces is committed (README, "No game files").
        experience_scale in the rules as the dial for balance testing (experience per hour against Diablo II
        areas of the same level).
      drops_report.txt lists the chances per band and difficulty.
-   - Next in layer 3: signatures for the three uniques closest to their Diablo II namesakes, spellbook prices,
-     the Hellfire Torch line, the class skill trees, and the object table.
+   - **Game data, layer 3, class trees: done (2026-11-30, `tools/darkening.py trees` +
+     `rules/darkening/classes.json`).** The four classes' two trees each, from IBLIS_CLASS_SKILLS.md §8 and the
+     2026-11-20 drafts, laid out on Diablo II's skill pages (six rows at levels 1, 6, 12, 18, 24, 30; three
+     columns). A skill's required level is its row's (a Diablo I spell's own tier is kept as d1ReqLevel); the
+     arrows between skills and the columns are this file's proposal. Item Repair is the Warrior's (Bulwark,
+     row 1, leading to Veteran) and Staff Recharge the Sorcerer's (Lore, row 2, leading to Jester's Gambit);
+     Bulwark and Lore have eleven skills, the rest ten. The Hellfire runes are Rogue Traps skills. The design's
+     proposed moves (Etherealize, Lightning Wall, Ring of Fire, Mana, the Magi) are in the trees, marked; one
+     setting sends them back to the book. The shared book is its own page of 17 spells, raised only by tomes,
+     with Blood Boil using Rage's numbers. Diablo I spells carry their layer 2 numbers; the 48 designed skills
+     are rows with what they do, their source and what the engine must add for them (stances, beams, passive
+     slots, transformations, reviving), marked toBalance. Also written: classes.tsv (ids darkening:warrior and
+     so on, codes dwr, drg, dsr, dmk) and torch.tsv, the Darkening's Hellfire Torch line: +3 to one Darkening
+     class's two trees (not the book). trees_report.txt draws each tree.
+   - Next in layer 3: signatures for the three uniques closest to their Diablo II namesakes, spellbook prices
+     (needs D2R's grimoire prices), the Black Reliquary item, the classes' stats (Diablo I's class tables are
+     read; their translation is still to do), and the object table.
 5. **In the engine** (after Iblis Engine reaches 1.14d parity, per its architecture decision that registries come
    after parity): a Diablo I item box for items marked d1Tooltip, Diablo I ground labels for d1Label, Diablo I
    palettes for Darkening graphics in every area, the new item stats in `rules/stats.json`, Old Tristram loaded as a real level behind the Black Reliquary portal

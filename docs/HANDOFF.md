@@ -37,6 +37,8 @@ For the chat that picks this up on the owner's PC. Read `README.md` and `docs/PI
     `out/d2/mod/`. `drops` (rules/darkening/drops.json): treasure classes per monster and difficulty at Diablo
     I's rates with Diablo II's rare and unique chances, the bosses' fixed drops, rare-capable affixes,
     spellbooks in Diablo II's equipment classes, density 1.5 and the experience dial; `drops_report.txt`.
+    `trees` (rules/darkening/classes.json): the class trees on Diablo II's skill pages, the book page, the
+    classes and their Hellfire Torch line; `trees_report.txt`.
   - `tools/exearrays.py` (+ `tools/exearrays_layout.json`): every other initialised table in the programs
     (classes, objects, shrines, quest dialog, townspeople, dungeon patterns, stores, sounds, interface), found
     by matching the Devilution source (github.com/diasurgical/devilution, cloned to scratch on the PC) and read

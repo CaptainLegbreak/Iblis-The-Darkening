@@ -4,11 +4,17 @@ Reads the layer 2 tables (out/d2/tables/), Diablo II's own tables from the user'
 in rules/darkening/. Writes the mod's tables to out/d2/mod/ (never committed).
 
   python tools/darkening.py drops --d2 "../../Diablo II/patch_d2.mpq"
+  python tools/darkening.py trees
 
 drops: treasure classes for every Darkening monster (Diablo I's rates, Diablo II's rare and unique
 chances), the bosses' fixed drops, rare-capable Diablo I affixes, spellbooks in Diablo II's equipment
 classes, and the monster table with its treasure classes, density and experience scale. drops_report.txt
 gives the chances per level band.
+
+trees: the four classes' two trees each (rules/darkening/classes.json) on Diablo II's skill pages: required level
+and position from each skill's row, prerequisites, the layer 2 numbers for Diablo I spells and a stub row for
+each designed skill still to balance; the shared spellbook as its own page; the classes and their Hellfire Torch
+line. trees_report.txt draws each tree.
 """
 import argparse
 import json
@@ -210,6 +216,106 @@ def cmd_drops(a):
         print("  " + r)
 
 
+def cmd_trees(a):
+    rules = json.load(open(os.path.join(a.rules, "darkening", "classes.json"), encoding="utf-8"))
+    spells_rules = json.load(open(os.path.join(a.rules, "spells.json"), encoding="utf-8"))
+    path = os.path.join(a.tables, "skills.tsv")
+    layer2 = tsv(path) if os.path.exists(path) else []
+    by_skill = {r["skill"]: r for r in layer2}
+    known = set(by_skill) | {k for k in spells_rules["trees"] if k != "about"}
+    rows_lv = rules["rows"]
+    accept = rules["proposed"]["accept"]
+    out, desc, classes, torch, report, problems = [], [], [], [], [], []
+    placed = set()
+    for cid, c in rules["classes"].items():
+        trees = list(c["trees"].items())
+        classes.append({"Id": "darkening:" + cid, "code": c["code"], "name": c["name"],
+                        "tree1": trees[0][0], "tree2": trees[1][0], "tree3": "Spellbook"})
+        torch.append({"Item": "Hellfire Torch", "class": "darkening:" + cid, "code": c["code"],
+                      "skills": rules["torch"]["skills"], "covers": rules["torch"]["covers"]})
+        for page, (tname, skills) in enumerate(trees, 1):
+            skills = [s for s in skills if accept or not s.get("proposed")]
+            names = {s["skill"] for s in skills}
+            grid = [["" for _ in range(3)] for _ in rows_lv]
+            for s in skills:
+                name, lv = s["skill"], rows_lv[s["row"] - 1]
+                after = [x for x in s.get("after", []) if x in names]
+                if len(after) > 3:
+                    problems.append("%s: more than three prerequisites" % name)
+                if s["kind"] == "spell" and name not in known:
+                    problems.append("%s: no Diablo I spell of that name" % name)
+                if s["kind"] == "spell" and name in by_skill:
+                    row = dict(by_skill[name])
+                    if row.get("reqlevel") not in ("", None) and num(row["reqlevel"]) != lv:
+                        row["d1ReqLevel"] = row["reqlevel"]
+                    row.update(tree=cid, raisedBy="skill points")
+                    row.pop("bookTier", None)
+                else:
+                    row = {"skill": name, "Id": "darkening:" + name, "tree": cid,
+                           "raisedBy": "skill points", "toBalance": 0 if s["kind"] == "spell" else 1}
+                row.update({"charclass": c["code"], "reqlevel": lv, "passive": 1 if s.get("passive") else "",
+                            "kind": s["kind"], "source": s.get("source", ""), "engineNeeds": s.get("engine", ""),
+                            "proposed": 1 if s.get("proposed") else "", "does": s["does"]})
+                for k, x in enumerate(after[:3], 1):
+                    row["reqskill%d" % k] = "darkening:" + x
+                out.append(row)
+                placed.add(name)
+                desc.append({"skill": "darkening:" + name, "charclass": c["code"], "tree": tname, "SkillPage": page,
+                             "SkillRow": s["row"], "SkillColumn": s["col"]})
+                grid[s["row"] - 1][s["col"] - 1] = name + ("*" if s.get("proposed") else "")
+            report.append("%s, %s (page %d, %d skills)" % (c["name"], tname, page, len(skills)))
+            for i, cells in enumerate(grid):
+                report.append("  %2d  %s" % (rows_lv[i], " | ".join("%-22s" % x for x in cells)))
+            report.append("")
+    # the shared book: every remaining spell the design gives to the book
+    book = []
+    for name, where in spells_rules["trees"].items():
+        if name == "about" or name in placed:
+            continue
+        if where.startswith("book") or (not accept and "proposed" in where):
+            row = dict(by_skill.get(name, {"skill": name, "Id": "darkening:" + name}))
+            row.update(tree="book", charclass="", reqlevel="", raisedBy="tomes", kind="spell")
+            for k in (1, 2, 3):
+                row.pop("reqskill%d" % k, None)
+            book.append(row)
+    for name, base in rules["book"].get("also", {}).items():
+        row = dict(by_skill.get(base, {}))
+        row.update(skill=name, Id="darkening:" + name, tree="book", charclass="", reqlevel="", raisedBy="tomes",
+                   kind="spell", sameAs="darkening:" + base)
+        book.append(row)
+    book.sort(key=lambda r: (num(r.get("bookTier")), r["skill"]))
+    for i, row in enumerate(book, 1):
+        out.append(row)
+        desc.append({"skill": "darkening:" + row["skill"], "charclass": "", "tree": "Spellbook",
+                     "SkillPage": rules["book"]["page"], "SkillRow": "", "SkillColumn": "", "bookOrder": i})
+    report.append("Spellbook (all four classes, raised by tomes, %d spells): %s" % (
+        len(book), ", ".join(r["skill"] for r in book)))
+    left = sorted(k for k, v in spells_rules["trees"].items() if k != "about" and k not in placed
+                  and not v.startswith("book") and not v.startswith("item") and not (not accept and "proposed" in v))
+    if left:
+        problems.append("given to a class in rules/spells.json but placed in no tree: " + ", ".join(left))
+    for k, v in spells_rules["trees"].items():
+        if k in placed and (v.startswith("book") or v.startswith("item")) and "proposed" not in v:
+            problems.append("%s: rules/spells.json says %r, classes.json puts it in a tree" % (k, v))
+    if not layer2:
+        problems.append("no layer 2 skills table at %s: spell numbers left out (run translate_spells.py)" % path)
+
+    os.makedirs(a.out, exist_ok=True)
+    write(os.path.join(a.out, "skills.tsv"), out)
+    write(os.path.join(a.out, "skilldesc.tsv"), desc)
+    write(os.path.join(a.out, "classes.tsv"), classes)
+    write(os.path.join(a.out, "torch.tsv"), torch)
+    with open(os.path.join(a.out, "trees_report.txt"), "w", encoding="utf-8") as f:
+        f.write("Rows unlock at levels %s; * marks a proposed move.\n\n" % ", ".join(map(str, rows_lv)))
+        f.writelines(r + "\n" for r in report)
+        f.write("\nProblems:\n" + ("".join("  %s\n" % p for p in problems) or "  none\n"))
+    n_new = sum(1 for r in out if num(r.get("toBalance")))
+    print("%d classes, %d tree skills (%d designed, to balance), %d book spells -> %s" % (
+        len(classes), len(out) - len(book), n_new, len(book), a.out))
+    for p_ in problems:
+        print("  problem: " + p_)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -220,8 +326,12 @@ def main():
     d.add_argument("--d1tables", default="out/tables", help="layer 1 tables")
     d.add_argument("--rules", default=os.path.join(HERE, "..", "rules"))
     d.add_argument("--out", default="out/d2/mod")
+    t = sub.add_parser("trees")
+    t.add_argument("--tables", default="out/d2/tables", help="layer 2 tables")
+    t.add_argument("--rules", default=os.path.join(HERE, "..", "rules"))
+    t.add_argument("--out", default="out/d2/mod")
     a = ap.parse_args()
-    {"drops": cmd_drops}[a.cmd](a)
+    {"drops": cmd_drops, "trees": cmd_trees}[a.cmd](a)
 
 
 if __name__ == "__main__":

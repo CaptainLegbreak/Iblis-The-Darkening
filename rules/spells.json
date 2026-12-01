@@ -178,7 +178,7 @@
     }
   },
   "trees": {
-    "about": "Where each spell goes, from the design (IBLIS_MODS_DESIGN_r5 \u00a76.2, owner 2026-11-12 and 2026-11-20): two class trees each plus the shared Diablo I spellbook. 'book' is the shared tree; a class name is that class's tree; 'item' is a scroll or rune only (Hellfire's), not a skill. Proposed placements the owner hasn't confirmed are marked. Item Repair and Staff Recharge are class skills again, the Warrior's and the Sorcerer's as in Diablo I (owner, 2026-11-30, for consistency with the other class skills).",
+    "about": "Where each spell goes, from the design (IBLIS_MODS_DESIGN_r5 §6.2, owner 2026-11-12 and 2026-11-20): two class trees each plus the shared Diablo I spellbook. 'book' is the shared tree; a class name is that class's tree; 'item' is a scroll or rune only (Hellfire's), not a skill. Proposed placements the owner hasn't confirmed are marked. Item Repair and Staff Recharge are class skills again, the Warrior's and the Sorcerer's as in Diablo I (owner, 2026-11-30, for consistency with the other class skills). The runes are the Rogue's Traps skills as well as Hellfire's rune items (IBLIS_CLASS_SKILLS §8.3 and the 2026-11-20 notes); positions in each tree are in rules/darkening/classes.json.",
     "Firebolt": "book",
     "Charged Bolt": "book",
     "Lightning": "book",
@@ -225,14 +225,14 @@
     "Mana": "item (proposed: Monk)",
     "the Magi": "item (proposed: Monk)",
     "the Jester": "item",
-    "Rune of Fire": "item",
-    "Rune of Light": "item",
-    "Rune of Nova": "item",
-    "Rune of Immolation": "item",
-    "Rune of Stone": "item"
+    "Rune of Fire": "rogue (Traps tree; Hellfire's rune items too)",
+    "Rune of Light": "rogue (Traps tree; Hellfire's rune items too)",
+    "Rune of Nova": "rogue (Traps tree; Hellfire's rune items too)",
+    "Rune of Immolation": "rogue (Traps tree; Hellfire's rune items too)",
+    "Rune of Stone": "rogue (Traps tree; Hellfire's rune items too)"
   },
   "marker": {
-    "about": "Diablo I spells keep their names with a Diablo I marker, in the book and in the trees (design \u00a76.2). The marker's look is engine work; the rows carry d1Spell = 1."
+    "about": "Diablo I spells keep their names with a Diablo I marker, in the book and in the trees (design §6.2). The marker's look is engine work; the rows carry d1Spell = 1."
   },
   "models": {
     "about": "Each damage spell follows the Diablo II skill closest to it in role (its namesake where there is one): it takes that skill's damage and mana at each skill level, times r, its strength against its Diablo I twin (the Diablo I spell that corresponds to the model). r is measured from Diablo I's own numbers at the reference point (character level 20, spell level 10) unless set here. So Diablo I's namesakes hit as hard as Diablo II's at the same skill level, and the rest keep their Diablo I standing against them (Flame Wave against Fire Wall, Flash against Nova). They still differ from Diablo II's in what they do (Diablo I's missiles: Firebolt speeding up with level, Charged Bolt's wandering sparks, Holy Bolt hurting only undead, Bone Spirit taking a third of life), in their requirement (Diablo I's book order) and in their place (the shared book). A first pass converted Diablo I's own damage curves directly; Diablo I's +1/8 per spell level, compounded, put Fireball and Nova at four to ten times Diablo II's at level 20, so the curves are Diablo II's. A spell's strength is capped at max_strength (1.5): Flame Wave measures 2.5 times Fire Wall in Diablo I, which in Diablo II's terms would out-hit Meteor at a third of its requirement.",
