@@ -7,6 +7,7 @@ in rules/darkening/. Writes the mod's tables to out/d2/mod/ (never committed).
   python tools/darkening.py trees
   python tools/darkening.py uniques
   python tools/darkening.py books --d2r "<D2R extract>/data/global/excel/armor.txt"
+  python tools/darkening.py shrines --d2 "../../Diablo II/patch_d2.mpq"
 
 drops: treasure classes for every Darkening monster (Diablo I's rates, Diablo II's rare and unique
 chances), the bosses' fixed drops, rare-capable Diablo I affixes, spellbooks in Diablo II's equipment
@@ -22,6 +23,9 @@ uniques: signatures for the Heirloom uniques too close to their Diablo II namesa
 added to the layer 2 unique table's next free property slots.
 
 books: which spell a book can carry at each level, and each spell's book price from D2R's grimoires.
+
+shrines: Diablo I's shrines, their levels and availability, which are permanent (once per character) and the
+timed Diablo II shrine each becomes after that.
 """
 import argparse
 import csv
@@ -410,6 +414,39 @@ def cmd_books(a):
             b["fromLevel(H)"]))
 
 
+def cmd_shrines(a):
+    rules = json.load(open(os.path.join(a.rules, "darkening", "shrines.json"), encoding="utf-8"))
+    arr = os.path.join(a.d1tables, a.game, "arrays")
+    col = lambda n: [r["value"] for r in tsv(os.path.join(arr, n + ".tsv"))]  # noqa: E731
+    names, lo, hi, avail = col("shrinestrs"), col("shrinemin"), col("shrinemax"), col("shrineavail")
+    d2 = {r.get("Shrine name"): r for r in d2_text(a.d2, "shrines.txt") if r.get("Shrine name")}
+    out, problems = [], []
+    for i, sh in enumerate(rules["shrines"]):
+        if i >= len(names):
+            break
+        if names[i] != sh["name"]:
+            problems.append("shrine %d is %r in the program, %r in the rules" % (i, names[i], sh["name"]))
+        then = d2.get(sh.get("then", "")) if sh.get("then") else None
+        if sh.get("then") and not then:
+            problems.append("%s: no Diablo II shrine %r" % (sh["name"], sh["then"]))
+        out.append({"index": i, "name": sh["name"] + " Shrine", "kind": sh["kind"],
+                    "oncePer": rules["once_per"]["value"] if sh["kind"] == "permanent" else "",
+                    "d1MinLevel": lo[i], "d1MaxLevel": hi[i],
+                    "d1Players": {"SHRINETYPE_ANY": "any", "SHRINETYPE_SINGLE": "single",
+                                  "SHRINETYPE_MULTI": "multi"}.get(avail[i], avail[i]),
+                    "does": sh["does"], "thenShrine": sh.get("then", ""), "thenCode": then.get("Code", "") if then else "",
+                    "thenDuration": round(num(then.get("Duration in frames")) / 25) if then and
+                    num(then.get("Duration in frames")) else ""})
+    os.makedirs(a.out, exist_ok=True)
+    write(os.path.join(a.out, "shrines.tsv"), out)
+    perm = [r for r in out if r["kind"] == "permanent"]
+    print("%d shrines (%d permanent, once per %s) -> %s" % (len(out), len(perm), rules["once_per"]["value"], a.out))
+    for r in perm:
+        print("  %-20s then %s%s" % (r["name"], r["thenShrine"], " (%s s)" % r["thenDuration"] if r["thenDuration"] else ""))
+    for p_ in problems:
+        print("  problem: " + p_)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -435,8 +472,15 @@ def main():
     b.add_argument("--d1tables", default="out/tables", help="layer 1 tables")
     b.add_argument("--rules", default=os.path.join(HERE, "..", "rules"))
     b.add_argument("--out", default="out/d2/mod")
+    sh = sub.add_parser("shrines")
+    sh.add_argument("--game", default="hellfire", choices=("diablo", "hellfire"))
+    sh.add_argument("--d2", required=True, help="Diablo II archive with shrines.txt (patch_d2.mpq for 1.14d)")
+    sh.add_argument("--d1tables", default="out/tables", help="layer 1 tables")
+    sh.add_argument("--rules", default=os.path.join(HERE, "..", "rules"))
+    sh.add_argument("--out", default="out/d2/mod")
     a = ap.parse_args()
-    {"drops": cmd_drops, "trees": cmd_trees, "uniques": cmd_uniques, "books": cmd_books}[a.cmd](a)
+    {"drops": cmd_drops, "trees": cmd_trees, "uniques": cmd_uniques, "books": cmd_books,
+     "shrines": cmd_shrines}[a.cmd](a)
 
 
 if __name__ == "__main__":

@@ -46,5 +46,6 @@ extension are git-ignored for that reason.
     python tools/darkening.py trees                                                         # out/d2/mod/ (layer 3)
     python tools/darkening.py uniques                                                       # out/d2/mod/ (layer 3)
     python tools/darkening.py books --d2r <D2R extract>/data/global/excel/armor.txt         # out/d2/mod/ (layer 3)
+    python tools/darkening.py shrines --d2 <Diablo II>/patch_d2.mpq                        # out/d2/mod/ (layer 3)
 
 Pillow is needed for the PNGs.

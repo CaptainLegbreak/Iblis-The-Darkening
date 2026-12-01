@@ -1,0 +1,203 @@
+{
+ "about": "Layer 3: Diablo I's shrines (Hellfire's 34, devilution objects.cpp OperateShrine) in the Darkening. Diablo II makes every level anew each game, so a shrine that changes a character for good could be used without end. Owner, 2026-12-01: a shrine's permanent effect works once per character; after that the shrine still works, as the timed Diablo II shrine named in 'then'. Shrines whose effect is only for the moment (a spell, a repair, a refill) work every time, as in Diablo I. Read by tools/darkening.py shrines with Diablo I's level ranges and single / multiplayer availability (shrinemin, shrinemax, shrineavail, read from the player's program).",
+ "once_per": {
+  "about": "What 'once per character' counts: 'difficulty' (each permanent shrine once in Normal, once in Nightmare, once in Hell: Diablo I's three difficulties each had their own shrines) or 'character' (once in all). The owner's words were 'one time per character'; 'difficulty' matches the recommendation the owner said yes to. One setting.",
+  "value": "difficulty"
+ },
+ "then_from": "Diablo II's shrines.txt in the player's files: the timed shrine whose effect is nearest the Diablo I one (stats and damage: Combat; armour and durability: Armor; spells: Skill; Magic: Mana; Vitality: Health; experience: Experience; Oily's fire: Resist Fire).",
+ "fountains": {
+  "about": "The Fountain of Tears (+1 to one attribute, -1 to another) is permanent too, so it also works once per character, then gives nothing. The Blood Fountain, Purifying Spring and Murky Pool restore life, mana or cast Infravision and work every time.",
+  "once": [
+   "TEARFTN"
+  ]
+ },
+ "shrines": [
+  {
+   "name": "Mysterious",
+   "kind": "permanent",
+   "does": "-1 to every attribute, then +6 to one at random (net +2)",
+   "then": "Skill Boost"
+  },
+  {
+   "name": "Hidden",
+   "kind": "permanent",
+   "does": "+10 durability and maximum durability to every equipped item, -20 to one at random",
+   "then": "Armor Boost"
+  },
+  {
+   "name": "Gloomy",
+   "kind": "permanent",
+   "does": "+2 armour to every helm, armour and shield carried; -1 maximum damage to every weapon",
+   "then": "Armor Boost"
+  },
+  {
+   "name": "Weird",
+   "kind": "permanent",
+   "does": "+1 maximum damage to every weapon carried",
+   "then": "Combat Boost"
+  },
+  {
+   "name": "Magical",
+   "kind": "moment",
+   "does": "casts Mana Shield"
+  },
+  {
+   "name": "Stone",
+   "kind": "moment",
+   "does": "recharges every staff carried"
+  },
+  {
+   "name": "Religious",
+   "kind": "moment",
+   "does": "repairs every item carried"
+  },
+  {
+   "name": "Enchanted",
+   "kind": "permanent",
+   "does": "+1 to every spell the player knows, -2 to one at random (the book's spells: tomes raise them otherwise)",
+   "then": "Skill Boost"
+  },
+  {
+   "name": "Thaumaturgic",
+   "kind": "moment",
+   "does": "refills the level's opened chests (single player)"
+  },
+  {
+   "name": "Fascinating",
+   "kind": "permanent",
+   "does": "+2 to Firebolt, -10 % maximum mana",
+   "then": "Skill Boost"
+  },
+  {
+   "name": "Cryptic",
+   "kind": "moment",
+   "does": "casts Nova and restores mana"
+  },
+  {
+   "name": "Magical",
+   "kind": "moment",
+   "does": "casts Mana Shield (Diablo I's second Magical shrine)"
+  },
+  {
+   "name": "Eldritch",
+   "kind": "moment",
+   "does": "turns the healing and mana potions carried into rejuvenation potions"
+  },
+  {
+   "name": "Eerie",
+   "kind": "permanent",
+   "does": "+2 Magic (Energy)",
+   "then": "Mana Boost"
+  },
+  {
+   "name": "Divine",
+   "kind": "moment",
+   "does": "restores life and mana; drops two full potions (full mana and healing on the first levels, full rejuvenation deeper)"
+  },
+  {
+   "name": "Holy",
+   "kind": "moment",
+   "does": "casts Phasing"
+  },
+  {
+   "name": "Sacred",
+   "kind": "permanent",
+   "does": "+2 to Charged Bolt, -10 % maximum mana",
+   "then": "Skill Boost"
+  },
+  {
+   "name": "Spiritual",
+   "kind": "moment",
+   "does": "fills empty inventory squares with gold"
+  },
+  {
+   "name": "Spooky",
+   "kind": "moment",
+   "does": "restores every other player's life and mana (multiplayer)"
+  },
+  {
+   "name": "Abandoned",
+   "kind": "permanent",
+   "does": "+2 Dexterity",
+   "then": "Combat Boost"
+  },
+  {
+   "name": "Creepy",
+   "kind": "permanent",
+   "does": "+2 Strength",
+   "then": "Combat Boost"
+  },
+  {
+   "name": "Quiet",
+   "kind": "permanent",
+   "does": "+2 Vitality",
+   "then": "Health Boost"
+  },
+  {
+   "name": "Secluded",
+   "kind": "moment",
+   "does": "reveals the level's map"
+  },
+  {
+   "name": "Ornate",
+   "kind": "permanent",
+   "does": "+2 to Holy Bolt, -10 % maximum mana (Holy Bolt is the Monk's now: other classes neither gain nor lose)",
+   "then": "Skill Boost"
+  },
+  {
+   "name": "Glimmering",
+   "kind": "moment",
+   "does": "identifies every item carried"
+  },
+  {
+   "name": "Tainted",
+   "kind": "permanent",
+   "does": "every other player: +1 to one attribute at random, -1 to the others (multiplayer)",
+   "then": "Refill"
+  },
+  {
+   "name": "Oily",
+   "kind": "permanent",
+   "does": "+2 to the class's main attribute (Warrior Strength, Rogue Dexterity, Sorcerer Magic, Monk +1 Strength and +1 Dexterity); a wall of fire springs up around the shrine each use",
+   "then": "Resist Fire Boost"
+  },
+  {
+   "name": "Glowing",
+   "kind": "permanent",
+   "does": "+5 Magic (Energy), -5 % of experience",
+   "then": "Mana Boost"
+  },
+  {
+   "name": "Mendicant's",
+   "kind": "moment",
+   "does": "half the player's gold becomes experience"
+  },
+  {
+   "name": "Sparkling",
+   "kind": "permanent",
+   "does": "experience (1,000 x the dungeon level), and a Flash each use",
+   "then": "Experience Boost"
+  },
+  {
+   "name": "Town",
+   "kind": "moment",
+   "does": "opens a Town Portal"
+  },
+  {
+   "name": "Shimmering",
+   "kind": "moment",
+   "does": "restores mana"
+  },
+  {
+   "name": "Solar",
+   "kind": "permanent",
+   "does": "+2 to an attribute by the time of day (Strength, Dexterity, Magic or Vitality); Diablo II's day and night cycle stands in for the clock",
+   "then": "Combat Boost"
+  },
+  {
+   "name": "Murphy's",
+   "kind": "moment",
+   "does": "a curse: one in three uses damages an equipped item or takes gold"
+  }
+ ]
+}

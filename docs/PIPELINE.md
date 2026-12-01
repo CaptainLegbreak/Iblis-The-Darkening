@@ -321,8 +321,17 @@ player's machine; nothing it produces is committed (README, "No game files").
      the engine (25: chests with 1-3 items, sarcophagi that may hold a skeleton, the crucified skeletons that
      open a sealed area, levers, wall and flame traps, Diablo I's shrines and fountains, story books and the
      quest objects). objects_report.txt lists every object, its model and function.
-   - Next in layer 3: Diablo I's shrine effects (an owner call: Diablo II remakes levels every game, so Diablo
-     I's permanent shrine gains could be farmed). The Black Reliquary item waits for the owner's choice of picture
+   - **Game data, layer 3, shrines: done (2026-12-01, `tools/darkening.py shrines` +
+     `rules/darkening/shrines.json`).** Diablo I's 34 shrines with their levels and single / multiplayer
+     availability from the player's program. Diablo II remakes levels every game, so a shrine that changes a
+     character for good could be farmed; owner, 2026-12-01: a permanent shrine works once per character (the
+     setting counts per difficulty, as recommended; one value makes it once in all), then still works as the
+     nearest timed Diablo II shrine (stats and damage: Combat; armour and durability: Armor; spell levels:
+     Skill; Magic: Mana; Vitality: Health; Sparkling: Experience; Oily: Resist Fire). 17 are permanent (the
+     attribute, item and spell-level shrines, Glowing, Sparkling, Solar, Tainted) and the Fountain of Tears too;
+     the other 17 act in the moment (spells, repairs, refills, maps, identifying, potions) and work every time.
+     Spell-level shrines raise only spells the class has (Ornate's Holy Bolt is the Monk's now).
+   - Next in layer 3: the Black Reliquary item waits for the owner's choice of picture
      (2026-12-01: later; recommended a Diablo I quest tome darkened with Diablo I's own colour tables, so the
      key reads as Diablo I and needs no D2R files).
    - **Attribute caps (owner agreed, 2026-12-01):** Diablo I's per-class caps stay unenforced; Diablo II's items
