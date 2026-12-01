@@ -1,7 +1,7 @@
 {
  "about": "Layer 3: Diablo I's shrines (Hellfire's 34, devilution objects.cpp OperateShrine) in the Darkening. Diablo II makes every level anew each game, so a shrine that changes a character for good could be used without end. Owner, 2026-12-01: a shrine's permanent effect works once per character; after that the shrine still works, as the timed Diablo II shrine named in 'then'. Shrines whose effect is only for the moment (a spell, a repair, a refill) work every time, as in Diablo I. Read by tools/darkening.py shrines with Diablo I's level ranges and single / multiplayer availability (shrinemin, shrinemax, shrineavail, read from the player's program).",
  "once_per": {
-  "about": "What 'once per character' counts: 'difficulty' (each permanent shrine once in Normal, once in Nightmare, once in Hell: Diablo I's three difficulties each had their own shrines) or 'character' (once in all). The owner's words were 'one time per character'; 'difficulty' matches the recommendation the owner said yes to. One setting.",
+  "about": "What 'once per character' counts: 'difficulty' (each permanent shrine once in each difficulty; Diablo I's three difficulties each had their own shrines, and each difficulty a mod adds, such as Uber Iblis's, opens another round, as the elixir allowance does) or 'character' (once in all). Owner, 2026-12-01: per difficulty.",
   "value": "difficulty"
  },
  "then_from": "Diablo II's shrines.txt in the player's files: the timed shrine whose effect is nearest the Diablo I one (stats and damage: Combat; armour and durability: Armor; spells: Skill; Magic: Mana; Vitality: Health; experience: Experience; Oily's fire: Resist Fire).",

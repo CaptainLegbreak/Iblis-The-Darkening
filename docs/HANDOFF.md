@@ -43,6 +43,7 @@ For the chat that picks this up on the owner's PC. Read `README.md` and `docs/PI
     `books` (rules/darkening/books.json, `--d2r` D2R's armor.txt from `Desktop\Diablo Mod\D2R_EXTRACT`):
     which spells books carry and their grimoire prices.
     `shrines` (rules/darkening/shrines.json): Diablo I's shrines, once per character for the permanent ones.
+    `elixirs` (rules/darkening/elixirs.json): a permanent +1 within +5 per attribute per difficulty, any class.
   - `tools/translate_objects.py` + `rules/objects.json`: layer 2 for the objects as Diablo II objects rows, each
     on a Diablo II object of the same role (`out/d2/tables/objects.tsv`, `objects_report.txt`).
   - `tools/translate_towners.py` + `rules/towners.json`: layer 2 for the townspeople and Diablo I's shops

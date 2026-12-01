@@ -107,7 +107,7 @@ def main():
                                                        S["healer"]["multiplayer_scroll_spells"]) else "",
                               "notSinglePlayer": 1 if (shop == "witch" and sp in
                                                        S["witch"]["single_player_spells_not"]) else "",
-                              "belowCap": 1 if it["miscId"].startswith("ELIX") else ""})
+                              "elixir": 1 if it["miscId"].startswith("ELIX") else ""})
     # the shops
     out_s = []
     for shop, sh in S.items():

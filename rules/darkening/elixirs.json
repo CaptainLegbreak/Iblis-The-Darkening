@@ -1,0 +1,8 @@
+{
+  "about": "Layer 3: how Diablo I's elixirs work in the Darkening (owner, 2026-12-01). Diablo II remakes levels and shops every game, so an elixir's permanent +1 could be bought without end. Every character, of any class, has an allowance per difficulty: each elixir gives Diablo I's permanent +1 to its attribute until that attribute has gained 'per_difficulty' from elixirs in the current difficulty; after that the elixir gives a timed boost, as a Diablo II shrine does, so elixirs stay worth finding and selling. Each difficulty a mod adds (Uber Iblis's harder ones) opens another allowance. Diablo I's per-class caps play no part (they were the old bound). Read by tools/darkening.py elixirs.",
+  "per_difficulty": 5,
+  "difficulties": ["normal", "nightmare", "hell"],
+  "difficulties_about": "Diablo II's three; a mod that adds difficulties adds its own to the count, and each opens another allowance.",
+  "after": {"about": "Once the allowance for an attribute is used: +amount to it for 'seconds' (Diablo II's Combat Boost lasts 96 s). First values for balance testing.", "amount": 5, "seconds": 96},
+  "elixirs": {"ELIXSTR": "Strength", "ELIXMAG": "Energy", "ELIXDEX": "Dexterity", "ELIXVIT": "Vitality"}
+}

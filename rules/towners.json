@@ -205,7 +205,7 @@
       "quality": "magic"
     },
     "witch": {
-      "about": "Adria: always a Potion of Mana, a Potion of Full Mana and a Scroll of Town Portal; Hellfire adds up to three spellbooks; then 10-24 items in all (Diablo 10-17) from the misc items and staves, without the potions of healing and mana, Town Portal scrolls, oils, and in single player Resurrect and Heal Other. Staves are always magic (affixes up to twice the shop level), anything else is magic 5 % of the time. Books' Magic requirement rises 20 % per level the reader already has in that spell (WitchBookLevel); in the Darkening the books carry only the shared book's spells (rules/darkening/books.json). Adria's elixirs follow the same cap.",
+      "about": "Adria: always a Potion of Mana, a Potion of Full Mana and a Scroll of Town Portal; Hellfire adds up to three spellbooks; then 10-24 items in all (Diablo 10-17) from the misc items and staves, without the potions of healing and mana, Town Portal scrolls, oils, and in single player Resurrect and Heal Other. Staves are always magic (affixes up to twice the shop level), anything else is magic 5 % of the time. Books' Magic requirement rises 20 % per level the reader already has in that spell (WitchBookLevel); in the Darkening the books carry only the shared book's spells (rules/darkening/books.json). Adria's elixirs work as Pepin's.",
       "fixed": [
         25,
         30,
@@ -251,7 +251,7 @@
       ]
     },
     "healer": {
-      "about": "Pepin: always a Potion of Healing and a Potion of Full Healing (and a Scroll of Resurrect in multiplayer); then 10-19 items in all (Diablo 10-17): healing scrolls, Heal Other scrolls in multiplayer, rejuvenation potions, and in single player the elixirs (Hellfire: only while the attribute is below Diablo I's class cap). 'Receive healing' restores life for free. Elixirs keep Diablo I's caps: Diablo I stops every attribute gain at the class cap (ModifyPlrStr and the others clamp to MaxStats), and Pepin offers an elixir only while the attribute is below it. The Darkening enforces no cap on attribute points (owner, 2026-12-01), but an elixir, from any shop or drop, raises an attribute only up to Diablo I's cap, so elixirs cannot be bought without end.",
+      "about": "Pepin: always a Potion of Healing and a Potion of Full Healing (and a Scroll of Resurrect in multiplayer); then 10-19 items in all (Diablo 10-17): healing scrolls, Heal Other scrolls in multiplayer, rejuvenation potions, and in single player the elixirs (Hellfire: only while the attribute is below Diablo I's class cap). 'Receive healing' restores life for free. Elixirs: Pepin stocks them for every character (Diablo I's single-player rule, without Hellfire's below-the-cap check); what they do is rules/darkening/elixirs.json, a per-difficulty allowance for every class (owner, 2026-12-01).",
       "fixed": [
         24,
         29
@@ -285,7 +285,6 @@
         "ELIXDEX",
         "ELIXVIT"
       ],
-      "elixir_below_cap": true,
       "free_healing": true
     },
     "boy": {

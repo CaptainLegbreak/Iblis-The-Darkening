@@ -68,7 +68,7 @@
     }
   },
   "attributes": "Diablo I's starting Strength, Magic (as Energy), Dexterity and Vitality are kept as they are: both games start a class with 85 points or so, on the same scale. Starting mana is Energy, as in Diablo II, so Diablo I's mana multipliers show only in mana per level and per point.",
-  "max_stats": "Diablo I caps each attribute per class (MaxStats: a Warrior's Magic stops at 50). Not enforced on attribute points: Diablo II has no caps and its items and requirements assume none (owner, 2026-12-01). They still bound Diablo I's own permanent gains the way Diablo I does: an elixir raises an attribute only up to the cap (rules/towners.json). Kept as d1Max columns.",
+  "max_stats": "Diablo I caps each attribute per class (MaxStats: a Warrior's Magic stops at 50). Not enforced: Diablo II has no caps and its items and requirements assume none (owner, 2026-12-01). Diablo I's permanent gains are bounded another way: elixirs by a per-difficulty allowance (rules/darkening/elixirs.json), shrines once per character per difficulty (rules/darkening/shrines.json). Kept as d1Max columns for reference.",
   "from_analogue": [
     "stamina",
     "StaminaPerLevel",

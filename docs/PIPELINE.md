@@ -360,14 +360,21 @@ player's machine; nothing it produces is committed (README, "No game files").
      - **Prices:** items cost their Diablo II price (layer 2); shops buy at a quarter, repairs and recharges
        follow Diablo I's formulas, and Diablo I's value caps are turned into Diablo II gold (x 2.36, the median
        of layer 2's normal-tier costs over Diablo I's values).
-     - **Elixirs** keep Diablo I's caps: an elixir raises an attribute only up to Diablo I's class cap, as Diablo
-       I clamps every gain, and Pepin offers one only below it; attribute points stay uncapped.
+     - **Elixirs** are sold to every character, as in Diablo I's single player; what they do is below.
      shops.tsv holds each shop's rules and shop_items.tsv every base a shop may stock with its levels.
+   - **Game data, layer 3, elixirs: done (2026-12-01, `tools/darkening.py elixirs` +
+     `rules/darkening/elixirs.json`).** Owner, 2026-12-01: an allowance per difficulty, the same for every class.
+     Each elixir gives Diablo I's permanent +1 until that attribute has gained +5 from elixirs in the current
+     difficulty (+15 over Normal, Nightmare and Hell, 60 attribute points in all, about 12 levels' worth; Diablo
+     II's own Lam Esen's Tome gives 15); after that it gives +5 for 96 seconds, like a Diablo II shrine, so
+     elixirs stay worth finding and selling. Each difficulty a mod adds (Uber Iblis's harder ones) opens another
+     allowance, as it opens another round of permanent shrines. Diablo I's per-class caps play no part.
    - Next in layer 3: the Black Reliquary item waits for the owner's choice of picture
      (2026-12-01: later; recommended a Diablo I quest tome darkened with Diablo I's own colour tables, so the
      key reads as Diablo I and needs no D2R files).
    - **Attribute caps (owner agreed, 2026-12-01):** Diablo I's per-class caps stay unenforced; Diablo II's items
-     and requirements assume uncapped attributes.
+     and requirements assume uncapped attributes. Diablo I's permanent gains are bounded per difficulty instead
+     (elixirs, shrines, the Fountain of Tears).
 5. **In the engine** (after Iblis Engine reaches 1.14d parity, per its architecture decision that registries come
    after parity): a Diablo I item box for items marked d1Tooltip, Diablo I ground labels for d1Label, Diablo I
    palettes for Darkening graphics in every area, the new item stats in `rules/stats.json`, Old Tristram loaded as a real level behind the Black Reliquary portal

@@ -8,6 +8,7 @@ in rules/darkening/. Writes the mod's tables to out/d2/mod/ (never committed).
   python tools/darkening.py uniques
   python tools/darkening.py books --d2r "<D2R extract>/data/global/excel/armor.txt"
   python tools/darkening.py shrines --d2 "../../Diablo II/patch_d2.mpq"
+  python tools/darkening.py elixirs
 
 drops: treasure classes for every Darkening monster (Diablo I's rates, Diablo II's rare and unique
 chances), the bosses' fixed drops, rare-capable Diablo I affixes, spellbooks in Diablo II's equipment
@@ -26,6 +27,9 @@ books: which spell a book can carry at each level, and each spell's book price f
 
 shrines: Diablo I's shrines, their levels and availability, which are permanent (once per character) and the
 timed Diablo II shrine each becomes after that.
+
+elixirs: what each elixir does: a permanent +1 within a per-difficulty allowance for every class, then a timed
+boost.
 """
 import argparse
 import csv
@@ -453,6 +457,31 @@ def cmd_shrines(a):
         print("  problem: " + p_)
 
 
+def cmd_elixirs(a):
+    rules = json.load(open(os.path.join(a.rules, "darkening", "elixirs.json"), encoding="utf-8"))
+    misc = tsv(os.path.join(a.tables, "misc.tsv"))
+    items = tsv(os.path.join(a.d1tables, a.game, "items.tsv"))
+    out = []
+    for r in misc:
+        i = num(r.get("d1Index"), -1)
+        if i < 0 or i >= len(items):
+            continue
+        attr = rules["elixirs"].get(items[i]["miscId"])
+        if not attr or not r["code"].startswith("d"):
+            continue
+        out.append({"code": r["code"], "name": r.get("name", items[i]["name"]), "attribute": attr, "permanent": 1,
+                    "perDifficulty": rules["per_difficulty"], "difficulties": len(rules["difficulties"]),
+                    "afterAmount": rules["after"]["amount"], "afterSeconds": rules["after"]["seconds"],
+                    "classes": "all"})
+    os.makedirs(a.out, exist_ok=True)
+    write(os.path.join(a.out, "elixirs.tsv"), out)
+    total = rules["per_difficulty"] * len(rules["difficulties"])
+    print("%d elixirs: +1 each, up to +%d per attribute per difficulty (+%d over %d difficulties, %d attribute "
+          "points in all), then +%d for %d s -> %s" % (len(out), rules["per_difficulty"], total,
+                                                     len(rules["difficulties"]), total * len(rules["elixirs"]),
+                                                     rules["after"]["amount"], rules["after"]["seconds"], a.out))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -484,9 +513,15 @@ def main():
     sh.add_argument("--d1tables", default="out/tables", help="layer 1 tables")
     sh.add_argument("--rules", default=os.path.join(HERE, "..", "rules"))
     sh.add_argument("--out", default="out/d2/mod")
+    el = sub.add_parser("elixirs")
+    el.add_argument("--game", default="hellfire", choices=("diablo", "hellfire"))
+    el.add_argument("--tables", default="out/d2/tables", help="layer 2 tables")
+    el.add_argument("--d1tables", default="out/tables", help="layer 1 tables")
+    el.add_argument("--rules", default=os.path.join(HERE, "..", "rules"))
+    el.add_argument("--out", default="out/d2/mod")
     a = ap.parse_args()
     {"drops": cmd_drops, "trees": cmd_trees, "uniques": cmd_uniques, "books": cmd_books,
-     "shrines": cmd_shrines}[a.cmd](a)
+     "shrines": cmd_shrines, "elixirs": cmd_elixirs}[a.cmd](a)
 
 
 if __name__ == "__main__":
