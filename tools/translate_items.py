@@ -32,6 +32,15 @@ HERE = os.path.dirname(__file__)
 TIERS = ("normal", "exceptional", "elite")
 
 
+
+POWER_GROUPS = {}
+
+
+def power_group(power):
+    """Diablo II keeps two affixes of one group off the same item; Diablo I's equivalent is the power an affix
+    gives. Each power gets its own group number, from 1000 so none meets one of Diablo II's."""
+    return POWER_GROUPS.setdefault(power, 1000 + len(POWER_GROUPS))
+
 def norm(s):
     return " ".join(s.lower().split())
 
@@ -460,7 +469,8 @@ def affix_rows(affixes, rules, mrules, powers, curves, kind, report, d2_by_name,
         if not cursed and levelreq == 0:
             levelreq = round(level * req_ratio)   # no Diablo II curve: Diablo II's usual requirement for the level
         row = {"Name": a["name"], "version": 100, "spawnable": 1, "rare": 0, "level": max(1, level),
-               "maxlevel": "", "levelreq": max(0, levelreq), "frequency": freq, "group": a["power"]}
+               "maxlevel": "", "levelreq": max(0, levelreq), "frequency": freq,
+               "group": power_group(a["power"]), "d1Power": a["power"]}
         if a["useful"] != "true" and not ar["cursed_spawnable"]:
             row["spawnable"] = 0
         for n, (code, par, lo, hi) in enumerate(mods[:3], 1):

@@ -440,6 +440,25 @@ player's machine; nothing it produces is committed (README, "No game files").
      byte but the CRC word, which it writes as 0 (to confirm in the engine that 1.14d does not check it).
      Still in Diablo I's code, not its tables: the character panel's labels, the stairs' and portals' names,
      the stores' prompts and item lines, gathered with the engine's Diablo I windows.
+   - **The content pack: done (2026-12-01, `tools/assemble.py` + `rules/pack.json`, `tools/d2fields.py` +
+     `tools/d2_fields.json`).** Everything above as one Iblis Engine content pack (`out/pack/darkening/`, never
+     committed): for each of 18 Diablo II tables, the Darkening's rows in Diablo II's own columns (2,816 rows:
+     the four classes, their stats, monsters, monster sounds, sounds, items, affixes, uniques, treasure classes,
+     areas, objects, missiles, skills and their descriptions), the columns Diablo II does not read beside them
+     for the engine's Darkening functions, the 44 spellbook additions to Diablo II's act treasure classes as
+     edits, the Darkening's own 21 tables (quests, towners, shops, shrines, travel, classic inventory...), the
+     string tables and a manifest. The pack only adds rows, so Diablo II's keep their numbers. Every cell is
+     checked against how Diablo II 1.14d reads its column, taken from Iblis Codex's table code (`d2fields.py`
+     reads each table's field list and Fog's reader: numbers, text sizes, four-character codes, and that a name
+     or code it refers to exists in Diablo II or in the pack). The first check found 742 problems, fixed at
+     their source: sound names over Diablo II's 31 characters (now darkening:<file>), Diablo I's affix powers in
+     the number column group (now a group per power, from 1000), fractional mana per level (now whole numbers
+     under a finer manashift), the areas' Diablo I monster-type count (whole now; the exact value kept as
+     d1NumMon), Diablo II skill names the Darkening's spells share (the pack names skills by their
+     darkening:<skill> id), and Diablo I's Familiar, which Diablo II also has (darkening:Familiar in the pack;
+     excel/renames.txt). Now: 0 problems. The report lists what the engine must provide: the missiles', objects'
+     and monster AI's Darkening functions, the Darkening act, new item properties (life to mana, the jesters'
+     random effect...), the object art tokens, and more than Diablo II's seven classes.
    - Next in layer 3: the Black Reliquary item waits for the owner's choice of picture
      (2026-12-01: later; recommended a Diablo I quest tome darkened with Diablo I's own colour tables, so the
      key reads as Diablo I and needs no D2R files).

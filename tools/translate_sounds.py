@@ -20,8 +20,16 @@ from translate_monsters import num, tsv, write  # noqa: E402
 HERE = os.path.dirname(__file__)
 
 
+_RULES = json.load(open(os.path.join(HERE, "..", "rules", "sounds.json"), encoding="utf-8"))
+_WITH_FOLDER = set(_RULES["names"]["with_folder"])
+
+
 def sound_name(path):
-    return "darkening:" + re.sub(r"\.wav$", "", path.replace("\\", "/").lower())
+    """darkening:<file>, at most 31 characters as Diablo II allows; rules/sounds.json names the files that need
+    their folder too."""
+    parts = re.sub(r"\.wav$", "", path.replace("\\", "/").lower()).split("/")
+    base = parts[-1]
+    return "darkening:" + ("/".join(parts[-2:]) if base in _WITH_FOLDER else base)
 
 
 def main():
@@ -48,13 +56,18 @@ def main():
     def have(path):
         return os.path.exists(os.path.join(a.media, path.replace("\\", "/").lower()))
 
-    rows, seen = [], set()
+    rows, seen = [], {}
 
     def add(path, flags="", group=0):
         name = sound_name(path)
         if name in seen:
+            if seen[name] != path.lower():
+                problems.append("two files named %s: %s and %s (add it to rules/sounds.json names)" % (
+                    name, seen[name], path))
             return name
-        seen.add(name)
+        if len(name) > 31:
+            problems.append("%s is longer than Diablo II's 31 characters" % name)
+        seen[name] = path.lower()
         if not have(path):
             problems.append("not extracted: %s" % path)
         rows.append({"Sound": name, "Index": "", "FileName": "darkening\\" + path.lower(), "Volume": R["volume"],

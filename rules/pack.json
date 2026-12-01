@@ -1,0 +1,241 @@
+{
+  "about": "How the Darkening's tables become an Iblis Engine content pack (tools/assemble.py). Each Diablo II table gets the Darkening's rows in Diablo II's own columns (excel/<table>.txt, Diablo II's header, only the Darkening's rows: the engine adds them after Diablo II's, so Diablo II's rows keep their numbers), the columns Diablo II does not read beside them (excel/<table>.darkening.txt, by the row's key) for the engine's Darkening functions, and changes to Diablo II's own rows as edits (excel/<table>.edits.txt). Every cell is checked against how Diablo II 1.14d reads that column (tools/d2_fields.json, from Iblis Codex): numbers, sizes, codes, and that a name or code it refers to exists in Diablo II or in the pack.",
+  "name": "Iblis: The Darkening",
+  "prefix": "darkening",
+  "tables": [
+    {
+      "d2": "playerclass",
+      "from": [
+        "mod/classes.tsv"
+      ],
+      "set": {
+        "Player Class": "{name}",
+        "Code": "{code}"
+      },
+      "about": "The four Darkening classes. Diablo II 1.14d has room for its seven; more classes are the engine's work."
+    },
+    {
+      "d2": "charstats",
+      "from": [
+        "tables/charstats.tsv"
+      ],
+      "set": {
+        "class": "{name}"
+      }
+    },
+    {
+      "d2": "monstats",
+      "from": [
+        "mod/monstats.tsv",
+        "tables/monstats.tsv"
+      ],
+      "join": [
+        {
+          "column": "MonSound",
+          "from": "tables/monster_sounds.tsv",
+          "by": "Id",
+          "key": "Id",
+          "value": "MonSound"
+        }
+      ]
+    },
+    {
+      "d2": "monsounds",
+      "from": [
+        "tables/monsounds.tsv"
+      ]
+    },
+    {
+      "d2": "sounds",
+      "from": [
+        "tables/sounds.tsv"
+      ]
+    },
+    {
+      "d2": "weapons",
+      "from": [
+        "tables/weapons.tsv"
+      ],
+      "join": [
+        {
+          "column": "dropsound",
+          "from": "tables/item_sounds.tsv",
+          "by": "code",
+          "key": "code",
+          "value": "dropsound"
+        },
+        {
+          "column": "usesound",
+          "from": "tables/item_sounds.tsv",
+          "by": "code",
+          "key": "code",
+          "value": "usesound"
+        }
+      ]
+    },
+    {
+      "d2": "armor",
+      "from": [
+        "tables/armor.tsv"
+      ],
+      "join": [
+        {
+          "column": "dropsound",
+          "from": "tables/item_sounds.tsv",
+          "by": "code",
+          "key": "code",
+          "value": "dropsound"
+        },
+        {
+          "column": "usesound",
+          "from": "tables/item_sounds.tsv",
+          "by": "code",
+          "key": "code",
+          "value": "usesound"
+        }
+      ]
+    },
+    {
+      "d2": "misc",
+      "from": [
+        "mod/misc.tsv",
+        "tables/misc.tsv"
+      ],
+      "join": [
+        {
+          "column": "dropsound",
+          "from": "tables/item_sounds.tsv",
+          "by": "code",
+          "key": "code",
+          "value": "dropsound"
+        },
+        {
+          "column": "usesound",
+          "from": "tables/item_sounds.tsv",
+          "by": "code",
+          "key": "code",
+          "value": "usesound"
+        }
+      ]
+    },
+    {
+      "d2": "magicprefix",
+      "from": [
+        "mod/magicprefix.tsv",
+        "tables/magicprefix.tsv"
+      ]
+    },
+    {
+      "d2": "magicsuffix",
+      "from": [
+        "mod/magicsuffix.tsv",
+        "tables/magicsuffix.tsv"
+      ]
+    },
+    {
+      "d2": "automagic",
+      "from": [
+        "tables/automagic.tsv"
+      ]
+    },
+    {
+      "d2": "uniqueitems",
+      "from": [
+        "mod/uniqueitems.tsv",
+        "tables/uniqueitems.tsv"
+      ]
+    },
+    {
+      "d2": "treasureclassex",
+      "from": [
+        "mod/treasureclass.tsv",
+        "tables/treasureclass.tsv"
+      ],
+      "edits": {
+        "from": "mod/treasureclass_d2_patch.tsv",
+        "key": "Treasure Class",
+        "add": [
+          [
+            "add Item",
+            "Item"
+          ],
+          [
+            "add Prob",
+            "Prob"
+          ]
+        ],
+        "slots": 10
+      }
+    },
+    {
+      "d2": "levels",
+      "from": [
+        "tables/levels.tsv"
+      ]
+    },
+    {
+      "d2": "objects",
+      "from": [
+        "tables/objects.tsv"
+      ]
+    },
+    {
+      "d2": "missiles",
+      "from": [
+        "tables/missiles.tsv"
+      ]
+    },
+    {
+      "d2": "skills",
+      "from": [
+        "mod/skills.tsv",
+        "tables/skills.tsv"
+      ],
+      "set": {
+        "skill": "{Id}",
+        "skilldesc": "{Id}"
+      },
+      "about": "Diablo II knows a skill by its skill column and the trees refer to the Darkening's skills by id (darkening:<skill>), so the id is the name; skilldesc carries the shown name."
+    },
+    {
+      "d2": "skilldesc",
+      "from": [
+        "mod/skilldesc.tsv"
+      ],
+      "set": {
+        "skilldesc": "{skill}"
+      }
+    }
+  ],
+  "sidecars": {
+    "about": "The Darkening's tables Diablo II has no table for: the engine's Darkening functions read them as they are.",
+    "from": [
+      "mod/classes.tsv",
+      "tables/inventory_classic.tsv",
+      "tables/quests.tsv",
+      "tables/quest_talk.tsv",
+      "tables/towners.tsv",
+      "tables/shops.tsv",
+      "tables/shop_items.tsv",
+      "tables/shop_levels.tsv",
+      "tables/level_travel.tsv",
+      "tables/darkening_levels.tsv",
+      "mod/shrines.tsv",
+      "mod/elixirs.tsv",
+      "mod/books.tsv",
+      "mod/torch.tsv",
+      "tables/skill_levels.tsv",
+      "tables/item_sounds.tsv",
+      "tables/text_sounds.tsv",
+      "tables/class_sounds.tsv",
+      "tables/monster_sounds.tsv",
+      "tables/monsters_effective.tsv",
+      "tables/strings.tsv"
+    ]
+  },
+  "strings": "data/local/lng/eng",
+  "engine": "darkening:",
+  "engine_about": "A cell starting with darkening: names one of the Darkening's functions (an AI, a missile behaviour, a level builder...). Diablo II's own columns hold numbers or names there, so these are listed as what the engine must provide, not as errors.",
+  "renames": "A name the Darkening gives a row that Diablo II already uses (monstats' Familiar, say) becomes darkening:<name> in the pack, and every column of the pack that refers to it follows; excel/renames.txt lists them for the Darkening's own tables.",
+  "join_about": "join: a column one of the Darkening's other tables gives, matched on the row's key (key) against that table's by column."
+}

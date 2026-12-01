@@ -54,10 +54,13 @@ For the chat that picks this up on the owner's PC. Read `README.md` and `docs/PI
     (`out/d2/tables/missiles.tsv`, `missiles_report.txt`).
   - `tools/translate_sounds.py` + `rules/sounds.json`: layer 2 for the sounds (sounds, monsounds, item, speech and
     class voice tables, `sounds_report.txt`); run after the monsters, items and missiles.
-  - `tools/translate_strings.py` + `rules/strings.json`: layer 2 for the text; run last. Keys every name and line
+  - `tools/translate_strings.py` + `rules/strings.json`: layer 2 for the text; run after layer 3. Keys every name and line
     into the tables and writes `out/d2/tables/strings.tsv`, `out/d2/data/local/lng/eng/darkening.tbl` and
     `patchstring.tbl` (Diablo II's with the Darkening's added), `strings_report.txt`.
   - `tools/tbl.py`: Diablo II .tbl reader and writer (`dump`, `check`).
+  - `tools/assemble.py` + `rules/pack.json`: the content pack (`out/pack/darkening/`, `out/pack/pack_report.txt`,
+    `pack_problems.txt`); run last. Checks every cell against `tools/d2_fields.json`, which `tools/d2fields.py`
+    makes from an Iblis Codex checkout (field lists and Fog's reader).
   - `tools/translate_levels.py` + `rules/levels.json`: layer 2 for the areas as Diablo II levels, their monster pools
     and Diablo I's ways between them (`out/d2/tables/levels.tsv`, `level_travel.tsv`, `levels_report.txt`).
   - `tools/translate_quests.py` + `rules/quests.json`: layer 2 for the 24 quests, 1:1 with Diablo I (`out/d2/tables/

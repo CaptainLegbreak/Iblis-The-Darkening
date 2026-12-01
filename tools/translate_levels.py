@@ -73,7 +73,7 @@ def main():
         key = "%s %d" % (area, (dl - R_first[area] + 1)) if dl else area
         lv = alv.get(key) or alv.get(area) or {}
         row = {"Name": "darkening:" + key.lower().replace(" ", "_").replace("'", ""), "LevelName": name,
-               "Act": "darkening", "d1Level": dl, "d1SetLevel": set_level or "", "d1Tileset": tileset,
+               "Act": "darkening:act", "d1Level": dl, "d1SetLevel": set_level or "", "d1Tileset": tileset,
                "d1Music": music[mus] if mus < len(music) else "", "Waypoint": 255,
                "IsInside": 0 if tileset == "town" else 1, "DrlgType": "darkening:d1", "ui": "diablo1"}
         for suf, col in DIFFS:
@@ -91,7 +91,9 @@ def main():
                 problems.append("level %d: fixed monster %r not in monstats" % (dl, f))
         dl_seed[0] = dl
         fixed_img = sum(num(m["image"]) for m in mons if m["name"] in fixed)
-        row["NumMon"] = round(expected_types(cands, fixed_img), 1) if cands else 0
+        # Diablo II's NumMon is whole; Diablo I's own count, which varies with the level's image budget, is kept
+        row["d1NumMon"] = round(expected_types(cands, fixed_img), 1) if cands else 0
+        row["NumMon"] = max(1, round(row["d1NumMon"])) if cands else 0
         names = [m["name"] for m in cands if m["name"] in ids]
         for i, n in enumerate(names[:25], 1):
             row["mon%d" % i] = n
@@ -105,7 +107,7 @@ def main():
         if set_level:
             return row
         report.append("%-22s area %-3s/%-3s/%-3s %2d types of %2d, picks ~%s; uniques: %s%s" % (
-            name, row["MonLvl1Ex"], row["MonLvl2Ex"], row["MonLvl3Ex"], len(names), len(cands), row["NumMon"],
+            name, row["MonLvl1Ex"], row["MonLvl2Ex"], row["MonLvl3Ex"], len(names), len(cands), row["d1NumMon"],
             ", ".join(us) or "-", ("; also " + ", ".join(fixed)) if fixed else ""))
         return row
 
@@ -132,7 +134,7 @@ def main():
         row["d1Quest"] = s["quest"]
         row["d1Palette"] = s.get("palette", "")
         for k in list(row):
-            if k.startswith("mon") or k.startswith("umon") or k in ("NumMon", "d1Pool", "d1Uniques"):
+            if k.startswith("mon") or k.startswith("umon") or k in ("NumMon", "d1NumMon", "d1Pool", "d1Uniques"):
                 row.pop(k)
         row["d1Monsters"] = "the set level's own (its layout places them)"
         rows.append(row)

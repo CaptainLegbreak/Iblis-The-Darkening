@@ -27,6 +27,17 @@ HERE = os.path.dirname(__file__)
 BRACKETS = [(2, 8), (9, 16), (17, 22), (23, 28), (29, 99)]
 
 
+
+
+def mana_cost(mana, per_level):
+    """Diablo II's mana columns hold whole numbers, scaled by manashift: a cost is (mana + lvlmana * (level - 1))
+    << manashift >> 8. The coarsest shift that gives the per-level change to 0.02 mana is used."""
+    for shift in range(8, -1, -1):
+        scale = 2 ** (8 - shift)
+        if abs(round(per_level * scale) / scale - per_level) <= 0.02 or shift == 0:
+            return {"manashift": shift, "mana": mana * scale, "lvlmana": round(per_level * scale),
+                    "d1ManaPerLevelExact": round(per_level, 3)}
+
 def grow(x, slvl):
     for _ in range(int(slvl)):
         x += x / 8
@@ -173,7 +184,7 @@ def main():
                 row["d1DamagePer"] = f["per"]
             km = mana_strength(name)
             ms = [0] + [d2_mana(mdl, n) * km for n in range(1, nmax + 1)]
-            row.update(mana=max(1, round(ms[1])), lvlmana=round((ms[nmax] - ms[1]) / (nmax - 1), 1))
+            row.update(mana_cost(max(1, round(ms[1])), (ms[nmax] - ms[1]) / (nmax - 1)))
             lv = {"skill": name, "tree": tree, "reqlevel": r, "model": models[name]["d2"], "strength": round(k, 2)}
             for n in (1, 5, 10, 15, 20):
                 lv["dmg %d" % n] = "%d-%d" % (round(lo[n]), round(hi[n]))

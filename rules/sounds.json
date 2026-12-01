@@ -58,5 +58,14 @@
       "Sfx\\Hellfire\\Skljrn1.wav",
       "Sfx\\Hellfire\\TRADER1.wav"
     ]
+  },
+  "names": {
+    "about": "Diablo II names a sound in at most 31 characters, so a sound is named darkening:<file> (its file name without the folder). File names Diablo I uses in more than one folder keep their folder (the Acid Beasts' spit shares its name with the acid spell's sound).",
+    "with_folder": [
+      "invpot",
+      "blank",
+      "acids1",
+      "acids2"
+    ]
   }
 }
