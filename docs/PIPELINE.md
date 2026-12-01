@@ -389,6 +389,18 @@ player's machine; nothing it produces is committed (README, "No game files").
      class can use, except spells (only the Darkening classes have the Diablo I spellbook): other classes get a
      skill point from the Chamber of Bone instead, Diablo II's own quest reward of that kind; Zhar's spellbook
      drops for everyone and sells at its grimoire price (owner, 2026-12-01).
+   - **Game data, layer 2 (translate), areas: done (2026-12-01, `tools/translate_levels.py` +
+     `rules/levels.json`).** The Darkening's 29 areas as Diablo II levels (levels.tsv: Old Tristram, the 16
+     dungeon levels, Hellfire's Hive and Crypt, and the four quest areas with their names from the program), each
+     with its area level per difficulty, tileset, music (from the program's track list) and Diablo I's monster
+     rules: the level's pool (every monster whose dungeon range holds it, less those Diablo I never places), how
+     many types Diablo I picks on a visit (simulated from its 24-type and graphics-budget limits: about six on
+     the first levels, two or three deep down), the uniques of that level, the fixed additions (Diablo's level
+     holds only Advocates, Blood Knights and Diablo; Hellfire's Hork Spawn, Hork Demon, Defiler, Arch Liches and
+     Na-Krul) and Diablo I's density. Travel is Diablo I's (owner, 2026-12-01: no waypoints): stairs both ways,
+     Town Portal, the town's shortcuts to the Catacombs, Caves and Hell (opened by visiting them, or in Hellfire
+     at character level 10, 15 and 20; always open in multiplayer), the Hive's and Crypt's town entrances opened
+     by their quests, and the quest areas' entrances (level_travel.tsv).
    - Next in layer 3: the Black Reliquary item waits for the owner's choice of picture
      (2026-12-01: later; recommended a Diablo I quest tome darkened with Diablo I's own colour tables, so the
      key reads as Diablo I and needs no D2R files).

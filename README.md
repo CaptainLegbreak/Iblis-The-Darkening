@@ -45,6 +45,7 @@ extension are git-ignored for that reason.
     python tools/translate_towners.py --game hellfire        # after translate_items.py
     python tools/classic_inventory.py                        # the classic inventory panels and layout
     python tools/translate_quests.py --game hellfire         # after translate_items.py
+    python tools/translate_levels.py --game hellfire         # after translate_monsters.py
     python tools/darkening.py drops --d2 <Diablo II>/patch_d2.mpq                           # out/d2/mod/ (layer 3)
     python tools/darkening.py trees                                                         # out/d2/mod/ (layer 3)
     python tools/darkening.py uniques                                                       # out/d2/mod/ (layer 3)

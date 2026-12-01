@@ -50,6 +50,8 @@ For the chat that picks this up on the owner's PC. Read `README.md` and `docs/PI
     Diablo II's slots, and its layout (`out/d2/data/inv/classic/`, `out/d2/tables/inventory_classic.tsv`).
   - `tools/preview_classic_ui.py`: a mock-up of the classic screen with Diablo II's extras (`--d2` the Diablo II
     folder), to `out/previews/inv/classic_ui.png`.
+  - `tools/translate_levels.py` + `rules/levels.json`: layer 2 for the areas as Diablo II levels, their monster pools
+    and Diablo I's ways between them (`out/d2/tables/levels.tsv`, `level_travel.tsv`, `levels_report.txt`).
   - `tools/translate_quests.py` + `rules/quests.json`: layer 2 for the 24 quests, 1:1 with Diablo I (`out/d2/tables/
     quests.tsv`, `quest_talk.tsv`, `quests_report.txt`). It reads the text ids from `tools/exearrays_layout.json`.
   - `tools/translate_towners.py` + `rules/towners.json`: layer 2 for the townspeople and Diablo I's shops
