@@ -298,10 +298,13 @@ player's machine; nothing it produces is committed (README, "No game files").
      Sorcerer 32 life, 1 a level, 2.75 mana per Energy (Sorceress 40, 1, 2); the Rogue and Monk 47 life and
      2.25 per Vitality. Block and to-hit follow the same rule (Warrior and Rogue +20, as in Diablo I; Sorcerer
      and Monk -9). Diablo I has no stamina or run, so those come from the closest Diablo II class (Barbarian,
-     Amazon, Sorceress, Assassin). Diablo I's per-class attribute caps are kept for reference only.
+     Amazon, Sorceress, Assassin). Diablo I's per-class attribute caps are kept for reference only. Each class
+     starts with Diablo I's kit (Warrior: Short Sword, Buckler, Club; Rogue: Short Bow; Sorcerer: Short Staff of
+     Mana; Monk: Short Staff; two healing potions and 100 gold) plus Diablo II's Town Portal and Identify scrolls
+     as Diablo I items; the Sorcerer knows Firebolt at level 2. Class skills are row-1 tree skills, so none is
+     free.
      classes_report.txt sets each against Diablo II's classes.
-   - Next in layer 3: the Black Reliquary item, starting items and skills for the classes, and the object
-     table.
+   - Next in layer 3: the Black Reliquary item and the object table.
 5. **In the engine** (after Iblis Engine reaches 1.14d parity, per its architecture decision that registries come
    after parity): a Diablo I item box for items marked d1Tooltip, Diablo I ground labels for d1Label, Diablo I
    palettes for Darkening graphics in every area, the new item stats in `rules/stats.json`, Old Tristram loaded as a real level behind the Black Reliquary portal

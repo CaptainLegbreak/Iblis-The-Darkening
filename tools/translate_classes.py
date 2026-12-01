@@ -48,6 +48,13 @@ def main():
         vals = [d1[key][c] for c in cls]
         return d1[key][cid] / statistics.mean(vals)
 
+    codes = {}
+    for name in ("weapons", "armor", "misc"):
+        path = os.path.join(a.out, name + ".tsv")
+        for r in (tsv(path) if os.path.exists(path) else []):
+            if r.get("d1Index") and r.get("code", "").startswith("d"):
+                codes.setdefault(num(r["d1Index"]), (r["code"], r.get("name", "")))
+    start = rules.get("start", {})
     rows, report = [], []
     for cid, c in cls.items():
         i = c["index"]
@@ -75,6 +82,16 @@ def main():
                "baseWClass": "hth", "analogue": c["analogue"]}
         for col in rules["from_analogue"]:
             row[col] = an.get(col, "")
+        kit = start.get("items", {}).get(cid, []) + start.get("all", [])
+        names = []
+        for k, it in enumerate(kit, 1):
+            idx = it.get(a.game, it["d1Index"])
+            code, nm = codes.get(idx, ("", "Diablo I item %d (no layer 2 row: run translate_items.py)" % idx))
+            row["item%d" % k], row["item%dloc" % k], row["item%dcount" % k] = code, it.get("loc", ""), it.get("count", 1)
+            names.append(("%d x %s" % (it.get("count", 1), nm)) if it.get("count", 1) > 1 else nm)
+        row["d1Gold"] = start.get("gold", "")
+        row["d1Spells"] = ",".join("%s:%d" % kv for kv in start.get("spells", {}).get(cid, {}).items())
+        c["kit"] = ", ".join(names)
         for j, s in enumerate(("Str", "Mag", "Dex", "Vit")):
             row["d1Max" + s] = maxs[i][str(j)]
         rows.append(row)
@@ -83,6 +100,12 @@ def main():
                           c["name"], row["str"], row["dex"], row["int"], row["vit"], row["vit"] + row["hpadd"],
                           row["LifePerLevel"] / 4, row["LifePerVitality"] / 4, row["int"], row["ManaPerLevel"] / 4,
                           row["ManaPerMagic"] / 4, row["BlockFactor"], row["ToHitFactor"], c["analogue"]))
+    report.append("")
+    for cid, c in cls.items():
+        report.append("%-9s starts with %s; %s gold%s" % (c["name"], c.get("kit", ""), start.get("gold", 0),
+                      "; knows " + ", ".join("%s (level %d)" % kv for kv in start.get("spells", {}).get(cid, {}).items())
+                      if start.get("spells", {}).get(cid) else ""))
+    report.append("")
     for x in D2_CLASSES:
         r = d2[x]
         report.append("  (D2) %-11s str %3s dex %3s ene %3s vit %3s | life %3d (+%.2f/lvl, +%.2f/vit) | mana %3s "
