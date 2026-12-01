@@ -1,5 +1,5 @@
 {
- "about": "Layer 3: the four Darkening classes' two trees each (IBLIS_CLASS_SKILLS.md §8, 2026-11-12; Darkening and Scions 2026-11-20 §2; owner decisions to 2026-11-30). Read by tools/darkening.py trees. Each tree is Diablo II's page: six rows, unlocked at the levels in 'rows', three columns. A skill's required level is its row's level; 'after' are its prerequisites (Diablo II's arrows, at most three). Kinds: 'spell' is a Diablo I or Hellfire spell whose numbers come from layer 2 (rules/spells.json); 'monster' is taken from a Diablo I or Hellfire monster; 'new' and 'inspired' are the design's own (inspired: the idea of a later Diablo game, renamed). Only spells have numbers yet; the rest are balanced in mod work (owner, 2026-11-20). Placement within rows and the prerequisite arrows are this file's proposal (2026-11-30); the skills and their rows are the design's.",
+ "about": "Layer 3: the four Darkening classes' two trees each (IBLIS_CLASS_SKILLS.md §8, 2026-11-12; Darkening and Scions 2026-11-20 §2; owner decisions to 2026-11-30). Read by tools/darkening.py trees. Each tree is Diablo II's page: six rows, unlocked at the levels in 'rows', three columns. A skill's required level is its row's level; 'after' are its prerequisites (Diablo II's arrows, at most three). Kinds: 'spell' is a Diablo I or Hellfire spell whose numbers come from layer 2 (rules/spells.json); 'monster' is taken from a Diablo I or Hellfire monster; 'new' and 'inspired' are the design's own (inspired: the idea of a later Diablo game, renamed). Only spells have numbers yet; the rest are balanced in mod work (owner, 2026-11-20). Placement within rows and the prerequisite arrows are this file's proposal (2026-11-30); the skills and their rows are the design's. The design's five proposed moves out of the book are decided (owner, 2026-12-01): Etherealize is the Warrior's, Lightning Wall and Ring of Fire the Rogue's, Mana and the Magi the Monk's, so the book's healing and defensive power sits in class trees, where it is balanced per class.",
  "rows": [
   1,
   6,
@@ -8,10 +8,6 @@
   24,
   30
  ],
- "proposed": {
-  "about": "The design's proposed moves out of the book (Etherealize to the Warrior, Lightning Wall and Ring of Fire to the Rogue, Mana and the Magi to the Monk), not yet owner-confirmed. true puts them in the trees (every tree then has ten or eleven skills); false sends them back to the book and leaves their slots empty.",
-  "accept": true
- },
  "book": {
   "about": "The shared Diablo I spellbook: a page of its own, not a tree. Its spells are learned and raised only by reading tomes (owner, 2026-11-30), so they have no row, required level or prerequisites here; layer 2 gives each its tome requirement. 'also': a book tome that uses another spell's numbers (Blood Boil is Diablo I's unused spell that Hellfire turned into the Barbarian's Rage: the Warrior has Rage, the book keeps Blood Boil, owner 2026-11-20).",
   "page": 3,
@@ -175,7 +171,6 @@
       "after": [
        "Stone Skin"
       ],
-      "proposed": true,
       "does": "Briefly immune to physical damage."
      },
      {
@@ -273,7 +268,6 @@
       "col": 3,
       "skill": "Lightning Wall",
       "kind": "spell",
-      "proposed": true,
       "does": "A placed wall of lightning."
      },
      {
@@ -314,7 +308,6 @@
       "after": [
        "Lightning Wall"
       ],
-      "proposed": true,
       "does": "A ring of flame placed around a spot."
      },
      {
@@ -706,7 +699,6 @@
       "col": 3,
       "skill": "Mana",
       "kind": "spell",
-      "proposed": true,
       "does": "Restores mana."
      },
      {
@@ -728,7 +720,6 @@
       "after": [
        "Mana"
       ],
-      "proposed": true,
       "does": "Restores life and mana."
      },
      {

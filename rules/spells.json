@@ -168,7 +168,7 @@
     "d2_slvl_max": 20
   },
   "requirements": {
-    "about": "reqlevel is the level a character needs before skill points can be spent on the skill in its tree (owner, 2026-11-30), as in Diablo II. Diablo I's book level (the depth where its book can be found; the staff level when there is no book) maps linearly onto Diablo II's skill tiers, then to the nearest tier: book level 1 is a level 1 skill, book level 19 (Apocalypse) a level 30 skill. Spells with no book or staff level take a fixed requirement: Diablo I's class skills (Identify, Trap Disarm, Rage, Search) and Item Repair and Staff Recharge are there from level 1, as in Diablo I; Infravision 6; the unused spells restored as tomes and skills by our choice: Blood Ritual 12, Invisibility 18, Etherealize and Doom Serpents 24. Hellfire's runes, now the Rogue's Traps skills, take their tree rows: Rune of Fire 6, Light 12, Stone 18, Nova 24, Immolation 30.",
+    "about": "reqlevel is the level a character needs before skill points can be spent on the skill in its tree (owner, 2026-11-30), as in Diablo II. Diablo I's book level (the depth where its book can be found; the staff level when there is no book) maps linearly onto Diablo II's skill tiers, then to the nearest tier: book level 1 is a level 1 skill, book level 19 (Apocalypse) a level 30 skill. Spells with no book or staff level take a fixed requirement: Diablo I's class skills (Identify, Trap Disarm, Rage, Search) and Item Repair and Staff Recharge are there from level 1, as in Diablo I; Infravision 6; the unused spells restored as tomes and skills by our choice: Blood Ritual 12, Invisibility 18, Doom Serpents 24, Etherealize 12 (its Bulwark row). Hellfire's runes, now the Rogue's Traps skills, take their tree rows: Rune of Fire 6, Light 12, Stone 18, Nova 24, Immolation 30.",
     "tiers": [
       1,
       6,
@@ -191,7 +191,7 @@
       "Infravision": 6,
       "Blood Ritual": 12,
       "Invisibility": 18,
-      "Etherealize": 24,
+      "Etherealize": 12,
       "Doom Serpents": 24,
       "Rune of Fire": 6,
       "Rune of Light": 12,
@@ -207,7 +207,7 @@
     }
   },
   "trees": {
-    "about": "Where each spell goes, from the design (IBLIS_MODS_DESIGN_r5 §6.2, owner 2026-11-12 and 2026-11-20): two class trees each plus the shared Diablo I spellbook. 'book' is the shared tree; a class name is that class's tree; 'item' is a scroll or rune only (Hellfire's), not a skill. Proposed placements the owner hasn't confirmed are marked. Item Repair and Staff Recharge are class skills again, the Warrior's and the Sorcerer's as in Diablo I (owner, 2026-11-30, for consistency with the other class skills). The runes are the Rogue's Traps skills as well as Hellfire's rune items (IBLIS_CLASS_SKILLS §8.3 and the 2026-11-20 notes); positions in each tree are in rules/darkening/classes.json.",
+    "about": "Where each spell goes, from the design (IBLIS_MODS_DESIGN_r5 §6.2, owner 2026-11-12 and 2026-11-20): two class trees each plus the shared Diablo I spellbook. 'book' is the shared tree; a class name is that class's tree; 'item' is a scroll or rune only (Hellfire's), not a skill. The proposed moves out of the book (Etherealize, Lightning Wall, Ring of Fire, Mana, the Magi) are decided (owner, 2026-12-01). Item Repair and Staff Recharge are class skills again, the Warrior's and the Sorcerer's as in Diablo I (owner, 2026-11-30, for consistency with the other class skills). The runes are the Rogue's Traps skills as well as Hellfire's rune items (IBLIS_CLASS_SKILLS §8.3 and the 2026-11-20 notes); positions in each tree are in rules/darkening/classes.json.",
     "Firebolt": "book",
     "Charged Bolt": "book",
     "Lightning": "book",
@@ -226,8 +226,8 @@
     "Blood Ritual": "book",
     "Invisibility": "book",
     "Immolation": "book",
-    "Lightning Wall": "book (proposed: Rogue trap tree)",
-    "Ring of Fire": "book (proposed: Rogue trap tree)",
+    "Lightning Wall": "rogue",
+    "Ring of Fire": "rogue",
     "Rage": "warrior; also the book's Blood Boil tome",
     "Mana Shield": "sorcerer",
     "Stone Curse": "sorcerer",
@@ -250,9 +250,9 @@
     "Berserk": "warrior",
     "Reflect": "warrior",
     "Guardian": "warrior",
-    "Etherealize": "warrior (proposed)",
-    "Mana": "item (proposed: Monk)",
-    "the Magi": "item (proposed: Monk)",
+    "Etherealize": "warrior",
+    "Mana": "monk",
+    "the Magi": "monk",
     "the Jester": "item",
     "Rune of Fire": "rogue (Traps tree; Hellfire's rune items too)",
     "Rune of Light": "rogue (Traps tree; Hellfire's rune items too)",

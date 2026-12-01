@@ -232,7 +232,7 @@ def cmd_trees(a):
     by_skill = {r["skill"]: r for r in layer2}
     known = set(by_skill) | {k for k in spells_rules["trees"] if k != "about"}
     rows_lv = rules["rows"]
-    accept = rules["proposed"]["accept"]
+    accept = rules.get("proposed", {}).get("accept", True)
     out, desc, classes, torch, report, problems = [], [], [], [], [], []
     placed = set()
     for cid, c in rules["classes"].items():
@@ -314,7 +314,8 @@ def cmd_trees(a):
     write(os.path.join(a.out, "classes.tsv"), classes)
     write(os.path.join(a.out, "torch.tsv"), torch)
     with open(os.path.join(a.out, "trees_report.txt"), "w", encoding="utf-8") as f:
-        f.write("Rows unlock at levels %s; * marks a proposed move.\n\n" % ", ".join(map(str, rows_lv)))
+        f.write("Rows unlock at levels %s.%s\n\n" % (", ".join(map(str, rows_lv)), " * marks a proposed move." if any(
+            r.get("proposed") for r in out) else ""))
         f.writelines(r + "\n" for r in report)
         f.write("\nProblems:\n" + ("".join("  %s\n" % p for p in problems) or "  none\n"))
     n_new = sum(1 for r in out if num(r.get("toBalance")))
@@ -360,9 +361,9 @@ def cmd_books(a):
     if not grim:
         sys.exit("no grimoires (type grim) in %s" % a.d2r)
     in_trees = {s["skill"] for c in classes["classes"].values() for t in c["trees"].values() for s in t
-                if classes["proposed"]["accept"] or not s.get("proposed")}
+                if classes.get("proposed", {}).get("accept", True) or not s.get("proposed")}
     names = [k for k, v in spells_rules["trees"].items() if k != "about" and k not in in_trees
-             and (v.startswith("book") or (not classes["proposed"]["accept"] and "proposed" in v))]
+             and (v.startswith("book") or (not classes.get("proposed", {}).get("accept", True) and "proposed" in v))]
     names += [k for k in classes["book"].get("also", {}) if k not in names]
     fixed = rules["spells"]["book_level"]
     also = classes["book"].get("also", {})

@@ -267,8 +267,10 @@ player's machine; nothing it produces is committed (README, "No game files").
      arrows between skills and the columns are this file's proposal. Item Repair is the Warrior's (Bulwark,
      row 1, leading to Veteran) and Staff Recharge the Sorcerer's (Lore, row 2, leading to Jester's Gambit);
      Bulwark and Lore have eleven skills, the rest ten. The Hellfire runes are Rogue Traps skills: as Hellfire's items they cost no mana and had no damage model, so each now follows the spell it sets off (Rune of Fire and Rune of Immolation Fireball, Rune of Light Lightning, Rune of Nova Nova, on the same Diablo II models) and costs that spell's mana (Rune of Stone: Stone Curse's). The design's
-     proposed moves (Etherealize, Lightning Wall, Ring of Fire, Mana, the Magi) are in the trees, marked; one
-     setting sends them back to the book. The shared book is its own page of 17 spells, raised only by tomes,
+     proposed moves are decided (owner, 2026-12-01): Etherealize is the Warrior's, Lightning Wall and Ring of
+     Fire the Rogue's, Mana and the Magi the Monk's. On-demand healing and physical immunity in the shared book
+     would let every class skip Diablo II's potions and stack defences (Etherealize with Mana Shield); in a
+     class tree they are gated by level and points and balanced for that class. The shared book is its own page of 17 spells, raised only by tomes,
      with Blood Boil using Rage's numbers. Diablo I spells carry their layer 2 numbers; the 48 designed skills
      are rows with what they do, their source and what the engine must add for them (stances, beams, passive
      slots, transformations, reviving), marked toBalance. Also written: classes.tsv (ids darkening:warrior and
@@ -304,7 +306,11 @@ player's machine; nothing it produces is committed (README, "No game files").
      as Diablo I items; the Sorcerer knows Firebolt at level 2. Class skills are row-1 tree skills, so none is
      free.
      classes_report.txt sets each against Diablo II's classes.
-   - Next in layer 3: the Black Reliquary item and the object table.
+   - Next in layer 3: the object table. The Black Reliquary item waits for the owner's choice of picture
+     (2026-12-01: later; recommended a Diablo I quest tome darkened with Diablo I's own colour tables, so the
+     key reads as Diablo I and needs no D2R files).
+   - **Attribute caps (owner agreed, 2026-12-01):** Diablo I's per-class caps stay unenforced; Diablo II's items
+     and requirements assume uncapped attributes.
 5. **In the engine** (after Iblis Engine reaches 1.14d parity, per its architecture decision that registries come
    after parity): a Diablo I item box for items marked d1Tooltip, Diablo I ground labels for d1Label, Diablo I
    palettes for Darkening graphics in every area, the new item stats in `rules/stats.json`, Old Tristram loaded as a real level behind the Black Reliquary portal
