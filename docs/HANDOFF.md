@@ -45,6 +45,8 @@ For the chat that picks this up on the owner's PC. Read `README.md` and `docs/PI
     `shrines` (rules/darkening/shrines.json): Diablo I's shrines, once per character for the permanent ones.
   - `tools/translate_objects.py` + `rules/objects.json`: layer 2 for the objects as Diablo II objects rows, each
     on a Diablo II object of the same role (`out/d2/tables/objects.tsv`, `objects_report.txt`).
+  - `tools/translate_towners.py` + `rules/towners.json`: layer 2 for the townspeople and Diablo I's shops
+    (`out/d2/tables/towners.tsv`, `shops.tsv`, `shop_items.tsv`, `shop_levels.tsv`, `towners_report.txt`).
   - `tools/translate_classes.py` + `rules/classes.json`: layer 2 for the four classes as Diablo II charstats rows
     (`out/d2/tables/charstats.tsv`, `classes_report.txt`).
   - `tools/exearrays.py` (+ `tools/exearrays_layout.json`): every other initialised table in the programs

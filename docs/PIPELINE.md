@@ -339,6 +339,30 @@ player's machine; nothing it produces is committed (README, "No game files").
      permanent ones their 'then' shrine; Magical and Religious Armor, Stone Recharge, Cryptic and Shimmering
      Mana, Holy Warping, Secluded and Mendicant's Experience, Glimmering Skill, Murphy's the Exploding Shrine,
      the rest Refill).
+   - **Game data, layer 2 (translate), townspeople and shops: done (2026-12-01, `tools/translate_towners.py` +
+     `rules/towners.json`).** Old Tristram's twelve townspeople (Hellfire's farmer, Complete Nut and Celia
+     included) with their places (Diablo I squares doubled into Diablo II sub-tiles), animation order, greeting
+     and gossip rows of Diablo I's text and their store menus, in Diablo I's own words (towners.tsv). The shops
+     are Diablo I's, written down from its code and kept as Diablo I's text-menu stores (decision 6):
+     - **Griswold:** 10-24 basic items, any weapon or armour base the shop level allows (Diablo I's double-chance
+       bases twice); 15 premium magic items at the character's level plus each slot's offset (premiumlvladd,
+       read from the program), affixes from half that level, moving on as the character levels.
+     - **Adria:** mana potions and a Town Portal scroll always, up to three spellbooks (shared-book spells only),
+       then misc items and staves; staves always magic. She recharges staves.
+     - **Pepin:** healing potions always, then healing scrolls, rejuvenation potions and elixirs; healing is
+       free.
+     - **Wirt:** one magic item at the character's level (affixes up to twice it), 50 gold to look, priced as
+       Hellfire (three quarters of its value). **Cain** identifies for 100 gold.
+     - **Shop level** is Diablo I's (deepest Darkening level visited + 2, between 6 and 16), turned into a
+       Diablo II item level by each difficulty's level map, so Nightmare and Hell shops stock exceptional and
+       elite bases (shop_levels.tsv: 14-20 in Normal, 43-50 in Nightmare, 77-80 in Hell). Basic stock is new on
+       every visit to town, as in Diablo I.
+     - **Prices:** items cost their Diablo II price (layer 2); shops buy at a quarter, repairs and recharges
+       follow Diablo I's formulas, and Diablo I's value caps are turned into Diablo II gold (x 2.36, the median
+       of layer 2's normal-tier costs over Diablo I's values).
+     - **Elixirs** keep Diablo I's caps: an elixir raises an attribute only up to Diablo I's class cap, as Diablo
+       I clamps every gain, and Pepin offers one only below it; attribute points stay uncapped.
+     shops.tsv holds each shop's rules and shop_items.tsv every base a shop may stock with its levels.
    - Next in layer 3: the Black Reliquary item waits for the owner's choice of picture
      (2026-12-01: later; recommended a Diablo I quest tome darkened with Diablo I's own colour tables, so the
      key reads as Diablo I and needs no D2R files).
@@ -383,6 +407,12 @@ player's machine; nothing it produces is committed (README, "No game files").
      cycle). The renderer can remove even that by choosing the frame from real elapsed time between ticks;
      that is engine work for the whole-sprite mode (decision 2), and the data is the same either way.
    - Movement speed is per second, not per tick, so walking covers the same ground per second as in Diablo I.
+6. **The interface: Diablo I's, everywhere in the Darkening (owner, 2026-12-01).** "Literally everything" matches
+   Diablo I: the townspeople's talk boxes (Diablo I's scrolling text box with the speech), the shops (Diablo I's
+   text-menu store screens and item lists, not Diablo II's trade grid), Cain's identify screen, item boxes
+   (d1Tooltip), ground labels (d1Label) and the rest of Diablo I's panels. An options toggle gives classic
+   (Diablo I) inventory graphics too. The data marks what is Diablo I's (ui = diablo1 on townspeople and shops);
+   the screens themselves are engine work, drawn from the converted interface art (`tools/convert_ui.py`).
 5. **Resolution: decided (owner, 2026-11-30).** Fixed and adjustable, as in DevilutionX and Iblis Engine: the
    player picks the resolution, as for the rest of the game.
 

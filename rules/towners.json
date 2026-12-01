@@ -1,0 +1,327 @@
+{
+  "about": "Layer 2 for Old Tristram's townspeople and shops. Read by tools/translate_towners.py with the tables layer 1 took from the player's program (arrays/towners.tsv: names, places, animation order; talkname; Qtalklist; premiumlvladd; text.tsv) and the layer 2 item tables. Diablo I keeps who sells what in code; it is written down here from devilution (items.cpp SpawnSmith, SpawnOnePremium, SpawnWitch, SpawnHealer, SpawnBoy and their ...ItemOk filters; stores.cpp SetupTownStores, the store menus, prices; towners.cpp). Owner, 2026-12-01: everything matches Diablo I, the text boxes and vendor windows included (see docs/PIPELINE.md, decision 6), so the shops are Diablo I's text-menu stores, not Diablo II's trade grid.",
+  "towners": {
+    "about": "Per townsperson: shop kind, the talk-menu labels the store screen shows (Diablo I's own words, as names), and the rows of text.tsv for the greeting and the gossip ('Gossip' picks one at random in the range, as Diablo I). Places are Diablo I squares; a square is 2x2 Diablo II sub-tiles.",
+    "TOWN_SMITH": {
+      "shop": "smith",
+      "greet": 188,
+      "gossip": [
+        189,
+        199
+      ],
+      "menu": [
+        "Welcome to the",
+        "Blacksmith's shop",
+        "Would you like to:",
+        "Talk to Griswold",
+        "Buy basic items",
+        "Buy premium items",
+        "Sell items",
+        "Repair items",
+        "Leave the shop"
+      ]
+    },
+    "TOWN_WITCH": {
+      "shop": "witch",
+      "greet": 212,
+      "gossip": [
+        213,
+        223
+      ],
+      "menu": [
+        "Witch's shack",
+        "Would you like to:",
+        "Talk to Adria",
+        "Buy items",
+        "Sell items",
+        "Recharge staves",
+        "Leave the shack"
+      ]
+    },
+    "TOWN_HEALER": {
+      "shop": "healer",
+      "greet": 169,
+      "gossip": [
+        170,
+        178
+      ],
+      "menu": [
+        "Welcome to the",
+        "Healer's home",
+        "Would you like to:",
+        "Talk to Pepin",
+        "Receive healing",
+        "Buy items",
+        "Leave Healer's home"
+      ]
+    },
+    "TOWN_PEGBOY": {
+      "shop": "boy",
+      "greet": 224,
+      "gossip": [
+        225,
+        234
+      ],
+      "menu": [
+        "Wirt the Peg-legged boy",
+        "Talk to Wirt",
+        "I have something for sale,",
+        "but it will cost 50 gold",
+        "just to take a look. ",
+        "What have you got?",
+        "Say goodbye"
+      ]
+    },
+    "TOWN_STORY": {
+      "shop": "elder",
+      "greet": 150,
+      "gossip": [
+        151,
+        159
+      ],
+      "menu": [
+        "The Town Elder",
+        "Would you like to:",
+        "Talk to Cain",
+        "Identify an item",
+        "Say goodbye"
+      ]
+    },
+    "TOWN_TAVERN": {
+      "shop": "",
+      "greet": 160,
+      "gossip": [
+        161,
+        168
+      ],
+      "menu": [
+        "Welcome to the",
+        "Rising Sun",
+        "Would you like to:",
+        "Talk to Ogden",
+        "Leave the tavern"
+      ]
+    },
+    "TOWN_BMAID": {
+      "shop": "",
+      "greet": 179,
+      "gossip": [
+        180,
+        187
+      ],
+      "menu": [
+        "Gillian",
+        "Would you like to:",
+        "Talk to Gillian",
+        "Say goodbye"
+      ]
+    },
+    "TOWN_DRUNK": {
+      "shop": "",
+      "greet": 200,
+      "gossip": [
+        201,
+        211
+      ],
+      "menu": [
+        "Farnham the Drunk",
+        "Would you like to:",
+        "Talk to Farnham",
+        "Say Goodbye"
+      ]
+    },
+    "TOWN_DEADGUY": {
+      "shop": "",
+      "note": "the Wounded Townsman: speaks once and dies (the Butcher's quest)"
+    },
+    "TOWN_FARMER": {
+      "shop": "",
+      "note": "Lester the farmer: Hellfire's farmer quest (the Rune Bomb and the Hive)"
+    },
+    "TOWN_COWFARM": {
+      "shop": "",
+      "note": "the Complete Nut: Hellfire's Jersey quest"
+    },
+    "TOWN_GIRL": {
+      "shop": "",
+      "note": "Celia: Hellfire's girl quest (Theodore)"
+    }
+  },
+  "store_level": {
+    "about": "Diablo I's shop level (SetupTownStores): single player, the deepest dungeon level visited + 2; multiplayer, character level / 2 + 2; never below 6 or above 16. The Darkening counts its own dungeons in the current difficulty and turns the Diablo I level into a Diablo II item level with rules/monsters.json's level map for that difficulty (Nightmare and Hell stock exceptional and elite bases, as their monsters drop). Basic stock is made anew each time the player comes to town, as in Diablo I.",
+    "add": 2,
+    "min": 6,
+    "max": 16,
+    "multiplayer_divisor": 2
+  },
+  "shops": {
+    "smith": {
+      "about": "Griswold's basic items: 10-24 normal items (Hellfire; Diablo 10-19), any weapon or armour base the shop level allows except rings, amulets and staves with a spell, Diablo I's double-chance bases twice. Diablo I re-rolls any item above 200,000 gold (Diablo 140,000).",
+      "count": {
+        "hellfire": [
+          10,
+          24
+        ],
+        "diablo": [
+          10,
+          19
+        ]
+      },
+      "max_value": {
+        "hellfire": 200000,
+        "diablo": 140000
+      },
+      "types_not": [
+        "Misc",
+        "Gold",
+        "Ring",
+        "Amulet"
+      ],
+      "staff_with_spell": false,
+      "double": true,
+      "quality": "normal"
+    },
+    "premium": {
+      "about": "Griswold's premium items: 15 magic items (Hellfire; Diablo 6), each at the character's level plus its slot's offset (premiumlvladd), with affixes from half that level to that level. As the character levels the list moves on: Diablo I keeps the higher slots and makes new ones. Diablo I caps the level at 30; the Darkening caps it at 99, Diablo II's top, since its levels are Diablo II's. Hellfire only offers items the character could nearly use (requirements within 1.2 x the higher of their attribute and Diablo I's class cap) and better than about 0.8 x what they wear (up to 150 tries).",
+      "count": {
+        "hellfire": 15,
+        "diablo": 6
+      },
+      "max_level": 99,
+      "affix_from": 0.5,
+      "max_value": {
+        "hellfire": 200000,
+        "diablo": 140000
+      },
+      "types_not": [
+        "Misc",
+        "Gold"
+      ],
+      "multiplayer_not": [
+        "Ring",
+        "Amulet",
+        "oils"
+      ],
+      "quality": "magic"
+    },
+    "witch": {
+      "about": "Adria: always a Potion of Mana, a Potion of Full Mana and a Scroll of Town Portal; Hellfire adds up to three spellbooks; then 10-24 items in all (Diablo 10-17) from the misc items and staves, without the potions of healing and mana, Town Portal scrolls, oils, and in single player Resurrect and Heal Other. Staves are always magic (affixes up to twice the shop level), anything else is magic 5 % of the time. Books' Magic requirement rises 20 % per level the reader already has in that spell (WitchBookLevel); in the Darkening the books carry only the shared book's spells (rules/darkening/books.json). Adria's elixirs follow the same cap.",
+      "fixed": [
+        25,
+        30,
+        27
+      ],
+      "books": [
+        0,
+        3
+      ],
+      "count": {
+        "hellfire": [
+          10,
+          24
+        ],
+        "diablo": [
+          10,
+          17
+        ]
+      },
+      "max_value": {
+        "hellfire": 200000,
+        "diablo": 140000
+      },
+      "magic_chance": 5,
+      "staff_always_magic": true,
+      "types": [
+        "Misc",
+        "Staff"
+      ],
+      "misc_not": [
+        "MANA",
+        "FULLMANA",
+        "HEAL",
+        "FULLHEAL",
+        "OIL"
+      ],
+      "spells_not": [
+        "TownPortal"
+      ],
+      "single_player_spells_not": [
+        "Resurrect",
+        "HealOther"
+      ]
+    },
+    "healer": {
+      "about": "Pepin: always a Potion of Healing and a Potion of Full Healing (and a Scroll of Resurrect in multiplayer); then 10-19 items in all (Diablo 10-17): healing scrolls, Heal Other scrolls in multiplayer, rejuvenation potions, and in single player the elixirs (Hellfire: only while the attribute is below Diablo I's class cap). 'Receive healing' restores life for free. Elixirs keep Diablo I's caps: Diablo I stops every attribute gain at the class cap (ModifyPlrStr and the others clamp to MaxStats), and Pepin offers an elixir only while the attribute is below it. The Darkening enforces no cap on attribute points (owner, 2026-12-01), but an elixir, from any shop or drop, raises an attribute only up to Diablo I's cap, so elixirs cannot be bought without end.",
+      "fixed": [
+        24,
+        29
+      ],
+      "multiplayer_fixed": [
+        34
+      ],
+      "count": {
+        "hellfire": [
+          10,
+          19
+        ],
+        "diablo": [
+          10,
+          17
+        ]
+      },
+      "misc": [
+        "REJUV",
+        "FULLREJUV"
+      ],
+      "scroll_spells": [
+        "Healing"
+      ],
+      "multiplayer_scroll_spells": [
+        "HealOther"
+      ],
+      "single_player_misc": [
+        "ELIXSTR",
+        "ELIXMAG",
+        "ELIXDEX",
+        "ELIXVIT"
+      ],
+      "elixir_below_cap": true,
+      "free_healing": true
+    },
+    "boy": {
+      "about": "Wirt: one magic item, any non-misc base up to the character's level, affixes from that level to twice it; 50 gold to look. Hellfire asks three quarters of its value, Diablo half again its value. A new item comes when the old one is sold or the character's level passes twice Wirt's item level. Hellfire's requirement and value filters as for premium items.",
+      "look_cost": 50,
+      "price": {
+        "hellfire": 0.75,
+        "diablo": 1.5
+      },
+      "max_value": {
+        "hellfire": 200000,
+        "diablo": 90000
+      },
+      "types_not": [
+        "Misc",
+        "Gold"
+      ],
+      "multiplayer_not": [
+        "Ring",
+        "Amulet",
+        "oils"
+      ],
+      "quality": "magic",
+      "affix_from": 1.0,
+      "affix_to": 2.0
+    },
+    "elder": {
+      "about": "Cain identifies an item for 100 gold.",
+      "identify_cost": 100
+    }
+  },
+  "prices": {
+    "about": "Diablo I's price rules on top of the item's price (layer 2 gives each base a Diablo II cost, and Diablo II's affix price rules apply as for any item). Shops buy at a quarter of the price (at least 1). Repairs cost the missing durability's share of the price, halved; for identified magic items of 30 % of the price. Recharging a staff costs its price plus the spell's staff cost, times the missing charges' share, halved. Griswold buys weapons and armour; Adria buys misc items and staves; Pepin buys nothing. Diablo I's value caps are turned into Diablo II gold by the ratio of layer 2's normal-tier costs to Diablo I's base values.",
+    "sell": 0.25,
+    "repair": 0.5,
+    "repair_magic": 0.3,
+    "recharge": 0.5
+  }
+}

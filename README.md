@@ -42,6 +42,7 @@ extension are git-ignored for that reason.
     python tools/translate_items.py --game hellfire --d2 <Diablo II>/patch_d2.mpq --objcurs out/d2/data/inv
     python tools/translate_classes.py --game hellfire --d2 <Diablo II>/patch_d2.mpq
     python tools/translate_objects.py --game hellfire --d2 <Diablo II>/patch_d2.mpq
+    python tools/translate_towners.py --game hellfire        # after translate_items.py
     python tools/darkening.py drops --d2 <Diablo II>/patch_d2.mpq                           # out/d2/mod/ (layer 3)
     python tools/darkening.py trees                                                         # out/d2/mod/ (layer 3)
     python tools/darkening.py uniques                                                       # out/d2/mod/ (layer 3)
