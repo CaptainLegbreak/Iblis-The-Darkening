@@ -1,0 +1,17 @@
+{
+  "about": "Layer 3: signatures for the Heirloom uniques that came out of layer 2 as near-copies of their Diablo II namesakes (items_report.txt: Windforce, Veil of Steel and Constricting Ring share almost everything with them and add nothing). The owner wants same-named items familiar but playing differently (2026-11-30); each gets one property its namesake lacks, Diablo I in flavour where Diablo I has one. Proposed 2026-11-30; values are first guesses for balance testing. Read by tools/darkening.py uniques.",
+  "signatures": {
+    "Windforce": {
+      "add": [{"prop": "pierce", "min": 100, "max": 100}],
+      "why": "Diablo I's Windforce is the knockback bow; the Heirloom's arrows fly through everything in their path, knocking each target back: a bow for lines of monsters. Diablo II's has more damage, mana steal and speed."
+    },
+    "Veil of Steel": {
+      "add": [{"prop": "red-dmg", "min": 10, "max": 10}],
+      "why": "Diablo I's Veil keeps its -30 mana (Diablo II dropped it). Its signature is Diablo I's 'damage from enemies -n' (GETHIT, as on Diablo I's armour of protection): steel that turns blows, where Diablo II's Veil has 140 more defence and durability."
+    },
+    "Constricting Ring": {
+      "add": [{"prop": "darkening:life-to-mana", "min": 20, "max": 20}],
+      "why": "The ring squeezes: a fifth of base life becomes mana, on top of its life drain and +75 resistances. A caster's ring at 81, where Diablo II's (95) is a magic-find and maximum-resistance ring."
+    }
+  }
+}

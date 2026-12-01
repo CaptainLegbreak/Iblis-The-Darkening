@@ -5,6 +5,7 @@ in rules/darkening/. Writes the mod's tables to out/d2/mod/ (never committed).
 
   python tools/darkening.py drops --d2 "../../Diablo II/patch_d2.mpq"
   python tools/darkening.py trees
+  python tools/darkening.py uniques
 
 drops: treasure classes for every Darkening monster (Diablo I's rates, Diablo II's rare and unique
 chances), the bosses' fixed drops, rare-capable Diablo I affixes, spellbooks in Diablo II's equipment
@@ -15,6 +16,9 @@ trees: the four classes' two trees each (rules/darkening/classes.json) on Diablo
 and position from each skill's row, prerequisites, the layer 2 numbers for Diablo I spells and a stub row for
 each designed skill still to balance; the shared spellbook as its own page; the classes and their Hellfire Torch
 line. trees_report.txt draws each tree.
+
+uniques: signatures for the Heirloom uniques too close to their Diablo II namesakes (rules/darkening/uniques.json),
+added to the layer 2 unique table's next free property slots.
 """
 import argparse
 import json
@@ -316,6 +320,30 @@ def cmd_trees(a):
         print("  problem: " + p_)
 
 
+def cmd_uniques(a):
+    rules = json.load(open(os.path.join(a.rules, "darkening", "uniques.json"), encoding="utf-8"))["signatures"]
+    rows = tsv(os.path.join(a.tables, "uniqueitems.tsv"))
+    done = []
+    for r in rows:
+        sig = rules.get(r.get("d1Name"))
+        if not sig:
+            continue
+        for p in sig["add"]:
+            k = next(k for k in range(1, 13) if not r.get("prop%d" % k))
+            r["prop%d" % k], r["par%d" % k] = p["prop"], p.get("par", "")
+            r["min%d" % k], r["max%d" % k] = p["min"], p["max"]
+            done.append("%s: %s %s" % (r["index"], p["prop"], p["min"]))
+        r["d1Signature"] = 1
+    missing = sorted(set(rules) - {r.get("d1Name") for r in rows})
+    os.makedirs(a.out, exist_ok=True)
+    write(os.path.join(a.out, "uniqueitems.tsv"), rows)
+    print("%d signatures -> %s" % (len(done), a.out))
+    for d_ in done:
+        print("  " + d_)
+    for m_ in missing:
+        print("  problem: no unique named %s" % m_)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -330,8 +358,12 @@ def main():
     t.add_argument("--tables", default="out/d2/tables", help="layer 2 tables")
     t.add_argument("--rules", default=os.path.join(HERE, "..", "rules"))
     t.add_argument("--out", default="out/d2/mod")
+    u = sub.add_parser("uniques")
+    u.add_argument("--tables", default="out/d2/tables", help="layer 2 tables")
+    u.add_argument("--rules", default=os.path.join(HERE, "..", "rules"))
+    u.add_argument("--out", default="out/d2/mod")
     a = ap.parse_args()
-    {"drops": cmd_drops, "trees": cmd_trees}[a.cmd](a)
+    {"drops": cmd_drops, "trees": cmd_trees, "uniques": cmd_uniques}[a.cmd](a)
 
 
 if __name__ == "__main__":

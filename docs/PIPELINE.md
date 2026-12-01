@@ -274,8 +274,13 @@ player's machine; nothing it produces is committed (README, "No game files").
      slots, transformations, reviving), marked toBalance. Also written: classes.tsv (ids darkening:warrior and
      so on, codes dwr, drg, dsr, dmk) and torch.tsv, the Darkening's Hellfire Torch line: +3 to one Darkening
      class's two trees (not the book). trees_report.txt draws each tree.
-   - Next in layer 3: signatures for the three uniques closest to their Diablo II namesakes, spellbook prices
-     (needs D2R's grimoire prices), the Black Reliquary item, the classes' stats (Diablo I's class tables are
+   - **Game data, layer 3, Heirloom signatures: done (2026-11-30, `tools/darkening.py uniques` +
+     `rules/darkening/uniques.json`).** The three Heirlooms that layer 2 left as near-copies of their Diablo II
+     namesakes each get one property the namesake lacks: Windforce's arrows pierce (100 %), so its knockback
+     bow sweeps lines of monsters; Veil of Steel keeps Diablo I's -30 mana and gains Diablo I's "damage from
+     enemies -10"; Constricting Ring turns a fifth of base life into mana (the Darkening's life-to-mana stat), a
+     caster's ring beside Diablo II's magic-find one. First values, for balance testing.
+   - Next in layer 3: spellbook prices (needs D2R's grimoire prices), the Black Reliquary item, the classes' stats (Diablo I's class tables are
      read; their translation is still to do), and the object table.
 5. **In the engine** (after Iblis Engine reaches 1.14d parity, per its architecture decision that registries come
    after parity): a Diablo I item box for items marked d1Tooltip, Diablo I ground labels for d1Label, Diablo I
