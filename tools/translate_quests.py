@@ -82,7 +82,10 @@ def main():
                      "multiplayer": 1 if num(t["qflags"]) & 1 else 0,
                      "group": group_of.get(qid, ""), "eitherOr": 1 if qid in either else "",
                      "logText": msg, "logTextOk": 1 if 0 <= msg < len(text) else 0,
-                     "reward": ",".join(rewards), "hellfire": 1 if i >= 16 else "",
+                     "reward": ",".join(rewards),
+                     "rewardOtherClasses": ",".join("skillpoints:%d" % x["skill_points"] for x in
+                                                    spec.get("other_classes", {}).get("reward", [])),
+                     "hellfire": 1 if i >= 16 else "",
                      "start": spec.get("start", ""), "done": spec.get("done", ""), "ui": "diablo1"})
         for k, row in enumerate(talk):
             if k >= len(talkers):

@@ -385,7 +385,10 @@ player's machine; nothing it produces is committed (README, "No game files").
      (owner, 2026-12-01): the Darkening classes speak Diablo I's; other classes use their own Diablo II voice
      lines, the nearest in meaning, and stay silent where none fits. The Chamber of Bone's tome teaches Bone Spirit
      instead of Guardian (owner, 2026-12-01: a different spell; Guardian is the Warrior's tree skill here), for
-     every class: the Chamber's own theme, at Guardian's Diablo I book level.
+     the Darkening classes: the Chamber's own theme, at Guardian's Diablo I book level. Quest rewards are items any
+     class can use, except spells (only the Darkening classes have the Diablo I spellbook): other classes get a
+     skill point from the Chamber of Bone instead, Diablo II's own quest reward of that kind; Zhar's spellbook
+     drops for everyone and sells at its grimoire price (owner, 2026-12-01).
    - Next in layer 3: the Black Reliquary item waits for the owner's choice of picture
      (2026-12-01: later; recommended a Diablo I quest tome darkened with Diablo I's own colour tables, so the
      key reads as Diablo I and needs no D2R files).

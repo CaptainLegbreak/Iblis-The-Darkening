@@ -103,7 +103,10 @@
      "special": "a spellbook (CreateTypeItem book) when he first speaks; in the Darkening books carry the shared book's spells (rules/darkening/books.json)"
     }
    ],
-   "notes": "Group 3."
+   "notes": "Group 3.",
+   "other_classes": {
+    "about": "Owner, 2026-12-01: the spellbook drops for every class; classes without the Diablo I spellbook cannot read it but sell it at its grimoire price (rules/darkening/books.json)."
+   }
   },
   {
    "id": "Q_VEIL",
@@ -280,7 +283,15 @@
     }
    ],
    "set_level": "SL_BONECHAMB",
-   "notes": "Diablo I's tome teaches Guardian, which is the Warrior's tree skill in the Darkening; owner, 2026-12-01: a different spell. Bone Spirit, from the shared book, for every class: the Chamber's own theme, and the same book level as Guardian in Diablo I (9), so the reward is worth what it was."
+   "notes": "Diablo I's tome teaches Guardian, which is the Warrior's tree skill in the Darkening; owner, 2026-12-01: a different spell. Bone Spirit, from the shared book, for every class: the Chamber's own theme, and the same book level as Guardian in Diablo I (9), so the reward is worth what it was.",
+   "other_classes": {
+    "reward": [
+     {
+      "skill_points": 1
+     }
+    ],
+    "about": "Owner, 2026-12-01: classes without the Diablo I spellbook get one skill point, Diablo II's own quest reward of that kind (Den of Evil, Radament), worth one spell level."
+   }
   },
   {
    "id": "Q_BETRAYER",
@@ -416,5 +427,6 @@
   "sorcerer": "sorcerer",
   "monk": "monk",
   "other_classes": "their own Diablo II voice lines, or silent"
- }
+ },
+ "other_classes_about": "Quest rewards are items, which every class can use, except spells: only the Darkening classes have the Diablo I spellbook. Where a quest teaches a spell, 'other_classes' says what other classes get (owner, 2026-12-01)."
 }
