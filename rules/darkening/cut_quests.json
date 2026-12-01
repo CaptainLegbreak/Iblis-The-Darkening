@@ -12,15 +12,15 @@
   "priest": "Tremain"
  },
  "text": {
-  "about": "Diablo I shows every spoken line in its scrolling text box, but the cut lines were recorded and never written into the game's text table, so their words exist only as sound. Open (owner): how the text boxes get their words. Recommended: the build transcribes the player's own recordings on their machine into out/ (never committed), checked once by hand; until then the lines play with the speaker's name in the box.",
-  "status": "open"
+  "about": "Diablo I shows every spoken line in its scrolling text box, but the cut lines were recorded and never written into the game's text table, so their words exist only as sound. The owner transcribes them himself (2026-12-01); the transcripts are the game's words, so they stay out of the repo and are read from the player's side at build time like every other text. Until then the lines play with the speaker's name in the box.",
+  "status": "owner transcribing"
  },
  "npcs": [
   {
    "name": "Tremain",
-   "role": "Tristram's priest of the Zakarum, restored (cut early in Diablo I's making)",
+   "role": "Tristram's priest, a Zakarum holy man (his recordings are priest00-07), restored; cut early in Diablo I's making",
    "voice": "priest00-07",
-   "art": "none survives in the retail archives (TCRF's picture is from a prerelease build). Open (owner); recommended: Pepin's sprite recoloured with a Diablo I colour table as robes, until better art exists",
+   "art": "towners\\priest\\priest8.cel in DIABDAT.MPQ: Diablo I's own cut sprite of him, a robed priest standing (one facing, 33 frames, like the other townspeople), already converted (out/d2/towners/priest/priest8.dc6)",
    "stands": "by the church steps in Old Tristram",
    "gone_after": "Shadowfang: he dies when the sword burns him"
   }
@@ -72,7 +72,7 @@
     50
    ],
    "quest": "Q_IZUAL",
-   "about": "The fallen angel guarding Azurewrath. Open (owner): Diablo II's own Izual art may suit him better than a Diablo I body."
+   "about": "The fallen angel guarding Azurewrath, built on Diablo I's Balrog (owner, 2026-12-01)."
   },
   {
    "name": "The Sin Warden",

@@ -480,9 +480,9 @@ player's machine; nothing it produces is committed (README, "No game files").
        (through the Hall of Heroes, hero1/2.dun) and the townspeople's errands (the Maze). Their six bosses
        are made by `translate_monsters.py` at the area level of where they stand; their three uniques and six
        items go through the same balancing; 148 of 150 recorded lines are in the player's files (Izual's and
-       an unknown speaker's are not). Open for the owner: how the cut lines get their words (they were never
-       written into the text table: recommended, transcribing the player's own recordings at build time,
-       never committed), Tremain's art (none in the retail archives) and Izual's (Diablo II's own?).
+       an unknown speaker's are not). Decided (owner, 2026-12-01): the owner transcribes the cut lines himself (they
+       were never written into the text table; the transcripts stay out of the repo); Tremain uses Diablo I's
+       own cut sprite of him (towners\priest\priest8.cel, in DIABDAT.MPQ); Izual is built on the Balrog.
      - **Inventory sizes: fixed.** Diablo I's items had no invwidth/invheight; they now take Diablo I's own
        (InvItemWidth / InvItemHeight).
    - **Attribute caps (owner agreed, 2026-12-01):** Diablo I's per-class caps stay unenforced; Diablo II's items
