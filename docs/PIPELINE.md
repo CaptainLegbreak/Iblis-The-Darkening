@@ -424,6 +424,22 @@ player's machine; nothing it produces is committed (README, "No game files").
      no room, not in town, no mana, hurt, dying; class_sounds.tsv); the rest stay silent, as do other classes
      where nothing fits (owner). Six sounds Hellfire's table names were never shipped in any of its archives;
      their four text lines are silent in Hellfire and stay silent here.
+   - **Game data, layer 2 (translate), text: done (2026-12-01, `tools/translate_strings.py` + `rules/strings.json`,
+     `tools/tbl.py`).** Every name and line the Darkening shows, as Diablo II string tables, built from the
+     player's files when the tool runs (nothing committed): 1,653 strings. Names of monsters, items and their
+     base types, prefixes and suffixes (Diablo I's "of <suffix>" kept), uniques, areas, objects, quests,
+     townspeople, shrines, elixirs, classes and skill tabs; the store windows' lines, one key a line; the skills'
+     names and descriptions (skilldesc's str name, short and long; the Darkening trees' descriptions are their
+     working text, to be polished; Diablo I's spells show none, as in Diablo I); and Diablo I's own text arrays:
+     all 338 speech and book lines, the 54 messages over the play area (shrines, quests), the panel buttons, the
+     story books, class names and Hellfire's oils. A name stays its own key where Diablo II has no such key or
+     the same text; where Diablo II's key says something else it becomes darkening:<name> (7: e.g. the suffixes
+     "fire" and "flame", the store's "Identify"). Uniques keep their name as key because it is their identity.
+     Output: strings.tsv, darkening.tbl (the Darkening's strings alone) and Diablo II's patchstring.tbl with
+     them added (1,179 -> 2,759 of its 10,000). `tools/tbl.py` rebuilds Blizzard's three English tables byte for
+     byte but the CRC word, which it writes as 0 (to confirm in the engine that 1.14d does not check it).
+     Still in Diablo I's code, not its tables: the character panel's labels, the stairs' and portals' names,
+     the stores' prompts and item lines, gathered with the engine's Diablo I windows.
    - Next in layer 3: the Black Reliquary item waits for the owner's choice of picture
      (2026-12-01: later; recommended a Diablo I quest tome darkened with Diablo I's own colour tables, so the
      key reads as Diablo I and needs no D2R files).

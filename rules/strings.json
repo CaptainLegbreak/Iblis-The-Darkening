@@ -1,0 +1,178 @@
+{
+  "about": "Layer 2 for the text: every name and line the Darkening shows, gathered into Diablo II string tables. Read by tools/translate_strings.py, which runs last: it takes the texts from the layer 2 and 3 tables and from Diablo I's own text arrays (the player's files, never committed), gives each a key, writes the key where Diablo II looks for it, and writes the tables (strings.tsv, darkening.tbl, and Diablo II's patchstring.tbl with the Darkening's strings added). A column's text stays its own key where Diablo II has no such key or has it with the same text; where Diablo II's key has another text (another language, or another meaning) it becomes darkening:<text>, and the text is kept beside it (<column>Text) so the tool can run again.",
+  "language": "eng",
+  "columns": [
+    {
+      "tables": [
+        "tables/monstats.tsv",
+        "mod/monstats.tsv"
+      ],
+      "column": "NameStr"
+    },
+    {
+      "tables": [
+        "tables/weapons.tsv",
+        "tables/armor.tsv",
+        "tables/misc.tsv",
+        "mod/misc.tsv"
+      ],
+      "column": "namestr",
+      "text": "{name}"
+    },
+    {
+      "tables": [
+        "tables/magicprefix.tsv",
+        "mod/magicprefix.tsv"
+      ],
+      "column": "Name"
+    },
+    {
+      "tables": [
+        "tables/magicsuffix.tsv",
+        "mod/magicsuffix.tsv"
+      ],
+      "column": "Name",
+      "text": "of {Name}",
+      "about": "Diablo I names a suffixed item '<item> of <suffix>' (items.cpp); Diablo II puts the suffix's text after the item, so the text carries the 'of'."
+    },
+    {
+      "tables": [
+        "tables/uniqueitems.tsv",
+        "mod/uniqueitems.tsv"
+      ],
+      "column": "index",
+      "fixed": true,
+      "about": "The unique's index is its name and its identity (the treasure classes and quests name it), so it is never rekeyed: a clash is reported. Diablo II keeps it in 32 bytes, so at most 31 characters.",
+      "max_length": 31
+    },
+    {
+      "tables": [
+        "tables/levels.tsv"
+      ],
+      "column": "LevelName"
+    },
+    {
+      "tables": [
+        "tables/objects.tsv"
+      ],
+      "column": "Name",
+      "text": "{d1Name}",
+      "fixed": true,
+      "about": "Diablo II shows an object's Name as a key; the Darkening's object ids are already their own (darkening:<object>). Objects Diablo I gives no name are left out."
+    },
+    {
+      "tables": [
+        "tables/quests.tsv"
+      ],
+      "column": "name",
+      "into": "nameStr"
+    },
+    {
+      "tables": [
+        "tables/towners.tsv"
+      ],
+      "column": "name",
+      "into": "nameStr"
+    },
+    {
+      "tables": [
+        "mod/shrines.tsv"
+      ],
+      "column": "name",
+      "into": "nameStr"
+    },
+    {
+      "tables": [
+        "mod/elixirs.tsv"
+      ],
+      "column": "name",
+      "into": "nameStr"
+    },
+    {
+      "tables": [
+        "mod/classes.tsv"
+      ],
+      "column": "name",
+      "into": "nameStr"
+    },
+    {
+      "tables": [
+        "mod/classes.tsv"
+      ],
+      "column": "tree1",
+      "into": "tree1Str"
+    },
+    {
+      "tables": [
+        "mod/classes.tsv"
+      ],
+      "column": "tree2",
+      "into": "tree2Str"
+    },
+    {
+      "tables": [
+        "mod/classes.tsv"
+      ],
+      "column": "tree3",
+      "into": "tree3Str"
+    }
+  ],
+  "lists": [
+    {
+      "table": "tables/towners.tsv",
+      "column": "menu",
+      "split": " | ",
+      "into": "menuStr",
+      "about": "The store windows' lines, one key a line, in Diablo I's order."
+    }
+  ],
+  "skills": {
+    "about": "Diablo II reads a skill's texts from skilldesc.txt: str name and str short (the name), str long (what it does). The Darkening skills' descriptions are the trees' working text (rules/darkening/classes.json, 'does'), to be polished; Diablo I's spells show no description, only name, level, mana and damage.",
+    "skilldesc": "mod/skilldesc.tsv",
+    "skills": "mod/skills.tsv",
+    "name": "{skill}",
+    "long": [
+      "does",
+      "d1Does"
+    ]
+  },
+  "arrays": {
+    "about": "Diablo I's own text arrays (out/tables/<game>/), keyed by index: the speech and books (text.tsv), the messages over the play area (MsgStrings: shrines, quests, errors), the panel buttons, the story books' names, the class names and Hellfire's oils.",
+    "text": {
+      "file": "text.tsv",
+      "column": "txtstr",
+      "key": "darkening:text:{i}"
+    },
+    "MsgStrings": {
+      "file": "arrays/MsgStrings.tsv",
+      "column": "value",
+      "key": "darkening:msg:{i}",
+      "skip_pointers": true
+    },
+    "PanBtnStr": {
+      "file": "arrays/PanBtnStr.tsv",
+      "column": "value",
+      "key": "darkening:panel:{i}"
+    },
+    "StoryBookName": {
+      "file": "arrays/StoryBookName.tsv",
+      "column": "value",
+      "key": "darkening:book:{i}"
+    },
+    "ClassStrTbl": {
+      "file": "arrays/ClassStrTbl.tsv",
+      "column": "value",
+      "key": "darkening:class:{i}"
+    },
+    "OilNames": {
+      "file": "arrays/OilNames.tsv",
+      "chars": true,
+      "key": "darkening:oil:{i}"
+    }
+  },
+  "limits": {
+    "patchstring_first_index": 10000,
+    "expansion_first_index": 20000,
+    "about": "Diablo II numbers string.tbl's strings from 0, patchstring.tbl's from 10000 and expansionstring.tbl's from 20000, so patchstring.tbl holds at most 10000."
+  }
+}
