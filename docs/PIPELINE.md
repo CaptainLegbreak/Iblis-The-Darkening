@@ -447,9 +447,13 @@ player's machine; nothing it produces is committed (README, "No game files").
    one of Diablo I's three panels (owner, 2026-12-01): the Rogue's for the female classes (Amazon, Sorceress,
    Assassin), the Sorcerer's for the Monk and the magic-based classes (Necromancer, Druid, Warlock), the
    Warrior's for the fighters (Barbarian, Paladin); the Scions by the same rule, proposed (Huntress the Rogue's,
-   Magus the Sorcerer's, Dervish and Berserker the Warrior's). Still to place: the weapon-swap tabs, the gold count, the
-   close button, the belt's rows (Diablo I's belt is eight slots in the control panel), and Diablo II's item
-   pictures on Diablo I's 28-pixel cells. The data marks what is Diablo I's (ui = diablo1 on townspeople and shops);
+   Magus the Sorcerer's, Dervish and Berserker the Warrior's). A mock-up of the rest (`tools/preview_classic_ui.py`,
+   2026-12-01, for the owner to judge): the weapon-swap tabs are Diablo I's spellbook tabs, narrowed, beside the
+   left hand; the gold count is Diablo I's GOLD box on the character panel, and dropping gold opens Diablo I's
+   gold-drop box; no close button, as in Diablo I (the INV button or key); Diablo I's eight belt slots in the
+   control panel are the belt's first two rows, and a belt's third and fourth rows open above them as another
+   strip of Diablo I's slots; Diablo II's item pictures sit centred in Diablo I's cells (they fit within a
+   pixel). The data marks what is Diablo I's (ui = diablo1 on townspeople and shops);
    the screens themselves are engine work, drawn from the converted interface art (`tools/convert_ui.py`).
 5. **Resolution: decided (owner, 2026-11-30).** Fixed and adjustable, as in DevilutionX and Iblis Engine: the
    player picks the resolution, as for the rest of the game.

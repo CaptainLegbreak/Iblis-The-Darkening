@@ -48,6 +48,8 @@ For the chat that picks this up on the owner's PC. Read `README.md` and `docs/PI
     on a Diablo II object of the same role (`out/d2/tables/objects.tsv`, `objects_report.txt`).
   - `tools/classic_inventory.py` + `rules/inventory.json`: the classic (Diablo I) inventory panel extended with
     Diablo II's slots, and its layout (`out/d2/data/inv/classic/`, `out/d2/tables/inventory_classic.tsv`).
+  - `tools/preview_classic_ui.py`: a mock-up of the classic screen with Diablo II's extras (`--d2` the Diablo II
+    folder), to `out/previews/inv/classic_ui.png`.
   - `tools/translate_quests.py` + `rules/quests.json`: layer 2 for the 24 quests, 1:1 with Diablo I (`out/d2/tables/
     quests.tsv`, `quest_talk.tsv`, `quests_report.txt`). It reads the text ids from `tools/exearrays_layout.json`.
   - `tools/translate_towners.py` + `rules/towners.json`: layer 2 for the townspeople and Diablo I's shops
