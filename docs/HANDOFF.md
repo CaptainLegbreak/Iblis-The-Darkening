@@ -33,6 +33,10 @@ For the chat that picks this up on the owner's PC. Read `README.md` and `docs/PI
     stats. The drop-animation table is located once per program with `exetables.py discover-anims`.
   - `tools/translate_spells.py` + `rules/spells.json`: layer 2 for spells, all 51 as Diablo II skill rows on
     Diablo II model skills, with Diablo I's formulas, requirements and the design's trees (`out/d2/tables/`).
+  - `tools/darkening.py` + `rules/darkening/`: layer 3, the Darkening's own changes on top of layer 2, written to
+    `out/d2/mod/`. `drops` (rules/darkening/drops.json): treasure classes per monster and difficulty at Diablo
+    I's rates with Diablo II's rare and unique chances, the bosses' fixed drops, rare-capable affixes,
+    spellbooks in Diablo II's equipment classes, density 1.5 and the experience dial; `drops_report.txt`.
   - `tools/exearrays.py` (+ `tools/exearrays_layout.json`): every other initialised table in the programs
     (classes, objects, shrines, quest dialog, townspeople, dungeon patterns, stores, sounds, interface), found
     by matching the Devilution source (github.com/diasurgical/devilution, cloned to scratch on the PC) and read

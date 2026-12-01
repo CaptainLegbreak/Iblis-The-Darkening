@@ -1,0 +1,43 @@
+{
+  "about": "Layer 3, the Darkening's own changes: drops (owner, 2026-11-30). Read by tools/darkening.py drops. The Darkening's dungeons drop Diablo I items only (with gold and spellbooks); Diablo II's acts drop Diablo II items, plus spellbooks. Diablo I's drop rates, with Diablo II's chances for rares and uniques.",
+  "normal": {
+    "about": "Diablo I: a normal monster drops something on 40 % of kills, three times in four gold. The item is any base its level allows, each equally likely (Diablo I's 'double' bases twice). Monsters Diablo I marks as never dropping (the bats: Fiend, Blink, Gloom, Familiar) drop nothing.",
+    "nothing": 60,
+    "gold": 30,
+    "item": 10
+  },
+  "bosses": {
+    "about": "Diablo I's unique monsters always drop an item, never gold, and it is at least magic. Their rare and unique chances are Diablo II's for its unique monsters (the TC modifiers of Diablo II's 'Act n Uitem' classes, read from the player's files). The Butcher and the Skeleton King drop their own uniques, as in Diablo I (an engine extension: a treasure-class entry naming a unique item).",
+    "from_d2_tc": "Act 1 Uitem A",
+    "fixed": {
+      "The Butcher": "The Butcher's Cleaver",
+      "Skeleton King": "The Undead Crown"
+    }
+  },
+  "quality": {
+    "about": "Magic: Diablo I's chance, 10 % plus the Diablo I item level in percent, where Diablo I's item level is the monster's level and Diablo I raises monster levels by 15 in Nightmare and 30 in Hell (d1_level_bonus); each difficulty has its own treasure classes ('Darkening 24', 'Darkening (N) 54', 'Darkening (H) 81') (1 - 0.89 x (1 - (level + 1) / 100)); Diablo I staves, rings and amulets are always magic. Rare and unique: Diablo II's own roll (itemratio.txt, the version 1 row), so a Diablo I unique is exactly as rare as a Diablo II unique of its level and rarity. The tool sets each treasure class's Magic modifier so Diablo II's magic roll gives Diablo I's chance at that band's level. Diablo I has no set items; the engine skips the set roll for Darkening items.",
+    "always_magic_types": [
+      "staf",
+      "ring",
+      "amul"
+    ],
+    "rares": {
+      "about": "Diablo I items can roll rare (owner, 2026-11-30): with Diablo I's affixes (all but the cursed ones become rare-capable) and Diablo II's rare names.",
+      "cursed": false
+    },
+    "d1_level_bonus": {
+      "normal": 0,
+      "nightmare": 15,
+      "hell": 30
+    }
+  },
+  "spellbooks": {
+    "about": "Spellbooks are in every loot table (design \u00a76.2): the Darkening's own item lists hold them already (they are Diablo I bases). In Diablo II's acts they join each 'Act n Equip' class, as common as one armour base of that level.",
+    "patch": "Equip"
+  },
+  "monsters": {
+    "about": "Density and experience (owner, 2026-11-30). Diablo I places one monster per 30 open floor squares and half again in multiplayer; the Darkening always uses the multiplayer count. Experience per kill stays as translated until balance testing compares experience per hour with Diablo II areas of the same level; experience_scale is the dial.",
+    "density": 1.5,
+    "experience_scale": 1.0
+  }
+}

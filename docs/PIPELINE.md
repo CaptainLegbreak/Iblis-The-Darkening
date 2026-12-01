@@ -233,9 +233,35 @@ player's machine; nothing it produces is committed (README, "No game files").
      to-hit), monster AI, how dungeons are built and how stores stock; the ones the mod needs are written
      down from the source in the rules files (spells.json, stats.json). Also not read: arrays declared inside
      functions, Diablo's XDirAdd / YDirAdd (two equal places), and a few Diablo string lists Hellfire has.
-   - Next: layer 3 from the design docs (which monster drops what and the magic / unique odds, signatures for
-     the three uniques closest to their Diablo II namesakes, spellbook prices, the Hellfire Torch line, the
-     class skill trees), and the object table.
+   - **Game data, layer 3 (the Darkening's changes), drops: done (2026-11-30, `tools/darkening.py drops` +
+     `rules/darkening/drops.json`).** The owner's calls: the Darkening's dungeons drop Diablo I items only (and
+     gold and spellbooks); Diablo I items can roll rare; Diablo II's acts drop Diablo II items plus spellbooks;
+     Diablo I's drop rates, with Diablo II's chances for rares and uniques. Written to out/d2/mod/:
+     - **Normal monsters** (Diablo I, items.cpp): 60 % nothing, 30 % gold, 10 % an item, the base chosen evenly
+       among those the monster's level allows. Treasure classes per difficulty in bands of three levels
+       ("Darkening 24", "Darkening (N) 54", "Darkening (H) 81"); every monster row points at its band.
+     - **Magic** follows Diablo I: 10 % plus the Diablo I item level in percent, where the item level is the
+       monster's Diablo I level (+15 in Nightmare, +30 in Hell, as Diablo I does). Each class's Magic modifier is
+       set so Diablo II's roll gives that chance: about 14 % at the Cathedral's top, 31 % in Hell 1 (Normal),
+       up to 69 % deep in Hell difficulty, where Diablo II alone gives 3-6 %. Staves, rings and amulets stay
+       always magic (a base flag, as in layer 2).
+     - **Rare and unique** use Diablo II's own roll (itemratio.txt), so a Diablo I unique is as rare as a
+       Diablo II unique of its level: about 0.25 % of item drops from normal monsters; rares about 1-1.4 %. All
+       Diablo I affixes except the cursed ones can make rares. No set roll (Diablo I has no sets).
+     - **Unique monsters** always drop an item, never gold, at least magic, with Diablo II's unique-monster
+       modifiers (read from "Act 1 Uitem A"): rare about 5-6 %, unique about 1.1 %.
+     - **Fixed drops:** the Butcher drops the Butcher's Cleaver and the Skeleton King the Undead Crown, as in
+       Diablo I (engine: a treasure-class entry naming a unique, `unique:<index>`). The bats (Fiend, Blink,
+       Gloom, Familiar) never drop.
+     - **Spellbooks in Diablo II's acts:** each "Act n Equip" class gets a "Darkening books n" entry, as common
+       as one armour base of that level (treasureclass_d2_patch.tsv, 44 classes).
+     - **Density and experience** (owner, 2026-11-30): Diablo I's multiplayer density (one and a half times the
+       single-player count) always, d1Density in monstats; experience per kill stays as translated, with
+       experience_scale in the rules as the dial for balance testing (experience per hour against Diablo II
+       areas of the same level).
+     drops_report.txt lists the chances per band and difficulty.
+   - Next in layer 3: signatures for the three uniques closest to their Diablo II namesakes, spellbook prices,
+     the Hellfire Torch line, the class skill trees, and the object table.
 5. **In the engine** (after Iblis Engine reaches 1.14d parity, per its architecture decision that registries come
    after parity): a Diablo I item box for items marked d1Tooltip, Diablo I ground labels for d1Label, Diablo I
    palettes for Darkening graphics in every area, the new item stats in `rules/stats.json`, Old Tristram loaded as a real level behind the Black Reliquary portal
