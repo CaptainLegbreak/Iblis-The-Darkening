@@ -427,8 +427,12 @@ def cmd_shrines(a):
         if names[i] != sh["name"]:
             problems.append("shrine %d is %r in the program, %r in the rules" % (i, names[i], sh["name"]))
         then = d2.get(sh.get("then", "")) if sh.get("then") else None
-        if sh.get("then") and not then:
-            problems.append("%s: no Diablo II shrine %r" % (sh["name"], sh["then"]))
+        for k in ("then", "others"):
+            if sh.get(k) and sh[k] not in d2:
+                problems.append("%s: no Diablo II shrine %r" % (sh["name"], sh[k]))
+        oth = sh.get("others") or sh.get("then", "")
+        if not oth:
+            problems.append("%s: nothing for other classes" % sh["name"])
         out.append({"index": i, "name": sh.get("rename", sh["name"]) + " Shrine", "d1Name": sh["name"] + " Shrine",
                     "kind": sh["kind"], "teaches": sh.get("spell", ""),
                     "oncePer": rules["once_per"]["value"] if sh["kind"] == "permanent" else "",
@@ -437,7 +441,8 @@ def cmd_shrines(a):
                                   "SHRINETYPE_MULTI": "multi"}.get(avail[i], avail[i]),
                     "does": sh["does"], "thenShrine": sh.get("then", ""), "thenCode": then.get("Code", "") if then else "",
                     "thenDuration": round(num(then.get("Duration in frames")) / 25) if then and
-                    num(then.get("Duration in frames")) else ""})
+                    num(then.get("Duration in frames")) else "",
+                    "othersShrine": oth, "othersCode": d2.get(oth, {}).get("Code", "")})
     os.makedirs(a.out, exist_ok=True)
     write(os.path.join(a.out, "shrines.tsv"), out)
     perm = [r for r in out if r["kind"] == "permanent"]

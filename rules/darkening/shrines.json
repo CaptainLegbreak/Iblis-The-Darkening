@@ -39,17 +39,20 @@
   {
    "name": "Magical",
    "kind": "moment",
-   "does": "casts Mana Shield"
+   "does": "casts Mana Shield",
+   "others": "Armor Boost"
   },
   {
    "name": "Stone",
    "kind": "moment",
-   "does": "recharges every staff carried"
+   "does": "recharges every staff carried",
+   "others": "Recharge Boost"
   },
   {
    "name": "Religious",
    "kind": "moment",
-   "does": "repairs every item carried"
+   "does": "repairs every item carried",
+   "others": "Armor Boost"
   },
   {
    "name": "Enchanted",
@@ -60,7 +63,8 @@
   {
    "name": "Thaumaturgic",
    "kind": "moment",
-   "does": "refills the level's opened chests (single player)"
+   "does": "refills the level's opened chests (single player)",
+   "others": "Refill"
   },
   {
    "name": "Fascinating",
@@ -72,17 +76,20 @@
   {
    "name": "Cryptic",
    "kind": "moment",
-   "does": "casts Nova and restores mana"
+   "does": "casts Nova and restores mana",
+   "others": "Mana Boost"
   },
   {
    "name": "Magical",
    "kind": "moment",
-   "does": "casts Mana Shield (Diablo I's second Magical shrine)"
+   "does": "casts Mana Shield (Diablo I's second Magical shrine)",
+   "others": "Armor Boost"
   },
   {
    "name": "Eldritch",
    "kind": "moment",
-   "does": "turns the healing and mana potions carried into rejuvenation potions"
+   "does": "turns the healing and mana potions carried into rejuvenation potions",
+   "others": "Refill"
   },
   {
    "name": "Eerie",
@@ -93,12 +100,14 @@
   {
    "name": "Divine",
    "kind": "moment",
-   "does": "restores life and mana; drops two full potions (full mana and healing on the first levels, full rejuvenation deeper)"
+   "does": "restores life and mana; drops two full potions (full mana and healing on the first levels, full rejuvenation deeper)",
+   "others": "Refill"
   },
   {
    "name": "Holy",
    "kind": "moment",
-   "does": "casts Phasing"
+   "does": "casts Phasing",
+   "others": "Warping Shrine"
   },
   {
    "name": "Sacred",
@@ -110,12 +119,14 @@
   {
    "name": "Spiritual",
    "kind": "moment",
-   "does": "fills empty inventory squares with gold"
+   "does": "fills empty inventory squares with gold",
+   "others": "Refill"
   },
   {
    "name": "Spooky",
    "kind": "moment",
-   "does": "restores every other player's life and mana (multiplayer)"
+   "does": "restores every other player's life and mana (multiplayer)",
+   "others": "Refill"
   },
   {
    "name": "Abandoned",
@@ -138,7 +149,8 @@
   {
    "name": "Secluded",
    "kind": "moment",
-   "does": "reveals the level's map"
+   "does": "reveals the level's map",
+   "others": "Experience Boost"
   },
   {
    "name": "Ornate",
@@ -153,7 +165,8 @@
   {
    "name": "Glimmering",
    "kind": "moment",
-   "does": "identifies every item carried"
+   "does": "identifies every item carried",
+   "others": "Skill Boost"
   },
   {
    "name": "Tainted",
@@ -176,7 +189,8 @@
   {
    "name": "Mendicant's",
    "kind": "moment",
-   "does": "half the player's gold becomes experience"
+   "does": "half the player's gold becomes experience",
+   "others": "Experience Boost"
   },
   {
    "name": "Sparkling",
@@ -187,12 +201,14 @@
   {
    "name": "Town",
    "kind": "moment",
-   "does": "opens a Town Portal"
+   "does": "opens a Town Portal",
+   "others": "Refill"
   },
   {
    "name": "Shimmering",
    "kind": "moment",
-   "does": "restores mana"
+   "does": "restores mana",
+   "others": "Mana Boost"
   },
   {
    "name": "Solar",
@@ -203,8 +219,13 @@
   {
    "name": "Murphy's",
    "kind": "moment",
-   "does": "a curse: one in three uses damages an equipped item or takes gold"
+   "does": "a curse: one in three uses damages an equipped item or takes gold",
+   "others": "Exploding Shrine"
   }
  ],
- "spells_about": "Fascinating, Sacred and Ashen (Diablo I's Ornate) teach their spell when the player lacks it, as in Diablo I (OperateShrine adds it to the known spells), and raise it by 2. They are the one way besides tomes to raise a book spell, as in Diablo I. Their spells are all the shared book's, so every class gains."
+ "spells_about": "Fascinating, Sacred and Ashen (Diablo I's Ornate) teach their spell when the player lacks it, as in Diablo I (OperateShrine adds it to the known spells), and raise it by 2. They are the one way besides tomes to raise a book spell, as in Diablo I. Their spells are all the shared book's, so every class gains.",
+ "others": {
+  "about": "Owner, 2026-12-01: characters of other classes (Diablo II's own, the Scions, the Warlock) get ordinary Diablo II shrine effects from the Darkening's shrines; Diablo I's effects are the Darkening classes' alone. A permanent shrine gives them its 'then' shrine; a shrine of the moment its 'others' shrine, the Diablo II shrine nearest its effect (Murphy's curse: the Exploding Shrine, Diablo II's own trap shrine; Holy's Phasing: the Warping Shrine). Fountains restore life or mana for everyone; the Fountain of Tears gives them a Refill.",
+  "tears": "Refill"
+ }
 }

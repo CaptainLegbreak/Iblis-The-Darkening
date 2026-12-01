@@ -334,6 +334,11 @@ player's machine; nothing it produces is committed (README, "No game files").
      shared book spells: Fascinating Firebolt, Sacred Charged Bolt, and Diablo I's Ornate, whose Holy Bolt is the
      Monk's now, becomes the Ashen Shrine with Bone Spirit (owner, 2026-12-01: a new name and a shared spell),
      found from dungeon level 9, where Bone Spirit's book can first drop.
+     Characters of other classes (Diablo II's, the Scions, the Warlock) get ordinary Diablo II shrine effects
+     from these shrines (owner, 2026-12-01): each shrine names the Diablo II shrine nearest its effect (the
+     permanent ones their 'then' shrine; Magical and Religious Armor, Stone Recharge, Cryptic and Shimmering
+     Mana, Holy Warping, Secluded and Mendicant's Experience, Glimmering Skill, Murphy's the Exploding Shrine,
+     the rest Refill).
    - Next in layer 3: the Black Reliquary item waits for the owner's choice of picture
      (2026-12-01: later; recommended a Diablo I quest tome darkened with Diablo I's own colour tables, so the
      key reads as Diablo I and needs no D2R files).
