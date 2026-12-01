@@ -289,8 +289,19 @@ player's machine; nothing it produces is committed (README, "No game files").
      (1,000) becomes the Old Book's 128, its dearest (Apocalypse, 30,000) the Blasphemous Grimoire's 86,238,
      with Diablo I's ratios kept on a log scale between (Fireball 6,863, Nova 43,559). The restored tomes take
      the price of Diablo I's books at their level.
-   - Next in layer 3: the Black Reliquary item, the classes' stats (Diablo I's class tables are
-     read; their translation is still to do), and the object table.
+   - **Game data, layer 2 (translate), classes: done (2026-11-30, `tools/translate_classes.py` +
+     `rules/classes.json`).** The four classes as Diablo II charstats.txt rows in out/d2/tables/charstats.tsv.
+     Starting attributes are Diablo I's own (Magic as Energy; both games start a class near 85 points). Life
+     and mana come from Diablo I's code (written down in the rules from devilution's player.cpp) and keep each
+     class's standing against Diablo I's four, put on Diablo II's scale by Diablo II's seven-class means, as the
+     monsters are: the Warrior starts with 74 life and gains 4.25 per Vitality (Barbarian 55 and 4); the
+     Sorcerer 32 life, 1 a level, 2.75 mana per Energy (Sorceress 40, 1, 2); the Rogue and Monk 47 life and
+     2.25 per Vitality. Block and to-hit follow the same rule (Warrior and Rogue +20, as in Diablo I; Sorcerer
+     and Monk -9). Diablo I has no stamina or run, so those come from the closest Diablo II class (Barbarian,
+     Amazon, Sorceress, Assassin). Diablo I's per-class attribute caps are kept for reference only.
+     classes_report.txt sets each against Diablo II's classes.
+   - Next in layer 3: the Black Reliquary item, starting items and skills for the classes, and the object
+     table.
 5. **In the engine** (after Iblis Engine reaches 1.14d parity, per its architecture decision that registries come
    after parity): a Diablo I item box for items marked d1Tooltip, Diablo I ground labels for d1Label, Diablo I
    palettes for Darkening graphics in every area, the new item stats in `rules/stats.json`, Old Tristram loaded as a real level behind the Black Reliquary portal

@@ -1,0 +1,23 @@
+{
+  "about": "Layer 2 for the four Darkening classes: Diablo I's class numbers turned into Diablo II's charstats.txt columns. Read by tools/translate_classes.py. Base attributes, block and the class index come from the player's program (out/tables/<game>/arrays: StrengthTbl, MagicTbl, DexterityTbl, VitalityTbl, MaxStats, ToBlkTbl); life and mana come from code, written down here from devilution player.cpp (CreatePlayer, NextPlrLevel, ModifyPlrVit, ModifyPlrMag; Hellfire). Same method as the monsters: each value keeps its standing against Diablo I's four classes and is put on Diablo II's scale (divided by the Diablo I class mean, multiplied by the Diablo II class mean over its seven classes, read from the player's charstats.txt).",
+  "classes": {
+    "warrior":  {"index": 0, "name": "Warrior",  "analogue": "Barbarian"},
+    "rogue":    {"index": 1, "name": "Rogue",    "analogue": "Amazon"},
+    "sorcerer": {"index": 2, "name": "Sorcerer", "analogue": "Sorceress"},
+    "monk":     {"index": 3, "name": "Monk",     "analogue": "Assassin"}
+  },
+  "d1": {
+    "about": "Diablo I (Hellfire) per class, Warrior / Rogue / Sorcerer / Monk. Starting life is (Vitality + 10) x life_start; life rises by life_per_level each level and life_per_vit per Vitality point; starting mana is Magic x mana_start, rising by mana_per_level and mana_per_mag. to_hit is the class bonus to hit (Warrior +20 in melee and +10 with bows in Hellfire, Rogue +20 with bows; none for the others). Diablo I has no stamina; 5 stat points a level, as Diablo II.",
+    "life_start":     {"warrior": 2, "rogue": 1.5, "sorcerer": 1, "monk": 1.5},
+    "life_per_level": {"warrior": 2, "rogue": 2,   "sorcerer": 1, "monk": 2},
+    "life_per_vit":   {"warrior": 2, "rogue": 1,   "sorcerer": 1, "monk": 1},
+    "mana_start":     {"warrior": 1, "rogue": 1.5, "sorcerer": 2, "monk": 1.5},
+    "mana_per_level": {"warrior": 1, "rogue": 2,   "sorcerer": 2, "monk": 2},
+    "mana_per_mag":   {"warrior": 1, "rogue": 1,   "sorcerer": 2, "monk": 1},
+    "to_hit":         {"warrior": 20, "rogue": 20, "sorcerer": 0, "monk": 0}
+  },
+  "attributes": "Diablo I's starting Strength, Magic (as Energy), Dexterity and Vitality are kept as they are: both games start a class with 85 points or so, on the same scale. Starting mana is Energy, as in Diablo II, so Diablo I's mana multipliers show only in mana per level and per point.",
+  "max_stats": "Diablo I caps each attribute per class (MaxStats: a Warrior's Magic stops at 50). Kept as d1Max columns for reference, not enforced: Diablo II has no caps and its items and requirements assume none.",
+  "from_analogue": ["stamina", "StaminaPerLevel", "StaminaPerVitality", "WalkVelocity", "RunVelocity", "RunDrain", "ManaRegen", "#walk", "#run", "#swing", "#spell", "#gethit", "#bow"],
+  "from_analogue_about": "Diablo I has no stamina or run: those columns come from the Diablo II class closest in build."
+}
