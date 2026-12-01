@@ -115,6 +115,13 @@
       ],
       "column": "tree3",
       "into": "tree3Str"
+    },
+    {
+      "tables": [
+        "mod/cut_quests.tsv"
+      ],
+      "column": "name",
+      "into": "nameStr"
     }
   ],
   "lists": [

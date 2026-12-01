@@ -58,6 +58,10 @@ For the chat that picks this up on the owner's PC. Read `README.md` and `docs/PI
     into the tables and writes `out/d2/tables/strings.tsv`, `out/d2/data/local/lng/eng/darkening.tbl` and
     `patchstring.tbl` (Diablo II's with the Darkening's added), `strings_report.txt`.
   - `tools/tbl.py`: Diablo II .tbl reader and writer (`dump`, `check`).
+  - `tools/unused_art.py` + `rules/unused_art.json`: the 60 unused inventory pictures and what uses them.
+  - `darkening.py keys` (`rules/darkening/keys.json`: the Black Reliquary, plus the cut quests' items) and
+    `darkening.py cutquests` (`rules/darkening/cut_quests.json`; `cut_items.json` feeds `translate_items.py`,
+    the cut quests' monsters `translate_monsters.py`).
   - `tools/assemble.py` + `rules/pack.json`: the content pack (`out/pack/darkening/`, `out/pack/pack_report.txt`,
     `pack_problems.txt`); run last. Checks every cell against `tools/d2_fields.json`, which `tools/d2fields.py`
     makes from an Iblis Codex checkout (field lists and Fog's reader).

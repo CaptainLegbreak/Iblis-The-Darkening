@@ -1,0 +1,803 @@
+{
+ "about": "Diablo I's cut quests, restored for the Darkening (owner, 2026-12-01). What survives of each is the townspeople's recorded lines (sfx\\towners), a few areas (levels\\*\\*.dun), videos (gendata) and pictures, all in the player's own files; the rest is designed here to match Diablo I's quests: started by a townsperson's line, a quest log entry, a short chain in the dungeon, and a reward handed over in town. Names marked assumed are not Diablo I's (only the Strange Map's is). Every place is given as the Diablo I dungeon level it stands for (dlvl), so its monsters and drops take that level's Darkening area level per difficulty, as everything else does (rules/levels.json, rules/monsters.json); rewards are items from the balanced tables (uniques by their rank, rules/darkening/cut_items.json) and gold in Diablo II's scale (Diablo I gold x 2.36, rules/towners.json). Diablo II classes get the same quests; where a reward is a spell they get what rules/quests.json other_classes gives. Townspeople's files: bmaid Gillian, bsmith Griswold, drunk Farnham, healer Pepin, pegboy Wirt, storyt Cain, tavown Ogden, witch Adria, priest Tremain. Sources for what was cut: The Cutting Room Floor (Diablo: Cut Quests, Tremain, Cut Monsters). Read by tools/darkening.py cutquests.",
+ "speakers": {
+  "bmaid": "Gillian",
+  "bsmith": "Griswold",
+  "drunk": "Farnham",
+  "healer": "Pepin",
+  "pegboy": "Wirt",
+  "storyt": "Cain",
+  "tavown": "Ogden",
+  "witch": "Adria",
+  "priest": "Tremain"
+ },
+ "text": {
+  "about": "Diablo I shows every spoken line in its scrolling text box, but the cut lines were recorded and never written into the game's text table, so their words exist only as sound. Open (owner): how the text boxes get their words. Recommended: the build transcribes the player's own recordings on their machine into out/ (never committed), checked once by hand; until then the lines play with the speaker's name in the box.",
+  "status": "open"
+ },
+ "npcs": [
+  {
+   "name": "Tremain",
+   "role": "Tristram's priest of the Zakarum, restored (cut early in Diablo I's making)",
+   "voice": "priest00-07",
+   "art": "none survives in the retail archives (TCRF's picture is from a prerelease build). Open (owner); recommended: Pepin's sprite recoloured with a Diablo I colour table as robes, until better art exists",
+   "stands": "by the church steps in Old Tristram",
+   "gone_after": "Shadowfang: he dies when the sword burns him"
+  }
+ ],
+ "monsters": [
+  {
+   "name": "Fleshdoom",
+   "base": "Flesh Thing",
+   "dlvl": 11,
+   "hp": 700,
+   "damage": [
+    25,
+    40
+   ],
+   "quest": "Q_SHADOWFANG",
+   "about": "The demon Tremain drove out of a possessed man, who fled into the labyrinth (his own lines); built on Hellfire's unused Flesh Thing."
+  },
+  {
+   "name": "Cellarmaw",
+   "base": "Devil Wyrm",
+   "dlvl": 9,
+   "hp": 380,
+   "damage": [
+    12,
+    22
+   ],
+   "quest": "Q_WORMLAIR",
+   "about": "The brood mother of the cellar's worms; the Wyrm family is Diablo I's cut worm monsters, never placed."
+  },
+  {
+   "name": "Andariel",
+   "base": "Succubus",
+   "dlvl": 10,
+   "hp": 800,
+   "damage": [
+    20,
+    35
+   ],
+   "quest": "Q_ANDARIEL",
+   "about": "The succubus luring men into the woods (the townspeople's lines), before she rose to rule the Rogue Monastery; built on Diablo I's Succubus."
+  },
+  {
+   "name": "Izual",
+   "base": "Balrog",
+   "dlvl": 15,
+   "hp": 1300,
+   "damage": [
+    30,
+    50
+   ],
+   "quest": "Q_IZUAL",
+   "about": "The fallen angel guarding Azurewrath. Open (owner): Diablo II's own Izual art may suit him better than a Diablo I body."
+  },
+  {
+   "name": "The Sin Warden",
+   "base": "Blood Knight",
+   "dlvl": 14,
+   "hp": 1000,
+   "damage": [
+    35,
+    50
+   ],
+   "quest": "Q_HORAZON",
+   "about": "Azmodan's lieutenant in Horazon's sanctum (name ours)."
+  },
+  {
+   "name": "The Lie-Speaker",
+   "base": "Advocate",
+   "dlvl": 14,
+   "hp": 800,
+   "damage": [
+    25,
+    40
+   ],
+   "quest": "Q_HORAZON",
+   "about": "Belial's lieutenant in Horazon's sanctum (name ours)."
+  }
+ ],
+ "uniques": [
+  {
+   "name": "Shadowfang",
+   "picture": 74,
+   "base": "BASTARDSWR",
+   "level": 11,
+   "value": 26000,
+   "quest": "Q_SHADOWFANG",
+   "powers": [
+    [
+     "DAMP",
+     250,
+     250
+    ],
+    [
+     "STEALLIFE",
+     8,
+     8
+    ],
+    [
+     "LIFE_CURSE",
+     30,
+     30
+    ],
+    [
+     "VIT_CURSE",
+     10,
+     10
+    ],
+    [
+     "LIGHT_CURSE",
+     3,
+     3
+    ]
+   ],
+   "about": "The cursed demon blade of Tremain's storyline: great damage that feeds on its wielder."
+  },
+  {
+   "name": "Lightforge",
+   "base": "MACE",
+   "level": 15,
+   "value": 40000,
+   "quest": "Q_BETRAYER (Tremain's gift)",
+   "powers": [
+    [
+     "DAMP",
+     150,
+     150
+    ],
+    [
+     "3XDAMVDEM",
+     50,
+     50
+    ],
+    [
+     "LIGHT",
+     2,
+     2
+    ],
+    [
+     "FIRERES",
+     30,
+     30
+    ],
+    [
+     "TOHIT",
+     20,
+     20
+    ]
+   ],
+   "about": "The mace Tremain gives as the last of his order (his own line)."
+  },
+  {
+   "name": "Azurewrath",
+   "picture": 73,
+   "base": "LONGSWR",
+   "level": 15,
+   "value": 45000,
+   "quest": "Q_IZUAL",
+   "powers": [
+    [
+     "DAMP",
+     180,
+     180
+    ],
+    [
+     "3XDAMVDEM",
+     60,
+     60
+    ],
+    [
+     "LIGHTDAM",
+     2,
+     12
+    ],
+    [
+     "ALLRES",
+     15,
+     15
+    ],
+    [
+     "LIGHT",
+     2,
+     2
+    ]
+   ],
+   "about": "The holy blade Izual guards. Diablo II has a unique of this name, so it shows as Heirloom Azurewrath (rules/items.json naming)."
+  }
+ ],
+ "items": [
+  {
+   "code": "dsm",
+   "name": "Strange Map",
+   "picture": 96,
+   "picture_note": "Diablo I's own Map of the Stars picture (ICURS_MAP_OF_THE_STARS), drawn for this quest; Hellfire reused it for Grave Matters' Cathedral Map",
+   "type": "ques",
+   "quest": "Q_STRANGEMAP",
+   "art": "items\\map\\mapz0000-...: the stars' alignment frames, shown when the map is read"
+  },
+  {
+   "code": "dwm",
+   "name": "Wirt's Old Map",
+   "picture": 2,
+   "type": "ques",
+   "quest": "Q_WIRTMAP"
+  },
+  {
+   "code": "dce",
+   "name": "Crystal Eyepiece",
+   "picture": 27,
+   "type": "ques",
+   "quest": "Q_ERRANDS"
+  },
+  {
+   "code": "drg",
+   "name": "Bundle of Reagents",
+   "picture": 29,
+   "type": "ques",
+   "quest": "Q_ERRANDS"
+  },
+  {
+   "code": "dwf",
+   "name": "Water Flask",
+   "picture": 52,
+   "type": "ques",
+   "quest": "Q_ERRANDS"
+  },
+  {
+   "code": "dos",
+   "name": "Old Staff",
+   "picture": 125,
+   "type": "ques",
+   "quest": "Q_ERRANDS"
+  }
+ ],
+ "areas": [
+  {
+   "dun": "levels\\l1data\\rnd5.dun",
+   "name": "The Butcher's Old Chamber",
+   "tileset": "cathedral",
+   "dlvl": 3,
+   "quest": "Q_BUTCHERCHAMBER"
+  },
+  {
+   "dun": "levels\\l3data\\lair.dun",
+   "name": "Pepin's Cellar",
+   "tileset": "caves",
+   "dlvl": 9,
+   "quest": "Q_WORMLAIR"
+  },
+  {
+   "dun": "levels\\l1data\\lv1mazea.dun",
+   "name": "The Maze",
+   "tileset": "cathedral",
+   "dlvl": 4,
+   "quest": "Q_ERRANDS",
+   "also": "levels\\l1data\\lv1mazeb.dun"
+  },
+  {
+   "dun": "levels\\l1data\\hero1.dun",
+   "name": "The Hall of Heroes",
+   "tileset": "cathedral",
+   "dlvl": 4,
+   "quest": "Q_HORAZON",
+   "also": "levels\\l1data\\hero2.dun"
+  }
+ ],
+ "quests": [
+  {
+   "id": "Q_STRANGEMAP",
+   "name": "The Strange Map",
+   "assumed": false,
+   "dlvl": 6,
+   "start": "The Strange Map lies in a chest on a Catacombs level (5-8). Picking it up starts the quest.",
+   "steps": [
+    "Cain reads it: a chart of the stars counting down to the hour Diablo comes into his full power (storyt22-24).",
+    "From then the map's stars move one step each time the player enters a dungeon level not entered before; reading it shows how near the alignment is (items\\map frames)."
+   ],
+   "done": "Diablo dies before the stars align: Diablo drops one more unique item than he would. If they align first, the video Diablo I never played (gendata\\doom.smk) plays, and Diablo has +25 % life and damage in that game.",
+   "reward": [
+    {
+     "extra_drop": "Diablo: one more unique"
+    }
+   ],
+   "speech": {
+    "storyt": [
+     "storyt22",
+     "storyt23",
+     "storyt24"
+    ],
+    "bmaid": [
+     "bmaid20"
+    ],
+    "bsmith": [
+     "bsmith20"
+    ],
+    "drunk": [
+     "drunk21"
+    ],
+    "healer": [
+     "healer19"
+    ],
+    "pegboy": [
+     "pegboy20"
+    ],
+    "tavown": [
+     "tavown20"
+    ],
+    "witch": [
+     "witch21"
+    ]
+   },
+   "survives": "the map's frames (items\\map), the video (gendata\\doom.smk) and the lines"
+  },
+  {
+   "id": "Q_BUTCHERCHAMBER",
+   "name": "The Butcher's Old Chamber",
+   "assumed": true,
+   "dlvl": 3,
+   "after": "Q_BUTCHER",
+   "start": "After the Butcher dies, Wirt (pegboy21, pegboy22) tells of the older chamber he kept, sealed off below.",
+   "steps": [
+    "On dungeon level 3 a sealed door opens into the old chamber (levels\\l1data\\rnd5.dun); entering it plays the Butcher's unused video (gendata\\fbutch3.smk).",
+    "The chamber has no way out: only a Town Portal cast inside leads back (the cut quest's own rule)."
+   ],
+   "done": "Opening the chamber's chest.",
+   "reward": [
+    {
+     "unique": "Grave Cudgel"
+    }
+   ],
+   "speech": {
+    "bmaid": [
+     "bmaid09"
+    ],
+    "bsmith": [
+     "bsmith11"
+    ],
+    "drunk": [
+     "drunk11"
+    ],
+    "healer": [
+     "healer09"
+    ],
+    "pegboy": [
+     "pegboy21",
+     "pegboy22"
+    ],
+    "storyt": [
+     "storyt11"
+    ],
+    "tavown": [
+     "tavown09"
+    ],
+    "witch": [
+     "witch11"
+    ]
+   },
+   "survives": "the old chamber (rnd5.dun), its video (fbutch3.smk) and the lines"
+  },
+  {
+   "id": "Q_WORMLAIR",
+   "name": "Lair of the Worms",
+   "assumed": true,
+   "dlvl": 9,
+   "after": "a visit to dungeon level 9",
+   "start": "Pepin (healer23) tells of worms boring up into his cellar; the door behind his house opens.",
+   "steps": [
+    "Pepin's Cellar (levels\\l3data\\lair.dun): Wyrms and Cave Slugs, Diablo I's never-placed worm family, and their brood mother Cellarmaw."
+   ],
+   "done": "Telling Pepin the cellar is clear (healer24, healer25).",
+   "reward": [
+    {
+     "unique": "Heartsblood Pendant"
+    }
+   ],
+   "speech": {
+    "healer": [
+     "healer23",
+     "healer24",
+     "healer25"
+    ],
+    "bmaid": [
+     "bmaid05"
+    ],
+    "bsmith": [
+     "bsmith05"
+    ],
+    "drunk": [
+     "drunk05"
+    ],
+    "pegboy": [
+     "pegboy05"
+    ],
+    "storyt": [
+     "storyt05"
+    ],
+    "tavown": [
+     "tavown03"
+    ],
+    "witch": [
+     "witch05"
+    ]
+   },
+   "survives": "the lair (lair.dun), the worm monsters and the lines"
+  },
+  {
+   "id": "Q_WIRTMAP",
+   "name": "Wirt's Treasure Map",
+   "assumed": true,
+   "dlvl": 2,
+   "start": "Wirt (pegboy23) offers an old map of Tristram from before the town was rebuilt, for 100 gold (Diablo I), 236 here.",
+   "steps": [
+    "The map does not match the town as it stands (pegboy24); its one landmark that still stands is the old well.",
+    "Standing at the marked spot with the map in the backpack shows a mound to dig (like Hellfire's Grave Matters)."
+   ],
+   "done": "Digging up the buried chest.",
+   "reward": [
+    {
+     "unique": "Coiled Copper"
+    },
+    {
+     "gold": 1180
+    }
+   ],
+   "speech": {
+    "pegboy": [
+     "pegboy23",
+     "pegboy24"
+    ],
+    "bmaid": [
+     "bmaid17"
+    ],
+    "bsmith": [
+     "bsmith18"
+    ],
+    "drunk": [
+     "drunk18"
+    ],
+    "healer": [
+     "healer17"
+    ],
+    "storyt": [
+     "storyt19"
+    ],
+    "tavown": [
+     "tavown17"
+    ],
+    "witch": [
+     "witch19"
+    ]
+   },
+   "survives": "the lines; Hellfire reused some of them"
+  },
+  {
+   "id": "Q_SHADOWFANG",
+   "name": "Shadowfang",
+   "assumed": true,
+   "dlvl": 11,
+   "after": "a visit to dungeon level 9",
+   "start": "Tremain tells of the possessed man he freed and the demon Fleshdoom that fled into the labyrinth (priest05), then of the blade Shadowfang (priest06).",
+   "steps": [
+    "Fleshdoom waits on dungeon level 11 and drops Shadowfang.",
+    "Tremain asks for the sword so he can destroy it, and warns against wielding it (priest07)."
+   ],
+   "done": "Giving Shadowfang to Tremain: the blade burns him and he dies (his last words were recorded but are not in the retail archives, so he falls silent), asking with his last breath that it be taken to the Hellforge. Breaking it on the Hellforge in Act IV (a separate use of the forge; the Hellforge quest is untouched) gives the reward. Keeping it is allowed: Shadowfang is a usable, cursed unique.",
+   "reward": [
+    {
+     "unique": "The Glimmering Blade",
+     "when": "Shadowfang broken on the Hellforge"
+    }
+   ],
+   "speech": {
+    "priest": [
+     "priest05",
+     "priest06",
+     "priest07"
+    ],
+    "bmaid": [
+     "bmaid15"
+    ],
+    "bsmith": [
+     "bsmith16"
+    ],
+    "drunk": [
+     "drunk16"
+    ],
+    "healer": [
+     "healer15"
+    ],
+    "pegboy": [
+     "pegboy16"
+    ],
+    "storyt": [
+     "storyt17"
+    ],
+    "tavown": [
+     "tavown15"
+    ],
+    "witch": [
+     "witch17"
+    ]
+   },
+   "survives": "Tremain's and the townspeople's lines; Diablo II later used the Hellforge and Shadowfang ideas"
+  },
+  {
+   "id": "Q_TREMAIN",
+   "name": "Tremain's Charge",
+   "assumed": true,
+   "dlvl": 15,
+   "after": "Q_BETRAYER started",
+   "start": "Tremain greets the player (priest00) and asks for a champion to save Prince Albrecht from Lazarus (priest01, priest02).",
+   "steps": [
+    "Runs beside Diablo I's own Archbishop Lazarus quest, which stays exactly as Diablo I has it."
+   ],
+   "done": "Lazarus dies: Tremain gives Lightforge, the last of his order (priest03). If Lazarus's quest is failed, priest04 (the dark power has taken hold below).",
+   "reward": [
+    {
+     "unique": "Lightforge"
+    }
+   ],
+   "speech": {
+    "priest": [
+     "priest00",
+     "priest01",
+     "priest02",
+     "priest03",
+     "priest04"
+    ]
+   },
+   "survives": "Tremain's lines; his part was given to Cain in the finished game"
+  },
+  {
+   "id": "Q_SUNLESSSEA",
+   "name": "Island of the Sunless Sea",
+   "assumed": true,
+   "dlvl": 11,
+   "start": "Farnham's drunken talk of an island of healing below the earth (drunk22), found by a trinity of rocks.",
+   "steps": [
+    "Three standing stones appear on dungeon levels 9, 10 and 11, one on each; touching all three opens a passage on level 11.",
+    "The passage leads to a lake level of the Caves built from Diablo I's own island pieces (L3ISLE), with the island at its heart."
+   ],
+   "done": "Drinking from the spring on the island: full healing, and its chest.",
+   "reward": [
+    {
+     "unique": "Wellspring"
+    }
+   ],
+   "speech": {
+    "drunk": [
+     "drunk22"
+    ],
+    "bmaid": [
+     "bmaid14"
+    ],
+    "bsmith": [
+     "bsmith15"
+    ],
+    "healer": [
+     "healer14"
+    ],
+    "pegboy": [
+     "pegboy15"
+    ],
+    "storyt": [
+     "storyt16"
+    ],
+    "tavown": [
+     "tavown14"
+    ],
+    "witch": [
+     "witch16"
+    ]
+   },
+   "survives": "the lines"
+  },
+  {
+   "id": "Q_IZUAL",
+   "name": "The Fallen Angel",
+   "assumed": true,
+   "dlvl": 15,
+   "after": "a visit to dungeon level 13",
+   "start": "Gillian (bmaid24-26) passes on her grandmother's tale of an angel who fell, guarding a holy blade.",
+   "steps": [
+    "Izual waits in a sealed sanctum on dungeon level 15."
+   ],
+   "done": "Izual dies and drops Azurewrath.",
+   "reward": [
+    {
+     "unique": "Azurewrath"
+    }
+   ],
+   "speech": {
+    "bmaid": [
+     "bmaid24",
+     "bmaid25",
+     "bmaid26"
+    ],
+    "bsmith": [
+     "bsmith09"
+    ],
+    "drunk": [
+     "drunk09"
+    ],
+    "healer": [
+     "healer07"
+    ],
+    "pegboy": [
+     "pegboy09"
+    ],
+    "storyt": [
+     "storyt09"
+    ],
+    "tavown": [
+     "tavown07"
+    ],
+    "witch": [
+     "witch09"
+    ],
+    "izual": [
+     "izual01"
+    ]
+   },
+   "overlap": "Diablo II's Act IV (Izual) and Iblis: Unearthed's planned Izual dungeon. Mods stay independent: this is the Diablo I-era tale, in Old Tristram's realm; Diablo II's Izual and his quest are untouched.",
+   "survives": "the lines (Izual's own line is not in the retail archives)"
+  },
+  {
+   "id": "Q_ANDARIEL",
+   "name": "Lights in the Wood",
+   "assumed": true,
+   "dlvl": 10,
+   "after": "a visit to dungeon level 9",
+   "start": "The townspeople speak of men gone missing and strange lights in the woods outside Tristram (bmaid21-23).",
+   "steps": [
+    "A path opens at the edge of Old Tristram into a small wood (Diablo II's Act I wood tiles: Diablo I has no outdoor set beyond the town), with Andariel and Diablo I succubi."
+   ],
+   "done": "Andariel driven off (killed in this realm; she returns as Diablo II's Act I boss, as the story has it).",
+   "reward": [
+    {
+     "unique": "Pendant of Truth"
+    }
+   ],
+   "speech": {
+    "bmaid": [
+     "bmaid21",
+     "bmaid22",
+     "bmaid23"
+    ],
+    "bsmith": [
+     "bsmith06"
+    ],
+    "drunk": [
+     "drunk06"
+    ],
+    "healer": [
+     "healer04"
+    ],
+    "pegboy": [
+     "pegboy06"
+    ],
+    "storyt": [
+     "storyt06"
+    ],
+    "tavown": [
+     "tavown04"
+    ],
+    "witch": [
+     "witch06"
+    ]
+   },
+   "overlap": "Diablo II's Andariel. Here she is the Diablo I-era succubus; Diablo II's Act I is untouched.",
+   "survives": "the lines"
+  },
+  {
+   "id": "Q_HORAZON",
+   "name": "Horazon's Sanctum",
+   "assumed": true,
+   "dlvl": 14,
+   "after": "a visit to dungeon level 13",
+   "start": "Cain (storyt08) tells of the mage Horazon's hidden sanctum, now held by lieutenants of Azmodan and Belial.",
+   "steps": [
+    "The Hall of Heroes (levels\\l1data\\hero1.dun, hero2.dun) opens off dungeon level 4; its two levers (Diablo I's unused lever objects) open the way down.",
+    "The sanctum, a Hell level at dungeon level 14's strength, holds the Sin Warden and the Lie-Speaker."
+   ],
+   "done": "Both lieutenants dead: the sanctum's vault opens.",
+   "reward": [
+    {
+     "unique": "The Arcane Torc"
+    },
+    {
+     "unique": "Devastator"
+    }
+   ],
+   "speech": {
+    "storyt": [
+     "storyt08"
+    ],
+    "bmaid": [
+     "bmaid07"
+    ],
+    "bsmith": [
+     "bsmith08"
+    ],
+    "drunk": [
+     "drunk08"
+    ],
+    "healer": [
+     "healer06"
+    ],
+    "pegboy": [
+     "pegboy08"
+    ],
+    "tavown": [
+     "tavown06"
+    ],
+    "witch": [
+     "witch08"
+    ],
+    "wlock": [
+     "wlock01"
+    ]
+   },
+   "overlap": "Diablo II's Arcane Sanctuary is Horazon's later refuge; this is an older sanctum.",
+   "survives": "the levers, unused player lines and the townspeople's lines (wlock01, an unknown speaker, is not in the retail archives)"
+  },
+  {
+   "id": "Q_ERRANDS",
+   "name": "Errands",
+   "assumed": true,
+   "dlvl": 0,
+   "repeatable": true,
+   "start": "Griswold, Pepin, Wirt, Ogden and Adria each sometimes ask a small favour (their recorded errand lines); one open errand per townsperson at a time.",
+   "steps": [
+    "Each asks for an item found on the dungeon levels the player has reached: a Crystal Eyepiece (Griswold; often in the Maze, levels\\l1data\\lv1mazea.dun, lv1mazeb.dun, which opens off level 4), a Bundle of Reagents (Adria), a Water Flask filled at a fountain (Pepin), an Old Staff (Ogden), or a book to sell on (Wirt)."
+   ],
+   "done": "Bringing the item back.",
+   "reward": [
+    {
+     "from_lines": "gold, a repair and upgrade of the player's weapon or armour by Griswold (full repair and +10 % maximum durability), potions from Pepin, a spellbook from Adria (her book-making line: a book of a spell the player can read, at the depth they have reached), a book Wirt sells at half price"
+    },
+    {
+     "gold": "Diablo I's 100 x the deepest level reached, x 2.36"
+    }
+   ],
+   "speech": {
+    "bmaid": [
+     "bmaid27",
+     "bmaid28",
+     "bmaid29",
+     "bmaid30"
+    ],
+    "bsmith": [
+     "bsmith27-43"
+    ],
+    "healer": [
+     "healer28-36"
+    ],
+    "pegboy": [
+     "pegboy25-31"
+    ],
+    "tavown": [
+     "tavown26-35"
+    ],
+    "witch": [
+     "witch27-37"
+    ]
+   },
+   "survives": "the lines"
+  }
+ ],
+ "tremain_lines": {
+  "about": "Tremain's eight recordings, in the order The Cutting Room Floor gives his lines, matched by length (the long ones are the long speeches).",
+  "priest00": "greeting (2.8 s)",
+  "priest01": "asks for a champion to save Prince Albrecht from Lazarus (73.6 s)",
+  "priest02": "urges haste (7.7 s)",
+  "priest03": "gives Lightforge (23.1 s)",
+  "priest04": "fears for the prince: a dark power below (24.2 s)",
+  "priest05": "the possessed man and Fleshdoom (76.2 s)",
+  "priest06": "find Fleshdoom, beware Shadowfang (19.6 s)",
+  "priest07": "bring me the sword to destroy (24.2 s)"
+ }
+}

@@ -230,7 +230,9 @@
       "tables/class_sounds.tsv",
       "tables/monster_sounds.tsv",
       "tables/monsters_effective.tsv",
-      "tables/strings.tsv"
+      "tables/strings.tsv",
+      "mod/cut_quests.tsv",
+      "mod/cut_quest_speech.tsv"
     ]
   },
   "strings": "data/local/lng/eng",

@@ -272,6 +272,10 @@ def cmd_trees(a):
                 row.update({"charclass": c["code"], "reqlevel": lv, "passive": 1 if s.get("passive") else "",
                             "kind": s["kind"], "source": s.get("source", ""), "engineNeeds": s.get("engine", ""),
                             "proposed": 1 if s.get("proposed") else "", "does": s["does"]})
+                if s.get("model"):
+                    row["d2Model"] = s["model"]
+                if s.get("art"):
+                    row["d1Art"] = s["art"]
                 for k, x in enumerate(after[:3], 1):
                     row["reqskill%d" % k] = "darkening:" + x
                 out.append(row)
@@ -457,6 +461,108 @@ def cmd_shrines(a):
         print("  problem: " + p_)
 
 
+def cmd_keys(a):
+    """The Darkening's key items (rules/darkening/keys.json) added to the misc table, with their pictures."""
+    import translate_items as ti
+    rules = json.load(open(os.path.join(a.rules, "darkening", "keys.json"), encoding="utf-8"))
+    cq = os.path.join(a.rules, "darkening", "cut_quests.json")
+    if os.path.exists(cq):  # the cut quests' own items come the same way
+        for it in json.load(open(cq, encoding="utf-8")).get("items", []):
+            rules["items"].append({"level": 1, "spawnable": 0, "cost": 0, "routing": "", "from": "cut quest",
+                                   **it})
+    irules = json.load(open(os.path.join(a.rules, "items.json"), encoding="utf-8"))
+    src = os.path.join(a.out, "misc.tsv") if os.path.exists(os.path.join(a.out, "misc.tsv")) else \
+        os.path.join(a.tables, "misc.tsv")
+    misc = [r for r in tsv(src) if r.get("code") not in {k["code"] for k in rules["items"]}]
+    sizes = ti.inventory_sizes(a.d1tables)
+    frames = set()
+    for k in rules["items"]:
+        frame = k["picture"] + 12
+        w, h = sizes.get(frame, (1, 1))
+        misc.append({"name": k["name"], "code": k["code"], "namestr": k["code"], "type": k["type"],
+                     "spawnable": k["spawnable"], "level": k["level"], "levelreq": 0, "cost": k["cost"],
+                     "useable": 0, "version": 100, "invwidth": w, "invheight": h,
+                     "invfile": ti.inv_name(irules, frame), "d1Tooltip": 1, "d1Label": 1, "d1InvFrame": frame,
+                     "darkeningQuest": k["quest"], "darkeningRule": k["routing"], "darkeningFrom": k["from"]})
+        frames.add(frame)
+    n = ti.write_pictures(a.objcurs, frames, a.pictures, irules) if a.objcurs else 0
+    write(os.path.join(a.out, "misc.tsv"), misc)
+    print("%d key and quest items -> %s (%d pictures)" % (len(rules["items"]), a.out, n))
+
+
+def expand_lines(names):
+    """["bsmith27-43", "bsmith11"] -> every file name, the ranges spelled out."""
+    out = []
+    for n in names:
+        m = re.fullmatch(r"([a-z]+)(\d+)-(\d+)", n)
+        if m:
+            w = len(m.group(2))
+            out += ["%s%0*d" % (m.group(1), w, k) for k in range(int(m.group(2)), int(m.group(3)) + 1)]
+        else:
+            out.append(n)
+    return out
+
+
+def cmd_cutquests(a):
+    """Diablo I's cut quests (rules/darkening/cut_quests.json) as the Darkening's quest tables, checked: every
+    reward, monster and item they name exists in the tables, every recording and area in the player's files."""
+    from mpq import MPQ
+    R = json.load(open(os.path.join(a.rules, "darkening", "cut_quests.json"), encoding="utf-8"))
+    uniq = tsv(os.path.join(a.out, "uniqueitems.tsv")) if os.path.exists(os.path.join(a.out, "uniqueitems.tsv")) \
+        else tsv(os.path.join(a.tables, "uniqueitems.tsv"))
+    unames = {u.get("d1Name") or u["index"]: u for u in uniq}
+    mons = {m["Id"] for m in tsv(os.path.join(a.tables, "monstats.tsv"))}
+    misc = tsv(os.path.join(a.out, "misc.tsv")) if os.path.exists(os.path.join(a.out, "misc.tsv")) else []
+    codes = {m["code"] for m in misc}
+    archives = [MPQ(p) for p in a.archives if os.path.exists(p)]
+    problems, quests, speech = [], [], []
+    for m in R["monsters"]:
+        if m["name"] not in mons:
+            problems.append("monster %s not in monstats (run translate_monsters.py)" % m["name"])
+    for it in R["items"]:
+        if it["code"] not in codes:
+            problems.append("item %s (%s) not in misc (run darkening.py keys)" % (it["name"], it["code"]))
+    for ar in R["areas"]:
+        for d in [ar["dun"]] + ([ar["also"]] if ar.get("also") else []):
+            if archives and not any(x.has(d) for x in archives):
+                problems.append("area %s: %s not in the player's archives" % (ar["name"], d))
+    for q in R["quests"]:
+        rewards = []
+        for r in q["reward"]:
+            if "unique" in r:
+                u = unames.get(r["unique"])
+                if not u:
+                    problems.append("%s: reward %s is not a unique" % (q["id"], r["unique"]))
+                rewards.append("%s (req %s)" % (u["index"] if u else r["unique"], u.get("lvl req", "?") if u else "?"))
+            else:
+                rewards.append("; ".join("%s: %s" % kv for kv in r.items()))
+        quests.append({"Id": "darkening:" + q["id"].lower(), "name": q["name"], "assumed": 1 if q.get("assumed") else 0,
+                       "d1DungeonLevel": q["dlvl"], "after": q.get("after", ""), "repeatable": 1 if q.get("repeatable") else 0,
+                       "start": q["start"], "steps": " / ".join(q["steps"]), "done": q["done"],
+                       "reward": " + ".join(rewards), "overlap": q.get("overlap", ""), "survives": q.get("survives", ""),
+                       "ui": "diablo1"})
+        for who, files in q["speech"].items():
+            for f in expand_lines(files):
+                path = os.path.join(a.media, "sfx", "towners", f + ".wav")
+                have = os.path.exists(path)
+                speech.append({"quest": "darkening:" + q["id"].lower(), "speaker": R["speakers"].get(who, who),
+                               "file": "sfx\\towners\\%s.wav" % f, "sound": "darkening:" + f if have else "",
+                               "inFiles": 1 if have else 0})
+    missing = [s for s in speech if not s["inFiles"]]
+    os.makedirs(a.out, exist_ok=True)
+    write(os.path.join(a.out, "cut_quests.tsv"), quests)
+    write(os.path.join(a.out, "cut_quest_speech.tsv"), speech)
+    with open(os.path.join(a.out, "cut_quests_report.txt"), "w", encoding="utf-8") as f:
+        f.write("%d cut quests, %d recorded lines (%d not in the player's files), %d monsters, %d items, %d areas; "
+                "%d problems\n\n" % (len(quests), len(speech), len(missing), len(R["monsters"]), len(R["items"]),
+                                     len(R["areas"]), len(problems)))
+        for q in quests:
+            f.write("  %-26s dlvl %2s  %s\n" % (q["name"], q["d1DungeonLevel"], q["reward"]))
+        f.write("\nNot in the player's files: %s\n" % (", ".join(s["file"].split("\\")[-1] for s in missing) or "none"))
+        f.write("\nProblems:\n" + ("".join("  %s\n" % p for p in problems) or "  none\n"))
+    print(open(os.path.join(a.out, "cut_quests_report.txt"), encoding="utf-8").read())
+
+
 def cmd_elixirs(a):
     rules = json.load(open(os.path.join(a.rules, "darkening", "elixirs.json"), encoding="utf-8"))
     misc = tsv(os.path.join(a.tables, "misc.tsv"))
@@ -513,6 +619,19 @@ def main():
     sh.add_argument("--d1tables", default="out/tables", help="layer 1 tables")
     sh.add_argument("--rules", default=os.path.join(HERE, "..", "rules"))
     sh.add_argument("--out", default="out/d2/mod")
+    k = sub.add_parser("keys")
+    k.add_argument("--tables", default="out/d2/tables", help="layer 2 tables")
+    k.add_argument("--d1tables", default="out/tables/hellfire", help="layer 1 tables (the inventory sizes)")
+    k.add_argument("--objcurs", default="out/d2/data/inv", help="the converted inventory pictures")
+    k.add_argument("--pictures", default="out/d2", help="where darkening\\inv\\*.dc6 go")
+    k.add_argument("--rules", default=os.path.join(HERE, "..", "rules"))
+    k.add_argument("--out", default="out/d2/mod")
+    cq = sub.add_parser("cutquests")
+    cq.add_argument("--tables", default="out/d2/tables", help="layer 2 tables")
+    cq.add_argument("--media", default="out/d2/media", help="the extracted sounds")
+    cq.add_argument("--archives", nargs="*", default=[], help="Diablo I's archives, to check the areas")
+    cq.add_argument("--rules", default=os.path.join(HERE, "..", "rules"))
+    cq.add_argument("--out", default="out/d2/mod")
     el = sub.add_parser("elixirs")
     el.add_argument("--game", default="hellfire", choices=("diablo", "hellfire"))
     el.add_argument("--tables", default="out/d2/tables", help="layer 2 tables")
@@ -521,7 +640,8 @@ def main():
     el.add_argument("--out", default="out/d2/mod")
     a = ap.parse_args()
     {"drops": cmd_drops, "trees": cmd_trees, "uniques": cmd_uniques, "books": cmd_books,
-     "shrines": cmd_shrines, "elixirs": cmd_elixirs}[a.cmd](a)
+     "shrines": cmd_shrines, "elixirs": cmd_elixirs, "keys": cmd_keys,
+     "cutquests": cmd_cutquests}[a.cmd](a)
 
 
 if __name__ == "__main__":

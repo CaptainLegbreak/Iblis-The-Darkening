@@ -538,8 +538,39 @@ def unique_group(item):
     return "jewellery"
 
 
+def inventory_sizes(src):
+    """Diablo I's inventory size of each picture (InvItemWidth / InvItemHeight, pixels, by cursor number), in
+    28-pixel squares, as Diablo II's invwidth and invheight."""
+    arr = os.path.join(src, "arrays")
+    try:
+        w = {num(r["i0"]): num(r["value"]) for r in tsv(os.path.join(arr, "InvItemWidth.tsv"))}
+        h = {num(r["i0"]): num(r["value"]) for r in tsv(os.path.join(arr, "InvItemHeight.tsv"))}
+    except FileNotFoundError:
+        return {}
+    return {k: (max(1, w[k] // 28), max(1, h.get(k, 28) // 28)) for k in w if w[k]}
+
+
+def cut_uniques(path):
+    """rules/darkening/cut_items.json (and the cut quests' uniques) -> rows shaped like Diablo I's unique table."""
+    if not os.path.exists(path):
+        return []
+    out = []
+    data = json.load(open(path, encoding="utf-8"))
+    quests = os.path.join(os.path.dirname(path), "cut_quests.json")  # the cut quests' uniques come the same way
+    more = json.load(open(quests, encoding="utf-8")).get("uniques", []) if os.path.exists(quests) else []
+    for it in data["items"] + more:
+        pw = it["powers"] + ([["INVCURS", it["picture"], 0]] if it.get("picture") is not None else [])
+        u = {"name": it["name"], "uniqueBaseItem": it["base"], "minLevel": str(it["level"]),
+             "value": str(it["value"]), "powerCount": str(len(pw)),
+             "d1Restored": it.get("hellfire") or ("cut quest " + it["quest"] if it.get("quest") else "")}
+        for k, (p, v1, v2) in enumerate(pw):
+            u.update({"power%d" % k: p, "power%d.value1" % k: str(v1), "power%d.value2" % k: str(v2)})
+        out.append(u)
+    return out
+
+
 def unique_rows(uniques, items, codes, rows_by_code, bases, rules, powers, ufit, d2_unique_names, report,
-                drop_anims):
+                drop_anims, restored=()):
     bal, nm = rules["balance"], rules["naming"]
     al = bal["aliases"]
     by_ubase = {}
@@ -556,8 +587,14 @@ def unique_rows(uniques, items, codes, rows_by_code, bases, rules, powers, ufit,
         us = sorted(us, key=lambda u: (num(u["value"]), num(u["minLevel"])))
         for k, u in enumerate(us):
             ranks[u["name"]] = k / max(1, len(us) - 1)
+    # restored items take the rank their price earns among Diablo I's own, without moving Diablo I's
+    for u in restored:
+        i = by_ubase.get(u["uniqueBaseItem"])
+        vals = sorted(num(x["value"]) for x in groups[unique_group(items[i] if i is not None else None)])
+        below = sum(1 for v in vals if v < num(u["value"]))
+        ranks[u["name"]] = min(1.0, max(0.0, (below - 0.5) / max(1, len(vals) - 1)))
     rows = []
-    for u in uniques:
+    for u in list(uniques) + list(restored):
         i = by_ubase.get(u["uniqueBaseItem"])
         where = "unique " + u["name"]
         powers_list = [(u.get("power%d" % p, ""), num(u["power%d.value1" % p]), num(u["power%d.value2" % p]))
@@ -593,6 +630,8 @@ def unique_rows(uniques, items, codes, rows_by_code, bases, rules, powers, ufit,
         for n, (c, par, lo, hi) in enumerate(mods, 1):
             row.update({"prop%d" % n: c, "par%d" % n: par, "min%d" % n: lo, "max%d" % n: hi})
         inv = [v1 for pw, v1, _ in powers_list if pw == "INVCURS"]
+        if u.get("d1Restored"):
+            row["d1Restored"] = u["d1Restored"]
         row.update(d1Name=u["name"], d1UniqueBase=u["uniqueBaseItem"], d1Level=u["minLevel"], d1Value=u["value"],
                    d1Tier=rules["tiers"]["line"][tier], d1PowerRank=round(ranks[u["name"]], 3), d1Tooltip=1)
         if inv:
@@ -751,6 +790,12 @@ def main():
 
     drop_anims = load_drop_anims(src)
     tables, codes, rows_by_code = base_rows(items, rules, mrules, factors, bases, frame_of, drop_anims)
+    sizes = inventory_sizes(src)
+    for rows in tables.values():
+        for r in rows:
+            f = frame_of(r.get("d1Graphic", ""))
+            if f is not None and f in sizes:
+                r["invwidth"], r["invheight"] = sizes[f]
     d1_pre, d1_suf = tsv(os.path.join(src, "item_prefixes.tsv")), tsv(os.path.join(src, "item_suffixes.tsv"))
     tohit = {int(k): v for k, v in rules["powers"]["tohit_damp"].items() if k.isdigit()}
     fitted, fit_n = fit_namesake_scales(rules["powers"], a.game, d1_pre + d1_suf, d2_affixes, tohit)
@@ -767,8 +812,9 @@ def main():
     prefixes = affix_rows(d1_pre, rules, mrules, powers, curves, "prefix", report, d2_aff_by_name, req_ratio)
     suffixes = affix_rows(d1_suf, rules, mrules, powers, curves, "suffix", report, d2_aff_by_name, req_ratio)
     d2_unique_names = {norm(u["index"]) for u in d2_uniques if u.get("index")}
+    restored = cut_uniques(os.path.join(HERE, "..", "rules", "darkening", "cut_items.json")) if a.game == "hellfire" else []
     uniques = unique_rows(tsv(os.path.join(src, "unique_items.tsv")), items, codes, rows_by_code, bases, rules,
-                          powers, ufit, d2_unique_names, report, drop_anims)
+                          powers, ufit, d2_unique_names, report, drop_anims, restored)
     automagic = automagic_rows(rules, tables["weapons"])
     audit = namesake_audit(uniques, d2_uniques, rules)
     tcs = treasure_rows(rules["treasure_classes"], {

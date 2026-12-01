@@ -1,0 +1,8 @@
+{
+  "about": "The Darkening's key items: items with no Diablo I original that open its content. The Black Reliquary (Drive: BLACK_RELIQUARY_OLD_TRISTRAM_ROUTING_SPEC.md): while it is in the player's own backpack, the Cairn Stones' red portal leads that player to Old Tristram instead of Tristram; never consumed; given once per eligible character by the Countess through the Darkening's own quest, with duplicate protection and controlled reacquisition. Its picture is Diablo I's unused relic, picture 46 (owner, 2026-12-01; rules/unused_art.json). Read by tools/darkening.py keys, which adds it to the misc table.",
+  "items": [
+    {"code": "drq", "name": "Black Reliquary", "picture": 46, "type": "ques", "level": 1, "spawnable": 0, "cost": 0,
+     "quest": "darkening:black_reliquary", "routing": "Cairn Stones portal -> Old Tristram while carried in the backpack",
+     "from": "the Countess, once per eligible character (Iblis quest namespace; Act I's quests untouched)", "consumed": false}
+  ]
+}

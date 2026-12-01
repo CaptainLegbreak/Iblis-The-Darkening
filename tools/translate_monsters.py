@@ -358,6 +358,25 @@ def main():
         row["d1Base"] = base["name"]
         rows.append(row)
 
+    # the cut quests' monsters (rules/darkening/cut_quests.json): bosses built on a Diablo I family, at the
+    # area level of the dungeon level they stand on, like Diablo I's own uniques
+    cq = os.path.join(os.path.dirname(a.rules), "darkening", "cut_quests.json")
+    restored = json.load(open(cq, encoding="utf-8")).get("monsters", []) if os.path.exists(cq) and a.game == "hellfire" else []
+    by_name = {m["name"]: k for k, m in enumerate(monsters)}
+    for u in restored:
+        k = by_name.get(u["base"])
+        if k is None:
+            raise SystemExit("cut quest monster %s: no Diablo I monster %r" % (u["name"], u["base"]))
+        m = dict(monsters[k])
+        m["hitPointsMinimum"] = m["hitPointsMaximum"] = str(u["hp"])
+        m["minDamage"], m["maxDamage"] = str(u["damage"][0]), str(u["damage"][1])
+        lvl = avg.get(u["dlvl"], eff[k])
+        row = translate(rules, curves, med, m,
+                        lambda d, l=lvl: min(rules["level_map"][d]["max"], map_level(rules, l, d) + bonus[d]),
+                        row_id(u["name"]), u["name"], boss=True)
+        row.update(d1Base=monsters[k]["name"], d1Restored="cut quest " + u["quest"], d1DungeonLevel=u["dlvl"])
+        rows.append(row)
+
     for r in rows:
         target = rules["anchors"]["rows"].get(r["NameStr"])
         if target:
@@ -368,7 +387,8 @@ def main():
     write(os.path.join(a.out, "darkening_levels.tsv"), areas)
     write(os.path.join(a.out, "monstats.tsv"), rows)
     write(os.path.join(a.out, "monsters_effective.tsv"), [effective(r, lvl_table) for r in rows])
-    print("%d monsters, %d uniques, %d dungeon levels -> %s" % (len(monsters), len(uniques), len(areas), a.out))
+    print("%d monsters, %d uniques, %d restored, %d dungeon levels -> %s" % (
+        len(monsters), len(uniques), len(restored), len(areas), a.out))
     for r in areas:
         print("  %-12s Diablo I monster level %4.1f -> Normal %2d, Nightmare %2d, Hell %2d" % (
             r["Area"], r["d1MonsterLevel"], r["MonLvl1Ex"], r["MonLvl2Ex"], r["MonLvl3Ex"]))

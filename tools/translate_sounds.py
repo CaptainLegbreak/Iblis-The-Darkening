@@ -85,6 +85,22 @@ def main():
             continue
         if s.get("path"):
             by_index[i] = add(s["path"], s.get("flags", ""))
+    # the cut quests' recorded lines (rules/darkening/cut_quests.json): never in Diablo I's sound table
+    cut, before = 0, len(rows)
+    cq = os.path.join(os.path.dirname(a.rules), "darkening", "cut_quests.json")
+    if os.path.exists(cq):
+        for q in json.load(open(cq, encoding="utf-8"))["quests"]:
+            for files in q["speech"].values():
+                for f in files:
+                    m = re.fullmatch(r"([a-z]+)(\d+)-(\d+)", f)
+                    names = ["%s%0*d" % (m.group(1), len(m.group(2)), k) for k in
+                             range(int(m.group(2)), int(m.group(3)) + 1)] if m else [f]
+                    for n in names:
+                        path = "Sfx\\Towners\\%s.wav" % n
+                        if have(path):  # most are already rows: Diablo I's table lists recordings it never plays
+                            add(path, "Stream")
+                            cut += 1
+    cut_new = len(rows) - before
     # monsters
     M = R["monsters"]
     mons = tsv(os.path.join(src, "monsters.tsv"))
@@ -165,8 +181,9 @@ def main():
     with open(os.path.join(a.out, "sounds_report.txt"), "w", encoding="utf-8") as f:
         f.write("%d sounds (%d from Diablo I's table, %d monster takes), %d monster sound sets for %d monsters, "
                 "%d items with sounds, %d of %d text lines spoken, %d voice events; %d sounds the game never shipped "
-                "left silent\n" % (len(rows), len(by_index), len(rows) - len(by_index), len(monsounds), len(mon_map),
-                                   len(item_rows), spoken, len(text_rows), len(voice_rows), silent))
+                "left silent; %d cut quest lines\n" % (len(rows), len(by_index), len(rows) - len(by_index) - cut_new,
+                                                       len(monsounds), len(mon_map), len(item_rows), spoken,
+                                                       len(text_rows), len(voice_rows), silent, cut))
         for v in voice_rows:
             f.write("  %-20s %-12s %s\n" % (v["class"], v["event"], v["sounds"]))
         f.write("\nProblems:\n" + ("".join("  %s\n" % p for p in problems[:50]) or "  none\n"))

@@ -459,9 +459,32 @@ player's machine; nothing it produces is committed (README, "No game files").
      excel/renames.txt). Now: 0 problems. The report lists what the engine must provide: the missiles', objects'
      and monster AI's Darkening functions, the Darkening act, new item properties (life to mana, the jesters'
      random effect...), the object art tokens, and more than Diablo II's seven classes.
-   - Next in layer 3: the Black Reliquary item waits for the owner's choice of picture
-     (2026-12-01: later; recommended a Diablo I quest tome darkened with Diablo I's own colour tables, so the
-     key reads as Diablo I and needs no D2R files).
+   - **Diablo I's unused content, restored (owner, 2026-12-01).** 60 of Diablo I's and Hellfire's 228 inventory
+     pictures are used by no item and no code; `rules/unused_art.json` lists them (index, look, Hellfire's source
+     name, what the Darkening gives them) and `tools/unused_art.py` finds them again in the player's files and
+     draws the sheet. What uses them now:
+     - **The Black Reliquary: done (`rules/darkening/keys.json`, `darkening.py keys`).** Picture 46 (owner's
+       pick), the key of the routing spec (Drive: BLACK_RELIQUARY_OLD_TRISTRAM_ROUTING_SPEC.md), as a misc row.
+     - **Hellfire's 25 cut items: done (`rules/darkening/cut_items.json`).** Pictures and source names survive
+       (ITEM_MANARING, the Decay and Devastation families...); each is designed in Diablo I's terms (base,
+       powers, price) and balanced by `translate_items.py` exactly as Diablo I's uniques: the rank its price
+       earns among them (without moving theirs) sets Diablo II's requirement and level.
+     - **The Sorcerer's Sentinel and Mind Mace: done (`rules/darkening/classes.json`, kind "restored").**
+       Diablo I's two cut spells whose graphics survive (sentup/sentfr/sentout, mindmace); Arcana rows 3 and 1,
+       with the other designed tree skills to balance.
+     - **Diablo I's cut quests: designed and checked (`rules/darkening/cut_quests.json`,
+       `darkening.py cutquests`).** The Strange Map (its countdown frames and doom.smk), the Butcher's old
+       chamber (rnd5.dun, fbutch3.smk), the worm lair (lair.dun, the never-placed Wyrms), Wirt's treasure map,
+       Shadowfang with the cut priest Tremain (his eight recordings), Tremain's Lightforge beside Lazarus's
+       quest, the Island of the Sunless Sea, Izual and Azurewrath, Andariel in the woods, Horazon's sanctum
+       (through the Hall of Heroes, hero1/2.dun) and the townspeople's errands (the Maze). Their six bosses
+       are made by `translate_monsters.py` at the area level of where they stand; their three uniques and six
+       items go through the same balancing; 148 of 150 recorded lines are in the player's files (Izual's and
+       an unknown speaker's are not). Open for the owner: how the cut lines get their words (they were never
+       written into the text table: recommended, transcribing the player's own recordings at build time,
+       never committed), Tremain's art (none in the retail archives) and Izual's (Diablo II's own?).
+     - **Inventory sizes: fixed.** Diablo I's items had no invwidth/invheight; they now take Diablo I's own
+       (InvItemWidth / InvItemHeight).
    - **Attribute caps (owner agreed, 2026-12-01):** Diablo I's per-class caps stay unenforced; Diablo II's items
      and requirements assume uncapped attributes. Diablo I's permanent gains are bounded per difficulty instead
      (elixirs, shrines, the Fountain of Tears).

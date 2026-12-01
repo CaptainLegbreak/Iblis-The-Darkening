@@ -1,0 +1,258 @@
+{
+ "about": "Diablo I's and Hellfire's inventory pictures that no item and no line of the game's code uses (60 of 228), kept as a list for the Darkening and other Iblis work (owner, 2026-12-01). Numbers are Diablo I's item picture index (its cursor graphic minus the 12 cursors): 0-167 are data\\inv\\objcurs.cel frames 11-178 (counted from 0), 168 on are Hellfire's data\\inv\\objcurs2.cel frames index - 168, the numbers Hellfire's source uses for its ITEM_ names. Labels and descriptions only; tools/unused_art.py finds the unused pictures again in the player's own files, checks this list against them and draws the sheet (out/previews/unused_item_pictures.png). 'use' is what the Darkening gives a picture; pictures without one are free.",
+ "code_sets": {
+  "about": "Pictures Diablo I's code sets without an item row naming them (gold piles, players' ears, the spellbooks' colours), so they count as used.",
+  "indices": [
+   4,
+   5,
+   6,
+   19,
+   20,
+   21,
+   86,
+   87,
+   88,
+   168
+  ]
+ },
+ "pictures": {
+  "2": {
+   "looks": "scroll, red ribbon, tan paper",
+   "use": "Wirt's Old Map (cut quest item)"
+  },
+  "3": {
+   "looks": "scroll, blue ribbon, grey paper"
+  },
+  "7": {
+   "looks": "plain gold band"
+  },
+  "16": {
+   "looks": "round potion, red and blue bands"
+  },
+  "22": {
+   "looks": "engraved gold sphere"
+  },
+  "23": {
+   "looks": "engraved gold box"
+  },
+  "24": {
+   "looks": "engraved gold pyramid"
+  },
+  "26": {
+   "looks": "red orb"
+  },
+  "27": {
+   "looks": "blue cut cube",
+   "use": "Crystal Eyepiece (errand item)"
+  },
+  "28": {
+   "looks": "orange pyramid crystal"
+  },
+  "29": {
+   "looks": "thin dark vial",
+   "use": "Bundle of Reagents (errand item)"
+  },
+  "41": {
+   "looks": "gold clawed glove"
+  },
+  "42": {
+   "looks": "pale horn or tusk"
+  },
+  "43": {
+   "looks": "small grey cylinder"
+  },
+  "46": {
+   "looks": "ornate red and blue relic with a dark centre",
+   "use": "Black Reliquary (owner, 2026-12-01)"
+  },
+  "47": {
+   "looks": "gold amulet, blue stone"
+  },
+  "48": {
+   "looks": "dark ribbon charm, red stone"
+  },
+  "49": {
+   "looks": "brown leather scrap"
+  },
+  "52": {
+   "looks": "brown flask",
+   "use": "Water Flask (errand item)"
+  },
+  "55": {
+   "looks": "silver spike on a red base"
+  },
+  "69": {
+   "looks": "bone club, red wrap"
+  },
+  "71": {
+   "looks": "wooden stake, red binding"
+  },
+  "73": {
+   "looks": "slender sword, winged gold guard",
+   "use": "Azurewrath (cut quest unique)"
+  },
+  "74": {
+   "looks": "dark serrated sword",
+   "use": "Shadowfang (cut quest unique, rules/darkening/cut_quests.json)"
+  },
+  "84": {
+   "looks": "horned helm"
+  },
+  "94": {
+   "looks": "red tunic"
+  },
+  "100": {
+   "looks": "dark blue tower shield, gold trim"
+  },
+  "115": {
+   "looks": "round steel shield, bosses"
+  },
+  "120": {
+   "looks": "recurved long bow"
+  },
+  "125": {
+   "looks": "skull staff, blue orb",
+   "use": "Old Staff (errand item)"
+  },
+  "130": {
+   "looks": "three-headed flail"
+  },
+  "139": {
+   "looks": "red mail shirt"
+  },
+  "145": {
+   "looks": "black reflex bow"
+  },
+  "156": {
+   "looks": "ornate axe, red jewel"
+  },
+  "169": {
+   "looks": "gold ring, blue stone",
+   "hellfire": "ITEM_MANARING",
+   "use": "Wellspring (restored Hellfire unique, rules/darkening/cut_items.json)"
+  },
+  "171": {
+   "looks": "silver cross pendant, red stone",
+   "hellfire": "ITEM_NECMAGIC",
+   "use": "The Arcane Torc (restored Hellfire unique, rules/darkening/cut_items.json)"
+  },
+  "172": {
+   "looks": "gold pendant, red stone",
+   "hellfire": "ITEM_NECHEALTH",
+   "use": "Heartsblood Pendant (restored Hellfire unique, rules/darkening/cut_items.json)"
+  },
+  "174": {
+   "looks": "striped band",
+   "hellfire": "ITEM_RINGGROUND",
+   "use": "Grounding Band (restored Hellfire unique, rules/darkening/cut_items.json)"
+  },
+  "175": {
+   "looks": "gold pentagram pendant",
+   "hellfire": "ITEM_AMULPROT",
+   "use": "The Warding Pentacle (restored Hellfire unique, rules/darkening/cut_items.json)"
+  },
+  "178": {
+   "looks": "pendant, blue-white stone",
+   "hellfire": "ITEM_NECTRUTH",
+   "use": "Pendant of Truth (restored Hellfire unique, rules/darkening/cut_items.json)"
+  },
+  "182": {
+   "looks": "coiled copper ring",
+   "hellfire": "ITEM_RINGCOPPER",
+   "use": "Coiled Copper (restored Hellfire unique, rules/darkening/cut_items.json)"
+  },
+  "185": {
+   "looks": "silver star pendant",
+   "hellfire": "ITEM_NECPURIFY",
+   "use": "Star of Purity (restored Hellfire unique, rules/darkening/cut_items.json)"
+  },
+  "201": {
+   "looks": "bright long sword",
+   "hellfire": "ITEM_SWORDGLAM",
+   "use": "The Glimmering Blade (restored Hellfire unique, rules/darkening/cut_items.json)"
+  },
+  "202": {
+   "looks": "saw-edged sword",
+   "hellfire": "ITEM_SWORDSERR",
+   "use": "The Sawtooth (restored Hellfire unique, rules/darkening/cut_items.json)"
+  },
+  "207": {
+   "looks": "jester's staff",
+   "hellfire": "ITEM_STAFJESTER",
+   "use": "The Jester's Rod (restored Hellfire unique, rules/darkening/cut_items.json)"
+  },
+  "208": {
+   "looks": "gold staff, blue crystal",
+   "hellfire": "ITEM_STAFMANA",
+   "use": "Fount of Mana (restored Hellfire unique, rules/darkening/cut_items.json)"
+  },
+  "211": {
+   "looks": "double-bladed axe",
+   "hellfire": "ITEM_AXEANCIENT",
+   "use": "The Ancient Edge (restored Hellfire unique, rules/darkening/cut_items.json)"
+  },
+  "212": {
+   "looks": "spiked club",
+   "hellfire": "ITEM_CLUBCARNAG",
+   "use": "Carnage (restored Hellfire unique, rules/darkening/cut_items.json)"
+  },
+  "213": {
+   "looks": "black flanged mace",
+   "hellfire": "ITEM_MACEDARK",
+   "use": "Nightfall (restored Hellfire unique, rules/darkening/cut_items.json)"
+  },
+  "214": {
+   "looks": "bone club, rotted red",
+   "hellfire": "ITEM_CLUBDECAY",
+   "use": "Grave Cudgel (restored Hellfire unique, rules/darkening/cut_items.json)"
+  },
+  "215": {
+   "looks": "bone axe, rotted red",
+   "hellfire": "ITEM_AXEDECAY",
+   "use": "Bonerot (restored Hellfire unique, rules/darkening/cut_items.json)"
+  },
+  "216": {
+   "looks": "spine sword",
+   "hellfire": "ITEM_SWRDDECAY",
+   "use": "Spinecutter (restored Hellfire unique, rules/darkening/cut_items.json)"
+  },
+  "217": {
+   "looks": "bone mace, rotted red",
+   "hellfire": "ITEM_MACEDECAY",
+   "use": "Marrowmaul (restored Hellfire unique, rules/darkening/cut_items.json)"
+  },
+  "218": {
+   "looks": "bone staff, rotted red",
+   "hellfire": "ITEM_STAFDECAY",
+   "use": "The Withered Staff (restored Hellfire unique, rules/darkening/cut_items.json)"
+  },
+  "220": {
+   "looks": "studded club",
+   "hellfire": "ITEM_CLUBOUCH",
+   "use": "The Ouch (restored Hellfire unique, rules/darkening/cut_items.json)"
+  },
+  "221": {
+   "looks": "dark sword, red jewel",
+   "hellfire": "ITEM_SWRDDEVAST",
+   "use": "Devastator (restored Hellfire unique, rules/darkening/cut_items.json)"
+  },
+  "222": {
+   "looks": "jewelled axe",
+   "hellfire": "ITEM_AXEDEVAST",
+   "use": "Ruinbringer (restored Hellfire unique, rules/darkening/cut_items.json)"
+  },
+  "223": {
+   "looks": "black morning star",
+   "hellfire": "ITEM_MORNDEVAST",
+   "use": "Starfall (restored Hellfire unique, rules/darkening/cut_items.json)"
+  },
+  "224": {
+   "looks": "black flanged mace, gold",
+   "hellfire": "ITEM_MACEDEVAST",
+   "use": "Calamity (restored Hellfire unique, rules/darkening/cut_items.json)"
+  },
+  "227": {
+   "looks": "empty frame"
+  }
+ }
+}

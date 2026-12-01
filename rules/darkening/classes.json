@@ -1,5 +1,5 @@
 {
- "about": "Layer 3: the four Darkening classes' two trees each (IBLIS_CLASS_SKILLS.md §8, 2026-11-12; Darkening and Scions 2026-11-20 §2; owner decisions to 2026-11-30). Read by tools/darkening.py trees. Each tree is Diablo II's page: six rows, unlocked at the levels in 'rows', three columns. A skill's required level is its row's level; 'after' are its prerequisites (Diablo II's arrows, at most three). Kinds: 'spell' is a Diablo I or Hellfire spell whose numbers come from layer 2 (rules/spells.json); 'monster' is taken from a Diablo I or Hellfire monster; 'new' and 'inspired' are the design's own (inspired: the idea of a later Diablo game, renamed). Only spells have numbers yet; the rest are balanced in mod work (owner, 2026-11-20). Placement within rows and the prerequisite arrows are this file's proposal (2026-11-30); the skills and their rows are the design's. The design's five proposed moves out of the book are decided (owner, 2026-12-01): Etherealize is the Warrior's, Lightning Wall and Ring of Fire the Rogue's, Mana and the Magi the Monk's, so the book's healing and defensive power sits in class trees, where it is balanced per class.",
+ "about": "Layer 3: the four Darkening classes' two trees each (IBLIS_CLASS_SKILLS.md §8, 2026-11-12; Darkening and Scions 2026-11-20 §2; owner decisions to 2026-11-30). Read by tools/darkening.py trees. Each tree is Diablo II's page: six rows, unlocked at the levels in 'rows', three columns. A skill's required level is its row's level; 'after' are its prerequisites (Diablo II's arrows, at most three). Kinds: 'spell' is a Diablo I or Hellfire spell whose numbers come from layer 2 (rules/spells.json); 'monster' is taken from a Diablo I or Hellfire monster; 'new' and 'inspired' are the design's own (inspired: the idea of a later Diablo game, renamed). Only spells have numbers yet; the rest are balanced in mod work (owner, 2026-11-20). Placement within rows and the prerequisite arrows are this file's proposal (2026-11-30); the skills and their rows are the design's. The design's five proposed moves out of the book are decided (owner, 2026-12-01): Etherealize is the Warrior's, Lightning Wall and Ring of Fire the Rogue's, Mana and the Magi the Monk's, so the book's healing and defensive power sits in class trees, where it is balanced per class. kind 'restored': a cut Diablo I spell with no spell data, only its graphics (owner, 2026-12-01: Sentinel and Mind Mace for the Sorcerer); designed and balanced like the other new skills.",
  "rows": [
   1,
   6,
@@ -556,6 +556,16 @@
      },
      {
       "row": 1,
+      "col": 2,
+      "skill": "Mind Mace",
+      "kind": "restored",
+      "source": "Diablo I's cut Mind Mace (missiles\\mindmace: the spinning mace is all that survived)",
+      "model": "Blessed Hammer",
+      "art": "mindmace",
+      "does": "A spectral mace of force spins out from him in a widening spiral, crushing whatever it passes. Restored (owner, 2026-12-01): a cut Diablo I spell whose spinning-mace graphic survived."
+     },
+     {
+      "row": 1,
       "col": 3,
       "skill": "Stone Curse",
       "kind": "spell",
@@ -589,6 +599,19 @@
        "Lich Orb"
       ],
       "does": "Releases fire-breathing bats."
+     },
+     {
+      "row": 3,
+      "col": 2,
+      "skill": "Sentinel",
+      "kind": "restored",
+      "source": "Diablo I's cut Sentinel (missiles\\sentup, sentfr, sentout: rising, firing, fading)",
+      "model": "Hydra",
+      "art": "sentup,sentfr,sentout",
+      "after": [
+       "Elemental"
+      ],
+      "does": "Raises a floating eye where he points that hurls fireballs at nearby enemies until it fades; one at a time, more fireballs and a longer watch with rank. Restored (owner, 2026-12-01): a cut Diablo I spell whose graphics survived."
      },
      {
       "row": 3,
