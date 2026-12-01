@@ -421,11 +421,13 @@ player's machine; nothing it produces is committed (README, "No game files").
    2026-12-01) is a per-character option with two switches, any combination: in the Darkening's areas and in
    Diablo II's. Defaults: the Darkening classes have it everywhere; other classes in Old Tristram and its
    dungeons. Diablo I's panel lacks Diablo II's gloves, belt and boots and holds 2 x 3 in the hands where Diablo
-   II needs 2 x 4, so `tools/classic_inventory.py` (layout in `rules/inventory.json`) lengthens Diablo I's panel
-   to Diablo II's height with its own stone, grows the hand frames a row, cuts the new slots' frames from Diablo
-   I's own frames (every pixel Diablo I's) and writes the panels (out/d2/data/inv/classic/) and the layout in
-   Diablo II's inventory.txt columns (inventory_classic.tsv). A first pass: the added stone band is mirrored
-   Diablo I stone and wants a hand-finished art pass. Still to place: the weapon-swap tabs, the gold count, the
+   II needs 2 x 4, so `tools/classic_inventory.py` (layout in `rules/inventory.json`) rearranges the slots inside
+   Diablo I's own panel, at its own size and on its own stone: head, amulet and body stay put; the hands, grown
+   to 2 x 4, move up to the top corners; gloves and boots take the hands' old place below them; the belt sits
+   under the body with a ring on each side. The new frames are cut from Diablo I's own (every pixel Diablo
+   I's), for the default panel and Hellfire's Rogue and Sorcerer panels; it writes the panels
+   (out/d2/data/inv/classic/) and the layout in Diablo II's inventory.txt columns (inventory_classic.tsv).
+   (A first try lengthened the panel with mirrored stone; the owner found it bad, 2026-12-01.) Still to place: the weapon-swap tabs, the gold count, the
    close button, the belt's rows (Diablo I's belt is eight slots in the control panel), and Diablo II's item
    pictures on Diablo I's 28-pixel cells. The data marks what is Diablo I's (ui = diablo1 on townspeople and shops);
    the screens themselves are engine work, drawn from the converted interface art (`tools/convert_ui.py`).

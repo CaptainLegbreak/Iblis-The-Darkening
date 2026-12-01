@@ -1,5 +1,5 @@
 {
-  "about": "The classic (Diablo I) inventory (owner, 2026-12-01): an options toggle, per character, that shows Diablo I's inventory panel; on everywhere by default for the Darkening classes, and in Old Tristram and its dungeons for every other class. Diablo I's panel lacks slots Diablo II has (gloves, belt, boots) and its hands hold 2 x 3 where Diablo II's hold 2 x 4, so the panel is extended with Diablo I's own art. Read by tools/classic_inventory.py. Positions are in panel pixels (the panel's left edge at x panel_x on a 640 x 480 screen); slot cells are 28 pixels, as Diablo I's.",
+  "about": "The classic (Diablo I) inventory (owner, 2026-12-01): an options toggle, per character, that shows Diablo I's inventory panel; on everywhere by default for the Darkening classes, and in Old Tristram and its dungeons for every other class. Diablo I's panel lacks slots Diablo II has (gloves, belt, boots) and its hands hold 2 x 3 where Diablo II's hold 2 x 4, so its slots are rearranged inside Diablo I's own panel (same size, same stone), with the new frames cut from Diablo I's. Read by tools/classic_inventory.py. Positions are in panel pixels (the panel's left edge at x panel_x on a 640 x 480 screen); slot cells are 28 pixels, as Diablo I's.",
   "panels": [
     "inv",
     "inv_rog",
@@ -8,10 +8,10 @@
   "panel_x": 320,
   "cell": 28,
   "grid_box": 29,
-  "height": 441,
+  "height": 352,
   "frame_margin": 3,
   "grid_band_from": 210,
-  "band_overlap": 3,
+  "band_overlap": 0,
   "border": 6,
   "border_rows": [
     100,
@@ -94,58 +94,58 @@
     },
     "hand_left": {
       "x": 17,
-      "y": 76,
+      "y": 12,
       "w": 2,
       "h": 4,
       "frame": "hand4"
     },
     "hand_right": {
       "x": 247,
-      "y": 76,
+      "y": 12,
       "w": 2,
       "h": 4,
       "frame": "hand4"
     },
-    "belt": {
-      "x": 132,
-      "y": 172,
-      "w": 2,
-      "h": 1,
-      "frame": "box2x1"
-    },
-    "ring_left": {
-      "x": 98,
-      "y": 172,
-      "w": 1,
-      "h": 1,
-      "frame": "ring"
-    },
-    "ring_right": {
-      "x": 194,
-      "y": 172,
-      "w": 1,
-      "h": 1,
-      "frame": "ring"
-    },
     "gloves": {
       "x": 17,
-      "y": 212,
+      "y": 134,
       "w": 2,
       "h": 2,
       "frame": "box2x2"
     },
     "boots": {
       "x": 247,
-      "y": 212,
+      "y": 134,
       "w": 2,
       "h": 2,
       "frame": "box2x2"
+    },
+    "belt": {
+      "x": 132,
+      "y": 169,
+      "w": 2,
+      "h": 1,
+      "frame": "box2x1"
+    },
+    "ring_left": {
+      "x": 98,
+      "y": 169,
+      "w": 1,
+      "h": 1,
+      "frame": "ring"
+    },
+    "ring_right": {
+      "x": 194,
+      "y": 169,
+      "w": 1,
+      "h": 1,
+      "frame": "ring"
     }
   },
   "missing": {
     "about": "What Diablo I's inventory has no art or place for, to settle in the engine work: the weapon-swap tabs (Diablo II's I / II), the gold count and its drop button (Diablo I keeps gold as items in the grid), the close button, the belt's rows above the control panel (Diablo I's belt is eight slots in the panel itself; Diablo II's belts hold 4 to 16), and Diablo II item pictures drawn on 28-pixel cells (they are made for 29)."
   },
-  "classic_slots_about": "Where each slot sits in the classic panel. Head, amulet and body stay where Diablo I has them; the hands grow to 2 x 4; the belt sits under the body with a ring on each side; gloves and boots go under the hands. 'keep' leaves Diablo I's frame as it is.",
+  "classic_slots_about": "Where each slot sits. The panel keeps Diablo I's size and stone: head, amulet and body stay where Diablo I has them; the hands, grown to 2 x 4, move up to the top corners; gloves and boots take the hands' old place below them; the belt sits under the body with a ring on each side. 'keep' leaves Diablo I's frame as it is. The new frames cover the old hand frames; 'patches' fill the rings' old places with the stone beside them.",
   "toggle": {
     "about": "Owner, 2026-12-01: per character, in the options menu, any combination of the two switches. Defaults: the Darkening classes have it on in both; every other class has it on only in the Darkening's areas (Old Tristram and its dungeons).",
     "switches": [
@@ -162,5 +162,31 @@
         "in_diablo2_areas": false
       }
     }
-  }
+  },
+  "patches": [
+    {
+      "from": [
+        6,
+        186,
+        40,
+        209
+      ],
+      "to": [
+        42,
+        186
+      ]
+    },
+    {
+      "from": [
+        280,
+        186,
+        314,
+        209
+      ],
+      "to": [
+        244,
+        186
+      ]
+    }
+  ]
 }

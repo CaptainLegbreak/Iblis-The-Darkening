@@ -8,9 +8,9 @@ panels as DC6 (out/d2/data/inv/classic/) with PNG previews, and inventory_classi
 columns for the classic panel (never committed).
 
 Diablo I's panel (320 x 352) has a head, an amulet, two hands of 2 x 3, a body of 2 x 3 and two rings, then a
-10 x 4 grid. Diablo II also has gloves, a belt and boots, and hands of 2 x 4. The panel is lengthened to Diablo II's
-height (441) with its own stone, the hand frames gain a row, and the new slots' frames are cut from Diablo I's own
-frames, so every pixel is Diablo I's.
+10 x 4 grid. Diablo II also has gloves, a belt and boots, and hands of 2 x 4. The slots are rearranged inside Diablo
+I's panel at its own size (the layout can also lengthen it, with 'height'); the hand frames gain a row and the new
+slots' frames are cut from Diablo I's own frames, so every pixel is Diablo I's.
 """
 import argparse
 import json
@@ -96,14 +96,20 @@ def main():
         sx0, sy0, sx1, sy1 = L["stone"]
         stone = crop(src, sx0, sy0, sx1, sy1)
         b = L["border"]
-        paste(img, tile(stone, w - 2 * b, extra + L["band_overlap"]), b, cut - L["band_overlap"])
-        for x0 in (0, w - b):
+        if extra + L["band_overlap"] > 0:
+            paste(img, tile(stone, w - 2 * b, extra + L["band_overlap"]), b, cut - L["band_overlap"])
+        for x0 in ((0, w - b) if extra + L["band_overlap"] > 0 else ()):
             paste(img, tile(crop(src, x0, L["border_rows"][0], x0 + b, L["border_rows"][1]), b, extra +
                             L["band_overlap"]), x0, cut - L["band_overlap"])
-        # rings leave their places
-        for k in ("ring_left", "ring_right"):
-            x0, y0, x1, y1 = box(slot[k])
-            paste(img, tile(stone, x1 - x0 + 2 * m, y1 - y0 + 2 * m), x0 - m, y0 - m)
+        # rings leave their places: the stone beside them fills the holes (or the stone patch, if no patches)
+        if L.get("patches"):
+            for pt in L["patches"]:
+                fx0, fy0, fx1, fy1 = pt["from"]
+                paste(img, crop(src, fx0, fy0, fx1, fy1), pt["to"][0], pt["to"][1])
+        else:
+            for k in ("ring_left", "ring_right"):
+                x0, y0, x1, y1 = box(slot[k])
+                paste(img, tile(stone, x1 - x0 + 2 * m, y1 - y0 + 2 * m), x0 - m, y0 - m)
         # frames, cut from Diablo I's own
         frames = {}
         for k, src_slot in (("hand", "hand_left"), ("chest", "chest"), ("ring", "ring_left")):
