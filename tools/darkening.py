@@ -429,9 +429,10 @@ def cmd_shrines(a):
         then = d2.get(sh.get("then", "")) if sh.get("then") else None
         if sh.get("then") and not then:
             problems.append("%s: no Diablo II shrine %r" % (sh["name"], sh["then"]))
-        out.append({"index": i, "name": sh["name"] + " Shrine", "kind": sh["kind"],
+        out.append({"index": i, "name": sh.get("rename", sh["name"]) + " Shrine", "d1Name": sh["name"] + " Shrine",
+                    "kind": sh["kind"], "teaches": sh.get("spell", ""),
                     "oncePer": rules["once_per"]["value"] if sh["kind"] == "permanent" else "",
-                    "d1MinLevel": lo[i], "d1MaxLevel": hi[i],
+                    "d1MinLevel": sh.get("min_level", lo[i]), "d1MaxLevel": hi[i],
                     "d1Players": {"SHRINETYPE_ANY": "any", "SHRINETYPE_SINGLE": "single",
                                   "SHRINETYPE_MULTI": "multi"}.get(avail[i], avail[i]),
                     "does": sh["does"], "thenShrine": sh.get("then", ""), "thenCode": then.get("Code", "") if then else "",

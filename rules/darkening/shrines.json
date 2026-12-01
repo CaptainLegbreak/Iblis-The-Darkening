@@ -54,7 +54,7 @@
   {
    "name": "Enchanted",
    "kind": "permanent",
-   "does": "+1 to every spell the player knows, -2 to one at random (the book's spells: tomes raise them otherwise)",
+   "does": "+1 to every book spell the player knows, -2 to one of them at random",
    "then": "Skill Boost"
   },
   {
@@ -65,8 +65,9 @@
   {
    "name": "Fascinating",
    "kind": "permanent",
-   "does": "+2 to Firebolt, -10 % maximum mana",
-   "then": "Skill Boost"
+   "does": "teaches Firebolt if the player lacks it, +2 to it, -10 % maximum mana",
+   "then": "Skill Boost",
+   "spell": "Firebolt"
   },
   {
    "name": "Cryptic",
@@ -102,8 +103,9 @@
   {
    "name": "Sacred",
    "kind": "permanent",
-   "does": "+2 to Charged Bolt, -10 % maximum mana",
-   "then": "Skill Boost"
+   "does": "teaches Charged Bolt if the player lacks it, +2 to it, -10 % maximum mana",
+   "then": "Skill Boost",
+   "spell": "Charged Bolt"
   },
   {
    "name": "Spiritual",
@@ -141,8 +143,12 @@
   {
    "name": "Ornate",
    "kind": "permanent",
-   "does": "+2 to Holy Bolt, -10 % maximum mana (Holy Bolt is the Monk's now: other classes neither gain nor lose)",
-   "then": "Skill Boost"
+   "does": "teaches Bone Spirit if the player lacks it, +2 to it, -10 % maximum mana",
+   "then": "Skill Boost",
+   "rename": "Ashen",
+   "spell": "Bone Spirit",
+   "min_level": 9,
+   "why": "Diablo I's Ornate Shrine taught Holy Bolt, which is the Monk's tree skill now; owner, 2026-12-01: a new name and a shared spell, so every class gains from it. Bone Spirit is the book's magic spell nearest Holy Bolt's role; the shrine appears only from dungeon level 9, where Bone Spirit's book can first drop, so it never hands out a spell far above the level's books."
   },
   {
    "name": "Glimmering",
@@ -199,5 +205,6 @@
    "kind": "moment",
    "does": "a curse: one in three uses damages an equipped item or takes gold"
   }
- ]
+ ],
+ "spells_about": "Fascinating, Sacred and Ashen (Diablo I's Ornate) teach their spell when the player lacks it, as in Diablo I (OperateShrine adds it to the known spells), and raise it by 2. They are the one way besides tomes to raise a book spell, as in Diablo I. Their spells are all the shared book's, so every class gains."
 }

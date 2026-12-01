@@ -330,7 +330,10 @@ player's machine; nothing it produces is committed (README, "No game files").
      Skill; Magic: Mana; Vitality: Health; Sparkling: Experience; Oily: Resist Fire). 17 are permanent (the
      attribute, item and spell-level shrines, Glowing, Sparkling, Solar, Tainted) and the Fountain of Tears too;
      the other 17 act in the moment (spells, repairs, refills, maps, identifying, potions) and work every time.
-     Spell-level shrines raise only spells the class has (Ornate's Holy Bolt is the Monk's now).
+     The spell shrines teach their spell when the player lacks it and raise it by 2, as in Diablo I, all with
+     shared book spells: Fascinating Firebolt, Sacred Charged Bolt, and Diablo I's Ornate, whose Holy Bolt is the
+     Monk's now, becomes the Ashen Shrine with Bone Spirit (owner, 2026-12-01: a new name and a shared spell),
+     found from dungeon level 9, where Bone Spirit's book can first drop.
    - Next in layer 3: the Black Reliquary item waits for the owner's choice of picture
      (2026-12-01: later; recommended a Diablo I quest tome darkened with Diablo I's own colour tables, so the
      key reads as Diablo I and needs no D2R files).
