@@ -6,6 +6,7 @@ in rules/darkening/. Writes the mod's tables to out/d2/mod/ (never committed).
   python tools/darkening.py drops --d2 "../../Diablo II/patch_d2.mpq"
   python tools/darkening.py trees
   python tools/darkening.py uniques
+  python tools/darkening.py books --d2r "<D2R extract>/data/global/excel/armor.txt"
 
 drops: treasure classes for every Darkening monster (Diablo I's rates, Diablo II's rare and unique
 chances), the bosses' fixed drops, rare-capable Diablo I affixes, spellbooks in Diablo II's equipment
@@ -19,8 +20,11 @@ line. trees_report.txt draws each tree.
 
 uniques: signatures for the Heirloom uniques too close to their Diablo II namesakes (rules/darkening/uniques.json),
 added to the layer 2 unique table's next free property slots.
+
+books: which spell a book can carry at each level, and each spell's book price from D2R's grimoires.
 """
 import argparse
+import csv
 import json
 import math
 import os
@@ -344,6 +348,67 @@ def cmd_uniques(a):
         print("  problem: no unique named %s" % m_)
 
 
+def cmd_books(a):
+    rules = json.load(open(os.path.join(a.rules, "darkening", "books.json"), encoding="utf-8"))
+    classes = json.load(open(os.path.join(a.rules, "darkening", "classes.json"), encoding="utf-8"))
+    spells_rules = json.load(open(os.path.join(a.rules, "spells.json"), encoding="utf-8"))
+    mrules = json.load(open(os.path.join(a.rules, "monsters.json"), encoding="utf-8"))
+    bonus = json.load(open(os.path.join(a.rules, "darkening", "drops.json"), encoding="utf-8"))["quality"]["d1_level_bonus"]
+    spells = {r["name"]: r for r in tsv(os.path.join(a.d1tables, a.game, "spells.tsv"))}
+    with open(a.d2r, encoding="latin-1", newline="") as f:
+        grim = sorted(num(r["cost"]) for r in csv.DictReader(f, delimiter="\t") if r.get("type") == "grim")
+    if not grim:
+        sys.exit("no grimoires (type grim) in %s" % a.d2r)
+    in_trees = {s["skill"] for c in classes["classes"].values() for t in c["trees"].values() for s in t
+                if classes["proposed"]["accept"] or not s.get("proposed")}
+    names = [k for k, v in spells_rules["trees"].items() if k != "about" and k not in in_trees
+             and (v.startswith("book") or (not classes["proposed"]["accept"] and "proposed" in v))]
+    names += [k for k in classes["book"].get("also", {}) if k not in names]
+    fixed = rules["spells"]["book_level"]
+    also = classes["book"].get("also", {})
+    book = []
+    for n in names:
+        sp = spells.get(also.get(n, n), {})
+        bl = fixed.get(n) or (num(sp.get("bookLevel")) if num(sp.get("bookLevel")) > 0 else None)
+        cost = num(sp.get("bookCost")) if n not in fixed and n not in also else None
+        book.append({"spell": n, "d1BookLevel": bl, "d1BookCost": cost})
+    # restored tomes: Diablo I's price at their book level (log-linear fit over the priced books)
+    known = [(b["d1BookLevel"], b["d1BookCost"]) for b in book if b["d1BookCost"] and b["d1BookLevel"]]
+    mx, my = statistics.mean(x for x, _ in known), statistics.mean(math.log(y) for _, y in known)
+    sl = sum((x - mx) * (math.log(y) - my) for x, y in known) / sum((x - mx) ** 2 for x, _ in known)
+    for b in book:
+        if not b["d1BookCost"]:
+            b["d1BookCost"] = round(math.exp(my + sl * (b["d1BookLevel"] - mx)), -2)
+            b["d1BookCostFrom"] = "fit"
+    # Diablo I's cheapest and dearest books onto the cheapest and dearest grimoires, ratios kept on a log scale
+    c0, c1 = min(b["d1BookCost"] for b in book), max(b["d1BookCost"] for b in book)
+    k = math.log(grim[-1] / grim[0]) / math.log(c1 / c0)
+    for b in book:
+        b["price"] = round(grim[0] * (b["d1BookCost"] / c0) ** k)
+        for suf, diff in (("", "normal"), ("(N)", "nightmare"), ("(H)", "hell")):
+            mp = mrules["level_map"][diff]
+            lv = mp["from"] + mp["per_level"] * (b["d1BookLevel"] - bonus[diff] - 1)
+            b["fromLevel" + suf] = max(mp["min"], math.ceil(lv))
+    book.sort(key=lambda b: (b["d1BookLevel"], b["spell"]))
+    misc = tsv(os.path.join(a.tables, "misc.tsv"))
+    for r in misc:
+        if r.get("d1MiscId") == "BOOK":
+            lvl = num(r["level"])
+            d1 = max(1.0, 1 + (lvl - mrules["level_map"]["normal"]["from"]) / mrules["level_map"]["normal"]["per_level"])
+            can = [b for b in book if b["d1BookLevel"] <= d1] or book[:1]
+            r["cost"] = min(b["price"] for b in can)
+            r["d1BookSpells"] = "only the shared book's"
+    os.makedirs(a.out, exist_ok=True)
+    write(os.path.join(a.out, "books.tsv"), book)
+    write(os.path.join(a.out, "misc.tsv"), misc)
+    print("%d book spells, priced %d-%d gold from %d grimoires -> %s" % (
+        len(book), min(b["price"] for b in book), max(b["price"] for b in book), len(grim), a.out))
+    for b in book:
+        print("  %-16s book %2d  D1 %6d -> %6d   from level %s / %s / %s" % (
+            b["spell"], b["d1BookLevel"], b["d1BookCost"], b["price"], b["fromLevel"], b["fromLevel(N)"],
+            b["fromLevel(H)"]))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -362,8 +427,15 @@ def main():
     u.add_argument("--tables", default="out/d2/tables", help="layer 2 tables")
     u.add_argument("--rules", default=os.path.join(HERE, "..", "rules"))
     u.add_argument("--out", default="out/d2/mod")
+    b = sub.add_parser("books")
+    b.add_argument("--game", default="hellfire", choices=("diablo", "hellfire"))
+    b.add_argument("--d2r", required=True, help="D2R's armor.txt (from the player's own D2R extract)")
+    b.add_argument("--tables", default="out/d2/tables", help="layer 2 tables")
+    b.add_argument("--d1tables", default="out/tables", help="layer 1 tables")
+    b.add_argument("--rules", default=os.path.join(HERE, "..", "rules"))
+    b.add_argument("--out", default="out/d2/mod")
     a = ap.parse_args()
-    {"drops": cmd_drops, "trees": cmd_trees, "uniques": cmd_uniques}[a.cmd](a)
+    {"drops": cmd_drops, "trees": cmd_trees, "uniques": cmd_uniques, "books": cmd_books}[a.cmd](a)
 
 
 if __name__ == "__main__":

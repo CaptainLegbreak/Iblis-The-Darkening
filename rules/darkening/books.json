@@ -1,0 +1,16 @@
+{
+  "about": "Layer 3: the spellbooks (owner, 2026-11-20: readable tomes only, the Darkening classes' shared item, in every loot table, priced like D2R's Warlock grimoires so an unwanted book still sells). Read by tools/darkening.py books with the player's own D2R armor.txt (the grimoire rows, type 'grim').",
+  "spells": {
+    "about": "A Darkening book teaches or raises one spell of the shared book (rules/darkening/classes.json); class-tree spells are raised with skill points, so no book carries them (Diablo I's books could hold any spell). As in Diablo I the spell is chosen when the book drops, evenly among the book spells whose book level the drop's Diablo I item level reaches (items.cpp GetBookSpell); the Darkening's Diablo I item level for a Diablo II level follows rules/monsters.json's level map and Diablo I's +15 / +30 for Nightmare and Hell, as the drops do.",
+    "book_level": {
+      "about": "Book levels for the restored tomes, which Diablo I never gave books: Blood Ritual and Blood Boil at Blood Ritual's tier (12), Invisibility at its tier (18), turned into book levels the way layer 2 turns book levels into tiers.",
+      "Blood Ritual": 7,
+      "Blood Boil": 7,
+      "Invisibility": 11
+    }
+  },
+  "price": {
+    "about": "Each spell's book sells like a grimoire: Diablo I's cheapest book (1,000) takes D2R's cheapest grimoire price (Old Book, 128) and its dearest (Apocalypse, 30,000) the dearest (Blasphemous Grimoire, 86,238); between them prices keep Diablo I's ratios on a log scale (price = 128 x (Diablo I price / 1,000) ^ k, k from the two ends). Restored tomes without a Diablo I price take the price of Diablo I's books at their book level (a log-linear fit of price against book level). The book base's own cost is its cheapest spell's; the engine prices a book by its spell.",
+    "method": "log"
+  }
+}

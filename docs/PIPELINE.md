@@ -280,7 +280,16 @@ player's machine; nothing it produces is committed (README, "No game files").
      bow sweeps lines of monsters; Veil of Steel keeps Diablo I's -30 mana and gains Diablo I's "damage from
      enemies -10"; Constricting Ring turns a fifth of base life into mana (the Darkening's life-to-mana stat), a
      caster's ring beside Diablo II's magic-find one. First values, for balance testing.
-   - Next in layer 3: spellbook prices (needs D2R's grimoire prices), the Black Reliquary item, the classes' stats (Diablo I's class tables are
+   - **Game data, layer 3, spellbooks: done (2026-11-30, `tools/darkening.py books` +
+     `rules/darkening/books.json`).** A book carries one of the 17 book spells (class-tree spells are raised
+     with skill points, so no book holds them), chosen at the drop evenly among those whose Diablo I book level
+     the drop's Diablo I item level reaches, as Diablo I does; books.tsv gives the first Diablo II level for each
+     spell per difficulty (Firebolt from 11 / 36 / 68, Apocalypse from 23 / 42 / 71). Prices follow D2R's
+     Warlock grimoires, read from the player's D2R extract (armor.txt, type grim): Diablo I's cheapest book
+     (1,000) becomes the Old Book's 128, its dearest (Apocalypse, 30,000) the Blasphemous Grimoire's 86,238,
+     with Diablo I's ratios kept on a log scale between (Fireball 6,863, Nova 43,559). The restored tomes take
+     the price of Diablo I's books at their level.
+   - Next in layer 3: the Black Reliquary item, the classes' stats (Diablo I's class tables are
      read; their translation is still to do), and the object table.
 5. **In the engine** (after Iblis Engine reaches 1.14d parity, per its architecture decision that registries come
    after parity): a Diablo I item box for items marked d1Tooltip, Diablo I ground labels for d1Label, Diablo I

@@ -40,6 +40,8 @@ For the chat that picks this up on the owner's PC. Read `README.md` and `docs/PI
     `trees` (rules/darkening/classes.json): the class trees on Diablo II's skill pages, the book page, the
     classes and their Hellfire Torch line; `trees_report.txt`.
     `uniques` (rules/darkening/uniques.json): signatures for the Heirlooms too close to their namesakes.
+    `books` (rules/darkening/books.json, `--d2r` D2R's armor.txt from `Desktop\Diablo Mod\D2R_EXTRACT`):
+    which spells books carry and their grimoire prices.
   - `tools/exearrays.py` (+ `tools/exearrays_layout.json`): every other initialised table in the programs
     (classes, objects, shrines, quest dialog, townspeople, dungeon patterns, stores, sounds, interface), found
     by matching the Devilution source (github.com/diasurgical/devilution, cloned to scratch on the PC) and read
