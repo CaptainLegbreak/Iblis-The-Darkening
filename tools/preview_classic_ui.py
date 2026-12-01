@@ -2,8 +2,8 @@
 
   python tools/preview_classic_ui.py --d2 "../../Diablo II"
 
-Draws Diablo I's character panel, the classic inventory (tools/classic_inventory.py) holding Diablo II items, the
-weapon-swap tabs, Diablo I's gold-drop box, and Diablo I's control panel with the belt's extra rows above it, on a
+Draws Diablo I's character panel, the classic inventory (tools/classic_inventory.py) holding Diablo II items,
+Diablo I's gold-drop box, and Diablo I's control panel with the belt's extra rows above it, on a
 640 x 480 screen, numbered for discussion. Writes out/previews/inv/classic_ui.png (never committed).
 """
 import argparse
@@ -82,22 +82,7 @@ def main():
                              ("invbox", 30, (2, 2)), ("invaxe", 33, (2, 3))):
         put(name, cell=cell, size=size)
     marks.append((320 + 160, 255, 5))
-    # 2 the weapon-swap tabs: Diablo I's spellbook tabs, narrowed to fit beside the left hand
-    def narrow(tab, keep=30, cap=4):
-        w, h = tab.size
-        c0 = (w - keep) // 2
-        out = Image.new("RGBA", (keep + 2 * cap, h))
-        out.paste(tab.crop((0, 0, cap, h)), (0, 0))
-        out.paste(tab.crop((c0, 0, c0 + keep, h)), (cap, 0))
-        out.paste(tab.crop((w - cap, 0, w, h)), (cap + keep, 0))
-        return out
-    on = narrow(d1img("out/d2/data/spellbkb.dc6", 0))
-    book = d1img("out/d2/data/spellbk.dc6")
-    off = narrow(book.crop((84, 323, 160, 352)))
-    tx = 320 + L["classic_slots"]["hand_left"]["x"] + 2 * 28 + 8
-    scr.paste(on, (tx, 14), on)
-    scr.paste(off, (tx, 46), off)
-    marks.append((tx + 50, 40, 2))
+    # weapon swap: no button, Diablo II's hotkey only (owner, 2026-12-01)
     # 3 Diablo I's control panel; 4 the belt's third and fourth rows above its eight slots
     panel = d1img("out/d2/ctrlpan/panel8.dc6")
     py = 480 - panel.height

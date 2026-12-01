@@ -143,7 +143,7 @@
     }
   },
   "missing": {
-    "about": "What Diablo I's inventory has no art or place for, to settle in the engine work: the weapon-swap tabs (Diablo II's I / II), the gold count and its drop button (Diablo I keeps gold as items in the grid), the close button, the belt's rows above the control panel (Diablo I's belt is eight slots in the panel itself; Diablo II's belts hold 4 to 16), and Diablo II item pictures drawn on 28-pixel cells (they are made for 29)."
+    "about": "Settled by the mock-up (owner, 2026-12-01): weapon swap has no button, only Diablo II's existing hotkey; the gold count is Diablo I's GOLD box on the character panel, and dropping gold opens Diablo I's gold-drop box; no close button (Diablo I's INV button or key); Diablo I's eight belt slots in the control panel are the belt's first two rows, and a belt's third and fourth rows open above them as another strip of Diablo I's slots; Diablo II's item pictures sit centred in Diablo I's cells."
   },
   "classic_slots_about": "Where each slot sits. The panel keeps Diablo I's size and stone: head, amulet and body stay where Diablo I has them; the hands, grown to 2 x 4, move up to the top corners; gloves and boots take the hands' old place below them; the belt sits under the body with a ring on each side. 'keep' leaves Diablo I's frame as it is. The new frames cover the old hand frames; 'patches' fill the rings' old places with the stone beside them.",
   "toggle": {

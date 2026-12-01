@@ -408,5 +408,13 @@
     "level": 9
    }
   }
- ]
+ ],
+ "class_lines": {
+  "about": "Diablo I has the player read some quest texts and speak on quest events in their class's words and voice (the Mythical Book's TEXT_BONER / RBONER / MBONER / HBONER, the lines on killing the Butcher or the King). The Darkening classes use their own Diablo I lines. Other classes (owner, 2026-12-01) use their own Diablo II class's voice lines, the nearest in meaning for each event, and stay silent where Diablo II has no good match.",
+  "warrior": "warrior",
+  "rogue": "rogue",
+  "sorcerer": "sorcerer",
+  "monk": "monk",
+  "other_classes": "their own Diablo II voice lines, or silent"
+ }
 }

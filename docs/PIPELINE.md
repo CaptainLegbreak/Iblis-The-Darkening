@@ -381,9 +381,10 @@ player's machine; nothing it produces is committed (README, "No game files").
      and the Poisoned Water, and one of each quest group, chosen once per character and difficulty; in
      multiplayer the multiplayer set. Diablo I's quest log ('Quest Log', the spinning pentagram, the replayed text,
      'Close Quest Log') shows the Darkening's quests; Diablo II's stay in Diablo II's log. Hellfire's unfinished
-     Little Girl and its unused Wandering Trader and Cornerstone are kept as Hellfire left them. Open: the Chamber
-     of Bone teaches Guardian to every class in Diablo I, but Guardian is the Warrior's tree skill here; and which
-     class's lines other classes speak (proposed: the class whose inventory panel they share).
+     Little Girl and its unused Wandering Trader and Cornerstone are kept as Hellfire left them. Quest voice lines
+     (owner, 2026-12-01): the Darkening classes speak Diablo I's; other classes use their own Diablo II voice
+     lines, the nearest in meaning, and stay silent where none fits. Open: the Chamber of Bone teaches Guardian to
+     every class in Diablo I, but Guardian is the Warrior's tree skill here.
    - Next in layer 3: the Black Reliquary item waits for the owner's choice of picture
      (2026-12-01: later; recommended a Diablo I quest tome darkened with Diablo I's own colour tables, so the
      key reads as Diablo I and needs no D2R files).
@@ -447,9 +448,8 @@ player's machine; nothing it produces is committed (README, "No game files").
    one of Diablo I's three panels (owner, 2026-12-01): the Rogue's for the female classes (Amazon, Sorceress,
    Assassin), the Sorcerer's for the Monk and the magic-based classes (Necromancer, Druid, Warlock), the
    Warrior's for the fighters (Barbarian, Paladin); the Scions by the same rule, proposed (Huntress the Rogue's,
-   Magus the Sorcerer's, Dervish and Berserker the Warrior's). A mock-up of the rest (`tools/preview_classic_ui.py`,
-   2026-12-01, for the owner to judge): the weapon-swap tabs are Diablo I's spellbook tabs, narrowed, beside the
-   left hand; the gold count is Diablo I's GOLD box on the character panel, and dropping gold opens Diablo I's
+   Magus the Sorcerer's, Dervish and Berserker the Warrior's). The rest, settled from a mock-up (`tools/preview_classic_ui.py`;
+   owner, 2026-12-01): weapon swap has no button, only Diablo II's existing hotkey; the gold count is Diablo I's GOLD box on the character panel, and dropping gold opens Diablo I's
    gold-drop box; no close button, as in Diablo I (the INV button or key); Diablo I's eight belt slots in the
    control panel are the belt's first two rows, and a belt's third and fourth rows open above them as another
    strip of Diablo I's slots; Diablo II's item pictures sit centred in Diablo I's cells (they fit within a
