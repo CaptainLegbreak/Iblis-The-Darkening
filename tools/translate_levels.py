@@ -43,6 +43,13 @@ def main():
     maxt = M["max_types"][a.game]
     problems = []
 
+    # Diablo I has several families under one name (the spear and sword Fallen Ones...); monstats names the
+    # second "<name> (2)", as translate_monsters.py does, and the pools must name each family's own row
+    seen_names, rid = {}, {}
+    for m in mons:
+        seen_names[m["name"]] = seen_names.get(m["name"], 0) + 1
+        rid[id(m)] = m["name"] if seen_names[m["name"]] == 1 else "%s (%d)" % (m["name"], seen_names[m["name"]])
+
     def pool(dl):
         out = []
         for m in mons:
@@ -94,7 +101,7 @@ def main():
         # Diablo II's NumMon is whole; Diablo I's own count, which varies with the level's image budget, is kept
         row["d1NumMon"] = round(expected_types(cands, fixed_img), 1) if cands else 0
         row["NumMon"] = max(1, round(row["d1NumMon"])) if cands else 0
-        names = [m["name"] for m in cands if m["name"] in ids]
+        names = [rid[id(m)] for m in cands if rid[id(m)] in ids]
         for i, n in enumerate(names[:25], 1):
             row["mon%d" % i] = n
         row["d1Pool"] = ",".join(names)

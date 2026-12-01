@@ -483,6 +483,8 @@ player's machine; nothing it produces is committed (README, "No game files").
        an unknown speaker's are not). Decided (owner, 2026-12-01): the owner transcribes the cut lines himself (they
        were never written into the text table; the transcripts stay out of the repo); Tremain uses Diablo I's
        own cut sprite of him (towners\priest\priest8.cel, in DIABDAT.MPQ); Izual is built on the Balrog.
+     - **Level pools: fixed.** Where Diablo I has two families under one name (the spear and sword Fallen
+       Ones, two Skeletons, Horrors...), the pools named only the first; each family's own row now spawns.
      - **Inventory sizes: fixed.** Diablo I's items had no invwidth/invheight; they now take Diablo I's own
        (InvItemWidth / InvItemHeight).
    - **Attribute caps (owner agreed, 2026-12-01):** Diablo I's per-class caps stay unenforced; Diablo II's items
