@@ -417,8 +417,17 @@ player's machine; nothing it produces is committed (README, "No game files").
 6. **The interface: Diablo I's, everywhere in the Darkening (owner, 2026-12-01).** "Literally everything" matches
    Diablo I: the townspeople's talk boxes (Diablo I's scrolling text box with the speech), the shops (Diablo I's
    text-menu store screens and item lists, not Diablo II's trade grid), Cain's identify screen, item boxes
-   (d1Tooltip), ground labels (d1Label) and the rest of Diablo I's panels. An options toggle gives classic
-   (Diablo I) inventory graphics too. The data marks what is Diablo I's (ui = diablo1 on townspeople and shops);
+   (d1Tooltip), ground labels (d1Label) and the rest of Diablo I's panels. **The classic inventory** (owner,
+   2026-12-01) is a per-character option with two switches, any combination: in the Darkening's areas and in
+   Diablo II's. Defaults: the Darkening classes have it everywhere; other classes in Old Tristram and its
+   dungeons. Diablo I's panel lacks Diablo II's gloves, belt and boots and holds 2 x 3 in the hands where Diablo
+   II needs 2 x 4, so `tools/classic_inventory.py` (layout in `rules/inventory.json`) lengthens Diablo I's panel
+   to Diablo II's height with its own stone, grows the hand frames a row, cuts the new slots' frames from Diablo
+   I's own frames (every pixel Diablo I's) and writes the panels (out/d2/data/inv/classic/) and the layout in
+   Diablo II's inventory.txt columns (inventory_classic.tsv). A first pass: the added stone band is mirrored
+   Diablo I stone and wants a hand-finished art pass. Still to place: the weapon-swap tabs, the gold count, the
+   close button, the belt's rows (Diablo I's belt is eight slots in the control panel), and Diablo II's item
+   pictures on Diablo I's 28-pixel cells. The data marks what is Diablo I's (ui = diablo1 on townspeople and shops);
    the screens themselves are engine work, drawn from the converted interface art (`tools/convert_ui.py`).
 5. **Resolution: decided (owner, 2026-11-30).** Fixed and adjustable, as in DevilutionX and Iblis Engine: the
    player picks the resolution, as for the rest of the game.
