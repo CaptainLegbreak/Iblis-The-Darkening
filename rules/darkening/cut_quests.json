@@ -9,7 +9,8 @@
   "storyt": "Cain",
   "tavown": "Ogden",
   "witch": "Adria",
-  "priest": "Tremain"
+  "priest": "Tremain",
+  "deadguy": "Wounded Townsman"
  },
  "text": {
   "about": "Diablo I shows every spoken line in its scrolling text box, but the cut lines were recorded and never written into the game's text table, so their words exist only as sound. The owner transcribes them himself (2026-12-01); the transcripts are the game's words, so they stay out of the repo and are read from the player's side at build time like every other text. Until then the lines play with the speaker's name in the box. Many cut lines do have words in Diablo I's text table, unused by the game (the Strange Map's, Izual's 'Iswall'...): those come from the player's own text table like every other line (textId in cut_quest_speech.tsv), and only the rest need transcribing.",
@@ -494,7 +495,8 @@
     "storyt": [
      "storyt22",
      "storyt23",
-     "storyt24"
+     "storyt24",
+     "storyt00"
     ],
     "bmaid": [
      "bmaid20"
@@ -515,7 +517,8 @@
      "witch21"
     ]
    },
-   "survives": "the map's frames (items\\map), the video (gendata\\doom.smk) and the lines"
+   "survives": "the map's frames (items\\map), the video (gendata\\doom.smk) and the lines",
+   "no_map": "Lazarus dead and the Strange Map never picked up: Cain's Diablo topic is his unused storyt00 (owner, 2026-12-02), a short reveal that the evil is Diablo, imprisoned in the labyrinth centuries ago, and must be found. Once the map is read, storyt22 says it in full."
   },
   {
    "id": "Q_BUTCHERCHAMBER",
@@ -561,6 +564,9 @@
     ],
     "witch": [
      "witch11"
+    ],
+    "deadguy": [
+     "deadguy2"
     ]
    },
    "survives": "the old chamber (rnd5.dun), its video (fbutch3.smk) and the lines",
@@ -568,7 +574,8 @@
    "bosses": [
     "Uber Butcher"
    ],
-   "ours": "Ours (owner's design): Hell difficulty only, the short fight, the three-key door, the Uber Butcher and his level. From the evidence: Town Portal cast in the Butcher's room, the red portal, the old chamber and its video."
+   "ours": "Ours (owner's design): Hell difficulty only, the short fight, the three-key door, the Uber Butcher and his level. From the evidence: Town Portal cast in the Butcher's room, the red portal, the old chamber and its video.",
+   "hell_lead_in": "On Hell difficulty the wounded townsman by the cathedral speaks his earlier, unused recording (deadguy2) in place of Diablo I's line (owner, 2026-12-02): he barely escaped the Butcher, who killed his wife and children. Diablo I's Butcher quest is otherwise unchanged; on Normal and Nightmare he speaks as Diablo I has him."
   },
   {
    "id": "Q_WORMLAIR",

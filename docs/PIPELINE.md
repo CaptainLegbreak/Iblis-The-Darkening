@@ -544,8 +544,10 @@ player's machine; nothing it produces is committed (README, "No game files").
        Trader has no recorded line to check.
        Unused extras (2026-12-02): Cain's unused storyt03 (Lazarus acting strangely before Leoric's madness) is his topic
        in Tremain's Charge; a monster killed while turned to stone shatters (Diablo I's cut shatter1 graphic and
-       shatter.wav; darkening:stone-shatter on Stone Curse). Still open: Cain's storyt00 (a short Diablo reveal), the
-       wounded townsman's deadguy2, bldboil.wav. No 'Catacombs circle room' turned up in the evidence; dropped.
+       shatter.wav; darkening:stone-shatter on Stone Curse); Cain's unused storyt00, a short Diablo reveal, is his
+       Diablo topic when Lazarus is dead and the Strange Map was never picked up; on Hell difficulty the wounded townsman
+       speaks his unused deadguy2, leading into the Uber Butcher event. bldboil.wav stays unused. No 'Catacombs circle
+       room' turned up in the evidence; dropped.
        Horazon's Sanctum, likewise (2026-12-02), from the player's own recordings: the warning tome by five pillars,
        Grimspike's scroll read at a circle of binding, a sealed door to Horazon's haven, his journal of the demon in the
        pit and the switch to the tunnels; both lieutenants dead, the enchantment is gone and the haven opens. The book
