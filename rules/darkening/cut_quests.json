@@ -210,6 +210,94 @@
     ]
    ],
    "about": "The holy rune blade Izual guards, made by the angelic smith Cinadide and tempered in holy fire (Griswold, bsmith09): its first power is against demons, its added damage is fire (owner, 2026-12-02; was lightning and light radius). Diablo II has a unique of this name, so it shows as Heirloom Azurewrath (rules/items.json naming)."
+  },
+  {
+   "name": "The Traveller's Axe",
+   "picture": 156,
+   "base": "BATTLEAXE",
+   "level": 5,
+   "value": 4500,
+   "quest": "Q_ERRANDS",
+   "powers": [
+    [
+     "DAMP",
+     60,
+     60
+    ],
+    [
+     "TOHIT",
+     10,
+     10
+    ],
+    [
+     "STR",
+     5,
+     5
+    ]
+   ],
+   "about": "The proud traveller's weapon Ogden remembers (tavown26-28); name and powers ours."
+  },
+  {
+   "name": "Bloodsworn Axe",
+   "picture": 156,
+   "base": "BATTLEAXE",
+   "level": 16,
+   "value": 30000,
+   "quest": "Q_ERRANDS",
+   "powers": [
+    [
+     "DAMP",
+     180,
+     180
+    ],
+    [
+     "TOHIT",
+     30,
+     30
+    ],
+    [
+     "STR",
+     15,
+     15
+    ],
+    [
+     "STEALLIFE",
+     5,
+     5
+    ]
+   ],
+   "about": "The Traveller's Axe awakened by a Balrog's blood (tavown28-29); name and powers ours."
+  },
+  {
+   "name": "Crystal-Bound Staff",
+   "picture": 125,
+   "base": "WARSTAFF",
+   "level": 14,
+   "value": 22000,
+   "quest": "Q_ERRANDS",
+   "powers": [
+    [
+     "MANA",
+     40,
+     40
+    ],
+    [
+     "SPLLVLADD",
+     1,
+     1
+    ],
+    [
+     "ALLRES",
+     15,
+     15
+    ],
+    [
+     "MAG",
+     10,
+     10
+    ]
+   ],
+   "about": "Adria's crystal bound into the staff she asked for (witch35-37); name and powers ours."
   }
  ],
  "items": [
@@ -225,10 +313,10 @@
   {
    "code": "dce",
    "name": "Crystal Eyepiece",
-   "picture": 27,
+   "picture": 43,
    "type": "ques",
    "quest": "Q_ERRANDS",
-   "note": "name and item are ours (no source names a crystal eyepiece); renamed once the errand lines are transcribed"
+   "note": "named in Wirt's own line (pegboy29); Diablo I's unused picture 43, a small grey cylinder"
   },
   {
    "code": "drg",
@@ -236,23 +324,71 @@
    "picture": 29,
    "type": "ques",
    "quest": "Q_ERRANDS",
-   "note": "provisional name; the errand lines say what is asked for, so it is renamed once they are transcribed"
+   "note": "Pepin's and Adria's reagents (healer31, witch27)"
   },
   {
    "code": "dwf",
-   "name": "Water Flask",
+   "name": "Empty Flask",
    "picture": 52,
    "type": "ques",
    "quest": "Q_ERRANDS",
-   "note": "provisional name; the errand lines say what is asked for, so it is renamed once they are transcribed"
+   "note": "Pepin's containers (healer34)"
   },
   {
-   "code": "dos",
-   "name": "Old Staff",
-   "picture": 125,
+   "code": "dwc",
+   "name": "Flask of Clearwater",
+   "picture": 52,
    "type": "ques",
    "quest": "Q_ERRANDS",
-   "note": "provisional name; the errand lines say what is asked for, so it is renamed once they are transcribed"
+   "note": "a filled container (healer34-36)"
+  },
+  {
+   "code": "dif",
+   "name": "Iron Figurine",
+   "picture": 55,
+   "type": "ques",
+   "quest": "Q_ERRANDS",
+   "note": "Griswold's figurine (bsmith39); picture 55 (a silver spike on a red base) stands in, Diablo I has no figurine picture"
+  },
+  {
+   "code": "dbh",
+   "name": "Beast's Horn",
+   "picture": 42,
+   "type": "ques",
+   "quest": "Q_ERRANDS",
+   "note": "Ogden's proof (tavown30-32); name ours"
+  },
+  {
+   "code": "dwk",
+   "name": "Wanderer's Key",
+   "picture": 48,
+   "type": "ques",
+   "quest": "Q_ERRANDS",
+   "note": "the stolen chest's key (tavown33); picture 48 stands in, Diablo I has no key picture"
+  },
+  {
+   "code": "dd1",
+   "name": "Engraved Gold Sphere",
+   "picture": 22,
+   "type": "ques",
+   "quest": "Q_ERRANDS",
+   "note": "one of Adria's devices (witch33)"
+  },
+  {
+   "code": "dd2",
+   "name": "Engraved Gold Box",
+   "picture": 23,
+   "type": "ques",
+   "quest": "Q_ERRANDS",
+   "note": "one of Adria's devices (witch33)"
+  },
+  {
+   "code": "dd3",
+   "name": "Engraved Gold Pyramid",
+   "picture": 24,
+   "type": "ques",
+   "quest": "Q_ERRANDS",
+   "note": "one of Adria's devices (witch33)"
   }
  ],
  "areas": [
@@ -785,22 +921,18 @@
    "assumed": true,
    "dlvl": 0,
    "repeatable": true,
-   "start": "Gillian, Griswold, Pepin, Wirt, Ogden and Adria each sometimes ask a small favour (their recorded errand lines); one open errand per townsperson at a time. Cain and Farnham have none.",
+   "start": "Gillian, Griswold, Pepin, Wirt, Ogden and Adria each sometimes ask a favour, picked at random from their own errands; one open errand per townsperson at a time, repeatable. Cain and Farnham have none. Shown like Diablo I's other quests: the start line, a reminder while open, the closing line on handing in.",
    "steps": [
-    "What each line set asks, as The Cutting Room Floor summarises it (Cut Quests, side quests): Gillian, an offering left in the cemetery, a prayer in the cathedral, and the offering found changed (bmaid28; bmaid27 is Grave Matters' start), and a dream of a monster that bursts into treasure (bmaid29-30); Griswold, goods for a caravan going east (bsmith27-29), improving a weapon (30-32), strengthening armour (33-35), stripping enchantments (36-38), an iron figurine and a metal joined to an item (39-43); Pepin, a demon in a house whose door he left open (healer28-30), reagents for an antidote (31-33), clear water to fill containers for an elixir (34-36); Wirt, a shopping list (pegboy25-27), a sale (28), a tome that needs a crystal eyepiece to read (29-31); Ogden, a traveller's weapon that grows stronger from a creature's blood (tavown26-29), proof of a slain creature (30-32), a stolen chest and its key (33-35); Adria, reagents that strengthen potions (witch27-29), scrolls joined into a book (30-32), powerful devices below the church (33-34), a crystal and a staff to channel it (35-37). The exact items are named once the lines are transcribed; the item pictures (rules/unused_art.json) wait for them."
+    "Each errand below, from the townsperson's own lines (transcribed 2026-12-02); where the lines leave the thing unnamed ('the right weapon', 'certain items'), the quest log names it, picked at random at the player's depth (ours)."
    ],
-   "done": "Bringing the item back.",
+   "done": "Each errand's own closing line and reward.",
    "reward": [
     {
-     "from_lines": "gold, a repair and upgrade of the player's weapon or armour by Griswold (full repair and +10 % maximum durability), potions from Pepin, a spellbook from Adria (her book-making line: a book of a spell the player can read, at the depth they have reached), a book Wirt sells at half price"
-    },
-    {
-     "gold": "Diablo I's 100 x the deepest level reached, x 2.36"
+     "from_lines": "each errand's own (errands)"
     }
    ],
    "speech": {
     "bmaid": [
-     "bmaid28",
      "bmaid29",
      "bmaid30"
     ],
@@ -820,7 +952,245 @@
      "witch27-37"
     ]
    },
-   "survives": "the lines"
+   "survives": "the lines",
+   "errands": [
+    {
+     "id": "gillian_dream",
+     "who": "Gillian",
+     "lines": {
+      "start": "bmaid29",
+      "done": "bmaid30"
+     },
+     "ask": "Her grandmother dreamt the player killed one of the monsters under the church with bare hands, and it burst into treasure; she describes the beast (the quest log names a monster family of the player's depth).",
+     "how": "Kill a monster of that family with no weapon in the hands.",
+     "reward": "It bursts into treasure: gold and items as from a unique monster of its level.",
+     "ours": "the family picked at random from the player's depth; the treasure's size"
+    },
+    {
+     "id": "griswold_caravan",
+     "who": "Griswold",
+     "lines": {
+      "start": "bsmith27",
+      "reminder": "bsmith28",
+      "done": "bsmith29"
+     },
+     "ask": "A caravan bound for the lands of the east wants certain items (the log names three base items of the player's depth).",
+     "how": "Bring all three to Griswold.",
+     "reward": "His cut: gold, twice what the three would sell for.",
+     "ours": "three items; twice their price"
+    },
+    {
+     "id": "griswold_weapon",
+     "who": "Griswold",
+     "lines": {
+      "start": "bsmith30",
+      "reminder": "bsmith31",
+      "done": "bsmith32"
+     },
+     "ask": "He has found a way to improve some weapons (the log names a weapon base).",
+     "how": "Bring him a weapon of that base, of any quality.",
+     "reward": "It comes back one tier up (normal to exceptional to elite), keeping its own magic.",
+     "ours": "the base picked at random; the tier step"
+    },
+    {
+     "id": "griswold_armour",
+     "who": "Griswold",
+     "lines": {
+      "start": "bsmith33",
+      "reminder": "bsmith34",
+      "done": "bsmith35"
+     },
+     "ask": "He has a method for strengthening armour (the log names an armour base).",
+     "how": "Bring him armour of that base.",
+     "reward": "It comes back one tier up, keeping its own magic.",
+     "ours": "as the weapon errand"
+    },
+    {
+     "id": "griswold_enchantment",
+     "who": "Griswold",
+     "lines": {
+      "start": "bsmith36",
+      "reminder": "bsmith37",
+      "done": "bsmith38"
+     },
+     "ask": "Bring him enchanted equipment to study, 'something easy' to start (the log names a low prefix or suffix).",
+     "how": "Bring a magic item carrying that enchantment.",
+     "reward": "He studies it and hands it back with the enchantment at its highest roll.",
+     "ours": "the enchantment picked at random among low ones; the highest roll"
+    },
+    {
+     "id": "griswold_figurine",
+     "who": "Griswold",
+     "lines": {
+      "start": "bsmith39",
+      "reminder": "bsmith40",
+      "found": "bsmith41",
+      "second": "bsmith42",
+      "done": "bsmith43"
+     },
+     "ask": "An iron figurine whose old records hold the secrets of a metal; once he has it, the right item to join with that metal (the log names a base).",
+     "how": "Find the Iron Figurine in the dungeon (dif) and bring it; then bring an item of the named base.",
+     "reward": "The item gains a power 'worthy of the Warriors of Heaven': +2 to all attributes per tier of the item's level, and indestructible.",
+     "ours": "the figurine's place; the power"
+    },
+    {
+     "id": "pepin_demon",
+     "who": "Pepin",
+     "lines": {
+      "start": "healer28",
+      "reminder": "healer29",
+      "done": "healer30"
+     },
+     "ask": "He found a demon in a sick villager's house and fled, leaving the door open.",
+     "how": "One of Tristram's houses stands open with a unique monster of the player's depth inside; kill it.",
+     "reward": "Gold.",
+     "ours": "which house; which monster"
+    },
+    {
+     "id": "pepin_reagents",
+     "who": "Pepin",
+     "lines": {
+      "start": "healer31",
+      "reminder": "healer32",
+      "done": "healer33"
+     },
+     "ask": "Reagents for an antidote against the demons' plagues (the log says how many).",
+     "how": "Bring that many Bundles of Reagents (drg), which drop in the dungeon while the errand is open.",
+     "reward": "'This, to aid you': a magic item of the player's depth.",
+     "ours": "the count; the reward"
+    },
+    {
+     "id": "pepin_clearwater",
+     "who": "Pepin",
+     "lines": {
+      "start": "healer34",
+      "reminder": "healer35",
+      "done": "healer36"
+     },
+     "ask": "Fill the containers he gives at a pool of Clearwater, for an elixir of wondrous power.",
+     "how": "Pepin gives empty flasks (dwf); a Clearwater pool stands on one dungeon level (Diablo I's Purifying Spring object); using it fills them (dwc).",
+     "reward": "The elixir: one of Diablo I's elixirs (strength, magic, dexterity or vitality), within the elixir allowance (rules/darkening/elixirs.json).",
+     "ours": "the pool's level and object"
+    },
+    {
+     "id": "wirt_list",
+     "who": "Wirt",
+     "lines": {
+      "start": "pegboy25",
+      "reminder": "pegboy26",
+      "done": "pegboy27"
+     },
+     "ask": "A list of mundane goods: his supplier (his 'errand boy') had an accident.",
+     "how": "Bring the listed potions, scrolls and plain items (three to five, of the player's depth).",
+     "reward": "A quality item: a rare or unique of the player's depth.",
+     "ours": "the list; the reward's quality"
+    },
+    {
+     "id": "wirt_sale",
+     "who": "Wirt",
+     "lines": {
+      "start": "pegboy28"
+     },
+     "ask": "Something very special, he isn't sure what: a thousand gold, no questions, no returns.",
+     "how": "Pay 1,000 gold.",
+     "reward": "An unidentified item of any quality, from junk to unique.",
+     "ours": "the odds"
+    },
+    {
+     "id": "wirt_book",
+     "who": "Wirt",
+     "lines": {
+      "start": "pegboy29",
+      "reminder": "pegboy30",
+      "done": "pegboy31"
+     },
+     "ask": "A strange tome he can't use, as it needs a crystal eyepiece to read; he trades it for a few things.",
+     "how": "Bring the things he lists; he gives the tome. Find the Crystal Eyepiece (dce) in the dungeon; with it, the tome can be read.",
+     "reward": "Read, the tome is a spellbook of a spell beyond what drops at the player's depth.",
+     "ours": "what he lists; what the tome holds; where the eyepiece lies"
+    },
+    {
+     "id": "ogden_traveller",
+     "who": "Ogden",
+     "lines": {
+      "start": "tavown26",
+      "reminder": "tavown27",
+      "found": "tavown28",
+      "second": "tavown29"
+     },
+     "ask": "A proud, drunken traveller's unique weapon, likely lost near the cathedral; its true power wakes when it tastes the blood of one kind of creature.",
+     "how": "The Traveller's Axe lies on his body in the Cathedral; slaying a Balrog-family demon with it equipped wakes it into the Bloodsworn Axe.",
+     "reward": "The axe, and its awakened form.",
+     "ours": "the axe, its form and powers; the Balrogs"
+    },
+    {
+     "id": "ogden_bounty",
+     "who": "Ogden",
+     "lines": {
+      "start": "tavown30",
+      "reminder": "tavown31",
+      "done": "tavown32"
+     },
+     "ask": "A nearby village pays for a creature that raided it, on positive proof (the log names a unique monster of the player's depth).",
+     "how": "Kill it and bring the proof it drops, a Beast's Horn (dbh).",
+     "reward": "Gold.",
+     "ours": "which monster; the horn as proof"
+    },
+    {
+     "id": "ogden_chest",
+     "who": "Ogden",
+     "lines": {
+      "start": "tavown33",
+      "reminder": "tavown34",
+      "found": "tavown35"
+     },
+     "ask": "Thieves broke into the tavern; a mysterious wanderer's locked chest and its key are lost below.",
+     "how": "Find the Wanderer's Key (dwk) in the dungeon, then the chest on another level; open it.",
+     "reward": "The chest's contents: a unique and gold of the player's depth.",
+     "ours": "where the key and chest lie; what is inside"
+    },
+    {
+     "id": "adria_potions",
+     "who": "Adria",
+     "lines": {
+      "start": "witch27",
+      "reminder": "witch28",
+      "done": "witch29"
+     },
+     "ask": "Reagents to brew stronger potions.",
+     "how": "Bring Bundles of Reagents (drg).",
+     "reward": "A sample: Adria's three-coloured potion (Diablo I's unused picture 16), restoring all life and mana; afterwards her shop sells it.",
+     "ours": "what the potion does; that she sells it"
+    },
+    {
+     "id": "adria_scrolls",
+     "who": "Adria",
+     "lines": {
+      "start": "witch30",
+      "reminder": "witch31",
+      "done": "witch32"
+     },
+     "ask": "Enough scrolls of one spell to study (the log names the spell and how many).",
+     "how": "Bring that many scrolls of the spell.",
+     "reward": "She teaches it: the spell's book, read at once.",
+     "ours": "how many"
+    },
+    {
+     "id": "adria_devices",
+     "who": "Adria",
+     "lines": {
+      "start": "witch33",
+      "reminder": "witch34",
+      "found": "witch35",
+      "second": "witch36",
+      "done": "witch37"
+     },
+     "ask": "Powerful devices hidden below the church; then, for the crystal within, a specific staff to focus it.",
+     "how": "Find the device she names, an engraved gold sphere, box or pyramid (dd1-dd3, Diablo I's unused pictures 22-24); she opens it to its crystal. Then bring a staff of the base she names.",
+     "reward": "She binds the crystal into the staff: the Crystal-Bound Staff (Diablo I's unused picture 125).",
+     "ours": "which device; the staff's base; the result"
+    }
+   ]
   },
   {
    "id": "Q_TRADER",
@@ -857,10 +1227,11 @@
  "merged": {
   "Q_WIRTMAP": {
    "name": "Wirt's Treasure Map",
-   "about": "Not restored as its own quest: Hellfire's Grave Matters is its finished form (a map that does not match the town, a dig for buried treasure) and already speaks most of its lines (bsmith18, healer17, storyt19, tavown17, witch19). Its four lines nothing speaks (bmaid17, drunk18, pegboy23, pegboy24) are added to Grave Matters as gossip while it is active; Grave Matters itself stays as Hellfire has it.",
+   "about": "Not restored as its own quest: Hellfire's Grave Matters is its finished form (a map that does not match the town, a dig for buried treasure) and already speaks most of its lines (bsmith18, healer17, storyt19, tavown17, witch19). Its four lines nothing speaks (bmaid17, drunk18, pegboy23, pegboy24) are added to Grave Matters as gossip while it is active; Grave Matters itself stays as Hellfire has it. Gillian's bmaid28, urging the player to try something at the graveyard, follows Hellfire's bmaid27 and is added the same way (2026-12-02).",
    "gossip": {
     "bmaid": [
-     "bmaid17"
+     "bmaid17",
+     "bmaid28"
     ],
     "drunk": [
      "drunk18"

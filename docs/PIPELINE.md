@@ -530,6 +530,12 @@ player's machine; nothing it produces is committed (README, "No game files").
        The Butcher's Old Chamber (2026-12-02): Wirt's riddle (his words in reverse order) and Adria's warning lead to
        Town Portal cast in the Butcher's room; the red portal opens the old chamber, a short fight, then a door locked by
        three farmed keys into the Uber Butcher's own level (Hell difficulty only; the owner's event).
+       The errands (2026-12-02), from the transcribed lines: eighteen, each with a start, a reminder and a closing line;
+       where a line leaves the thing unnamed ('the right weapon'), the quest log names one at the player's depth (ours).
+       Griswold steps weapons and armour up a tier and maxes an enchantment; Pepin's Clearwater gives an elixir; Wirt's
+       tome needs the Crystal Eyepiece (his own line names it); Ogden's traveller's axe wakes on a Balrog's blood; Adria
+       turns scrolls into their book and binds a device's crystal into a staff. New quest items take Diablo I's unused
+       pictures (rules/unused_art.json). Gillian's bmaid28 joins Grave Matters, which her bmaid27 already starts.
        Horazon's Sanctum, likewise (2026-12-02), from the player's own recordings: the warning tome by five pillars,
        Grimspike's scroll read at a circle of binding, a sealed door to Horazon's haven, his journal of the demon in the
        pit and the switch to the tunnels; both lieutenants dead, the enchantment is gone and the haven opens. The book

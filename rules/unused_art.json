@@ -27,23 +27,26 @@
    "looks": "plain gold band"
   },
   "16": {
-   "looks": "round potion, red and blue bands"
+   "looks": "round potion, red and blue bands",
+   "use": "Adria's three-coloured potion (errand reward)"
   },
   "22": {
-   "looks": "engraved gold sphere"
+   "looks": "engraved gold sphere",
+   "use": "Engraved Gold Sphere (errand device)"
   },
   "23": {
-   "looks": "engraved gold box"
+   "looks": "engraved gold box",
+   "use": "Engraved Gold Box (errand device)"
   },
   "24": {
-   "looks": "engraved gold pyramid"
+   "looks": "engraved gold pyramid",
+   "use": "Engraved Gold Pyramid (errand device)"
   },
   "26": {
    "looks": "red orb"
   },
   "27": {
-   "looks": "blue cut cube",
-   "use": "Crystal Eyepiece (errand item)"
+   "looks": "blue cut cube"
   },
   "28": {
    "looks": "orange pyramid crystal"
@@ -56,10 +59,12 @@
    "looks": "gold clawed glove"
   },
   "42": {
-   "looks": "pale horn or tusk"
+   "looks": "pale horn or tusk",
+   "use": "Beast's Horn (errand item)"
   },
   "43": {
-   "looks": "small grey cylinder"
+   "looks": "small grey cylinder",
+   "use": "Crystal Eyepiece (errand item)"
   },
   "46": {
    "looks": "ornate red and blue relic with a dark centre",
@@ -69,17 +74,19 @@
    "looks": "gold amulet, blue stone"
   },
   "48": {
-   "looks": "dark ribbon charm, red stone"
+   "looks": "dark ribbon charm, red stone",
+   "use": "Wanderer's Key (errand item)"
   },
   "49": {
    "looks": "brown leather scrap"
   },
   "52": {
    "looks": "brown flask",
-   "use": "Water Flask (errand item)"
+   "use": "Empty Flask and Flask of Clearwater (errand items)"
   },
   "55": {
-   "looks": "silver spike on a red base"
+   "looks": "silver spike on a red base",
+   "use": "Iron Figurine (errand item)"
   },
   "69": {
    "looks": "bone club, red wrap"
@@ -112,7 +119,7 @@
   },
   "125": {
    "looks": "skull staff, blue orb",
-   "use": "Old Staff (errand item)"
+   "use": "Crystal-Bound Staff (errand unique)"
   },
   "130": {
    "looks": "three-headed flail"
@@ -124,7 +131,8 @@
    "looks": "black reflex bow"
   },
   "156": {
-   "looks": "ornate axe, red jewel"
+   "looks": "ornate axe, red jewel",
+   "use": "The Traveller's Axe and Bloodsworn Axe (errand uniques)"
   },
   "169": {
    "looks": "gold ring, blue stone",

@@ -483,7 +483,9 @@ def cmd_keys(a):
     irules = json.load(open(os.path.join(a.rules, "items.json"), encoding="utf-8"))
     src = os.path.join(a.out, "misc.tsv") if os.path.exists(os.path.join(a.out, "misc.tsv")) else \
         os.path.join(a.tables, "misc.tsv")
-    misc = [r for r in tsv(src) if r.get("code") not in {k["code"] for k in rules["items"]}]
+    # drop this step's own earlier rows (a renamed or removed item would otherwise linger) and rebuild them
+    misc = [r for r in tsv(src) if r.get("code") not in {k["code"] for k in rules["items"]}
+            and r.get("darkeningFrom") != "cut quest"]
     sizes = ti.inventory_sizes(a.d1tables)
     frames = set()
     for k in rules["items"]:
