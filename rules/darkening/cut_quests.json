@@ -295,7 +295,7 @@
    "steps": [
     "When Lazarus falls the countdown starts: one hour of play (owner, 2026-12-01; the game's clock, so pausing stops it). Reading the map shows the time left in Diablo I's own frames (items\\map); Cain urges haste (storyt23)."
    ],
-   "done": "Diablo dies within the hour. If the hour runs out, the video Diablo I never played (gendata\\doom.smk) plays, Cain's last line follows (storyt24), and Diablo is at his full power for that game: +25 % life and damage (the amount is ours).",
+   "done": "Diablo dies within the hour. If the hour runs out, the video Diablo I never played (gendata\\doom.smk) plays, Cain's last line follows (storyt24), and Diablo is at his full power for that game: +25 % life and damage (the amount is ours; owner agreed, 2026-12-01).",
    "reward": [
     {
      "open": "none: beating the clock means facing Diablo before his full power"
@@ -337,7 +337,7 @@
    "start": "Hell difficulty only (owner, 2026-12-01). Wirt's two lines are spoken backwards (pegboy21, pegboy22); reversed, they say to cast Town Portal from the Butcher's chamber. Griswold says Wirt was found near a room like the Butcher's pit; Adria warns that spells cast there may not do what they should.",
    "steps": [
     "After Diablo I's own Butcher quest (untouched) on Hell difficulty, casting Town Portal inside the Butcher's room opens a red portal instead of the blue one, into his older chamber (levels\\l1data\\rnd5.dun); entering it plays his unused video (gendata\\fbutch3.smk).",
-    "The Uber Butcher waits there: an event boss of his own, in the spirit of Diablo II's Pandemonium event, separate from Uber Iblis's Ghul, to be built out later (owner, 2026-12-01)."
+    "The Uber Butcher waits there: an event boss of his own, run like Diablo II's Pandemonium event, separate from Uber Iblis's Ghul (owner, 2026-12-01). As with Diablo II's keys, the way in is farmed: keys and other pieces dropped by three enemies (which three, and what the pieces are, is designed with the event)."
    ],
    "done": "The Uber Butcher dead; his reward is decided with the event (open).",
    "reward": [
@@ -608,7 +608,7 @@
    "after": "a visit to dungeon level 9",
    "start": "The townspeople speak of men gone missing, Dica's sons among them, and of strange lights deep in the woods beyond the ash groves (bmaid21-23); Gillian fears them, Griswold saw them, Wirt could not find them.",
    "steps": [
-    "How the woods are reached is not known; a tunnel from town (Belzebub's way, owner 2026-12-01) leads out to the edge of the woods beyond the ash groves (Diablo II's Act I wood tiles: Diablo I has no outdoor set beyond the town), where Andariel, a succubus, feeds on the men she lures."
+    "How the woods are reached is not known; a tunnel from town (Belzebub's way, owner 2026-12-01) leads out to the edge of the woods beyond the ash groves (built in Diablo I's own look, owner 2026-12-01: Tristram's town tiles under a forest palette of our own, not Diablo II's Act I wood; Diablo I has no outdoor set beyond the town), where Andariel, a succubus, feeds on the men she lures."
    ],
    "done": "Andariel driven off and the missing men found.",
    "reward": [

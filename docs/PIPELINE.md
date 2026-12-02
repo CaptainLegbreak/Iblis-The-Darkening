@@ -489,12 +489,16 @@ player's machine; nothing it produces is committed (README, "No game files").
        Butcher's room opens his old chamber (Wirt's backwards lines; Diablo I's Butcher quest untouched); the
        worm cellar is the house across from Pepin's; a trinity of rocks hides the way to the Sunless Sea; a
        barrel is the key to Izual's prison; reading a book frees Horazon's demons; the missing men are
-       found in the woods beyond the ash groves (reached by a tunnel from town, as in Belzebub). The Hall of
+       found in the woods beyond the ash groves (reached by a tunnel from town, as in Belzebub; the woods
+       are Tristram's town tiles under a forest palette of ours, keeping Diablo I's look). The Strange Map's
+       +25 % for a missed hour is ours, and agreed. The Uber Butcher is a Pandemonium-style event: its way in
+       is farmed, keys and pieces from three enemies, designed with the event. Horazon's quest stays as the
+       evidence has it, with no boss of ours. The Hall of
        Heroes returns as an earlier Catacombs entrance; the Maze and the levers stay unused, as nothing says
        what they did. The errand items are named once their lines are transcribed.
      - **Cut monsters back in the game (owner, 2026-12-01):** Diablo I's 16 cut families (the Invisible Lord, the
        Wyrms, the Bone Demon, the Red Death line, the Incinerator line, the Hollow One line) return to the pools on
-       the levels their own table gives, and the unique monsters built on them come with them. The 15 uniques
+       the levels their own table gives (Hellfire's, owner 2026-12-01), and the unique monsters built on them come with them. The 15 uniques
        whose family never reaches their own level bring it with them (d1UniquesOwnType). Only Doomlock still
        cannot appear: his level, 28, does not exist. The cut quests' bosses (Warmaggot, Grimspike, Blacktongue,
        who replaces Doomlock as Belial's lieutenant) stand in their quests only.
