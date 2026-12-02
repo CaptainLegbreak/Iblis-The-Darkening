@@ -319,6 +319,14 @@
    "dlvl": 10,
    "quest": "Q_ANDARIEL",
    "use": "Ours: no map survives (owner, 2026-12-01/02). Woods in Diablo I's own look: Tristram's town tiles under a forest palette of our own. Entered from a cave mouth at the end of the Underground Passage; a red portal deep inside leads to Andariel's Lair."
+  },
+  {
+   "dun": "",
+   "name": "Horazon's Sanctum",
+   "tileset": "d2:Act 2 - Arcane",
+   "dlvl": 14,
+   "quest": "Q_HORAZON",
+   "use": "Ours (owner, 2026-12-02): built to look like Diablo II's Arcane Sanctuary, Horazon's later refuge, with Diablo II's own tiles (LvlTypes 'Act 2 - Arcane'): marble paths over the starry void. Our layout, not Diablo II's: the five pillars and the warning tome at the entrance; arms reaching out over the void, one with Horazon's books, one with the circle of binding where Grimspike is summoned, one with the pit where Blacktongue is chained and the journal's switch; the sealed haven at the centre, reached by the tunnels the switch opens. The quest's objects (books, the magic circle, the lever) are Diablo I's."
   }
  ],
  "quests": [
@@ -752,7 +760,7 @@
     "Blacktongue"
    ],
    "player_lines": "The player's own unused lines, the same number for all three classes (wario/warior, rogue, mage + number; machine transcription, 2026-12-02): 02 the warning tome, 03 the Golem book, 04 The Creature of Flame, 05 the summoning words, 06 Grimspike's scroll, 100-102 the haven's door, 07 Horazon's journal, 57 the enchantment gone. Placed by the owner's walkthrough, 2026-12-02. (92, 'a place of great power', is not cut: Hellfire plays it on entering the Crypt.)",
-   "ours": "Ours, not the evidence's: dungeon level 14; the sanctum's map; the Golem book as a book the player can take; Horazon's charred remains in the haven (from Pepin's line); tying 'the enchantment is gone' to the haven's door once both lieutenants are dead."
+   "ours": "Ours, not the evidence's: dungeon level 14; the sanctum's map, in the look of Diablo II's Arcane Sanctuary (owner, 2026-12-02; rules: areas); the Golem book as a book the player can take; Horazon's charred remains in the haven (from Pepin's line); tying 'the enchantment is gone' to the haven's door once both lieutenants are dead."
   },
   {
    "id": "Q_ERRANDS",
