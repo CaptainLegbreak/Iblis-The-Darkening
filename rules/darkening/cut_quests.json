@@ -704,7 +704,7 @@
    "after": "a visit to dungeon level 13",
    "start": "Cain (storyt08): the Wars of Hell, the eternal hatred between Azmodan and Belial, and the tale that the mad wizard Horazon trapped a lieutenant of each in his sanctum. Adria (witch08): both must die, or freed they will open a link to this world. Pepin (healer06) expects to find Horazon burnt to cinders; Wirt (pegboy08): kill anything down there; Gillian, Griswold and Ogden send the player to Cain (bmaid07, bsmith08, tavown06); Farnham cheers him on (drunk08).",
    "steps": [
-    "The sanctum is entered on dungeon level 14 (the level is ours). By five pillars at its threshold lies Horazon's tome of warning: death to whoever passes the pillars (player 02); inside, the player feels a place of great power (92).",
+    "The sanctum is entered on dungeon level 14 (the level is ours). By five pillars at its threshold lies Horazon's tome of warning: death to whoever passes the pillars (player 02).",
     "Horazon's books lie about: a spell that binds a spirit into crafted rock (03, a book of Golem) and 'The Creature of Flame' (04), lore only.",
     "A scroll names Grimspike, Belial's lieutenant: read near the sanctum's arcane circle of binding, it speaks the summoning words (05) and calls him there (06). He is fought at the circle (Diablo I's own magic circle, as on Lazarus's level).",
     "The door to Horazon's protected haven will not open: locked from the inside, rusted shut, maybe there is another way (100-102).",
@@ -746,12 +746,12 @@
     ]
    },
    "overlap": "Diablo II's Arcane Sanctuary is Horazon's later refuge; this is an older sanctum.",
-   "survives": "the townspeople's lines and the player's own (02-07, 57, 92, 100-102); the unused lever objects, now the journal's switch. The unknown speaker's wlock01 is not in the retail archives and has no place.",
+   "survives": "the townspeople's lines and the player's own (02-07, 57, 100-102); the unused lever objects, now the journal's switch. The unknown speaker's wlock01 is not in the retail archives and has no place.",
    "bosses": [
     "Grimspike",
     "Blacktongue"
    ],
-   "player_lines": "The player's own unused lines, the same number for all three classes (wario/warior, rogue, mage + number; machine transcription, 2026-12-02): 02 the warning tome, 92 a place of great power, 03 the Golem book, 04 The Creature of Flame, 05 the summoning words, 06 Grimspike's scroll, 100-102 the haven's door, 07 Horazon's journal, 57 the enchantment gone. Placed by the owner's walkthrough, 2026-12-02.",
+   "player_lines": "The player's own unused lines, the same number for all three classes (wario/warior, rogue, mage + number; machine transcription, 2026-12-02): 02 the warning tome, 03 the Golem book, 04 The Creature of Flame, 05 the summoning words, 06 Grimspike's scroll, 100-102 the haven's door, 07 Horazon's journal, 57 the enchantment gone. Placed by the owner's walkthrough, 2026-12-02. (92, 'a place of great power', is not cut: Hellfire plays it on entering the Crypt.)",
    "ours": "Ours, not the evidence's: dungeon level 14; the sanctum's map; the Golem book as a book the player can take; Horazon's charred remains in the haven (from Pepin's line); tying 'the enchantment is gone' to the haven's door once both lieutenants are dead."
   },
   {
