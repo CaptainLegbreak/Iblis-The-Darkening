@@ -175,7 +175,8 @@ def translate(rules, curves, med, m, level_of, rid, name, boss=False):
     d1 = d1_stats(m)
     lvl = num(m["level"])
     row = {"Id": rid, "NameStr": name, "boss": 1 if boss else 0,
-           "d1Level": lvl, "d1Ai": m.get("ai", ""), "d1Class": m["monsterClass"]}
+           "d1Level": lvl, "d1Ai": m.get("ai", ""), "d1Class": m["monsterClass"],
+           "d1Art": rules.get("art", {}).get(m["name"], m.get("assetsSuffix", "")), "d1Trn": m.get("trnFile", "")}
     cls = rules["monster_class"].get(m["monsterClass"], "")
     for flag in set(rules["monster_class"].values()) - {""}:
         row[flag] = 1 if flag == cls else 0

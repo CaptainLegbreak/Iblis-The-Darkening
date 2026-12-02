@@ -12,7 +12,7 @@
   "priest": "Tremain"
  },
  "text": {
-  "about": "Diablo I shows every spoken line in its scrolling text box, but the cut lines were recorded and never written into the game's text table, so their words exist only as sound. The owner transcribes them himself (2026-12-01); the transcripts are the game's words, so they stay out of the repo and are read from the player's side at build time like every other text. Until then the lines play with the speaker's name in the box.",
+  "about": "Diablo I shows every spoken line in its scrolling text box, but the cut lines were recorded and never written into the game's text table, so their words exist only as sound. The owner transcribes them himself (2026-12-01); the transcripts are the game's words, so they stay out of the repo and are read from the player's side at build time like every other text. Until then the lines play with the speaker's name in the box. Many cut lines do have words in Diablo I's text table, unused by the game (the Strange Map's, Izual's 'Iswall'...): those come from the player's own text table like every other line (textId in cut_quest_speech.tsv), and only the rest need transcribing.",
   "status": "owner transcribing"
  },
  "npcs": [
@@ -22,7 +22,43 @@
    "voice": "priest00-07",
    "art": "towners\\priest\\priest8.cel in DIABDAT.MPQ: Diablo I's own cut sprite of him, a robed priest standing (one facing, 33 frames, like the other townspeople), already converted (out/d2/towners/priest/priest8.dc6)",
    "stands": "by the church steps in Old Tristram",
-   "gone_after": "Shadowfang: he dies when the sword burns him"
+   "gone_after": "Shadowfang: he dies when the sword burns him",
+   "gossip": {
+    "about": "The townspeople's unused lines about Tremain (one each: his order, his travels, his liking for Pepin and Cain, a task too great for him). Found by elimination: the eight recordings no text line, quest or gossip uses, one per speaker, the highest number each; play as ordinary gossip while Tremain lives.",
+    "files": {
+     "bmaid": [
+      "bmaid38"
+     ],
+     "bsmith": [
+      "bsmith54"
+     ],
+     "drunk": [
+      "drunk33"
+     ],
+     "healer": [
+      "healer44"
+     ],
+     "pegboy": [
+      "pegboy41"
+     ],
+     "storyt": [
+      "storyt32"
+     ],
+     "tavown": [
+      "tavown42"
+     ],
+     "witch": [
+      "witch48"
+     ]
+    }
+   }
+  },
+  {
+   "name": "The Wandering Trader",
+   "role": "Hellfire's cut travelling pedlar, restored (stubbed out in Hellfire's code, Q_TRADER)",
+   "art": "towners\\trader\\tradern.cel (standing, 160 frames) and traderw.cel (walking, 8 facings x 8), in hellfire.mpq, already converted (out/d2/towners/trader); the man with the pack",
+   "voice": "his one recording, Sfx\\Hellfire\\TRADER1.wav (the ditty), is named by Hellfire's sound table but was never shipped: he stays silent",
+   "stands": "walks the paths of Old Tristram: the only townsperson who moves (Diablo I's own walk art for him)"
   }
  ],
  "monsters": [
@@ -219,13 +255,6 @@
    "art": "items\\map\\mapz0000-...: the stars' alignment frames, shown when the map is read"
   },
   {
-   "code": "dwm",
-   "name": "Wirt's Old Map",
-   "picture": 2,
-   "type": "ques",
-   "quest": "Q_WIRTMAP"
-  },
-  {
    "code": "dce",
    "name": "Crystal Eyepiece",
    "picture": 27,
@@ -314,9 +343,6 @@
     ],
     "bsmith": [
      "bsmith20"
-    ],
-    "drunk": [
-     "drunk21"
     ],
     "healer": [
      "healer19"
@@ -424,54 +450,6 @@
     ]
    },
    "survives": "the lair (lair.dun), the worm monsters and the lines"
-  },
-  {
-   "id": "Q_WIRTMAP",
-   "name": "Wirt's Treasure Map",
-   "assumed": true,
-   "dlvl": 2,
-   "start": "Wirt (pegboy23) offers an old map of Tristram from before the town was rebuilt, for 100 gold (Diablo I), 236 here.",
-   "steps": [
-    "The map does not match the town as it stands (pegboy24); its one landmark that still stands is the old well.",
-    "Standing at the marked spot with the map in the backpack shows a mound to dig (like Hellfire's Grave Matters)."
-   ],
-   "done": "Digging up the buried chest.",
-   "reward": [
-    {
-     "unique": "Coiled Copper"
-    },
-    {
-     "gold": 1180
-    }
-   ],
-   "speech": {
-    "pegboy": [
-     "pegboy23",
-     "pegboy24"
-    ],
-    "bmaid": [
-     "bmaid17"
-    ],
-    "bsmith": [
-     "bsmith18"
-    ],
-    "drunk": [
-     "drunk18"
-    ],
-    "healer": [
-     "healer17"
-    ],
-    "storyt": [
-     "storyt19"
-    ],
-    "tavown": [
-     "tavown17"
-    ],
-    "witch": [
-     "witch19"
-    ]
-   },
-   "survives": "the lines; Hellfire reused some of them"
   },
   {
    "id": "Q_SHADOWFANG",
@@ -765,7 +743,6 @@
    ],
    "speech": {
     "bmaid": [
-     "bmaid27",
      "bmaid28",
      "bmaid29",
      "bmaid30"
@@ -787,6 +764,26 @@
     ]
    },
    "survives": "the lines"
+  },
+  {
+   "id": "Q_TRADER",
+   "name": "The Wandering Trader",
+   "assumed": false,
+   "dlvl": 0,
+   "repeatable": true,
+   "start": "Hellfire's own plan for him: he turns up in Old Tristram and asks, in a ditty, for one plain item: a helm, a shield or a sword (one of the three at random each time he comes).",
+   "steps": [
+    "He comes back to town after the player has cleared a new dungeon level (Diablo I's 'level visited' marks), at most once a visit, and leaves when the player next goes down.",
+    "Trading him a normal (not magic) item of the kind he asked for."
+   ],
+   "done": "He gives a magic item of the same kind back, made as Diablo I makes a dungeon drop at the deepest level the player has reached (so it follows the Darkening's drop levels and affix balance).",
+   "reward": [
+    {
+     "magic_item": "same kind (helm, shield or sword), at the deepest level reached"
+    }
+   ],
+   "speech": {},
+   "survives": "his art (tradern.cel, traderw.cel) and his quest number in Hellfire's quest table; his line (TRADER1.wav) was never shipped"
   }
  ],
  "tremain_lines": {
@@ -799,5 +796,24 @@
   "priest05": "the possessed man and Fleshdoom (76.2 s)",
   "priest06": "find Fleshdoom, beware Shadowfang (19.6 s)",
   "priest07": "bring me the sword to destroy (24.2 s)"
+ },
+ "merged": {
+  "Q_WIRTMAP": {
+   "name": "Wirt's Treasure Map",
+   "about": "Not restored as its own quest: Hellfire's Grave Matters is its finished form (a map that does not match the town, a dig for buried treasure) and already speaks most of its lines (bsmith18, healer17, storyt19, tavown17, witch19). Its four lines nothing speaks (bmaid17, drunk18, pegboy23, pegboy24) are added to Grave Matters as gossip while it is active; Grave Matters itself stays as Hellfire has it.",
+   "gossip": {
+    "bmaid": [
+     "bmaid17"
+    ],
+    "drunk": [
+     "drunk18"
+    ],
+    "pegboy": [
+     "pegboy23",
+     "pegboy24"
+    ]
+   },
+   "quest": "Q_GRAVE"
+  }
  }
 }

@@ -356,7 +356,7 @@
    "steps": [],
    "done": "Unused.",
    "reward": [],
-   "notes": "Never in the game; left out."
+   "notes": "Never in Hellfire's game; restored as the Darkening's own (rules/darkening/cut_quests.json, owner 2026-12-01)."
   },
   {
    "id": "Q_DEFILER",

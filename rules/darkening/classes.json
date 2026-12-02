@@ -872,5 +872,30 @@
     ]
    }
   }
+ },
+ "icons": {
+  "about": "Skill icons from Hellfire's spell icon sheet (data\\spelicon.cel, frames counted from 0). Diablo I's spells keep their own (SpellITbl). Its unused icons go to restored skills (owner, 2026-12-01): four red icons that no spell uses, which Diablo I seems to have drawn for spells paid in life (Hellfire gave a fifth, the red pentagram, to its runes), and the flaming eye, which matches Sentinel's floating eye.",
+  "file": "data\\spelicon.cel",
+  "unused": [
+   16,
+   30,
+   31,
+   32,
+   33
+  ],
+  "skills": {
+   "Sentinel": 16,
+   "Blood Ritual": 31,
+   "Blood Boil": 32,
+   "Horned Charge": 33,
+   "Butcher's Reckoning": 30
+  },
+  "why": {
+   "Sentinel": "the flaming eye",
+   "Blood Ritual": "red ringed pentagram: life paid for mana",
+   "Blood Boil": "red flame: the book's Blood Boil, apart from the Warrior's Rage, which keeps the icon Hellfire gave it",
+   "Horned Charge": "red bull's skull",
+   "Butcher's Reckoning": "red flaming skull"
+  }
  }
 }

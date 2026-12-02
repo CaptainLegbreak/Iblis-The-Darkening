@@ -320,6 +320,16 @@ def cmd_trees(a):
     if not layer2:
         problems.append("no layer 2 skills table at %s: spell numbers left out (run translate_spells.py)" % path)
 
+    # icons: Diablo I's spells keep theirs (SpellITbl, by spell number); classes.json gives the rest
+    icons = rules.get("icons", {})
+    itbl = os.path.join(a.d1tables, "arrays", "SpellITbl.tsv")
+    by_spell = {num(r["i0"]): num(r["value"]) - 1 for r in tsv(itbl)} if os.path.exists(itbl) else {}
+    for row in out:
+        frame = icons.get("skills", {}).get(row["skill"])
+        if frame is None and row.get("d1Id") not in (None, ""):
+            frame = by_spell.get(num(row["d1Id"]))
+        if frame is not None:
+            row["d1Icon"], row["d1IconFile"] = frame, icons.get("file", "data\\spelicon.cel")
     os.makedirs(a.out, exist_ok=True)
     write(os.path.join(a.out, "skills.tsv"), out)
     write(os.path.join(a.out, "skilldesc.tsv"), desc)
@@ -516,6 +526,19 @@ def cmd_cutquests(a):
     codes = {m["code"] for m in misc}
     archives = [MPQ(p) for p in a.archives if os.path.exists(p)]
     problems, quests, speech = [], [], []
+    # which recordings Diablo I's text table gives words to, and which the game already speaks
+    d1 = a.d1tables
+    snd = tsv(os.path.join(d1, "sounds.tsv"))
+    text_of = {}
+    for i, t in enumerate(tsv(os.path.join(d1, "text.tsv"))):
+        k = num(t.get("sfxnr"), -1)
+        if 0 <= k < len(snd):
+            text_of[os.path.basename(snd[k]["path"].replace("\\", "/")).lower()[:-4]] = i
+    spoken = {num(r["text"]): r["quest"] for r in tsv(os.path.join(a.tables, "quest_talk.tsv")) if r.get("text")}
+    for r in tsv(os.path.join(a.tables, "towners.tsv")):
+        if str(r.get("gossipFrom", "")).isdigit():
+            for i in range(num(r["gossipFrom"]), num(r["gossipTo"]) + 1):
+                spoken.setdefault(i, r["name"] + "'s gossip")
     for m in R["monsters"]:
         if m["name"] not in mons:
             problems.append("monster %s not in monstats (run translate_monsters.py)" % m["name"])
@@ -545,9 +568,26 @@ def cmd_cutquests(a):
             for f in expand_lines(files):
                 path = os.path.join(a.media, "sfx", "towners", f + ".wav")
                 have = os.path.exists(path)
+                tid = text_of.get(f)
+                if tid is not None and tid in spoken:
+                    problems.append("%s: %s is already spoken by %s" % (q["id"], f, spoken[tid]))
                 speech.append({"quest": "darkening:" + q["id"].lower(), "speaker": R["speakers"].get(who, who),
                                "file": "sfx\\towners\\%s.wav" % f, "sound": "darkening:" + f if have else "",
-                               "inFiles": 1 if have else 0})
+                               "inFiles": 1 if have else 0, "textId": "" if tid is None else tid,
+                               "words": "Diablo I's text table" if tid is not None else "to transcribe"})
+    extra = [("darkening:tremain_gossip", n.get("gossip", {}).get("files", {})) for n in R.get("npcs", [])]
+    extra += [("darkening:" + m["quest"].lower() + "_gossip", m.get("gossip", {})) for m in R.get("merged", {}).values()]
+    for qid, files_by in extra:
+        for who, files in files_by.items():
+            for f in expand_lines(files):
+                have = os.path.exists(os.path.join(a.media, "sfx", "towners", f + ".wav"))
+                tid = text_of.get(f)
+                if tid is not None and tid in spoken:
+                    problems.append("%s: %s is already spoken by %s" % (qid, f, spoken[tid]))
+                speech.append({"quest": qid, "speaker": R["speakers"].get(who, who), "file": "sfx\\towners\\%s.wav" % f,
+                               "sound": "darkening:" + f if have else "", "inFiles": 1 if have else 0,
+                               "textId": "" if tid is None else tid,
+                               "words": "Diablo I's text table" if tid is not None else "to transcribe"})
     missing = [s for s in speech if not s["inFiles"]]
     os.makedirs(a.out, exist_ok=True)
     write(os.path.join(a.out, "cut_quests.tsv"), quests)
@@ -558,6 +598,8 @@ def cmd_cutquests(a):
                                      len(R["areas"]), len(problems)))
         for q in quests:
             f.write("  %-26s dlvl %2s  %s\n" % (q["name"], q["d1DungeonLevel"], q["reward"]))
+        f.write("\nWords: %d from Diablo I's text table, %d to transcribe\n" % (
+            sum(1 for x in speech if x["words"] != "to transcribe"), sum(1 for x in speech if x["words"] == "to transcribe" and x["inFiles"])))
         f.write("\nNot in the player's files: %s\n" % (", ".join(s["file"].split("\\")[-1] for s in missing) or "none"))
         f.write("\nProblems:\n" + ("".join("  %s\n" % p for p in problems) or "  none\n"))
     print(open(os.path.join(a.out, "cut_quests_report.txt"), encoding="utf-8").read())
@@ -599,6 +641,7 @@ def main():
     d.add_argument("--rules", default=os.path.join(HERE, "..", "rules"))
     d.add_argument("--out", default="out/d2/mod")
     t = sub.add_parser("trees")
+    t.add_argument("--d1tables", default="out/tables/hellfire", help="layer 1 tables (the spell icons)")
     t.add_argument("--tables", default="out/d2/tables", help="layer 2 tables")
     t.add_argument("--rules", default=os.path.join(HERE, "..", "rules"))
     t.add_argument("--out", default="out/d2/mod")
@@ -628,6 +671,7 @@ def main():
     k.add_argument("--out", default="out/d2/mod")
     cq = sub.add_parser("cutquests")
     cq.add_argument("--tables", default="out/d2/tables", help="layer 2 tables")
+    cq.add_argument("--d1tables", default="out/tables/hellfire", help="layer 1 tables (text and sounds)")
     cq.add_argument("--media", default="out/d2/media", help="the extracted sounds")
     cq.add_argument("--archives", nargs="*", default=[], help="Diablo I's archives, to check the areas")
     cq.add_argument("--rules", default=os.path.join(HERE, "..", "rules"))

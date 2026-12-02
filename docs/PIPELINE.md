@@ -483,6 +483,20 @@ player's machine; nothing it produces is committed (README, "No game files").
        an unknown speaker's are not). Decided (owner, 2026-12-01): the owner transcribes the cut lines himself (they
        were never written into the text table; the transcripts stay out of the repo); Tremain uses Diablo I's
        own cut sprite of him (towners\priest\priest8.cel, in DIABDAT.MPQ); Izual is built on the Balrog.
+     - **More restored (2026-12-01):** Hellfire's cut Wandering Trader, the pedlar with the pack (his walking
+       and standing art survive; his one line was never shipped), as a repeatable trade: a plain helm,
+       shield or sword for a magic one of the same kind at the deepest level reached. The townspeople's eight
+       unused lines about Tremain, found by elimination (one per speaker, spoken by no text line, quest or
+       gossip). Wirt's Treasure Map is not a quest of its own: Hellfire's Grave Matters is its finished form
+       and already speaks most of its lines; its four unspoken lines join Grave Matters as gossip. 10 of the
+       cut lines have words in Diablo I's own text table; 139 are for the owner to transcribe. The cut
+       quests' check now refuses a line the game already speaks.
+     - **Spell icons (owner, 2026-12-01):** Diablo I's unused icons go to restored skills: the flaming eye to
+       Sentinel, the four unused red ones (drawn for spells paid in life) to Blood Ritual, the book's Blood
+       Boil, Horned Charge and Butcher's Reckoning; Diablo I's spells keep their own (d1Icon).
+     - **Monster art:** every monster row names its Diablo I art (d1Art, d1Trn). The 13 never-placed
+       families all have graphics and sounds in the player's files except Diablo I's cut Wyrms, whose
+       graphics were never shipped; they take Hellfire's worm art (Monsters\AntWorm\Worm).
      - **Level pools: fixed.** Where Diablo I has two families under one name (the spear and sword Fallen
        Ones, two Skeletons, Horrors...), the pools named only the first; each family's own row now spawns.
      - **Inventory sizes: fixed.** Diablo I's items had no invwidth/invheight; they now take Diablo I's own

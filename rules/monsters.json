@@ -96,5 +96,12 @@
     }
   },
   "spread": 0.4,
-  "spread_about": "How far a monster's level moves from its dungeon's usual level toward its own Diablo I level (0: every monster at its dungeon's level, 1: its own level). The relative-strength rule still keeps its stats relative to its own Diablo I level."
+  "spread_about": "How far a monster's level moves from its dungeon's usual level toward its own Diablo I level (0: every monster at its dungeon's level, 1: its own level). The relative-strength rule still keeps its stats relative to its own Diablo I level.",
+  "art": {
+    "about": "Each monster's Diablo I art (d1Art, its CL2 pattern) and colour table (d1Trn). Diablo I's cut Wyrm family (Wyrm, Cave Slug, Devil Wyrm, Devourer) kept only its sounds: its graphics (Monsters\\Worm) are not in the archives. It takes Hellfire's worm art (Monsters\\AntWorm\\Worm, the Torchant's, drawn under the Wyrm's own file name), so the cut worm lair can be drawn (2026-12-01).",
+    "Wyrm": "Monsters\\AntWorm\\Worm%c.CL2",
+    "Cave Slug": "Monsters\\AntWorm\\Worm%c.CL2",
+    "Devil Wyrm": "Monsters\\AntWorm\\Worm%c.CL2",
+    "Devourer": "Monsters\\AntWorm\\Worm%c.CL2"
+  }
 }
