@@ -84,7 +84,7 @@
     35
    ],
    "quest": "Q_ANDARIEL",
-   "about": "The succubus luring men into the woods (the townspeople's lines), before she rose to rule the Rogue Monastery; built on Diablo I's Succubus."
+   "about": "The Maiden of Anguish, luring men into her corner of Hell (Cain, storyt06), before she rose to rule the Rogue Monastery; built on Diablo I's Succubus, as Adria calls her (witch06)."
   },
   {
    "name": "Izual",
@@ -286,6 +286,14 @@
    "dlvl": 15,
    "quest": "Q_IZUAL",
    "use": "Ours: no map survives (owner, 2026-12-02). Built from Hell's tiles after Cain's legend of the pit of blood where Izual was corrupted: a pit around a pool of blood. Reached by the red portal in dungeon level 15's barrel store."
+  },
+  {
+   "dun": "",
+   "name": "Andariel's Lair",
+   "tileset": "hell",
+   "dlvl": 10,
+   "quest": "Q_ANDARIEL",
+   "use": "Ours: no map survives (owner, 2026-12-02). Andariel's corner of Hell (Cain, storyt06), built from Hell's tiles, with the missing men's bodies. Reached from town by a glowing crack in the ground beyond the ash groves, drawn with Hellfire's own crack (owner, 2026-12-02); the town entrance reads 'Down to Andariel's Lair', as Hellfire's read 'Down to Hive'."
   }
  ],
  "quests": [
@@ -616,11 +624,13 @@
    "assumed": true,
    "dlvl": 10,
    "after": "a visit to dungeon level 9",
-   "start": "The townspeople speak of men gone missing, Dica's sons among them, and of strange lights deep in the woods beyond the ash groves (bmaid21-23); Gillian fears them, Griswold saw them, Wirt could not find them.",
+   "start": "Gillian (bmaid21): men are vanishing, Dica's sons Inaius and Roof among them after seeing lights deep in the woods, and she has seen a crimson shimmer beyond the ash groves. Pepin begs the player to bring the boys home (healer04); Cain tells of Andariel (storyt06); Griswold has seen the lights and felt no pull (bsmith06); Adria names her a succubus (witch06); Ogden dismisses it (tavown04); Wirt cannot find the lights (pegboy06); Farnham sleeps (drunk06).",
    "steps": [
-    "How the woods are reached is not known; a tunnel from town (Belzebub's way, owner 2026-12-01) leads out to the edge of the woods beyond the ash groves (built in Diablo I's own look, owner 2026-12-01: Tristram's town tiles under a forest palette of our own, not Diablo II's Act I wood; Diablo I has no outdoor set beyond the town), where Andariel, a succubus, feeds on the men she lures."
+    "The crimson shimmer is a crack in the ground at Tristram's wooded edge, beyond the ash groves, glowing red (owner, 2026-12-02: drawn with Hellfire's own glowing crack, as at the Hive's entrance; the spot along the tree line is placed when the town map is built). It is there from the quest's start; no woods level (owner, 2026-12-02, replacing the woods of 2026-12-01).",
+    "While the quest is open Gillian presses the player again (bmaid22).",
+    "The crack leads down into Andariel's Lair, her corner of Hell (rules: areas), where the missing men lie dead."
    ],
-   "done": "Andariel driven off and the missing men found.",
+   "done": "Andariel falls; the player says 'You'll lure no more men to their deaths!'. The men are past saving, as both lines say; Gillian thanks the player (bmaid23).",
    "reward": [
     {
      "unique": "Pendant of Truth"
@@ -656,7 +666,8 @@
    },
    "overlap": "Diablo II's Andariel. Here she is the Diablo I-era succubus; Diablo II's Act I is untouched.",
    "survives": "the lines",
-   "player_lines": "The player's own unused line, recorded by all three classes and tied to this quest by The Cutting Room Floor (Cut Audio, 'likely'): 'You'll lure no more men to their deaths!' (when Andariel falls). File numbers to be matched when the lines are transcribed."
+   "player_lines": "The player's own unused line, recorded by all three classes and tied to this quest by The Cutting Room Floor (Cut Audio, 'likely'): 'You'll lure no more men to their deaths!' (when Andariel falls). File numbers to be matched when the lines are transcribed.",
+   "lore": "Summarised from the lines (the words stay in the owner's transcripts): Andariel, the Maiden of Anguish, a demon temptress who thirsts for mortal blood, learned how to reach the mortal world by seducing one of the Netherworld's dark sorcerers, and lures men into her own corner of Hell (Cain, storyt06). Adria calls her a succubus who feeds on men and will empty the town of them if not stopped (witch06). The lights draw men; Wirt, a boy, cannot find them."
   },
   {
    "id": "Q_HORAZON",

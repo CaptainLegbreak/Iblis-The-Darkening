@@ -476,7 +476,7 @@ player's machine; nothing it produces is committed (README, "No game files").
        `darkening.py cutquests`).** The Strange Map (its countdown frames and doom.smk), the Butcher's old
        chamber (rnd5.dun, fbutch3.smk), the worm lair (lair.dun, the never-placed Wyrms), Wirt's treasure map,
        Shadowfang with the cut priest Tremain (his eight recordings), Tremain's Lightforge beside Lazarus's
-       quest, the Island of the Sunless Sea, Izual and Azurewrath, Andariel in the woods, Horazon's sanctum
+       quest, the Island of the Sunless Sea, Izual and Azurewrath, Andariel's lair beyond the woods, Horazon's sanctum
        (through the Hall of Heroes, hero1/2.dun) and the townspeople's errands (the Maze). Their six bosses
        are made by `translate_monsters.py` at the area level of where they stand; their three uniques and six
        items go through the same balancing; 148 of 150 recorded lines are in the player's files (Izual's and
@@ -489,8 +489,8 @@ player's machine; nothing it produces is committed (README, "No game files").
        Butcher's room opens his old chamber (Wirt's backwards lines; Diablo I's Butcher quest untouched); the
        worm cellar is the house across from Pepin's; a trinity of rocks hides the way to the Sunless Sea; a
        barrel is the key to Izual's prison; reading a book frees Horazon's demons; the missing men are
-       found in the woods beyond the ash groves (reached by a tunnel from town, as in Belzebub; the woods
-       are Tristram's town tiles under a forest palette of ours, keeping Diablo I's look). The Strange Map's
+       found beyond the ash groves (first a tunnel and woods, as in Belzebub; since 2026-12-02 a crack in the
+       ground beyond the ash groves, down into her lair in Hell). The Strange Map's
        +25 % for a missed hour is ours, and agreed. The Uber Butcher is a Pandemonium-style event: its way in
        is farmed, keys and pieces from three enemies, designed with the event. Horazon's quest stays as the
        evidence has it, with no boss of ours. The Hall of
@@ -515,6 +515,9 @@ player's machine; nothing it produces is committed (README, "No game files").
        barrel in a store on dungeon level 15 opens a red portal, as Lazarus's does; it leads to the Black Pit, our own
        level from Cain's legend, where Izual waits. Azurewrath, Cinadide's holy blade, is first a weapon against demons,
        with fire, not lightning, and no light radius. An area without a map (`"dun": ""`) is ours and is not looked up.
+       Lights in the Wood, likewise (2026-12-02): Andariel lures men into her own corner of Hell, so there is no woods
+       level; Gillian's crimson shimmer is a glowing crack in the ground beyond the ash groves (Hellfire's own crack, as at
+       the Hive), leading down to Andariel's Lair, built from Hell's tiles. The missing men are already dead.
      - **Checked against The Cutting Room Floor (2026-12-01: Cut Quests, Cut Monsters, Cut Audio, Cut Graphics,
        Hellfire):** every cut quest, family, unique monster and unused inventory picture there is covered. Corrected
        to its evidence: Grimspike is Belial's lieutenant (the players' scroll line), so Blacktongue is Azmodan's; the
