@@ -373,7 +373,7 @@
    "picture": 22,
    "type": "ques",
    "quest": "Q_BUTCHERCHAMBER",
-   "note": "one of the three keys to the old chamber's door, dropped by King Leoric on Hell difficulty (owner, 2026-12-02: the gold sphere, box and pyramid)"
+   "note": "one of the three keys to the old chamber's door, dropped by Gharbad the Weak on Hell difficulty (owner, 2026-12-02: the gold sphere, box and pyramid) (Gharbad, not Leoric, who has an Uber of his own: owner, 2026-12-02)"
   },
   {
    "code": "dd2",
@@ -554,7 +554,7 @@
    "steps": [
     "Casting Town Portal inside the Butcher's room opens a red portal instead of the blue one, into his older chamber (levels\\l1data\\rnd5.dun); entering it plays his unused video (gendata\\fbutch3.smk).",
     "In the old chamber, a short fight: goat men and other monsters at Hell difficulty (owner, 2026-12-02; the rest of the pack is set with the event).",
-    "A door in the chamber is locked by three keys (owner, 2026-12-02), Diablo I's unused gold sphere, box and pyramid (dd1-dd3): King Leoric, Zhar the Mad and the Warlord of Blood each drop one on Hell difficulty, one per depth, always there now that every quest is active.",
+    "A door in the chamber is locked by three keys (owner, 2026-12-02), Diablo I's unused gold sphere, box and pyramid (dd1-dd3): Gharbad the Weak, Zhar the Mad and the Warlord of Blood each drop one on Hell difficulty, one per depth, always there now that every quest is active.",
     "Through the door, the next level: the Uber Butcher's own fight, an event boss run like Diablo II's Pandemonium event, separate from Uber Iblis's Ghul (owner, 2026-12-01)."
    ],
    "done": "The Uber Butcher dead: he drops the Red Jewelled Orb (dj1), one third of the lineup key; Uber Leoric drops the Blue Jewelled Cube (dj2) and Uber Lazarus the Orange Jewelled Pyramid (dj3) (owner, 2026-12-02: Diablo I's unused jewelled sphere, cube and pyramid). Joined, they open a Pandemonium-style lineup fight, designed with the event.",
