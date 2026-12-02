@@ -489,8 +489,8 @@ player's machine; nothing it produces is committed (README, "No game files").
        Butcher's room opens his old chamber (Wirt's backwards lines; Diablo I's Butcher quest untouched); the
        worm cellar is the house across from Pepin's; a trinity of rocks hides the way to the Sunless Sea; a
        barrel is the key to Izual's prison; reading a book frees Horazon's demons; the missing men are
-       found beyond the ash groves (first a tunnel and woods, as in Belzebub; since 2026-12-02 a crack in the
-       ground beyond the ash groves, down into her lair in Hell). The Strange Map's
+       found beyond the ash groves (a crack in the ground beyond the ash groves, a passage out to the woods,
+       and a red portal from the woods into her lair in Hell). The Strange Map's
        +25 % for a missed hour is ours, and agreed. The Uber Butcher is a Pandemonium-style event: its way in
        is farmed, keys and pieces from three enemies, designed with the event. Horazon's quest stays as the
        evidence has it, with no boss of ours. The Hall of
@@ -515,9 +515,10 @@ player's machine; nothing it produces is committed (README, "No game files").
        barrel in a store on dungeon level 15 opens a red portal, as Lazarus's does; it leads to the Black Pit, our own
        level from Cain's legend, where Izual waits. Azurewrath, Cinadide's holy blade, is first a weapon against demons,
        with fire, not lightning, and no light radius. An area without a map (`"dun": ""`) is ours and is not looked up.
-       Lights in the Wood, likewise (2026-12-02): Andariel lures men into her own corner of Hell, so there is no woods
-       level; Gillian's crimson shimmer is a glowing crack in the ground beyond the ash groves (Hellfire's own crack, as at
-       the Hive), leading down to Andariel's Lair, built from Hell's tiles. The missing men are already dead.
+       Lights in the Wood, likewise (2026-12-02): Gillian's crimson shimmer is a glowing crack in the ground beyond the
+       ash groves (Hellfire's own crack, as at the Hive); its passage comes out of a cave mouth in our woods (Tristram's
+       tiles, our forest palette), and deep in the woods a red portal leads into Andariel's Lair, her corner of Hell as
+       Cain tells it, built from Hell's tiles. The missing men are already dead.
      - **Checked against The Cutting Room Floor (2026-12-01: Cut Quests, Cut Monsters, Cut Audio, Cut Graphics,
        Hellfire):** every cut quest, family, unique monster and unused inventory picture there is covered. Corrected
        to its evidence: Grimspike is Belial's lieutenant (the players' scroll line), so Blacktongue is Azmodan's; the
