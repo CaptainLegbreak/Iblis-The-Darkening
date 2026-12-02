@@ -488,7 +488,8 @@ player's machine; nothing it produces is committed (README, "No game files").
        Doomlock as Horazon's two lieutenants). Each quest now works as its lines say: Town Portal cast in the
        Butcher's room opens his old chamber (Wirt's backwards lines; Diablo I's Butcher quest untouched); the
        worm cellar is the house across from Pepin's; a trinity of rocks hides the way to the Sunless Sea; a
-       barrel is the key to Izual's prison; reading a book frees Horazon's demons; the missing men are
+       barrel is the key to Izual's prison; in Horazon's sanctum Grimspike is summoned at a circle of binding by his scroll and Blacktongue,
+       bound in a pit, is let out by the journal's switch (the unused lever), both from the player's own lines; the missing men are
        found beyond the ash groves (a crack in the ground beyond the ash groves, a passage out to the woods,
        and a red portal from the woods into her lair in Hell). The Strange Map's
        +25 % for a missed hour is ours, and agreed. The Uber Butcher is a Pandemonium-style event: its way in
@@ -526,6 +527,10 @@ player's machine; nothing it produces is committed (README, "No game files").
        108 by machine, marked so in his sheet (his work folder, not here). Wirt's two Butcher's-chamber lines are spoken with
        the words in reverse order, not reversed sound. The same run over the player's 118 warrior recordings found every
        quest line TCRF lists, under one number for all three classes (player_lines in cut_quests.json).
+       Horazon's Sanctum, likewise (2026-12-02), from the player's own recordings: the warning tome by five pillars,
+       Grimspike's scroll read at a circle of binding, a sealed door to Horazon's haven, his journal of the demon in the
+       pit and the switch to the tunnels; both lieutenants dead, the enchantment is gone and the haven opens. The book
+       that freed both (wlock01, not in the retail archives) is gone from the design.
        Lights in the Wood, likewise (2026-12-02): Gillian's crimson shimmer is a glowing crack in the ground beyond the
        ash groves (Hellfire's own crack, as at the Hive); its passage, a short Caves level with succubi, comes out of a cave mouth in our woods (Tristram's
        tiles, our forest palette), and deep in the woods a red portal leads into Andariel's Lair, her corner of Hell as

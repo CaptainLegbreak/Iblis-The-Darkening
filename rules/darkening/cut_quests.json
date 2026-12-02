@@ -702,11 +702,15 @@
    "assumed": true,
    "dlvl": 14,
    "after": "a visit to dungeon level 13",
-   "start": "Cain (storyt08) and the townspeople tell of two demons trapped in the mage Horazon's sanctum, lieutenants of Azmodan and Belial; Adria warns that freed, they could open a link to this world; Wirt says to kill anything down there.",
+   "start": "Cain (storyt08): the Wars of Hell, the eternal hatred between Azmodan and Belial, and the tale that the mad wizard Horazon trapped a lieutenant of each in his sanctum. Adria (witch08): both must die, or freed they will open a link to this world. Pepin (healer06) expects to find Horazon burnt to cinders; Wirt (pegboy08): kill anything down there; Gillian, Griswold and Ogden send the player to Cain (bmaid07, bsmith08, tavown06); Farnham cheers him on (drunk08).",
    "steps": [
-    "The sanctum lies below, on dungeon level 14. A book there releases what is trapped when read (the unknown speaker's line, wlock01, not in the retail archives): reading it frees Grimspike and Blacktongue."
+    "The sanctum is entered on dungeon level 14 (the level is ours). By five pillars at its threshold lies Horazon's tome of warning: death to whoever passes the pillars (player 02); inside, the player feels a place of great power (92).",
+    "Horazon's books lie about: a spell that binds a spirit into crafted rock (03, a book of Golem) and 'The Creature of Flame' (04), lore only.",
+    "A scroll names Grimspike, Belial's lieutenant: read near the sanctum's arcane circle of binding, it speaks the summoning words (05) and calls him there (06). He is fought at the circle (Diablo I's own magic circle, as on Lazarus's level).",
+    "The door to Horazon's protected haven will not open: locked from the inside, rusted shut, maybe there is another way (100-102).",
+    "Horazon's journal (07): the demon caught in his astral trap, Azmodan's lieutenant Blacktongue, is bound at the bottom of a pit and blocks the tunnels to the haven; a switch would open them. Pulling the switch (Diablo I's unused lever) opens the tunnels and lets Blacktongue out of the pit."
    ],
-   "done": "Both dead: the sanctum's vault opens.",
+   "done": "With both lieutenants dead the haven's enchantment fails (player 57, 'The enchantment is gone') and its door opens: Horazon's haven, with only his charred remains, as Pepin expected (ours), and the reward.",
    "reward": [
     {
      "unique": "The Arcane Torc"
@@ -739,18 +743,16 @@
     ],
     "witch": [
      "witch08"
-    ],
-    "wlock": [
-     "wlock01"
     ]
    },
    "overlap": "Diablo II's Arcane Sanctuary is Horazon's later refuge; this is an older sanctum.",
-   "survives": "the townspeople's lines; the unused lever objects survive too, but what they did is not known, so they stay unused",
+   "survives": "the townspeople's lines and the player's own (02-07, 57, 92, 100-102); the unused lever objects, now the journal's switch. The unknown speaker's wlock01 is not in the retail archives and has no place.",
    "bosses": [
     "Grimspike",
     "Blacktongue"
    ],
-   "player_lines": "The player's own unused lines, recorded by all three classes under the same number (wario/warior, rogue, mage + number; found by machine transcription of the player's files, 2026-12-02): 02 reading Horazon's warning tome by the five pillars, 03 a spell binding a spirit to crafted rock (a golem), 04 the Creature of Flame by Horazon, 05 the summoning words, 06 the scroll naming Grimspike, Belial's lieutenant, summoned by reading it near an arcane circle of binding, 07 Horazon's journal: the demon caught in his astral trap is bound at the bottom of a pit and blocks the tunnels to his protected haven, which a switch would open; 100-102 a door that will not open (locked from the inside, rusted shut, another way). Recorded as evidence for the walkthrough with the owner; the quest's steps are unchanged until then."
+   "player_lines": "The player's own unused lines, the same number for all three classes (wario/warior, rogue, mage + number; machine transcription, 2026-12-02): 02 the warning tome, 92 a place of great power, 03 the Golem book, 04 The Creature of Flame, 05 the summoning words, 06 Grimspike's scroll, 100-102 the haven's door, 07 Horazon's journal, 57 the enchantment gone. Placed by the owner's walkthrough, 2026-12-02.",
+   "ours": "Ours, not the evidence's: dungeon level 14; the sanctum's map; the Golem book as a book the player can take; Horazon's charred remains in the haven (from Pepin's line); tying 'the enchantment is gone' to the haven's door once both lieutenants are dead."
   },
   {
    "id": "Q_ERRANDS",
