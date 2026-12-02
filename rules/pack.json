@@ -239,5 +239,10 @@
   "engine": "darkening:",
   "engine_about": "A cell starting with darkening: names one of the Darkening's functions (an AI, a missile behaviour, a level builder...). Diablo II's own columns hold numbers or names there, so these are listed as what the engine must provide, not as errors.",
   "renames": "A name the Darkening gives a row that Diablo II already uses (monstats' Familiar, say) becomes darkening:<name> in the pack, and every column of the pack that refers to it follows; excel/renames.txt lists them for the Darkening's own tables.",
-  "join_about": "join: a column one of the Darkening's other tables gives, matched on the row's key (key) against that table's by column."
+  "join_about": "join: a column one of the Darkening's other tables gives, matched on the row's key (key) against that table's by column.",
+  "game_rules": {
+    "about": "The Darkening's own rules for the engine, in the manifest.",
+    "quests": "all",
+    "quests_about": "Every quest is active in every Darkening game, single player and multiplayer, the cut quests included (owner, 2026-12-02, as Belzebub does): Diablo I's random leaving-out (one of Leoric and the Poisoned Water, one of each group) and its multiplayer limit to QUEST_ANY quests do not apply. The groups stay recorded in rules/quests.json as Diablo I has them."
+  }
 }

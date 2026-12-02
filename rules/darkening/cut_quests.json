@@ -391,7 +391,7 @@
    "steps": [
     "Casting Town Portal inside the Butcher's room opens a red portal instead of the blue one, into his older chamber (levels\\l1data\\rnd5.dun); entering it plays his unused video (gendata\\fbutch3.smk).",
     "In the old chamber, a short fight: goat men and other monsters at Hell difficulty (owner, 2026-12-02; the rest of the pack is set with the event).",
-    "A door in the chamber is locked by three keys (owner, 2026-12-02), farmed like Diablo II's: keys dropped by three enemies (which three, and the keys themselves, are designed with the event).",
+    "A door in the chamber is locked by three keys (owner, 2026-12-02), farmed like Diablo II's: King Leoric, Zhar the Mad and the Warlord of Blood each drop one, one per depth (Cathedral, Catacombs, Hell), always there now that every quest is active. The keys themselves are designed with the event.",
     "Through the door, the next level: the Uber Butcher's own fight, an event boss run like Diablo II's Pandemonium event, separate from Uber Iblis's Ghul (owner, 2026-12-01)."
    ],
    "done": "The Uber Butcher dead: he drops one third of a key (owner, 2026-12-02), as Diablo II's uber bosses drop their parts. Uber Leoric and Uber Lazarus drop the other two thirds (owner, 2026-12-02); joined, the key opens a Pandemonium-style lineup fight, designed with the event.",

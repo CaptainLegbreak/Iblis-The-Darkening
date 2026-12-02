@@ -259,7 +259,8 @@ def main():
                 "tables": {n: {"rows": r, "from": s, "edits": e} for n, s, r, _, _, e, _ in summary},
                 "own_tables": sidecars, "strings": R["strings"],
                 "renames": "excel/renames.txt",
-                "engine_functions": {k: sorted(v) for k, v in sorted(engine_needs.items())}}
+                "engine_functions": {k: sorted(v) for k, v in sorted(engine_needs.items())},
+                "game_rules": {k: v for k, v in R.get("game_rules", {}).items() if not k.endswith("about")}}
     json.dump(manifest, open(os.path.join(pack, "manifest.json"), "w", encoding="utf-8"), indent=1)
     with open(os.path.join(a.out, "pack_problems.txt"), "w", encoding="utf-8") as f:
         f.write("".join(p + "\n" for p in problems))
