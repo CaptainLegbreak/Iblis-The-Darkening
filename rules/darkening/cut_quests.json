@@ -414,6 +414,14 @@
    "type": "ques",
    "quest": "Q_BUTCHERCHAMBER",
    "note": "the lineup key's third Uber Lazarus drops (owner, 2026-12-02; which Uber drops which of the two is ours)"
+  },
+  {
+   "code": "dav",
+   "name": "Strange Device",
+   "picture": 48,
+   "type": "ques",
+   "quest": "Q_ERRANDS",
+   "note": "Adria's device from below the church (witch33); Diablo I's unused picture 48, a dark ribbon charm with a red stone (owner, 2026-12-02); name ours"
   }
  ],
  "areas": [
@@ -1220,9 +1228,9 @@
       "done": "witch37"
      },
      "ask": "Powerful devices hidden below the church; then, for the crystal within, a specific staff to focus it.",
-     "how": "Find the device she names (its picture to be chosen: the gold sphere, box and pyramid are now the Uber Butcher's keys); she opens it to its crystal. Then bring a staff of the base she names.",
+     "how": "Find the Strange Device (dav) in the dungeon and bring it; she opens it to its crystal. Then bring a staff of the base she names.",
      "reward": "She binds the crystal into the staff: the Crystal-Bound Staff (Diablo I's unused picture 125).",
-     "ours": "which device; the staff's base; the result"
+     "ours": "the device's name and place; the staff's base; the result"
     }
    ]
   },
