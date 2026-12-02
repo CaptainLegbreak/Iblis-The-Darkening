@@ -453,7 +453,7 @@
    "picture": 22,
    "type": "ques",
    "quest": "Q_BUTCHERCHAMBER",
-   "note": "one of the three keys to the old chamber's door, dropped by Gharbad the Weak on Hell difficulty (owner, 2026-12-02: the gold sphere, box and pyramid) (Gharbad, not Leoric, who has an Uber of his own: owner, 2026-12-02); one of each, placed in the old chamber's door, opens one of the three Uber lairs at random (owner, 2026-12-02)"
+   "note": "one of the three keys to the old chamber's door, the gold sphere (owner, 2026-12-02), dropped on Hell difficulty by Lachdanan (owner, 2026-12-02; first Gharbad the Weak, before that Leoric, who has an Uber of his own): when he takes the Golden Elixir and dies at peace, it lies beside the Veil of Steel, so each game's gold sphere means his quest done again, the Elixir fetched from level 15; one of each, placed in the old chamber's door, opens one of the three Uber lairs at random (owner, 2026-12-02)"
   },
   {
    "code": "dd2",
@@ -669,7 +669,7 @@
    "steps": [
     "Casting Town Portal inside the Butcher's room opens a red portal instead of the blue one, into his older chamber (levels\\l1data\\rnd5.dun); entering it plays his unused video (gendata\\fbutch3.smk).",
     "In the old chamber, a short fight among the corpses: Night Clan goat men and goat archers with Black Death zombies (owner, 2026-12-02), at Diablo II's Pandemonium monster level (83).",
-    "A door in the chamber has three sockets for Diablo I's unused gold sphere, box and pyramid (dd1-dd3). Gharbad the Weak, Zhar the Mad and the Warlord of Blood each drop one on Hell difficulty, one per depth, always there now that every quest is active; they are farmed over many games.",
+    "A door in the chamber has three sockets for Diablo I's unused gold sphere, box and pyramid (dd1-dd3). On Hell difficulty Lachdanan leaves the sphere when he dies at peace (the Golden Elixir quest, beside the Veil of Steel; owner, 2026-12-02, in place of Gharbad), Zhar the Mad drops the box and the Warlord of Blood the pyramid; all three are always there now that every quest is active, and are farmed over many games.",
     "One of each, placed in the door, is used up and opens it onto one of three lairs at random, like Diablo II's Pandemonium portals (owner, 2026-12-02): the Slaughterhouse (the Uber Butcher), the Black King's Tomb (Uber Leoric) or the Betrayer's Altar (Uber Lazarus). Each lair opens at most once per game; a game holds all three when three sets of keys are spent in it.",
     "Each Uber drops his third of the lineup key: the Uber Butcher the Red Jewelled Orb (dj1), Uber Leoric the Blue Jewelled Cube (dj2), Uber Lazarus the Orange Jewelled Pyramid (dj3).",
     "All three jewelled pieces, placed in the same door, are used up and open a red portal to Burning Tristram (owner, 2026-12-02): the town in Diablo I's own look, set on fire, where Uber Diablo, Uber Na-Krul and Uber Izual are fought together (owner, 2026-12-02), like Diablo II's Uber Tristram."
