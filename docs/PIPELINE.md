@@ -516,7 +516,7 @@ player's machine; nothing it produces is committed (README, "No game files").
        level from Cain's legend, where Izual waits. Azurewrath, Cinadide's holy blade, is first a weapon against demons,
        with fire, not lightning, and no light radius. An area without a map (`"dun": ""`) is ours and is not looked up.
        Lights in the Wood, likewise (2026-12-02): Gillian's crimson shimmer is a glowing crack in the ground beyond the
-       ash groves (Hellfire's own crack, as at the Hive); its passage comes out of a cave mouth in our woods (Tristram's
+       ash groves (Hellfire's own crack, as at the Hive); its passage, a short Caves level with succubi, comes out of a cave mouth in our woods (Tristram's
        tiles, our forest palette), and deep in the woods a red portal leads into Andariel's Lair, her corner of Hell as
        Cain tells it, built from Hell's tiles. The missing men are already dead.
      - **Checked against The Cutting Room Floor (2026-12-01: Cut Quests, Cut Monsters, Cut Audio, Cut Graphics,

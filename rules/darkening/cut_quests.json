@@ -297,11 +297,19 @@
   },
   {
    "dun": "",
+   "name": "The Underground Passage",
+   "tileset": "caves",
+   "dlvl": 10,
+   "quest": "Q_ANDARIEL",
+   "use": "Ours (owner, 2026-12-02): a short level below the glowing crack in town, built from the Caves' tiles, with succubi (Andariel's own kind, Adria's witch06) and other monsters of its depth. Its far end is a cave mouth into the Woods beyond the Ash Groves."
+  },
+  {
+   "dun": "",
    "name": "The Woods beyond the Ash Groves",
    "tileset": "town",
    "dlvl": 10,
    "quest": "Q_ANDARIEL",
-   "use": "Ours: no map survives (owner, 2026-12-01/02). Woods in Diablo I's own look: Tristram's town tiles under a forest palette of our own. Entered from a cave mouth at the end of the passage below the glowing crack in town; a red portal deep inside leads to Andariel's Lair."
+   "use": "Ours: no map survives (owner, 2026-12-01/02). Woods in Diablo I's own look: Tristram's town tiles under a forest palette of our own. Entered from a cave mouth at the end of the Underground Passage; a red portal deep inside leads to Andariel's Lair."
   }
  ],
  "quests": [
@@ -635,9 +643,9 @@
    "start": "Gillian (bmaid21): men are vanishing, Dica's sons Inaius and Roof among them after seeing lights deep in the woods, and she has seen a crimson shimmer beyond the ash groves. Pepin begs the player to bring the boys home (healer04); Cain tells of Andariel (storyt06); Griswold has seen the lights and felt no pull (bsmith06); Adria names her a succubus (witch06); Ogden dismisses it (tavown04); Wirt cannot find the lights (pegboy06); Farnham sleeps (drunk06).",
    "steps": [
     "The crimson shimmer is a crack in the ground at Tristram's wooded edge, beyond the ash groves, glowing red (owner, 2026-12-02: drawn with Hellfire's own glowing crack, as at the Hive's entrance; the spot along the tree line is placed when the town map is built). It is there from the quest's start, labelled 'Down to Underground Passage'.",
-    "The passage comes out of a cave mouth in the woods beyond the ash groves (owner, 2026-12-02), labelled 'Back to Tristram' on the way home. The woods are ours, in Diablo I's own look: Tristram's town tiles under a forest palette of our own (owner, 2026-12-01), the cave mouth built from the town's rocks.",
+    "The crack leads down into the Underground Passage, a short level of its own (owner, 2026-12-02), built from the Caves' tiles: succubi and other monsters of its depth. It comes out of a cave mouth in the woods beyond the ash groves, labelled 'Back to Tristram' on the way home. The woods are ours, in Diablo I's own look: Tristram's town tiles under a forest palette of our own (owner, 2026-12-01), the cave mouth built from the town's rocks.",
     "While the quest is open Gillian presses the player again (bmaid22).",
-    "Deep in the woods, where Dica's sons saw the lights, a red portal opens into Andariel's Lair, her corner of Hell (Cain, storyt06), where the missing men lie dead."
+    "Deep in the woods, where Dica's sons saw the lights, a red portal opens into Andariel's Lair, her corner of Hell (Cain, storyt06), where the missing men lie dead and Andariel is the boss."
    ],
    "done": "Andariel falls; the player says 'You'll lure no more men to their deaths!'. The men are past saving, as both lines say; Gillian thanks the player (bmaid23).",
    "reward": [
