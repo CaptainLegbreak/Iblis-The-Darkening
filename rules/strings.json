@@ -153,7 +153,7 @@
     ]
   },
   "arrays": {
-    "about": "Diablo I's own text arrays (out/tables/<game>/), keyed by index: the speech and books (text.tsv), the messages over the play area (MsgStrings: shrines, quests, errors), the panel buttons, the story books' names, the class names and Hellfire's oils.",
+    "about": "Diablo I's own text arrays (out/tables/<game>/), keyed by index: the speech and books (text.tsv), the messages over the play area (MsgStrings: shrines, quests, errors), the panel buttons, the story books' names, the class names, Hellfire's oils, and the interface text that lives in the code (ui_strings: stores, panels, item descriptions, object names, the game menu; tools/exestrings.py), keyed by where the code uses it.",
     "text": {
       "file": "text.tsv",
       "column": "txtstr",
@@ -184,6 +184,11 @@
       "file": "arrays/OilNames.tsv",
       "chars": true,
       "key": "darkening:oil:{i}"
+    },
+    "ui_strings": {
+      "file": "arrays/ui_strings.tsv",
+      "column": "value",
+      "key": "darkening:ui:{label}"
     }
   },
   "limits": {

@@ -554,6 +554,12 @@ player's machine; nothing it produces is committed (README, "No game files").
        darkening/art.json and media.json (Diablo I's path -> the file in the pack) and checks every file the tables name:
        443 item pictures, 427 drop animations, 1300 sounds, 241 monster arts, 140 colour tables, 29 music tracks, 54 spell
        icons, all found. Resumable: it copies only what changed and stops at --limit seconds.
+       Interface text from the code (2026-12-02): tools/exestrings.py finds each string the code shows (stores, panels,
+       item descriptions, object and shrine names, game menu, help) in the player's own Diablo.exe and hellfire.exe,
+       using the Devilution source only to label it by where it is used (file.function.n); the layout keeps labels and
+       addresses, no text. 717 located (the rest are debug and shareware text); Hellfire's 703 become strings keyed
+       darkening:ui:<label>. Izual's own line and the bound demon's (wlock01) were found in sfx\monsters with the named
+       bosses' lines and are now spoken.
        Horazon's Sanctum, likewise (2026-12-02), from the player's own recordings: the warning tome by five pillars,
        Grimspike's scroll read at a circle of binding, a sealed door to Horazon's haven, his journal of the demon in the
        pit and the switch to the tunnels; both lieutenants dead, the enchantment is gone and the haven opens. The book

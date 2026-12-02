@@ -1,0 +1,2731 @@
+{
+ "about": "Labels (source file.function.n) and addresses of Diablo I's interface strings in the player's programs; no text. Made by tools/exestrings.py discover.",
+ "programs": {
+  "diablo": "66ccafdd6d33925e00645afd56e2999fce3932e198e6dfde66f055ece04f227e",
+  "hellfire": "cd81486d3c879c5531dc990cbcf79d0d0416fa52549221d24a8267fb83136547"
+ },
+ "strings": {
+  "automap.DrawAutomapText.0": {
+   "diablo": 4733832,
+   "hellfire": 4803432
+  },
+  "automap.DrawAutomapText.1": {
+   "diablo": 4733820,
+   "hellfire": 4803420
+  },
+  "automap.DrawAutomapText.2": {
+   "diablo": 4733808,
+   "hellfire": 4803376
+  },
+  "automap.DrawAutomapText.3": {
+   "hellfire": 4803388
+  },
+  "automap.DrawAutomapText.4": {
+   "hellfire": 4803404
+  },
+  "automap.DrawAutomapText.5": {
+   "diablo": 4733808,
+   "hellfire": 4803376
+  },
+  "control.CheckPanelInfo.0": {
+   "diablo": 4735228,
+   "hellfire": 4804844
+  },
+  "control.CheckPanelInfo.1": {
+   "diablo": 4735212,
+   "hellfire": 4804828
+  },
+  "control.CheckPanelInfo.10": {
+   "diablo": 4734756,
+   "hellfire": 4804376
+  },
+  "control.CheckPanelInfo.11": {
+   "diablo": 4734744,
+   "hellfire": 4804364
+  },
+  "control.CheckPanelInfo.12": {
+   "diablo": 4734808,
+   "hellfire": 4804428
+  },
+  "control.CheckPanelInfo.13": {
+   "diablo": 4734796,
+   "hellfire": 4804416
+  },
+  "control.CheckPanelInfo.14": {
+   "diablo": 4734784,
+   "hellfire": 4804404
+  },
+  "control.CheckPanelInfo.2": {
+   "diablo": 4735200,
+   "hellfire": 4804816
+  },
+  "control.CheckPanelInfo.3": {
+   "diablo": 4735172,
+   "hellfire": 4804788
+  },
+  "control.CheckPanelInfo.4": {
+   "diablo": 4735156,
+   "hellfire": 4804772
+  },
+  "control.CheckPanelInfo.5": {
+   "diablo": 4734656,
+   "hellfire": 4804276
+  },
+  "control.CheckPanelInfo.6": {
+   "diablo": 4734732,
+   "hellfire": 4804352
+  },
+  "control.CheckPanelInfo.7": {
+   "diablo": 4734684,
+   "hellfire": 4804304
+  },
+  "control.CheckPanelInfo.8": {
+   "diablo": 4734668,
+   "hellfire": 4804288
+  },
+  "control.CheckPanelInfo.9": {
+   "diablo": 4734768,
+   "hellfire": 4804388
+  },
+  "control.DrawChr.0": {
+   "diablo": 4735368,
+   "hellfire": 4939580
+  },
+  "control.DrawChr.1": {
+   "diablo": 4735360,
+   "hellfire": 4939572
+  },
+  "control.DrawChr.2": {
+   "diablo": 4735348,
+   "hellfire": 4939560
+  },
+  "control.DrawChr.3": {
+   "diablo": 4735340,
+   "hellfire": 4804960
+  },
+  "control.DrawChr.4": {
+   "diablo": 4735332,
+   "hellfire": 4804952
+  },
+  "control.DrawChr.5": {
+   "diablo": 4735340,
+   "hellfire": 4804960
+  },
+  "control.DrawChr.6": {
+   "diablo": 4735312,
+   "hellfire": 4804932
+  },
+  "control.DrawChr.7": {
+   "diablo": 4735312,
+   "hellfire": 4804932
+  },
+  "control.DrawChr.8": {
+   "diablo": 4735312,
+   "hellfire": 4804932
+  },
+  "control.DrawGoldSplit.0": {
+   "diablo": 4735548,
+   "hellfire": 4805140
+  },
+  "control.DrawGoldSplit.1": {
+   "diablo": 4735528,
+   "hellfire": 4805120
+  },
+  "control.DrawGoldSplit.2": {
+   "diablo": 4735508,
+   "hellfire": 4805100
+  },
+  "control.DrawInfoBox.0": {
+   "diablo": 4735300,
+   "hellfire": 4804920
+  },
+  "control.DrawInfoBox.1": {
+   "diablo": 4735276,
+   "hellfire": 4804896
+  },
+  "control.DrawInfoBox.2": {
+   "hellfire": 4804880
+  },
+  "control.DrawInfoBox.3": {
+   "diablo": 4735264,
+   "hellfire": 4876180
+  },
+  "control.DrawInfoBox.4": {
+   "diablo": 4735244,
+   "hellfire": 4804860
+  },
+  "control.DrawLevelUpIcon.0": {
+   "diablo": 4735376,
+   "hellfire": 4804968
+  },
+  "control.DrawSpellBook.0": {
+   "diablo": 4735388,
+   "hellfire": 4804980
+  },
+  "control.DrawSpellBook.1": {
+   "diablo": 4735396,
+   "hellfire": 4804988
+  },
+  "control.DrawSpellBook.2": {
+   "diablo": 4735464,
+   "hellfire": 4805056
+  },
+  "control.DrawSpellBook.3": {
+   "diablo": 4735444,
+   "hellfire": 4805036
+  },
+  "control.DrawSpellBook.4": {
+   "diablo": 4735416,
+   "hellfire": 4805008
+  },
+  "control.DrawSpellBook.5": {
+   "diablo": 4734684,
+   "hellfire": 4804304
+  },
+  "control.DrawSpellBook.6": {
+   "diablo": 4734668,
+   "hellfire": 4804288
+  },
+  "control.DrawSpellList.0": {
+   "diablo": 4734656,
+   "hellfire": 4804276
+  },
+  "control.DrawSpellList.1": {
+   "diablo": 4734732,
+   "hellfire": 4804352
+  },
+  "control.DrawSpellList.10": {
+   "diablo": 4734784,
+   "hellfire": 4804404
+  },
+  "control.DrawSpellList.11": {
+   "diablo": 4734636,
+   "hellfire": 4804256
+  },
+  "control.DrawSpellList.2": {
+   "diablo": 4734712,
+   "hellfire": 4804332
+  },
+  "control.DrawSpellList.3": {
+   "diablo": 4734684,
+   "hellfire": 4804304
+  },
+  "control.DrawSpellList.4": {
+   "diablo": 4734668,
+   "hellfire": 4804288
+  },
+  "control.DrawSpellList.5": {
+   "diablo": 4734768,
+   "hellfire": 4804388
+  },
+  "control.DrawSpellList.6": {
+   "diablo": 4734756,
+   "hellfire": 4804376
+  },
+  "control.DrawSpellList.7": {
+   "diablo": 4734744,
+   "hellfire": 4804364
+  },
+  "control.DrawSpellList.8": {
+   "diablo": 4734808,
+   "hellfire": 4804428
+  },
+  "control.DrawSpellList.9": {
+   "diablo": 4734796,
+   "hellfire": 4804416
+  },
+  "control.get_pieces_str.0": {
+   "diablo": 4735496,
+   "hellfire": 4805088
+  },
+  "control.get_pieces_str.1": {
+   "diablo": 4735488,
+   "hellfire": 4805080
+  },
+  "control.global.0": {
+   "diablo": 4733868,
+   "hellfire": 4803472
+  },
+  "control.global.1": {
+   "diablo": 4734624,
+   "hellfire": 4804244
+  },
+  "control.global.10": {
+   "diablo": 4734508,
+   "hellfire": 4804128
+  },
+  "control.global.2": {
+   "diablo": 4734620,
+   "hellfire": 4804240
+  },
+  "control.global.3": {
+   "diablo": 4734604,
+   "hellfire": 4804224
+  },
+  "control.global.4": {
+   "diablo": 4734580,
+   "hellfire": 4804200
+  },
+  "control.global.5": {
+   "diablo": 4734568,
+   "hellfire": 4804188
+  },
+  "control.global.6": {
+   "diablo": 4734560,
+   "hellfire": 4804180
+  },
+  "control.global.7": {
+   "diablo": 4734548,
+   "hellfire": 4804168
+  },
+  "control.global.8": {
+   "diablo": 4734536,
+   "hellfire": 4804156
+  },
+  "control.global.9": {
+   "diablo": 4734524,
+   "hellfire": 4804144
+  },
+  "cursor.CheckRportal.0": {
+   "diablo": 4735644,
+   "hellfire": 4805260
+  },
+  "cursor.CheckRportal.1": {
+   "diablo": 4735624,
+   "hellfire": 4805240
+  },
+  "cursor.CheckRportal.2": {
+   "diablo": 4735612,
+   "hellfire": 4805228
+  },
+  "cursor.CheckTown.0": {
+   "diablo": 4735600,
+   "hellfire": 4805216
+  },
+  "cursor.CheckTown.1": {
+   "diablo": 4735592,
+   "hellfire": 4805208
+  },
+  "diablo.PressChar.0": {
+   "hellfire": 4805948
+  },
+  "diablo.PressChar.1": {
+   "hellfire": 4805936
+  },
+  "diablo.PressChar.2": {
+   "hellfire": 4805928
+  },
+  "diablo.PressChar.3": {
+   "hellfire": 4805912
+  },
+  "diablo.PressKey.0": {
+   "diablo": 4736144,
+   "hellfire": 4805892
+  },
+  "diablo.PressKey.1": {
+   "diablo": 4736128,
+   "hellfire": 4805876
+  },
+  "diablo.WinMain.0": {
+   "hellfire": 4765080
+  },
+  "diablo.WinMain.1": {
+   "diablo": 4736012,
+   "hellfire": 4805676
+  },
+  "diablo.diablo_get_not_running.0": {
+   "diablo": 4735980,
+   "hellfire": 4805640
+  },
+  "diablo.diablo_get_not_running.1": {
+   "hellfire": 4805624
+  },
+  "diablo.diablo_parse_flags.0": {
+   "hellfire": 4758952
+  },
+  "diablo.diablo_parse_flags.1": {
+   "diablo": 4693000,
+   "hellfire": 4758968
+  },
+  "diablo.diablo_parse_flags.2": {
+   "diablo": 4693012,
+   "hellfire": 4758984
+  },
+  "diablo.diablo_parse_flags.3": {
+   "hellfire": 4805788
+  },
+  "diablo.diablo_parse_flags.4": {
+   "hellfire": 4805776
+  },
+  "diablo.diablo_parse_flags.5": {
+   "hellfire": 4805768
+  },
+  "diablo.diablo_parse_flags.6": {
+   "hellfire": 4805756
+  },
+  "diablo.diablo_parse_flags.7": {
+   "hellfire": 4805744
+  },
+  "diablo.diablo_parse_flags.8": {
+   "hellfire": 4805728
+  },
+  "diablo.diablo_reload_process.0": {
+   "diablo": 4736072,
+   "hellfire": 4805816
+  },
+  "diablo.global.0": {
+   "diablo": 4735716,
+   "hellfire": 4805336
+  },
+  "diablo.global.1": {
+   "diablo": 4735956
+  },
+  "diablo.global.2": {
+   "diablo": 4735944
+  },
+  "diablo.global.3": {
+   "diablo": 4735916
+  },
+  "diablo.global.4": {
+   "diablo": 4735900
+  },
+  "diablo.timeout_cursor.0": {
+   "diablo": 4736664,
+   "hellfire": 4806624
+  },
+  "diablo.timeout_cursor.1": {
+   "diablo": 4736636,
+   "hellfire": 4806596
+  },
+  "gamemenu.global.0": {
+   "diablo": 4776688,
+   "hellfire": 4851172
+  },
+  "gamemenu.global.1": {
+   "diablo": 4776672,
+   "hellfire": 4851156
+  },
+  "gamemenu.global.10": {
+   "diablo": 4776772,
+   "hellfire": 4851260
+  },
+  "gamemenu.global.11": {
+   "diablo": 4776760,
+   "hellfire": 4851248
+  },
+  "gamemenu.global.12": {
+   "diablo": 4776748,
+   "hellfire": 4851236
+  },
+  "gamemenu.global.13": {
+   "diablo": 4776736
+  },
+  "gamemenu.global.14": {
+   "hellfire": 4851220
+  },
+  "gamemenu.global.15": {
+   "diablo": 4776772,
+   "hellfire": 4851260
+  },
+  "gamemenu.global.16": {
+   "diablo": 4776760,
+   "hellfire": 4851248
+  },
+  "gamemenu.global.17": {
+   "diablo": 4776720,
+   "hellfire": 4851204
+  },
+  "gamemenu.global.18": {
+   "diablo": 4776736
+  },
+  "gamemenu.global.19": {
+   "hellfire": 4851220
+  },
+  "gamemenu.global.2": {
+   "diablo": 4776664,
+   "hellfire": 4851148
+  },
+  "gamemenu.global.20": {
+   "diablo": 4776712,
+   "hellfire": 4851196
+  },
+  "gamemenu.global.21": {
+   "diablo": 4776696,
+   "hellfire": 4851180
+  },
+  "gamemenu.global.3": {
+   "diablo": 4776648,
+   "hellfire": 4851132
+  },
+  "gamemenu.global.4": {
+   "hellfire": 4851128
+  },
+  "gamemenu.global.5": {
+   "hellfire": 4851120
+  },
+  "gamemenu.global.6": {
+   "hellfire": 4851108
+  },
+  "gamemenu.global.7": {
+   "diablo": 4776628
+  },
+  "gamemenu.global.8": {
+   "diablo": 4776608
+  },
+  "gamemenu.global.9": {
+   "diablo": 4776780,
+   "hellfire": 4851268
+  },
+  "gmenu.gmenu_draw_pause.0": {
+   "diablo": 4776936,
+   "hellfire": 4851472
+  },
+  "help.DrawHelp.0": {
+   "hellfire": 4851620
+  },
+  "help.DrawHelp.1": {
+   "diablo": 4777084
+  },
+  "help.DrawHelp.2": {
+   "diablo": 4777036,
+   "hellfire": 4851572
+  },
+  "inv.CheckInvHLight.0": {
+   "diablo": 4735300,
+   "hellfire": 4804920
+  },
+  "inv.InvPutItem.0": {
+   "diablo": 4778516,
+   "hellfire": 4853332
+  },
+  "inv.global.0": {
+   "diablo": 4778580,
+   "hellfire": 4853396
+  },
+  "items.GetItemPower.0": {
+   "diablo": 4796392,
+   "hellfire": 4873336
+  },
+  "items.GetItemPower.1": {
+   "diablo": 4796392,
+   "hellfire": 4873336
+  },
+  "items.GetItemStr.0": {
+   "diablo": 4735300,
+   "hellfire": 4804920
+  },
+  "items.GetStaffPower.0": {
+   "diablo": 4796392,
+   "hellfire": 4873336
+  },
+  "items.GetStaffSpell.0": {
+   "diablo": 4796392,
+   "hellfire": 4873336
+  },
+  "items.GetStaffSpell.1": {
+   "diablo": 4734808,
+   "hellfire": 4804428
+  },
+  "items.PrintItemDetails.0": {
+   "hellfire": 4876580
+  },
+  "items.PrintItemDetails.1": {
+   "hellfire": 4876556
+  },
+  "items.PrintItemDetails.10": {
+   "diablo": 4798396,
+   "hellfire": 4876360
+  },
+  "items.PrintItemDetails.11": {
+   "diablo": 4798384,
+   "hellfire": 4876348
+  },
+  "items.PrintItemDetails.12": {
+   "diablo": 4798372,
+   "hellfire": 4876336
+  },
+  "items.PrintItemDetails.13": {
+   "diablo": 4798360,
+   "hellfire": 4876324
+  },
+  "items.PrintItemDetails.2": {
+   "diablo": 4798540,
+   "hellfire": 4876524
+  },
+  "items.PrintItemDetails.3": {
+   "diablo": 4798512,
+   "hellfire": 4876496
+  },
+  "items.PrintItemDetails.4": {
+   "diablo": 4798484,
+   "hellfire": 4876468
+  },
+  "items.PrintItemDetails.5": {
+   "diablo": 4798460,
+   "hellfire": 4876444
+  },
+  "items.PrintItemDetails.6": {
+   "hellfire": 4876424
+  },
+  "items.PrintItemDetails.7": {
+   "diablo": 4798436,
+   "hellfire": 4876400
+  },
+  "items.PrintItemDetails.8": {
+   "diablo": 4798420,
+   "hellfire": 4876384
+  },
+  "items.PrintItemDetails.9": {
+   "diablo": 4798408,
+   "hellfire": 4876372
+  },
+  "items.PrintItemDur.0": {
+   "hellfire": 4876580
+  },
+  "items.PrintItemDur.1": {
+   "hellfire": 4876556
+  },
+  "items.PrintItemDur.10": {
+   "diablo": 4798572,
+   "hellfire": 4876608
+  },
+  "items.PrintItemDur.11": {
+   "diablo": 4798396,
+   "hellfire": 4876360
+  },
+  "items.PrintItemDur.12": {
+   "diablo": 4798384,
+   "hellfire": 4876348
+  },
+  "items.PrintItemDur.13": {
+   "diablo": 4798372,
+   "hellfire": 4876336
+  },
+  "items.PrintItemDur.14": {
+   "diablo": 4798360,
+   "hellfire": 4876324
+  },
+  "items.PrintItemDur.2": {
+   "diablo": 4798540,
+   "hellfire": 4876524
+  },
+  "items.PrintItemDur.3": {
+   "diablo": 4798512,
+   "hellfire": 4876496
+  },
+  "items.PrintItemDur.4": {
+   "diablo": 4798420,
+   "hellfire": 4876384
+  },
+  "items.PrintItemDur.5": {
+   "diablo": 4798572,
+   "hellfire": 4876608
+  },
+  "items.PrintItemDur.6": {
+   "diablo": 4798484,
+   "hellfire": 4876468
+  },
+  "items.PrintItemDur.7": {
+   "diablo": 4798460,
+   "hellfire": 4876444
+  },
+  "items.PrintItemDur.8": {
+   "diablo": 4798572,
+   "hellfire": 4876608
+  },
+  "items.PrintItemDur.9": {
+   "diablo": 4798420,
+   "hellfire": 4876384
+  },
+  "items.PrintItemMisc.0": {
+   "diablo": 4798340,
+   "hellfire": 4876304
+  },
+  "items.PrintItemMisc.1": {
+   "diablo": 4798312,
+   "hellfire": 4876276
+  },
+  "items.PrintItemMisc.10": {
+   "hellfire": 4876156
+  },
+  "items.PrintItemMisc.2": {
+   "diablo": 4798288,
+   "hellfire": 4876252
+  },
+  "items.PrintItemMisc.3": {
+   "diablo": 4798268,
+   "hellfire": 4876232
+  },
+  "items.PrintItemMisc.4": {
+   "diablo": 4798268,
+   "hellfire": 4876232
+  },
+  "items.PrintItemMisc.5": {
+   "diablo": 4798268,
+   "hellfire": 4876232
+  },
+  "items.PrintItemMisc.6": {
+   "diablo": 4798248,
+   "hellfire": 4876212
+  },
+  "items.PrintItemMisc.7": {
+   "diablo": 4798248,
+   "hellfire": 4876212
+  },
+  "items.PrintItemMisc.8": {
+   "diablo": 4798228,
+   "hellfire": 4876192
+  },
+  "items.PrintItemMisc.9": {
+   "diablo": 4735264,
+   "hellfire": 4876180
+  },
+  "items.PrintItemOil.0": {
+   "hellfire": 4874144
+  },
+  "items.PrintItemOil.1": {
+   "hellfire": 4874128
+  },
+  "items.PrintItemOil.10": {
+   "hellfire": 4873932
+  },
+  "items.PrintItemOil.11": {
+   "hellfire": 4873912
+  },
+  "items.PrintItemOil.12": {
+   "hellfire": 4873892
+  },
+  "items.PrintItemOil.13": {
+   "hellfire": 4873864
+  },
+  "items.PrintItemOil.14": {
+   "hellfire": 4873832
+  },
+  "items.PrintItemOil.15": {
+   "hellfire": 4873804
+  },
+  "items.PrintItemOil.16": {
+   "hellfire": 4873780
+  },
+  "items.PrintItemOil.17": {
+   "hellfire": 4873752
+  },
+  "items.PrintItemOil.18": {
+   "hellfire": 4873724
+  },
+  "items.PrintItemOil.19": {
+   "hellfire": 4873412
+  },
+  "items.PrintItemOil.2": {
+   "hellfire": 4874108
+  },
+  "items.PrintItemOil.20": {
+   "hellfire": 4873392
+  },
+  "items.PrintItemOil.21": {
+   "hellfire": 4873392
+  },
+  "items.PrintItemOil.22": {
+   "hellfire": 4873412
+  },
+  "items.PrintItemOil.23": {
+   "hellfire": 4873368
+  },
+  "items.PrintItemOil.24": {
+   "diablo": 4796700,
+   "hellfire": 4873704
+  },
+  "items.PrintItemOil.25": {
+   "diablo": 4796676,
+   "hellfire": 4873680
+  },
+  "items.PrintItemOil.26": {
+   "diablo": 4796660,
+   "hellfire": 4873664
+  },
+  "items.PrintItemOil.27": {
+   "diablo": 4796648,
+   "hellfire": 4873652
+  },
+  "items.PrintItemOil.28": {
+   "diablo": 4796632,
+   "hellfire": 4873636
+  },
+  "items.PrintItemOil.29": {
+   "diablo": 4796612,
+   "hellfire": 4873616
+  },
+  "items.PrintItemOil.3": {
+   "hellfire": 4874084
+  },
+  "items.PrintItemOil.30": {
+   "diablo": 4796592,
+   "hellfire": 4873596
+  },
+  "items.PrintItemOil.31": {
+   "diablo": 4796576,
+   "hellfire": 4873580
+  },
+  "items.PrintItemOil.32": {
+   "diablo": 4796556,
+   "hellfire": 4873560
+  },
+  "items.PrintItemOil.33": {
+   "diablo": 4796536,
+   "hellfire": 4873540
+  },
+  "items.PrintItemOil.34": {
+   "diablo": 4796516,
+   "hellfire": 4873520
+  },
+  "items.PrintItemOil.35": {
+   "diablo": 4796516,
+   "hellfire": 4873520
+  },
+  "items.PrintItemOil.36": {
+   "diablo": 4796496,
+   "hellfire": 4873500
+  },
+  "items.PrintItemOil.37": {
+   "diablo": 4796476,
+   "hellfire": 4873480
+  },
+  "items.PrintItemOil.38": {
+   "diablo": 4796452,
+   "hellfire": 4873456
+  },
+  "items.PrintItemOil.39": {
+   "diablo": 4796424,
+   "hellfire": 4873428
+  },
+  "items.PrintItemOil.4": {
+   "hellfire": 4874144
+  },
+  "items.PrintItemOil.5": {
+   "hellfire": 4874064
+  },
+  "items.PrintItemOil.6": {
+   "hellfire": 4874032
+  },
+  "items.PrintItemOil.7": {
+   "hellfire": 4874004
+  },
+  "items.PrintItemOil.8": {
+   "hellfire": 4873976
+  },
+  "items.PrintItemOil.9": {
+   "hellfire": 4873952
+  },
+  "items.PrintItemPower.0": {
+   "diablo": 4798204,
+   "hellfire": 4876132
+  },
+  "items.PrintItemPower.1": {
+   "diablo": 4798188,
+   "hellfire": 4876116
+  },
+  "items.PrintItemPower.10": {
+   "diablo": 4798008,
+   "hellfire": 4875984
+  },
+  "items.PrintItemPower.11": {
+   "diablo": 4797984,
+   "hellfire": 4875960
+  },
+  "items.PrintItemPower.12": {
+   "diablo": 4797964,
+   "hellfire": 4875940
+  },
+  "items.PrintItemPower.13": {
+   "diablo": 4797940,
+   "hellfire": 4875916
+  },
+  "items.PrintItemPower.14": {
+   "diablo": 4797908,
+   "hellfire": 4875884
+  },
+  "items.PrintItemPower.15": {
+   "hellfire": 4875852
+  },
+  "items.PrintItemPower.16": {
+   "diablo": 4797876
+  },
+  "items.PrintItemPower.17": {
+   "diablo": 4797844,
+   "hellfire": 4875820
+  },
+  "items.PrintItemPower.18": {
+   "hellfire": 4875788
+  },
+  "items.PrintItemPower.19": {
+   "hellfire": 4875760
+  },
+  "items.PrintItemPower.2": {
+   "diablo": 4798160,
+   "hellfire": 4874288
+  },
+  "items.PrintItemPower.20": {
+   "diablo": 4797828,
+   "hellfire": 4875744
+  },
+  "items.PrintItemPower.21": {
+   "diablo": 4797812,
+   "hellfire": 4875728
+  },
+  "items.PrintItemPower.22": {
+   "hellfire": 4875708
+  },
+  "items.PrintItemPower.23": {
+   "diablo": 4797788,
+   "hellfire": 4875684
+  },
+  "items.PrintItemPower.24": {
+   "hellfire": 4875656
+  },
+  "items.PrintItemPower.25": {
+   "diablo": 4797760,
+   "hellfire": 4875628
+  },
+  "items.PrintItemPower.26": {
+   "diablo": 4797744,
+   "hellfire": 4875612
+  },
+  "items.PrintItemPower.27": {
+   "diablo": 4797728,
+   "hellfire": 4875596
+  },
+  "items.PrintItemPower.28": {
+   "diablo": 4797708,
+   "hellfire": 4875576
+  },
+  "items.PrintItemPower.29": {
+   "diablo": 4797692,
+   "hellfire": 4875560
+  },
+  "items.PrintItemPower.3": {
+   "diablo": 4798148,
+   "hellfire": 4876104
+  },
+  "items.PrintItemPower.30": {
+   "diablo": 4797668,
+   "hellfire": 4875536
+  },
+  "items.PrintItemPower.31": {
+   "diablo": 4797644,
+   "hellfire": 4875512
+  },
+  "items.PrintItemPower.32": {
+   "diablo": 4797624,
+   "hellfire": 4875492
+  },
+  "items.PrintItemPower.33": {
+   "diablo": 4797612,
+   "hellfire": 4875480
+  },
+  "items.PrintItemPower.34": {
+   "diablo": 4797596,
+   "hellfire": 4875464
+  },
+  "items.PrintItemPower.35": {
+   "diablo": 4797572,
+   "hellfire": 4875440
+  },
+  "items.PrintItemPower.36": {
+   "diablo": 4797556,
+   "hellfire": 4875424
+  },
+  "items.PrintItemPower.37": {
+   "diablo": 4797536,
+   "hellfire": 4875404
+  },
+  "items.PrintItemPower.38": {
+   "diablo": 4797516,
+   "hellfire": 4875384
+  },
+  "items.PrintItemPower.39": {
+   "hellfire": 4875356
+  },
+  "items.PrintItemPower.4": {
+   "diablo": 4798132,
+   "hellfire": 4876088
+  },
+  "items.PrintItemPower.40": {
+   "hellfire": 4875332
+  },
+  "items.PrintItemPower.41": {
+   "diablo": 4797488,
+   "hellfire": 4875304
+  },
+  "items.PrintItemPower.42": {
+   "hellfire": 4875276
+  },
+  "items.PrintItemPower.43": {
+   "diablo": 4797456,
+   "hellfire": 4875244
+  },
+  "items.PrintItemPower.44": {
+   "hellfire": 4875224
+  },
+  "items.PrintItemPower.45": {
+   "hellfire": 4875200
+  },
+  "items.PrintItemPower.46": {
+   "diablo": 4797428,
+   "hellfire": 4875172
+  },
+  "items.PrintItemPower.47": {
+   "diablo": 4797408,
+   "hellfire": 4875152
+  },
+  "items.PrintItemPower.48": {
+   "diablo": 4797392,
+   "hellfire": 4875136
+  },
+  "items.PrintItemPower.49": {
+   "diablo": 4797364,
+   "hellfire": 4875108
+  },
+  "items.PrintItemPower.5": {
+   "diablo": 4798132,
+   "hellfire": 4876088
+  },
+  "items.PrintItemPower.50": {
+   "diablo": 4797344,
+   "hellfire": 4875088
+  },
+  "items.PrintItemPower.51": {
+   "diablo": 4797320,
+   "hellfire": 4875064
+  },
+  "items.PrintItemPower.52": {
+   "diablo": 4797296,
+   "hellfire": 4875040
+  },
+  "items.PrintItemPower.53": {
+   "diablo": 4797268,
+   "hellfire": 4875012
+  },
+  "items.PrintItemPower.54": {
+   "diablo": 4797248,
+   "hellfire": 4874992
+  },
+  "items.PrintItemPower.55": {
+   "diablo": 4797228,
+   "hellfire": 4874972
+  },
+  "items.PrintItemPower.56": {
+   "diablo": 4797208,
+   "hellfire": 4874952
+  },
+  "items.PrintItemPower.57": {
+   "diablo": 4797188,
+   "hellfire": 4874932
+  },
+  "items.PrintItemPower.58": {
+   "hellfire": 4874904
+  },
+  "items.PrintItemPower.59": {
+   "diablo": 4797164
+  },
+  "items.PrintItemPower.6": {
+   "diablo": 4798112,
+   "hellfire": 4874444
+  },
+  "items.PrintItemPower.60": {
+   "diablo": 4797148,
+   "hellfire": 4874888
+  },
+  "items.PrintItemPower.61": {
+   "diablo": 4797136,
+   "hellfire": 4874876
+  },
+  "items.PrintItemPower.62": {
+   "diablo": 4797120,
+   "hellfire": 4874860
+  },
+  "items.PrintItemPower.63": {
+   "diablo": 4797104,
+   "hellfire": 4874844
+  },
+  "items.PrintItemPower.64": {
+   "diablo": 4797084,
+   "hellfire": 4874824
+  },
+  "items.PrintItemPower.65": {
+   "diablo": 4797064,
+   "hellfire": 4874804
+  },
+  "items.PrintItemPower.66": {
+   "diablo": 4797040,
+   "hellfire": 4874780
+  },
+  "items.PrintItemPower.67": {
+   "diablo": 4797028,
+   "hellfire": 4874768
+  },
+  "items.PrintItemPower.68": {
+   "diablo": 4797000,
+   "hellfire": 4874740
+  },
+  "items.PrintItemPower.69": {
+   "diablo": 4796972,
+   "hellfire": 4874712
+  },
+  "items.PrintItemPower.7": {
+   "diablo": 4798088,
+   "hellfire": 4876064
+  },
+  "items.PrintItemPower.70": {
+   "diablo": 4796952,
+   "hellfire": 4874692
+  },
+  "items.PrintItemPower.71": {
+   "diablo": 4796932,
+   "hellfire": 4874672
+  },
+  "items.PrintItemPower.72": {
+   "diablo": 4796912,
+   "hellfire": 4874652
+  },
+  "items.PrintItemPower.73": {
+   "diablo": 4796892,
+   "hellfire": 4874632
+  },
+  "items.PrintItemPower.74": {
+   "diablo": 4796864,
+   "hellfire": 4874604
+  },
+  "items.PrintItemPower.75": {
+   "diablo": 4796848,
+   "hellfire": 4874588
+  },
+  "items.PrintItemPower.76": {
+   "diablo": 4796824,
+   "hellfire": 4874564
+  },
+  "items.PrintItemPower.77": {
+   "diablo": 4796800,
+   "hellfire": 4874540
+  },
+  "items.PrintItemPower.78": {
+   "hellfire": 4874512
+  },
+  "items.PrintItemPower.79": {
+   "hellfire": 4874488
+  },
+  "items.PrintItemPower.8": {
+   "diablo": 4798060,
+   "hellfire": 4876036
+  },
+  "items.PrintItemPower.80": {
+   "diablo": 4796772
+  },
+  "items.PrintItemPower.81": {
+   "hellfire": 4874464
+  },
+  "items.PrintItemPower.82": {
+   "diablo": 4796744
+  },
+  "items.PrintItemPower.83": {
+   "diablo": 4798112,
+   "hellfire": 4874444
+  },
+  "items.PrintItemPower.84": {
+   "hellfire": 4874416
+  },
+  "items.PrintItemPower.85": {
+   "hellfire": 4874392
+  },
+  "items.PrintItemPower.86": {
+   "hellfire": 4874364
+  },
+  "items.PrintItemPower.87": {
+   "hellfire": 4874340
+  },
+  "items.PrintItemPower.88": {
+   "hellfire": 4874316
+  },
+  "items.PrintItemPower.89": {
+   "diablo": 4798160,
+   "hellfire": 4874288
+  },
+  "items.PrintItemPower.9": {
+   "diablo": 4798032,
+   "hellfire": 4876008
+  },
+  "items.PrintItemPower.90": {
+   "hellfire": 4874268
+  },
+  "items.PrintItemPower.91": {
+   "hellfire": 4874248
+  },
+  "items.PrintItemPower.92": {
+   "hellfire": 4874220
+  },
+  "items.PrintItemPower.93": {
+   "hellfire": 4874192
+  },
+  "items.PrintItemPower.94": {
+   "diablo": 4796720,
+   "hellfire": 4874168
+  },
+  "items.RecreateEar.0": {
+   "diablo": 4796412,
+   "hellfire": 4873356
+  },
+  "items.global.0": {
+   "diablo": 4796368,
+   "hellfire": 4873312
+  },
+  "items.global.1": {
+   "diablo": 4793836,
+   "hellfire": 4869896
+  },
+  "items.global.10": {
+   "diablo": 4795364,
+   "hellfire": 4871632
+  },
+  "items.global.11": {
+   "diablo": 4793580,
+   "hellfire": 4869652
+  },
+  "items.global.12": {
+   "diablo": 4793516,
+   "hellfire": 4869588
+  },
+  "items.global.13": {
+   "diablo": 4796312,
+   "hellfire": 4873256
+  },
+  "items.global.14": {
+   "diablo": 4796304,
+   "hellfire": 4873248
+  },
+  "items.global.15": {
+   "diablo": 4796296,
+   "hellfire": 4873240
+  },
+  "items.global.16": {
+   "diablo": 4796288,
+   "hellfire": 4873232
+  },
+  "items.global.17": {
+   "diablo": 4796276,
+   "hellfire": 4873220
+  },
+  "items.global.18": {
+   "diablo": 4796268,
+   "hellfire": 4873212
+  },
+  "items.global.19": {
+   "diablo": 4796260,
+   "hellfire": 4873204
+  },
+  "items.global.2": {
+   "diablo": 4796360,
+   "hellfire": 4873304
+  },
+  "items.global.20": {
+   "diablo": 4796248,
+   "hellfire": 4873192
+  },
+  "items.global.21": {
+   "diablo": 4796236,
+   "hellfire": 4873180
+  },
+  "items.global.22": {
+   "diablo": 4796224,
+   "hellfire": 4873168
+  },
+  "items.global.23": {
+   "diablo": 4796212,
+   "hellfire": 4873156
+  },
+  "items.global.24": {
+   "diablo": 4796200,
+   "hellfire": 4873144
+  },
+  "items.global.25": {
+   "diablo": 4796188,
+   "hellfire": 4873132
+  },
+  "items.global.26": {
+   "diablo": 4796176,
+   "hellfire": 4873120
+  },
+  "items.global.27": {
+   "diablo": 4796164,
+   "hellfire": 4873108
+  },
+  "items.global.28": {
+   "diablo": 4796156,
+   "hellfire": 4873100
+  },
+  "items.global.29": {
+   "diablo": 4796148,
+   "hellfire": 4873092
+  },
+  "items.global.3": {
+   "diablo": 4793712,
+   "hellfire": 4869772
+  },
+  "items.global.30": {
+   "diablo": 4796140,
+   "hellfire": 4873084
+  },
+  "items.global.31": {
+   "diablo": 4796132,
+   "hellfire": 4873076
+  },
+  "items.global.32": {
+   "diablo": 4796124,
+   "hellfire": 4873068
+  },
+  "items.global.33": {
+   "diablo": 4796116,
+   "hellfire": 4873060
+  },
+  "items.global.34": {
+   "diablo": 4796104,
+   "hellfire": 4873048
+  },
+  "items.global.35": {
+   "hellfire": 4873040
+  },
+  "items.global.36": {
+   "hellfire": 4873032
+  },
+  "items.global.37": {
+   "hellfire": 4873020
+  },
+  "items.global.38": {
+   "hellfire": 4873012
+  },
+  "items.global.39": {
+   "hellfire": 4873004
+  },
+  "items.global.4": {
+   "diablo": 4796348,
+   "hellfire": 4873292
+  },
+  "items.global.40": {
+   "hellfire": 4872996
+  },
+  "items.global.41": {
+   "hellfire": 4872988
+  },
+  "items.global.42": {
+   "hellfire": 4872980
+  },
+  "items.global.43": {
+   "hellfire": 4870552
+  },
+  "items.global.44": {
+   "hellfire": 4871865
+  },
+  "items.global.45": {
+   "hellfire": 4870532
+  },
+  "items.global.46": {
+   "hellfire": 4871915
+  },
+  "items.global.47": {
+   "hellfire": 4871940
+  },
+  "items.global.48": {
+   "hellfire": 4871160
+  },
+  "items.global.49": {
+   "hellfire": 4871990
+  },
+  "items.global.5": {
+   "diablo": 4796340,
+   "hellfire": 4873284
+  },
+  "items.global.50": {
+   "hellfire": 4872015
+  },
+  "items.global.51": {
+   "hellfire": 4872040
+  },
+  "items.global.52": {
+   "hellfire": 4872065
+  },
+  "items.global.53": {
+   "hellfire": 4872972
+  },
+  "items.global.6": {
+   "diablo": 4793780,
+   "hellfire": 4869840
+  },
+  "items.global.7": {
+   "diablo": 4794592,
+   "hellfire": 4870696
+  },
+  "items.global.8": {
+   "diablo": 4796328,
+   "hellfire": 4873272
+  },
+  "items.global.9": {
+   "diablo": 4796320,
+   "hellfire": 4873264
+  },
+  "msg.On_PLAYER_JOINLEVEL.0": {
+   "diablo": 4845632,
+   "hellfire": 4930428
+  },
+  "msg.On_SBSPELL.0": {
+   "diablo": 4845560,
+   "hellfire": 4930356
+  },
+  "msg.On_SPELLID.0": {
+   "diablo": 4845560,
+   "hellfire": 4930356
+  },
+  "msg.On_SPELLPID.0": {
+   "diablo": 4845560,
+   "hellfire": 4930356
+  },
+  "msg.On_SPELLXY.0": {
+   "diablo": 4845560,
+   "hellfire": 4930356
+  },
+  "msg.On_SPELLXYD.0": {
+   "diablo": 4845560,
+   "hellfire": 4930356
+  },
+  "msg.On_TSPELLID.0": {
+   "diablo": 4845560,
+   "hellfire": 4930356
+  },
+  "msg.On_TSPELLPID.0": {
+   "diablo": 4845560,
+   "hellfire": 4930356
+  },
+  "msg.On_TSPELLXY.0": {
+   "diablo": 4845560,
+   "hellfire": 4930356
+  },
+  "msg.msg_wait_resync.0": {
+   "diablo": 4845524,
+   "hellfire": 4930320
+  },
+  "msg.msg_wait_resync.1": {
+   "diablo": 4845508,
+   "hellfire": 4930304
+  },
+  "msg.msg_wait_resync.2": {
+   "diablo": 4845480,
+   "hellfire": 4930276
+  },
+  "multi.NetInit.2": {
+   "diablo": 4845948,
+   "hellfire": 4930712
+  },
+  "multi.NetInit.3": {
+   "diablo": 4845928,
+   "hellfire": 4930692
+  },
+  "multi.NetSendHiPri.0": {
+   "diablo": 4845728,
+   "hellfire": 4930492
+  },
+  "multi.multi_init_single.0": {
+   "diablo": 4846004,
+   "hellfire": 4930796
+  },
+  "multi.multi_init_single.1": {
+   "diablo": 4846004,
+   "hellfire": 4930796
+  },
+  "multi.multi_init_single.2": {
+   "diablo": 4846004,
+   "hellfire": 4930796
+  },
+  "multi.multi_init_single.3": {
+   "diablo": 4846004,
+   "hellfire": 4930796
+  },
+  "multi.multi_init_single.4": {
+   "diablo": 4846004,
+   "hellfire": 4930796
+  },
+  "multi.multi_player_left_msg.0": {
+   "diablo": 4845828,
+   "hellfire": 4930592
+  },
+  "multi.multi_player_left_msg.1": {
+   "diablo": 4845744,
+   "hellfire": 4930508
+  },
+  "multi.multi_player_left_msg.2": {
+   "diablo": 4845792,
+   "hellfire": 4930556
+  },
+  "multi.multi_process_network_packets.0": {
+   "diablo": 4845860,
+   "hellfire": 4930624
+  },
+  "multi.multi_send_msg_packet.0": {
+   "diablo": 4845728,
+   "hellfire": 4930492
+  },
+  "multi.multi_send_packet.0": {
+   "diablo": 4845708,
+   "hellfire": 4930472
+  },
+  "multi.multi_send_zero_packet.0": {
+   "diablo": 4845876,
+   "hellfire": 4930640
+  },
+  "multi.multi_upgrade.0": {
+   "diablo": 4846012,
+   "hellfire": 4930804
+  },
+  "multi.recv_plrinfo.1": {
+   "diablo": 4845632,
+   "hellfire": 4930428
+  },
+  "multi.recv_plrinfo.2": {
+   "diablo": 4846036,
+   "hellfire": 4930828
+  },
+  "objects.GetObjectStr.0": {
+   "diablo": 4852980,
+   "hellfire": 4938208
+  },
+  "objects.GetObjectStr.1": {
+   "diablo": 4851748,
+   "hellfire": 4937064
+  },
+  "objects.GetObjectStr.10": {
+   "diablo": 4852856,
+   "hellfire": 4938084
+  },
+  "objects.GetObjectStr.11": {
+   "diablo": 4852844,
+   "hellfire": 4938072
+  },
+  "objects.GetObjectStr.12": {
+   "diablo": 4852832,
+   "hellfire": 4938060
+  },
+  "objects.GetObjectStr.13": {
+   "diablo": 4852820,
+   "hellfire": 4938048
+  },
+  "objects.GetObjectStr.14": {
+   "diablo": 4852808,
+   "hellfire": 4938036
+  },
+  "objects.GetObjectStr.15": {
+   "hellfire": 4938032
+  },
+  "objects.GetObjectStr.16": {
+   "hellfire": 4936532
+  },
+  "objects.GetObjectStr.17": {
+   "diablo": 4851432,
+   "hellfire": 4936748
+  },
+  "objects.GetObjectStr.18": {
+   "diablo": 4852796,
+   "hellfire": 4938020
+  },
+  "objects.GetObjectStr.19": {
+   "diablo": 4852780,
+   "hellfire": 4938004
+  },
+  "objects.GetObjectStr.2": {
+   "diablo": 4852968,
+   "hellfire": 4938148
+  },
+  "objects.GetObjectStr.20": {
+   "diablo": 4852764,
+   "hellfire": 4937988
+  },
+  "objects.GetObjectStr.21": {
+   "diablo": 4852748,
+   "hellfire": 4937972
+  },
+  "objects.GetObjectStr.22": {
+   "diablo": 4852728,
+   "hellfire": 4937952
+  },
+  "objects.GetObjectStr.23": {
+   "diablo": 4852708,
+   "hellfire": 4937932
+  },
+  "objects.GetObjectStr.24": {
+   "diablo": 4852680,
+   "hellfire": 4937904
+  },
+  "objects.GetObjectStr.25": {
+   "diablo": 4852660,
+   "hellfire": 4937884
+  },
+  "objects.GetObjectStr.26": {
+   "diablo": 4794796,
+   "hellfire": 4870900
+  },
+  "objects.GetObjectStr.27": {
+   "diablo": 4852572,
+   "hellfire": 4937796
+  },
+  "objects.GetObjectStr.28": {
+   "diablo": 4852648,
+   "hellfire": 4937872
+  },
+  "objects.GetObjectStr.29": {
+   "diablo": 4852636,
+   "hellfire": 4937860
+  },
+  "objects.GetObjectStr.3": {
+   "diablo": 4852956,
+   "hellfire": 4938136
+  },
+  "objects.GetObjectStr.30": {
+   "diablo": 4852624,
+   "hellfire": 4937848
+  },
+  "objects.GetObjectStr.31": {
+   "diablo": 4852604,
+   "hellfire": 4937828
+  },
+  "objects.GetObjectStr.32": {
+   "diablo": 4852696,
+   "hellfire": 4937920
+  },
+  "objects.GetObjectStr.33": {
+   "diablo": 4852584,
+   "hellfire": 4937808
+  },
+  "objects.GetObjectStr.34": {
+   "diablo": 4852572,
+   "hellfire": 4937796
+  },
+  "objects.GetObjectStr.35": {
+   "diablo": 4852556,
+   "hellfire": 4937780
+  },
+  "objects.GetObjectStr.36": {
+   "diablo": 4852544,
+   "hellfire": 4937768
+  },
+  "objects.GetObjectStr.37": {
+   "diablo": 4852532,
+   "hellfire": 4937756
+  },
+  "objects.GetObjectStr.38": {
+   "diablo": 4852520,
+   "hellfire": 4937744
+  },
+  "objects.GetObjectStr.4": {
+   "diablo": 4852940,
+   "hellfire": 4938120
+  },
+  "objects.GetObjectStr.5": {
+   "diablo": 4852924,
+   "hellfire": 4938192
+  },
+  "objects.GetObjectStr.6": {
+   "diablo": 4852904,
+   "hellfire": 4938172
+  },
+  "objects.GetObjectStr.7": {
+   "diablo": 4852892,
+   "hellfire": 4938160
+  },
+  "objects.GetObjectStr.8": {
+   "diablo": 4852876,
+   "hellfire": 4938104
+  },
+  "objects.GetObjectStr.9": {
+   "diablo": 4852864,
+   "hellfire": 4938092
+  },
+  "objects.global.0": {
+   "diablo": 4852492,
+   "hellfire": 4937716
+  },
+  "objects.global.1": {
+   "diablo": 4839308,
+   "hellfire": 4927480
+  },
+  "objects.global.10": {
+   "diablo": 4852408,
+   "hellfire": 4937632
+  },
+  "objects.global.11": {
+   "diablo": 4852476,
+   "hellfire": 4937700
+  },
+  "objects.global.12": {
+   "diablo": 4852396,
+   "hellfire": 4937620
+  },
+  "objects.global.13": {
+   "diablo": 4852388,
+   "hellfire": 4937612
+  },
+  "objects.global.14": {
+   "diablo": 4852380,
+   "hellfire": 4937604
+  },
+  "objects.global.15": {
+   "diablo": 4781180,
+   "hellfire": 4856380
+  },
+  "objects.global.16": {
+   "diablo": 4852372,
+   "hellfire": 4937596
+  },
+  "objects.global.17": {
+   "diablo": 4852360,
+   "hellfire": 4937584
+  },
+  "objects.global.18": {
+   "diablo": 4852352,
+   "hellfire": 4937576
+  },
+  "objects.global.19": {
+   "diablo": 4852340,
+   "hellfire": 4937564
+  },
+  "objects.global.2": {
+   "diablo": 4852484,
+   "hellfire": 4937708
+  },
+  "objects.global.20": {
+   "diablo": 4852332,
+   "hellfire": 4937556
+  },
+  "objects.global.21": {
+   "diablo": 4852324,
+   "hellfire": 4937548
+  },
+  "objects.global.22": {
+   "diablo": 4852312,
+   "hellfire": 4937536
+  },
+  "objects.global.23": {
+   "diablo": 4852304,
+   "hellfire": 4937528
+  },
+  "objects.global.24": {
+   "diablo": 4852292,
+   "hellfire": 4937516
+  },
+  "objects.global.25": {
+   "diablo": 4852284,
+   "hellfire": 4937508
+  },
+  "objects.global.26": {
+   "hellfire": 4937500
+  },
+  "objects.global.27": {
+   "hellfire": 4937492
+  },
+  "objects.global.28": {
+   "hellfire": 4937480
+  },
+  "objects.global.29": {
+   "hellfire": 4937468
+  },
+  "objects.global.3": {
+   "diablo": 4781488,
+   "hellfire": 4856688
+  },
+  "objects.global.30": {
+   "hellfire": 4937460
+  },
+  "objects.global.31": {
+   "hellfire": 4937448
+  },
+  "objects.global.32": {
+   "hellfire": 4937440
+  },
+  "objects.global.33": {
+   "hellfire": 4937428
+  },
+  "objects.global.34": {
+   "diablo": 4852264,
+   "hellfire": 4937408
+  },
+  "objects.global.35": {
+   "diablo": 4852236,
+   "hellfire": 4937380
+  },
+  "objects.global.36": {
+   "diablo": 4852208,
+   "hellfire": 4937352
+  },
+  "objects.global.37": {
+   "diablo": 4852192,
+   "hellfire": 4937336
+  },
+  "objects.global.38": {
+   "diablo": 4852180,
+   "hellfire": 4937324
+  },
+  "objects.global.39": {
+   "diablo": 4852152,
+   "hellfire": 4937296
+  },
+  "objects.global.4": {
+   "diablo": 4852476,
+   "hellfire": 4937700
+  },
+  "objects.global.40": {
+   "diablo": 4852132,
+   "hellfire": 4937276
+  },
+  "objects.global.41": {
+   "diablo": 4852112,
+   "hellfire": 4937256
+  },
+  "objects.global.42": {
+   "diablo": 4852096,
+   "hellfire": 4937240
+  },
+  "objects.global.43": {
+   "hellfire": 4937212
+  },
+  "objects.global.44": {
+   "hellfire": 4937188
+  },
+  "objects.global.45": {
+   "hellfire": 4937168
+  },
+  "objects.global.46": {
+   "hellfire": 4937140
+  },
+  "objects.global.47": {
+   "hellfire": 4937120
+  },
+  "objects.global.48": {
+   "hellfire": 4937100
+  },
+  "objects.global.49": {
+   "hellfire": 4937088
+  },
+  "objects.global.5": {
+   "diablo": 4852468,
+   "hellfire": 4937692
+  },
+  "objects.global.6": {
+   "diablo": 4852456,
+   "hellfire": 4937680
+  },
+  "objects.global.7": {
+   "diablo": 4852444,
+   "hellfire": 4937668
+  },
+  "objects.global.8": {
+   "diablo": 4852428,
+   "hellfire": 4937652
+  },
+  "objects.global.9": {
+   "diablo": 4852416,
+   "hellfire": 4937640
+  },
+  "player.InitPlrGFXMem.0": {
+   "diablo": 4854128,
+   "hellfire": 4939648
+  },
+  "player.InitPlrGFXMem.1": {
+   "diablo": 4854124,
+   "hellfire": 4939644
+  },
+  "player.InitPlrGFXMem.10": {
+   "diablo": 4854120,
+   "hellfire": 4939612
+  },
+  "player.InitPlrGFXMem.11": {
+   "diablo": 4854096,
+   "hellfire": 4939616
+  },
+  "player.InitPlrGFXMem.12": {
+   "diablo": 4854100,
+   "hellfire": 4939620
+  },
+  "player.InitPlrGFXMem.13": {
+   "diablo": 4854104,
+   "hellfire": 4939624
+  },
+  "player.InitPlrGFXMem.14": {
+   "diablo": 4854108,
+   "hellfire": 4939628
+  },
+  "player.InitPlrGFXMem.2": {
+   "diablo": 4854128,
+   "hellfire": 4939648
+  },
+  "player.InitPlrGFXMem.3": {
+   "diablo": 4854124,
+   "hellfire": 4939644
+  },
+  "player.InitPlrGFXMem.4": {
+   "diablo": 4854136,
+   "hellfire": 4939656
+  },
+  "player.InitPlrGFXMem.5": {
+   "diablo": 4854132,
+   "hellfire": 4939652
+  },
+  "player.InitPlrGFXMem.6": {
+   "diablo": 4854136,
+   "hellfire": 4939656
+  },
+  "player.InitPlrGFXMem.7": {
+   "diablo": 4854132,
+   "hellfire": 4939652
+  },
+  "player.InitPlrGFXMem.8": {
+   "diablo": 4854140,
+   "hellfire": 4939660
+  },
+  "player.InitPlrGFXMem.9": {
+   "diablo": 4854144,
+   "hellfire": 4939640
+  },
+  "player.LoadPlrGFX.0": {
+   "diablo": 4854128,
+   "hellfire": 4939648
+  },
+  "player.LoadPlrGFX.1": {
+   "diablo": 4854124,
+   "hellfire": 4939644
+  },
+  "player.LoadPlrGFX.10": {
+   "diablo": 4854108,
+   "hellfire": 4939628
+  },
+  "player.LoadPlrGFX.2": {
+   "diablo": 4854136,
+   "hellfire": 4939656
+  },
+  "player.LoadPlrGFX.3": {
+   "diablo": 4854132,
+   "hellfire": 4939652
+  },
+  "player.LoadPlrGFX.4": {
+   "diablo": 4854140,
+   "hellfire": 4939660
+  },
+  "player.LoadPlrGFX.5": {
+   "diablo": 4854144,
+   "hellfire": 4939640
+  },
+  "player.LoadPlrGFX.6": {
+   "diablo": 4854120,
+   "hellfire": 4939612
+  },
+  "player.LoadPlrGFX.7": {
+   "diablo": 4854096,
+   "hellfire": 4939616
+  },
+  "player.LoadPlrGFX.8": {
+   "diablo": 4854100,
+   "hellfire": 4939620
+  },
+  "player.LoadPlrGFX.9": {
+   "diablo": 4854104,
+   "hellfire": 4939624
+  },
+  "player.RespawnDeadItem.0": {
+   "diablo": 4778516,
+   "hellfire": 4853332
+  },
+  "player.StartPlayerKill.0": {
+   "diablo": 4796412,
+   "hellfire": 4873356
+  },
+  "player.global.0": {
+   "diablo": 4735368,
+   "hellfire": 4939580
+  },
+  "player.global.1": {
+   "diablo": 4735360,
+   "hellfire": 4939572
+  },
+  "player.global.10": {
+   "diablo": 4735360,
+   "hellfire": 4939572
+  },
+  "player.global.11": {
+   "diablo": 4735368,
+   "hellfire": 4939580
+  },
+  "player.global.2": {
+   "diablo": 4735348,
+   "hellfire": 4939560
+  },
+  "player.global.3": {
+   "hellfire": 4939552
+  },
+  "player.global.4": {
+   "hellfire": 4939544
+  },
+  "player.global.5": {
+   "hellfire": 4939532
+  },
+  "player.global.6": {
+   "diablo": 4735368,
+   "hellfire": 4939580
+  },
+  "player.global.7": {
+   "diablo": 4735360,
+   "hellfire": 4939572
+  },
+  "player.global.8": {
+   "diablo": 4735348,
+   "hellfire": 4939560
+  },
+  "player.global.9": {
+   "hellfire": 4939552
+  },
+  "plrmsg.SendPlrMsg.0": {
+   "diablo": 4856492,
+   "hellfire": 4942040
+  },
+  "quests.DrawQuestLog.0": {
+   "diablo": 4857340,
+   "hellfire": 4943184
+  },
+  "quests.DrawQuestLog.1": {
+   "diablo": 4857324,
+   "hellfire": 4943168
+  },
+  "quests.ForceQuests.0": {
+   "diablo": 4857204,
+   "hellfire": 4943048
+  },
+  "quests.global.0": {
+   "diablo": 4857160,
+   "hellfire": 4943004
+  },
+  "quests.global.1": {
+   "diablo": 4795192,
+   "hellfire": 4871460
+  },
+  "quests.global.10": {
+   "diablo": 4795208,
+   "hellfire": 4871476
+  },
+  "quests.global.11": {
+   "diablo": 4835616,
+   "hellfire": 4922132
+  },
+  "quests.global.12": {
+   "diablo": 4857068,
+   "hellfire": 4942904
+  },
+  "quests.global.13": {
+   "diablo": 4857044,
+   "hellfire": 4942880
+  },
+  "quests.global.14": {
+   "diablo": 4857024,
+   "hellfire": 4942860
+  },
+  "quests.global.15": {
+   "diablo": 4857004,
+   "hellfire": 4942840
+  },
+  "quests.global.16": {
+   "hellfire": 4942824
+  },
+  "quests.global.17": {
+   "hellfire": 4942804
+  },
+  "quests.global.18": {
+   "hellfire": 4942792
+  },
+  "quests.global.19": {
+   "hellfire": 4942772
+  },
+  "quests.global.2": {
+   "diablo": 4857140,
+   "hellfire": 4942984
+  },
+  "quests.global.20": {
+   "hellfire": 4922120
+  },
+  "quests.global.21": {
+   "hellfire": 4922304
+  },
+  "quests.global.22": {
+   "hellfire": 4942744
+  },
+  "quests.global.23": {
+   "hellfire": 4942724
+  },
+  "quests.global.24": {
+   "diablo": 4856984,
+   "hellfire": 4942704
+  },
+  "quests.global.25": {
+   "diablo": 4857024,
+   "hellfire": 4942860
+  },
+  "quests.global.26": {
+   "diablo": 4856976,
+   "hellfire": 4942696
+  },
+  "quests.global.27": {
+   "diablo": 4856960,
+   "hellfire": 4942680
+  },
+  "quests.global.28": {
+   "diablo": 4856944,
+   "hellfire": 4942664
+  },
+  "quests.global.3": {
+   "diablo": 4835736,
+   "hellfire": 4922252
+  },
+  "quests.global.4": {
+   "diablo": 4835644,
+   "hellfire": 4922160
+  },
+  "quests.global.5": {
+   "diablo": 4715120,
+   "hellfire": 4942976
+  },
+  "quests.global.6": {
+   "diablo": 4838284,
+   "hellfire": 4926456
+  },
+  "quests.global.7": {
+   "diablo": 4857124,
+   "hellfire": 4942960
+  },
+  "quests.global.8": {
+   "diablo": 4857104,
+   "hellfire": 4942940
+  },
+  "quests.global.9": {
+   "diablo": 4857096,
+   "hellfire": 4942932
+  },
+  "stores.PrintStoreItem.0": {
+   "diablo": 4798420,
+   "hellfire": 4876384
+  },
+  "stores.PrintStoreItem.1": {
+   "diablo": 4861776,
+   "hellfire": 4949332
+  },
+  "stores.PrintStoreItem.10": {
+   "diablo": 4861692,
+   "hellfire": 4949248
+  },
+  "stores.PrintStoreItem.2": {
+   "diablo": 4861764,
+   "hellfire": 4949320
+  },
+  "stores.PrintStoreItem.3": {
+   "diablo": 4861748,
+   "hellfire": 4949304
+  },
+  "stores.PrintStoreItem.4": {
+   "diablo": 4861728,
+   "hellfire": 4949284
+  },
+  "stores.PrintStoreItem.5": {
+   "diablo": 4861704,
+   "hellfire": 4949260
+  },
+  "stores.PrintStoreItem.6": {
+   "diablo": 4798396,
+   "hellfire": 4876360
+  },
+  "stores.PrintStoreItem.7": {
+   "diablo": 4798384,
+   "hellfire": 4876348
+  },
+  "stores.PrintStoreItem.8": {
+   "diablo": 4798372,
+   "hellfire": 4876336
+  },
+  "stores.PrintStoreItem.9": {
+   "diablo": 4798360,
+   "hellfire": 4876324
+  },
+  "stores.S_StartBBoy.0": {
+   "diablo": 4862788,
+   "hellfire": 4950344
+  },
+  "stores.S_StartBBoy.1": {
+   "diablo": 4862780,
+   "hellfire": 4950336
+  },
+  "stores.S_StartBarMaid.0": {
+   "diablo": 4861416,
+   "hellfire": 4948972
+  },
+  "stores.S_StartBarMaid.1": {
+   "diablo": 4861636,
+   "hellfire": 4949192
+  },
+  "stores.S_StartBarMaid.2": {
+   "diablo": 4863160,
+   "hellfire": 4950700
+  },
+  "stores.S_StartBarMaid.3": {
+   "diablo": 4862628,
+   "hellfire": 4950184
+  },
+  "stores.S_StartBoy.0": {
+   "diablo": 4862756,
+   "hellfire": 4950312
+  },
+  "stores.S_StartBoy.1": {
+   "diablo": 4862740,
+   "hellfire": 4950296
+  },
+  "stores.S_StartBoy.2": {
+   "diablo": 4862712,
+   "hellfire": 4950268
+  },
+  "stores.S_StartBoy.3": {
+   "diablo": 4862684,
+   "hellfire": 4950240
+  },
+  "stores.S_StartBoy.4": {
+   "diablo": 4862660,
+   "hellfire": 4950216
+  },
+  "stores.S_StartBoy.5": {
+   "diablo": 4862640,
+   "hellfire": 4950196
+  },
+  "stores.S_StartBoy.6": {
+   "diablo": 4862628,
+   "hellfire": 4950184
+  },
+  "stores.S_StartBoy.7": {
+   "diablo": 4862740,
+   "hellfire": 4950296
+  },
+  "stores.S_StartBoy.8": {
+   "diablo": 4862628,
+   "hellfire": 4950184
+  },
+  "stores.S_StartConfirm.0": {
+   "diablo": 4862384,
+   "hellfire": 4949940
+  },
+  "stores.S_StartConfirm.1": {
+   "diablo": 4862404,
+   "hellfire": 4950000
+  },
+  "stores.S_StartConfirm.2": {
+   "diablo": 4862452,
+   "hellfire": 4949960
+  },
+  "stores.S_StartConfirm.3": {
+   "diablo": 4862492,
+   "hellfire": 4950048
+  },
+  "stores.S_StartConfirm.4": {
+   "diablo": 4862584,
+   "hellfire": 4950096
+  },
+  "stores.S_StartConfirm.5": {
+   "diablo": 4862540,
+   "hellfire": 4950140
+  },
+  "stores.S_StartConfirm.6": {
+   "diablo": 4862380,
+   "hellfire": 4949936
+  },
+  "stores.S_StartConfirm.7": {
+   "diablo": 4862376,
+   "hellfire": 4949932
+  },
+  "stores.S_StartDrunk.0": {
+   "diablo": 4863204,
+   "hellfire": 4950744
+  },
+  "stores.S_StartDrunk.1": {
+   "diablo": 4861636,
+   "hellfire": 4949192
+  },
+  "stores.S_StartDrunk.2": {
+   "diablo": 4863188,
+   "hellfire": 4950728
+  },
+  "stores.S_StartDrunk.3": {
+   "diablo": 4863176,
+   "hellfire": 4950716
+  },
+  "stores.S_StartHBuy.0": {
+   "diablo": 4861804,
+   "hellfire": 4949360
+  },
+  "stores.S_StartHBuy.1": {
+   "diablo": 4861796,
+   "hellfire": 4949352
+  },
+  "stores.S_StartHealer.0": {
+   "diablo": 4861676,
+   "hellfire": 4949232
+  },
+  "stores.S_StartHealer.1": {
+   "diablo": 4862896,
+   "hellfire": 4950436
+  },
+  "stores.S_StartHealer.2": {
+   "diablo": 4861636,
+   "hellfire": 4949192
+  },
+  "stores.S_StartHealer.3": {
+   "diablo": 4862880,
+   "hellfire": 4950420
+  },
+  "stores.S_StartHealer.4": {
+   "diablo": 4862156,
+   "hellfire": 4949712
+  },
+  "stores.S_StartHealer.5": {
+   "diablo": 4862844,
+   "hellfire": 4950400
+  },
+  "stores.S_StartHealer.6": {
+   "diablo": 4862864
+  },
+  "stores.S_StartHealer.7": {
+   "diablo": 4862156,
+   "hellfire": 4949712
+  },
+  "stores.S_StartHealer.8": {
+   "diablo": 4862844,
+   "hellfire": 4950400
+  },
+  "stores.S_StartIdShow.0": {
+   "diablo": 4863076,
+   "hellfire": 4950616
+  },
+  "stores.S_StartIdShow.1": {
+   "diablo": 4863068,
+   "hellfire": 4950608
+  },
+  "stores.S_StartNoMoney.0": {
+   "diablo": 4862304,
+   "hellfire": 4949860
+  },
+  "stores.S_StartNoRoom.0": {
+   "diablo": 4862332,
+   "hellfire": 4949888
+  },
+  "stores.S_StartSBuy.0": {
+   "diablo": 4861804,
+   "hellfire": 4949360
+  },
+  "stores.S_StartSBuy.1": {
+   "diablo": 4861796,
+   "hellfire": 4949352
+  },
+  "stores.S_StartSIdentify.0": {
+   "diablo": 4863012,
+   "hellfire": 4950552
+  },
+  "stores.S_StartSIdentify.1": {
+   "diablo": 4861796,
+   "hellfire": 4949352
+  },
+  "stores.S_StartSIdentify.2": {
+   "diablo": 4862964,
+   "hellfire": 4950504
+  },
+  "stores.S_StartSIdentify.3": {
+   "diablo": 4861796,
+   "hellfire": 4949352
+  },
+  "stores.S_StartSPBuy.0": {
+   "diablo": 4861860,
+   "hellfire": 4949416
+  },
+  "stores.S_StartSPBuy.1": {
+   "diablo": 4861796,
+   "hellfire": 4949352
+  },
+  "stores.S_StartSRepair.0": {
+   "diablo": 4862068,
+   "hellfire": 4949624
+  },
+  "stores.S_StartSRepair.1": {
+   "diablo": 4861796,
+   "hellfire": 4949352
+  },
+  "stores.S_StartSRepair.2": {
+   "diablo": 4862020,
+   "hellfire": 4949576
+  },
+  "stores.S_StartSRepair.3": {
+   "diablo": 4861796,
+   "hellfire": 4949352
+  },
+  "stores.S_StartSSell.0": {
+   "diablo": 4861968,
+   "hellfire": 4949524
+  },
+  "stores.S_StartSSell.1": {
+   "diablo": 4861796,
+   "hellfire": 4949352
+  },
+  "stores.S_StartSSell.2": {
+   "diablo": 4861916,
+   "hellfire": 4949472
+  },
+  "stores.S_StartSSell.3": {
+   "diablo": 4861796,
+   "hellfire": 4949352
+  },
+  "stores.S_StartSmith.0": {
+   "diablo": 4861676,
+   "hellfire": 4949232
+  },
+  "stores.S_StartSmith.1": {
+   "diablo": 4861656,
+   "hellfire": 4949212
+  },
+  "stores.S_StartSmith.2": {
+   "diablo": 4861636,
+   "hellfire": 4949192
+  },
+  "stores.S_StartSmith.3": {
+   "diablo": 4861616,
+   "hellfire": 4949172
+  },
+  "stores.S_StartSmith.4": {
+   "diablo": 4861600,
+   "hellfire": 4949156
+  },
+  "stores.S_StartSmith.5": {
+   "diablo": 4861580,
+   "hellfire": 4949136
+  },
+  "stores.S_StartSmith.6": {
+   "diablo": 4861568,
+   "hellfire": 4949124
+  },
+  "stores.S_StartSmith.7": {
+   "diablo": 4861552,
+   "hellfire": 4949108
+  },
+  "stores.S_StartSmith.8": {
+   "diablo": 4861536,
+   "hellfire": 4949092
+  },
+  "stores.S_StartStory.0": {
+   "diablo": 4862948,
+   "hellfire": 4950488
+  },
+  "stores.S_StartStory.1": {
+   "diablo": 4861636,
+   "hellfire": 4949192
+  },
+  "stores.S_StartStory.2": {
+   "diablo": 4862932,
+   "hellfire": 4950472
+  },
+  "stores.S_StartStory.3": {
+   "diablo": 4862912,
+   "hellfire": 4950452
+  },
+  "stores.S_StartStory.4": {
+   "diablo": 4862628,
+   "hellfire": 4950184
+  },
+  "stores.S_StartTalk.0": {
+   "diablo": 4863100,
+   "hellfire": 4950640
+  },
+  "stores.S_StartTalk.5": {
+   "diablo": 4863092,
+   "hellfire": 4950632
+  },
+  "stores.S_StartTalk.6": {
+   "diablo": 4861796,
+   "hellfire": 4949352
+  },
+  "stores.S_StartTavern.0": {
+   "diablo": 4861676,
+   "hellfire": 4949232
+  },
+  "stores.S_StartTavern.1": {
+   "diablo": 4863148,
+   "hellfire": 4950688
+  },
+  "stores.S_StartTavern.2": {
+   "diablo": 4861636,
+   "hellfire": 4949192
+  },
+  "stores.S_StartTavern.3": {
+   "diablo": 4863132,
+   "hellfire": 4950672
+  },
+  "stores.S_StartTavern.4": {
+   "diablo": 4863112,
+   "hellfire": 4950652
+  },
+  "stores.S_StartWBuy.0": {
+   "diablo": 4861804,
+   "hellfire": 4949360
+  },
+  "stores.S_StartWBuy.1": {
+   "diablo": 4861796,
+   "hellfire": 4949352
+  },
+  "stores.S_StartWRecharge.0": {
+   "diablo": 4862248,
+   "hellfire": 4949804
+  },
+  "stores.S_StartWRecharge.1": {
+   "diablo": 4861796,
+   "hellfire": 4949352
+  },
+  "stores.S_StartWRecharge.2": {
+   "diablo": 4862200,
+   "hellfire": 4949756
+  },
+  "stores.S_StartWRecharge.3": {
+   "diablo": 4861796,
+   "hellfire": 4949352
+  },
+  "stores.S_StartWSell.0": {
+   "diablo": 4861968,
+   "hellfire": 4949524
+  },
+  "stores.S_StartWSell.1": {
+   "diablo": 4861796,
+   "hellfire": 4949352
+  },
+  "stores.S_StartWSell.2": {
+   "diablo": 4861916,
+   "hellfire": 4949472
+  },
+  "stores.S_StartWSell.3": {
+   "diablo": 4861796,
+   "hellfire": 4949352
+  },
+  "stores.S_StartWitch.0": {
+   "diablo": 4862184,
+   "hellfire": 4949740
+  },
+  "stores.S_StartWitch.1": {
+   "diablo": 4861636,
+   "hellfire": 4949192
+  },
+  "stores.S_StartWitch.2": {
+   "diablo": 4862168,
+   "hellfire": 4949724
+  },
+  "stores.S_StartWitch.3": {
+   "diablo": 4862156,
+   "hellfire": 4949712
+  },
+  "stores.S_StartWitch.4": {
+   "diablo": 4861568,
+   "hellfire": 4949124
+  },
+  "stores.S_StartWitch.5": {
+   "diablo": 4862140,
+   "hellfire": 4949696
+  },
+  "stores.S_StartWitch.6": {
+   "diablo": 4862124,
+   "hellfire": 4949680
+  },
+  "stores.global.0": {
+   "diablo": 4861464,
+   "hellfire": 4949020
+  },
+  "stores.global.1": {
+   "diablo": 4861456,
+   "hellfire": 4949012
+  },
+  "stores.global.2": {
+   "diablo": 4861448,
+   "hellfire": 4949004
+  },
+  "stores.global.3": {
+   "diablo": 4861440,
+   "hellfire": 4948996
+  },
+  "stores.global.4": {
+   "diablo": 4861432,
+   "hellfire": 4948988
+  },
+  "stores.global.5": {
+   "diablo": 4861424,
+   "hellfire": 4948980
+  },
+  "stores.global.6": {
+   "diablo": 4861416,
+   "hellfire": 4948972
+  },
+  "stores.global.7": {
+   "diablo": 4861408,
+   "hellfire": 4948964
+  },
+  "towners.InitBarOwner.0": {
+   "diablo": 4926968,
+   "hellfire": 5027792
+  },
+  "towners.InitBarmaid.0": {
+   "diablo": 4927108,
+   "hellfire": 5027932
+  },
+  "towners.InitBoy.0": {
+   "diablo": 4862756,
+   "hellfire": 4950312
+  },
+  "towners.InitCowFarmer.0": {
+   "hellfire": 5028208
+  },
+  "towners.InitCows.0": {
+   "diablo": 4927308,
+   "hellfire": 5028132
+  },
+  "towners.InitDrunk.0": {
+   "diablo": 4863204,
+   "hellfire": 4950744
+  },
+  "towners.InitFarmer.0": {
+   "hellfire": 5028160
+  },
+  "towners.InitGirl.0": {
+   "hellfire": 5028280
+  },
+  "towners.InitHealer.0": {
+   "diablo": 4927184,
+   "hellfire": 5028008
+  },
+  "towners.InitTeller.0": {
+   "diablo": 4927232,
+   "hellfire": 5028056
+  },
+  "towners.InitTownDead.0": {
+   "diablo": 4927016,
+   "hellfire": 5027840
+  },
+  "towners.InitWitch.0": {
+   "diablo": 4927064,
+   "hellfire": 5027888
+  },
+  "towners.TownDead.0": {
+   "diablo": 4927336,
+   "hellfire": 5028336
+  },
+  "trigs.ForceL1Trig.0": {
+   "diablo": 4928020,
+   "hellfire": 5029488
+  },
+  "trigs.ForceL1Trig.1": {
+   "diablo": 4928008,
+   "hellfire": 5029476
+  },
+  "trigs.ForceL1Trig.2": {
+   "diablo": 4927988,
+   "hellfire": 5029456
+  },
+  "trigs.ForceL1Trig.3": {
+   "hellfire": 5029432
+  },
+  "trigs.ForceL1Trig.4": {
+   "hellfire": 4942744
+  },
+  "trigs.ForceL1Trig.5": {
+   "hellfire": 5029408
+  },
+  "trigs.ForceL1Trig.6": {
+   "diablo": 4928008,
+   "hellfire": 5029476
+  },
+  "trigs.ForceL2Trig.0": {
+   "diablo": 4928020,
+   "hellfire": 5029488
+  },
+  "trigs.ForceL2Trig.1": {
+   "diablo": 4927988,
+   "hellfire": 5029456
+  },
+  "trigs.ForceL2Trig.2": {
+   "diablo": 4928008,
+   "hellfire": 5029476
+  },
+  "trigs.ForceL3Trig.0": {
+   "diablo": 4928020,
+   "hellfire": 5029488
+  },
+  "trigs.ForceL3Trig.1": {
+   "diablo": 4927988,
+   "hellfire": 5029456
+  },
+  "trigs.ForceL3Trig.2": {
+   "hellfire": 5029504
+  },
+  "trigs.ForceL3Trig.3": {
+   "diablo": 4927988,
+   "hellfire": 5029456
+  },
+  "trigs.ForceL3Trig.4": {
+   "diablo": 4928008,
+   "hellfire": 5029476
+  },
+  "trigs.ForceL3Trig.5": {
+   "diablo": 4928008,
+   "hellfire": 5029476
+  },
+  "trigs.ForceL4Trig.0": {
+   "diablo": 4928020,
+   "hellfire": 5029488
+  },
+  "trigs.ForceL4Trig.1": {
+   "diablo": 4927988,
+   "hellfire": 5029456
+  },
+  "trigs.ForceL4Trig.2": {
+   "diablo": 4928008,
+   "hellfire": 5029476
+  },
+  "trigs.ForceL4Trig.3": {
+   "diablo": 4928036,
+   "hellfire": 5029524
+  },
+  "trigs.ForcePWaterTrig.0": {
+   "diablo": 4928052,
+   "hellfire": 5029540
+  },
+  "trigs.ForceSChambTrig.0": {
+   "diablo": 4928052,
+   "hellfire": 5029540
+  },
+  "trigs.ForceSKingTrig.0": {
+   "diablo": 4928052,
+   "hellfire": 5029540
+  },
+  "trigs.ForceTownTrig.1": {
+   "hellfire": 5029392
+  },
+  "trigs.ForceTownTrig.2": {
+   "diablo": 4927972,
+   "hellfire": 5029376
+  },
+  "trigs.ForceTownTrig.3": {
+   "diablo": 4927952,
+   "hellfire": 5029356
+  },
+  "trigs.ForceTownTrig.4": {
+   "diablo": 4927936,
+   "hellfire": 5029340
+  },
+  "trigs.ForceTownTrig.5": {
+   "hellfire": 5029324
+  }
+ }
+}

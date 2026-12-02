@@ -38,6 +38,7 @@ extension are git-ignored for that reason.
     python tools/exearrays.py discover <path>/Diablo.exe <devilution checkout> --label diablo        # once (layout)
     python tools/exearrays.py discover <path>/hellfire.exe <devilution checkout> --label hellfire --hellfire
     python tools/exearrays.py extract <path>/Diablo.exe <path>/hellfire.exe                         # out/tables/*/arrays/
+    python tools/exestrings.py extract <Diablo.exe> <hellfire.exe>           # the interface text in the code (stores, panels, items)
     python tools/translate_spells.py --game hellfire --d2 <Diablo II>/patch_d2.mpq
     python tools/translate_items.py --game hellfire --d2 <Diablo II>/patch_d2.mpq --objcurs out/d2/data/inv
     python tools/translate_classes.py --game hellfire --d2 <Diablo II>/patch_d2.mpq

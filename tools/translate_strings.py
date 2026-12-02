@@ -170,7 +170,7 @@ def main():
             if spec.get("skip_pointers") and text.startswith("0x"):
                 continue
             if text:
-                add(spec["key"].format(i=i), text, spec["file"])
+                add(spec["key"].format(i=i, **dict(zip(head, r))), text, spec["file"])
     # write the tables
     entries = sorted(ours.items())
     os.makedirs(os.path.join(a.d2out, "tables"), exist_ok=True)
