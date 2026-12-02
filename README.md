@@ -60,6 +60,7 @@ extension are git-ignored for that reason.
     python tools/unused_art.py --diabdat <path>/DIABDAT.MPQ                                  # the unused pictures sheet
     python tools/translate_strings.py --game hellfire --d2 <Diablo II>/patch_d2.mpq   # after layer 3: names into string tables
     python tools/assemble.py --d2 <Diablo II>/patch_d2.mpq                            # last: the content pack, out/pack/darkening/
+    python tools/pack_assets.py --limit 150      # the graphics and sounds into the pack, checked (run again until it says done)
     python tools/d2fields.py --codex <Iblis-Codex checkout>                           # only when Iblis Codex's table code changes
 
 Pillow is needed for the PNGs.

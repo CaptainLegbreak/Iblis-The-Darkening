@@ -548,6 +548,12 @@ player's machine; nothing it produces is committed (README, "No game files").
        Diablo topic when Lazarus is dead and the Strange Map was never picked up; on Hell difficulty the wounded townsman
        speaks his unused deadguy2, leading into the Uber Butcher event. bldboil.wav stays unused. No 'Catacombs circle
        room' turned up in the evidence; dropped.
+       Graphics and sounds in the pack (2026-12-02): tools/pack_assets.py copies the converted files into
+       out/pack/darkening (item pictures and drop animations under data/global/items/darkening, sounds under
+       data/global/sfx/darkening, Diablo I's own art and media under data/global/darkening, all lower case), writes
+       darkening/art.json and media.json (Diablo I's path -> the file in the pack) and checks every file the tables name:
+       443 item pictures, 427 drop animations, 1300 sounds, 241 monster arts, 140 colour tables, 29 music tracks, 54 spell
+       icons, all found. Resumable: it copies only what changed and stops at --limit seconds.
        Horazon's Sanctum, likewise (2026-12-02), from the player's own recordings: the warning tome by five pillars,
        Grimspike's scroll read at a circle of binding, a sealed door to Horazon's haven, his journal of the demon in the
        pit and the switch to the tunnels; both lieutenants dead, the enchantment is gone and the haven opens. The book
