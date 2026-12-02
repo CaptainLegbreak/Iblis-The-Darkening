@@ -224,7 +224,7 @@
    "picture": 27,
    "type": "ques",
    "quest": "Q_ERRANDS",
-   "note": "provisional name; the errand lines say what is asked for, so it is renamed once they are transcribed"
+   "note": "name and item are ours (no source names a crystal eyepiece); renamed once the errand lines are transcribed"
   },
   {
    "code": "drg",
@@ -290,16 +290,15 @@
    "id": "Q_STRANGEMAP",
    "name": "The Strange Map",
    "assumed": false,
-   "dlvl": 6,
-   "start": "The Strange Map lies in a chest on a Catacombs level (5-8). Picking it up starts the quest.",
+   "dlvl": 16,
+   "start": "The Strange Map lies in the great chest at the Unholy Altar, Lazarus's lair (Belzebub's placement, owner 2026-12-01: where it is found is not known). Picking it up starts the quest; Cain reads it (storyt22): a chart of the stars counting down to the hour Diablo comes into his full power.",
    "steps": [
-    "Cain reads it: a chart of the stars counting down to the hour Diablo comes into his full power (storyt22-24).",
-    "From then the map's stars move one step each time the player enters a dungeon level not entered before; reading it shows how near the alignment is (items\\map frames)."
+    "When Lazarus falls the countdown starts: one hour of play (owner, 2026-12-01; the game's clock, so pausing stops it). Reading the map shows the time left in Diablo I's own frames (items\\map); Cain urges haste (storyt23)."
    ],
-   "done": "Diablo dies before the stars align: Diablo drops one more unique item than he would. If they align first, the video Diablo I never played (gendata\\doom.smk) plays, and Diablo has +25 % life and damage in that game.",
+   "done": "Diablo dies within the hour. If the hour runs out, the video Diablo I never played (gendata\\doom.smk) plays, Cain's last line follows (storyt24), and Diablo is at his full power for that game: +25 % life and damage (the amount is ours).",
    "reward": [
     {
-     "extra_drop": "Diablo: one more unique"
+     "open": "none: beating the clock means facing Diablo before his full power"
     }
    ],
    "speech": {
@@ -327,8 +326,7 @@
      "witch21"
     ]
    },
-   "survives": "the map's frames (items\\map), the video (gendata\\doom.smk) and the lines",
-   "status": "open (owner, 2026-12-01): the countdown becomes a time limit; how long, and where the map is found, to be settled"
+   "survives": "the map's frames (items\\map), the video (gendata\\doom.smk) and the lines"
   },
   {
    "id": "Q_BUTCHERCHAMBER",
@@ -339,7 +337,7 @@
    "start": "Hell difficulty only (owner, 2026-12-01). Wirt's two lines are spoken backwards (pegboy21, pegboy22); reversed, they say to cast Town Portal from the Butcher's chamber. Griswold says Wirt was found near a room like the Butcher's pit; Adria warns that spells cast there may not do what they should.",
    "steps": [
     "After Diablo I's own Butcher quest (untouched) on Hell difficulty, casting Town Portal inside the Butcher's room opens a red portal instead of the blue one, into his older chamber (levels\\l1data\\rnd5.dun); entering it plays his unused video (gendata\\fbutch3.smk).",
-    "The Uber Butcher waits there: an event boss in the spirit of Diablo II's Pandemonium event, to be built out later with Uber Iblis (owner, 2026-12-01)."
+    "The Uber Butcher waits there: an event boss of his own, in the spirit of Diablo II's Pandemonium event, separate from Uber Iblis's Ghul, to be built out later (owner, 2026-12-01)."
    ],
    "done": "The Uber Butcher dead; his reward is decided with the event (open).",
    "reward": [
@@ -753,10 +751,10 @@
    "assumed": false,
    "dlvl": 0,
    "repeatable": true,
-   "start": "Hellfire's own plan for him: he turns up in Old Tristram and asks, in a ditty, for one plain item: a helm, a shield or a sword (one of the three at random each time he comes).",
+   "start": "Hellfire's own plan for him: he turns up in Old Tristram and asks, in a ditty, for one plain item: a helm, a shield or a sword (one of the three at random each time he comes). Hellfire's designers meant every magic item he gives to be as useful as the plain one he asked for; when he comes and goes is ours.",
    "steps": [
-    "He comes back to town after the player has cleared a new dungeon level (Diablo I's 'level visited' marks), at most once a visit, and leaves when the player next goes down.",
-    "Trading him a normal (not magic) item of the kind he asked for."
+    "He comes to town when the player returns from a dungeon level entered for the first time (Diablo I's 'level visited' marks), and asks for his item.",
+    "One trade per visit: when it is done he walks off out of town, and he is gone until the next return from a new level. If the player has nothing to give, he leaves when the player next goes down."
    ],
    "done": "He gives a magic item of the same kind back, made as Diablo I makes a dungeon drop at the deepest level the player has reached (so it follows the Darkening's drop levels and affix balance).",
    "reward": [
