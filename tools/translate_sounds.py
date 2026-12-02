@@ -96,7 +96,7 @@ def main():
                     names = ["%s%0*d" % (m.group(1), len(m.group(2)), k) for k in
                              range(int(m.group(2)), int(m.group(3)) + 1)] if m else [f]
                     for n in names:
-                        path = "Sfx\\Towners\\%s.wav" % n
+                        path = "Sfx\\%s.wav" % (n if "\\" in n else "Towners\\" + n)  # a boss's line: monsters\\x
                         if have(path):  # most are already rows: Diablo I's table lists recordings it never plays
                             add(path, "Stream")
                             cut += 1

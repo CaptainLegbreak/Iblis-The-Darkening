@@ -570,13 +570,14 @@ def cmd_cutquests(a):
                        "ui": "diablo1"})
         for who, files in q["speech"].items():
             for f in expand_lines(files):
-                path = os.path.join(a.media, "sfx", "towners", f + ".wav")
+                path = os.path.join(a.media, "sfx", *((f if "\\" in f else "towners\\" + f).split("\\"))) + ".wav"
                 have = os.path.exists(path)
-                tid = text_of.get(f)
+                tid = text_of.get(f.split("\\")[-1])
                 if tid is not None and tid in spoken:
                     problems.append("%s: %s is already spoken by %s" % (q["id"], f, spoken[tid]))
                 speech.append({"quest": "darkening:" + q["id"].lower(), "speaker": R["speakers"].get(who, who),
-                               "file": "sfx\\towners\\%s.wav" % f, "sound": "darkening:" + f if have else "",
+                               "file": "sfx\\%s.wav" % (f if "\\" in f else "towners\\" + f),
+                               "sound": "darkening:" + f.split("\\")[-1] if have else "",
                                "inFiles": 1 if have else 0, "textId": "" if tid is None else tid,
                                "words": "Diablo I's text table" if tid is not None else "to transcribe"})
     extra = [("darkening:tremain_gossip", n.get("gossip", {}).get("files", {})) for n in R.get("npcs", [])]
@@ -585,7 +586,7 @@ def cmd_cutquests(a):
         for who, files in files_by.items():
             for f in expand_lines(files):
                 have = os.path.exists(os.path.join(a.media, "sfx", "towners", f + ".wav"))
-                tid = text_of.get(f)
+                tid = text_of.get(f.split("\\")[-1])
                 if tid is not None and tid in spoken:
                     problems.append("%s: %s is already spoken by %s" % (qid, f, spoken[tid]))
                 speech.append({"quest": qid, "speaker": R["speakers"].get(who, who), "file": "sfx\\towners\\%s.wav" % f,

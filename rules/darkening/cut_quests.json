@@ -10,7 +10,9 @@
   "tavown": "Ogden",
   "witch": "Adria",
   "priest": "Tremain",
-  "deadguy": "Wounded Townsman"
+  "deadguy": "Wounded Townsman",
+  "izual": "Izual",
+  "wlock": "Grimspike"
  },
  "text": {
   "about": "Diablo I shows every spoken line in its scrolling text box, but the cut lines were recorded and never written into the game's text table, so their words exist only as sound. The owner transcribes them himself (2026-12-01); the transcripts are the game's words, so they stay out of the repo and are read from the player's side at build time like every other text. Until then the lines play with the speaker's name in the box. Many cut lines do have words in Diablo I's text table, unused by the game (the Strange Map's, Izual's 'Iswall'...): those come from the player's own text table like every other line (textId in cut_quest_speech.tsv), and only the rest need transcribing.",
@@ -100,7 +102,7 @@
     50
    ],
    "quest": "Q_IZUAL",
-   "about": "The fallen angel guarding Azurewrath, built on Diablo I's Balrog (owner, 2026-12-01): wings burned to leathery skin and horns, as Cain describes him."
+   "about": "The fallen angel guarding Azurewrath, built on Diablo I's Balrog (owner, 2026-12-01): wings burned to leathery skin and horns, as Cain describes him. Speaks his own line on sight (izual01)."
   }
  ],
  "uniques": [
@@ -805,7 +807,7 @@
     "Breaking every barrel in the store opens a red portal where they stood, as Lazarus's opens when his book is read (owner, 2026-12-02; the reading follows Belzebub's, without its marker under the barrels or its 'Temple of the Damned').",
     "The portal leads to the Black Pit (ours, rules: areas), where Izual waits."
    ],
-   "done": "Izual dies, freed from the torment Adria tells of, and drops Azurewrath, the blade he was charged to conceal (witch09). The player says 'Return to heaven, warrior of light'; Gillian closes the tale (bmaid26).",
+   "done": "On sight Izual speaks his own line (sfx\\monsters\\izual01.wav: how much suffering before the mortal loses grace), as Diablo I's named bosses greet the player. Izual dies, freed from the torment Adria tells of, and drops Azurewrath, the blade he was charged to conceal (witch09). The player says 'Return to heaven, warrior of light'; Gillian closes the tale (bmaid26).",
    "reward": [
     {
      "unique": "Azurewrath"
@@ -839,7 +841,7 @@
      "witch09"
     ],
     "izual": [
-     "izual01"
+     "monsters\\izual01"
     ]
    },
    "overlap": "Diablo II's Act IV (Izual) and Iblis: Unearthed's planned Izual dungeon. Mods stay independent: this is the Diablo I-era tale, in Old Tristram's realm; Diablo II's Izual and his quest are untouched.",
@@ -909,7 +911,7 @@
    "steps": [
     "The sanctum is entered on dungeon level 14 (the level is ours). By five pillars at its threshold lies Horazon's tome of warning: death to whoever passes the pillars (player 02).",
     "Horazon's books lie about: a spell that binds a spirit into crafted rock (03, a book of Golem) and 'The Creature of Flame' (04), lore only.",
-    "A scroll names Grimspike, Belial's lieutenant: read near the sanctum's arcane circle of binding, it speaks the summoning words (05) and calls him there (06). He is fought at the circle (Diablo I's own magic circle, as on Lazarus's level).",
+    "A scroll names Grimspike, Belial's lieutenant. Near the sanctum's arcane circle of binding his bound voice tempts the player: free me, read the book, and I will be released (sfx\\monsters\\wlock01.wav). Read there, the scroll speaks the summoning words (05) and calls him (06). He is fought at the circle (Diablo I's own magic circle, as on Lazarus's level).",
     "The door to Horazon's protected haven will not open: locked from the inside, rusted shut, maybe there is another way (100-102).",
     "Horazon's journal (07): the demon caught in his astral trap, Azmodan's lieutenant Blacktongue, is bound at the bottom of a pit and blocks the tunnels to the haven; a switch would open them. Pulling the switch (Diablo I's unused lever) opens the tunnels and lets Blacktongue out of the pit."
    ],
@@ -946,10 +948,13 @@
     ],
     "witch": [
      "witch08"
+    ],
+    "wlock": [
+     "monsters\\wlock01"
     ]
    },
    "overlap": "Diablo II's Arcane Sanctuary is Horazon's later refuge; this is an older sanctum.",
-   "survives": "the townspeople's lines and the player's own (02-07, 57, 100-102); the unused lever objects, now the journal's switch. The unknown speaker's wlock01 is not in the retail archives and has no place.",
+   "survives": "the townspeople's lines, the player's own (02-07, 57, 100-102) and the bound demon's (wlock01, in sfx\\monsters with the named bosses' lines); the unused lever objects, now the journal's switch.",
    "bosses": [
     "Grimspike",
     "Blacktongue"
