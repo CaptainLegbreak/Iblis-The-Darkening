@@ -96,7 +96,7 @@
     50
    ],
    "quest": "Q_IZUAL",
-   "about": "The fallen angel guarding Azurewrath, built on Diablo I's Balrog (owner, 2026-12-01)."
+   "about": "The fallen angel guarding Azurewrath, built on Diablo I's Balrog (owner, 2026-12-01): wings burned to leathery skin and horns, as Cain describes him."
   }
  ],
  "uniques": [
@@ -180,17 +180,17 @@
    "quest": "Q_IZUAL",
    "powers": [
     [
+     "3XDAMVDEM",
+     200,
+     200
+    ],
+    [
      "DAMP",
      180,
      180
     ],
     [
-     "3XDAMVDEM",
-     60,
-     60
-    ],
-    [
-     "LIGHTDAM",
+     "FIREDAM",
      2,
      12
     ],
@@ -198,14 +198,9 @@
      "ALLRES",
      15,
      15
-    ],
-    [
-     "LIGHT",
-     2,
-     2
     ]
    ],
-   "about": "The holy blade Izual guards. Diablo II has a unique of this name, so it shows as Heirloom Azurewrath (rules/items.json naming)."
+   "about": "The holy rune blade Izual guards, made by the angelic smith Cinadide and tempered in holy fire (Griswold, bsmith09): its first power is against demons, its added damage is fire (owner, 2026-12-02; was lightning and light radius). Diablo II has a unique of this name, so it shows as Heirloom Azurewrath (rules/items.json naming)."
   }
  ],
  "items": [
@@ -283,6 +278,14 @@
    "quest": "",
    "also": "levels\\l1data\\hero2.dun",
    "use": "Restored as what it was: an earlier entrance to the Catacombs. Cathedral level 4 builds its way down from these pieces instead of Diablo I's own at random, half the time."
+  },
+  {
+   "dun": "",
+   "name": "The Black Pit",
+   "tileset": "hell",
+   "dlvl": 15,
+   "quest": "Q_IZUAL",
+   "use": "Ours: no map survives (owner, 2026-12-02). Built from Hell's tiles after Cain's legend of the pit of blood where Izual was corrupted: a pit around a pool of blood. Reached by the red portal in dungeon level 15's barrel store."
   }
  ],
  "quests": [
@@ -558,12 +561,14 @@
    "assumed": true,
    "dlvl": 15,
    "after": "a visit to dungeon level 13",
-   "start": "Gillian (bmaid24-26) passes on Farnham's ramblings of Azurewrath, Izual and a key in a barrel; later she says the barrel may have been the key.",
+   "start": "Gillian (bmaid24) passes on Farnham's drunken ramblings: Azurewrath, a fallen angel, a key in a barrel, and the name Izual. Farnham himself laughs it off (drunk09); Pepin sends the player to Cain (healer07), who tells the legend (storyt09); Griswold (bsmith09), Wirt (pegboy09), Ogden (tavown07) and Adria (witch09, 'Iswall' in the text table) add theirs.",
    "steps": [
-    "Izual is trapped deep beneath the surface of the world (Adria): a sealed prison on dungeon level 15.",
-    "The barrel is the key, as Gillian ends up saying: one barrel on that level, broken, opens the prison."
+    "A barrel store on dungeon level 15 (the level is ours; Adria says only that Izual is trapped deep beneath the surface of this world). Breaking its barrels finds no key.",
+    "Once the player has broken barrels there, Gillian corrects herself (bmaid25): the barrel itself, not something inside it, was the key.",
+    "Breaking every barrel in the store opens a red portal where they stood, as Lazarus's opens when his book is read (owner, 2026-12-02; the reading follows Belzebub's, without its marker under the barrels or its 'Temple of the Damned').",
+    "The portal leads to the Black Pit (ours, rules: areas), where Izual waits."
    ],
-   "done": "Izual dies and drops Azurewrath.",
+   "done": "Izual dies, freed from the torment Adria tells of, and drops Azurewrath, the blade he was charged to conceal (witch09). The player says 'Return to heaven, warrior of light'; Gillian closes the tale (bmaid26).",
    "reward": [
     {
      "unique": "Azurewrath"
@@ -602,7 +607,8 @@
    },
    "overlap": "Diablo II's Act IV (Izual) and Iblis: Unearthed's planned Izual dungeon. Mods stay independent: this is the Diablo I-era tale, in Old Tristram's realm; Diablo II's Izual and his quest are untouched.",
    "survives": "the lines (Izual's own line is not in the retail archives)",
-   "player_lines": "The player's own unused line, recorded by all three classes and tied to this quest by The Cutting Room Floor (Cut Audio, 'likely'): 'Return to heaven, warrior of light' (when Izual falls). File numbers to be matched when the lines are transcribed."
+   "player_lines": "The player's own unused line, recorded by all three classes and tied to this quest by The Cutting Room Floor (Cut Audio, 'likely'): 'Return to heaven, warrior of light' (when Izual falls). File numbers to be matched when the lines are transcribed.",
+   "lore": "Summarised from the lines (the words stay in the owner's transcripts): Izual was an angel entrusted with Azurewrath, a holy rune blade. He fell attacking the Hellforge, was thrown into a pit of blood where Hell corrupted him, and was made the blade's keeper so that it could never be turned on Hell (Cain, storyt09). The angelic smith Cinadide made the blade and tempered it in holy fire; Griswold says its wielder would have Hell's armies at his feet (bsmith09)."
   },
   {
    "id": "Q_ANDARIEL",

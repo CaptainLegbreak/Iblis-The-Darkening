@@ -547,7 +547,7 @@ def cmd_cutquests(a):
             problems.append("item %s (%s) not in misc (run darkening.py keys)" % (it["name"], it["code"]))
     for ar in R["areas"]:
         for d in [ar["dun"]] + ([ar["also"]] if ar.get("also") else []):
-            if archives and not any(x.has(d) for x in archives):
+            if d and archives and not any(x.has(d) for x in archives):
                 problems.append("area %s: %s not in the player's archives" % (ar["name"], d))
     for q in R["quests"]:
         rewards = []

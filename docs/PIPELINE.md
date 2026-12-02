@@ -510,6 +510,11 @@ player's machine; nothing it produces is committed (README, "No game files").
        and already speaks most of its lines; its four unspoken lines join Grave Matters as gossip. 10 of the
        cut lines have words in Diablo I's own text table; 139 are for the owner to transcribe. The cut
        quests' check now refuses a line the game already speaks.
+     - **The Fallen Angel, walked through with the owner (2026-12-02),** against its lines as the owner transcribed
+       them (kept in his work folder, not here): the key is not in a barrel, the barrel is the key, so breaking every
+       barrel in a store on dungeon level 15 opens a red portal, as Lazarus's does; it leads to the Black Pit, our own
+       level from Cain's legend, where Izual waits. Azurewrath, Cinadide's holy blade, is first a weapon against demons,
+       with fire, not lightning, and no light radius. An area without a map (`"dun": ""`) is ours and is not looked up.
      - **Checked against The Cutting Room Floor (2026-12-01: Cut Quests, Cut Monsters, Cut Audio, Cut Graphics,
        Hellfire):** every cut quest, family, unique monster and unused inventory picture there is covered. Corrected
        to its evidence: Grimspike is Belial's lieutenant (the players' scroll line), so Blacktongue is Azmodan's; the
