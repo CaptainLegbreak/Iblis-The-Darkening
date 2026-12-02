@@ -558,12 +558,13 @@
    "name": "Island of the Sunless Sea",
    "assumed": true,
    "dlvl": 11,
-   "start": "Farnham's drunken hint (drunk22) of an island where angels watched: pick the right rocks, and shield your eyes.",
+   "start": "Farnham (drunk22): an island where angels watch; pick the right rocks, shield your eyes, he has been there. Cain finds it in the chronicles of the Sin War (storyt16): a sea of blue on the edge of the fiery netherworld, an oasis where the watchmen over the gates of Hell healed and prepared for war, its path hidden by a trinity of rocks. Pepin has read of it as a place of great healing (healer14); Griswold of untold treasures where warriors girded for battle (bsmith15); Wirt knows sorcerers who tried to open a portal there (pegboy15); Adria: it is real, and rich (witch16); Gillian and Ogden doubt Farnham (bmaid14, tavown14).",
    "steps": [
-    "Cain's chronicles say a trinity of rocks hides the path. On dungeon level 11 three rocks stand together; using them opens the portal Wirt says sorcerers tried to make.",
-    "It leads to the sea at the edge of the fiery netherworld (Cain), a lake level of the Caves built from Diablo I's own island pieces (L3ISLE), an oasis for the watchmen of Hell."
+    "On dungeon level 11 (ours) stand rocks among many: the right ones are a trinity, three together. Using them opens the portal Wirt's sorcerers sought.",
+    "It leads to the Sunless Sea: a Caves lake level built from Diablo I's own island pieces (L3ISLE), its water blue under Diablo I's clean-water palette (levels\\l3data\\l3pwater.pal, the Poisoned Water once cleansed) with the unused animated water (objects\\water.cel). On reaching the island the player says 'I've never been here before' (90).",
+    "The island is a place of healing, as Pepin and Cain say: Diablo I's own Blood Fountain (life) and Purifying Spring (mana) stand there."
    ],
-   "done": "The island's chest.",
+   "done": "The island's chest: the treasure Griswold and Adria speak of.",
    "reward": [
     {
      "unique": "Wellspring"
@@ -596,7 +597,8 @@
     ]
    },
    "survives": "the lines",
-   "player_lines": "The player's own unused lines, recorded by all three classes under the same number (wario/warior, rogue, mage + number; found by machine transcription of the player's files, 2026-12-02): 90, on reaching the island."
+   "player_lines": "The player's own unused lines, recorded by all three classes under the same number (wario/warior, rogue, mage + number; found by machine transcription of the player's files, 2026-12-02): 90, on reaching the island.",
+   "ours": "Ours: dungeon level 11; which rocks; the island's layout; the fountains standing for the healing the lines describe. 'Shield your eyes' stays Farnham's warning, with no effect of its own."
   },
   {
    "id": "Q_IZUAL",

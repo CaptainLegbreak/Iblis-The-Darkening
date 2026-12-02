@@ -320,7 +320,8 @@
   },
   "objects\\water.cel": {
    "looks": "animated water (Diablo I draws none)",
-   "fits": "the Island of the Sunless Sea (Q_SUNLESSSEA)"
+   "fits": "the Island of the Sunless Sea (Q_SUNLESSSEA)",
+   "use": "the Sunless Sea's water (Q_SUNLESSSEA, owner's walkthrough 2026-12-02)"
   },
   "objects\\waterjug.cel": {
    "looks": "a water jug (4 frames)",
