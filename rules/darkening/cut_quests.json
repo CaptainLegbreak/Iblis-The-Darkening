@@ -461,12 +461,12 @@
    "assumed": true,
    "dlvl": 11,
    "after": "a visit to dungeon level 9",
-   "start": "Tremain tells of the possessed man he freed and the demon Fleshdoom that fled into the labyrinth (priest05), then of the blade Shadowfang (priest06).",
+   "start": "Tremain (priest05): he drove the demon Fleshdoom out of a man who escaped the Labyrinth, and it fled back down; the man remembered the demonblade Shadowfang. Kill Fleshdoom and bring him the sword to destroy, and do not wield it. Ogden saw the exorcism (tavown15), Pepin helped (healer15), Griswold knows the blade was forged in the Hellforge (bsmith16), Wirt would not sell it (pegboy16), Adria calls Fleshdoom cruel and quick (witch17), Farnham scoffs (drunk16), Gillian stayed away (bmaid15), Cain knows the order, the soul-eating blade and the Hellforge where weapons are made and unmade (storyt17).",
    "steps": [
     "Fleshdoom waits on dungeon level 11 and drops Shadowfang.",
-    "Tremain asks for the sword so he can destroy it, and warns against wielding it (priest07)."
+    "With Fleshdoom dead and the sword not yet his, Tremain urges the player to bring it and not to use it: he alone can destroy it (priest06)."
    ],
-   "done": "Giving Shadowfang to Tremain: the blade burns him and he dies (his last words were recorded but are not in the retail archives, so he falls silent), asking with his last breath that it be taken to the Hellforge. Breaking it on the Hellforge in Act IV (a separate use of the forge; the Hellforge quest is untouched) gives the reward. Keeping it is allowed: Shadowfang is a usable, cursed unique.",
+   "done": "Giving Shadowfang to Tremain (priest07): he rejoices, the blade burns him with hellfire, and he dies telling the player to cast it into the Hellforge. Casting it into the Hellforge in Act IV, where it was forged (bsmith16; a separate use of the forge, the Hellforge quest is untouched), gives the reward. Keeping it is allowed: Shadowfang is a usable, cursed unique.",
    "reward": [
     {
      "unique": "The Glimmering Blade",
@@ -505,7 +505,8 @@
     ]
    },
    "survives": "Tremain's and the townspeople's lines; Diablo II later used the Hellforge and Shadowfang ideas",
-   "player_lines": "The player's own unused line, recorded by all three classes and tied to this quest by The Cutting Room Floor (Cut Audio, 'likely'): 'I can see why they fear this weapon' and 'This blade must be destroyed' (taking Shadowfang). File numbers to be matched when the lines are transcribed."
+   "player_lines": "The player's own unused line, recorded by all three classes and tied to this quest by The Cutting Room Floor (Cut Audio, 'likely'): 'I can see why they fear this weapon' and 'This blade must be destroyed' (taking Shadowfang). File numbers to be matched when the lines are transcribed.",
+   "lore": "Summarised from the lines (the words stay in the owner's transcripts): Shadowfang, an ebon demonblade forged in the Hellforge, tears the soul from whatever it strikes and keeps its victims' souls, which make it stronger (Griswold bsmith16, Cain storyt17); it corrupts whoever wields it (Tremain priest05-06). Tremain belongs to an old holy order known for fighting such evil (Cain storyt17)."
   },
   {
    "id": "Q_TREMAIN",
