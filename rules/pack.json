@@ -310,7 +310,11 @@
       },
       {
         "from": "data",
-        "to": "data/global/darkening/art/data"
+        "to": "data/global/darkening/art/data",
+        "skip": [
+          "local"
+        ],
+        "skip_about": "out/d2/data/local holds the string tables, which assemble.py puts in the pack's own data/local"
       },
       {
         "from": "gendata",

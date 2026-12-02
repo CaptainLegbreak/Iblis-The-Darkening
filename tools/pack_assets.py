@@ -49,7 +49,10 @@ def main():
         src = os.path.join(a.d2out, m["from"])
         if not os.path.isdir(src):
             continue
-        for root, _dirs, files in os.walk(src):
+        skip = {x.lower() for x in m.get("skip", [])}
+        for root, dirs, files in os.walk(src):
+            # folders in the source that are not this kind of asset (out/d2/data also holds the string tables)
+            dirs[:] = [x for x in dirs if os.path.relpath(os.path.join(root, x), src).replace(os.sep, "/").lower() not in skip]
             for fn in files:
                 s = os.path.join(root, fn)
                 d = os.path.join(pack, m["to"], os.path.relpath(s, src).lower())  # all lower case, as Diablo II asks

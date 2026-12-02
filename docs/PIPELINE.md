@@ -542,6 +542,17 @@ player's machine; nothing it produces is committed (README, "No game files").
        The Butcher's Old Chamber (2026-12-02): Wirt's riddle (his words in reverse order) and Adria's warning lead to
        Town Portal cast in the Butcher's room; the red portal opens the old chamber, a short fight, then a door locked by
        three farmed keys into the Uber Butcher's own level (Hell difficulty only; the owner's event).
+       The event in full (owner, 2026-12-02), run like Diablo II's Pandemonium: the old chamber's short fight is Night
+       Clan goat men and archers with Black Death zombies; one gold sphere, box and pyramid (Gharbad, Zhar, the Warlord,
+       Hell) placed in its door open one of three lairs at random, each once per game: the Slaughterhouse (Uber
+       Butcher; no map survives, ours from the Cathedral's tiles), the Black King's Tomb (Uber Leoric; Diablo I's
+       Skeleton King's lair) and the Betrayer's Altar (Uber Lazarus; Diablo I's Lazarus's lair). Their drops, the
+       jewelled orb, cube and pyramid, placed in the same door open Burning Tristram: Diablo I's town on fire, where
+       Uber Diablo, Uber Na-Krul and Uber Izual are fought together; Uber Diablo drops the Hellfire Torch. The six
+       Ubers keep Diablo I's art and ways of fighting and take Diablo II's Ubers' values (a cut-quest monster's
+       "anchor"): Butcher Lilith's, Leoric Uber Duriel's, Lazarus Uber Izual's, Diablo Uber Diablo's, Na-Krul Uber
+       Baal's, Izual Uber Mephisto's; all level 110, 660,000 HP in Hell; their helpers at Pandemonium's monster level
+       83. The lairs' names are ours. The door is an engine hook (darkening:pandemonium-door).
        The errands (2026-12-02), from the transcribed lines: eighteen, each with a start, a reminder and a closing line;
        where a line leaves the thing unnamed ('the right weapon'), the quest log names one at the player's depth (ours).
        Griswold steps weapons and armour up a tier and maxes an enchantment; Pepin's Clearwater gives an elixir; Wirt's

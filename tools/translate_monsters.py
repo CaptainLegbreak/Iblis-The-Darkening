@@ -380,8 +380,9 @@ def main():
             row["d1UMods"] = ",".join(u["umods"])
         rows.append(row)
 
+    cut_anchor = {u["name"]: u["anchor"] for u in restored if u.get("anchor")}  # the Uber Butcher event's Ubers
     for r in rows:
-        target = rules["anchors"]["rows"].get(r["NameStr"])
+        target = rules["anchors"]["rows"].get(r["NameStr"]) or cut_anchor.get(r["NameStr"])
         if target:
             anchor(r, d2_by_id[target])
 
