@@ -462,7 +462,7 @@
    "bosses": [
     "Warmaggot the Mad"
    ],
-   "player_lines": "The player's own unused line, recorded by all three classes and tied to this quest by The Cutting Room Floor (Cut Audio, 'likely'): 'The town is safe from these foul spawn' (when the cellar is clear). File numbers to be matched when the lines are transcribed."
+   "player_lines": "The player's own unused lines, recorded by all three classes under the same number (wario/warior, rogue, mage + number; found by machine transcription of the player's files, 2026-12-02): 81, when the cellar is clear."
   },
   {
    "id": "Q_SHADOWFANG",
@@ -514,7 +514,7 @@
     ]
    },
    "survives": "Tremain's and the townspeople's lines; Diablo II later used the Hellforge and Shadowfang ideas",
-   "player_lines": "The player's own unused line, recorded by all three classes and tied to this quest by The Cutting Room Floor (Cut Audio, 'likely'): 'I can see why they fear this weapon' and 'This blade must be destroyed' (taking Shadowfang). File numbers to be matched when the lines are transcribed.",
+   "player_lines": "The player's own unused lines, recorded by all three classes under the same number (wario/warior, rogue, mage + number; found by machine transcription of the player's files, 2026-12-02): 86 on taking Shadowfang, 93 on carrying it to be destroyed.",
    "lore": "Summarised from the lines (the words stay in the owner's transcripts): Shadowfang, an ebon demonblade forged in the Hellforge, tears the soul from whatever it strikes and keeps its victims' souls, which make it stronger (Griswold bsmith16, Cain storyt17); it corrupts whoever wields it (Tremain priest05-06). Tremain belongs to an old holy order known for fighting such evil (Cain storyt17)."
   },
   {
@@ -587,7 +587,7 @@
     ]
    },
    "survives": "the lines",
-   "player_lines": "The player's own unused line, recorded by all three classes and tied to this quest by The Cutting Room Floor (Cut Audio, 'likely'): 'I've never been here before...' (reaching the island). File numbers to be matched when the lines are transcribed."
+   "player_lines": "The player's own unused lines, recorded by all three classes under the same number (wario/warior, rogue, mage + number; found by machine transcription of the player's files, 2026-12-02): 90, on reaching the island."
   },
   {
    "id": "Q_IZUAL",
@@ -641,7 +641,7 @@
    },
    "overlap": "Diablo II's Act IV (Izual) and Iblis: Unearthed's planned Izual dungeon. Mods stay independent: this is the Diablo I-era tale, in Old Tristram's realm; Diablo II's Izual and his quest are untouched.",
    "survives": "the lines (Izual's own line is not in the retail archives)",
-   "player_lines": "The player's own unused line, recorded by all three classes and tied to this quest by The Cutting Room Floor (Cut Audio, 'likely'): 'Return to heaven, warrior of light' (when Izual falls). File numbers to be matched when the lines are transcribed.",
+   "player_lines": "The player's own unused lines, recorded by all three classes under the same number (wario/warior, rogue, mage + number; found by machine transcription of the player's files, 2026-12-02): 85, when Izual falls.",
    "lore": "Summarised from the lines (the words stay in the owner's transcripts): Izual was an angel entrusted with Azurewrath, a holy rune blade. He fell attacking the Hellforge, was thrown into a pit of blood where Hell corrupted him, and was made the blade's keeper so that it could never be turned on Hell (Cain, storyt09). The angelic smith Cinadide made the blade and tempered it in holy fire; Griswold says its wielder would have Hell's armies at his feet (bsmith09)."
   },
   {
@@ -693,7 +693,7 @@
    },
    "overlap": "Diablo II's Andariel. Here she is the Diablo I-era succubus; Diablo II's Act I is untouched.",
    "survives": "the lines",
-   "player_lines": "The player's own unused line, recorded by all three classes and tied to this quest by The Cutting Room Floor (Cut Audio, 'likely'): 'You'll lure no more men to their deaths!' (when Andariel falls). File numbers to be matched when the lines are transcribed.",
+   "player_lines": "The player's own unused lines, recorded by all three classes under the same number (wario/warior, rogue, mage + number; found by machine transcription of the player's files, 2026-12-02): 84, when Andariel falls.",
    "lore": "Summarised from the lines (the words stay in the owner's transcripts): Andariel, the Maiden of Anguish, a demon temptress who thirsts for mortal blood, learned how to reach the mortal world by seducing one of the Netherworld's dark sorcerers, and lures men into her own corner of Hell (Cain, storyt06). Adria calls her a succubus who feeds on men and will empty the town of them if not stopped (witch06). The lights draw men; Wirt, a boy, cannot find them."
   },
   {
@@ -750,7 +750,7 @@
     "Grimspike",
     "Blacktongue"
    ],
-   "player_lines": "Unused player lines The Cutting Room Floor ties to the sanctum (all three classes recorded them; file numbers to be matched when the lines are transcribed): Horazon's tome ('Let this tome serve as your warning'), a spell binding a spirit to crafted rock, 'The Creature of Flame, by Horazon', an incantation, the scroll naming Grimspike as Belial's lieutenant who can be summoned near a circle of binding, a journal of a demon Horazon could not control, held in a pit (Azmodan's lieutenant), 'The enchantment is gone', and a door: 'Maybe it's locked from the inside', 'Looks like it's rusted shut', 'Maybe there's another way'. Recorded here as evidence; the quest's steps are unchanged (owner, 2026-12-01: keep the Horazon quest as is)."
+   "player_lines": "The player's own unused lines, recorded by all three classes under the same number (wario/warior, rogue, mage + number; found by machine transcription of the player's files, 2026-12-02): 02 reading Horazon's warning tome by the five pillars, 03 a spell binding a spirit to crafted rock (a golem), 04 the Creature of Flame by Horazon, 05 the summoning words, 06 the scroll naming Grimspike, Belial's lieutenant, summoned by reading it near an arcane circle of binding, 07 Horazon's journal: the demon caught in his astral trap is bound at the bottom of a pit and blocks the tunnels to his protected haven, which a switch would open; 100-102 a door that will not open (locked from the inside, rusted shut, another way). Recorded as evidence for the walkthrough with the owner; the quest's steps are unchanged until then."
   },
   {
    "id": "Q_ERRANDS",

@@ -521,6 +521,11 @@ player's machine; nothing it produces is committed (README, "No game files").
        buys it (`d1NoSell` = darkening:refuse_sale in uniqueitems.darkening.txt, for the engine), and Fleshdoom has
        Diablo II's Extra Fast (`d1UMods` = fast in monstats.darkening.txt: MonUMod names the engine applies).
        A change to the rules needs the whole run order again, layer 3 included: the pack reads out/d2/mod/ first.
+       Transcription (2026-12-02): the owner's hand transcription gave way to `tools/transcribe.py` (faster-whisper
+       small.en on the CPU, Diablo's names as a prompt): all 139 cut townspeople's lines have words now, the owner's 31 and
+       108 by machine, marked so in his sheet (his work folder, not here). Wirt's two Butcher's-chamber lines are spoken with
+       the words in reverse order, not reversed sound. The same run over the player's 118 warrior recordings found every
+       quest line TCRF lists, under one number for all three classes (player_lines in cut_quests.json).
        Lights in the Wood, likewise (2026-12-02): Gillian's crimson shimmer is a glowing crack in the ground beyond the
        ash groves (Hellfire's own crack, as at the Hive); its passage, a short Caves level with succubi, comes out of a cave mouth in our woods (Tristram's
        tiles, our forest palette), and deep in the woods a red portal leads into Andariel's Lair, her corner of Hell as
