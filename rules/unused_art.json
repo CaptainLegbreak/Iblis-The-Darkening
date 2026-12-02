@@ -254,5 +254,80 @@
   "227": {
    "looks": "empty frame"
   }
+ },
+ "files": {
+  "about": "Whole graphics files in DIABDAT.MPQ that Diablo I never draws, from The Cutting Room Floor (Diablo: Cut Graphics), each checked present in the owner's DIABDAT.MPQ (2026-12-01). 'fits' is only a note of where one could serve; nothing is assigned without the owner.",
+  "items\\axeflip.cel": {
+   "looks": "an axe's drop animation"
+  },
+  "items\\bottle.cel": {
+   "looks": "a bottle's drop animation"
+  },
+  "items\\fbow.cel": {
+   "looks": "a bow's drop animation"
+  },
+  "items\\feye.cel": {
+   "looks": "an eye's drop animation (no eye item exists)"
+  },
+  "items\\fheart.cel": {
+   "looks": "a heart's drop animation (no heart item exists)"
+  },
+  "items\\food.cel": {
+   "looks": "food on the ground, not animated (the only one here the code names)"
+  },
+  "items\\manaflip.cel": {
+   "looks": "a mana potion's drop animation"
+  },
+  "items\\wand.cel": {
+   "looks": "a wand's drop animation (Diablo I has no wands)"
+  },
+  "objects\\bkurns.cel": {
+   "looks": "burning urns (frames 0-9)"
+  },
+  "objects\\candlabr.cel": {
+   "looks": "a candelabra"
+  },
+  "objects\\candle.cel": {
+   "looks": "a candle, animated"
+  },
+  "objects\\dirtfall.cel": {
+   "looks": "falling dirt",
+   "fits": "the worm cellar (Q_WORMLAIR), as The Cutting Room Floor suggests"
+  },
+  "objects\\explod1.cel": {
+   "looks": "an explosion"
+  },
+  "objects\\explod2.cel": {
+   "looks": "an explosion"
+  },
+  "objects\\firewal1.cel": {
+   "looks": "a wall of fire"
+  },
+  "objects\\flame3.cel": {
+   "looks": "a flame (does not loop cleanly)"
+  },
+  "objects\\ghost.cel": {
+   "looks": "a ghost"
+  },
+  "objects\\switch2.cel": {
+   "looks": "a two-frame switch"
+  },
+  "objects\\switch3.cel": {
+   "looks": "a two-frame switch"
+  },
+  "objects\\vapor1.cel": {
+   "looks": "vapour (the file is damaged)"
+  },
+  "objects\\water.cel": {
+   "looks": "animated water (Diablo I draws none)",
+   "fits": "the Island of the Sunless Sea (Q_SUNLESSSEA)"
+  },
+  "objects\\waterjug.cel": {
+   "looks": "a water jug (4 frames)",
+   "fits": "Pepin's water errand (Q_ERRANDS)"
+  },
+  "gendata\\quotes.cel": {
+   "looks": "a quotes picture with a clear background, never loaded"
+  }
  }
 }

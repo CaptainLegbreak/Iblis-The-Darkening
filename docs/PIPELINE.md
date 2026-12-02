@@ -500,8 +500,8 @@ player's machine; nothing it produces is committed (README, "No game files").
        Wyrms, the Bone Demon, the Red Death line, the Incinerator line, the Hollow One line) return to the pools on
        the levels their own table gives (Hellfire's, owner 2026-12-01), and the unique monsters built on them come with them. The 15 uniques
        whose family never reaches their own level bring it with them (d1UniquesOwnType). Only Doomlock still
-       cannot appear: his level, 28, does not exist. The cut quests' bosses (Warmaggot, Grimspike, Blacktongue,
-       who replaces Doomlock as Belial's lieutenant) stand in their quests only.
+       cannot appear: his level, 28, does not exist. The cut quests' bosses (Warmaggot; Grimspike, Belial's lieutenant as
+       the players' unused scroll line names him; Blacktongue, in Doomlock's place, as Azmodan's) stand in their quests only.
      - **More restored (2026-12-01):** Hellfire's cut Wandering Trader, the pedlar with the pack (his walking
        and standing art survive; his one line was never shipped), as a repeatable trade: a plain helm,
        shield or sword for a magic one of the same kind at the deepest level reached. The townspeople's eight
@@ -510,6 +510,15 @@ player's machine; nothing it produces is committed (README, "No game files").
        and already speaks most of its lines; its four unspoken lines join Grave Matters as gossip. 10 of the
        cut lines have words in Diablo I's own text table; 139 are for the owner to transcribe. The cut
        quests' check now refuses a line the game already speaks.
+     - **Checked against The Cutting Room Floor (2026-12-01: Cut Quests, Cut Monsters, Cut Audio, Cut Graphics,
+       Hellfire):** every cut quest, family, unique monster and unused inventory picture there is covered. Corrected
+       to its evidence: Grimspike is Belial's lieutenant (the players' scroll line), so Blacktongue is Azmodan's; the
+       errands follow the page's summary of each line set (the stolen chest is Ogden's, the eyepiece is Wirt's tome's).
+       Added: the players' unused lines tied to the worm cellar, Andariel, Izual, Shadowfang, the Sunless Sea and
+       Horazon's sanctum (player_lines, numbers matched at transcription), and 23 unused graphics files (item drop
+       animations, objects, quotes.cel; `rules/unused_art.json` files). Not yet used, for later: Cain's storyt00 and
+       storyt03, the wounded townsman's earlier recording (deadguy2), the item breakage and other coded-but-silent
+       sounds. The Prerelease Demo page could not be read (the site refuses automated reading).
      - **Spell icons (owner, 2026-12-01):** Diablo I's unused icons go to restored skills: the flaming eye to
        Sentinel, the four unused red ones (drawn for spells paid in life) to Blood Ritual, the book's Blood
        Boil, Horned Charge and Butcher's Reckoning; Diablo I's spells keep their own (d1Icon).

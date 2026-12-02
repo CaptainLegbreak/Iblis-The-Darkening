@@ -425,7 +425,8 @@
    "survives": "the lair (lair.dun), the worm monsters and the lines",
    "bosses": [
     "Warmaggot the Mad"
-   ]
+   ],
+   "player_lines": "The player's own unused line, recorded by all three classes and tied to this quest by The Cutting Room Floor (Cut Audio, 'likely'): 'The town is safe from these foul spawn' (when the cellar is clear). File numbers to be matched when the lines are transcribed."
   },
   {
    "id": "Q_SHADOWFANG",
@@ -476,7 +477,8 @@
      "witch17"
     ]
    },
-   "survives": "Tremain's and the townspeople's lines; Diablo II later used the Hellforge and Shadowfang ideas"
+   "survives": "Tremain's and the townspeople's lines; Diablo II later used the Hellforge and Shadowfang ideas",
+   "player_lines": "The player's own unused line, recorded by all three classes and tied to this quest by The Cutting Room Floor (Cut Audio, 'likely'): 'I can see why they fear this weapon' and 'This blade must be destroyed' (taking Shadowfang). File numbers to be matched when the lines are transcribed."
   },
   {
    "id": "Q_TREMAIN",
@@ -547,7 +549,8 @@
      "witch16"
     ]
    },
-   "survives": "the lines"
+   "survives": "the lines",
+   "player_lines": "The player's own unused line, recorded by all three classes and tied to this quest by The Cutting Room Floor (Cut Audio, 'likely'): 'I've never been here before...' (reaching the island). File numbers to be matched when the lines are transcribed."
   },
   {
    "id": "Q_IZUAL",
@@ -598,7 +601,8 @@
     ]
    },
    "overlap": "Diablo II's Act IV (Izual) and Iblis: Unearthed's planned Izual dungeon. Mods stay independent: this is the Diablo I-era tale, in Old Tristram's realm; Diablo II's Izual and his quest are untouched.",
-   "survives": "the lines (Izual's own line is not in the retail archives)"
+   "survives": "the lines (Izual's own line is not in the retail archives)",
+   "player_lines": "The player's own unused line, recorded by all three classes and tied to this quest by The Cutting Room Floor (Cut Audio, 'likely'): 'Return to heaven, warrior of light' (when Izual falls). File numbers to be matched when the lines are transcribed."
   },
   {
    "id": "Q_ANDARIEL",
@@ -645,7 +649,8 @@
     ]
    },
    "overlap": "Diablo II's Andariel. Here she is the Diablo I-era succubus; Diablo II's Act I is untouched.",
-   "survives": "the lines"
+   "survives": "the lines",
+   "player_lines": "The player's own unused line, recorded by all three classes and tied to this quest by The Cutting Room Floor (Cut Audio, 'likely'): 'You'll lure no more men to their deaths!' (when Andariel falls). File numbers to be matched when the lines are transcribed."
   },
   {
    "id": "Q_HORAZON",
@@ -700,7 +705,8 @@
    "bosses": [
     "Grimspike",
     "Blacktongue"
-   ]
+   ],
+   "player_lines": "Unused player lines The Cutting Room Floor ties to the sanctum (all three classes recorded them; file numbers to be matched when the lines are transcribed): Horazon's tome ('Let this tome serve as your warning'), a spell binding a spirit to crafted rock, 'The Creature of Flame, by Horazon', an incantation, the scroll naming Grimspike as Belial's lieutenant who can be summoned near a circle of binding, a journal of a demon Horazon could not control, held in a pit (Azmodan's lieutenant), 'The enchantment is gone', and a door: 'Maybe it's locked from the inside', 'Looks like it's rusted shut', 'Maybe there's another way'. Recorded here as evidence; the quest's steps are unchanged (owner, 2026-12-01: keep the Horazon quest as is)."
   },
   {
    "id": "Q_ERRANDS",
@@ -708,9 +714,9 @@
    "assumed": true,
    "dlvl": 0,
    "repeatable": true,
-   "start": "Griswold, Pepin, Wirt, Ogden and Adria each sometimes ask a small favour (their recorded errand lines); one open errand per townsperson at a time.",
+   "start": "Gillian, Griswold, Pepin, Wirt, Ogden and Adria each sometimes ask a small favour (their recorded errand lines); one open errand per townsperson at a time. Cain and Farnham have none.",
    "steps": [
-    "Fetching and delivering, as the lines ask: reagents (Adria), clear water to fill containers (Pepin), items for an upgrade (Griswold), a stolen chest and its key (Gillian), and Wirt's and Ogden's own. What exactly each asks for is in the recordings, so the items are named once the lines are transcribed; the item pictures (rules/unused_art.json) wait for them."
+    "What each line set asks, as The Cutting Room Floor summarises it (Cut Quests, side quests): Gillian, an offering left in the cemetery, a prayer in the cathedral, and the offering found changed (bmaid28; bmaid27 is Grave Matters' start), and a dream of a monster that bursts into treasure (bmaid29-30); Griswold, goods for a caravan going east (bsmith27-29), improving a weapon (30-32), strengthening armour (33-35), stripping enchantments (36-38), an iron figurine and a metal joined to an item (39-43); Pepin, a demon in a house whose door he left open (healer28-30), reagents for an antidote (31-33), clear water to fill containers for an elixir (34-36); Wirt, a shopping list (pegboy25-27), a sale (28), a tome that needs a crystal eyepiece to read (29-31); Ogden, a traveller's weapon that grows stronger from a creature's blood (tavown26-29), proof of a slain creature (30-32), a stolen chest and its key (33-35); Adria, reagents that strengthen potions (witch27-29), scrolls joined into a book (30-32), powerful devices below the church (33-34), a crystal and a staff to channel it (35-37). The exact items are named once the lines are transcribed; the item pictures (rules/unused_art.json) wait for them."
    ],
    "done": "Bringing the item back.",
    "reward": [
@@ -805,12 +811,12 @@
   "Grimspike": {
    "base": "Obsidian Lord",
    "quest": "Q_HORAZON",
-   "as": "Azmodan's lieutenant (The Cutting Room Floor ties him to Horazon's sanctum)"
+   "as": "Belial's lieutenant: the players' own unused scroll line names him so ('The lieutenant of Belial is known as Grimspike'; The Cutting Room Floor, Cut Audio)"
   },
   "Blacktongue": {
    "base": "Counselor",
    "quest": "Q_HORAZON",
-   "as": "Belial's lieutenant: a mage for the Lord of Lies (owner, 2026-12-01; Belzebub used Doomlock)"
+   "as": "Azmodan's lieutenant: the demon Horazon brought into this plane and could not control, in the players' unused journal line (owner chose Blacktongue for the second lieutenant, 2026-12-01; first set as Belial's, corrected to the evidence 2026-12-01)"
   }
  }
 }
