@@ -428,11 +428,12 @@
    "assumed": true,
    "dlvl": 9,
    "after": "a visit to dungeon level 9",
-   "start": "Pepin (healer23) asks the player to clear the worms from the cellar of the house across from his own, which he has left open; they must be killed before they reach the town.",
+   "start": "Pepin (healer23): tending a sick townsman, he found strange sounds and a sickly sweet smell rising from the man's cellar, and in it monstrous worms squirming up from below; kill them before they reach the town. He has left the door open: the house opposite his own. Gillian's grandmother dreamt of slithering creatures and of Pepin running from a house (bmaid05); Cain likens it to the old plagues (storyt05); Griswold trusts his forge's fire (bsmith05); Adria sends the player to the house (witch05); Ogden to Cain (tavown03); Wirt scoffs (pegboy05); Farnham wants no worms (drunk05).",
    "steps": [
+    "While the cellar is not yet clear, Pepin fears the worms will overrun the village (healer24).",
     "The cellar (levels\\l3data\\lair.dun): Diablo I's Wyrms and Cave Slugs, never placed in the finished game, and Warmaggot the Mad, Diablo I's own unused Wyrm boss."
    ],
-   "done": "The cellar clear (healer24, healer25). The lines name no reward, so it lies in the cellar, as The Cutting Room Floor suggests: a chest.",
+   "done": "The cellar clear: the player says 'The town is safe from these foul spawn' (81); Pepin thanks the player (healer25). The lines name no reward, so it lies in the cellar, as The Cutting Room Floor suggests: a chest.",
    "reward": [
     {
      "unique": "Heartsblood Pendant"
