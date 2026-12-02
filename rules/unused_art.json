@@ -32,24 +32,27 @@
   },
   "22": {
    "looks": "engraved gold sphere",
-   "use": "Engraved Gold Sphere (errand device)"
+   "use": "Engraved Gold Sphere: a key to the Uber Butcher's door (King Leoric)"
   },
   "23": {
    "looks": "engraved gold box",
-   "use": "Engraved Gold Box (errand device)"
+   "use": "Engraved Gold Box: a key to the Uber Butcher's door (Zhar the Mad)"
   },
   "24": {
    "looks": "engraved gold pyramid",
-   "use": "Engraved Gold Pyramid (errand device)"
+   "use": "Engraved Gold Pyramid: a key to the Uber Butcher's door (the Warlord of Blood)"
   },
   "26": {
-   "looks": "red orb"
+   "looks": "red orb",
+   "use": "Red Jewelled Orb: the Uber Butcher's third of the lineup key"
   },
   "27": {
-   "looks": "blue cut cube"
+   "looks": "blue cut cube",
+   "use": "Blue Jewelled Cube: Uber Leoric's third of the lineup key"
   },
   "28": {
-   "looks": "orange pyramid crystal"
+   "looks": "orange pyramid crystal",
+   "use": "Orange Jewelled Pyramid: Uber Lazarus's third of the lineup key"
   },
   "29": {
    "looks": "thin dark vial",

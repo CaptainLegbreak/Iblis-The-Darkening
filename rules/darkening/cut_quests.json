@@ -372,24 +372,48 @@
    "name": "Engraved Gold Sphere",
    "picture": 22,
    "type": "ques",
-   "quest": "Q_ERRANDS",
-   "note": "one of Adria's devices (witch33)"
+   "quest": "Q_BUTCHERCHAMBER",
+   "note": "one of the three keys to the old chamber's door, dropped by King Leoric on Hell difficulty (owner, 2026-12-02: the gold sphere, box and pyramid)"
   },
   {
    "code": "dd2",
    "name": "Engraved Gold Box",
    "picture": 23,
    "type": "ques",
-   "quest": "Q_ERRANDS",
-   "note": "one of Adria's devices (witch33)"
+   "quest": "Q_BUTCHERCHAMBER",
+   "note": "one of the three keys to the old chamber's door, dropped by Zhar the Mad on Hell difficulty (owner, 2026-12-02: the gold sphere, box and pyramid)"
   },
   {
    "code": "dd3",
    "name": "Engraved Gold Pyramid",
    "picture": 24,
    "type": "ques",
-   "quest": "Q_ERRANDS",
-   "note": "one of Adria's devices (witch33)"
+   "quest": "Q_BUTCHERCHAMBER",
+   "note": "one of the three keys to the old chamber's door, dropped by the Warlord of Blood on Hell difficulty (owner, 2026-12-02: the gold sphere, box and pyramid)"
+  },
+  {
+   "code": "dj1",
+   "name": "Red Jewelled Orb",
+   "picture": 26,
+   "type": "ques",
+   "quest": "Q_BUTCHERCHAMBER",
+   "note": "the lineup key's third the Uber Butcher drops (owner, 2026-12-02)"
+  },
+  {
+   "code": "dj2",
+   "name": "Blue Jewelled Cube",
+   "picture": 27,
+   "type": "ques",
+   "quest": "Q_BUTCHERCHAMBER",
+   "note": "the lineup key's third Uber Leoric drops (owner, 2026-12-02; which Uber drops which of the two is ours)"
+  },
+  {
+   "code": "dj3",
+   "name": "Orange Jewelled Pyramid",
+   "picture": 28,
+   "type": "ques",
+   "quest": "Q_BUTCHERCHAMBER",
+   "note": "the lineup key's third Uber Lazarus drops (owner, 2026-12-02; which Uber drops which of the two is ours)"
   }
  ],
  "areas": [
@@ -530,10 +554,10 @@
    "steps": [
     "Casting Town Portal inside the Butcher's room opens a red portal instead of the blue one, into his older chamber (levels\\l1data\\rnd5.dun); entering it plays his unused video (gendata\\fbutch3.smk).",
     "In the old chamber, a short fight: goat men and other monsters at Hell difficulty (owner, 2026-12-02; the rest of the pack is set with the event).",
-    "A door in the chamber is locked by three keys (owner, 2026-12-02), farmed like Diablo II's: King Leoric, Zhar the Mad and the Warlord of Blood each drop one, one per depth (Cathedral, Catacombs, Hell), always there now that every quest is active. The keys themselves are designed with the event.",
+    "A door in the chamber is locked by three keys (owner, 2026-12-02), Diablo I's unused gold sphere, box and pyramid (dd1-dd3): King Leoric, Zhar the Mad and the Warlord of Blood each drop one on Hell difficulty, one per depth, always there now that every quest is active.",
     "Through the door, the next level: the Uber Butcher's own fight, an event boss run like Diablo II's Pandemonium event, separate from Uber Iblis's Ghul (owner, 2026-12-01)."
    ],
-   "done": "The Uber Butcher dead: he drops one third of a key (owner, 2026-12-02), as Diablo II's uber bosses drop their parts. Uber Leoric and Uber Lazarus drop the other two thirds (owner, 2026-12-02); joined, the key opens a Pandemonium-style lineup fight, designed with the event.",
+   "done": "The Uber Butcher dead: he drops the Red Jewelled Orb (dj1), one third of the lineup key; Uber Leoric drops the Blue Jewelled Cube (dj2) and Uber Lazarus the Orange Jewelled Pyramid (dj3) (owner, 2026-12-02: Diablo I's unused jewelled sphere, cube and pyramid). Joined, they open a Pandemonium-style lineup fight, designed with the event.",
    "reward": [
     {
      "open": "one third of the lineup key; the lineup itself is designed with the event"
@@ -1196,7 +1220,7 @@
       "done": "witch37"
      },
      "ask": "Powerful devices hidden below the church; then, for the crystal within, a specific staff to focus it.",
-     "how": "Find the device she names, an engraved gold sphere, box or pyramid (dd1-dd3, Diablo I's unused pictures 22-24); she opens it to its crystal. Then bring a staff of the base she names.",
+     "how": "Find the device she names (its picture to be chosen: the gold sphere, box and pyramid are now the Uber Butcher's keys); she opens it to its crystal. Then bring a staff of the base she names.",
      "reward": "She binds the crystal into the staff: the Crystal-Bound Staff (Diablo I's unused picture 125).",
      "ours": "which device; the staff's base; the result"
     }
