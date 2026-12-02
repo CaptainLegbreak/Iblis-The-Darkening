@@ -492,6 +492,12 @@ player's machine; nothing it produces is committed (README, "No game files").
        found in the woods beyond the ash groves (reached by a tunnel from town, as in Belzebub). The Hall of
        Heroes returns as an earlier Catacombs entrance; the Maze and the levers stay unused, as nothing says
        what they did. The errand items are named once their lines are transcribed.
+     - **Cut monsters back in the game (owner, 2026-12-01):** Diablo I's 16 cut families (the Invisible Lord, the
+       Wyrms, the Bone Demon, the Red Death line, the Incinerator line, the Hollow One line) return to the pools on
+       the levels their own table gives, and the unique monsters built on them come with them. The 15 uniques
+       whose family never reaches their own level bring it with them (d1UniquesOwnType). Only Doomlock still
+       cannot appear: his level, 28, does not exist. The cut quests' bosses (Warmaggot, Grimspike, Blacktongue,
+       who replaces Doomlock as Belial's lieutenant) stand in their quests only.
      - **More restored (2026-12-01):** Hellfire's cut Wandering Trader, the pedlar with the pack (his walking
        and standing art survive; his one line was never shipped), as a repeatable trade: a plain helm,
        shield or sword for a magic one of the same kind at the deepest level reached. The townspeople's eight

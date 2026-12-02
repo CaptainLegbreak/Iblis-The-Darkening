@@ -39,7 +39,7 @@ def main():
     ids = {r["Id"] for r in tsv(os.path.join(a.d2tables, "monstats.tsv"))}
     alv = {r["Area"]: r for r in tsv(os.path.join(a.d2tables, "darkening_levels.tsv"))}
     M = R["monsters"]
-    never = set(M["never"]) | (set(M["never_diablo_only"]) if a.game == "diablo" else set())
+    never = (set(M["never"]) | (set(M["never_diablo_only"]) if a.game == "diablo" else set())) - set(M.get("restored", []))
     maxt = M["max_types"][a.game]
     problems = []
 
@@ -75,6 +75,12 @@ def main():
     dl_seed = [1]
 
     rows, travel, report = [], [], []
+    placeable = set()
+    quest_uniques = set(M.get("quest_uniques", []))
+    cqp = os.path.join(os.path.dirname(a.rules), "darkening", "cut_quests.json")
+    if os.path.exists(cqp):  # the cut quests' bosses stand in their quest areas only
+        for q in json.load(open(cqp, encoding="utf-8"))["quests"]:
+            quest_uniques |= set(q.get("bosses", []))
 
     def area_row(name, dl, area, tileset, mus, set_level=None):
         key = "%s %d" % (area, (dl - R_first[area] + 1)) if dl else area
@@ -106,7 +112,19 @@ def main():
             row["mon%d" % i] = n
         row["d1Pool"] = ",".join(names)
         row["d1Fixed"] = ",".join(fixed)
-        us = [u["name"] for u in uniq if num(u["level"]) == dl and u["name"] in ids]
+        us = [u["name"] for u in uniq if num(u["level"]) == dl and u["name"] in ids
+              and not (u["name"] in quest_uniques and u["name"] not in set(M.get("quest_uniques", [])))]
+        types = {id(m) for m in cands} | {id(m) for m in mons if m["name"] in fixed}
+        own = []
+        for u in uniq:
+            if num(u["level"]) == dl and 0 <= num(u["type"]) < len(mons):
+                if id(mons[num(u["type"])]) in types:
+                    placeable.add(u["name"])
+                elif u["name"] in ids and u["name"] not in quest_uniques:
+                    # restored: a unique whose family never comes to its level brings its family with it
+                    own.append(u["name"])
+                    placeable.add(u["name"])
+        row["d1UniquesOwnType"] = ",".join(own)
         for i, n in enumerate(us[:25], 1):
             row["umon%d" % i] = n
         row["d1Uniques"] = ",".join(us)
@@ -174,6 +192,17 @@ def main():
             r["LevelName"] for r in rows if r.get("d1SetLevel")))
         f.write("Quest uniques (Gharbad, Snotspill, Zhar, the Warlord, Lachdanan) appear only when their quest is in "
                 "the game; other uniques only when their base monster is among the level's types (PlaceUniques).\n")
+        placed_by_quest = set(M.get("quest_uniques", []))
+        cq = os.path.join(os.path.dirname(a.rules), "darkening", "cut_quests.json")
+        if os.path.exists(cq):
+            for q in json.load(open(cq, encoding="utf-8"))["quests"]:
+                placed_by_quest |= set(q.get("bosses", []))
+        stuck = ["%s (level %s)" % (u["name"], u["level"]) for u in uniq
+                 if u["name"] not in placeable and u["name"] not in placed_by_quest]
+        own = sorted({n for r in rows for n in (r.get("d1UniquesOwnType") or "").split(",") if n})
+        f.write("\nUniques that bring their own family (restored: Diablo I never had it on their level): %d\n  %s\n" % (
+            len(own), ", ".join(own) or "none"))
+        f.write("Uniques that still cannot appear (no level of theirs exists): %s\n" % (", ".join(stuck) or "none"))
         f.write("\nTravel (%d ways; Town Portal everywhere; no waypoints, as Diablo I):\n" % len(travel))
         for t in travel:
             f.write("  %-32s -> %-32s %s %s\n" % (t["from"], t["to"], t["how"], t["when"]))

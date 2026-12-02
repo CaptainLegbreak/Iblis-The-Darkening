@@ -655,7 +655,7 @@
    "after": "a visit to dungeon level 13",
    "start": "Cain (storyt08) and the townspeople tell of two demons trapped in the mage Horazon's sanctum, lieutenants of Azmodan and Belial; Adria warns that freed, they could open a link to this world; Wirt says to kill anything down there.",
    "steps": [
-    "The sanctum lies below, on dungeon level 14. A book there releases what is trapped when read (the unknown speaker's line, wlock01, not in the retail archives): reading it frees Grimspike and Doomlock."
+    "The sanctum lies below, on dungeon level 14. A book there releases what is trapped when read (the unknown speaker's line, wlock01, not in the retail archives): reading it frees Grimspike and Blacktongue."
    ],
    "done": "Both dead: the sanctum's vault opens.",
    "reward": [
@@ -699,7 +699,7 @@
    "survives": "the townspeople's lines; the unused lever objects survive too, but what they did is not known, so they stay unused",
    "bosses": [
     "Grimspike",
-    "Doomlock"
+    "Blacktongue"
    ]
   },
   {
@@ -807,10 +807,10 @@
    "quest": "Q_HORAZON",
    "as": "Azmodan's lieutenant (The Cutting Room Floor ties him to Horazon's sanctum)"
   },
-  "Doomlock": {
-   "base": "Storm Lord",
+  "Blacktongue": {
+   "base": "Counselor",
    "quest": "Q_HORAZON",
-   "as": "Belial's lieutenant"
+   "as": "Belial's lieutenant: a mage for the Lord of Lies (owner, 2026-12-01; Belzebub used Doomlock)"
   }
  }
 }

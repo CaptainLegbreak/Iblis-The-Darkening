@@ -1,34 +1,221 @@
 {
-  "about": "Layer 2 for the Darkening's areas as Diablo II levels (levels.txt columns), one row per area. Read by tools/translate_levels.py with the monster tables, the area levels (out/d2/tables/darkening_levels.tsv) and Diablo I's music and set-level names read from the player's program. Diablo I builds its levels in code; written down here from devilution (monster.cpp GetLevelMTypes and PlaceUniques, trigs.cpp InitTownTriggers, diablo.cpp's music choice).",
-  "areas": [
-    {"name": "Old Tristram", "d1": 0, "type": "town", "tileset": "town", "music": 0},
-    {"name": "Cathedral", "d1": [1, 4], "type": "dungeon", "tileset": "cathedral", "music": 1},
-    {"name": "Catacombs", "d1": [5, 8], "type": "dungeon", "tileset": "catacombs", "music": 2},
-    {"name": "Caves", "d1": [9, 12], "type": "dungeon", "tileset": "caves", "music": 3},
-    {"name": "Hell", "d1": [13, 16], "type": "dungeon", "tileset": "hell", "music": 4},
-    {"name": "Hive", "d1": [17, 20], "type": "dungeon", "tileset": "hive", "music": 6, "hellfire": true},
-    {"name": "Crypt", "d1": [21, 24], "type": "dungeon", "tileset": "crypt", "music": 5, "hellfire": true}
-  ],
-  "set_levels": {
-    "about": "Diablo I's quest areas (set levels), entered from a dungeon level and returned to it; area level as the level they open from. Names are read from the program (quest_level_names). The Maze (set level 3) is never used.",
-    "1": {"from": 3, "tileset": "cathedral", "quest": "Q_SKELKING"},
-    "2": {"from": 6, "tileset": "catacombs", "quest": "Q_SCHAMB"},
-    "4": {"from": 2, "tileset": "caves", "quest": "Q_PWATER", "palette": "the poisoned water's (L3pfoul / L3pwater)"},
-    "5": {"from": 15, "tileset": "hell", "quest": "Q_BETRAYER"}
+ "about": "Layer 2 for the Darkening's areas as Diablo II levels (levels.txt columns), one row per area. Read by tools/translate_levels.py with the monster tables, the area levels (out/d2/tables/darkening_levels.tsv) and Diablo I's music and set-level names read from the player's program. Diablo I builds its levels in code; written down here from devilution (monster.cpp GetLevelMTypes and PlaceUniques, trigs.cpp InitTownTriggers, diablo.cpp's music choice).",
+ "areas": [
+  {
+   "name": "Old Tristram",
+   "d1": 0,
+   "type": "town",
+   "tileset": "town",
+   "music": 0
   },
-  "monsters": {
-    "about": "Diablo I's monster pool per dungeon level (GetLevelMTypes): every monster whose dungeon range (its table's levels, 15 x level / 30 + 1) holds the level, except those Diablo I never places (MonstAvailTbl's MAT_NEVER, listed here by name: the bosses, the golem and the unused); Diablo I then picks types at random until 24 types (Hellfire; Diablo 16) or its graphics budget (4,000 'image' units) is reached, which 'NumMon' gives as the average count. Fixed additions per level as Diablo I (level 16: Advocates, Blood Knights and Diablo; Hellfire's Hork Spawn on 18 and 19, the Hork Demon on 19, the Defiler on 20, Arch Liches and Na-Krul on 24). Unique monsters are those whose level is the dungeon level (PlaceUniques), quest uniques only when their quest is in the game. Density is Diablo I's (one monster per 30 open squares, x 1.5: rules/darkening/drops.json).",
-    "never": ["Invisible Lord", "Skeleton King", "The Butcher", "Wyrm", "Cave Slug", "Devil Wyrm", "Devourer", "Bone Demon", "Red Death", "Litch Demon", "Undead Balrog", "Incinerator", "Flame Lord", "Doom Fire", "Hell Burner", "Hollow One", "Pain Master", "Reality Weaver", "Golem", "The Dark Lord", "The Arch-Litch Malignus", "Hork Demon", "Hell Bug", "Na-Krul"],
-    "never_diablo_only": ["Lord Sayter", "Devil Kin Brute", "Unraveler"],
-    "max_types": {"hellfire": 24, "diablo": 16},
-    "image_budget": 4000,
-    "fixed": {"16": ["Advocate", "Blood Knight", "The Dark Lord"], "18": ["Hork Spawn"], "19": ["Hork Spawn", "Hork Demon"], "20": ["The Defiler"], "24": ["Arch Lich", "Na-Krul"]}
+  {
+   "name": "Cathedral",
+   "d1": [
+    1,
+    4
+   ],
+   "type": "dungeon",
+   "tileset": "cathedral",
+   "music": 1
   },
-  "travel": {
-    "about": "Diablo I's ways between areas (owner, 2026-12-01: everything as Diablo I, so no waypoints): stairs up and down between dungeon levels; the town's entrance to Cathedral 1; Town Portal (the spell and its scrolls); and the town's shortcut entrances, which open as Diablo I opens them (InitTownTriggers): in single player the Catacombs' (level 5) once visited or at character level 10 (Hellfire), the Caves' (9) once visited or at 15, Hell's (13) once visited or at 20; in a multiplayer game all three are open. Hellfire's Hive (17) and Crypt (21) entrances open with their quests (the Rune Bomb, the Cathedral Map). Quest areas open from their dungeon level as rules/quests.json says.",
-    "town_entrance": 1,
-    "shortcuts": [{"to": 5, "level": 10}, {"to": 9, "level": 15}, {"to": 13, "level": 20}],
-    "quest_entrances": [{"to": 17, "quest": "Q_FARMER"}, {"to": 21, "quest": "Q_GRAVE"}],
-    "waypoints": false
+  {
+   "name": "Catacombs",
+   "d1": [
+    5,
+    8
+   ],
+   "type": "dungeon",
+   "tileset": "catacombs",
+   "music": 2
+  },
+  {
+   "name": "Caves",
+   "d1": [
+    9,
+    12
+   ],
+   "type": "dungeon",
+   "tileset": "caves",
+   "music": 3
+  },
+  {
+   "name": "Hell",
+   "d1": [
+    13,
+    16
+   ],
+   "type": "dungeon",
+   "tileset": "hell",
+   "music": 4
+  },
+  {
+   "name": "Hive",
+   "d1": [
+    17,
+    20
+   ],
+   "type": "dungeon",
+   "tileset": "hive",
+   "music": 6,
+   "hellfire": true
+  },
+  {
+   "name": "Crypt",
+   "d1": [
+    21,
+    24
+   ],
+   "type": "dungeon",
+   "tileset": "crypt",
+   "music": 5,
+   "hellfire": true
   }
+ ],
+ "set_levels": {
+  "about": "Diablo I's quest areas (set levels), entered from a dungeon level and returned to it; area level as the level they open from. Names are read from the program (quest_level_names). The Maze (set level 3) is never used.",
+  "1": {
+   "from": 3,
+   "tileset": "cathedral",
+   "quest": "Q_SKELKING"
+  },
+  "2": {
+   "from": 6,
+   "tileset": "catacombs",
+   "quest": "Q_SCHAMB"
+  },
+  "4": {
+   "from": 2,
+   "tileset": "caves",
+   "quest": "Q_PWATER",
+   "palette": "the poisoned water's (L3pfoul / L3pwater)"
+  },
+  "5": {
+   "from": 15,
+   "tileset": "hell",
+   "quest": "Q_BETRAYER"
+  }
+ },
+ "monsters": {
+  "about": "Diablo I's monster pool per dungeon level (GetLevelMTypes): every monster whose dungeon range (its table's levels, 15 x level / 30 + 1) holds the level, except those Diablo I never places (MonstAvailTbl's MAT_NEVER, listed here by name: the bosses, the golem and the unused); Diablo I then picks types at random until 24 types (Hellfire; Diablo 16) or its graphics budget (4,000 'image' units) is reached, which 'NumMon' gives as the average count. Fixed additions per level as Diablo I (level 16: Advocates, Blood Knights and Diablo; Hellfire's Hork Spawn on 18 and 19, the Hork Demon on 19, the Defiler on 20, Arch Liches and Na-Krul on 24). Unique monsters are those whose level is the dungeon level (PlaceUniques), quest uniques only when their quest is in the game. Density is Diablo I's (one monster per 30 open squares, x 1.5: rules/darkening/drops.json).",
+  "never": [
+   "Invisible Lord",
+   "Skeleton King",
+   "The Butcher",
+   "Wyrm",
+   "Cave Slug",
+   "Devil Wyrm",
+   "Devourer",
+   "Bone Demon",
+   "Red Death",
+   "Litch Demon",
+   "Undead Balrog",
+   "Incinerator",
+   "Flame Lord",
+   "Doom Fire",
+   "Hell Burner",
+   "Hollow One",
+   "Pain Master",
+   "Reality Weaver",
+   "Golem",
+   "The Dark Lord",
+   "The Arch-Litch Malignus",
+   "Hork Demon",
+   "Hell Bug",
+   "Na-Krul"
+  ],
+  "never_diablo_only": [
+   "Lord Sayter",
+   "Devil Kin Brute",
+   "Unraveler"
+  ],
+  "max_types": {
+   "hellfire": 24,
+   "diablo": 16
+  },
+  "image_budget": 4000,
+  "fixed": {
+   "16": [
+    "Advocate",
+    "Blood Knight",
+    "The Dark Lord"
+   ],
+   "18": [
+    "Hork Spawn"
+   ],
+   "19": [
+    "Hork Spawn",
+    "Hork Demon"
+   ],
+   "20": [
+    "The Defiler"
+   ],
+   "24": [
+    "Arch Lich",
+    "Na-Krul"
+   ]
+  },
+  "restored": [
+   "Invisible Lord",
+   "Wyrm",
+   "Cave Slug",
+   "Devil Wyrm",
+   "Devourer",
+   "Bone Demon",
+   "Red Death",
+   "Litch Demon",
+   "Undead Balrog",
+   "Incinerator",
+   "Flame Lord",
+   "Doom Fire",
+   "Hell Burner",
+   "Hollow One",
+   "Pain Master",
+   "Reality Weaver"
+  ],
+  "restored_about": "Diablo I's cut monster families (owner, 2026-12-01: restore the cut content), back in the pools on the dungeon levels their own table gives, so the unique monsters built on them can appear as Diablo I places uniques (a unique comes only when its base is among the level's types). All have their graphics and sounds in the player's files; the Wyrms take Hellfire's worm art (rules/monsters.json art) and the Incinerator's three misaligned frames are to be fixed before it can be drawn. Bosses stay out (the Skeleton King, the Butcher, Diablo, the Hork Demon, the Defiler, Na-Krul, the Arch-Litch Malignus) and so does the player's Golem. A unique whose family never comes to its own level (The Cutting Room Floor's 'can't spawn there' uniques) brings its family with it when it is placed (d1UniquesOwnType), as Diablo I loads a unique's type with its pack.",
+  "quest_uniques": [
+   "Gharbad the Weak",
+   "Skeleton King",
+   "Zhar the Mad",
+   "Snotspill",
+   "Arch-Bishop Lazarus",
+   "Red Vex",
+   "BlackJade",
+   "Lachdanan",
+   "Warlord of Blood",
+   "The Butcher",
+   "Hork Demon",
+   "The Defiler",
+   "Na-Krul"
+  ]
+ },
+ "travel": {
+  "about": "Diablo I's ways between areas (owner, 2026-12-01: everything as Diablo I, so no waypoints): stairs up and down between dungeon levels; the town's entrance to Cathedral 1; Town Portal (the spell and its scrolls); and the town's shortcut entrances, which open as Diablo I opens them (InitTownTriggers): in single player the Catacombs' (level 5) once visited or at character level 10 (Hellfire), the Caves' (9) once visited or at 15, Hell's (13) once visited or at 20; in a multiplayer game all three are open. Hellfire's Hive (17) and Crypt (21) entrances open with their quests (the Rune Bomb, the Cathedral Map). Quest areas open from their dungeon level as rules/quests.json says.",
+  "town_entrance": 1,
+  "shortcuts": [
+   {
+    "to": 5,
+    "level": 10
+   },
+   {
+    "to": 9,
+    "level": 15
+   },
+   {
+    "to": 13,
+    "level": 20
+   }
+  ],
+  "quest_entrances": [
+   {
+    "to": 17,
+    "quest": "Q_FARMER"
+   },
+   {
+    "to": 21,
+    "quest": "Q_GRAVE"
+   }
+  ],
+  "waypoints": false
+ }
 }
