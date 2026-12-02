@@ -531,7 +531,8 @@ player's machine; nothing it produces is committed (README, "No game files").
        Grimspike's scroll read at a circle of binding, a sealed door to Horazon's haven, his journal of the demon in the
        pit and the switch to the tunnels; both lieutenants dead, the enchantment is gone and the haven opens. The book
        that freed both (wlock01, not in the retail archives) is gone from the design.
-       The sanctum looks like Diablo II's Arcane Sanctuary, on its own tiles (LvlTypes 'Act 2 - Arcane'), with our layout.
+       The sanctum is laid out like Diablo II's Arcane Sanctuary, walkways into the dark, but in Diablo I's own assets
+       (Hellfire's Crypt tiles), not Diablo II's.
        Lights in the Wood, likewise (2026-12-02): Gillian's crimson shimmer is a glowing crack in the ground beyond the
        ash groves (Hellfire's own crack, as at the Hive); its passage, a short Caves level with succubi, comes out of a cave mouth in our woods (Tristram's
        tiles, our forest palette), and deep in the woods a red portal leads into Andariel's Lair, her corner of Hell as

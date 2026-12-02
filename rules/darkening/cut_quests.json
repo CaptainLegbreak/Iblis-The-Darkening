@@ -323,10 +323,10 @@
   {
    "dun": "",
    "name": "Horazon's Sanctum",
-   "tileset": "d2:Act 2 - Arcane",
+   "tileset": "crypt",
    "dlvl": 14,
    "quest": "Q_HORAZON",
-   "use": "Ours (owner, 2026-12-02): built to look like Diablo II's Arcane Sanctuary, Horazon's later refuge, with Diablo II's own tiles (LvlTypes 'Act 2 - Arcane'): marble paths over the starry void. Our layout, not Diablo II's: the five pillars and the warning tome at the entrance; arms reaching out over the void, one with Horazon's books, one with the circle of binding where Grimspike is summoned, one with the pit where Blacktongue is chained and the journal's switch; the sealed haven at the centre, reached by the tunnels the switch opens. The quest's objects (books, the magic circle, the lever) are Diablo I's."
+   "use": "Ours (owner, 2026-12-02): laid out like Diablo II's Arcane Sanctuary but built only from Diablo I's own assets: Hellfire's Crypt tiles (nlevels\\l5data), its ornate floors and pillars, as narrow walkways running out into the black, where Diablo I has no edge pieces low walls standing in. Our layout: the five pillars and the warning tome at the entrance; arms reaching out into the dark, one with Horazon's books, one with the circle of binding where Grimspike is summoned, one with the pit where Blacktongue is chained and the journal's switch; the sealed haven at the centre, reached by the tunnels the switch opens. The quest's objects (books, the magic circle, the lever) are Diablo I's. Not Diablo II's tiles (owner, 2026-12-02)."
   }
  ],
  "quests": [
@@ -760,7 +760,7 @@
     "Blacktongue"
    ],
    "player_lines": "The player's own unused lines, the same number for all three classes (wario/warior, rogue, mage + number; machine transcription, 2026-12-02): 02 the warning tome, 03 the Golem book, 04 The Creature of Flame, 05 the summoning words, 06 Grimspike's scroll, 100-102 the haven's door, 07 Horazon's journal, 57 the enchantment gone. Placed by the owner's walkthrough, 2026-12-02. (92, 'a place of great power', is not cut: Hellfire plays it on entering the Crypt.)",
-   "ours": "Ours, not the evidence's: dungeon level 14; the sanctum's map, in the look of Diablo II's Arcane Sanctuary (owner, 2026-12-02; rules: areas); the Golem book as a book the player can take; Horazon's charred remains in the haven (from Pepin's line); tying 'the enchantment is gone' to the haven's door once both lieutenants are dead."
+   "ours": "Ours, not the evidence's: dungeon level 14; the sanctum's map, laid out like Diablo II's Arcane Sanctuary in Diablo I's own tiles (owner, 2026-12-02; rules: areas); the Golem book as a book the player can take; Horazon's charred remains in the haven (from Pepin's line); tying 'the enchantment is gone' to the haven's door once both lieutenants are dead."
   },
   {
    "id": "Q_ERRANDS",
