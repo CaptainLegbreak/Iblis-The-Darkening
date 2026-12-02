@@ -542,9 +542,12 @@ player's machine; nothing it produces is committed (README, "No game files").
        The Butcher's Old Chamber (2026-12-02): Wirt's riddle (his words in reverse order) and Adria's warning lead to
        Town Portal cast in the Butcher's room; the red portal opens the old chamber, a short fight, then a door locked by
        three farmed keys into the Uber Butcher's own level (Hell difficulty only; the owner's event).
+       Quest progress and bosses (owner, 2026-12-02; pack.json game_rules): quests stay done per character
+       and difficulty from game to game, as in Diablo II; bosses respawn in every game, quest done or not, and drop
+       again, but a finished quest's reward is given once. Lachdanan and Tremain, who die at peace, do not come back.
        The event in full (owner, 2026-12-02), run like Diablo II's Pandemonium: the old chamber's short fight is Night
-       Clan goat men and archers with Black Death zombies; one gold sphere, box and pyramid (Lachdanan when he dies at peace,
-       Zhar, the Warlord; Hell) placed in its door open one of three lairs at random, each once per game: the Slaughterhouse (Uber
+       Clan goat men and archers with Black Death zombies; one gold sphere, box and pyramid (Gharbad, Zhar, the Warlord; Hell;
+       bosses respawn every game while quests stay done) placed in its door open one of three lairs at random, each once per game: the Slaughterhouse (Uber
        Butcher; no map survives, ours from the Cathedral's tiles), the Black King's Tomb (Uber Leoric; Diablo I's
        Skeleton King's lair) and the Betrayer's Altar (Uber Lazarus; Diablo I's Lazarus's lair). Their drops, the
        jewelled orb, cube and pyramid, placed in the same door open Burning Tristram: Diablo I's town on fire, where

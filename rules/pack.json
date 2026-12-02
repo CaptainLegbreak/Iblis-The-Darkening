@@ -243,7 +243,11 @@
   "game_rules": {
     "about": "The Darkening's own rules for the engine, in the manifest.",
     "quests": "all",
-    "quests_about": "Every quest is active in every Darkening game, single player and multiplayer, the cut quests included (owner, 2026-12-02, as Belzebub does): Diablo I's random leaving-out (one of Leoric and the Poisoned Water, one of each group) and its multiplayer limit to QUEST_ANY quests do not apply. The groups stay recorded in rules/quests.json as Diablo I has them."
+    "quests_about": "Every quest is active in every Darkening game, single player and multiplayer, the cut quests included (owner, 2026-12-02, as Belzebub does): Diablo I's random leaving-out (one of Leoric and the Poisoned Water, one of each group) and its multiplayer limit to QUEST_ANY quests do not apply. The groups stay recorded in rules/quests.json as Diablo I has them.",
+    "quest_progress": "kept",
+    "quest_progress_about": "Quests do not run fresh in each game (owner, 2026-12-02): a character's quest progress is kept from game to game, per difficulty, as Diablo II and Diablo I's own saves keep it. A finished quest stays finished, its reward is given once, and the townsfolk's talk moves on.",
+    "bosses": "respawn",
+    "bosses_about": "Bosses come back in every new game, quest done or not, as Diablo II's do (owner, 2026-12-02): the Butcher, the Skeleton King, Gharbad, Zhar, the Warlord of Blood, Lazarus, Diablo and the rest, the cut quests' bosses included. A respawned boss drops as a boss (and, on Hell difficulty, the Uber Butcher event's key it carries); a finished quest's own reward is not given again. Not the ones who die at peace or leave: Lachdanan after his Elixir, Tremain."
   },
   "assets": {
     "about": "Where tools/pack_assets.py puts the converted files: item pictures and drop animations where Diablo II reads items (data/global/items/, as the tables' darkening\\inv and darkening\\flp), sounds where it reads sfx (data/global/sfx/, as sounds.txt's darkening\\sfx and, for Diablo I's monsters, whose sounds sit beside their art, darkening\\monsters), and Diablo I's own art and media under data/global/darkening/, found through darkening/art.json and media.json.",
