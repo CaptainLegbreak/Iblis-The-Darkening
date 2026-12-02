@@ -680,7 +680,7 @@
    "assumed": true,
    "dlvl": 15,
    "after": "Q_BETRAYER started",
-   "start": "Tremain (priest01): he seeks a champion. Lazarus, Leoric's trusted advisor and a member of Tremain's own order, has turned to evil: it was he who kidnapped Prince Albrecht and led the townsfolk into the labyrinth to die, and he hides the prince some sixteen levels down, likely for a sacrifice. Save the prince.",
+   "start": "Tremain (priest01): he seeks a champion. Lazarus, Leoric's trusted advisor and a member of Tremain's own order, has turned to evil: it was he who kidnapped Prince Albrecht and led the townsfolk into the labyrinth to die, and he hides the prince some sixteen levels down, likely for a sacrifice. Save the prince. Cain, asked about it, recalls that Lazarus was acting strangely even before Leoric's madness, as if driven by unseen forces (storyt03, an unused recording, machine-transcribed 2026-12-02).",
    "steps": [
     "Runs beside Diablo I's own Archbishop Lazarus quest, which stays exactly as Diablo I has it (Cain keeps his own lines).",
     "Until Lazarus is dead, Tremain urges haste (priest02)."
@@ -698,6 +698,9 @@
      "priest03",
      "priest04",
      "priest00"
+    ],
+    "storyt": [
+     "storyt03"
     ]
    },
    "survives": "Tremain's lines; his part was given to Cain in the finished game",

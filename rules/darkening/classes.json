@@ -569,7 +569,9 @@
       "col": 3,
       "skill": "Stone Curse",
       "kind": "spell",
-      "does": "Turns a monster to stone."
+      "does": "Turns a monster to stone.",
+      "restored_effect": "A monster killed while turned to stone shatters: Diablo I's cut shattering, whose graphic (missiles\\shatter1) and sound (sfx\\misc\\shatter.wav, the sound row darkening:shatter) survived unused (The Cutting Room Floor). The engine's darkening:stone-shatter plays them in place of the death (owner's go-ahead on the unused extras, 2026-12-02).",
+      "engine": "darkening:stone-shatter"
      },
      {
       "row": 2,
