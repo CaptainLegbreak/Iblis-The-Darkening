@@ -1,0 +1,32 @@
+{
+ "about": "Sprites whose stored shape is wrong, corrected when converted (tools/convert_sprites.py). width: the true frame width, where Blizzard's frame headers claim another (the frames then decode as striped copies); dx, dy: move every frame right/down by that many pixels, where an animation sits off the same monster's standing frames. Found 2026-12-02 by scanning every CL2 in DIABDAT.MPQ and hellfire.mpq for frames whose opaque rows alternate with empty ones, and by measuring the feet against the standing animation.",
+ "monsters\\fireman\\firema.cl2": {
+  "width": 96,
+  "dx": -16,
+  "why": "the Incinerator's attack: 96 wide, headers say 128; drawn for a 128-wide canvas, so it sits 16 pixels right of the standing frames in every direction"
+ },
+ "monsters\\fireman\\firemh.cl2": {
+  "dy": 32,
+  "why": "the Incinerator's hit frames sit on a 160-pixel canvas with 32 empty rows below the feet; it floated 32 pixels up"
+ },
+ "monsters\\fireman\\firemd.cl2": {
+  "dy": 32,
+  "why": "the Incinerator's death frames likewise"
+ },
+ "plrgfx\\warrior\\wlb\\wlbat.cl2": {
+  "width": 96,
+  "why": "the warrior's bow attack (light armour): 96 wide, headers say 128"
+ },
+ "plrgfx\\warrior\\wmb\\wmbat.cl2": {
+  "width": 96,
+  "why": "the same in medium armour"
+ },
+ "plrgfx\\warrior\\whb\\whbat.cl2": {
+  "width": 96,
+  "why": "the same in heavy armour"
+ },
+ "missiles\\blood4.cl2": {
+  "width": 96,
+  "why": "a blood splash: 96 wide, headers say 128"
+ }
+}

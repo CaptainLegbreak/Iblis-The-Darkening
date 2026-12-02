@@ -33,6 +33,15 @@ player's machine; nothing it produces is committed (README, "No game files").
      one failure, monsters\darkmage\dmagew.cl2, is a truncated file in the archive itself (the Dark Mage is
      unused in the game). Directions are put in Diablo II's order, frames cropped with their offsets kept,
      colour variants written as palshift.dat per folder, the level palettes as pal.dat.
+   - **Sprites Blizzard stored wrongly (2026-12-02, `rules/art_fix.json`).** Every CL2 in DIABDAT.MPQ and
+     hellfire.mpq was scanned for frames whose opaque rows alternate with empty ones (a frame read at the wrong
+     width). Five are 96 pixels wide while their frame headers claim 128: the Incinerator's attack, the
+     warrior's bow attack in light, medium and heavy armour, and missiles\blood4. Read at 128 they came out as
+     striped copies. The Incinerator also floated: its hit and death frames sit on a 160-pixel canvas with 32
+     empty rows below the feet, and its attack was drawn for a 128-wide canvas, 16 pixels right of its
+     standing frames. The converter reads the true width and the shifts from the rules file; after it the feet
+     of every animation line up with the standing frames in all eight directions. To redo one sprite, drop
+     its entry from out/d2/manifest.json and run the converter with --match.
    - **Which palette each kind needs** (measured on the converted files): players, monsters, missiles, items,
      towners and the interface use only the shared half (0, 128-255), so one palette draws them anywhere. The
      tileset-specific objects (the doors of each tileset, the Crypt's books, ...: 10 of 79) and the full-screen

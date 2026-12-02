@@ -33,6 +33,8 @@ from mpq import MPQ  # noqa: E402
 import d1sprite  # noqa: E402
 import dc6  # noqa: E402
 
+ART_FIX = {k.lower(): v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'rules',
+            'art_fix.json'), encoding='utf-8')).items() if not k.startswith('about')}
 D1_TO_D2_DIRS = [1, 3, 5, 7, 0, 2, 4, 6]  # D2 direction k is D1 direction D1_TO_D2_DIRS[k]
 TILESET_CELS = ('l1.cel', 'l2.cel', 'l3.cel', 'l4.cel', 'l5.cel', 'l6.cel', 'town.cel')
 
@@ -106,7 +108,8 @@ def main():
         try:
             gs = d1sprite.groups(find(n).read(n))
             cl2 = k.endswith('.cl2')
-            dirs = [[d1sprite.decode(f, cl2) for f in g] for g in gs]
+            fix = ART_FIX.get(k, {})  # a sprite Blizzard stored wrongly (rules/art_fix.json)
+            dirs = [[d1sprite.decode(f, cl2, fix.get('width')) for f in g] for g in gs]
             if len(dirs) == 8:
                 dirs = [dirs[i] for i in D1_TO_D2_DIRS]
             cropped, offs = [], {}
@@ -114,6 +117,7 @@ def main():
                 row = []
                 for fi, fr in enumerate(d):
                     c, o = crop(fr)
+                    o = (o[0] + fix.get('dx', 0), o[1] + fix.get('dy', 0))
                     row.append(c)
                     offs[(di, fi)] = o
                 cropped.append(row)
