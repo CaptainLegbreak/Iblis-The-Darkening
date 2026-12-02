@@ -563,6 +563,8 @@ def cut_uniques(path):
         u = {"name": it["name"], "uniqueBaseItem": it["base"], "minLevel": str(it["level"]),
              "value": str(it["value"]), "powerCount": str(len(pw)),
              "d1Restored": it.get("hellfire") or ("cut quest " + it["quest"] if it.get("quest") else "")}
+        if it.get("noSell"):
+            u["d1NoSell"] = "darkening:refuse_sale"   # shops will not buy it (the engine's function)
         for k, (p, v1, v2) in enumerate(pw):
             u.update({"power%d" % k: p, "power%d.value1" % k: str(v1), "power%d.value2" % k: str(v2)})
         out.append(u)
@@ -632,6 +634,8 @@ def unique_rows(uniques, items, codes, rows_by_code, bases, rules, powers, ufit,
         inv = [v1 for pw, v1, _ in powers_list if pw == "INVCURS"]
         if u.get("d1Restored"):
             row["d1Restored"] = u["d1Restored"]
+        if u.get("d1NoSell"):
+            row["d1NoSell"] = u["d1NoSell"]
         row.update(d1Name=u["name"], d1UniqueBase=u["uniqueBaseItem"], d1Level=u["minLevel"], d1Value=u["value"],
                    d1Tier=rules["tiers"]["line"][tier], d1PowerRank=round(ranks[u["name"]], 3), d1Tooltip=1)
         if inv:

@@ -72,7 +72,10 @@
     40
    ],
    "quest": "Q_SHADOWFANG",
-   "about": "The demon Tremain drove out of a possessed man, who fled into the labyrinth (his own lines); built on Hellfire's unused Flesh Thing."
+   "about": "The demon Tremain drove out of a possessed man, who fled into the labyrinth (his own lines); built on Hellfire's unused Flesh Thing, with Diablo II's Extra Fast, as Adria calls him cruel and quick (owner, 2026-12-02).",
+   "umods": [
+    "fast"
+   ]
   },
   {
    "name": "Andariel",
@@ -119,6 +122,11 @@
      8
     ],
     [
+     "HEALKILL",
+     10,
+     10
+    ],
+    [
      "LIFE_CURSE",
      30,
      30
@@ -134,7 +142,8 @@
      3
     ]
    ],
-   "about": "The cursed demon blade of Tremain's storyline: great damage that feeds on its wielder."
+   "about": "The cursed demon blade of Tremain's storyline: great damage that feeds on its wielder. It feeds on what it kills too, life after each kill, as Cain's legend has it keep its victims' souls (owner, 2026-12-02), and no shop will buy it, as Wirt would not (owner, 2026-12-02).",
+   "noSell": true
   },
   {
    "name": "Lightforge",

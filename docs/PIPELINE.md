@@ -515,6 +515,12 @@ player's machine; nothing it produces is committed (README, "No game files").
        barrel in a store on dungeon level 15 opens a red portal, as Lazarus's does; it leads to the Black Pit, our own
        level from Cain's legend, where Izual waits. Azurewrath, Cinadide's holy blade, is first a weapon against demons,
        with fire, not lightning, and no light radius. An area without a map (`"dun": ""`) is ours and is not looked up.
+       Shadowfang, likewise (2026-12-02): priest05 starts it, priest06 follows Fleshdoom's death, priest07 is Tremain's
+       spoken death at the handover; the blade goes into the Hellforge where it was forged. From the lines (owner, yes to
+       all): Shadowfang gains life after each kill (`HEALKILL`, the Darkening's own power, Diablo II's heal-kill), no shop
+       buys it (`d1NoSell` = darkening:refuse_sale in uniqueitems.darkening.txt, for the engine), and Fleshdoom has
+       Diablo II's Extra Fast (`d1UMods` = fast in monstats.darkening.txt: MonUMod names the engine applies).
+       A change to the rules needs the whole run order again, layer 3 included: the pack reads out/d2/mod/ first.
        Lights in the Wood, likewise (2026-12-02): Gillian's crimson shimmer is a glowing crack in the ground beyond the
        ash groves (Hellfire's own crack, as at the Hive); its passage, a short Caves level with succubi, comes out of a cave mouth in our woods (Tristram's
        tiles, our forest palette), and deep in the woods a red portal leads into Andariel's Lair, her corner of Hell as

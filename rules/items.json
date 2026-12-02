@@ -391,6 +391,12 @@
           "fixed": 200
         }
       ],
+      "HEALKILL": [
+        {
+          "code": "heal-kill",
+          "about": "The Darkening's own power, not Diablo I's: life after each kill (Shadowfang, from Cain's soul-eating blade, owner 2026-12-02)."
+        }
+      ],
       "AC_CURSE": [
         {
           "code": "ac",

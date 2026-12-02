@@ -376,6 +376,8 @@ def main():
                         lambda d, l=lvl: min(rules["level_map"][d]["max"], map_level(rules, l, d) + bonus[d]),
                         row_id(u["name"]), u["name"], boss=True)
         row.update(d1Base=monsters[k]["name"], d1Restored="cut quest " + u["quest"], d1DungeonLevel=u["dlvl"])
+        if u.get("umods"):   # Diablo II's own boss modifiers, by MonUMod name (the engine applies them)
+            row["d1UMods"] = ",".join(u["umods"])
         rows.append(row)
 
     for r in rows:
