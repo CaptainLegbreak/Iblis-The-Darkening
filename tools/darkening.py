@@ -552,7 +552,9 @@ def cmd_cutquests(a):
     for q in R["quests"]:
         rewards = []
         for r in q["reward"]:
-            if "unique" in r:
+            if "open" in r:
+                rewards.append("open: " + r["open"])
+            elif "unique" in r:
                 u = unames.get(r["unique"])
                 if not u:
                     problems.append("%s: reward %s is not a unique" % (q["id"], r["unique"]))

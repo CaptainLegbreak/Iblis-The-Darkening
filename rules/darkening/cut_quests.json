@@ -327,7 +327,8 @@
      "witch21"
     ]
    },
-   "survives": "the map's frames (items\\map), the video (gendata\\doom.smk) and the lines"
+   "survives": "the map's frames (items\\map), the video (gendata\\doom.smk) and the lines",
+   "status": "open (owner, 2026-12-01): the countdown becomes a time limit; how long, and where the map is found, to be settled"
   },
   {
    "id": "Q_BUTCHERCHAMBER",
@@ -335,14 +336,15 @@
    "assumed": true,
    "dlvl": 3,
    "after": "Q_BUTCHER",
-   "start": "Wirt's two lines are spoken backwards (pegboy21, pegboy22); reversed, they say to cast Town Portal from the Butcher's chamber. Griswold says Wirt was found near a room like the Butcher's pit; Adria warns that spells cast there may not do what they should.",
+   "start": "Hell difficulty only (owner, 2026-12-01). Wirt's two lines are spoken backwards (pegboy21, pegboy22); reversed, they say to cast Town Portal from the Butcher's chamber. Griswold says Wirt was found near a room like the Butcher's pit; Adria warns that spells cast there may not do what they should.",
    "steps": [
-    "After Diablo I's own Butcher quest (untouched), casting Town Portal inside the Butcher's room opens a red portal instead of the blue one, into his older chamber (levels\\l1data\\rnd5.dun); entering it plays his unused video (gendata\\fbutch3.smk)."
+    "After Diablo I's own Butcher quest (untouched) on Hell difficulty, casting Town Portal inside the Butcher's room opens a red portal instead of the blue one, into his older chamber (levels\\l1data\\rnd5.dun); entering it plays his unused video (gendata\\fbutch3.smk).",
+    "The Uber Butcher waits there: an event boss in the spirit of Diablo II's Pandemonium event, to be built out later with Uber Iblis (owner, 2026-12-01)."
    ],
-   "done": "The chamber's chest (the lines name no reward).",
+   "done": "The Uber Butcher dead; his reward is decided with the event (open).",
    "reward": [
     {
-     "unique": "Grave Cudgel"
+     "open": "set with the Uber Butcher event"
     }
    ],
    "speech": {
@@ -372,7 +374,11 @@
      "witch11"
     ]
    },
-   "survives": "the old chamber (rnd5.dun), its video (fbutch3.smk) and the lines"
+   "survives": "the old chamber (rnd5.dun), its video (fbutch3.smk) and the lines",
+   "difficulty": "hell",
+   "bosses": [
+    "Uber Butcher"
+   ]
   },
   {
    "id": "Q_WORMLAIR",
