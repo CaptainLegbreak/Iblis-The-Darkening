@@ -483,6 +483,15 @@ player's machine; nothing it produces is committed (README, "No game files").
        an unknown speaker's are not). Decided (owner, 2026-12-01): the owner transcribes the cut lines himself (they
        were never written into the text table; the transcripts stay out of the repo); Tremain uses Diablo I's
        own cut sprite of him (towners\priest\priest8.cel, in DIABDAT.MPQ); Izual is built on the Balrog.
+     - **Grounded in the evidence (owner, 2026-12-01):** no puzzle the evidence does not describe. Bosses are
+       Diablo I's own unused uniques where it has them (Warmaggot the Mad in the worm cellar, Grimspike and
+       Doomlock as Horazon's two lieutenants). Each quest now works as its lines say: Town Portal cast in the
+       Butcher's room opens his old chamber (Wirt's backwards lines; Diablo I's Butcher quest untouched); the
+       worm cellar is the house across from Pepin's; a trinity of rocks hides the way to the Sunless Sea; a
+       barrel is the key to Izual's prison; reading a book frees Horazon's demons; the missing men are
+       found in the woods beyond the ash groves (reached by a tunnel from town, as in Belzebub). The Hall of
+       Heroes returns as an earlier Catacombs entrance; the Maze and the levers stay unused, as nothing says
+       what they did. The errand items are named once their lines are transcribed.
      - **More restored (2026-12-01):** Hellfire's cut Wandering Trader, the pedlar with the pack (his walking
        and standing art survive; his one line was never shipped), as a repeatable trade: a plain helm,
        shield or sword for a magic one of the same kind at the deepest level reached. The townspeople's eight

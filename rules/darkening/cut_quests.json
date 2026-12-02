@@ -1,5 +1,5 @@
 {
- "about": "Diablo I's cut quests, restored for the Darkening (owner, 2026-12-01). What survives of each is the townspeople's recorded lines (sfx\\towners), a few areas (levels\\*\\*.dun), videos (gendata) and pictures, all in the player's own files; the rest is designed here to match Diablo I's quests: started by a townsperson's line, a quest log entry, a short chain in the dungeon, and a reward handed over in town. Names marked assumed are not Diablo I's (only the Strange Map's is). Every place is given as the Diablo I dungeon level it stands for (dlvl), so its monsters and drops take that level's Darkening area level per difficulty, as everything else does (rules/levels.json, rules/monsters.json); rewards are items from the balanced tables (uniques by their rank, rules/darkening/cut_items.json) and gold in Diablo II's scale (Diablo I gold x 2.36, rules/towners.json). Diablo II classes get the same quests; where a reward is a spell they get what rules/quests.json other_classes gives. Townspeople's files: bmaid Gillian, bsmith Griswold, drunk Farnham, healer Pepin, pegboy Wirt, storyt Cain, tavown Ogden, witch Adria, priest Tremain. Sources for what was cut: The Cutting Room Floor (Diablo: Cut Quests, Tremain, Cut Monsters). Read by tools/darkening.py cutquests.",
+ "about": "Diablo I's cut quests, restored for the Darkening (owner, 2026-12-01). What survives of each is the townspeople's recorded lines (sfx\\towners), a few areas (levels\\*\\*.dun), videos (gendata) and pictures, all in the player's own files; the rest is filled in here to match Diablo I's quests, with no puzzle the evidence does not describe (owner, 2026-12-01): started by a townsperson's line, a quest log entry, a short chain in the dungeon, and a reward handed over in town. Names marked assumed are not Diablo I's (only the Strange Map's is). Every place is given as the Diablo I dungeon level it stands for (dlvl), so its monsters and drops take that level's Darkening area level per difficulty, as everything else does (rules/levels.json, rules/monsters.json); rewards are items from the balanced tables (uniques by their rank, rules/darkening/cut_items.json) and gold in Diablo II's scale (Diablo I gold x 2.36, rules/towners.json). Diablo II classes get the same quests; where a reward is a spell they get what rules/quests.json other_classes gives. Townspeople's files: bmaid Gillian, bsmith Griswold, drunk Farnham, healer Pepin, pegboy Wirt, storyt Cain, tavown Ogden, witch Adria, priest Tremain. Sources for what was cut: The Cutting Room Floor (Diablo: Cut Quests, Tremain, Cut Monsters). Read by tools/darkening.py cutquests.",
  "speakers": {
   "bmaid": "Gillian",
   "bsmith": "Griswold",
@@ -75,18 +75,6 @@
    "about": "The demon Tremain drove out of a possessed man, who fled into the labyrinth (his own lines); built on Hellfire's unused Flesh Thing."
   },
   {
-   "name": "Cellarmaw",
-   "base": "Devil Wyrm",
-   "dlvl": 9,
-   "hp": 380,
-   "damage": [
-    12,
-    22
-   ],
-   "quest": "Q_WORMLAIR",
-   "about": "The brood mother of the cellar's worms; the Wyrm family is Diablo I's cut worm monsters, never placed."
-  },
-  {
    "name": "Andariel",
    "base": "Succubus",
    "dlvl": 10,
@@ -109,30 +97,6 @@
    ],
    "quest": "Q_IZUAL",
    "about": "The fallen angel guarding Azurewrath, built on Diablo I's Balrog (owner, 2026-12-01)."
-  },
-  {
-   "name": "The Sin Warden",
-   "base": "Blood Knight",
-   "dlvl": 14,
-   "hp": 1000,
-   "damage": [
-    35,
-    50
-   ],
-   "quest": "Q_HORAZON",
-   "about": "Azmodan's lieutenant in Horazon's sanctum (name ours)."
-  },
-  {
-   "name": "The Lie-Speaker",
-   "base": "Advocate",
-   "dlvl": 14,
-   "hp": 800,
-   "damage": [
-    25,
-    40
-   ],
-   "quest": "Q_HORAZON",
-   "about": "Belial's lieutenant in Horazon's sanctum (name ours)."
   }
  ],
  "uniques": [
@@ -259,28 +223,32 @@
    "name": "Crystal Eyepiece",
    "picture": 27,
    "type": "ques",
-   "quest": "Q_ERRANDS"
+   "quest": "Q_ERRANDS",
+   "note": "provisional name; the errand lines say what is asked for, so it is renamed once they are transcribed"
   },
   {
    "code": "drg",
    "name": "Bundle of Reagents",
    "picture": 29,
    "type": "ques",
-   "quest": "Q_ERRANDS"
+   "quest": "Q_ERRANDS",
+   "note": "provisional name; the errand lines say what is asked for, so it is renamed once they are transcribed"
   },
   {
    "code": "dwf",
    "name": "Water Flask",
    "picture": 52,
    "type": "ques",
-   "quest": "Q_ERRANDS"
+   "quest": "Q_ERRANDS",
+   "note": "provisional name; the errand lines say what is asked for, so it is renamed once they are transcribed"
   },
   {
    "code": "dos",
    "name": "Old Staff",
    "picture": 125,
    "type": "ques",
-   "quest": "Q_ERRANDS"
+   "quest": "Q_ERRANDS",
+   "note": "provisional name; the errand lines say what is asked for, so it is renamed once they are transcribed"
   }
  ],
  "areas": [
@@ -293,7 +261,7 @@
   },
   {
    "dun": "levels\\l3data\\lair.dun",
-   "name": "Pepin's Cellar",
+   "name": "The cellar across from Pepin's",
    "tileset": "caves",
    "dlvl": 9,
    "quest": "Q_WORMLAIR"
@@ -303,16 +271,18 @@
    "name": "The Maze",
    "tileset": "cathedral",
    "dlvl": 4,
-   "quest": "Q_ERRANDS",
-   "also": "levels\\l1data\\lv1mazeb.dun"
+   "quest": "",
+   "also": "levels\\l1data\\lv1mazeb.dun",
+   "use": "Unused: the Maze belonged to an earlier Ogden's Sign, and Ogden's Sign stays as Diablo I has it."
   },
   {
    "dun": "levels\\l1data\\hero1.dun",
    "name": "The Hall of Heroes",
    "tileset": "cathedral",
    "dlvl": 4,
-   "quest": "Q_HORAZON",
-   "also": "levels\\l1data\\hero2.dun"
+   "quest": "",
+   "also": "levels\\l1data\\hero2.dun",
+   "use": "Restored as what it was: an earlier entrance to the Catacombs. Cathedral level 4 builds its way down from these pieces instead of Diablo I's own at random, half the time."
   }
  ],
  "quests": [
@@ -365,12 +335,11 @@
    "assumed": true,
    "dlvl": 3,
    "after": "Q_BUTCHER",
-   "start": "After the Butcher dies, Wirt (pegboy21, pegboy22) tells of the older chamber he kept, sealed off below.",
+   "start": "Wirt's two lines are spoken backwards (pegboy21, pegboy22); reversed, they say to cast Town Portal from the Butcher's chamber. Griswold says Wirt was found near a room like the Butcher's pit; Adria warns that spells cast there may not do what they should.",
    "steps": [
-    "On dungeon level 3 a sealed door opens into the old chamber (levels\\l1data\\rnd5.dun); entering it plays the Butcher's unused video (gendata\\fbutch3.smk).",
-    "The chamber has no way out: only a Town Portal cast inside leads back (the cut quest's own rule)."
+    "After Diablo I's own Butcher quest (untouched), casting Town Portal inside the Butcher's room opens a red portal instead of the blue one, into his older chamber (levels\\l1data\\rnd5.dun); entering it plays his unused video (gendata\\fbutch3.smk)."
    ],
-   "done": "Opening the chamber's chest.",
+   "done": "The chamber's chest (the lines name no reward).",
    "reward": [
     {
      "unique": "Grave Cudgel"
@@ -411,11 +380,11 @@
    "assumed": true,
    "dlvl": 9,
    "after": "a visit to dungeon level 9",
-   "start": "Pepin (healer23) tells of worms boring up into his cellar; the door behind his house opens.",
+   "start": "Pepin (healer23) asks the player to clear the worms from the cellar of the house across from his own, which he has left open; they must be killed before they reach the town.",
    "steps": [
-    "Pepin's Cellar (levels\\l3data\\lair.dun): Wyrms and Cave Slugs, Diablo I's never-placed worm family, and their brood mother Cellarmaw."
+    "The cellar (levels\\l3data\\lair.dun): Diablo I's Wyrms and Cave Slugs, never placed in the finished game, and Warmaggot the Mad, Diablo I's own unused Wyrm boss."
    ],
-   "done": "Telling Pepin the cellar is clear (healer24, healer25).",
+   "done": "The cellar clear (healer24, healer25). The lines name no reward, so it lies in the cellar, as The Cutting Room Floor suggests: a chest.",
    "reward": [
     {
      "unique": "Heartsblood Pendant"
@@ -449,7 +418,10 @@
      "witch05"
     ]
    },
-   "survives": "the lair (lair.dun), the worm monsters and the lines"
+   "survives": "the lair (lair.dun), the worm monsters and the lines",
+   "bosses": [
+    "Warmaggot the Mad"
+   ]
   },
   {
    "id": "Q_SHADOWFANG",
@@ -534,12 +506,12 @@
    "name": "Island of the Sunless Sea",
    "assumed": true,
    "dlvl": 11,
-   "start": "Farnham's drunken talk of an island of healing below the earth (drunk22), found by a trinity of rocks.",
+   "start": "Farnham's drunken hint (drunk22) of an island where angels watched: pick the right rocks, and shield your eyes.",
    "steps": [
-    "Three standing stones appear on dungeon levels 9, 10 and 11, one on each; touching all three opens a passage on level 11.",
-    "The passage leads to a lake level of the Caves built from Diablo I's own island pieces (L3ISLE), with the island at its heart."
+    "Cain's chronicles say a trinity of rocks hides the path. On dungeon level 11 three rocks stand together; using them opens the portal Wirt says sorcerers tried to make.",
+    "It leads to the sea at the edge of the fiery netherworld (Cain), a lake level of the Caves built from Diablo I's own island pieces (L3ISLE), an oasis for the watchmen of Hell."
    ],
-   "done": "Drinking from the spring on the island: full healing, and its chest.",
+   "done": "The island's chest.",
    "reward": [
     {
      "unique": "Wellspring"
@@ -579,9 +551,10 @@
    "assumed": true,
    "dlvl": 15,
    "after": "a visit to dungeon level 13",
-   "start": "Gillian (bmaid24-26) passes on her grandmother's tale of an angel who fell, guarding a holy blade.",
+   "start": "Gillian (bmaid24-26) passes on Farnham's ramblings of Azurewrath, Izual and a key in a barrel; later she says the barrel may have been the key.",
    "steps": [
-    "Izual waits in a sealed sanctum on dungeon level 15."
+    "Izual is trapped deep beneath the surface of the world (Adria): a sealed prison on dungeon level 15.",
+    "The barrel is the key, as Gillian ends up saying: one barrel on that level, broken, opens the prison."
    ],
    "done": "Izual dies and drops Azurewrath.",
    "reward": [
@@ -629,11 +602,11 @@
    "assumed": true,
    "dlvl": 10,
    "after": "a visit to dungeon level 9",
-   "start": "The townspeople speak of men gone missing and strange lights in the woods outside Tristram (bmaid21-23).",
+   "start": "The townspeople speak of men gone missing, Dica's sons among them, and of strange lights deep in the woods beyond the ash groves (bmaid21-23); Gillian fears them, Griswold saw them, Wirt could not find them.",
    "steps": [
-    "A path opens at the edge of Old Tristram into a small wood (Diablo II's Act I wood tiles: Diablo I has no outdoor set beyond the town), with Andariel and Diablo I succubi."
+    "How the woods are reached is not known; a tunnel from town (Belzebub's way, owner 2026-12-01) leads out to the edge of the woods beyond the ash groves (Diablo II's Act I wood tiles: Diablo I has no outdoor set beyond the town), where Andariel, a succubus, feeds on the men she lures."
    ],
-   "done": "Andariel driven off (killed in this realm; she returns as Diablo II's Act I boss, as the story has it).",
+   "done": "Andariel driven off and the missing men found.",
    "reward": [
     {
      "unique": "Pendant of Truth"
@@ -676,12 +649,11 @@
    "assumed": true,
    "dlvl": 14,
    "after": "a visit to dungeon level 13",
-   "start": "Cain (storyt08) tells of the mage Horazon's hidden sanctum, now held by lieutenants of Azmodan and Belial.",
+   "start": "Cain (storyt08) and the townspeople tell of two demons trapped in the mage Horazon's sanctum, lieutenants of Azmodan and Belial; Adria warns that freed, they could open a link to this world; Wirt says to kill anything down there.",
    "steps": [
-    "The Hall of Heroes (levels\\l1data\\hero1.dun, hero2.dun) opens off dungeon level 4; its two levers (Diablo I's unused lever objects) open the way down.",
-    "The sanctum, a Hell level at dungeon level 14's strength, holds the Sin Warden and the Lie-Speaker."
+    "The sanctum lies below, on dungeon level 14. A book there releases what is trapped when read (the unknown speaker's line, wlock01, not in the retail archives): reading it frees Grimspike and Doomlock."
    ],
-   "done": "Both lieutenants dead: the sanctum's vault opens.",
+   "done": "Both dead: the sanctum's vault opens.",
    "reward": [
     {
      "unique": "The Arcane Torc"
@@ -720,7 +692,11 @@
     ]
    },
    "overlap": "Diablo II's Arcane Sanctuary is Horazon's later refuge; this is an older sanctum.",
-   "survives": "the levers, unused player lines and the townspeople's lines (wlock01, an unknown speaker, is not in the retail archives)"
+   "survives": "the townspeople's lines; the unused lever objects survive too, but what they did is not known, so they stay unused",
+   "bosses": [
+    "Grimspike",
+    "Doomlock"
+   ]
   },
   {
    "id": "Q_ERRANDS",
@@ -730,7 +706,7 @@
    "repeatable": true,
    "start": "Griswold, Pepin, Wirt, Ogden and Adria each sometimes ask a small favour (their recorded errand lines); one open errand per townsperson at a time.",
    "steps": [
-    "Each asks for an item found on the dungeon levels the player has reached: a Crystal Eyepiece (Griswold; often in the Maze, levels\\l1data\\lv1mazea.dun, lv1mazeb.dun, which opens off level 4), a Bundle of Reagents (Adria), a Water Flask filled at a fountain (Pepin), an Old Staff (Ogden), or a book to sell on (Wirt)."
+    "Fetching and delivering, as the lines ask: reagents (Adria), clear water to fill containers (Pepin), items for an upgrade (Griswold), a stolen chest and its key (Gillian), and Wirt's and Ogden's own. What exactly each asks for is in the recordings, so the items are named once the lines are transcribed; the item pictures (rules/unused_art.json) wait for them."
    ],
    "done": "Bringing the item back.",
    "reward": [
@@ -814,6 +790,23 @@
     ]
    },
    "quest": "Q_GRAVE"
+  }
+ },
+ "existing_bosses": {
+  "about": "Diablo I's own unique monsters that never appear in the finished game, used where the cut quests need a boss (owner, 2026-12-01; Belzebub uses the same three). They keep Diablo I's own data and are balanced like every Diablo I unique (translate_monsters.py).",
+  "Warmaggot the Mad": {
+   "base": "Wyrm",
+   "quest": "Q_WORMLAIR"
+  },
+  "Grimspike": {
+   "base": "Obsidian Lord",
+   "quest": "Q_HORAZON",
+   "as": "Azmodan's lieutenant (The Cutting Room Floor ties him to Horazon's sanctum)"
+  },
+  "Doomlock": {
+   "base": "Storm Lord",
+   "quest": "Q_HORAZON",
+   "as": "Belial's lieutenant"
   }
  }
 }
