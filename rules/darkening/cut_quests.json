@@ -346,10 +346,10 @@
   {
    "code": "dif",
    "name": "Iron Figurine",
-   "picture": 55,
+   "picture": 47,
    "type": "ques",
    "quest": "Q_ERRANDS",
-   "note": "Griswold's figurine (bsmith39); picture 55 (a silver spike on a red base) stands in, Diablo I has no figurine picture"
+   "note": "Griswold's figurine (bsmith39); Diablo I's unused picture 47, a gold amulet with a blue stone (owner, 2026-12-02)"
   },
   {
    "code": "dbh",
@@ -362,10 +362,10 @@
   {
    "code": "dwk",
    "name": "Wanderer's Key",
-   "picture": 48,
+   "picture": 55,
    "type": "ques",
    "quest": "Q_ERRANDS",
-   "note": "the stolen chest's key (tavown33); picture 48 stands in, Diablo I has no key picture"
+   "note": "the stolen chest's key (tavown33); Diablo I's unused picture 55, a silver spike on a red base (owner, 2026-12-02)"
   },
   {
    "code": "dd1",

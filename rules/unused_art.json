@@ -74,11 +74,11 @@
    "use": "Black Reliquary (owner, 2026-12-01)"
   },
   "47": {
-   "looks": "gold amulet, blue stone"
+   "looks": "gold amulet, blue stone",
+   "use": "Iron Figurine (errand item)"
   },
   "48": {
-   "looks": "dark ribbon charm, red stone",
-   "use": "Wanderer's Key (errand item)"
+   "looks": "dark ribbon charm, red stone"
   },
   "49": {
    "looks": "brown leather scrap"
@@ -89,7 +89,7 @@
   },
   "55": {
    "looks": "silver spike on a red base",
-   "use": "Iron Figurine (errand item)"
+   "use": "Wanderer's Key (errand item)"
   },
   "69": {
    "looks": "bone club, red wrap"
