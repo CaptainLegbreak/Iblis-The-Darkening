@@ -238,11 +238,14 @@ def main():
     own_dir = os.path.join(pack, "darkening")
     os.makedirs(own_dir, exist_ok=True)
     sidecars = []
+    names = [os.path.basename(r) for r in R["sidecars"]["from"]]
     for rel in R["sidecars"]["from"]:
         p = os.path.join(a.d2out, rel)
         if os.path.exists(p):
             dest = os.path.join(own_dir, os.path.basename(rel).replace(".tsv", ".txt"))
-            if os.path.exists(dest):
+            # two sources with one name get their folder added; decided from the list, not from what an
+            # earlier run left in the pack (that kept the plain name stale on every rerun)
+            if names.count(os.path.basename(rel)) > 1:
                 dest = dest.replace(".txt", "_%s.txt" % rel.split("/")[0])
             shutil.copyfile(p, dest)
             sidecars.append(os.path.basename(dest))

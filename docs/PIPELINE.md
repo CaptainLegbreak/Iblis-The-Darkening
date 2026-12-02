@@ -114,13 +114,16 @@ player's machine; nothing it produces is committed (README, "No game files").
        ratio limit (40) so the Butcher stays a wall: 911 HP at level 13 in Normal (Andariel: 1,024 at 12).
      - **Final bosses are anchored.** Diablo I's Diablo is only about three times a level-30 monster, which in
        Diablo II terms would make him weaker than Andariel. Diablo and Na-Krul therefore take Diablo II's Diablo's
-       base values and levels (13,818 HP in Normal); their resistances and animations stay Diablo I's.
+       base values and levels (13,818 HP in Normal); their resistances and animations stay Diablo I's. Lazarus, the boss
+       before Diablo (Mephisto's place), takes Mephisto's (2026-12-02): by the relative rule he was 415 HP in
+       Normal and 11,733 in Hell, under the Skeleton King and a sixth of the Butcher; anchored he is 6,036 /
+       74,547 / 70,740 at levels 26 / 59 / 87, between the Butcher and Diablo in every difficulty.
      - **Resistances.** Diablo I's resistant / immune flags per element (magic, fire, lightning, Hellfire's acid)
        become 50 / 100 % in Normal, 60 / 110 % in Nightmare, 75 / 125 % in Hell (Hell reads Diablo I's separate Hell
        flags).
      - **Animation.** Each mode's rate is 256 x 20 / 25 / (Diablo I delay + 1), decision 4.
      Open for layer 3 or the owner: the Butcher in Hell comes out stronger than Hell Andariel (65,778 HP against
-     45,023), kept for now and to be judged in balance testing (owner, 2026-11-30); whether Lazarus should be anchored too; experience follows Diablo I's spread and is a little under
+     45,023), kept for now and to be judged in balance testing (owner, 2026-11-30), as is Lazarus's longer fight (he still teleports and flees); experience follows Diablo I's spread and is a little under
      Diablo II's at the same level.
    - **Game data, layer 2 (translate), items: done (2026-11-30, `tools/translate_items.py` +
      `rules/items.json`), balanced against Diablo II (owner, 2026-11-30).** The owner's direction: Diablo I items

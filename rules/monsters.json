@@ -89,11 +89,13 @@
     "ratio_max": 40.0
   },
   "anchors": {
-    "about": "Rows that take a Diablo II monster's base values and levels instead of the relative rule (resistances and animation still come from Diablo I). Diablo I's final bosses are only a few times stronger than the monsters around them, which in Diablo II terms would make them weaker than Andariel; anchoring them keeps them final bosses. Keys are Diablo I names (every row with that name), values Diablo II monstats Ids.",
+    "about": "Rows that take a Diablo II monster's base values and levels instead of the relative rule (resistances and animation still come from Diablo I). Diablo I's final bosses (and Lazarus, the one before Diablo) are only a few times stronger than the monsters around them, which in Diablo II terms would make them weaker than Andariel; anchoring them keeps them final bosses. Keys are Diablo I names (every row with that name), values Diablo II monstats Ids.",
     "rows": {
       "The Dark Lord": "diablo",
-      "Na-Krul": "diablo"
-    }
+      "Na-Krul": "diablo",
+      "Arch-Bishop Lazarus": "mephisto"
+    },
+    "lazarus_about": "Lazarus is the boss before Diablo, Mephisto's place in Diablo II. By the relative rule he came out at 415 HP in Normal and 11,733 in Hell (level 30), under the Skeleton King in Normal and a sixth of the Butcher in Hell. Anchored to Mephisto (2026-12-02): 6,036 / 74,547 / 70,740 HP at levels 26 / 59 / 87, between the Butcher and Diablo in every difficulty. He still teleports and flees as in Diablo I, so the fight runs longer; to be judged in balance testing."
   },
   "spread": 0.4,
   "spread_about": "How far a monster's level moves from its dungeon's usual level toward its own Diablo I level (0: every monster at its dungeon's level, 1: its own level). The relative-strength rule still keeps its stats relative to its own Diablo I level.",
