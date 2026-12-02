@@ -22,7 +22,7 @@
    "voice": "priest00-07",
    "art": "towners\\priest\\priest8.cel in DIABDAT.MPQ: Diablo I's own cut sprite of him, a robed priest standing (one facing, 33 frames, like the other townspeople), already converted (out/d2/towners/priest/priest8.dc6)",
    "stands": "by the church steps in Old Tristram",
-   "gone_after": "Shadowfang: he dies when the sword burns him",
+   "gone_after": "Shadowfang: he dies when the sword burns him, his body left by the church steps; if his Charge was not yet done, Lightforge lies on it (owner, 2026-12-02).",
    "gossip": {
     "about": "The townspeople's unused lines about Tremain (machine-transcribed 2026-12-02): he keeps to Pepin and Cain, brings Pepin books and reagents, comes and goes between the towns unharmed by the riders that hunt others leaving Tristram, and serves an old holy order (Adria: he knows much, not as much as he believes). Found by elimination: the eight recordings no text line, quest or gossip uses, one per speaker; play as ordinary gossip while Tremain lives.",
     "files": {
@@ -564,7 +564,8 @@
      "priest00"
     ]
    },
-   "survives": "Tremain's lines; his part was given to Cain in the finished game"
+   "survives": "Tremain's lines; his part was given to Cain in the finished game",
+   "if_dead": "If Tremain died to Shadowfang before Lazarus fell (owner, 2026-12-02): his Charge never starts, Cain handles Lazarus as in Diablo I, and Lightforge, the last relic of his order, lies on his body by the church steps for the player to take."
   },
   {
    "id": "Q_SUNLESSSEA",
