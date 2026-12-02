@@ -480,7 +480,7 @@
    "name": "The Strange Map",
    "assumed": false,
    "dlvl": 16,
-   "start": "The Strange Map lies in the great chest at the Unholy Altar, Lazarus's lair (Belzebub's placement, owner 2026-12-01: where it is found is not known). Picking it up starts the quest; Cain reads it (storyt22): a chart of the stars counting down to the hour Diablo comes into his full power.",
+   "start": "The Strange Map lies in the great chest at the Unholy Altar, Lazarus's lair (Belzebub's placement, owner 2026-12-01: where it is found is not known). Picking it up starts the quest; Cain reads it (storyt22): he reveals himself as the last of the Brotherhood that kept Diablo imprisoned; the map was made to mark when Diablo would rise, and when its two stars align he will be at the height of his power, all but invincible, so find and destroy him first. Pepin and Griswold can't read it, Gillian sends the player to Cain, Adria says its secrets are Cain's to tell, Ogden sends the player on to Cain (healer19, bsmith20, bmaid20, witch21, tavown20). Farnham's map line (drunk21) is Hellfire's, spoken in Grave Matters.",
    "steps": [
     "When Lazarus falls the countdown starts: one hour of play (owner, 2026-12-01; the game's clock, so pausing stops it). Reading the map shows the time left in Diablo I's own frames (items\\map); Cain urges haste (storyt23)."
    ],

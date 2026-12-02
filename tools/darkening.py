@@ -592,6 +592,18 @@ def cmd_cutquests(a):
                                "sound": "darkening:" + f if have else "", "inFiles": 1 if have else 0,
                                "textId": "" if tid is None else tid,
                                "words": "Diablo I's text table" if tid is not None else "to transcribe"})
+    if a.transcripts and os.path.exists(a.transcripts):
+        said = {}
+        for r in tsv(a.transcripts):
+            f = os.path.basename((r.get("file") or "").replace("\\", "/")).lower()[:-4]
+            if f and (r.get("words") or "").strip():
+                said[f] = (r["words"].strip().replace("\r", "").replace("\n", "\\n"), r.get("source") or "owner")
+        for x in speech:
+            f = os.path.basename(x["file"].replace("\\", "/")).lower()[:-4]
+            if x["words"] == "to transcribe" and f in said:
+                x["text"], x["words"] = said[f][0], "transcript (%s)" % said[f][1]
+    elif a.transcripts:
+        problems.append("transcripts: %s not found" % a.transcripts)
     missing = [s for s in speech if not s["inFiles"]]
     os.makedirs(a.out, exist_ok=True)
     write(os.path.join(a.out, "cut_quests.tsv"), quests)
@@ -602,8 +614,10 @@ def cmd_cutquests(a):
                                      len(R["areas"]), len(problems)))
         for q in quests:
             f.write("  %-26s dlvl %2s  %s\n" % (q["name"], q["d1DungeonLevel"], q["reward"]))
-        f.write("\nWords: %d from Diablo I's text table, %d to transcribe\n" % (
-            sum(1 for x in speech if x["words"] != "to transcribe"), sum(1 for x in speech if x["words"] == "to transcribe" and x["inFiles"])))
+        f.write("\nWords: %d from Diablo I's text table, %d from the transcripts, %d to transcribe\n" % (
+            sum(1 for x in speech if x["words"] == "Diablo I's text table"),
+            sum(1 for x in speech if x["words"].startswith("transcript")),
+            sum(1 for x in speech if x["words"] == "to transcribe" and x["inFiles"])))
         f.write("\nNot in the player's files: %s\n" % (", ".join(s["file"].split("\\")[-1] for s in missing) or "none"))
         f.write("\nProblems:\n" + ("".join("  %s\n" % p for p in problems) or "  none\n"))
     print(open(os.path.join(a.out, "cut_quests_report.txt"), encoding="utf-8").read())
@@ -678,6 +692,7 @@ def main():
     cq.add_argument("--d1tables", default="out/tables/hellfire", help="layer 1 tables (text and sounds)")
     cq.add_argument("--media", default="out/d2/media", help="the extracted sounds")
     cq.add_argument("--archives", nargs="*", default=[], help="Diablo I's archives, to check the areas")
+    cq.add_argument("--transcripts", default="", help="the owner's sheet of the cut lines' words (file, words, source columns); it stays out of the repo, its words go only into out/")
     cq.add_argument("--rules", default=os.path.join(HERE, "..", "rules"))
     cq.add_argument("--out", default="out/d2/mod")
     el = sub.add_parser("elixirs")

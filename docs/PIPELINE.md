@@ -536,6 +536,12 @@ player's machine; nothing it produces is committed (README, "No game files").
        tome needs the Crystal Eyepiece (his own line names it); Ogden's traveller's axe wakes on a Balrog's blood; Adria
        turns scrolls into their book and binds a device's crystal into a staff. New quest items take Diablo I's unused
        pictures (rules/unused_art.json). Gillian's bmaid28 joins Grave Matters, which her bmaid27 already starts.
+       The words reach the game (2026-12-02): `darkening.py cutquests --transcripts <sheet>` reads the owner's sheet
+       (file, words, source; kept in his work folder) into cut_quest_speech.tsv's text column, and translate_strings.py
+       makes each a string keyed by the line's sound name (darkening:<file>), so the text box shows it. The repo never
+       holds the words. The Strange Map was checked against Cain's own text-table lines (the two stars, the race against
+       time); Farnham's map line (drunk21) is Hellfire's, spoken in Grave Matters, so it stays there. The Wandering
+       Trader has no recorded line to check.
        Horazon's Sanctum, likewise (2026-12-02), from the player's own recordings: the warning tome by five pillars,
        Grimspike's scroll read at a circle of binding, a sealed door to Horazon's haven, his journal of the demon in the
        pit and the switch to the tunnels; both lieutenants dead, the enchantment is gone and the haven opens. The book

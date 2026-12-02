@@ -103,7 +103,8 @@ def main():
                 text = spec.get("text", "{%s}" % col).format_map(f).strip()
                 if not orig or not text:
                     continue
-                key = key_for(text if spec.get("into") else orig, text, spec.get("fixed"), where)
+                key = spec["key"].format_map(f) if spec.get("key") else \
+                    key_for(text if spec.get("into") else orig, text, spec.get("fixed"), where)
                 if key is None:
                     continue
                 if spec.get("max_length") and len(key) > spec["max_length"]:

@@ -122,6 +122,15 @@
       ],
       "column": "name",
       "into": "nameStr"
+    },
+    {
+      "tables": [
+        "mod/cut_quest_speech.tsv"
+      ],
+      "column": "text",
+      "into": "textStr",
+      "key": "{sound}",
+      "about": "The cut lines' words for the text box, from the owner's transcripts (darkening.py cutquests --transcripts), keyed by the line's sound name (darkening:<file>). Only out/ holds them."
     }
   ],
   "lists": [

@@ -55,7 +55,8 @@ extension are git-ignored for that reason.
     python tools/darkening.py keys                                                          # after books: key and quest items
     python tools/darkening.py shrines --d2 <Diablo II>/patch_d2.mpq                        # out/d2/mod/ (layer 3)
     python tools/darkening.py elixirs                                                       # out/d2/mod/ (layer 3)
-    python tools/darkening.py cutquests --archives <path>/DIABDAT.MPQ                       # Diablo I's cut quests, checked
+    python tools/darkening.py cutquests --archives <path>/DIABDAT.MPQ \
+        --transcripts <your sheet of the cut lines' words>                                  # Diablo I's cut quests, checked; the words only reach out/
     python tools/unused_art.py --diabdat <path>/DIABDAT.MPQ                                  # the unused pictures sheet
     python tools/translate_strings.py --game hellfire --d2 <Diablo II>/patch_d2.mpq   # after layer 3: names into string tables
     python tools/assemble.py --d2 <Diablo II>/patch_d2.mpq                            # last: the content pack, out/pack/darkening/
