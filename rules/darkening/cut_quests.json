@@ -261,7 +261,8 @@
    "name": "The Butcher's Old Chamber",
    "tileset": "cathedral",
    "dlvl": 3,
-   "quest": "Q_BUTCHERCHAMBER"
+   "quest": "Q_BUTCHERCHAMBER",
+   "use": "Reached by the red portal; a short fight, then the three-key door to the Uber Butcher's level (owner, 2026-12-02)."
   },
   {
    "dun": "levels\\l3data\\lair.dun",
@@ -327,6 +328,14 @@
    "dlvl": 14,
    "quest": "Q_HORAZON",
    "use": "Ours (owner, 2026-12-02): laid out like Diablo II's Arcane Sanctuary but built only from Diablo I's own assets: Hellfire's Crypt tiles (nlevels\\l5data), its ornate floors and pillars, as narrow walkways running out into the black, where Diablo I has no edge pieces low walls standing in. Our layout: the five pillars and the warning tome at the entrance; arms reaching out into the dark, one with Horazon's books, one with the circle of binding where Grimspike is summoned, one with the pit where Blacktongue is chained and the journal's switch; the sealed haven at the centre, reached by the tunnels the switch opens. The quest's objects (books, the magic circle, the lever) are Diablo I's. Not Diablo II's tiles (owner, 2026-12-02)."
+  },
+  {
+   "dun": "",
+   "name": "The Uber Butcher's Lair",
+   "tileset": "cathedral",
+   "dlvl": 3,
+   "quest": "Q_BUTCHERCHAMBER",
+   "use": "Ours (owner, 2026-12-02): the level beyond the old chamber's three-key door, where the Uber Butcher is fought; Hell difficulty only. Its map, name and look are designed with the event."
   }
  ],
  "quests": [
@@ -381,7 +390,9 @@
    "start": "Hell difficulty only (owner, 2026-12-01), after Diablo I's own Butcher quest. Wirt whispers it with his words in reverse order (pegboy21): put right, psst, over here, cast the Town Portal spell from the Butcher's chamber, see what I'm saying? Asked again (pegboy22), he spells it out once more, impatiently. Ogden hates it when Wirt talks backwards and says to keep clear of him (tavown09); Cain tells how Wirt was taken into the labyrinth and lost his leg, and that his riddles may hold truth (storyt11); Griswold found Wirt near such a room and would not discount him (bsmith11); Adria warns that any spell of passage cast in the Butcher's lair may have unexpected results (witch11); Gillian and Pepin can't believe the player would go back (bmaid09, healer09); Farnham won't be taken back there (drunk11).",
    "steps": [
     "Casting Town Portal inside the Butcher's room opens a red portal instead of the blue one, into his older chamber (levels\\l1data\\rnd5.dun); entering it plays his unused video (gendata\\fbutch3.smk).",
-    "The Uber Butcher waits there: an event boss of his own, run like Diablo II's Pandemonium event, separate from Uber Iblis's Ghul (owner, 2026-12-01). As with Diablo II's keys, the way in is farmed: keys and other pieces dropped by three enemies (which three, and what the pieces are, is designed with the event)."
+    "In the old chamber, a short fight against a pack of the Butcher's kin at Hell difficulty (owner, 2026-12-02; which monsters is set with the event).",
+    "A door in the chamber is locked by three keys (owner, 2026-12-02), farmed like Diablo II's: keys dropped by three enemies (which three, and the keys themselves, are designed with the event).",
+    "Through the door, the next level: the Uber Butcher's own fight, an event boss run like Diablo II's Pandemonium event, separate from Uber Iblis's Ghul (owner, 2026-12-01)."
    ],
    "done": "The Uber Butcher dead; his reward is decided with the event (open).",
    "reward": [
@@ -420,7 +431,8 @@
    "difficulty": "hell",
    "bosses": [
     "Uber Butcher"
-   ]
+   ],
+   "ours": "Ours (owner's design): Hell difficulty only, the short fight, the three-key door, the Uber Butcher and his level. From the evidence: Town Portal cast in the Butcher's room, the red portal, the old chamber and its video."
   },
   {
    "id": "Q_WORMLAIR",

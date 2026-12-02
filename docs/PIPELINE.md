@@ -527,6 +527,9 @@ player's machine; nothing it produces is committed (README, "No game files").
        108 by machine, marked so in his sheet (his work folder, not here). Wirt's two Butcher's-chamber lines are spoken with
        the words in reverse order, not reversed sound. The same run over the player's 118 warrior recordings found every
        quest line TCRF lists, under one number for all three classes (player_lines in cut_quests.json).
+       The Butcher's Old Chamber (2026-12-02): Wirt's riddle (his words in reverse order) and Adria's warning lead to
+       Town Portal cast in the Butcher's room; the red portal opens the old chamber, a short fight, then a door locked by
+       three farmed keys into the Uber Butcher's own level (Hell difficulty only; the owner's event).
        Horazon's Sanctum, likewise (2026-12-02), from the player's own recordings: the warning tome by five pillars,
        Grimspike's scroll read at a circle of binding, a sealed door to Horazon's haven, his journal of the demon in the
        pit and the switch to the tunnels; both lieutenants dead, the enchantment is gone and the haven opens. The book
