@@ -24,7 +24,7 @@
    "stands": "by the church steps in Old Tristram",
    "gone_after": "Shadowfang: he dies when the sword burns him",
    "gossip": {
-    "about": "The townspeople's unused lines about Tremain (one each: his order, his travels, his liking for Pepin and Cain, a task too great for him). Found by elimination: the eight recordings no text line, quest or gossip uses, one per speaker, the highest number each; play as ordinary gossip while Tremain lives.",
+    "about": "The townspeople's unused lines about Tremain (machine-transcribed 2026-12-02): he keeps to Pepin and Cain, brings Pepin books and reagents, comes and goes between the towns unharmed by the riders that hunt others leaving Tristram, and serves an old holy order (Adria: he knows much, not as much as he believes). Found by elimination: the eight recordings no text line, quest or gossip uses, one per speaker; play as ordinary gossip while Tremain lives.",
     "files": {
      "bmaid": [
       "bmaid38"
@@ -544,11 +544,12 @@
    "assumed": true,
    "dlvl": 15,
    "after": "Q_BETRAYER started",
-   "start": "Tremain greets the player (priest00) and asks for a champion to save Prince Albrecht from Lazarus (priest01, priest02).",
+   "start": "Tremain (priest01): he seeks a champion. Lazarus, Leoric's trusted advisor and a member of Tremain's own order, has turned to evil: it was he who kidnapped Prince Albrecht and led the townsfolk into the labyrinth to die, and he hides the prince some sixteen levels down, likely for a sacrifice. Save the prince.",
    "steps": [
-    "Runs beside Diablo I's own Archbishop Lazarus quest, which stays exactly as Diablo I has it."
+    "Runs beside Diablo I's own Archbishop Lazarus quest, which stays exactly as Diablo I has it (Cain keeps his own lines).",
+    "Until Lazarus is dead, Tremain urges haste (priest02)."
    ],
-   "done": "Lazarus dies: Tremain gives Lightforge, the last of his order (priest03). If Lazarus's quest is failed, priest04 (the dark power has taken hold below).",
+   "done": "Lazarus dead: Tremain declares justice served and gives Lightforge, the holiest artifact of his order, of which he is the last (priest03). Told of the boy on the altar, he answers that it may not have been Albrecht, and that whatever lies below has its foothold in the world (priest04). Afterwards his idle line is priest00 ('All I can do now is pray for us all', the same words that end priest04).",
    "reward": [
     {
      "unique": "Lightforge"
@@ -556,11 +557,11 @@
    ],
    "speech": {
     "priest": [
-     "priest00",
      "priest01",
      "priest02",
      "priest03",
-     "priest04"
+     "priest04",
+     "priest00"
     ]
    },
    "survives": "Tremain's lines; his part was given to Cain in the finished game"
