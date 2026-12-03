@@ -862,13 +862,16 @@
     "Key sets cross over (owner, 2026-12-02): Diablo II's three keys (Terror, Hate, Destruction), transmuted in Tristram, open these lesser portals too, and the three gold keys transmuted in Harrogath open Diablo II's own (Lilith, Uber Duriel, Uber Izual). A set must be whole and of one game: never mixed.",
     "The alternate fight (owner, 2026-12-02), the Hellfire track: the same minor keys as the base game, the gold sphere, box and pyramid, but transmuted in the Horadric Cube in the Sunken Temple (owner, 2026-12-02: a new underground temple, unearthed once the character has killed both Na-Krul and Diablo on Hell difficulty); a whole set there opens a random portal to one of three lesser Übers, Uber Horazon (in Diablo I's unused hall with a stone circle in the middle, rnd1.dun), Uber Fleshdoom and Uber Defiler, never the same twice in a game. They drop the Hellfire track's major keys (owner, 2026-12-02: pictures 2, 3 and 49): Uber Horazon the Crimson Scroll, Uber Fleshdoom the Azure Scroll, Uber Defiler the Scrap of Hide; the three, transmuted in the same place, open the alternate fight, Uber Izual, Uber Andariel and Uber Na-Krul together. Its reward and place are still to be decided."
    ],
-   "done": "Infernal Diablo, Uber Butcher and Uber Leoric dead in Burning Tristram; the Hellfire track's three dead in its own fight. Infernal Diablo does not drop the Hellfire Torch (owner, 2026-12-02); both sets' rewards are still to be decided.",
+   "done": "Infernal Diablo, Uber Butcher and Uber Leoric dead in Burning Tristram; the Hellfire track's three dead in its own fight. Infernal Diablo does not drop the Hellfire Torch (owner, 2026-12-02). Uber Na-Krul drops the Cornerstone Fragment (owner, 2026-12-02), a piece of Hellfire's Cornerstone of the World that kept him sealed: a unique charm, one per character like Diablo II's Annihilus, for casters: +10-20 % to fire, lightning, cold and poison skill damage, -5-10 % to enemy elemental resistances, +20-40 life (first numbers, for balance testing; Diablo II's charm picture). Burning Tristram's reward, the Soulstone Shard, is still being designed so that it differs from the Hellfire Torch.",
    "reward": [
     {
      "open": "with the minor keys, a lesser Über's portal (in Tristram or the Sunken Temple); with the major keys, the final fight"
     },
     {
-     "item": "still to be decided for each set (owner, 2026-12-02)"
+     "item": "the Cornerstone Fragment, from Uber Na-Krul (owner, 2026-12-02)"
+    },
+    {
+     "item": "Burning Tristram's: still being designed (owner, 2026-12-02)"
     }
    ],
    "speech": {},
@@ -1005,7 +1008,37 @@
       "anchor": "uberizual"
      }
     ],
-    "portals_about": "Each lesser portal opens at most once per game, chosen at random among those not yet opened."
+    "portals_about": "Each lesser portal opens at most once per game, chosen at random among those not yet opened.",
+    "rewards": {
+     "Cornerstone Fragment": {
+      "from": "Uber Na-Krul",
+      "kind": "unique charm, one per character",
+      "powers": [
+       [
+        "fire, lightning, cold and poison skill damage %",
+        10,
+        20
+       ],
+       [
+        "enemy elemental resistances %",
+        -5,
+        -10
+       ],
+       [
+        "life",
+        20,
+        40
+       ]
+      ],
+      "picture": "Diablo II's charm",
+      "agreed": "owner, 2026-12-02"
+     },
+     "Soulstone Shard": {
+      "from": "Infernal Diablo",
+      "kind": "unique charm, one per character",
+      "powers": "still being designed: it must differ from the Hellfire Torch (owner, 2026-12-02)"
+     }
+    }
    }
   },
   {
