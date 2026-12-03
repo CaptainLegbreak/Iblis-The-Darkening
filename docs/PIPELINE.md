@@ -12,7 +12,8 @@ from `mod/` was checked against the pipeline's own pack: identical, file for fil
 carry the Hellfire mark. Hellfire switch (owner, 2026-12-03): its quests (8), cut quest (the
 Trader), townsfolk (Lester, Celia, the Complete Nut) and places (the Hive and the Crypt, 8 levels; the Uber bosses'
 Hellfire arenas, marked in the rules until they have level rows) are marked `hellfire`; off, the game leaves them out
-(`game_rules.hellfire`, darkening:hellfire-switch). Its monsters, the Monk, spells, items and shrines stay. Fleshdoom is
+(`game_rules.hellfire`, darkening:hellfire-switch). Its monsters, the Monk, spells, items and shrines stay. A character's Hellfire quest progress is saved with the
+character and kept in games with Hellfire off (hidden, never cleared), carrying on when Hellfire is next on. Fleshdoom is
 drawn with Hellfire's Flesh Thing, so a player without Hellfire's files cannot draw him. The cut lines' transcribed words are now in `mod/darkening/cut_quest_speech.txt` and the
 strings (this replaces keeping them only in the owner's work folder).
 ## What becomes what

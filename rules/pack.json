@@ -279,7 +279,8 @@
         "the Sunken Temple",
         "Horazon's Hall",
         "the Burning Prison"
-      ]
+      ],
+      "progress": "A character's Hellfire quest progress is saved with the character and kept whatever game it is in (owner, 2026-12-03): a quest done, or partly done, in a game with Hellfire on stays so when the character plays or joins a game with Hellfire off, and carries on from there when it is next in a game with Hellfire on. Off only hides Hellfire's quests, townsfolk and places in that game; it never resets or clears the record, and what the quests gave (items, rewards) stays with the character."
     }
   },
   "assets": {
