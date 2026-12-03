@@ -167,7 +167,7 @@
     60
    ],
    "anchor": "uberdiablo",
-   "about": "Burning Tristram, before the cathedral (owner, 2026-12-02: named Infernal Diablo); Diablo I's Diablo with Diablo II's Uber Diablo's values. Drops the Hellfire Torch."
+   "about": "Burning Tristram, before the cathedral (owner, 2026-12-02: named Infernal Diablo); Diablo I's Diablo with Diablo II's Uber Diablo's values. Not the Hellfire Torch (owner, 2026-12-02); his reward is still to be decided."
   },
   {
    "quest": "Q_UBERS",
@@ -862,13 +862,13 @@
     "Key sets cross over (owner, 2026-12-02): Diablo II's three keys (Terror, Hate, Destruction), transmuted in Tristram, open these lesser portals too, and the three gold keys transmuted in Harrogath open Diablo II's own (Lilith, Uber Duriel, Uber Izual). A set must be whole and of one game: never mixed.",
     "The alternate fight (owner, 2026-12-02), the Hellfire track: the same minor keys as the base game, the gold sphere, box and pyramid, but transmuted in the Horadric Cube in the Sunken Temple (owner, 2026-12-02: a new underground temple, unearthed once the character has killed both Na-Krul and Diablo on Hell difficulty); a whole set there opens a random portal to one of three lesser Übers, Uber Horazon (in Diablo I's unused hall with a stone circle in the middle, rnd1.dun), Uber Fleshdoom and Uber Defiler, never the same twice in a game. They drop the Hellfire track's major keys (owner, 2026-12-02: pictures 2, 3 and 49): Uber Horazon the Crimson Scroll, Uber Fleshdoom the Azure Scroll, Uber Defiler the Scrap of Hide; the three, transmuted in the same place, open the alternate fight, Uber Izual, Uber Andariel and Uber Na-Krul together. Its reward and place are still to be decided."
    ],
-   "done": "Infernal Diablo, Uber Butcher and Uber Leoric dead in Burning Tristram; Infernal Diablo drops the Hellfire Torch, as Diablo II's Uber Diablo does (with the Darkening's classes in its random class, rules/darkening/classes.json torch). The alternate fight's reward is still to be decided.",
+   "done": "Infernal Diablo, Uber Butcher and Uber Leoric dead in Burning Tristram; the Hellfire track's three dead in its own fight. Infernal Diablo does not drop the Hellfire Torch (owner, 2026-12-02); both sets' rewards are still to be decided.",
    "reward": [
     {
-     "open": "with the minor keys, a lesser Über's portal; with the major keys, Burning Tristram; with the alternate keys, the alternate track's portals and fight"
+     "open": "with the minor keys, a lesser Über's portal (in Tristram or the Sunken Temple); with the major keys, the final fight"
     },
     {
-     "item": "the Hellfire Torch, from Infernal Diablo"
+     "item": "still to be decided for each set (owner, 2026-12-02)"
     }
    ],
    "speech": {},
