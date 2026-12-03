@@ -362,6 +362,22 @@ def cmd_uniques(a):
             done.append("%s: %s %s" % (r["index"], p["prop"], p["min"]))
         r["d1Signature"] = 1
     missing = sorted(set(rules) - {r.get("d1Name") for r in rows})
+    # the Uber bosses' signature charms (rules/darkening/cut_quests.json, Q_UBERS event.rewards)
+    cq = os.path.join(a.rules, "darkening", "cut_quests.json")
+    rows = [r for r in rows if r.get("darkeningFrom") != "uber reward"]
+    for q in json.load(open(cq, encoding="utf-8")).get("quests", []) if os.path.exists(cq) else []:
+        for name, c in q.get("event", {}).get("rewards", {}).items():
+            if not isinstance(c, dict):
+                continue
+            if len(c["props"]) > 12:
+                raise SystemExit("%s: %d properties, Diablo II's items hold 12" % (name, len(c["props"])))
+            r = {"index": name, "version": 100, "enabled": 1, "rarity": 1, "lvl": c["lvl"], "lvl req": c["lvl req"],
+                 "code": c["code"], "carry1": 1, "cost mult": 3, "cost add": 5000, "dropsound": "item_gem",
+                 "dropsfxframe": 12, "usesound": "item_gem", "darkeningFrom": "uber reward", "darkeningDropFrom": c["from"]}
+            for k, p in enumerate(c["props"], 1):
+                r["prop%d" % k], r["par%d" % k], r["min%d" % k], r["max%d" % k] = p["prop"], p.get("par", ""), p["min"], p["max"]
+            rows.append(r)
+            done.append("%s (%s, from %s): %d properties" % (name, c["code"], c["from"], len(c["props"])))
     os.makedirs(a.out, exist_ok=True)
     write(os.path.join(a.out, "uniqueitems.tsv"), rows)
     print("%d signatures -> %s" % (len(done), a.out))

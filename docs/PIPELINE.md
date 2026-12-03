@@ -551,8 +551,10 @@ player's machine; nothing it produces is committed (README, "No game files").
        portal to one of three lesser Übers at random, never the same one twice in a game (nine keys for all three):
        Uber Red Vex and Uber Black Jade together, Uber Lachdanan, Uber Lazarus. They drop the major keys, the jewelled
        orb, cube and pyramid; the three cubed in Tristram open Burning Tristram, Diablo I's town on fire, where
-       Infernal Diablo, Uber Butcher and Uber Leoric wait; not the Hellfire Torch (owner); Uber Na-Krul drops the Cornerstone Fragment, a casters' unique charm
-       (elemental skill damage, enemy resistances down, life), and Burning Tristram's Soulstone Shard is being designed. An Über does not
+       Infernal Diablo, Uber Butcher and Uber Leoric wait; not the Hellfire Torch (owner); Infernal Diablo drops the Soulstone Shard, a fighter's unique charm (Apocalypse
+       when struck, life stolen, crushing blow, thorns, less light), and Uber Na-Krul the Cornerstone Fragment, its
+       caster's and ranged counterpart (elemental skill damage, enemy resistances down, Immolation on striking, mana
+       stolen, piercing, knockback); both carried one per character, added by darkening.py uniques. An Über does not
        replace its boss: Red Vex and Black Jade still stand by Lazarus, and the Übers are fought only in their own
        arenas (Diablo I's unused blood-floored rnd6.dun, copies of the Skeleton King's and Lazarus's lairs). Key sets
        cross over with Diablo II's (Terror, Hate, Destruction in Tristram; the gold keys in Harrogath), whole sets
