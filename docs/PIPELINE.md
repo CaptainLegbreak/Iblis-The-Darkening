@@ -550,12 +550,12 @@ player's machine; nothing it produces is committed (README, "No game files").
        Hell; bosses respawn every game while quests stay done) placed in its door open one of three lairs at random,
        each once per game. Key sets cross over: the door takes Diablo II's Terror, Hate and Destruction too, and Diablo
        II's cube takes the gold keys for its own Pandemonium; a set is whole and of one game, never mixed. The lairs:
-       an iconic Diablo I boss still to be chosen (the red orb; Diablo I's unused blood-floored rnd6.dun is free for
-       it), the Black King's Tomb (Uber Lachdanan, the blue cube; Diablo I's Skeleton King's lair) and the Betrayer's
+       the Bloodbath (Uber Red Vex and Uber Black Jade as a pair, the red orb; Diablo I's unused blood-floored
+       rnd6.dun), the Black King's Tomb (Uber Lachdanan, the blue cube; Diablo I's Skeleton King's lair) and the Betrayer's
        Altar (Uber Lazarus, the orange pyramid; Diablo I's Lazarus's lair). The three pieces in the same door open
-       Burning Tristram, Diablo I's town on fire: Uber Diablo, Uber Butcher and Uber Leoric together; Uber Diablo drops
-       the Hellfire Torch. An alternate fight, Uber Izual, Uber Andariel and Uber Na-Krul, opens with drops from Uber
-       Horazon (in Diablo I's unused hall with a stone circle, rnd1.dun) and two more uniques still to be chosen; its
+       Burning Tristram, Diablo I's town on fire: Infernal Diablo, Uber Butcher and Uber Leoric together; Infernal Diablo drops
+       the Hellfire Torch. An alternate fight, Uber Izual, Uber Andariel and Uber Na-Krul, opens with drops from a trio: Uber
+       Horazon (in Diablo I's unused hall with a stone circle, rnd1.dun), Uber Fleshdoom and Uber Defiler; its
        place, reward and pieces are open, and the order of bosses across both fights may change. The Ubers keep
        Diablo I's art and ways of fighting and take Diablo II's Ubers' values (a cut-quest monster's "anchor"), all
        level 110, 660,000 HP in Hell; their helpers at Pandemonium's monster level 83. The names are ours. The door
