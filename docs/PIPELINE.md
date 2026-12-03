@@ -555,8 +555,9 @@ player's machine; nothing it produces is committed (README, "No game files").
        replace its boss: Red Vex and Black Jade still stand by Lazarus, and the Übers are fought only in their own
        arenas (Diablo I's unused blood-floored rnd6.dun, copies of the Skeleton King's and Lazarus's lairs). Key sets
        cross over with Diablo II's (Terror, Hate, Destruction in Tristram; the gold keys in Harrogath), whole sets
-       only. An alternate track, the Hellfire one, takes the same keys cubed somewhere other than
-       Tristram (the place still to be chosen): Uber Horazon (in Diablo I's unused hall with a stone circle,
+       only. An alternate track, the Hellfire one, takes the same keys cubed in the Sunken Temple, a new
+       underground temple (Crypt tiles, no monsters) unearthed in Tristram's graveyard once the character has killed
+       both Na-Krul and Diablo on Hell difficulty (darkening:unearth): Uber Horazon (in Diablo I's unused hall with a stone circle,
        rnd1.dun), Uber Fleshdoom or Uber Defiler, whose major keys (Fleshdoom's Golden Claw on picture 41; Horazon's
        and the Defiler's still to be chosen) open the alternate fight, Uber Izual, Uber Andariel and Uber Na-Krul;
        its reward and place are still open. The Übers keep Diablo I's art and ways of fighting and take Diablo II's

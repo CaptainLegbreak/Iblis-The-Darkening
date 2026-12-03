@@ -595,7 +595,7 @@
    "picture": 41,
    "type": "ques",
    "quest": "Q_UBERS",
-   "note": "an alternate major key, dropped by Uber Fleshdoom (owner, 2026-12-02: picture 41, the gold clawed glove); name ours. With Uber Horazon's and Uber Defiler's (pictures still to be chosen: 16 and 42 stay with Adria's potion and the Beast's Horn, owner, 2026-12-02), transmuted in the Hellfire track's place, they open the alternate fight"
+   "note": "an alternate major key, dropped by Uber Fleshdoom (owner, 2026-12-02: picture 41, the gold clawed glove); name ours. With Uber Horazon's and Uber Defiler's (pictures still to be chosen: 16 and 42 stay with Adria's potion and the Beast's Horn, owner, 2026-12-02), transmuted in the Sunken Temple, they open the alternate fight"
   },
   {
    "code": "dav",
@@ -714,6 +714,14 @@
    "dlvl": 16,
    "quest": "Q_UBERS",
    "use": "Ours (owner, 2026-12-02): the finale, through the portal the three major keys open from the Horadric Cube in Tristram. Diablo I's own town (its four sectors) set on fire: Diablo I's flames and burning crosses on it, under a fire palette of our own, for Infernal Diablo, Uber Butcher and Uber Leoric, like Diablo II's Uber Tristram but in Diablo I's look."
+  },
+  {
+   "dun": "",
+   "name": "The Sunken Temple",
+   "tileset": "crypt",
+   "dlvl": 0,
+   "quest": "Q_UBERS",
+   "use": "Ours (owner, 2026-12-02): an underground temple room, unearthed once the character has killed both Na-Krul and Diablo on Hell difficulty; there, as Tristram is for the base game's Übers, the Horadric Cube opens the Hellfire track's portals. No map: one pillared hall in Hellfire's Crypt tiles, with an altar at its heart, and no monsters, a safe place like Diablo II's Harrogath. Its way (ours): the ground in Tristram's graveyard, beside the Crypt's entrance, falls in to show stairs down, and stays open for that character. Its name is ours."
   },
   {
    "dun": "levels\\l1data\\rnd1.dun",
@@ -836,7 +844,7 @@
     "The lesser Übers: Uber Red Vex and Uber Black Jade together, the last of the two to die dropping the Red Jewelled Orb (dj1); Uber Lachdanan, the Blue Jewelled Cube (dj2); Uber Lazarus, the Orange Jewelled Pyramid (dj3). These are the major keys.",
     "A complete set of the three major keys, transmuted in the Horadric Cube while in Tristram on Hell difficulty, opens the final portal to Burning Tristram, where Infernal Diablo, Uber Butcher and Uber Leoric wait together.",
     "Key sets cross over (owner, 2026-12-02): Diablo II's three keys (Terror, Hate, Destruction), transmuted in Tristram, open these lesser portals too, and the three gold keys transmuted in Harrogath open Diablo II's own (Lilith, Uber Duriel, Uber Izual). A set must be whole and of one game: never mixed.",
-    "The alternate fight (owner, 2026-12-02), the Hellfire track: the same minor keys as the base game, the gold sphere, box and pyramid, but transmuted in the Horadric Cube in a place other than Tristram (the place still to be chosen); a whole set there opens a random portal to one of three lesser Übers, Uber Horazon (in Diablo I's unused hall with a stone circle in the middle, rnd1.dun), Uber Fleshdoom and Uber Defiler, never the same twice in a game. They drop the alternate major keys: Uber Fleshdoom the Golden Claw (picture 41), Uber Horazon and Uber Defiler keys whose pictures are still to be chosen; the three, transmuted in the same place, open the alternate fight, Uber Izual, Uber Andariel and Uber Na-Krul together. Its reward and place are still to be decided."
+    "The alternate fight (owner, 2026-12-02), the Hellfire track: the same minor keys as the base game, the gold sphere, box and pyramid, but transmuted in the Horadric Cube in the Sunken Temple (owner, 2026-12-02: a new underground temple, unearthed once the character has killed both Na-Krul and Diablo on Hell difficulty); a whole set there opens a random portal to one of three lesser Übers, Uber Horazon (in Diablo I's unused hall with a stone circle in the middle, rnd1.dun), Uber Fleshdoom and Uber Defiler, never the same twice in a game. They drop the alternate major keys: Uber Fleshdoom the Golden Claw (picture 41), Uber Horazon and Uber Defiler keys whose pictures are still to be chosen; the three, transmuted in the same place, open the alternate fight, Uber Izual, Uber Andariel and Uber Na-Krul together. Its reward and place are still to be decided."
    ],
    "done": "Infernal Diablo, Uber Butcher and Uber Leoric dead in Burning Tristram; Infernal Diablo drops the Hellfire Torch, as Diablo II's Uber Diablo does (with the Darkening's classes in its random class, rules/darkening/classes.json torch). The alternate fight's reward is still to be decided.",
    "reward": [
@@ -907,9 +915,9 @@
      "about": "Infernal Diablo waits before the cathedral, the Uber Butcher by the river, Uber Leoric in the square of the town he ruled; they come for the player as Diablo II's Uber Tristram trio does. The town's own people are gone. Hell Burners (Diablo I's fire men) walk the burning streets."
     },
     "monster_level": 83,
-    "engine": "darkening:uber-portals (the cube in Tristram: a whole minor set opens a random lesser portal not yet opened this game; a whole major set opens Burning Tristram; Hell only; Diablo II's keys accepted as a whole set) and darkening:cube-gold-keys (the gold keys in Harrogath for Diablo II's own)",
+    "engine": "darkening:uber-portals (the cube in Tristram: a whole minor set opens a random lesser portal not yet opened this game; a whole major set opens Burning Tristram; Hell only; Diablo II's keys accepted as a whole set) and darkening:cube-gold-keys (the gold keys in Harrogath for Diablo II's own) ; darkening:unearth (the Sunken Temple's way opens for a character who has killed both Na-Krul and Diablo on Hell difficulty, and stays open)",
     "names": "The lairs' and the finales' names, and which of Uber Lachdanan and Uber Lazarus drops the cube and which the pyramid, are ours and may be changed.",
-    "changes": "Owner, 2026-12-02: Uber Leoric moved from the Black King's Tomb to the finale in place of Uber Izual; Uber Lachdanan took the tomb and the cube. Then: the Uber Butcher moved from his lair to the finale in place of Uber Na-Krul; Na-Krul, Izual and Andariel became the alternate fight, opened through Uber Horazon and two more; key sets cross over with Diablo II's. Then (owner, 2026-12-02): Uber Diablo named Infernal Diablo; Red Vex and Black Jade, as a pair, hold the first lair and drop the red orb (they leave Lazarus's lair); Horazon, Fleshdoom and the Defiler are the alternate trio. Then (owner, 2026-12-02): it works just like Diablo II's, with portals from the Horadric Cube in Tristram instead of the Butcher's old chamber's door; an Über does not replace its normal boss (Red Vex and Black Jade stay with Lazarus). Then (owner, 2026-12-02): the alternate track takes keys of its own from Hellfire's bosses; its major keys use pictures 16, 41 and 42. Then (owner, 2026-12-02): the Hellfire track uses the base game's keys, cubed somewhere other than Tristram; Hellfire's bosses drop no keys.",
+    "changes": "Owner, 2026-12-02: Uber Leoric moved from the Black King's Tomb to the finale in place of Uber Izual; Uber Lachdanan took the tomb and the cube. Then: the Uber Butcher moved from his lair to the finale in place of Uber Na-Krul; Na-Krul, Izual and Andariel became the alternate fight, opened through Uber Horazon and two more; key sets cross over with Diablo II's. Then (owner, 2026-12-02): Uber Diablo named Infernal Diablo; Red Vex and Black Jade, as a pair, hold the first lair and drop the red orb (they leave Lazarus's lair); Horazon, Fleshdoom and the Defiler are the alternate trio. Then (owner, 2026-12-02): it works just like Diablo II's, with portals from the Horadric Cube in Tristram instead of the Butcher's old chamber's door; an Über does not replace its normal boss (Red Vex and Black Jade stay with Lazarus). Then (owner, 2026-12-02): the alternate track takes keys of its own from Hellfire's bosses; its major keys use pictures 16, 41 and 42. Then (owner, 2026-12-02): the Hellfire track uses the base game's keys, cubed somewhere other than Tristram; Hellfire's bosses drop no keys. Then (owner, 2026-12-02): the Hellfire track's place is a new underground temple, unearthed after Na-Krul and Diablo are killed on Hell difficulty.",
     "alternate": {
      "bosses": [
       [
@@ -954,8 +962,9 @@
        "(Uber Defiler's, picture to be chosen)"
       ],
       "minor": "the base game's (dd1-dd3, or Diablo II's whole set), owner, 2026-12-02",
-      "where": "the Horadric Cube in a place other than Tristram, still to be chosen: where the keys are cubed picks the track"
-     }
+      "where": "the Horadric Cube in the Sunken Temple (owner, 2026-12-02); where the keys are cubed picks the track"
+     },
+     "place": "The Sunken Temple: the lesser portals and the final portal open there."
     },
     "lairs": [
      {
