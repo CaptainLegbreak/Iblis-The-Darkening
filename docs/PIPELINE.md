@@ -557,8 +557,8 @@ player's machine; nothing it produces is committed (README, "No game files").
        cross over with Diablo II's (Terror, Hate, Destruction in Tristram; the gold keys in Harrogath), whole sets
        only. An alternate track works the same way with keys of its own: Hellfire's bosses (the Hork Demon, the Defiler,
        Na-Krul) drop its minor keys; cubed in Tristram they open Uber Horazon (in Diablo I's unused hall with a stone
-       circle, rnd1.dun), Uber Fleshdoom or Uber Defiler, whose major keys (pictures 16, 41, 42) open the alternate
-       fight, Uber Izual, Uber Andariel and Uber Na-Krul; its reward and place are still open. The Übers keep Diablo I's art and ways of fighting and take Diablo II's
+       circle, rnd1.dun), Uber Fleshdoom or Uber Defiler, whose major keys open the alternate
+       fight (minor keys on pictures 2, 3, 49; Fleshdoom's on 41, Horazon's and the Defiler's still to be chosen), Uber Izual, Uber Andariel and Uber Na-Krul; its reward and place are still open. The Übers keep Diablo I's art and ways of fighting and take Diablo II's
        Ubers' values (a cut-quest monster's "anchor"), all level 110, 660,000 HP in Hell. The names are ours. The cube
        recipes are engine hooks (darkening:uber-portals, darkening:cube-gold-keys). The Butcher's old chamber is now
        the cut quest alone, fully restored in every difficulty: the red portal and a short fight (Night Clan goat men

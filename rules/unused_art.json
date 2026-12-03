@@ -18,10 +18,11 @@
  "pictures": {
   "2": {
    "looks": "scroll, red ribbon, tan paper",
-   "use": ""
+   "use": "Crimson Scroll: an alternate minor key (the Hork Demon)"
   },
   "3": {
-   "looks": "scroll, blue ribbon, grey paper"
+   "looks": "scroll, blue ribbon, grey paper",
+   "use": "Azure Scroll: an alternate minor key (the Defiler)"
   },
   "7": {
    "looks": "plain gold band"
@@ -59,7 +60,8 @@
    "use": "Bundle of Reagents (errand item)"
   },
   "41": {
-   "looks": "gold clawed glove"
+   "looks": "gold clawed glove",
+   "use": "Golden Claw: an alternate major key (Uber Fleshdoom)"
   },
   "42": {
    "looks": "pale horn or tusk",
@@ -82,7 +84,8 @@
    "use": "Strange Device (Adria's errand item)"
   },
   "49": {
-   "looks": "brown leather scrap"
+   "looks": "brown leather scrap",
+   "use": "Scrap of Hide: an alternate minor key (Na-Krul)"
   },
   "52": {
    "looks": "brown flask",

@@ -590,6 +590,38 @@
    "note": "a major key, dropped by Uber Lazarus (owner, 2026-12-02); the three, transmuted in the Horadric Cube in Tristram on Hell difficulty, open Burning Tristram"
   },
   {
+   "code": "dh1",
+   "name": "Crimson Scroll",
+   "picture": 2,
+   "type": "ques",
+   "quest": "Q_UBERS",
+   "note": "an alternate minor key, dropped by the Hork Demon on Hell difficulty, every game (owner, 2026-12-02: Hellfire's bosses drop their own keys; picture 2, the red-ribboned scroll); name ours"
+  },
+  {
+   "code": "dh2",
+   "name": "Azure Scroll",
+   "picture": 3,
+   "type": "ques",
+   "quest": "Q_UBERS",
+   "note": "an alternate minor key, dropped by the Defiler on Hell difficulty, every game (owner, 2026-12-02; picture 3, the blue-ribboned scroll); name ours"
+  },
+  {
+   "code": "dh3",
+   "name": "Scrap of Hide",
+   "picture": 49,
+   "type": "ques",
+   "quest": "Q_UBERS",
+   "note": "an alternate minor key, dropped by Na-Krul on Hell difficulty, every game (owner, 2026-12-02; picture 49, the brown leather scrap); name ours. The three, transmuted in the Horadric Cube in Tristram, open a random portal to Uber Horazon, Uber Fleshdoom or Uber Defiler"
+  },
+  {
+   "code": "dk2",
+   "name": "Golden Claw",
+   "picture": 41,
+   "type": "ques",
+   "quest": "Q_UBERS",
+   "note": "an alternate major key, dropped by Uber Fleshdoom (owner, 2026-12-02: picture 41, the gold clawed glove); name ours. With Uber Horazon's and Uber Defiler's (pictures still to be chosen: 16 and 42 stay with Adria's potion and the Beast's Horn, owner, 2026-12-02), transmuted in Tristram, they open the alternate fight"
+  },
+  {
    "code": "dav",
    "name": "Strange Device",
    "picture": 48,
@@ -828,7 +860,7 @@
     "The lesser Übers: Uber Red Vex and Uber Black Jade together, the last of the two to die dropping the Red Jewelled Orb (dj1); Uber Lachdanan, the Blue Jewelled Cube (dj2); Uber Lazarus, the Orange Jewelled Pyramid (dj3). These are the major keys.",
     "A complete set of the three major keys, transmuted in the Horadric Cube while in Tristram on Hell difficulty, opens the final portal to Burning Tristram, where Infernal Diablo, Uber Butcher and Uber Leoric wait together.",
     "Key sets cross over (owner, 2026-12-02): Diablo II's three keys (Terror, Hate, Destruction), transmuted in Tristram, open these lesser portals too, and the three gold keys transmuted in Harrogath open Diablo II's own (Lilith, Uber Duriel, Uber Izual). A set must be whole and of one game: never mixed.",
-    "The alternate fight (owner, 2026-12-02), the same way with keys of its own: Hellfire's bosses, the Hork Demon, the Defiler and Na-Krul, drop the alternate minor keys on Hell difficulty; a whole set, transmuted in the Horadric Cube in Tristram, opens a random portal to one of three lesser Übers, Uber Horazon (in Diablo I's unused hall with a stone circle in the middle, rnd1.dun), Uber Fleshdoom and Uber Defiler, never the same twice in a game. They drop the alternate major keys, Diablo I's unused pictures 16 (Uber Horazon), 41 (Uber Fleshdoom) and 42 (Uber Defiler) (owner, 2026-12-02); the three transmuted in Tristram open the alternate fight, Uber Izual, Uber Andariel and Uber Na-Krul together. Its reward and place, and the alternate minor keys' pictures, are still to be decided."
+    "The alternate fight (owner, 2026-12-02), the same way with keys of its own: Hellfire's bosses, the Hork Demon, the Defiler and Na-Krul, drop the alternate minor keys on Hell difficulty; a whole set, transmuted in the Horadric Cube in Tristram, opens a random portal to one of three lesser Übers, Uber Horazon (in Diablo I's unused hall with a stone circle in the middle, rnd1.dun), Uber Fleshdoom and Uber Defiler, never the same twice in a game. They drop the alternate major keys: Uber Fleshdoom the Golden Claw (picture 41), Uber Horazon and Uber Defiler keys whose pictures are still to be chosen (16 and 42 stay with the errands, owner, 2026-12-02); the three transmuted in Tristram open the alternate fight, Uber Izual, Uber Andariel and Uber Na-Krul together. The alternate minor keys are the Crimson Scroll (Hork Demon), the Azure Scroll (the Defiler) and the Scrap of Hide (Na-Krul), pictures 2, 3 and 49 (owner, 2026-12-02). Its reward and place are still to be decided."
    ],
    "done": "Infernal Diablo, Uber Butcher and Uber Leoric dead in Burning Tristram; Infernal Diablo drops the Hellfire Torch, as Diablo II's Uber Diablo does (with the Darkening's classes in its random class, rules/darkening/classes.json torch). The alternate fight's reward is still to be decided.",
    "reward": [
@@ -939,13 +971,27 @@
        "The Defiler",
        "Na-Krul"
       ],
-      "minor_pictures": "still to be chosen",
-      "major_pictures": {
-       "Uber Horazon": 16,
-       "Uber Fleshdoom": 41,
-       "Uber Defiler": 42
+      "minor_pictures": {
+       "Hork Demon": 2,
+       "The Defiler": 3,
+       "Na-Krul": 49
       },
-      "about": "Hellfire's bosses drop their own keys (owner, 2026-12-02); the cube in Tristram tells the two tracks apart by the keys put in."
+      "major_pictures": {
+       "Uber Fleshdoom": 41,
+       "Uber Horazon": "to be chosen",
+       "Uber Defiler": "to be chosen"
+      },
+      "about": "Hellfire's bosses drop their own keys (owner, 2026-12-02); the cube in Tristram tells the two tracks apart by the keys put in.",
+      "minor": [
+       "dh1",
+       "dh2",
+       "dh3"
+      ],
+      "major": [
+       "(Uber Horazon's, picture to be chosen)",
+       "dk2",
+       "(Uber Defiler's, picture to be chosen)"
+      ]
      }
     },
     "lairs": [
