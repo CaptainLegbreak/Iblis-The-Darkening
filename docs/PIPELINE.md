@@ -9,11 +9,11 @@ player's files (tables and text may be committed, art and sound never). The tabl
 into `mod/` (`tools/freeze.py`) and are now the source: players build with `tools/build.py` from `mod/` and their
 converted art and sound, and the steps below are the maintainers' record of how the tables were first made. A build
 from `mod/` was checked against the pipeline's own pack: identical, file for file, but for the four files that now
-carry the Hellfire mark. Hellfire switch: its quests (8), cut quest (the Trader), monsters (35, Na-Krul, the Defiler
-and the Hork Demon included, and Uber Defiler and Uber Na-Krul) and townsfolk (Lester, Celia, the Complete Nut) are
-marked `hellfire`; off, the game leaves them out (`game_rules.hellfire`, darkening:hellfire-switch). Fleshdoom is not
-marked: he is Diablo I's cut content, though he is drawn with Hellfire's Flesh Thing, so a player without Hellfire's
-files cannot draw him. The cut lines' transcribed words are now in `mod/darkening/cut_quest_speech.txt` and the
+carry the Hellfire mark. Hellfire switch (owner, 2026-12-03): its quests (8), cut quest (the
+Trader), townsfolk (Lester, Celia, the Complete Nut) and places (the Hive and the Crypt, 8 levels; the Uber bosses'
+Hellfire arenas, marked in the rules until they have level rows) are marked `hellfire`; off, the game leaves them out
+(`game_rules.hellfire`, darkening:hellfire-switch). Its monsters, the Monk, spells, items and shrines stay. Fleshdoom is
+drawn with Hellfire's Flesh Thing, so a player without Hellfire's files cannot draw him. The cut lines' transcribed words are now in `mod/darkening/cut_quest_speech.txt` and the
 strings (this replaces keeping them only in the owner's work folder).
 ## What becomes what
 

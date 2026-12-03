@@ -5,11 +5,11 @@
 
 The mod's tables, text and settings are the mod's own and live in mod/ (owner, 2026-12-03). Players never run
 the table tools: they build from mod/ and their own game files' art and sound (tools/build.py). This tool copies
-a finished pack's tables into mod/ and marks what is Hellfire's, so the game can switch Hellfire off:
+a finished pack's tables into mod/ and marks what Hellfire's switch turns off (owner, 2026-12-03: its quests,
+townsfolk and places; its monsters, the Monk, spells and items stay):
 
-- monsters: a row is Hellfire's when its monster or unique exists only in Hellfire; a restored cut monster only when
-  it is made from one of Hellfire's bosses (Fleshdoom, drawn with Hellfire's Flesh Thing, is Diablo I's own cut
-  content) (monstats.darkening.txt, column hellfire);
+- places: the levels of Hellfire's tilesets, the Hive and the Crypt (levels.darkening.txt, column hellfire); the
+  Uber bosses' Hellfire arenas carry the mark in the rules until they have level rows;
 - townsfolk: those pack.json's game_rules.hellfire names (towners.txt, column hellfire);
 - quests: Hellfire's own (quests.txt already says) and the cut quests marked "hellfire" in the rules
   (cut_quests.txt, column hellfire).
@@ -60,7 +60,6 @@ def names(path, col="name"):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--pack", default="out/pack/darkening")
-    ap.add_argument("--tables", default="out/tables", help="layer 1 tables of both games (to tell Hellfire's apart)")
     ap.add_argument("--rules", default=os.path.join(HERE, "..", "rules"))
     ap.add_argument("--into", default=os.path.join(HERE, "..", "mod"))
     a = ap.parse_args()
@@ -74,41 +73,17 @@ def main():
     manifest = json.load(open(os.path.join(a.pack, "manifest.json"), encoding="utf-8"))
     manifest.pop("assets", None)
 
-    # what only Hellfire has
-    d1, hf = os.path.join(a.tables, "diablo"), os.path.join(a.tables, "hellfire")
-    hf_mon = (names(os.path.join(hf, "monsters.tsv")) - names(os.path.join(d1, "monsters.tsv"))) | \
-             (names(os.path.join(hf, "unique_monsters.tsv")) - names(os.path.join(d1, "unique_monsters.tsv")))
-    hf_uniq = names(os.path.join(hf, "unique_monsters.tsv")) - names(os.path.join(d1, "unique_monsters.tsv"))
+    # what Hellfire's switch turns off
     R = json.load(open(os.path.join(a.rules, "pack.json"), encoding="utf-8"))
     hf_town = set(R["game_rules"]["hellfire"]["townsfolk"])  # Diablo's own list leaves out Wirt, so it is named
 
-    # monsters
-    mh, mrows = read(os.path.join(a.into, "excel", "monstats.txt"))
-    base_of = {}
+    # Hellfire's places: the levels of its tilesets (rules/levels.json marks them)
+    L = json.load(open(os.path.join(a.rules, "levels.json"), encoding="utf-8"))
+    hf_tiles = {d["tileset"] for d in L.get("areas", []) if isinstance(d, dict) and d.get("hellfire")}
+    lh, lrows = read(os.path.join(a.into, "excel", "levels.darkening.txt"))
+    column(lh, lrows, "hellfire", ["1" if r[lh.index("d1Tileset")] in hf_tiles else "" for r in lrows])
+    write(os.path.join(a.into, "excel", "levels.darkening.txt"), lh, lrows)
     cq = json.load(open(os.path.join(a.rules, "darkening", "cut_quests.json"), encoding="utf-8"))
-    hf_cut_mon = set()
-    for m in cq.get("monsters", []):
-        base_of[m["name"]] = m["base"]
-        if m.get("hellfire"):
-            hf_cut_mon.add(m["name"])
-    uniq_base = {}
-    uh, urows = read(os.path.join(hf, "unique_monsters.tsv"))
-    th, trows = read(os.path.join(hf, "monsters.tsv"))
-    for r in urows:
-        t = r[uh.index("type")]
-        if t.isdigit() and int(t) < len(trows):
-            uniq_base[r[uh.index("name")]] = trows[int(t)][th.index("name")]
-    tag = {}
-    for r in mrows:
-        name = r[mh.index("NameStr")]
-        if name in base_of:  # a restored monster is Hellfire's when the rules say so or it is made from a Hellfire boss
-            hellfire = name in hf_cut_mon or base_of[name] in hf_uniq
-        else:
-            hellfire = name in hf_mon or uniq_base.get(name) in hf_mon
-        tag[r[mh.index("Id")]] = "1" if hellfire else ""
-    sh, srows = read(os.path.join(a.into, "excel", "monstats.darkening.txt"))
-    column(sh, srows, "hellfire", [tag.get(r[sh.index("Id")], "") for r in srows])
-    write(os.path.join(a.into, "excel", "monstats.darkening.txt"), sh, srows)
 
     # townsfolk
     th2, trows2 = read(os.path.join(a.into, "darkening", "towners.txt"))
@@ -127,14 +102,13 @@ def main():
     json.dump(manifest, open(os.path.join(a.into, "manifest.json"), "w", encoding="utf-8"), indent=1,
               ensure_ascii=False)
 
-    n_mon = sum(1 for v in tag.values() if v)
+    n_lvl = sum(1 for r in lrows if r[lh.index("hellfire")] == "1")
     n_town = sum(1 for r in trows2 if r[-1] == "1" or r[th2.index("hellfire")] == "1")
     n_q = sum(1 for r in qrows if r[qh.index("hellfire")] == "1")
     n_cut = sum(1 for r in crows if r[ch.index("hellfire")] == "1")
-    print("mod/ frozen: %d tables; Hellfire's: %d monsters, %d townsfolk, %d quests, %d cut quests" % (
+    print("mod/ frozen: %d tables; Hellfire's: %d levels, %d townsfolk, %d quests, %d cut quests" % (
         len(os.listdir(os.path.join(a.into, "excel"))) + len(os.listdir(os.path.join(a.into, "darkening"))),
-        n_mon, n_town, n_q, n_cut))
-    print("  monsters: " + ", ".join(sorted(m for m, v in tag.items() if v)))
+        n_lvl, n_town, n_q, n_cut))
 
 
 if __name__ == "__main__":

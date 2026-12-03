@@ -235,8 +235,7 @@
     45
    ],
    "anchor": "uberizual",
-   "about": "One of the alternate fight's trio (owner, 2026-12-02): Hellfire's Defiler, the Hive's last boss, with Diablo II's Uber Izual's values.",
-   "hellfire": true
+   "about": "One of the alternate fight's trio (owner, 2026-12-02): Hellfire's Defiler, the Hive's last boss, with Diablo II's Uber Izual's values."
   },
   {
    "quest": "Q_UBERS",
@@ -738,7 +737,8 @@
    "tileset": "crypt",
    "dlvl": 0,
    "quest": "Q_UBERS",
-   "use": "Ours (owner, 2026-12-02): an underground temple room, unearthed once the character has killed both Na-Krul and Diablo on Hell difficulty; there, as Tristram is for the base game's Übers, the Horadric Cube opens the Hellfire track's portals. No map: one pillared hall in Hellfire's Crypt tiles, with an altar at its heart, and no monsters, a safe place like Diablo II's Harrogath. Its way (ours): the ground in Tristram's graveyard, beside the Crypt's entrance, falls in to show stairs down, and stays open for that character. Its name is ours."
+   "use": "Ours (owner, 2026-12-02): an underground temple room, unearthed once the character has killed both Na-Krul and Diablo on Hell difficulty; there, as Tristram is for the base game's Übers, the Horadric Cube opens the Hellfire track's portals. No map: one pillared hall in Hellfire's Crypt tiles, with an altar at its heart, and no monsters, a safe place like Diablo II's Harrogath. Its way (ours): the ground in Tristram's graveyard, beside the Crypt's entrance, falls in to show stairs down, and stays open for that character. Its name is ours.",
+   "hellfire": true
   },
   {
    "dun": "levels\\l1data\\rnd1.dun",
@@ -746,7 +746,8 @@
    "tileset": "cathedral",
    "dlvl": 14,
    "quest": "Q_UBERS",
-   "use": "Ours (owner, 2026-12-02): where Uber Horazon is fought, one of the alternate fight's lesser Übers. Diablo I's unused hall with a stone circle in the middle and four dark pits around it (rnd1.dun), as the owner picked it. Its name is ours."
+   "use": "Ours (owner, 2026-12-02): where Uber Horazon is fought, one of the alternate fight's lesser Übers. Diablo I's unused hall with a stone circle in the middle and four dark pits around it (rnd1.dun), as the owner picked it. Its name is ours.",
+   "hellfire": true
   },
   {
    "dun": "",
@@ -754,7 +755,8 @@
    "tileset": "crypt",
    "dlvl": 24,
    "quest": "Q_UBERS",
-   "use": "Ours (owner, 2026-12-02): the Hellfire track's final fight, through the portal the three Hellfire major keys open in the Sunken Temple. Na-Krul's prison from the bottom of Hellfire's Crypt (its set piece, the room he was sealed in), made larger and set on fire: Diablo I's flames over Hellfire's Crypt tiles, under a fire palette of our own, as Burning Tristram is the town on fire. Hellfire ships no map file for it (checked 2026-12-03: hellfire.mpq's Crypt has no .dun files at all); its generator builds Na-Krul's room from a layout inside hellfire.exe, so the Burning Prison is built from that layout, read from the player's own program at build time as the interface text is. Its name is ours."
+   "use": "Ours (owner, 2026-12-02): the Hellfire track's final fight, through the portal the three Hellfire major keys open in the Sunken Temple. Na-Krul's prison from the bottom of Hellfire's Crypt (its set piece, the room he was sealed in), made larger and set on fire: Diablo I's flames over Hellfire's Crypt tiles, under a fire palette of our own, as Burning Tristram is the town on fire. Hellfire ships no map file for it (checked 2026-12-03: hellfire.mpq's Crypt has no .dun files at all); its generator builds Na-Krul's room from a layout inside hellfire.exe, so the Burning Prison is built from that layout, read from the player's own program at build time as the interface text is. Its name is ours.",
+   "hellfire": true
   }
  ],
  "quests": [

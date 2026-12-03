@@ -14,9 +14,10 @@ tables: monsters, items, skills, quests, shops, levels, strings and the pack's m
 converted on the player's machine. The repository holds no art, sound or video (owner, 2026-12-03: tables and text
 yes, art and sound never); `out/` and every archive and asset extension are git-ignored for that reason.
 
-**Hellfire can be switched off.** Its quests, monsters and townsfolk carry a `hellfire` mark in the tables
-(`monstats.darkening.txt`, `towners.txt`, `quests.txt`, `cut_quests.txt`); the game leaves them out when the switch is
-off (the host's setting in multiplayer). A player without Hellfire's files gets it switched off; the Monk's art is in
+**Hellfire can be switched off.** Its quests, townsfolk and places (the Hive, the Crypt and the Uber bosses' Hellfire
+arenas) carry a `hellfire` mark in the tables (`levels.darkening.txt`, `towners.txt`, `quests.txt`, `cut_quests.txt`);
+the game leaves them out when the switch is off (the host's setting in multiplayer). Its monsters, the Monk, spells,
+items and shrines stay. A player without Hellfire's files gets it switched off; the Monk's art is in
 `hfmonk.mpq`, so such a player has no Monk.
 
 ## Layout

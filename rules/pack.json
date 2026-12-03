@@ -263,15 +263,22 @@
       "default": "on",
       "covers": [
         "quests",
-        "monsters",
-        "townsfolk"
+        "townsfolk",
+        "places"
       ],
-      "about": "Hellfire can be switched on and off (owner, 2026-12-03): off, its quests, monsters and townsfolk (Lester, Celia, the Complete Nut) are left out of the game; nothing else changes. The rows are marked by a hellfire column: monstats.darkening.txt, towners.txt, quests.txt, cut_quests.txt. With its quests off, the Hive and the Crypt are never opened and the Uber bosses' Hellfire track (which needs Na-Krul dead) never starts. It is forced off for a player without Hellfire's files, whose build has no Hellfire art. Multiplayer: the host's setting holds. Classes, skills and items are not part of it; the Monk's art is in Hellfire's files (hfmonk.mpq), so a player without them has no Monk.",
+      "about": "Hellfire can be switched off (owner, 2026-12-03): its quests, its townsfolk (Lester, Celia, the Complete Nut) and its places are left out: the Hive and the Crypt, and the Uber bosses' Hellfire arenas (the Sunken Temple, Horazon's Hall, the Burning Prison), so the Hellfire Uber track never opens. Everything else stays: Hellfire's monsters, the Monk and his spells, the Hellfire spells in the trees and the book, its items and shrines. The rows are marked by a hellfire column: levels.darkening.txt, towners.txt, quests.txt, cut_quests.txt. It is forced off for a player without Hellfire's files, whose build has no Hellfire art; the Monk's art is in hfmonk.mpq, so such a player has no Monk. Multiplayer: the host's setting holds.",
       "engine": "darkening:hellfire-switch",
       "townsfolk": [
         "TOWN_FARMER",
         "TOWN_COWFARM",
         "TOWN_GIRL"
+      ],
+      "places": [
+        "the Hive",
+        "the Crypt",
+        "the Sunken Temple",
+        "Horazon's Hall",
+        "the Burning Prison"
       ]
     }
   },
