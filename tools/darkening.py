@@ -374,6 +374,16 @@ def cmd_uniques(a):
             r = {"index": name, "version": 100, "enabled": 1, "rarity": 1, "lvl": c["lvl"], "lvl req": c["lvl req"],
                  "code": c["code"], "carry1": 1, "cost mult": 3, "cost add": 5000, "dropsound": "item_gem",
                  "dropsfxframe": 12, "usesound": "item_gem", "darkeningFrom": "uber reward", "darkeningDropFrom": c["from"]}
+            if c.get("invfile"):  # one of Diablo II's own pictures, named, not copied
+                r["invfile"] = c["invfile"]
+            if c.get("flippyfile"):
+                r["flippyfile"] = c["flippyfile"]
+            if c.get("d1_picture") is not None:  # a Diablo I picture, written like the key items'
+                import translate_items as ti
+                irules = json.load(open(os.path.join(a.rules, "items.json"), encoding="utf-8"))
+                frame = c["d1_picture"] + 12
+                ti.write_pictures(a.objcurs, {frame}, a.pictures, irules)
+                r["invfile"], r["d1InvFrame"] = ti.inv_name(irules, frame), frame
             for k, p in enumerate(c["props"], 1):
                 r["prop%d" % k], r["par%d" % k], r["min%d" % k], r["max%d" % k] = p["prop"], p.get("par", ""), p["min"], p["max"]
             rows.append(r)
@@ -683,6 +693,8 @@ def main():
     u = sub.add_parser("uniques")
     u.add_argument("--tables", default="out/d2/tables", help="layer 2 tables")
     u.add_argument("--rules", default=os.path.join(HERE, "..", "rules"))
+    u.add_argument("--objcurs", default="out/d2/data/inv", help="the converted inventory pictures")
+    u.add_argument("--pictures", default="out/d2", help="where darkening\\inv\\*.dc6 go")
     u.add_argument("--out", default="out/d2/mod")
     b = sub.add_parser("books")
     b.add_argument("--game", default="hellfire", choices=("diablo", "hellfire"))
