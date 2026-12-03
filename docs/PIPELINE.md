@@ -3,6 +3,18 @@
 How the player's Diablo I and Hellfire files become content Iblis Engine can load. Everything here runs on the
 player's machine; nothing it produces is committed (README, "No game files").
 
+
+**The mod's own tables (owner, 2026-12-03).** The mod is code, tables and text; only art and sound come from the
+player's files (tables and text may be committed, art and sound never). The tables this pipeline made were frozen
+into `mod/` (`tools/freeze.py`) and are now the source: players build with `tools/build.py` from `mod/` and their
+converted art and sound, and the steps below are the maintainers' record of how the tables were first made. A build
+from `mod/` was checked against the pipeline's own pack: identical, file for file, but for the four files that now
+carry the Hellfire mark. Hellfire switch: its quests (8), cut quest (the Trader), monsters (35, Na-Krul, the Defiler
+and the Hork Demon included, and Uber Defiler and Uber Na-Krul) and townsfolk (Lester, Celia, the Complete Nut) are
+marked `hellfire`; off, the game leaves them out (`game_rules.hellfire`, darkening:hellfire-switch). Fleshdoom is not
+marked: he is Diablo I's cut content, though he is drawn with Hellfire's Flesh Thing, so a player without Hellfire's
+files cannot draw him. The cut lines' transcribed words are now in `mod/darkening/cut_quest_speech.txt` and the
+strings (this replaces keeping them only in the owner's work folder).
 ## What becomes what
 
 | Diablo I | Iblis Engine (Diablo II formats) | Notes |

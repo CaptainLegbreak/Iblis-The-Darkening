@@ -1,0 +1,102 @@
+skill	skill	charclass	tree	bookOrder
+darkening:Rage	darkening:Rage	dwr	Arms	
+darkening:Weapon Training	darkening:Weapon Training	dwr	Arms	
+darkening:Overlord's Blow	darkening:Overlord's Blow	dwr	Arms	
+darkening:Cleaver Frenzy	darkening:Cleaver Frenzy	dwr	Arms	
+darkening:Horned Charge	darkening:Horned Charge	dwr	Arms	
+darkening:Berserk	darkening:Berserk	dwr	Arms	
+darkening:Sunder	darkening:Sunder	dwr	Arms	
+darkening:Arsenal	darkening:Arsenal	dwr	Arms	
+darkening:Weapon Master	darkening:Weapon Master	dwr	Arms	
+darkening:Butcher's Reckoning	darkening:Butcher's Reckoning	dwr	Arms	
+darkening:Shield Wall	darkening:Shield Wall	dwr	Bulwark	
+darkening:Shield Glare	darkening:Shield Glare	dwr	Bulwark	
+darkening:Item Repair	darkening:Item Repair	dwr	Bulwark	
+darkening:Stone Skin	darkening:Stone Skin	dwr	Bulwark	
+darkening:Reflect	darkening:Reflect	dwr	Bulwark	
+darkening:Etherealize	darkening:Etherealize	dwr	Bulwark	
+darkening:Challenge	darkening:Challenge	dwr	Bulwark	
+darkening:Guardian	darkening:Guardian	dwr	Bulwark	
+darkening:Veteran	darkening:Veteran	dwr	Bulwark	
+darkening:Ricochet Shield	darkening:Ricochet Shield	dwr	Bulwark	
+darkening:Bastion	darkening:Bastion	dwr	Bulwark	
+darkening:Trap Disarm	darkening:Trap Disarm	drg	Traps	
+darkening:Sprung	darkening:Sprung	drg	Traps	
+darkening:Rune of Fire	darkening:Rune of Fire	drg	Traps	
+darkening:Lightning Wall	darkening:Lightning Wall	drg	Traps	
+darkening:Rune of Light	darkening:Rune of Light	drg	Traps	
+darkening:Telekinesis	darkening:Telekinesis	drg	Traps	
+darkening:Rune of Stone	darkening:Rune of Stone	drg	Traps	
+darkening:Ring of Fire	darkening:Ring of Fire	drg	Traps	
+darkening:Rune of Nova	darkening:Rune of Nova	drg	Traps	
+darkening:Rune of Immolation	darkening:Rune of Immolation	drg	Traps	
+darkening:Steady Aim	darkening:Steady Aim	drg	Marksman	
+darkening:Infravision	darkening:Infravision	drg	Marksman	
+darkening:Goat Volley	darkening:Goat Volley	drg	Marksman	
+darkening:Oil Coating	darkening:Oil Coating	drg	Marksman	
+darkening:Pinning Shot	darkening:Pinning Shot	drg	Marksman	
+darkening:Unseen	darkening:Unseen	drg	Marksman	
+darkening:Quickdraw	darkening:Quickdraw	drg	Marksman	
+darkening:Point Blank	darkening:Point Blank	drg	Marksman	
+darkening:Tripwire Shot	darkening:Tripwire Shot	drg	Marksman	
+darkening:Deadeye	darkening:Deadeye	drg	Marksman	
+darkening:Identify	darkening:Identify	dsr	Lore	
+darkening:Mana Shield	darkening:Mana Shield	dsr	Lore	
+darkening:Staff Recharge	darkening:Staff Recharge	dsr	Lore	
+darkening:Phasing	darkening:Phasing	dsr	Lore	
+darkening:Staff Lore	darkening:Staff Lore	dsr	Lore	
+darkening:Teleport	darkening:Teleport	dsr	Lore	
+darkening:Spell Memory	darkening:Spell Memory	dsr	Lore	
+darkening:Warp	darkening:Warp	dsr	Lore	
+darkening:Enchantment	darkening:Enchantment	dsr	Lore	
+darkening:Jester's Gambit	darkening:Jester's Gambit	dsr	Lore	
+darkening:Arcane Form	darkening:Arcane Form	dsr	Lore	
+darkening:Magma Spit	darkening:Magma Spit	dsr	Arcana	
+darkening:Mind Mace	darkening:Mind Mace	dsr	Arcana	
+darkening:Stone Curse	darkening:Stone Curse	dsr	Arcana	
+darkening:Lich Orb	darkening:Lich Orb	dsr	Arcana	
+darkening:Elemental	darkening:Elemental	dsr	Arcana	
+darkening:Firebat Swarm	darkening:Firebat Swarm	dsr	Arcana	
+darkening:Sentinel	darkening:Sentinel	dsr	Arcana	
+darkening:Golem	darkening:Golem	dsr	Arcana	
+darkening:Searing Ray	darkening:Searing Ray	dsr	Arcana	
+darkening:Void Rift	darkening:Void Rift	dsr	Arcana	
+darkening:Familiar	darkening:Familiar	dsr	Arcana	
+darkening:Doom Serpents	darkening:Doom Serpents	dsr	Arcana	
+darkening:Search	darkening:Search	dmk	Seeker	
+darkening:Healing	darkening:Healing	dmk	Seeker	
+darkening:Heal Other	darkening:Heal Other	dmk	Seeker	
+darkening:Holy Bolt	darkening:Holy Bolt	dmk	Seeker	
+darkening:Hidden Paths	darkening:Hidden Paths	dmk	Seeker	
+darkening:Mana	darkening:Mana	dmk	Seeker	
+darkening:Resurrect	darkening:Resurrect	dmk	Seeker	
+darkening:the Magi	darkening:the Magi	dmk	Seeker	
+darkening:Serenity	darkening:Serenity	dmk	Seeker	
+darkening:Epiphany	darkening:Epiphany	dmk	Seeker	
+darkening:Open Hand	darkening:Open Hand	dmk	Fists	
+darkening:Sweeping Palm	darkening:Sweeping Palm	dmk	Fists	
+darkening:Storm Palm	darkening:Storm Palm	dmk	Fists	
+darkening:Flurry	darkening:Flurry	dmk	Fists	
+darkening:Acid Touch	darkening:Acid Touch	dmk	Fists	
+darkening:Flash	darkening:Flash	dmk	Fists	
+darkening:Bursting Palm	darkening:Bursting Palm	dmk	Fists	
+darkening:Cyclone Palm	darkening:Cyclone Palm	dmk	Fists	
+darkening:Bell of Light	darkening:Bell of Light	dmk	Fists	
+darkening:Spirit of the Order	darkening:Spirit of the Order	dmk	Fists	
+darkening:Blood Boil	darkening:Blood Boil		Spellbook	1
+darkening:Charged Bolt	darkening:Charged Bolt		Spellbook	2
+darkening:Firebolt	darkening:Firebolt		Spellbook	3
+darkening:Fire Wall	darkening:Fire Wall		Spellbook	4
+darkening:Inferno	darkening:Inferno		Spellbook	5
+darkening:Lightning	darkening:Lightning		Spellbook	6
+darkening:Town Portal	darkening:Town Portal		Spellbook	7
+darkening:Blood Ritual	darkening:Blood Ritual		Spellbook	8
+darkening:Bone Spirit	darkening:Bone Spirit		Spellbook	9
+darkening:Chain Lightning	darkening:Chain Lightning		Spellbook	10
+darkening:Fireball	darkening:Fireball		Spellbook	11
+darkening:Flame Wave	darkening:Flame Wave		Spellbook	12
+darkening:Invisibility	darkening:Invisibility		Spellbook	13
+darkening:Blood Star	darkening:Blood Star		Spellbook	14
+darkening:Immolation	darkening:Immolation		Spellbook	15
+darkening:Nova	darkening:Nova		Spellbook	16
+darkening:Apocalypse	darkening:Apocalypse		Spellbook	17

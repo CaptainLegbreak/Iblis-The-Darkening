@@ -1,0 +1,87 @@
+Name	version	spawnable	rare	level	maxlevel	levelreq	classspecific	class	classlevelreq	frequency	group	mod1code	mod1param	mod1min	mod1max	mod2code	mod2param	mod2min	mod2max	mod3code	mod3param	mod3min	mod3max	transform	transformcolor	itype1	itype2	itype3	itype4	itype5	itype6	itype7	etype1	etype2	etype3	etype4	etype5	divide	multiply	add
+Tin	100	1	0	12		0				1	1000	att		-40	-24											ring	amul	miss	mele				staf							
+Brass	100	1	0	11		0				1	1000	att		-20	-4											ring	amul	miss	mele				staf							
+Bronze	100	1	1	4		3				8	1001	att		28	42											ring	amul	miss	mele				staf							
+Iron	100	1	1	14		10				7	1001	att		73	87											ring	amul	miss	mele				staf							
+Steel	100	1	1	24		18				6	1001	att		118	132											ring	amul	miss	mele				staf							
+Silver	100	1	1	12		9				7	1001	att		61	80											ring	amul	miss	mele				staf							
+Gold	100	1	1	17		12				6	1001	att		81	100											ring	amul	miss	mele				staf							
+Platinum	100	1	1	22		16				6	1001	att		101	120											miss	mele						staf							
+Mithril	100	1	1	32		24				5	1001	att		164	240											miss	mele						staf							
+Meteoric	100	1	1	27		20				5	1001	att		121	150											miss	mele						staf							
+Weird	100	1	1	37		27				4	1001	att		301	450											miss	mele						staf							
+Strange	100	1	1	32		24				5	1001	att		151	300											miss	mele						staf							
+Useless	100	1	0	13		0				1	1002	dmg%		-100	-100											miss	staf	mele												
+Bent	100	1	0	12		0				1	1002	dmg%		-75	-50											miss	staf	mele												
+Weak	100	1	0	11		0				1	1002	dmg%		-45	-25											miss	staf	mele												
+Jagged	100	1	1	6		4				9	1003	dmg%		20	35											miss	staf	mele												
+Deadly	100	1	1	14		10				8	1003	dmg%		36	50											miss	staf	mele												
+Heavy	100	1	1	20		15				7	1003	dmg%		51	65											miss	staf	mele												
+Vicious	100	1	1	26		19				7	1003	dmg%		66	80											miss	staf	mele												
+Brutal	100	1	1	30		23				6	1003	dmg%		81	95											miss	staf	mele												
+Massive	100	1	1	34		26				6	1003	dmg%		96	110											miss	staf	mele												
+Savage	100	1	1	36		28				6	1003	dmg%		111	125											miss	mele						staf							
+Ruthless	100	1	1	41		33				6	1003	dmg%		126	150											miss	mele						staf							
+Merciless	100	1	1	41		33				6	1003	dmg%		151	175											miss	mele						staf							
+Clumsy	100	1	0	13		0				1	1004	dmg%		-75	-50	att		-40	-24							miss	staf	mele												
+Dull	100	1	0	11		0				1	1004	dmg%		-45	-25	att		-20	-4							miss	staf	mele												
+Sharp	100	1	0	11		0				1	1005	dmg%		20	35	att		49	76							miss	staf	mele												
+Fine	100	1	1	14		10				8	1005	dmg%		36	50	att		21	48							miss	staf	mele												
+Warrior's	100	1	1	20		15				7	1005	dmg%		51	65	att		41	60							miss	staf	mele												
+Soldier's	100	1	1	26		19				7	1005	dmg%		66	80	att		61	80							staf	mele													
+Lord's	100	1	1	30		23				6	1005	dmg%		81	95	att		101	120							staf	mele													
+Knight's	100	1	1	34		26				6	1005	dmg%		96	110	att		81	100							staf	mele													
+Master's	100	1	1	36		28				6	1005	dmg%		111	125	att		151	250							staf	mele													
+Champion's	100	1	1	41		33				6	1005	dmg%		126	150	att		204	300							staf	mele													
+King's	100	1	1	41		33				6	1005	dmg%		151	175	att		121	150							staf	mele													
+Vulnerable	100	1	0	12		0				1	1006	ac%		-100	-51											shld	tors	helm												
+Rusted	100	1	0	11		0				1	1006	ac%		-50	-25											shld	tors	helm												
+Fine	100	1	1	4		3				0	1007	ac%		20	30											shld	tors	helm												
+Strong	100	1	1	9		6				0	1007	ac%		31	40											shld	tors	helm												
+Grand	100	1	1	21		15				0	1007	ac%		41	55											shld	tors	helm												
+Valiant	100	1	1	27		20				0	1007	ac%		56	70											shld	tors	helm												
+Glorious	100	1	1	34		25				0	1007	ac%		71	90											shld	tors	helm												
+Blessed	100	1	1	37		28				0	1007	ac%		91	110											shld	tors	helm												
+Saintly	100	1	1	39		30				0	1007	ac%		111	130											shld	tors	helm												
+Awesome	100	1	1	40		32				0	1007	ac%		131	150											shld	tors	helm												
+Holy	100	1	1	42		35				3	1007	ac%		151	170											shld	tors	helm												
+Godly	100	1	1	45		38				3	1007	ac%		171	200											shld	tors	helm												
+Red	100	1	1	12		9				4	1008	res-fire		10	20											ring	amul	miss	staf	mele	shld	tors								
+Crimson	100	1	1	18		13				3	1008	res-fire		21	30											ring	amul	miss	staf	mele	shld	tors								
+Crimson	100	1	1	25		18				3	1008	res-fire		31	40											ring	amul	miss	staf	mele	shld	tors								
+Garnet	100	1	1	32		23				3	1008	res-fire		41	50											ring	amul	miss	staf	mele	shld	tors								
+Ruby	100	1	1	39		28				3	1008	res-fire		51	60											ring	amul	miss	staf	mele	shld	tors								
+Blue	100	1	1	12		9				4	1009	res-ltng		10	20											ring	amul	miss	staf	mele	shld	tors								
+Azure	100	1	1	18		13				3	1009	res-ltng		21	30											ring	amul	miss	staf	mele	shld	tors								
+Lapis	100	1	1	25		18				3	1009	res-ltng		31	40											ring	amul	miss	staf	mele	shld	tors								
+Cobalt	100	1	1	32		23				3	1009	res-ltng		41	50											ring	amul	miss	staf	mele	shld	tors								
+Sapphire	100	1	1	39		28				3	1009	res-ltng		51	60											ring	amul	miss	staf	mele	shld	tors								
+White	100	1	1	13		10				1	1010	res-mag		10	20											ring	amul	miss	staf	mele	shld	tors								
+Pearl	100	1	1	17		13				1	1010	res-mag		21	30											ring	amul	miss	staf	mele	shld	tors								
+Ivory	100	1	1	20		15				1	1010	res-mag		31	40											ring	amul	miss	staf	mele	shld	tors								
+Crystal	100	1	1	23		17				1	1010	res-mag		41	50											ring	amul	miss	staf	mele	shld	tors								
+Diamond	100	1	1	26		20				1	1010	res-mag		51	60											ring	amul	miss	staf	mele	shld	tors								
+Topaz	100	1	1	28		21				5	1011	res-all		10	15											ring	amul	miss	staf	mele	shld	tors								
+Amber	100	1	1	39		31				4	1011	res-all		16	20											ring	amul	miss	staf	mele	shld	tors								
+Jade	100	1	1	50		42				4	1011	res-all		21	30											ring	amul	miss	staf	mele	shld	tors								
+Obsidian	100	1	1	69		59				4	1011	res-all		31	40											ring	amul	miss	staf	mele	shld	tors								
+Emerald	100	1	1	88		75				4	1011	res-all		41	50											miss	staf	mele	shld											
+Hyena's	100	1	0	13		0				1	1012	mana		-25	-11											ring	amul	staf												
+Frog's	100	1	0	11		0				1	1012	mana		-10	-1											ring	amul	staf												
+Spider's	100	1	1	14		10				3	1013	mana		10	15											ring	amul	staf												
+Raven's	100	1	1	14		10				3	1013	mana		15	20											ring	amul	staf												
+Snake's	100	1	1	20		15				2	1013	mana		21	30											ring	amul	staf												
+Serpent's	100	1	1	24		18				2	1013	mana		30	40											ring	amul	staf												
+Drake's	100	1	1	27		20				2	1013	mana		41	50											ring	amul	staf												
+Dragon's	100	1	1	30		22				2	1013	mana		51	60											ring	amul	staf												
+Wyrm's	100	1	1	35		27				2	1013	mana		61	80											staf														
+Hydra's	100	1	1	40		32				2	1013	mana		81	100											staf														
+Angel's	100	1	1	20		15				1	1014	skilltab	darkening:spellbook	1	1											staf														
+Arch-Angel's	100	1	1	26		20				1	1014	skilltab	darkening:spellbook	2	2											staf														
+Plentiful	100	1	1	13		10				1	1015	darkening:staff-charges		2	2											staf														
+Bountiful	100	1	1	16		12				1	1015	darkening:staff-charges		3	3											staf														
+Flaming	100	1	1	5		5				4	1016	dmg-fire		1	10											staf	mele													
+Lightning	100	1	1	7		7				4	1017	dmg-ltng		2	20											staf	mele													
+Jester's	100	1	1	15		11				1	1018	darkening:jesters		1	1											mele							staf							
+Crystalline	100	1	0	13		0				1	1019	dmg%		200	280	dur%		-70	-30							mele							staf							
+Doppelganger's	100	1	1	30		23				6	1020	dmg%		81	95	att		84	120	darkening:doppelganger		10	10			staf	mele													

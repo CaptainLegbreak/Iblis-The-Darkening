@@ -1,0 +1,144 @@
+index	version	enabled	ladder	rarity	nolimit	lvl	lvl req	code	*type	*uber	carry1	cost mult	cost add	chrtransform	invtransform	flippyfile	invfile	dropsound	dropsfxframe	usesound	prop1	par1	min1	max1	prop2	par2	min2	max2	prop3	par3	min3	max3	prop4	par4	min4	max4	prop5	par5	min5	max5	prop6	par6	min6	max6	prop7	par7	min7	max7	prop8	par8	min8	max8	prop9	par9	min9	max9	prop10	par10	min10	max10	prop11	par11	min11	max11	prop12	par12	min12	max12	*eol
+The Butcher's Cleaver	100	1		1		25	19	d06	Cleaver			5	8599								str		10	10	dmg-min		0	0	dmg-max		0	0	dur		0	0																																	
+The Undead Crown	100	1		1		51	44	e07	The Undead Crown			5	39227			darkening\flp\crownf					lifesteal		3	5	ac		-69	-69																																									
+Empyrean Band	100	1		1		18	12	d08	Empyrean Band			5	18848								all-stats		2	2	light		2	2	balance2		10	10	darkening:half-trap-damage		1	1																																	
+Optic Amulet	100	1		1		72	64	d0a	Optic Amulet			5	22971			darkening\flp\ring					light		2	2	res-ltng		20	20	red-dmg		1	1	enr		5	5																																	
+Ring of Truth	100	1		1		68	60	d0b	Ring of Truth			5	21440			darkening\flp\ring					hp		10	10	red-dmg		1	1	res-all		10	10																																					
+Heirloom Harlequin Crest	100	1		1		24	18	d0d	Harlequin Crest			5	9424			darkening\flp\helmut					ac		-3	-3	red-dmg		1	1	all-stats		2	2	hp		7	7	mana		7	7																													
+Heirloom Veil of Steel	100	1		1		81	73	f0e	Veil of Steel			5	150313								res-all		50	50	light		-2	-2	ac%		60	60	mana		-30	-30	str		15	15	vit		15	15	red-dmg		10	10																					
+Heirloom Arkaine's Valor	100	1		1		72	64	f1c	Arkaine's Valor			5	98952								ac		426	426	vit		10	10	red-dmg		3	3	balance2		30	30																																	
+Griswold's Edge	100	1		1		78	70	f1f	Griswold's Edge			5	98952								dmg-fire		1	10	att		100	100	swing2		20	20	knock		1	1	mana		20	20	hp		-20	-20																									
+Bovine Plate	100	1		1		8	2	d20	Bovine Plate			5	942								ac		345	345	indestruct		1	1	light		5	5	res-all		30	30	mana		-50	-50	skilltab	darkening:spellbook	-2	-2																									
+The Rift Bow	100	1		1		11	5	d8f	Short Bow			5	4241								darkening:random-arrow-speed		1	1	dmg-min		2	2	dmg-max		2	2	dex		-3	-3																																	
+The Needler	100	1		1		41	34	e8f	Short Bow			5	20968			darkening\flp\bow					att		200	200	dmg-min		0	0	dmg-max		-6	-6	swing2		20	20																																	
+The Celestial Bow	100	1		1		6	0	d91	Long Bow			5	2827			darkening\flp\bow					ease		-100	-100	dmg-min		2	2	dmg-max		2	2	ac		11	11																																	
+Deadly Hunter	100	1		1		40	33	e92	Composite Bow			5	20615			darkening\flp\bow					dmg-demon		200	200	att		80	80	enr		-5	-5																																					
+Bow of the Dead	100	1		1		20	14	d92	Composite Bow			5	5890			darkening\flp\bow					att		40	40	dex		4	4	vit		-3	-3	light		-2	-2	dur		-12	-12																													
+The Blackoak Bow	100	1		1		21	15	d91	Long Bow			5	5890								dex		10	10	vit		-10	-10	dmg%		50	50	light		-1	-1																																	
+Flamedart	100	1		1		46	39	e90	Hunter's Bow			5	33573								dmg-fire		0	0	dmg-fire		1	6	att		80	80	res-fire		40	40																																	
+Fleshstinger	100	1		1		48	41	e91	Long Bow			5	38874								dex		15	15	att		160	160	dmg%		80	80	dur%		6	6																																	
+Heirloom Windforce	100	1		1		77	69	f96	Long War Bow			5	88939			darkening\flp\bow					str		5	5	dmg%		200	200	knock		1	1	pierce		100	100																																	
+Heirloom Eaglehorn	100	1		1		80	72	f94	Long Battle Bow			5	100130			darkening\flp\bow					dex		20	20	att		200	200	dmg%		100	100	indestruct		1	1																																	
+Gonnagal's Dirk	100	1		1		35	28	e76	Dagger			5	16586			darkening\flp\swrdflip					dex		-5	-5	dmg-min		4	4	dmg-max		4	4	swing2		20	20	res-fire		25	25																													
+The Defender	100	1		1		13	7	d7c	Sabre			5	4712								ac		11	11	vit		5	5	att		-20	-20																																					
+Gryphons Claw	100	1		1		6	0	d78	Falchion			5	2356			darkening\flp\swrdflip					dmg%		100	100	enr		-2	-2	dex		-5	-5																																					
+Black Razor	100	1		1		15	9	d76	Dagger			5	4712			darkening\flp\swrdflip					dmg%		150	150	vit		2	2	dur		-9	-9																																					
+Gibbous Moon	100	1		1		34	27	e7e	Broad Sword			5	15691								all-stats		2	2	dmg%		25	25	mana		15	15	light		-3	-3																																	
+Ice Shank	100	1		1		32	25	e7d	Long Sword			5	12369								res-fire		40	40	dur		-20	-20	str		5	10																																					
+The Executioner's Blade	100	1		1		35	28	e78	Falchion			5	16680			darkening\flp\swrdflip					dmg%		150	150	hp		-10	-10	light		-1	-1	dur%		200	200																																	
+The Bonesaw	100	1		1		29	22	d7a	Claymore			5	10366								dmg-min		10	10	dmg-max		10	10	str		10	10	enr		-5	-5	dex		-5	-5	hp		10	10	mana		-10	-10																					
+Shadowhawk	100	1		1		45	38	e7e	Broad Sword			5	32395								light		-2	-2	lifesteal		5	5	att		60	60	res-all		5	5																																	
+Heirloom Wizardspike	100	1		1		43	36	e76	Dagger			5	30440			darkening\flp\swrdflip					enr		15	15	mana		35	35	att		100	100	res-all		15	15																																	
+Heirloom Lightsabre	100	1		1		49	42	e7c	Sabre			5	45117								light		2	2	dmg-ltng		1	10	att		80	80	res-ltng		50	50																																	
+The Falcon's Talon	100	1		1		37	30	e79	Scimitar			5	18535			darkening\flp\swrdflip					swing2		40	40	att		80	80	dmg%		-33	-33	dex		10	10																																	
+Inferno	100	1		1		74	66	f7d	Long Sword			5	81518								dmg-fire		2	12	light		3	3	mana		20	20	res-fire		80	80																																	
+Heirloom Doombringer	100	1		1		48	41	e7f	Bastard Sword			5	42997								att		100	100	dmg%		250	250	all-stats		-5	-5	hp		-25	-25	light		-2	-2																													
+The Grizzly	100	1		1		84	76	f80	Two-Handed Sword			5	117800			darkening\flp\swrdflip					str		20	20	vit		-5	-5	dmg%		200	200	knock		1	1	dur%		100	100																													
+Heirloom The Grandfather	100	1		1		95	87	f81	Great Sword			5	282249			darkening\flp\swrdflip					darkening:one-handed		1	1	all-stats		5	5	att		80	80	dmg%		70	70	hp		20	20																													
+The Mangler	100	1		1		23	17	d84	Large Axe			5	6715			darkening\flp\axe					dmg%		200	200	dex		-5	-5	enr		-5	-5	mana		-10	-10																																	
+Sharp Beak	100	1		1		25	19	d84	Large Axe			5	6715			darkening\flp\axe					hp		20	20	enr		-10	-10	mana		-10	-10																																					
+BloodSlayer	100	1		1		18	12	d85	Broad Axe			5	5890			darkening\flp\axe					dmg%		100	100	dmg-demon		200	200	all-stats		-5	-5	skilltab	darkening:spellbook	-1	-1																																	
+The Celestial Axe	100	1		1		46	39	e86	Battle Axe			5	33220								ease		-100	-100	att		60	60	hp		15	15	str		-15	-15																																	
+Wicked Axe	100	1		1		72	64	f84	Large Axe			5	73389			darkening\flp\axe					att		120	120	dex		10	10	vit		-10	-10	red-dmg		1	6	indestruct		1	1																													
+Stonecleaver	100	1		1		50	43	e85	Broad Axe			5	56308			darkening\flp\axe					hp		30	30	att		80	80	dmg%		50	50	res-ltng		40	40																																	
+Aguinara's Hatchet	100	1		1		51	44	e82	Small Axe			5	58429								skilltab	darkening:spellbook	1	1	enr		10	10	res-mag		80	80																																					
+Heirloom Hellslayer	100	1		1		52	45	e86	Battle Axe			5	61727								str		8	8	vit		8	8	dmg%		100	100	hp		25	25	mana		-25	-25																													
+Heirloom Messerschmidt's Reaver	100	1		1		90	82	f87	Great Axe			5	136648			darkening\flp\axe					dmg%		200	200	dmg-min		15	15	dmg-max		15	15	all-stats		5	5	hp		-50	-50	dmg-fire		2	12																									
+Crackrust	100	1		1		43	36	e88	Mace			5	26800								all-stats		2	2	indestruct		1	1	res-all		15	15	dmg%		50	50	skilltab	darkening:spellbook	-1	-1																													
+Hammer of Jholm	100	1		1		38	31	e8e	Maul			5	20497								dmg%		4	10	indestruct		1	1	str		3	3	att		60	60																																	
+Civerb's Cudgel	100	1		1		15	9	d88	Mace			5	4712								dmg-demon		200	200	dex		-5	-5	enr		-2	-2																																					
+The Celestial Star	100	1		1		36	29	e8d	Flail			5	18400			darkening\flp\mace					ease		-100	-100	light		2	2	dmg-min		10	10	dmg-max		10	10	ac		-8	-8																													
+Heirloom Baranar's Star	100	1		1		34	27	e89	Morning Star			5	16139								att		48	48	dmg%		80	80	swing2		10	10	vit		4	4	dex		-4	-4	dur		16	16																									
+Gnarled Root	100	1		1		42	35	e03	Club			5	23136								att		80	80	dmg%		300	300	dex		10	10	enr		5	5	res-all		10	10	ac		-10	-10																									
+Heirloom The Cranium Basher	100	1		1		76	68	f8e	Maul			5	85994			darkening\flp\mace					dmg-min		20	20	dmg-max		20	20	str		15	15	indestruct		1	1	mana		-150	-150	res-all		5	5																									
+Heirloom Schaefer's Hammer	100	1		1		87	79	f8a	War Hammer			5	132230								dmg%		-100	-100	dmg-ltng		1	50	hp		50	50	att		120	120	res-ltng		80	80	light		1	1																									
+Dreamflange	100	1		1		52	45	e88	Mace			5	62316								enr		30	30	mana		50	50	res-mag		50	50	light		2	2	skilltab	darkening:spellbook	1	1																													
+Staff of Shadows	100	1		1		10	4	d98	Long Staff			5	2945								enr		-10	-10	att		40	40	dmg%		60	60	light		-2	-2	swing2		10	10																													
+Immolator	100	1		1		27	21	d98	Long Staff			5	9188								res-fire		20	20	dmg-fire		4	4	mana		10	10	vit		-5	-5																																	
+Storm Spire	100	1		1		49	42	e9b	War Staff			5	53010								res-ltng		50	50	dmg-ltng		2	8	str		10	10	enr		-10	-10																																	
+Gleamsong	100	1		1		32	25	e97	Short Staff			5	15361								mana		25	25	str		-3	-3	vit		-3	-3	charged	darkening:Phasing	76	1																																	
+Thundercall	100	1		1		49	42	e99	Composite Staff			5	52421								att		140	140	dmg-ltng		1	10	charged	darkening:Lightning	76	1	res-ltng		30	30	light		2	2																													
+The Protector	100	1		1		48	41	e97	Short Staff			5	40617			darkening\flp\mace					vit		5	5	red-dmg		5	5	ac		395	395	charged	darkening:Healing	86	1	thorns		1	3																													
+Naj's Puzzler	100	1		1		73	65	f98	Long Staff			5	80104								enr		20	20	dex		10	10	res-all		20	20	charged	darkening:Teleport	57	1	hp		-25	-25																													
+Mindcry	100	1		1		77	69	f9a	Quarter Staff			5	97774								enr		15	15	charged	darkening:Guardian	69	1	res-all		15	15	skilltab	darkening:spellbook	1	1																																	
+Rod of Onan	100	1		1		83	75	f9b	War Staff			5	104057								charged	darkening:Golem	50	1	dmg%		100	100	all-stats		5	5																																					
+Helm of Sprits	100	1		1		36	29	e32	Helm			5	17729			darkening\flp\crownf					lifesteal		5	5																																													
+Thinking Cap	100	1		1		18	12	d31	Skull Cap			5	4759			darkening\flp\helmut					mana		30	30	skilltab	darkening:spellbook	2	2	res-all		20	20	dur		-15	-15																																	
+OverLord's Helm	100	1		1		43	36	e32	Helm			5	29450			darkening\flp\helmut					str		20	20	dex		15	15	vit		5	5	enr		-20	-20	dur		-12	-12																													
+Fool's Crest	100	1		1		36	29	e32	Helm			5	23913			darkening\flp\helmut					all-stats		-4	-4	hp		100	100	red-dmg		-6	-1	thorns		1	3																																	
+Gotterdamerung	100	1		1		78	70	f35	Great Helm			5	129344			darkening\flp\helmut					all-stats		20	20	ac		458	458	red-dmg		4	4	darkening:zero-resistances		1	1	light		-4	-4																													
+Royal Circlet	100	1		1		58	51	e34	Crown			5	58606			darkening\flp\crownf					all-stats		10	10	mana		40	40	ac		189	189	light		1	1																																	
+Torn Flesh of Souls	100	1		1		26	20	d37	Rags			5	11368			darkening\flp\larmor					ac		9	9	vit		10	10	red-dmg		1	1	indestruct		1	1																																	
+Heirloom The Gladiator's Bane	100	1		1		21	15	d3d	Studded Leather Armor			5	8128								ac		21	21	red-dmg		2	2	dur%		200	200	all-stats		-3	-3																																	
+The Rainbow Cloak	100	1		1		32	25	e38	Cloak			5	11544			darkening\flp\larmor					ac		50	50	all-stats		1	1	res-all		10	10	hp		5	5	dur%		50	50																													
+Leather of Aut	100	1		1		39	32	e3b	Leather Armor			5	24856								ac		62	62	str		5	5	enr		-5	-5	dex		5	5	indestruct		1	1																													
+Wisdom's Wrap	100	1		1		35	28	e39	Robe			5	14607			darkening\flp\larmor					enr		5	5	mana		10	10	res-ltng		25	25	ac		94	94	red-dmg		1	1																													
+Heirloom Sparking Mail	100	1		1		49	42	e3f	Chain Mail			5	37107								ac		65	65	dmg-ltng		1	10																																									
+Scavenger Carapace	100	1		1		49	42	e41	Breast Plate			5	32984								red-dmg		15	15	ac		-30	-30	dex		5	5	res-ltng		40	40																																	
+Nightscape	100	1		1		42	35	e36	Cape			5	27330			darkening\flp\larmor					balance2		20	20	light		-4	-4	ac		119	119	dex		3	3	res-all		20	20																													
+Naj's Light Plate	100	1		1		83	75	f43	Plate Mail			5	185417			darkening\flp\fplatear					ease		-100	-100	enr		5	5	mana		20	20	res-all		20	20	skilltab	darkening:spellbook	1	1																													
+Demonspike Coat	100	1		1		93	85	f46	Full Plate Mail			5	591768								ac		241	241	red-dmg		6	6	str		10	10	indestruct		1	1	res-fire		50	50																													
+The Deflector	100	1		1		13	7	d47	Buckler			5	3534			darkening\flp\wshield					ac		10	10	res-all		10	10	dmg%		-20	-20	att		-20	-20																																	
+Split Skull Shield	100	1		1		20	14	d47	Buckler			5	4771			darkening\flp\wshield					ac		17	17	hp		10	10	str		2	2	light		-1	-1	dur		-1	-1																													
+Dragon's Breach	100	1		1		55	48	e4a	Kite Shield			5	45235			darkening\flp\shield					res-fire		25	25	str		5	5	ac		72	72	enr		-5	-5	indestruct		1	1																													
+Heirloom Blackoak Shield	100	1		1		35	28	e48	Small Shield			5	13488			darkening\flp\shield					dex		10	10	vit		-10	-10	ac		163	163	light		-1	-1	dur%		150	150																													
+Holy Defender	100	1		1		46	39	e49	Large Shield			5	32513			darkening\flp\shield					ac		76	76	red-dmg		2	2	res-fire		20	20	dur%		200	200	block2		30	30																													
+Heirloom Stormshield	100	1		1		74	66	f4b	Tower Shield			5	115444			darkening\flp\shield					ac		360	360	red-dmg		-4	-4	str		10	10	indestruct		1	1	block2		30	30																													
+Bramble	100	1		1		6	0	d9c	Ring			5	2356			darkening\flp\ring					all-stats		-2	-2	dmg-min		3	3	dmg-max		3	3	mana		10	10																																	
+Ring of Regha	100	1		1		14	8	d9c	Ring			5	9836			darkening\flp\ring					enr		10	10	res-mag		10	10	light		1	1	str		-3	-3	dex		-3	-3																													
+The Bleeder	100	1		1		67	59	d9c	Ring			5	20026			darkening\flp\ring					res-mag		20	20	mana		30	30	hp		-10	-10																																					
+Heirloom Constricting Ring	100	1		1		89	81	d9c	Ring			5	146072			darkening\flp\ring					res-all		75	75	regen		-5	-5	darkening:life-to-mana		20	20																																					
+Ring of Engagement	100	1		1		76	68	d9c	Ring			5	29393			darkening\flp\ring					red-dmg		1	2	thorns		1	3	ac		11	11	reduce-ac		0	0																																	
+Giant's Knuckle	100	1		1		21	15	d9c	Ring			5	18848			darkening\flp\ring					str		60	60	dex		-30	-30																																									
+Mercurial Ring	100	1		1		31	24	d9c	Ring			5	18848			darkening\flp\ring					dex		60	60	str		-30	-30																																									
+Xorine's Ring	100	1		1		39	32	d9c	Ring			5	18848			darkening\flp\ring					enr		60	60	str		-30	-30																																									
+Karik's Ring	100	1		1		52	45	d9c	Ring			5	18848			darkening\flp\ring					vit		60	60	enr		-30	-30																																									
+Ring of Magma	100	1		1		53	46	d9c	Ring			5	18848			darkening\flp\ring					res-fire		60	60	res-ltng		-30	-30	res-mag		-30	-30																																					
+Ring of the Mystics	100	1		1		57	50	d9c	Ring			5	18848			darkening\flp\ring					res-mag		60	60	res-fire		-30	-30	res-ltng		-30	-30																																					
+Ring of Thunder	100	1		1		58	51	d9c	Ring			5	18848			darkening\flp\ring					res-ltng		60	60	res-fire		-30	-30	res-mag		-30	-30																																					
+Amulet of Warding	100	1		1		82	74	d9f	Amulet			5	70680			darkening\flp\ring					res-all		40	40	hp		-100	-100																																									
+Gnat Sting	100	1		1		70	62	f90	Hunter's Bow			5	70680			darkening\flp\bow					darkening:multishot		3	3	dmg-min		-9	-9	dmg-max		-29	-29	swing2		10	10	indestruct		1	1																													
+Flambeau	100	1		1		54	47	e92	Composite Bow			5	70680			darkening\flp\bow					explosivearrow		1	1	dmg-fire		15	20	dmg-min		-11	-11	dmg-max		-23	-23	indestruct		1	1																													
+Armor of Gloom	100	1		1		89	81	f46	Full Plate Mail			5	471200			darkening\flp\fplatear					ease		-100	-100	ac		1168	1168	darkening:zero-resistances		1	1	light		-2	-2																																	
+Blitzen	100	1		1		56	49	e92	Composite Bow			5	70680			darkening\flp\bow					dmg-ltng		10	15	dmg-min		-11	-11	dmg-max		-23	-23	indestruct		1	1																																	
+Thunderclap	100	1		1		68	60	e8a	War Hammer			5	70680			darkening\flp\mace					hit-skill	Charged Bolt	100	1	str		20	20	res-ltng		30	30	light		2	2	indestruct		1	1																													
+Shirotachi	100	1		1		75	67	f81	Great Sword			5	84816								darkening:one-handed		1	1	swing2		40	40	reduce-ac		50	50	dmg-ltng		6	6																																	
+Eater of Souls	100	1		1		79	71	f80	Two-Handed Sword			5	98952			darkening\flp\swrdflip					indestruct		1	1	hp		50	50	lifesteal		5	5	manasteal		5	5	regen		-5	-5																													
+Diamondedge	100	1		1		78	70	f7d	Long Sword			5	98952			darkening\flp\swrdflip					dur		-24	-24	att		200	200	dmg%		100	100	res-ltng		50	50	ac		170	170																													
+Bone Chain Armor	100	1		1		69	61	f3f	Chain Mail			5	84816			darkening\flp\armor2					ac		284	284	darkening:ac-vs-undead		20	20																																									
+Demon Plate Armor	100	1		1		85	77	f46	Full Plate Mail			5	188480			darkening\flp\fplatear					ac		93	93	darkening:ac-vs-demons		40	40																																									
+Acolyte's Amulet	100	1		1		73	65	d9f	Amulet			5	23560			darkening\flp\ring					darkening:mana-to-life		50	50																																													
+Gladiator's Ring	100	1		1		74	66	d9c	Ring			5	23560			darkening\flp\ring					darkening:life-to-mana		40	40																																													
+Wellspring	100	1		1		69	61	d9c	Ring			5	22382			darkening\flp\ring					mana		40	40	enr		10	10	hp		-10	-10																																					
+The Arcane Torc	100	1		1		78	70	d9f	Amulet			5	70680			darkening\flp\ring					enr		20	20	skilltab	darkening:spellbook	1	1	mana		20	20	vit		-5	-5																																	
+Heartsblood Pendant	100	1		1		78	70	d9f	Amulet			5	35340			darkening\flp\ring					hp		40	40	vit		10	10	mana		-20	-20																																					
+Grounding Band	100	1		1		68	60	d9c	Ring			5	21204			darkening\flp\ring					res-ltng		50	50	red-dmg		2	2	dex		-5	-5																																					
+The Warding Pentacle	100	1		1		78	70	d9f	Amulet			5	47120			darkening\flp\ring					res-all		25	25	red-dmg		3	3	hp		10	10																																					
+Pendant of Truth	100	1		1		78	70	d9f	Amulet			5	37696			darkening\flp\ring					hp		20	20	res-all		15	15	red-dmg		2	2	light		1	1																																	
+Coiled Copper	100	1		1		10	4	d9c	Ring			5	7068			darkening\flp\ring					res-ltng		30	30	dmg-min		2	2	dmg-max		2	2	str		3	3																																	
+Star of Purity	100	1		1		78	70	d9f	Amulet			5	42408			darkening\flp\ring					res-mag		40	40	darkening:ac-vs-demons		40	40	darkening:ac-vs-undead		20	20	res-fire		20	20																																	
+The Glimmering Blade	100	1		1		50	43	e7d	Long Sword			5	56544			darkening\flp\swrdflip					light		3	3	att		120	120	dmg%		120	120	dmg-ltng		1	8																																	
+The Sawtooth	100	1		1		43	36	e7e	Broad Sword			5	28272			darkening\flp\swrdflip					dmg%		90	90	dmg-min		6	6	dmg-max		6	6	lifesteal		3	3	dur		-16	-16																													
+The Jester's Rod	100	1		1		46	39	e98	Long Staff			5	35340			darkening\flp\staff					darkening:jesters		1	1	enr		10	10	light		1	1	dex		-5	-5																																	
+Fount of Mana	100	1		1		53	46	e99	Composite Staff			5	65968			darkening\flp\staff					mana		60	60	enr		15	15	charged	darkening:Mana Shield	12	1	str		-5	-5																																	
+The Ancient Edge	100	1		1		77	69	f87	Great Axe			5	89528			darkening\flp\axe					dmg%		150	150	str		10	10	indestruct		1	1	vit		-5	-5																																	
+Carnage	100	1		1		45	38	e03	Club			5	32984			darkening\flp\mace					dmg%		180	180	swing2		20	20	ac		-15	-15																																					
+Nightfall	100	1		1		49	42	e88	Mace			5	47120			darkening\flp\mace					dmg%		120	120	lifesteal		5	5	res-mag		20	20	light		-3	-3																																	
+Grave Cudgel	100	1		1		32	25	e03	Club			5	14136			darkening\flp\mace					dmg%		150	150	darkening:decay		5	5	vit		5	5	light		-1	-1																																	
+Bonerot	100	1		1		46	39	e86	Battle Axe			5	37696			darkening\flp\axe					dmg%		200	200	darkening:decay		5	5	hp		20	20	enr		-5	-5																																	
+Spinecutter	100	1		1		49	42	e7d	Long Sword			5	44764			darkening\flp\swrdflip					dmg%		200	200	darkening:decay		5	5	att		80	80	lifesteal		3	3																																	
+Marrowmaul	100	1		1		42	35	e88	Mace			5	23560			darkening\flp\mace					dmg%		175	175	darkening:decay		5	5	str		8	8	dex		-3	-3																																	
+The Withered Staff	100	1		1		49	42	e98	Long Staff			5	49476			darkening\flp\staff					dmg%		150	150	darkening:decay		5	5	charged	darkening:Golem	30	1	enr		10	10	hp		-10	-10																													
+The Ouch	100	1		1		25	19	e03	Club			5	8246			darkening\flp\mace					dmg%		60	60	knock		1	1	thorns		1	3																																					
+Devastator	100	1		1		77	69	f7f	Bastard Sword			5	94240			darkening\flp\swrdflip					darkening:devastation		5	5	dmg%		150	150	att		80	80																																					
+Ruinbringer	100	1		1		72	64	f85	Broad Axe			5	80104			darkening\flp\axe					darkening:devastation		5	5	dmg%		130	130	hp		20	20																																					
+Starfall	100	1		1		53	46	e89	Morning Star			5	70680			darkening\flp\mace					darkening:devastation		5	5	dmg%		140	140	swing2		10	10																																					
+Calamity	100	1		1		83	75	f88	Mace			5	106020			darkening\flp\mace					darkening:devastation		5	5	dmg%		160	160	str		10	10																																					
+Heirloom Shadowfang	100	1		1		51	44	e7f	Bastard Sword			5	61256			darkening\flp\swrdflip					dmg%		250	250	lifesteal		8	8	heal-kill		10	10	hp		-30	-30	vit		-10	-10	light		-3	-3																									
+Lightforge	100	1		1		77	69	f88	Mace			5	94240								dmg%		150	150	dmg-demon		200	200	light		2	2	res-fire		30	30	att		80	80																													
+Heirloom Azurewrath	100	1		1		83	75	f7d	Long Sword			5	106020			darkening\flp\swrdflip					dmg-demon		200	200	dmg%		180	180	dmg-fire		2	12	res-all		15	15																																	
+The Traveller's Axe	100	1		1		30	23	d86	Battle Axe			5	10602			darkening\flp\axe					dmg%		60	60	att		40	40	str		5	5																																					
+Bloodsworn Axe	100	1		1		53	46	e86	Battle Axe			5	70680			darkening\flp\axe					dmg%		180	180	att		120	120	str		15	15	lifesteal		5	5																																	
+Crystal-Bound Staff	100	1		1		49	42	e9b	War Staff			5	51832			darkening\flp\staff					mana		40	40	skilltab	darkening:spellbook	1	1	res-all		15	15	enr		10	10																																	
+Soulstone Shard	100	1		1		110	70	cm1			1	3	5000			flpmss	invdss	item_gem	12	item_gem	gethit-skill	Apocalypse	5	10	lifesteal		3	6	crush		10	20	thorns		50	100	light		-2	-2																													
+Cornerstone Fragment	100	1		1		110	70	cm1			1	3	5000			flpsol	invsol	item_gem	12	item_gem	extra-fire		10	20	extra-ltng		10	20	extra-cold		10	20	extra-pois		10	20	pierce-fire		5	10	pierce-ltng		5	10	pierce-cold		5	10	pierce-pois		5	10	hit-skill	Immolation	5	10	manasteal		3	6	pierce		15	25	knock		1	1	

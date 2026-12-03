@@ -1,0 +1,5 @@
+class	name	analogue	d1Gold	d1Spells	d1MaxStr	d1MaxMag	d1MaxDex	d1MaxVit
+darkening:warrior	Warrior	Barbarian	100		250	50	60	100
+darkening:rogue	Rogue	Amazon	100		55	70	250	80
+darkening:sorcerer	Sorcerer	Sorceress	100	Firebolt:2	45	250	85	80
+darkening:monk	Monk	Assassin	100		150	80	150	80

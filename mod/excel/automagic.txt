@@ -1,0 +1,3 @@
+Name	version	spawnable	rare	level	maxlevel	levelreq	class	classlevelreq	frequency	group	mod1code	mod1param	mod1min	mod1max	mod2code	mod2param	mod2min	mod2max	mod3code	mod3param	mod3min	mod3max	transform	transformcolor	itype1	itype2	itype3	itype4	itype5	itype6	itype7	etype1	etype2	etype3	divide	multiply	add
+Diablo I sword	100	1	0	1		0			1	3001	darkening:dmg-animal		50	50	dmg-undead		-50	-50							weap												
+Diablo I mace	100	1	0	1		0			1	3002	dmg-undead		50	50	darkening:dmg-animal		-50	-50							weap												

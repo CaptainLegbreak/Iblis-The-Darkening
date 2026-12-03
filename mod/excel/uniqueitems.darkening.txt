@@ -1,0 +1,144 @@
+index	d1Name	d1UniqueBase	d1Level	d1Value	d1Tier	d1PowerRank	d1Tooltip	uniqueinvfile	d1InvFrame	d1Restored	d1NoSell	d1Signature	darkeningFrom	darkeningDropFrom
+The Butcher's Cleaver	The Butcher's Cleaver	CLEAVER	1	3650		0.197	1							
+The Undead Crown	The Undead Crown	SKCROWN	1	16650	Exceptional	0.621	1	darkening\inv\invd1_089	89					
+Empyrean Band	Empyrean Band	INFRARING	1	8000		0.118	1							
+Optic Amulet	Optic Amulet	OPTAMULET	1	9750		0.706	1	darkening\inv\invd1_056	56					
+Ring of Truth	Ring of Truth	TRING	1	9100		0.647	1	darkening\inv\invd1_022	22					
+Heirloom Harlequin Crest	Harlequin Crest	HARCREST	1	4000		0.172	1	darkening\inv\invd1_093	93					
+Heirloom Veil of Steel	Veil of Steel	STEELVEIL	1	63800	Elite	0.862	1					1		
+Heirloom Arkaine's Valor	Arkaine's Valor	ARMOFVAL	1	42000	Elite	0.759	1							
+Griswold's Edge	Griswold's Edge	GRISWOLD	1	42000	Elite	0.869	1							
+Bovine Plate	Bovine Plate	BOVINE	1	400		0.0	1							
+The Rift Bow	The Rift Bow	SHORTBOW	1	1800		0.049	1							
+The Needler	The Needler	SHORTBOW	2	8900	Exceptional	0.41	1	darkening\inv\invd1_170	170					
+The Celestial Bow	The Celestial Bow	LONGBOW	2	1200		0.016	1	darkening\inv\invd1_145	145					
+Deadly Hunter	Deadly Hunter	COMPBOW	3	8750	Exceptional	0.393	1	darkening\inv\invd1_120	120					
+Bow of the Dead	Bow of the Dead	COMPBOW	5	2500		0.131	1	darkening\inv\invd1_120	120					
+The Blackoak Bow	The Blackoak Bow	LONGBOW	5	2500		0.148	1							
+Flamedart	Flamedart	HUNTBOW	10	14250	Exceptional	0.508	1							
+Fleshstinger	Fleshstinger	LONGBOW	13	16500	Exceptional	0.525	1							
+Heirloom Windforce	Windforce	WARBOW	17	37750	Elite	0.836	1	darkening\inv\invd1_176	176			1		
+Heirloom Eaglehorn	Eaglehorn	BATTLEBOW	26	42500	Elite	0.918	1	darkening\inv\invd1_120	120					
+Gonnagal's Dirk	Gonnagal's Dirk	DAGGER	1	7040	Exceptional	0.311	1	darkening\inv\invd1_066	66					
+The Defender	The Defender	SABRE	1	2000		0.066	1							
+Gryphons Claw	Gryphons Claw	FALCHION	1	1000		0.0	1	darkening\inv\invd1_080	80					
+Black Razor	Black Razor	DAGGER	1	2000		0.082	1	darkening\inv\invd1_065	65					
+Gibbous Moon	Gibbous Moon	BROADSWR	2	6660	Exceptional	0.279	1							
+Ice Shank	Ice Shank	LONGSWR	3	5250	Exceptional	0.246	1							
+The Executioner's Blade	The Executioner's Blade	FALCHION	3	7080	Exceptional	0.328	1	darkening\inv\invd1_070	70					
+The Bonesaw	The Bonesaw	CLAYMORE	6	4400		0.23	1							
+Shadowhawk	Shadowhawk	BROADSWR	8	13750	Exceptional	0.475	1							
+Heirloom Wizardspike	Wizardspike	DAGGER	11	12920	Exceptional	0.459	1	darkening\inv\invd1_062	62					
+Heirloom Lightsabre	Lightsabre	SABRE	13	19150	Exceptional	0.574	1							
+The Falcon's Talon	The Falcon's Talon	SCIMITAR	15	7867	Exceptional	0.361	1	darkening\inv\invd1_080	80					
+Inferno	Inferno	LONGSWR	17	34600	Elite	0.787	1							
+Heirloom Doombringer	Doombringer	BASTARDSWR	19	18250	Exceptional	0.557	1							
+The Grizzly	The Grizzly	TWOHANDSWR	23	50000	Elite	0.951	1	darkening\inv\invd1_172	172					
+Heirloom The Grandfather	The Grandfather	GREATSWR	27	119800	Elite	1.0	1	darkening\inv\invd1_173	173					
+The Mangler	The Mangler	LARGEAXE	2	2850		0.164	1	darkening\inv\invd1_156	156					
+Sharp Beak	Sharp Beak	LARGEAXE	2	2850		0.18	1	darkening\inv\invd1_155	155					
+BloodSlayer	BloodSlayer	BROADAXE	3	2500		0.115	1	darkening\inv\invd1_156	156					
+The Celestial Axe	The Celestial Axe	BATTLEAXE	4	14100	Exceptional	0.492	1							
+Wicked Axe	Wicked Axe	LARGEAXE	5	31150	Elite	0.754	1	darkening\inv\invd1_155	155					
+Stonecleaver	Stonecleaver	BROADAXE	7	23900	Exceptional	0.623	1	darkening\inv\invd1_116	116					
+Aguinara's Hatchet	Aguinara's Hatchet	SMALLAXE	12	24800	Exceptional	0.639	1							
+Heirloom Hellslayer	Hellslayer	BATTLEAXE	15	26200	Exceptional	0.656	1							
+Heirloom Messerschmidt's Reaver	Messerschmidt's Reaver	GREATAXE	25	58000	Elite	0.984	1	darkening\inv\invd1_175	175					
+Crackrust	Crackrust	MACE	1	11375	Exceptional	0.443	1							
+Hammer of Jholm	Hammer of Jholm	MAUL	1	8700	Exceptional	0.377	1							
+Civerb's Cudgel	Civerb's Cudgel	MACE	1	2000		0.098	1							
+The Celestial Star	The Celestial Star	FLAIL	2	7810	Exceptional	0.344	1	darkening\inv\invd1_143	143					
+Heirloom Baranar's Star	Baranar's Star	MORNSTAR	5	6850	Exceptional	0.295	1							
+Gnarled Root	Gnarled Root	SPIKCLUB	9	9820	Exceptional	0.426	1							
+Heirloom The Cranium Basher	The Cranium Basher	MAUL	12	36500	Elite	0.82	1	darkening\inv\invd1_134	134					
+Heirloom Schaefer's Hammer	Schaefer's Hammer	WARHAMMER	16	56125	Elite	0.967	1							
+Dreamflange	Dreamflange	MACE	26	26450	Exceptional	0.672	1							
+Staff of Shadows	Staff of Shadows	LONGSTAFF	2	1250		0.033	1							
+Immolator	Immolator	LONGSTAFF	4	3900		0.213	1							
+Storm Spire	Storm Spire	WARSTAFF	8	22500	Exceptional	0.607	1							
+Gleamsong	Gleamsong	SHORTSTAFF	8	6520	Exceptional	0.262	1							
+Thundercall	Thundercall	COMPSTAFF	14	22250	Exceptional	0.59	1							
+The Protector	The Protector	SHORTSTAFF	16	17240	Exceptional	0.541	1	darkening\inv\invd1_174	174					
+Naj's Puzzler	Naj's Puzzler	LONGSTAFF	18	34000	Elite	0.77	1							
+Mindcry	Mindcry	QUARSTAFF	20	41500	Elite	0.852	1							
+Rod of Onan	Rod of Onan	WARSTAFF	22	44167	Elite	0.934	1							
+Helm of Sprits	Helm of Sprits	HELM	1	7525	Exceptional	0.345	1	darkening\inv\invd1_089	89					
+Thinking Cap	Thinking Cap	SKULLCAP	6	2020		0.069	1	darkening\inv\invd1_105	105					
+OverLord's Helm	OverLord's Helm	HELM	7	12500	Exceptional	0.483	1	darkening\inv\invd1_111	111					
+Fool's Crest	Fool's Crest	HELM	12	10150	Exceptional	0.379	1	darkening\inv\invd1_092	92					
+Gotterdamerung	Gotterdamerung	GREATHELM	21	54900	Elite	0.828	1	darkening\inv\invd1_097	97					
+Royal Circlet	Royal Circlet	CROWN	27	24875	Exceptional	0.69	1	darkening\inv\invd1_091	91					
+Torn Flesh of Souls	Torn Flesh of Souls	RAGS	2	4825		0.207	1	darkening\inv\invd1_104	104					
+Heirloom The Gladiator's Bane	The Gladiator's Bane	STUDARMOR	6	3450		0.138	1							
+The Rainbow Cloak	The Rainbow Cloak	CLOAK	2	4900	Exceptional	0.241	1	darkening\inv\invd1_150	150					
+Leather of Aut	Leather of Aut	LEATHARMOR	4	10550	Exceptional	0.414	1							
+Wisdom's Wrap	Wisdom's Wrap	ROBE	5	6200	Exceptional	0.31	1	darkening\inv\invd1_150	150					
+Heirloom Sparking Mail	Sparking Mail	CHAINMAIL	9	15750	Exceptional	0.586	1							
+Scavenger Carapace	Scavenger Carapace	BREASTPLATE	13	14000	Exceptional	0.552	1							
+Nightscape	Nightscape	CAPE	16	11600	Exceptional	0.448	1	darkening\inv\invd1_150	150					
+Naj's Light Plate	Naj's Light Plate	PLATEMAIL	19	78700	Elite	0.897	1	darkening\inv\invd1_171	171					
+Demonspike Coat	Demonspike Coat	FULLPLATE	25	251175	Elite	1.0	1							
+The Deflector	The Deflector	BUCKLER	1	1500		0.034	1	darkening\inv\invd1_095	95					
+Split Skull Shield	Split Skull Shield	BUCKLER	1	2025		0.103	1	darkening\inv\invd1_128	128					
+Dragon's Breach	Dragon's Breach	KITESHIELD	2	19200	Exceptional	0.655	1	darkening\inv\invd1_129	129					
+Heirloom Blackoak Shield	Blackoak Shield	SMALLSHIELD	4	5725	Exceptional	0.276	1	darkening\inv\invd1_158	158					
+Holy Defender	Holy Defender	LARGESHIELD	10	13800	Exceptional	0.517	1	darkening\inv\invd1_158	158					
+Heirloom Stormshield	Stormshield	GOTHSHIELD	24	49000	Elite	0.793	1	darkening\inv\invd1_160	160					
+Bramble	Bramble	RING	1	1000		0.0	1	darkening\inv\invd1_021	21					
+Ring of Regha	Ring of Regha	RING	1	4175		0.059	1	darkening\inv\invd1_023	23					
+The Bleeder	The Bleeder	RING	2	8500		0.588	1	darkening\inv\invd1_020	20					
+Heirloom Constricting Ring	Constricting Ring	RING	5	62000		1.0	1	darkening\inv\invd1_026	26			1		
+Ring of Engagement	Ring of Engagement	RING	11	12476		0.882	1	darkening\inv\invd1_025	25					
+Giant's Knuckle	Giant's Knuckle	RING	8	8000		0.176	1	darkening\inv\invd1_191	191					
+Mercurial Ring	Mercurial Ring	RING	8	8000		0.235	1	darkening\inv\invd1_188	188					
+Xorine's Ring	Xorine's Ring	RING	8	8000		0.294	1	darkening\inv\invd1_180	180					
+Karik's Ring	Karik's Ring	RING	8	8000		0.353	1	darkening\inv\invd1_185	185					
+Ring of Magma	Ring of Magma	RING	8	8000		0.412	1	darkening\inv\invd1_196	196					
+Ring of the Mystics	Ring of the Mystics	RING	8	8000		0.471	1	darkening\inv\invd1_193	193					
+Ring of Thunder	Ring of Thunder	RING	8	8000		0.529	1	darkening\inv\invd1_189	189					
+Amulet of Warding	Amulet of Warding	AMULET	12	30000		0.941	1	darkening\inv\invd1_182	182					
+Gnat Sting	Gnat Sting	HUNTBOW	15	30000	Elite	0.738	1	darkening\inv\invd1_222	222					
+Flambeau	Flambeau	COMPBOW	11	30000	Exceptional	0.689	1	darkening\inv\invd1_221	221					
+Armor of Gloom	Armor of Gloom	FULLPLATE	25	200000	Elite	0.966	1	darkening\inv\invd1_215	215					
+Blitzen	Blitzen	COMPBOW	13	30000	Exceptional	0.705	1	darkening\inv\invd1_231	231					
+Thunderclap	Thunderclap	WARHAMMER	13	30000	Exceptional	0.721	1	darkening\inv\invd1_217	217					
+Shirotachi	Shirotachi	GREATSWR	21	36000	Elite	0.803	1							
+Eater of Souls	Eater of Souls	TWOHANDSWR	23	42000	Elite	0.902	1	darkening\inv\invd1_212	212					
+Diamondedge	Diamondedge	LONGSWR	17	42000	Elite	0.885	1	darkening\inv\invd1_218	218					
+Bone Chain Armor	Bone Chain Armor	CHAINMAIL	13	36000	Elite	0.724	1	darkening\inv\invd1_216	216					
+Demon Plate Armor	Demon Plate Armor	FULLPLATE	25	80000	Elite	0.931	1	darkening\inv\invd1_237	237					
+Acolyte's Amulet	Acolyte's Amulet	AMULET	10	10000		0.765	1	darkening\inv\invd1_195	195					
+Gladiator's Ring	Gladiator's Ring	RING	10	10000		0.824	1	darkening\inv\invd1_198	198					
+Wellspring	Wellspring	RING	8	9500		0.676	1	darkening\inv\invd1_181	181	ITEM_MANARING				
+The Arcane Torc	The Arcane Torc	AMULET	16	30000		0.912	1	darkening\inv\invd1_183	183	ITEM_NECMAGIC				
+Heartsblood Pendant	Heartsblood Pendant	AMULET	12	15000		0.912	1	darkening\inv\invd1_184	184	ITEM_NECHEALTH				
+Grounding Band	Grounding Band	RING	8	9000		0.618	1	darkening\inv\invd1_186	186	ITEM_RINGGROUND				
+The Warding Pentacle	The Warding Pentacle	AMULET	14	20000		0.912	1	darkening\inv\invd1_187	187	ITEM_AMULPROT				
+Pendant of Truth	Pendant of Truth	AMULET	12	16000		0.912	1	darkening\inv\invd1_190	190	ITEM_NECTRUTH				
+Coiled Copper	Coiled Copper	RING	3	3000		0.029	1	darkening\inv\invd1_194	194	ITEM_RINGCOPPER				
+Star of Purity	Star of Purity	AMULET	14	18000		0.912	1	darkening\inv\invd1_197	197	ITEM_NECPURIFY				
+The Glimmering Blade	The Glimmering Blade	LONGSWR	14	24000	Exceptional	0.631	1	darkening\inv\invd1_213	213	ITEM_SWORDGLAM				
+The Sawtooth	The Sawtooth	BROADSWR	9	12000	Exceptional	0.451	1	darkening\inv\invd1_214	214	ITEM_SWORDSERR				
+The Jester's Rod	The Jester's Rod	LONGSTAFF	10	15000	Exceptional	0.516	1	darkening\inv\invd1_219	219	ITEM_STAFJESTER				
+Fount of Mana	Fount of Mana	COMPSTAFF	16	28000	Exceptional	0.68	1	darkening\inv\invd1_220	220	ITEM_STAFMANA				
+The Ancient Edge	The Ancient Edge	GREATAXE	20	38000	Elite	0.844	1	darkening\inv\invd1_223	223	ITEM_AXEANCIENT				
+Carnage	Carnage	SPIKCLUB	11	14000	Exceptional	0.484	1	darkening\inv\invd1_224	224	ITEM_CLUBCARNAG				
+Nightfall	Nightfall	MACE	13	20000	Exceptional	0.582	1	darkening\inv\invd1_225	225	ITEM_MACEDARK				
+Grave Cudgel	Grave Cudgel	SPIKCLUB	6	6000	Exceptional	0.254	1	darkening\inv\invd1_226	226	ITEM_CLUBDECAY				
+Bonerot	Bonerot	BATTLEAXE	10	16000	Exceptional	0.516	1	darkening\inv\invd1_227	227	ITEM_AXEDECAY				
+Spinecutter	Spinecutter	LONGSWR	12	19000	Exceptional	0.566	1	darkening\inv\invd1_228	228	ITEM_SWRDDECAY				
+Marrowmaul	Marrowmaul	MACE	8	10000	Exceptional	0.434	1	darkening\inv\invd1_229	229	ITEM_MACEDECAY				
+The Withered Staff	The Withered Staff	LONGSTAFF	14	21000	Exceptional	0.582	1	darkening\inv\invd1_230	230	ITEM_STAFDECAY				
+The Ouch	The Ouch	SPIKCLUB	3	3500	Exceptional	0.189	1	darkening\inv\invd1_232	232	ITEM_CLUBOUCH				
+Devastator	Devastator	BASTARDSWR	20	40000	Elite	0.844	1	darkening\inv\invd1_233	233	ITEM_SWRDDEVAST				
+Ruinbringer	Ruinbringer	BROADAXE	18	34000	Elite	0.762	1	darkening\inv\invd1_234	234	ITEM_AXEDEVAST				
+Starfall	Starfall	MORNSTAR	16	30000	Exceptional	0.68	1	darkening\inv\invd1_235	235	ITEM_MORNDEVAST				
+Calamity	Calamity	MACE	22	45000	Elite	0.943	1	darkening\inv\invd1_236	236	ITEM_MACEDEVAST				
+Heirloom Shadowfang	Shadowfang	BASTARDSWR	11	26000	Exceptional	0.648	1	darkening\inv\invd1_086	86	cut quest Q_SHADOWFANG	darkening:refuse_sale			
+Lightforge	Lightforge	MACE	15	40000	Elite	0.844	1			cut quest Q_BETRAYER (Tremain's gift)				
+Heirloom Azurewrath	Azurewrath	LONGSWR	15	45000	Elite	0.943	1	darkening\inv\invd1_085	85	cut quest Q_IZUAL				
+The Traveller's Axe	The Traveller's Axe	BATTLEAXE	5	4500		0.238	1	darkening\inv\invd1_168	168	cut quest Q_ERRANDS				
+Bloodsworn Axe	Bloodsworn Axe	BATTLEAXE	16	30000	Exceptional	0.68	1	darkening\inv\invd1_168	168	cut quest Q_ERRANDS				
+Crystal-Bound Staff	Crystal-Bound Staff	WARSTAFF	14	22000	Exceptional	0.582	1	darkening\inv\invd1_137	137	cut quest Q_ERRANDS				
+Soulstone Shard													uber reward	Infernal Diablo
+Cornerstone Fragment													uber reward	Uber Na-Krul

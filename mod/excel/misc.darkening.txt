@@ -1,0 +1,104 @@
+name	d1MiscId	d1Spell	d1ReqMag	d1Index	d1Name	d1Class	d1DropRate	d1Graphic	d1UniqueBase	d2Match	d1Tooltip	d1Label	d1DropAnim	d1BookSpells	d1InvFrame	darkeningQuest	darkeningRule	darkeningFrom
+Gold	NONE	Null	0	0	Gold	Gold	1	GOLD_SMALL	NONE		1	1	Ring					
+Empyrean Band	UNIQUE	Null	0	8	Empyrean Band	Misc	0	EMPYREAN_BAND	INFRARING		1	1	Ring					
+Magic Rock	NONE	Null	0	9	Magic Rock	Quest	0	MAGIC_ROCK	NONE		1	1	Rock					
+Optic Amulet	UNIQUE	Null	0	10	Optic Amulet	Misc	0	OPTIC_AMULET	OPTAMULET		1	1	Ring					
+Ring of Truth	UNIQUE	Null	0	11	Ring of Truth	Misc	0	RING_OF_TRUTH	TRING		1	1	Ring					
+Tavern Sign	NONE	Null	0	12	Tavern Sign	Quest	0	TAVERN_SIGN	NONE		1	1	Innsign					
+Golden Elixir	NONE	Null	0	15	Golden Elixir	Misc	0	GOLDEN_ELIXIR	ELIXIR		1	1	FBttleBY					
+Anvil of Fury	NONE	Null	0	16	Anvil of Fury	Quest	0	ANVIL_OF_FURY	NONE		1	1	Fanvil					
+Black Mushroom	NONE	Null	0	17	Black Mushroom	Quest	0	BLACK_MUSHROOM	NONE		1	1	FMush					
+Brain	NONE	Null	0	18	Brain	Quest	0	BRAIN	NONE		1	1	FBrain					
+Fungal Tome	NONE	Null	0	19	Fungal Tome	Quest	0	FUNGAL_TOME	NONE		1	1	FBook					
+Spectral Elixir	SPECELIX	Null	0	20	Spectral Elixir	Misc	0	SPECTRAL_ELIXIR	ELIXIR		1	1	FBttleDY					
+Blood Stone	NONE	Null	0	21	Blood Stone	Quest	0	BLOOD_STONE	NONE		1	1	Bldstn					
+Cathedral Map	MAPOFDOOM	Null	0	22	Cathedral Map	Quest	0	MAP_OF_THE_STARS	MAPOFDOOM		1	1	Scroll					
+Heart	43	Null	0	23	Heart	Quest	0	19	NONE		1	1						
+Potion of Healing	HEAL	Null	0	24	Potion of Healing	Misc	0	POTION_OF_HEALING	NONE		1	1	FBttle					
+Potion of Mana	MANA	Null	0	25	Potion of Mana	Misc	0	POTION_OF_MANA	NONE		1	1	FBttleDB					
+Scroll of Identify	SCROLL	Identify	0	26	Scroll of Identify	Misc	0	SCROLL_OF	NONE		1	1	Scroll					
+Scroll of Town Portal	SCROLL	TownPortal	0	27	Scroll of Town Portal	Misc	0	SCROLL_OF	NONE		1	1	Scroll					
+Potion of Full Healing	FULLHEAL	Null	0	29	Potion of Full Healing	Misc	0	POTION_OF_FULL_HEALING	NONE		1	1	FBttleBR					
+Potion of Full Mana	FULLMANA	Null	0	30	Potion of Full Mana	Misc	0	POTION_OF_FULL_MANA	NONE		1	1	FBttleBB					
+Staff of Lazarus	NONE	Null	0	33	Staff of Lazarus	Misc	0	STAFF_OF_LAZARUS	LAZSTAFF		1	1	FLazStaf					
+Scroll of Resurrect	SCROLLT	Resurrect	0	34	Scroll of Resurrect	Misc	0	SCROLL_OF	NONE		1	1	Scroll					
+Blacksmith Oil	OILBSMTH	Null	0	35	Blacksmith Oil	Misc	0	OIL	NONE		1	1	FBttleBL					
+Rune Bomb	NONE	Null	0	39	Rune Bomb	Quest	0	RUNE_BOMB	NONE		1	1	bombs1					
+Theodore	NONE	Null	0	40	Theodore	Quest	0	THEODORE	NONE		1	1	teddys1					
+Auric Amulet	AURIC	Null	0	41	Auric Amulet	Misc	0	AURIC_AMULET	NONE		1	1	Ring					
+Torn Note 1	NONE	Null	0	42	Torn Note 1	Quest	0	TORN_NOTE_1	NONE		1	1	halfps1					
+Torn Note 2	NONE	Null	0	43	Torn Note 2	Quest	0	TORN_NOTE_2	NONE		1	1	halfps1					
+Torn Note 3	NONE	Null	0	44	Torn Note 3	Quest	0	TORN_NOTE_3	NONE		1	1	halfps1					
+Reconstructed Note	NOTE	Null	0	45	Reconstructed Note	Quest	0	RECONSTRUCTED_NOTE	NONE		1	1	wholeps1					
+Brown Suit	NONE	Null	0	46	Brown Suit	Quest	0	BROWN_SUIT	NONE		1	1	mooses1					
+Grey Suit	NONE	Null	0	47	Grey Suit	Quest	0	GREY_SUIT	NONE		1	1	donkys1					
+Potion of Healing	HEAL	Null	0	77	Potion of Healing	Misc	1	POTION_OF_HEALING	NONE		1	1	FBttle					
+Potion of Full Healing	FULLHEAL	Null	0	78	Potion of Full Healing	Misc	1	POTION_OF_FULL_HEALING	NONE		1	1	FBttleBR					
+Potion of Mana	MANA	Null	0	79	Potion of Mana	Misc	1	POTION_OF_MANA	NONE		1	1	FBttleDB					
+Potion of Full Mana	FULLMANA	Null	0	80	Potion of Full Mana	Misc	1	POTION_OF_FULL_MANA	NONE		1	1	FBttleBB					
+Potion of Rejuvenation	REJUV	Null	0	81	Potion of Rejuvenation	Misc	1	POTION_OF_REJUVENATION	NONE		1	1	FBttleBY					
+Potion of Full Rejuvenation	FULLREJUV	Null	0	82	Potion of Full Rejuvenation	Misc	1	POTION_OF_FULL_REJUVENATION	NONE		1	1	FBttleBY					
+Blacksmith Oil	OILBSMTH	Null	0	83	Blacksmith Oil	Misc	1	OIL	NONE		1	1	FBttleBL					
+Oil of Accuracy	OILACC	Null	0	84	Oil of Accuracy	Misc	1	OIL	NONE		1	1	FBttleBL					
+Oil of Sharpness	OILSHARP	Null	0	85	Oil of Sharpness	Misc	1	OIL	NONE		1	1	FBttleBL					
+Oil	OILOF	Null	0	86	Oil	Misc	1	OIL	NONE		1	1	FBttleBL					
+Elixir of Strength	ELIXSTR	Null	0	87	Elixir of Strength	Misc	1	ELIXIR_OF_STRENGTH	NONE		1	1	FBttleDB					
+Elixir of Magic	ELIXMAG	Null	0	88	Elixir of Magic	Misc	1	ELIXIR_OF_MAGIC	NONE		1	1	FBttleOR					
+Elixir of Dexterity	ELIXDEX	Null	0	89	Elixir of Dexterity	Misc	1	ELIXIR_OF_DEXTERITY	NONE		1	1	FBttleBL					
+Elixir of Vitality	ELIXVIT	Null	0	90	Elixir of Vitality	Misc	1	ELIXIR_OF_VITALITY	NONE		1	1	FBttleWH					
+Scroll of Healing	SCROLL	Healing	0	91	Scroll of Healing	Misc	1	SCROLL_OF	NONE		1	1	Scroll					
+Scroll of Search	SCROLL	Search	0	92	Scroll of Search	Misc	1	SCROLL_OF	NONE		1	1	Scroll					
+Scroll of Lightning	SCROLLT	Lightning	0	93	Scroll of Lightning	Misc	1	SCROLL_OF	NONE		1	1	Scroll					
+Scroll of Identify	SCROLL	Identify	0	94	Scroll of Identify	Misc	1	SCROLL_OF	NONE		1	1	Scroll					
+Scroll of Resurrect	SCROLLT	Resurrect	0	95	Scroll of Resurrect	Misc	1	SCROLL_OF	NONE		1	1	Scroll					
+Scroll of Fire Wall	SCROLLT	FireWall	17	96	Scroll of Fire Wall	Misc	1	SCROLL_OF	NONE		1	1	Scroll					
+Scroll of Inferno	SCROLLT	Inferno	19	97	Scroll of Inferno	Misc	1	SCROLL_OF	NONE		1	1	Scroll					
+Scroll of Town Portal	SCROLL	TownPortal	0	98	Scroll of Town Portal	Misc	1	SCROLL_OF	NONE		1	1	Scroll					
+Scroll of Flash	SCROLLT	Flash	21	99	Scroll of Flash	Misc	1	SCROLL_OF	NONE		1	1	Scroll					
+Scroll of Infravision	SCROLL	Infravision	23	100	Scroll of Infravision	Misc	1	SCROLL_OF	NONE		1	1	Scroll					
+Scroll of Phasing	SCROLL	Phasing	25	101	Scroll of Phasing	Misc	1	SCROLL_OF	NONE		1	1	Scroll					
+Scroll of Mana Shield	SCROLL	ManaShield	0	102	Scroll of Mana Shield	Misc	1	SCROLL_OF	NONE		1	1	Scroll					
+Scroll of Flame Wave	SCROLLT	FlameWave	29	103	Scroll of Flame Wave	Misc	1	SCROLL_OF	NONE		1	1	Scroll					
+Scroll of Fireball	SCROLLT	Fireball	31	104	Scroll of Fireball	Misc	1	SCROLL_OF	NONE		1	1	Scroll					
+Scroll of Stone Curse	SCROLLT	StoneCurse	33	105	Scroll of Stone Curse	Misc	1	SCROLL_OF	NONE		1	1	Scroll					
+Scroll of Chain Lightning	SCROLLT	ChainLightning	35	106	Scroll of Chain Lightning	Misc	1	SCROLL_OF	NONE		1	1	Scroll					
+Scroll of Guardian	SCROLLT	Guardian	47	107	Scroll of Guardian	Misc	1	SCROLL_OF	NONE		1	1	Scroll					
+Non Item	NONE	Null	0	108	Non Item	Misc	0	SCROLL_OF	NONE		1	1	Scroll					
+Scroll of Nova	SCROLL	Nova	57	109	Scroll of Nova	Misc	1	SCROLL_OF	NONE		1	1	Scroll					
+Scroll of Golem	SCROLLT	Golem	51	110	Scroll of Golem	Misc	1	SCROLL_OF	NONE		1	1	Scroll					
+Scroll of None	SCROLLT	Null	61	111	Scroll of None	Misc	0	SCROLL_OF	NONE		1	1	Scroll					
+Scroll of Teleport	SCROLL	Teleport	81	112	Scroll of Teleport	Misc	1	SCROLL_OF	NONE		1	1	Scroll					
+Scroll of Apocalypse	SCROLL	Apocalypse	117	113	Scroll of Apocalypse	Misc	1	SCROLL_OF	NONE		1	1	Scroll					
+Book of 	BOOK	Null	0	114	Book of 	Misc	1	BOOK_BLUE	NONE		1	1	FBook	only the shared book's				
+Book of 	BOOK	Null	0	115	Book of 	Misc	1	BOOK_BLUE	NONE		1	1	FBook	only the shared book's				
+Book of 	BOOK	Null	0	116	Book of 	Misc	1	BOOK_BLUE	NONE		1	1	FBook	only the shared book's				
+Book of 	BOOK	Null	0	117	Book of 	Misc	1	BOOK_BLUE	NONE		1	1	FBook	only the shared book's				
+Ring	RING	Null	0	156	Ring	Misc	1	RING	RING		1	1	Ring					
+Ring	RING	Null	0	157	Ring	Misc	1	RING	RING		1	1	Ring					
+Ring	RING	Null	0	158	Ring	Misc	1	RING	RING		1	1	Ring					
+Amulet	AMULET	Null	0	159	Amulet	Misc	1	AMULET	AMULET		1	1	Ring					
+Amulet	AMULET	Null	0	160	Amulet	Misc	1	AMULET	AMULET		1	1	Ring					
+Rune of Fire	RUNEF	Null	0	161	Rune of Fire	Misc	1	RUNE_OF_FIRE	NONE		1	1	runes1					
+Rune of Lightning	RUNEL	Null	13	162	Rune of Lightning	Misc	1	RUNE_OF_LIGHTNING	NONE		1	1	runes1					
+Greater Rune of Fire	GR_RUNEF	Null	42	163	Greater Rune of Fire	Misc	1	GREATER_RUNE_OF_FIRE	NONE		1	1	runes1					
+Greater Rune of Lightning	GR_RUNEL	Null	42	164	Greater Rune of Lightning	Misc	1	GREATER_RUNE_OF_LIGHTNING	NONE		1	1	runes1					
+Rune of Stone	RUNES	Null	25	165	Rune of Stone	Misc	1	RUNE_OF_STONE	NONE		1	1	runes1					
+Black Reliquary											1	1			58	darkening:black_reliquary	Cairn Stones portal -> Old Tristram while carried in the backpack	the Countess, once per eligible character (Iblis quest namespace; Act I's quests untouched)
+Strange Map											1	1			108	Q_STRANGEMAP		cut quest
+Crystal Eyepiece											1	1			55	Q_ERRANDS		cut quest
+Bundle of Reagents											1	1			41	Q_ERRANDS		cut quest
+Empty Flask											1	1			64	Q_ERRANDS		cut quest
+Flask of Clearwater											1	1			64	Q_ERRANDS		cut quest
+Iron Figurine											1	1			59	Q_ERRANDS		cut quest
+Beast's Horn											1	1			54	Q_ERRANDS		cut quest
+Wanderer's Key											1	1			67	Q_ERRANDS		cut quest
+Engraved Gold Sphere											1	1			34	Q_UBERS		cut quest
+Engraved Gold Box											1	1			35	Q_UBERS		cut quest
+Engraved Gold Pyramid											1	1			36	Q_UBERS		cut quest
+Red Jewelled Orb											1	1			38	Q_UBERS		cut quest
+Blue Jewelled Cube											1	1			39	Q_UBERS		cut quest
+Orange Jewelled Pyramid											1	1			40	Q_UBERS		cut quest
+Crimson Scroll											1	1			14	Q_UBERS		cut quest
+Azure Scroll											1	1			15	Q_UBERS		cut quest
+Scrap of Hide											1	1			61	Q_UBERS		cut quest
+Strange Device											1	1			60	Q_ERRANDS		cut quest

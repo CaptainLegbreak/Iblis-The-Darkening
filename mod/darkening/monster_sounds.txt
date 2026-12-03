@@ -1,0 +1,255 @@
+Id	MonSound
+Zombie	darkening:zombie
+Ghoul	darkening:zombie
+Rotting Carcass	darkening:zombie
+Black Death	darkening:zombie
+Fallen One	darkening:phall
+Carver	darkening:phall
+Devil Kin	darkening:phall
+Dark One	darkening:phall
+Skeleton	darkening:sklax
+Corpse Axe	darkening:sklax
+Burning Dead	darkening:sklax
+Horror	darkening:sklax
+Fallen One (2)	darkening:fall
+Carver (2)	darkening:fall
+Devil Kin (2)	darkening:fall
+Dark One (2)	darkening:fall
+Scavenger	darkening:scav
+Plague Eater	darkening:scav
+Shadow Beast	darkening:scav
+Bone Gasher	darkening:scav
+Skeleton (2)	darkening:sklbw
+Corpse Bow	darkening:sklbw
+Burning Dead (2)	darkening:sklbw
+Horror (2)	darkening:sklbw
+Skeleton Captain	darkening:sklsr
+Corpse Captain	darkening:sklsr
+Burning Dead Captain	darkening:sklsr
+Horror Captain	darkening:sklsr
+Invisible Lord	darkening:sneakl
+Hidden	darkening:sneak
+Stalker	darkening:sneak
+Unseen	darkening:sneak
+Illusion Weaver	darkening:sneak
+Satyr Lord	darkening:satyr
+Flesh Clan	darkening:goat
+Stone Clan	darkening:goat
+Fire Clan	darkening:goat
+Night Clan	darkening:goat
+Fiend	darkening:bat
+Blink	darkening:bat
+Gloom	darkening:bat
+Familiar	darkening:bat
+Flesh Clan (2)	darkening:goatb
+Stone Clan (2)	darkening:goatb
+Fire Clan (2)	darkening:goatb
+Night Clan (2)	darkening:goatb
+Acid Beast	darkening:acid
+Poison Spitter	darkening:acid
+Pit Beast	darkening:acid
+Lava Maw	darkening:acid
+Skeleton King	darkening:sking
+The Butcher	darkening:fatc
+Overlord	darkening:fat
+Mud Man	darkening:fat
+Toad Demon	darkening:fat
+Flayed One	darkening:fat
+Wyrm	darkening:fat
+Cave Slug	darkening:fat
+Devil Wyrm	darkening:fat
+Devourer	darkening:fat
+Magma Demon	darkening:magma
+Blood Stone	darkening:magma
+Hell Stone	darkening:magma
+Lava Lord	darkening:magma
+Horned Demon	darkening:rhino
+Mud Runner	darkening:rhino
+Frost Charger	darkening:rhino
+Obsidian Lord	darkening:rhino
+oldboned	darkening:thin
+Red Death	darkening:thin
+Litch Demon	darkening:thin
+Undead Balrog	darkening:thin
+Incinerator	darkening:acid
+Flame Lord	darkening:acid
+Doom Fire	darkening:acid
+Hell Burner	darkening:acid
+Red Storm	darkening:thin
+Storm Rider	darkening:thin
+Storm Lord	darkening:thin
+Maelstorm	darkening:thin
+Devil Kin Brute	darkening:kbrute
+Winged-Demon	darkening:gargo
+Gargoyle	darkening:gargo
+Blood Claw	darkening:gargo
+Death Wing	darkening:gargo
+Slayer	darkening:mega
+Guardian	darkening:mega
+Vortex Lord	darkening:mega
+Balrog	darkening:mega
+Cave Viper	darkening:snake
+Fire Drake	darkening:snake
+Gold Viper	darkening:snake
+Azure Drake	darkening:snake
+Black Knight	darkening:black
+Doom Guard	darkening:black
+Steel Lord	darkening:black
+Blood Knight	darkening:black
+The Shredded	darkening:shred
+Hollow One	darkening:acid
+Pain Master	darkening:acid
+Reality Weaver	darkening:acid
+Succubus	darkening:scbs
+Snow Witch	darkening:scbs
+Hell Spawn	darkening:scbs
+Soul Burner	darkening:scbs
+Counselor	darkening:mage
+Magistrate	darkening:mage
+Cabalist	darkening:mage
+Advocate	darkening:mage
+Golem	darkening:golm
+The Dark Lord	darkening:diablo
+The Arch-Litch Malignus	darkening:dmag
+Hellboar	darkening:hboar
+Stinger	darkening:stingr
+Psychorb	darkening:psyco
+Arachnon	darkening:slord
+Felltwin	darkening:ftwin
+Hork Spawn	darkening:hspawn
+Venomtail	darkening:stingr
+Necromorb	darkening:psyco
+Spider Lord	darkening:slord
+Lashworm	darkening:lworm
+Torchant	darkening:tchant
+Hork Demon	darkening:hdemon
+Hell Bug	darkening:defile
+Gravedigger	darkening:gdiggr
+Tomb Rat	darkening:tmbrat
+Firebat	darkening:helbat
+Skullwing	darkening:swing
+Lich	darkening:lich
+Crypt Demon	darkening:crypt
+Hellbat	darkening:helbat
+Bone Demon	darkening:swing
+Arch Lich	darkening:lich
+Biclops	darkening:biclop
+Flesh Thing	darkening:flesht
+Reaper	darkening:reaper
+Na-Krul	darkening:nakrul
+Gharbad the Weak	darkening:goat
+Skeleton King (2)	darkening:sking
+Zhar the Mad	darkening:mage
+Snotspill	darkening:phall
+Arch-Bishop Lazarus	darkening:mage
+Red Vex	darkening:scbs
+BlackJade	darkening:scbs
+Lachdanan	darkening:black
+Warlord of Blood	darkening:black
+The Butcher (2)	darkening:fatc
+Hork Demon (2)	darkening:hdemon
+The Defiler	darkening:defile
+Na-Krul (2)	darkening:nakrul
+Bonehead Keenaxe	darkening:sklax
+Bladeskin the Slasher	darkening:phall
+Soulpus	darkening:zombie
+Pukerat the Unclean	darkening:phall
+Boneripper	darkening:sklax
+Rotfeast the Hungry	darkening:zombie
+Gutshank the Quick	darkening:phall
+Brokenhead Bangshield	darkening:sklsr
+Bongo	darkening:phall
+Rotcarnage	darkening:zombie
+Shadowbite	darkening:scav
+Deadeye	darkening:sklax
+Madeye the Dead	darkening:sklax
+El Chupacabras	darkening:scav
+Skullfire	darkening:sklbw
+Warpskull	darkening:sneak
+Goretongue	darkening:zombie
+Pulsecrawler	darkening:scav
+Moonbender	darkening:bat
+Wrathraven	darkening:bat
+Spineeater	darkening:scav
+Blackash the Burning	darkening:sklax
+Shadowcrow	darkening:phall
+Blightstone the Weak	darkening:satyr
+Bilefroth the Pit Master	darkening:fat
+Bloodskin Darkbow	darkening:goat
+Foulwing	darkening:bat
+Shadowdrinker	darkening:sklsr
+Hazeshifter	darkening:sneak
+Deathspit	darkening:acid
+Bloodgutter	darkening:goat
+Deathshade Fleshmaul	darkening:goat
+Warmaggot the Mad	darkening:fat
+Glasskull the Jagged	darkening:thin
+Blightfire	darkening:goat
+Nightwing the Cold	darkening:gargo
+Gorestone	darkening:goat
+Bronzefist Firestone	darkening:magma
+Wrathfire the Doomed	darkening:acid
+Firewound the Grim	darkening:magma
+Baron Sludge	darkening:fat
+Blighthorn Steelmace	darkening:goat
+Chaoshowler	darkening:acid
+Doomgrin the Rotting	darkening:thin
+Madburner	darkening:acid
+Bonesaw the Litch	darkening:thin
+Breakspine	darkening:rhino
+Devilskull Sharpbone	darkening:thin
+Brokenstorm	darkening:thin
+Stormbane	darkening:thin
+Oozedrool	darkening:fat
+Goldblight of the Flame	darkening:gargo
+Blackstorm	darkening:rhino
+Plaguewrath	darkening:acid
+The Flayer	darkening:thin
+Bluehorn	darkening:rhino
+Warpfire Hellspawn	darkening:acid
+Fangspeir	darkening:snake
+Festerskull	darkening:thin
+Lionskull the Bent	darkening:black
+Blacktongue	darkening:mage
+Viletouch	darkening:gargo
+Viperflame	darkening:snake
+Fangskin	darkening:snake
+Witchfire the Unholy	darkening:scbs
+Blackskull	darkening:mega
+Soulslash	darkening:shred
+Windspawn	darkening:mega
+Lord of the Pit	darkening:snake
+Rustweaver	darkening:black
+Howlingire the Shade	darkening:acid
+Doomcloud	darkening:thin
+Bloodmoon Soulfire	darkening:acid
+Witchmoon	darkening:scbs
+Gorefeast	darkening:mega
+Graywar the Slayer	darkening:black
+Dreadjudge	darkening:mage
+Stareye the Witch	darkening:scbs
+Steelskull the Hunter	darkening:black
+Sir Gorash	darkening:black
+The Vizier	darkening:mage
+Zamphir	darkening:acid
+Bloodlust	darkening:scbs
+Webwidow	darkening:scbs
+Fleshdancer	darkening:scbs
+Grimspike	darkening:rhino
+Doomlock	darkening:thin
+Fleshdoom	darkening:flesht
+Andariel	darkening:scbs
+Izual	darkening:mega
+Uber Red Vex	darkening:scbs
+Uber Black Jade	darkening:scbs
+Uber Lachdanan	darkening:black
+Uber Lazarus	darkening:mage
+Infernal Diablo	darkening:diablo
+Uber Butcher	darkening:fatc
+Uber Leoric	darkening:sking
+Uber Horazon	darkening:mage
+Uber Fleshdoom	darkening:flesht
+Uber Defiler	darkening:defile
+Uber Izual	darkening:mega
+Uber Andariel	darkening:scbs
+Uber Na-Krul	darkening:nakrul

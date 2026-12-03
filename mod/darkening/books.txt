@@ -1,0 +1,18 @@
+spell	d1BookLevel	d1BookCost	price	fromLevel	fromLevel(N)	fromLevel(H)	d1BookCostFrom
+Charged Bolt	1	1000	128	11	36	68	
+Firebolt	1	1000	128	11	36	68	
+Fire Wall	3	6000	3956	13	36	68	
+Inferno	3	2000	483	13	36	68	
+Town Portal	3	3000	1049	13	36	68	
+Lightning	4	3000	1049	13	36	68	
+Blood Boil	7	5700.0	3586	15	36	68	fit
+Blood Ritual	7	5700.0	3586	15	36	68	fit
+Chain Lightning	8	11000	12628	16	36	68	
+Fireball	8	8000	6863	16	36	68	
+Bone Spirit	9	11500	13750	16	36	68	
+Flame Wave	9	10000	10521	16	36	68	
+Invisibility	11	12300.0	15640	18	37	68	fit
+Blood Star	14	27500	73003	20	39	69	
+Immolation	14	21000	43559	20	39	69	
+Nova	14	21000	43559	20	39	69	
+Apocalypse	19	30000	86238	23	42	71	

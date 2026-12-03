@@ -235,7 +235,8 @@
     45
    ],
    "anchor": "uberizual",
-   "about": "One of the alternate fight's trio (owner, 2026-12-02): Hellfire's Defiler, the Hive's last boss, with Diablo II's Uber Izual's values."
+   "about": "One of the alternate fight's trio (owner, 2026-12-02): Hellfire's Defiler, the Hive's last boss, with Diablo II's Uber Izual's values.",
+   "hellfire": true
   },
   {
    "quest": "Q_UBERS",
@@ -1792,7 +1793,9 @@
     }
    ],
    "speech": {},
-   "survives": "his art (tradern.cel, traderw.cel) and his quest number in Hellfire's quest table; his line (TRADER1.wav) was never shipped"
+   "survives": "his art (tradern.cel, traderw.cel) and his quest number in Hellfire's quest table; his line (TRADER1.wav) was never shipped",
+   "hellfire": true,
+   "hellfire_about": "Hellfire's own unfinished plan for him, so it goes with Hellfire's switch (owner, 2026-12-03)."
   }
  ],
  "tremain_lines": {

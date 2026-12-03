@@ -257,7 +257,23 @@
       "line": "sfx\\monsters\\butcher.wav, when he first sees the player, as in Diablo I",
       "engine": "darkening:nemesis"
     },
-    "nemesis_about": "The Butcher as a nemesis (owner, 2026-12-02): very rarely he turns up on a dungeon level of his own accord, to catch the player off guard, and drops as a boss. The chance (1 in 400 levels) is ours, to be tuned in play."
+    "nemesis_about": "The Butcher as a nemesis (owner, 2026-12-02): very rarely he turns up on a dungeon level of his own accord, to catch the player off guard, and drops as a boss. The chance (1 in 400 levels) is ours, to be tuned in play.",
+    "hellfire": {
+      "option": "hellfire",
+      "default": "on",
+      "covers": [
+        "quests",
+        "monsters",
+        "townsfolk"
+      ],
+      "about": "Hellfire can be switched on and off (owner, 2026-12-03): off, its quests, monsters and townsfolk (Lester, Celia, the Complete Nut) are left out of the game; nothing else changes. The rows are marked by a hellfire column: monstats.darkening.txt, towners.txt, quests.txt, cut_quests.txt. With its quests off, the Hive and the Crypt are never opened and the Uber bosses' Hellfire track (which needs Na-Krul dead) never starts. It is forced off for a player without Hellfire's files, whose build has no Hellfire art. Multiplayer: the host's setting holds. Classes, skills and items are not part of it; the Monk's art is in Hellfire's files (hfmonk.mpq), so a player without them has no Monk.",
+      "engine": "darkening:hellfire-switch",
+      "townsfolk": [
+        "TOWN_FARMER",
+        "TOWN_COWFARM",
+        "TOWN_GIRL"
+      ]
+    }
   },
   "assets": {
     "about": "Where tools/pack_assets.py puts the converted files: item pictures and drop animations where Diablo II reads items (data/global/items/, as the tables' darkening\\inv and darkening\\flp), sounds where it reads sfx (data/global/sfx/, as sounds.txt's darkening\\sfx and, for Diablo I's monsters, whose sounds sit beside their art, darkening\\monsters), and Diablo I's own art and media under data/global/darkening/, found through darkening/art.json and media.json.",

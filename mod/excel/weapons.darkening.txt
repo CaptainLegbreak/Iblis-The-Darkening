@@ -1,0 +1,142 @@
+name	d1Tier	d1Index	d1Name	d1Class	d1DropRate	d1Graphic	d1UniqueBase	d2Match	d1Tooltip	d1Label	d1DropAnim	d1ReqMag	d1Spell
+Short Sword		1	Short Sword	Weapon	0	SHORT_SWORD	NONE	ssd	1	1	SwrdFlip	0	Null
+Short Sword	Exceptional	1	Short Sword	Weapon	0	SHORT_SWORD	NONE	ssd	1	1	SwrdFlip	0	Null
+Short Sword	Elite	1	Short Sword	Weapon	0	SHORT_SWORD	NONE	ssd	1	1	SwrdFlip	0	Null
+Club		3	Club	Weapon	0	CLUB	SPIKCLUB	clb	1	1	Mace	0	Null
+Club	Exceptional	3	Club	Weapon	0	CLUB	SPIKCLUB	clb	1	1	Mace	0	Null
+Club	Elite	3	Club	Weapon	0	CLUB	SPIKCLUB	clb	1	1	Mace	0	Null
+Short Bow		4	Short Bow	Weapon	0	SHORT_BOW	NONE	sbw	1	1	Bow	0	Null
+Short Bow	Exceptional	4	Short Bow	Weapon	0	SHORT_BOW	NONE	sbw	1	1	Bow	0	Null
+Short Bow	Elite	4	Short Bow	Weapon	0	SHORT_BOW	NONE	sbw	1	1	Bow	0	Null
+Short Staff of Mana		5	Short Staff of Mana	Weapon	0	SHORT_STAFF	NONE		1	1	Staff	20	Mana
+Short Staff of Mana	Exceptional	5	Short Staff of Mana	Weapon	0	SHORT_STAFF	NONE		1	1	Staff	20	Mana
+Short Staff of Mana	Elite	5	Short Staff of Mana	Weapon	0	SHORT_STAFF	NONE		1	1	Staff	20	Mana
+Cleaver		6	Cleaver	Weapon	0	CLEAVER	CLEAVER	9ax	1	1	Cleaver	0	Null
+Cleaver	Exceptional	6	Cleaver	Weapon	0	CLEAVER	CLEAVER	9ax	1	1	Cleaver	0	Null
+Cleaver	Elite	6	Cleaver	Weapon	0	CLEAVER	CLEAVER	9ax	1	1	Cleaver	0	Null
+Griswold's Edge		31	Griswold's Edge	Weapon	0	BROAD_SWORD	GRISWOLD		1	1	SwrdFlip	0	Null
+Griswold's Edge	Exceptional	31	Griswold's Edge	Weapon	0	BROAD_SWORD	GRISWOLD		1	1	SwrdFlip	0	Null
+Griswold's Edge	Elite	31	Griswold's Edge	Weapon	0	BROAD_SWORD	GRISWOLD		1	1	SwrdFlip	0	Null
+Short Staff		36	Short Staff	Weapon	0	SHORT_STAFF	NONE	sst	1	1	Staff	0	Null
+Short Staff	Exceptional	36	Short Staff	Weapon	0	SHORT_STAFF	NONE	sst	1	1	Staff	0	Null
+Short Staff	Elite	36	Short Staff	Weapon	0	SHORT_STAFF	NONE	sst	1	1	Staff	0	Null
+Sword		37	Sword	Weapon	0	SHORT_SWORD	NONE		1	1	SwrdFlip	0	Null
+Sword	Exceptional	37	Sword	Weapon	0	SHORT_SWORD	NONE		1	1	SwrdFlip	0	Null
+Sword	Elite	37	Sword	Weapon	0	SHORT_SWORD	NONE		1	1	SwrdFlip	0	Null
+Dagger		38	Dagger	Weapon	0	DAGGER	NONE	dgr	1	1	SwrdFlip	0	Null
+Dagger	Exceptional	38	Dagger	Weapon	0	DAGGER	NONE	dgr	1	1	SwrdFlip	0	Null
+Dagger	Elite	38	Dagger	Weapon	0	DAGGER	NONE	dgr	1	1	SwrdFlip	0	Null
+Dagger		118	Dagger	Weapon	1	DAGGER	DAGGER	dgr	1	1	SwrdFlip	0	Null
+Dagger	Exceptional	118	Dagger	Weapon	1	DAGGER	DAGGER	dgr	1	1	SwrdFlip	0	Null
+Dagger	Elite	118	Dagger	Weapon	1	DAGGER	DAGGER	dgr	1	1	SwrdFlip	0	Null
+Short Sword		119	Short Sword	Weapon	1	SHORT_SWORD	NONE	ssd	1	1	SwrdFlip	0	Null
+Short Sword	Exceptional	119	Short Sword	Weapon	1	SHORT_SWORD	NONE	ssd	1	1	SwrdFlip	0	Null
+Short Sword	Elite	119	Short Sword	Weapon	1	SHORT_SWORD	NONE	ssd	1	1	SwrdFlip	0	Null
+Falchion		120	Falchion	Weapon	1	FALCHION	FALCHION	flc	1	1	SwrdFlip	0	Null
+Falchion	Exceptional	120	Falchion	Weapon	1	FALCHION	FALCHION	flc	1	1	SwrdFlip	0	Null
+Falchion	Elite	120	Falchion	Weapon	1	FALCHION	FALCHION	flc	1	1	SwrdFlip	0	Null
+Scimitar		121	Scimitar	Weapon	1	SCIMITAR	SCIMITAR	scm	1	1	SwrdFlip	0	Null
+Scimitar	Exceptional	121	Scimitar	Weapon	1	SCIMITAR	SCIMITAR	scm	1	1	SwrdFlip	0	Null
+Scimitar	Elite	121	Scimitar	Weapon	1	SCIMITAR	SCIMITAR	scm	1	1	SwrdFlip	0	Null
+Claymore		122	Claymore	Weapon	1	CLAYMORE	CLAYMORE	clm	1	1	SwrdFlip	0	Null
+Claymore	Exceptional	122	Claymore	Weapon	1	CLAYMORE	CLAYMORE	clm	1	1	SwrdFlip	0	Null
+Claymore	Elite	122	Claymore	Weapon	1	CLAYMORE	CLAYMORE	clm	1	1	SwrdFlip	0	Null
+Blade		123	Blade	Weapon	1	BLADE	NONE	bld	1	1	SwrdFlip	0	Null
+Blade	Exceptional	123	Blade	Weapon	1	BLADE	NONE	bld	1	1	SwrdFlip	0	Null
+Blade	Elite	123	Blade	Weapon	1	BLADE	NONE	bld	1	1	SwrdFlip	0	Null
+Sabre		124	Sabre	Weapon	1	SABRE	SABRE	sbr	1	1	SwrdFlip	0	Null
+Sabre	Exceptional	124	Sabre	Weapon	1	SABRE	SABRE	sbr	1	1	SwrdFlip	0	Null
+Sabre	Elite	124	Sabre	Weapon	1	SABRE	SABRE	sbr	1	1	SwrdFlip	0	Null
+Long Sword		125	Long Sword	Weapon	1	LONG_SWORD	LONGSWR	lsd	1	1	SwrdFlip	0	Null
+Long Sword	Exceptional	125	Long Sword	Weapon	1	LONG_SWORD	LONGSWR	lsd	1	1	SwrdFlip	0	Null
+Long Sword	Elite	125	Long Sword	Weapon	1	LONG_SWORD	LONGSWR	lsd	1	1	SwrdFlip	0	Null
+Broad Sword		126	Broad Sword	Weapon	1	BROAD_SWORD	BROADSWR	bsd	1	1	SwrdFlip	0	Null
+Broad Sword	Exceptional	126	Broad Sword	Weapon	1	BROAD_SWORD	BROADSWR	bsd	1	1	SwrdFlip	0	Null
+Broad Sword	Elite	126	Broad Sword	Weapon	1	BROAD_SWORD	BROADSWR	bsd	1	1	SwrdFlip	0	Null
+Bastard Sword		127	Bastard Sword	Weapon	1	BASTARD_SWORD	BASTARDSWR	bsw	1	1	SwrdFlip	0	Null
+Bastard Sword	Exceptional	127	Bastard Sword	Weapon	1	BASTARD_SWORD	BASTARDSWR	bsw	1	1	SwrdFlip	0	Null
+Bastard Sword	Elite	127	Bastard Sword	Weapon	1	BASTARD_SWORD	BASTARDSWR	bsw	1	1	SwrdFlip	0	Null
+Two-Handed Sword		128	Two-Handed Sword	Weapon	1	TWO_HANDED_SWORD	TWOHANDSWR	2hs	1	1	SwrdFlip	0	Null
+Two-Handed Sword	Exceptional	128	Two-Handed Sword	Weapon	1	TWO_HANDED_SWORD	TWOHANDSWR	2hs	1	1	SwrdFlip	0	Null
+Two-Handed Sword	Elite	128	Two-Handed Sword	Weapon	1	TWO_HANDED_SWORD	TWOHANDSWR	2hs	1	1	SwrdFlip	0	Null
+Great Sword		129	Great Sword	Weapon	1	GREAT_SWORD	GREATSWR	gsd	1	1	SwrdFlip	0	Null
+Great Sword	Exceptional	129	Great Sword	Weapon	1	GREAT_SWORD	GREATSWR	gsd	1	1	SwrdFlip	0	Null
+Great Sword	Elite	129	Great Sword	Weapon	1	GREAT_SWORD	GREATSWR	gsd	1	1	SwrdFlip	0	Null
+Small Axe		130	Small Axe	Weapon	1	SMALL_AXE	SMALLAXE		1	1	Axe	0	Null
+Small Axe	Exceptional	130	Small Axe	Weapon	1	SMALL_AXE	SMALLAXE		1	1	Axe	0	Null
+Small Axe	Elite	130	Small Axe	Weapon	1	SMALL_AXE	SMALLAXE		1	1	Axe	0	Null
+Axe		131	Axe	Weapon	1	AXE	NONE	axe	1	1	Axe	0	Null
+Axe	Exceptional	131	Axe	Weapon	1	AXE	NONE	axe	1	1	Axe	0	Null
+Axe	Elite	131	Axe	Weapon	1	AXE	NONE	axe	1	1	Axe	0	Null
+Large Axe		132	Large Axe	Weapon	1	LARGE_AXE	LARGEAXE	lax	1	1	Axe	0	Null
+Large Axe	Exceptional	132	Large Axe	Weapon	1	LARGE_AXE	LARGEAXE	lax	1	1	Axe	0	Null
+Large Axe	Elite	132	Large Axe	Weapon	1	LARGE_AXE	LARGEAXE	lax	1	1	Axe	0	Null
+Broad Axe		133	Broad Axe	Weapon	1	BROAD_AXE	BROADAXE	bax	1	1	Axe	0	Null
+Broad Axe	Exceptional	133	Broad Axe	Weapon	1	BROAD_AXE	BROADAXE	bax	1	1	Axe	0	Null
+Broad Axe	Elite	133	Broad Axe	Weapon	1	BROAD_AXE	BROADAXE	bax	1	1	Axe	0	Null
+Battle Axe		134	Battle Axe	Weapon	1	BATTLE_AXE	BATTLEAXE	btx	1	1	Axe	0	Null
+Battle Axe	Exceptional	134	Battle Axe	Weapon	1	BATTLE_AXE	BATTLEAXE	btx	1	1	Axe	0	Null
+Battle Axe	Elite	134	Battle Axe	Weapon	1	BATTLE_AXE	BATTLEAXE	btx	1	1	Axe	0	Null
+Great Axe		135	Great Axe	Weapon	1	GREAT_AXE	GREATAXE	gax	1	1	Axe	0	Null
+Great Axe	Exceptional	135	Great Axe	Weapon	1	GREAT_AXE	GREATAXE	gax	1	1	Axe	0	Null
+Great Axe	Elite	135	Great Axe	Weapon	1	GREAT_AXE	GREATAXE	gax	1	1	Axe	0	Null
+Mace		136	Mace	Weapon	1	MACE	MACE	mac	1	1	Mace	0	Null
+Mace	Exceptional	136	Mace	Weapon	1	MACE	MACE	mac	1	1	Mace	0	Null
+Mace	Elite	136	Mace	Weapon	1	MACE	MACE	mac	1	1	Mace	0	Null
+Morning Star		137	Morning Star	Weapon	1	MORNING_STAR	MORNSTAR	mst	1	1	Mace	0	Null
+Morning Star	Exceptional	137	Morning Star	Weapon	1	MORNING_STAR	MORNSTAR	mst	1	1	Mace	0	Null
+Morning Star	Elite	137	Morning Star	Weapon	1	MORNING_STAR	MORNSTAR	mst	1	1	Mace	0	Null
+War Hammer		138	War Hammer	Weapon	1	WAR_HAMMER	WARHAMMER	whm	1	1	Mace	0	Null
+War Hammer	Exceptional	138	War Hammer	Weapon	1	WAR_HAMMER	WARHAMMER	whm	1	1	Mace	0	Null
+War Hammer	Elite	138	War Hammer	Weapon	1	WAR_HAMMER	WARHAMMER	whm	1	1	Mace	0	Null
+Spiked Club		139	Spiked Club	Weapon	1	SPIKED_CLUB	SPIKCLUB	spc	1	1	Mace	0	Null
+Spiked Club	Exceptional	139	Spiked Club	Weapon	1	SPIKED_CLUB	SPIKCLUB	spc	1	1	Mace	0	Null
+Spiked Club	Elite	139	Spiked Club	Weapon	1	SPIKED_CLUB	SPIKCLUB	spc	1	1	Mace	0	Null
+Club		140	Club	Weapon	1	CLUB	SPIKCLUB	clb	1	1	Mace	0	Null
+Club	Exceptional	140	Club	Weapon	1	CLUB	SPIKCLUB	clb	1	1	Mace	0	Null
+Club	Elite	140	Club	Weapon	1	CLUB	SPIKCLUB	clb	1	1	Mace	0	Null
+Flail		141	Flail	Weapon	1	FLAIL	FLAIL	fla	1	1	Mace	0	Null
+Flail	Exceptional	141	Flail	Weapon	1	FLAIL	FLAIL	fla	1	1	Mace	0	Null
+Flail	Elite	141	Flail	Weapon	1	FLAIL	FLAIL	fla	1	1	Mace	0	Null
+Maul		142	Maul	Weapon	1	MAUL	MAUL	mau	1	1	Mace	0	Null
+Maul	Exceptional	142	Maul	Weapon	1	MAUL	MAUL	mau	1	1	Mace	0	Null
+Maul	Elite	142	Maul	Weapon	1	MAUL	MAUL	mau	1	1	Mace	0	Null
+Short Bow		143	Short Bow	Weapon	2	SHORT_BOW	SHORTBOW	sbw	1	1	Bow	0	Null
+Short Bow	Exceptional	143	Short Bow	Weapon	2	SHORT_BOW	SHORTBOW	sbw	1	1	Bow	0	Null
+Short Bow	Elite	143	Short Bow	Weapon	2	SHORT_BOW	SHORTBOW	sbw	1	1	Bow	0	Null
+Hunter's Bow		144	Hunter's Bow	Weapon	2	HUNTERS_BOW	HUNTBOW	hbw	1	1	Bow	0	Null
+Hunter's Bow	Exceptional	144	Hunter's Bow	Weapon	2	HUNTERS_BOW	HUNTBOW	hbw	1	1	Bow	0	Null
+Hunter's Bow	Elite	144	Hunter's Bow	Weapon	2	HUNTERS_BOW	HUNTBOW	hbw	1	1	Bow	0	Null
+Long Bow		145	Long Bow	Weapon	2	HUNTERS_BOW	LONGBOW	lbw	1	1	Bow	0	Null
+Long Bow	Exceptional	145	Long Bow	Weapon	2	HUNTERS_BOW	LONGBOW	lbw	1	1	Bow	0	Null
+Long Bow	Elite	145	Long Bow	Weapon	2	HUNTERS_BOW	LONGBOW	lbw	1	1	Bow	0	Null
+Composite Bow		146	Composite Bow	Weapon	2	COMPOSITE_BOW	COMPBOW	cbw	1	1	Bow	0	Null
+Composite Bow	Exceptional	146	Composite Bow	Weapon	2	COMPOSITE_BOW	COMPBOW	cbw	1	1	Bow	0	Null
+Composite Bow	Elite	146	Composite Bow	Weapon	2	COMPOSITE_BOW	COMPBOW	cbw	1	1	Bow	0	Null
+Short Battle Bow		147	Short Battle Bow	Weapon	2	SHORT_BATTLE_BOW	NONE	sbb	1	1	Bow	0	Null
+Short Battle Bow	Exceptional	147	Short Battle Bow	Weapon	2	SHORT_BATTLE_BOW	NONE	sbb	1	1	Bow	0	Null
+Short Battle Bow	Elite	147	Short Battle Bow	Weapon	2	SHORT_BATTLE_BOW	NONE	sbb	1	1	Bow	0	Null
+Long Battle Bow		148	Long Battle Bow	Weapon	2	LONG_WAR_BOW	BATTLEBOW	lbb	1	1	Bow	0	Null
+Long Battle Bow	Exceptional	148	Long Battle Bow	Weapon	2	LONG_WAR_BOW	BATTLEBOW	lbb	1	1	Bow	0	Null
+Long Battle Bow	Elite	148	Long Battle Bow	Weapon	2	LONG_WAR_BOW	BATTLEBOW	lbb	1	1	Bow	0	Null
+Short War Bow		149	Short War Bow	Weapon	2	SHORT_WAR_BOW	NONE	swb	1	1	Bow	0	Null
+Short War Bow	Exceptional	149	Short War Bow	Weapon	2	SHORT_WAR_BOW	NONE	swb	1	1	Bow	0	Null
+Short War Bow	Elite	149	Short War Bow	Weapon	2	SHORT_WAR_BOW	NONE	swb	1	1	Bow	0	Null
+Long War Bow		150	Long War Bow	Weapon	2	LONG_WAR_BOW	WARBOW	lwb	1	1	Bow	0	Null
+Long War Bow	Exceptional	150	Long War Bow	Weapon	2	LONG_WAR_BOW	WARBOW	lwb	1	1	Bow	0	Null
+Long War Bow	Elite	150	Long War Bow	Weapon	2	LONG_WAR_BOW	WARBOW	lwb	1	1	Bow	0	Null
+Short Staff		151	Short Staff	Weapon	1	SHORT_STAFF	SHORTSTAFF	sst	1	1	Staff	0	Null
+Short Staff	Exceptional	151	Short Staff	Weapon	1	SHORT_STAFF	SHORTSTAFF	sst	1	1	Staff	0	Null
+Short Staff	Elite	151	Short Staff	Weapon	1	SHORT_STAFF	SHORTSTAFF	sst	1	1	Staff	0	Null
+Long Staff		152	Long Staff	Weapon	1	LONG_STAFF	LONGSTAFF	lst	1	1	Staff	0	Null
+Long Staff	Exceptional	152	Long Staff	Weapon	1	LONG_STAFF	LONGSTAFF	lst	1	1	Staff	0	Null
+Long Staff	Elite	152	Long Staff	Weapon	1	LONG_STAFF	LONGSTAFF	lst	1	1	Staff	0	Null
+Composite Staff		153	Composite Staff	Weapon	1	COMPOSITE_STAFF	COMPSTAFF		1	1	Staff	0	Null
+Composite Staff	Exceptional	153	Composite Staff	Weapon	1	COMPOSITE_STAFF	COMPSTAFF		1	1	Staff	0	Null
+Composite Staff	Elite	153	Composite Staff	Weapon	1	COMPOSITE_STAFF	COMPSTAFF		1	1	Staff	0	Null
+Quarter Staff		154	Quarter Staff	Weapon	1	SHORT_STAFF	QUARSTAFF		1	1	Staff	0	Null
+Quarter Staff	Exceptional	154	Quarter Staff	Weapon	1	SHORT_STAFF	QUARSTAFF		1	1	Staff	0	Null
+Quarter Staff	Elite	154	Quarter Staff	Weapon	1	SHORT_STAFF	QUARSTAFF		1	1	Staff	0	Null
+War Staff		155	War Staff	Weapon	1	WAR_STAFF	WARSTAFF	wst	1	1	Staff	0	Null
+War Staff	Exceptional	155	War Staff	Weapon	1	WAR_STAFF	WARSTAFF	wst	1	1	Staff	0	Null
+War Staff	Elite	155	War Staff	Weapon	1	WAR_STAFF	WARSTAFF	wst	1	1	Staff	0	Null

@@ -5,23 +5,48 @@ Old Tristram, the Cathedral, Catacombs, Caves and Hell, the Hive and the Crypt, 
 and Monk, with Diablo II's controls, items, skills and multiplayer. The mod's design is `IBLIS_MODS_DESIGN_r5.md`
 §6.2 and `IBLIS_CLASS_SKILLS.md` on the owner's Drive.
 
-## No game files in this repository
+## What is in this repository, and what the player brings
 
-The mod is built from **the player's own** Diablo I and Hellfire files (`DIABDAT.MPQ`, and for Hellfire
-`hellfire.mpq`, `hfmonk.mpq`, `hfmusic.mpq`, `hfvoice.mpq`), converted on the player's machine, the way
-DevilutionX works. This repository holds the converter, the data that is ours (tables, design), and docs. It never
-holds Blizzard's art, sound, video, text or level data, converted or not; `out/` and every archive and asset
-extension are git-ignored for that reason.
+The mod is **its own tables, text and settings**, in `mod/` (owner, 2026-12-03), the way DevilutionX ships its data
+tables: monsters, items, skills, quests, shops, levels, strings and the pack's manifest. Building the mod needs only
+**art and sound from the player's own files**: Diablo I's `DIABDAT.MPQ` (and for Hellfire `hellfire.mpq`,
+`hfmonk.mpq`, `hfmusic.mpq`, `hfvoice.mpq`), and Diablo II 1.14d's own archives for its string tables. Those are
+converted on the player's machine. The repository holds no art, sound or video (owner, 2026-12-03: tables and text
+yes, art and sound never); `out/` and every archive and asset extension are git-ignored for that reason.
+
+**Hellfire can be switched off.** Its quests, monsters and townsfolk carry a `hellfire` mark in the tables
+(`monstats.darkening.txt`, `towners.txt`, `quests.txt`, `cut_quests.txt`); the game leaves them out when the switch is
+off (the host's setting in multiplayer). A player without Hellfire's files gets it switched off; the Monk's art is in
+`hfmonk.mpq`, so such a player has no Monk.
 
 ## Layout
 
 - `tools/`: the converter. `mpq.py` reads Diablo I's archives (with `blast.py`, the PKWARE explode they use),
   `inventory.py` is step 1 of the pipeline, `d1gfx.py` decodes the level graphics, `render_town.py` and
   `palettes.py` make the first previews.
+- `mod/`: the mod itself: its tables (`excel/` in Diablo II's format, `darkening/` its own), strings and manifest.
 - `docs/PIPELINE.md`: what gets converted to what, in which order, and the decisions still open.
 - `out/`: local output on the player's machine (ignored).
 
-## Running it
+## Building the mod (players)
+
+Convert your own files' art and sound, then build the pack from `mod/`:
+
+    python tools/convert_sprites.py --listfile <listfile> <path>/DIABDAT.MPQ <path>/hellfire/*.mpq --seconds 160
+    python tools/convert_levels.py <path>/DIABDAT.MPQ --hellfire <path>/hellfire/hellfire.mpq --listfile <listfile>
+    python tools/convert_ui.py --listfile <listfile> <path>/DIABDAT.MPQ <path>/hellfire/hellfire.mpq
+    python tools/extract_media.py --listfile <listfile> <path>/DIABDAT.MPQ <path>/hellfire/*.mpq
+    python tools/classic_inventory.py
+    python tools/build.py --d2 <Diablo II>/patch_d2.mpq      # out/pack/darkening/; run again until pack_assets says done
+
+Leave out the Hellfire archives if you don't have Hellfire. Pillow is needed.
+
+## Making the tables (maintainers)
+
+The tables in `mod/` were first made from the owner's copies of Diablo I and Hellfire by the steps below, then frozen
+into `mod/` with `tools/freeze.py`, which also marks what is Hellfire's. Players never run these. From here on the
+tables in `mod/` are the mod's own, edited there; the rules files in `rules/` record why each value is what it is.
+
 
     python tools/blast.py        # self-test
     python tools/inventory.py --listfile <a Diablo I listfile> <path>/DIABDAT.MPQ <path>/hellfire/hellfire.mpq ...
@@ -63,5 +88,6 @@ extension are git-ignored for that reason.
     python tools/assemble.py --d2 <Diablo II>/patch_d2.mpq                            # last: the content pack, out/pack/darkening/
     python tools/pack_assets.py --limit 150      # the graphics and sounds into the pack, checked (run again until it says done)
     python tools/d2fields.py --codex <Iblis-Codex checkout>                           # only when Iblis Codex's table code changes
+    python tools/freeze.py --into mod                                                 # copy the finished tables into mod/, marking Hellfire's
 
 Pillow is needed for the PNGs.

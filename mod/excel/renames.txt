@@ -1,0 +1,4 @@
+table	name	in the pack
+monstats	Familiar	darkening:Familiar
+monstats	Andariel	darkening:Andariel
+monstats	Izual	darkening:Izual

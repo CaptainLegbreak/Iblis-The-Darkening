@@ -1,0 +1,109 @@
+Missile	d1Id	d1Name	d1Kind	d1Drawn	d1Element	d1Art	d1Sets	d1FrameLengths	d1FrameDelays	d1Width	d1CastSound	d1HitSound	d2Model
+darkening:arrow	0	Arrow	arrow	1	None	arrows	1	16	0	96			arrow
+darkening:firebolt	1	Firebolt	spell	1	Fire	fireba1,fireba2,fireba3,fireba4,fireba5,fireba6,fireba7,fireba8,fireba9,fireba10,fireba11,fireba12,fireba13,fireba14,fireba15,fireba16	16	14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14	0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0	96	darkening:fbolt1	darkening:firimp2	firebolt
+darkening:guardian	2	Guardian	spell	1	None	guard1,guard2,guard3	3	15,14,3	1,1,1	96	darkening:guard	darkening:grdlanch	hydra
+darkening:phasing	3	Phasing	spell	0	None		0				darkening:teleport		teleport
+darkening:novaball	4	NovaBall	spell	1	Lightning	lghning	1	8	0	96			nova
+darkening:firewall	5	FireWall	spell	1	Fire	firewal1,firewal2	2	13,11	0,0	128	darkening:wallloop	darkening:firimp2	firewallmaker
+darkening:fireball	6	Fireball	spell	1	Fire	fireba1,fireba2,fireba3,fireba4,fireba5,fireba6,fireba7,fireba8,fireba9,fireba10,fireba11,fireba12,fireba13,fireba14,fireba15,fireba16	16	14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14	0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0	96	darkening:fbolt1	darkening:firimp2	fireball
+darkening:lightningcontrol	7	LightningControl	spell	0	Lightning		0			96			lightningbolt
+darkening:lightning	8	Lightning	spell	1	Lightning	lghning	1	8	0	96	darkening:lning1	darkening:elecimp1	lightningbolt
+darkening:magmaballexplosion	9	MagmaBallExplosion	effect	1	None	magblos	1	10	1	128			fireexplode
+darkening:townportal	10	TownPortal	spell	1	Magic	portal1,portal2	2	16,16	0,1	96	darkening:sentinel	darkening:elementl	sparkle
+darkening:flashbottom	11	FlashBottom	spell	1	Magic	bluexfr	1	19	0	160	darkening:nova	darkening:elecimp1	nova
+darkening:flashtop	12	FlashTop	spell	1	Magic	bluexbk	1	19	0	160			nova
+darkening:manashield	13	ManaShield	spell	1	Magic	manashld	1	1	0	96	darkening:mshield		sparkle
+darkening:flamewave	14	FlameWave	spell	1	Fire	firewal1,firewal2	2	13,11	0,0	128			firewallmaker
+darkening:chainlightning	15	ChainLightning	spell	1	Lightning	lghning	1	8	0	96	darkening:lning1	darkening:elecimp1	chainlightning
+darkening:chainball	16	ChainBall	spell	1	Lightning	lghning	1	8	0	96			chainlightning
+darkening:bloodhit	17	BloodHit	effect	1	None	blood1,blood2,blood3,blood4	4	15,8,8,8	0,0,0,0	96	darkening:blodstar	darkening:blsimpt	fireexplode
+darkening:bonehit	18	BoneHit	effect	1	None	bone1,bone2,bone3	3	8,8,8	2,2,2	128			fireexplode
+darkening:metalhit	19	MetalHit	effect	1	None	metlhit1,metlhit2,metlhit3	3	10,10,10	2,2,2	96			fireexplode
+darkening:rhino	20	Rhino	effect	1	None		0						sparkle
+darkening:magmaball	21	MagmaBall	spell	1	Fire	magball1,magball2,magball3,magball4,magball5,magball6,magball7,magball8	8	16,16,16,16,16,16,16,16	1,1,1,1,1,1,1,1	128			fireball
+darkening:thinlightningcontrol	22	ThinLightningControl	spell	0	Lightning		0			96			lightningbolt
+darkening:thinlightning	23	ThinLightning	spell	1	Lightning	thinlght	1	8	0	96			lightningbolt
+darkening:bloodstar	24	BloodStar	spell	1	Magic	flare	1	16	0	128			unholybolt1
+darkening:bloodstarexplosion	25	BloodStarExplosion	effect	1	Magic	flareexp	1	7	0	128			fireexplode
+darkening:teleport	26	Teleport	spell	0	None		0				darkening:elementl		teleport
+darkening:firearrow	27	FireArrow	arrow	1	Fire	farrow1,farrow2,farrow3,farrow4,farrow5,farrow6,farrow7,farrow8,farrow9,farrow10,farrow11,farrow12,farrow13,farrow14,farrow15,farrow16	16	4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4	0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0	96			firearrow
+darkening:doomserpents	28	DoomSerpents	spell	0	Magic		0			96	darkening:dserp		fireball
+darkening:fireonly	29	FireOnly	effect	1	Fire	firewal1,firewal2	2	13,11	0,0	128			firewallmaker
+darkening:stonecurse	30	StoneCurse	spell	0	Magic		0				darkening:scurimp		sparkle
+darkening:bloodritual	31	BloodRitual	spell	1	None		0						sparkle
+darkening:invisibility	32	Invisibility	spell	0	None		0				darkening:invisibl		sparkle
+darkening:golem	33	Golem	spell	0	None		0				darkening:golum		sparkle
+darkening:etherealize	34	Etherealize	spell	1	None	ethrshld	1	1	0	96	darkening:ethereal		sparkle
+darkening:spurt	35	Spurt	effect	1	None	blodbur1,blodbur2	2	8,8	2,2	128			fireexplode
+darkening:apocalypseboom	36	ApocalypseBoom	effect	1	None	newexp	1	15	1	96			fireexplode
+darkening:healing	37	Healing	spell	0	None		0						sparkle
+darkening:firewallcontrol	38	FireWallControl	spell	0	Fire		0			128			firewallmaker
+darkening:infravision	39	Infravision	spell	0	None		0				darkening:infravis		sparkle
+darkening:identify	40	Identify	spell	0	None		0						sparkle
+darkening:flamewavecontrol	41	FlameWaveControl	spell	1	Fire	firewal1,firewal2	2	13,11	0,0	128	darkening:flamwave		firewallmaker
+darkening:nova	42	Nova	spell	1	Lightning	lghning	1	8	0	96	darkening:nova		nova
+darkening:rage	43	Rage	spell	0	None		0						sparkle
+darkening:apocalypse	44	Apocalypse	spell	1	Magic	newexp	1	15	1	96	darkening:apoc		nova
+darkening:itemrepair	45	ItemRepair	effect	0	None		0						sparkle
+darkening:staffrecharge	46	StaffRecharge	effect	0	None		0						sparkle
+darkening:trapdisarm	47	TrapDisarm	effect	0	None		0				darkening:trapdis		sparkle
+darkening:inferno	48	Inferno	spell	1	Fire	inferno	1	20	0	96	darkening:spoutstr		infernoflame1
+darkening:infernocontrol	49	InfernoControl	spell	0	Fire		0						infernoflame1
+darkening:fireman	50	FireMan	effect	1	None		0						sparkle
+darkening:krull	51	Krull	arrow	1	Fire	krull	1	14	0	96			firebolt
+darkening:chargedbolt	52	ChargedBolt	spell	1	Lightning	miniltng	1	8	1	64	darkening:cbolt		chargedbolt
+darkening:holybolt	53	HolyBolt	spell	1	None	holy1,holy2,holy3,holy4,holy5,holy6,holy7,holy8,holy9,holy10,holy11,holy12,holy13,holy14,holy15,holy16	16	14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14	1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0	96	darkening:holybolt	darkening:elecimp1	holybolt
+darkening:resurrect	54	Resurrect	spell	0	Magic		0					darkening:resur	sparkle
+darkening:telekinesis	55	Telekinesis	spell	0	None		0				darkening:ethereal		sparkle
+darkening:lightningarrow	56	LightningArrow	arrow	1	Lightning	larrow1,larrow2,larrow3,larrow4,larrow5,larrow6,larrow7,larrow8,larrow9,larrow10,larrow11,larrow12,larrow13,larrow14,larrow15,larrow16	16	4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4	0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0	96			arrow
+darkening:acid	57	Acid	spell	1	Acid	acidbf1,acidbf2,acidbf3,acidbf4,acidbf5,acidbf6,acidbf7,acidbf8,acidbf9,acidbf10,acidbf11,acidbf12,acidbf13,acidbf14,acidbf15,acidbf16	16	8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8	0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0	96	darkening:misc/acids1		goospit1
+darkening:acidsplat	58	AcidSplat	effect	1	Acid	acidspla	1	8	0	96			goosplat
+darkening:acidpuddle	59	AcidPuddle	effect	1	Acid	acidpud1,acidpud2	2	9,4	0,0	96	darkening:puddle		goosplat
+darkening:healother	60	HealOther	spell	0	None		0						sparkle
+darkening:elemental	61	Elemental	spell	1	Fire	firerun1,firerun2,firerun3,firerun4,firerun5,firerun6,firerun7,firerun8	8	12,12,12,12,12,12,12,12	1,1,1,1,1,1,1,1	96	darkening:elementl		fireball
+darkening:resurrectbeam	62	ResurrectBeam	spell	1	None	ressur1	1	16	0	96			sparkle
+darkening:bonespirit	63	BoneSpirit	spell	1	Magic	sklball1,sklball2,sklball3,sklball4,sklball5,sklball6,sklball7,sklball8,sklball9	9	16,16,16,16,16,16,16,16,8	1,1,1,1,1,1,1,1,1	96	darkening:bonesp	darkening:bsimpct	bonespirit
+darkening:weaponexplosion	64	WeaponExplosion	effect	1	None		0						fireexplode
+darkening:redportal	65	RedPortal	effect	1	None	rportal1,rportal2	2	16,16	0,0	96	darkening:sentinel	darkening:elementl	sparkle
+darkening:diabloapocalypseboom	66	DiabloApocalypseBoom	effect	1	None	Fireplar	1	17	1	160			fireexplode
+darkening:diabloapocalypse	67	DiabloApocalypse	effect	0	None		0						nova
+darkening:mana	68	Mana	spell	0	None		0						sparkle
+darkening:magi	69	Magi	spell	0	None		0						sparkle
+darkening:lightningwall	70	LightningWall	spell	1	Lightning	lghning	1	8	0	96	darkening:lmag	darkening:elecimp1	firewallmaker
+darkening:lightningwallcontrol	71	LightningWallControl	spell	0	Lightning		0			96			firewallmaker
+darkening:immolation	72	Immolation	spell	1	Fire	fireba1,fireba2,fireba3,fireba4,fireba5,fireba6,fireba7,fireba8,fireba9,fireba10,fireba11,fireba12,fireba13,fireba14,fireba15,fireba16	16	14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14	0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0	96	darkening:fbolt1	darkening:firimp2	fireball
+darkening:spectralarrow	73	SpectralArrow	arrow	1	None	arrows	1	16	0	96			arrow
+darkening:fireballbow	74	FireballBow	spell	1	Fire	fireba1,fireba2,fireba3,fireba4,fireba5,fireba6,fireba7,fireba8,fireba9,fireba10,fireba11,fireba12,fireba13,fireba14,fireba15,fireba16	16	14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14	0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0	96	darkening:fballbow	darkening:firimp2	fireball
+darkening:lightningbow	75	LightningBow	spell	0	Lightning		0			96	darkening:fballbow		lightningbolt
+darkening:chargedboltbow	76	ChargedBoltBow	spell	1	Lightning	miniltng	1	8	1	64	darkening:cbolt		chargedbolt
+darkening:holyboltbow	77	HolyBoltBow	spell	1	None	holy1,holy2,holy3,holy4,holy5,holy6,holy7,holy8,holy9,holy10,holy11,holy12,holy13,holy14,holy15,holy16	16	14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14	1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0	96	darkening:holybolt	darkening:elecimp1	holybolt
+darkening:warp	78	Warp	spell	0	None		0				darkening:ethereal		teleport
+darkening:reflect	79	Reflect	spell	1	None	reflect	1	1	0	160	darkening:mshield		sparkle
+darkening:berserk	80	Berserk	spell	0	None		0						sparkle
+darkening:ringoffire	81	RingOfFire	spell	0	Fire		0			128			firewallmaker
+darkening:stealpotions	82	StealPotions	spell	0	None		0						sparkle
+darkening:stealmana	83	StealMana	spell	0	None		0				darkening:cast7		sparkle
+darkening:ringoflightning	84	RingOfLightning	spell	0	Lightning		0			96			nova
+darkening:search	85	Search	spell	0	None		0						sparkle
+darkening:aura	86	Aura	spell	1	Magic	bluexfr	1	19	0	160		darkening:elecimp1	nova
+darkening:aura2	87	Aura2	spell	1	Magic	bluexbk	1	19	0	160			nova
+darkening:spiralfireball	88	SpiralFireball	spell	1	Fire	fireba1,fireba2,fireba3,fireba4,fireba5,fireba6,fireba7,fireba8,fireba9,fireba10,fireba11,fireba12,fireba13,fireba14,fireba15,fireba16	16	14,14,14,14,14,14,14,14,14,14,14,14,14,14,14,14	0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0	96	darkening:fbolt1	darkening:firimp2	fireball
+darkening:runeoffire	89	RuneOfFire	spell	1	None	rglows1	1	10	0	96			bomb on ground
+darkening:runeoflight	90	RuneOfLight	spell	1	None	rglows1	1	10	0	96			bomb on ground
+darkening:runeofnova	91	RuneOfNova	spell	1	None	rglows1	1	10	0	96			bomb on ground
+darkening:runeofimmolation	92	RuneOfImmolation	spell	1	None	rglows1	1	10	0	96			bomb on ground
+darkening:runeofstone	93	RuneOfStone	spell	1	None	rglows1	1	10	0	96			bomb on ground
+darkening:bigexplosion	94	BigExplosion	spell	1	Fire	bigexp	1	15	0	160	darkening:nestxpld	darkening:nestxpld	fireexplode
+darkening:horkspawn	95	HorkSpawn	effect	1	None	spawns1,spawns2,spawns3,spawns4,spawns5,spawns6,spawns7,spawns8	8	9,9,9,9,9,9,9,9	0,0,0,0,0,0,0,0	96			sparkle
+darkening:jester	96	Jester	effect	0	None		0						sparkle
+darkening:opennest	97	OpenNest	effect	0	None		0						sparkle
+darkening:orangeflare	98	OrangeFlare	spell	1	Magic	ms_ora1,ms_ora2,ms_ora3,ms_ora4,ms_ora5,ms_ora6,ms_ora7,ms_ora8,ms_ora9,ms_ora10,ms_ora11,ms_ora12,ms_ora13,ms_ora14,ms_ora15,ms_ora16	16	15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15	0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0	96			redlightmissile
+darkening:blueflare	99	BlueFlare	spell	1	Magic	ms_blb1,ms_blb2,ms_blb3,ms_blb4,ms_blb5,ms_blb6,ms_blb7,ms_blb8,ms_blb9,ms_blb10,ms_blb11,ms_blb12,ms_blb13,ms_blb14,ms_blb15,ms_blb16	16	15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15	0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0	96			bluelightmissile
+darkening:redflare	100	RedFlare	spell	1	Magic	ms_reb1,ms_reb2,ms_reb3,ms_reb4,ms_reb5,ms_reb6,ms_reb7,ms_reb8,ms_reb9,ms_reb10,ms_reb11,ms_reb12,ms_reb13,ms_reb14,ms_reb15,ms_reb16	16	15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15	0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0	96			redlightmissile
+darkening:yellowflare	101	YellowFlare	spell	1	Magic	ms_yeb1,ms_yeb2,ms_yeb3,ms_yeb4,ms_yeb5,ms_yeb6,ms_yeb7,ms_yeb8,ms_yeb9,ms_yeb10,ms_yeb11,ms_yeb12,ms_yeb13,ms_yeb14,ms_yeb15,ms_yeb16	16	15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15	0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0	96			redlightmissile
+darkening:blueflare2	102	BlueFlare2	spell	1	Magic	ms_blb1,ms_blb2,ms_blb3,ms_blb4,ms_blb5,ms_blb6,ms_blb7,ms_blb8,ms_blb9,ms_blb10,ms_blb11,ms_blb12,ms_blb13,ms_blb14,ms_blb15,ms_blb16	16	15,15,15,15,15,15,15,15,15,15,15,15,15,15,15,15	0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0	96			bluelightmissile
+darkening:yellowexplosion	103	YellowExplosion	effect	1	None	ex_yel2	1	10	0	220	darkening:firimp2		fireexplode
+darkening:redexplosion	104	RedExplosion	effect	1	None	ex_red3	1	7	0	292	darkening:firimp2		fireexplode
+darkening:blueexplosion	105	BlueExplosion	effect	1	None	ex_blu2	1	10	0	212	darkening:firimp2		fireexplode
+darkening:blueexplosion2	106	BlueExplosion2	effect	1	None	ex_blu3	1	7	0	292	darkening:firimp2		fireexplode
+darkening:orangeexplosion	107	OrangeExplosion	effect	1	None	ex_ora1	1	13	0	96	darkening:firimp2		fireexplode

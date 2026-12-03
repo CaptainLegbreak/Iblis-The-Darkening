@@ -1,0 +1,102 @@
+skilldesc	SkillPage	SkillRow	SkillColumn	ListRow	ListPool	IconCel	str name	str short	str long	str alt	str mana	descdam	ddam calc1	ddam calc2	p1dmelem	p1dmmin	p1dmmax	p2dmelem	p2dmmin	p2dmmax	p3dmelem	p3dmmin	p3dmmax	descatt	descmissile1	descmissile2	descmissile3	descline1	desctexta1	desctextb1	desccalca1	desccalcb1	descline2	desctexta2	desctextb2	desccalca2	desccalcb2	descline3	desctexta3	desctextb3	desccalca3	desccalcb3	descline4	desctexta4	desctextb4	desccalca4	desccalcb4	descline5	desctexta5	desctextb5	desccalca5	desccalcb5	descline6	desctexta6	desctextb6	desccalca6	desccalcb6	dsc2line1	dsc2texta1	dsc2textb1	dsc2calca1	dsc2calcb1	dsc2line2	dsc2texta2	dsc2textb2	dsc2calca2	dsc2calcb2	dsc2line3	dsc2texta3	dsc2textb3	dsc2calca3	dsc2calcb3	dsc2line4	dsc2texta4	dsc2textb4	dsc2calca4	dsc2calcb4	dsc3line1	dsc3texta1	dsc3textb1	dsc3calca1	dsc3calcb1	dsc3line2	dsc3texta2	dsc3textb2	dsc3calca2	dsc3calcb2	dsc3line3	dsc3texta3	dsc3textb3	dsc3calca3	dsc3calcb3	dsc3line4	dsc3texta4	dsc3textb4	dsc3calca4	dsc3calcb4	dsc3line5	dsc3texta5	dsc3textb5	dsc3calca5	dsc3calcb5	dsc3line6	dsc3texta6	dsc3textb6	dsc3calca6	dsc3calcb6	dsc3line7	dsc3texta7	dsc3textb7	dsc3calca7	dsc3calcb7	eol
+darkening:Rage	1	1	1				Rage	Rage	darkening:skill:Rage:long																																																																																																								
+darkening:Weapon Training	1	1	3				Weapon Training	Weapon Training	darkening:skill:Weapon Training:long																																																																																																								
+darkening:Overlord's Blow	1	2	1				Overlord's Blow	Overlord's Blow	darkening:skill:Overlord's Blow:long																																																																																																								
+darkening:Cleaver Frenzy	1	2	2				Cleaver Frenzy	Cleaver Frenzy	darkening:skill:Cleaver Frenzy:long																																																																																																								
+darkening:Horned Charge	1	3	1				Horned Charge	Horned Charge	darkening:skill:Horned Charge:long																																																																																																								
+darkening:Berserk	1	3	2				darkening:Berserk	darkening:Berserk	darkening:skill:Berserk:long																																																																																																								
+darkening:Sunder	1	4	1				Sunder	Sunder	darkening:skill:Sunder:long																																																																																																								
+darkening:Arsenal	1	4	3				Arsenal	Arsenal	darkening:skill:Arsenal:long																																																																																																								
+darkening:Weapon Master	1	5	3				Weapon Master	Weapon Master	darkening:skill:Weapon Master:long																																																																																																								
+darkening:Butcher's Reckoning	1	6	2				Butcher's Reckoning	Butcher's Reckoning	darkening:skill:Butcher's Reckoning:long																																																																																																								
+darkening:Shield Wall	2	1	1				Shield Wall	Shield Wall	darkening:skill:Shield Wall:long																																																																																																								
+darkening:Shield Glare	2	1	2				Shield Glare	Shield Glare	darkening:skill:Shield Glare:long																																																																																																								
+darkening:Item Repair	2	1	3				Item Repair	Item Repair	darkening:skill:Item Repair:long																																																																																																								
+darkening:Stone Skin	2	2	1				Stone Skin	Stone Skin	darkening:skill:Stone Skin:long																																																																																																								
+darkening:Reflect	2	2	2				Reflect	Reflect	darkening:skill:Reflect:long																																																																																																								
+darkening:Etherealize	2	3	1				Etherealize	Etherealize	darkening:skill:Etherealize:long																																																																																																								
+darkening:Challenge	2	3	2				Challenge	Challenge	darkening:skill:Challenge:long																																																																																																								
+darkening:Guardian	2	4	2				Guardian	Guardian	darkening:skill:Guardian:long																																																																																																								
+darkening:Veteran	2	4	3				Veteran	Veteran	darkening:skill:Veteran:long																																																																																																								
+darkening:Ricochet Shield	2	5	2				Ricochet Shield	Ricochet Shield	darkening:skill:Ricochet Shield:long																																																																																																								
+darkening:Bastion	2	6	1				Bastion	Bastion	darkening:skill:Bastion:long																																																																																																								
+darkening:Trap Disarm	1	1	1				Trap Disarm	Trap Disarm	darkening:skill:Trap Disarm:long																																																																																																								
+darkening:Sprung	1	1	2				Sprung	Sprung	darkening:skill:Sprung:long																																																																																																								
+darkening:Rune of Fire	1	2	1				Rune of Fire	Rune of Fire	darkening:skill:Rune of Fire:long																																																																																																								
+darkening:Lightning Wall	1	2	3				Lightning Wall	Lightning Wall	darkening:skill:Lightning Wall:long																																																																																																								
+darkening:Rune of Light	1	3	1				Rune of Light	Rune of Light	darkening:skill:Rune of Light:long																																																																																																								
+darkening:Telekinesis	1	3	2				Telekinesis	Telekinesis	darkening:skill:Telekinesis:long																																																																																																								
+darkening:Rune of Stone	1	4	2				Rune of Stone	Rune of Stone	darkening:skill:Rune of Stone:long																																																																																																								
+darkening:Ring of Fire	1	4	3				Ring of Fire	Ring of Fire	darkening:skill:Ring of Fire:long																																																																																																								
+darkening:Rune of Nova	1	5	1				Rune of Nova	Rune of Nova	darkening:skill:Rune of Nova:long																																																																																																								
+darkening:Rune of Immolation	1	6	1				Rune of Immolation	Rune of Immolation	darkening:skill:Rune of Immolation:long																																																																																																								
+darkening:Steady Aim	2	1	1				Steady Aim	Steady Aim	darkening:skill:Steady Aim:long																																																																																																								
+darkening:Infravision	2	1	3				Infravision	Infravision	darkening:skill:Infravision:long																																																																																																								
+darkening:Goat Volley	2	2	1				Goat Volley	Goat Volley	darkening:skill:Goat Volley:long																																																																																																								
+darkening:Oil Coating	2	2	2				Oil Coating	Oil Coating	darkening:skill:Oil Coating:long																																																																																																								
+darkening:Pinning Shot	2	3	1				Pinning Shot	Pinning Shot	darkening:skill:Pinning Shot:long																																																																																																								
+darkening:Unseen	2	3	3				Unseen	Unseen	darkening:skill:Unseen:long																																																																																																								
+darkening:Quickdraw	2	4	1				Quickdraw	Quickdraw	darkening:skill:Quickdraw:long																																																																																																								
+darkening:Point Blank	2	4	2				Point Blank	Point Blank	darkening:skill:Point Blank:long																																																																																																								
+darkening:Tripwire Shot	2	5	2				Tripwire Shot	Tripwire Shot	darkening:skill:Tripwire Shot:long																																																																																																								
+darkening:Deadeye	2	6	1				Deadeye	Deadeye	darkening:skill:Deadeye:long																																																																																																								
+darkening:Identify	1	1	1				darkening:Identify	darkening:Identify	darkening:skill:Identify:long																																																																																																								
+darkening:Mana Shield	1	1	2				Mana Shield	Mana Shield	darkening:skill:Mana Shield:long																																																																																																								
+darkening:Staff Recharge	1	2	1				Staff Recharge	Staff Recharge	darkening:skill:Staff Recharge:long																																																																																																								
+darkening:Phasing	1	2	2				Phasing	Phasing	darkening:skill:Phasing:long																																																																																																								
+darkening:Staff Lore	1	2	3				Staff Lore	Staff Lore	darkening:skill:Staff Lore:long																																																																																																								
+darkening:Teleport	1	3	2				Teleport	Teleport	darkening:skill:Teleport:long																																																																																																								
+darkening:Spell Memory	1	3	3				Spell Memory	Spell Memory	darkening:skill:Spell Memory:long																																																																																																								
+darkening:Warp	1	4	2				Warp	Warp	darkening:skill:Warp:long																																																																																																								
+darkening:Enchantment	1	4	3				Enchantment	Enchantment	darkening:skill:Enchantment:long																																																																																																								
+darkening:Jester's Gambit	1	5	1				Jester's Gambit	Jester's Gambit	darkening:skill:Jester's Gambit:long																																																																																																								
+darkening:Arcane Form	1	6	3				Arcane Form	Arcane Form	darkening:skill:Arcane Form:long																																																																																																								
+darkening:Magma Spit	2	1	1				Magma Spit	Magma Spit	darkening:skill:Magma Spit:long																																																																																																								
+darkening:Mind Mace	2	1	2				Mind Mace	Mind Mace	darkening:skill:Mind Mace:long																																																																																																								
+darkening:Stone Curse	2	1	3				Stone Curse	Stone Curse	darkening:skill:Stone Curse:long																																																																																																								
+darkening:Lich Orb	2	2	1				Lich Orb	Lich Orb	darkening:skill:Lich Orb:long																																																																																																								
+darkening:Elemental	2	2	2				Elemental	Elemental	darkening:skill:Elemental:long																																																																																																								
+darkening:Firebat Swarm	2	3	1				Firebat Swarm	Firebat Swarm	darkening:skill:Firebat Swarm:long																																																																																																								
+darkening:Sentinel	2	3	2				Sentinel	Sentinel	darkening:skill:Sentinel:long																																																																																																								
+darkening:Golem	2	3	3				Golem	Golem	darkening:skill:Golem:long																																																																																																								
+darkening:Searing Ray	2	4	2				Searing Ray	Searing Ray	darkening:skill:Searing Ray:long																																																																																																								
+darkening:Void Rift	2	4	3				Void Rift	Void Rift	darkening:skill:Void Rift:long																																																																																																								
+darkening:Familiar	2	5	2				Familiar	Familiar	darkening:skill:Familiar:long																																																																																																								
+darkening:Doom Serpents	2	6	1				Doom Serpents	Doom Serpents	darkening:skill:Doom Serpents:long																																																																																																								
+darkening:Search	1	1	1				Search	Search	darkening:skill:Search:long																																																																																																								
+darkening:Healing	1	1	2				Healing	Healing	darkening:skill:Healing:long																																																																																																								
+darkening:Heal Other	1	2	2				Heal Other	Heal Other	darkening:skill:Heal Other:long																																																																																																								
+darkening:Holy Bolt	1	2	3				Holy Bolt	Holy Bolt	darkening:skill:Holy Bolt:long																																																																																																								
+darkening:Hidden Paths	1	3	1				Hidden Paths	Hidden Paths	darkening:skill:Hidden Paths:long																																																																																																								
+darkening:Mana	1	3	3				Mana	Mana	darkening:skill:Mana:long																																																																																																								
+darkening:Resurrect	1	4	2				Resurrect	Resurrect	darkening:skill:Resurrect:long																																																																																																								
+darkening:the Magi	1	4	3				the Magi	the Magi	darkening:skill:the Magi:long																																																																																																								
+darkening:Serenity	1	5	2				Serenity	Serenity	darkening:skill:Serenity:long																																																																																																								
+darkening:Epiphany	1	6	3				Epiphany	Epiphany	darkening:skill:Epiphany:long																																																																																																								
+darkening:Open Hand	2	1	1				Open Hand	Open Hand	darkening:skill:Open Hand:long																																																																																																								
+darkening:Sweeping Palm	2	1	2				Sweeping Palm	Sweeping Palm	darkening:skill:Sweeping Palm:long																																																																																																								
+darkening:Storm Palm	2	2	1				Storm Palm	Storm Palm	darkening:skill:Storm Palm:long																																																																																																								
+darkening:Flurry	2	2	2				Flurry	Flurry	darkening:skill:Flurry:long																																																																																																								
+darkening:Acid Touch	2	3	1				Acid Touch	Acid Touch	darkening:skill:Acid Touch:long																																																																																																								
+darkening:Flash	2	3	3				Flash	Flash	darkening:skill:Flash:long																																																																																																								
+darkening:Bursting Palm	2	4	1				Bursting Palm	Bursting Palm	darkening:skill:Bursting Palm:long																																																																																																								
+darkening:Cyclone Palm	2	4	2				Cyclone Palm	Cyclone Palm	darkening:skill:Cyclone Palm:long																																																																																																								
+darkening:Bell of Light	2	5	3				Bell of Light	Bell of Light	darkening:skill:Bell of Light:long																																																																																																								
+darkening:Spirit of the Order	2	6	2				Spirit of the Order	Spirit of the Order	darkening:skill:Spirit of the Order:long																																																																																																								
+darkening:Blood Boil	3						Blood Boil	Blood Boil																																																																																																									
+darkening:Charged Bolt	3						Charged Bolt	Charged Bolt	darkening:skill:Charged Bolt:long																																																																																																								
+darkening:Firebolt	3						Firebolt	Firebolt																																																																																																									
+darkening:Fire Wall	3						Fire Wall	Fire Wall	darkening:skill:Fire Wall:long																																																																																																								
+darkening:Inferno	3						Inferno	Inferno	darkening:skill:Inferno:long																																																																																																								
+darkening:Lightning	3						Lightning	Lightning	darkening:skill:Lightning:long																																																																																																								
+darkening:Town Portal	3						Town Portal	Town Portal																																																																																																									
+darkening:Blood Ritual	3						Blood Ritual	Blood Ritual																																																																																																									
+darkening:Bone Spirit	3						Bone Spirit	Bone Spirit	darkening:skill:Bone Spirit:long																																																																																																								
+darkening:Chain Lightning	3						Chain Lightning	Chain Lightning	darkening:skill:Chain Lightning:long																																																																																																								
+darkening:Fireball	3						Fireball	Fireball	darkening:skill:Fireball:long																																																																																																								
+darkening:Flame Wave	3						Flame Wave	Flame Wave	darkening:skill:Flame Wave:long																																																																																																								
+darkening:Invisibility	3						Invisibility	Invisibility																																																																																																									
+darkening:Blood Star	3						Blood Star	Blood Star	darkening:skill:Blood Star:long																																																																																																								
+darkening:Immolation	3						Immolation	Immolation	darkening:skill:Immolation:long																																																																																																								
+darkening:Nova	3						Nova	Nova	darkening:skill:Nova:long																																																																																																								
+darkening:Apocalypse	3						Apocalypse	Apocalypse	darkening:skill:Apocalypse:long																																																																																																								

@@ -1,0 +1,170 @@
+Treasure Class	group	level	Picks	Unique	Set	Rare	Magic	NoDrop	Item1	Prob1	Item2	Prob2	Item3	Prob3	Item4	Prob4	Item5	Prob5	Item6	Prob6	Item7	Prob7	Item8	Prob8	Item9	Prob9	Item10	Prob10	SumItems	TotalProb	DropChance	Term
+Darkening weap 12		12	1						d76	1	d77	1	d78	1	d7c	1	d82	1	d88	1	d89	1	d8c	1	d8f	2	d90	2				
+Darkening weap 15		15	1						d76	1	d77	1	d78	1	d79	1	d7a	1	d7b	1	d7c	1	d7d	1	d7e	1	d82	1				
+Darkening weap 18		18	1						d76	1	d77	1	d78	1	d79	1	d7a	1	d7b	1	d7c	1	d7d	1	d7e	1	d7f	1				
+Darkening weap 21		21	1						d76	1	d77	1	d78	1	d79	1	d7a	1	d7b	1	d7c	1	d7d	1	d7e	1	d7f	1				
+Darkening weap 24		24	1						d76	1	d77	1	d78	1	d79	1	d7a	1	d7b	1	d7c	1	d7d	1	d7e	1	d7f	1				
+Darkening weap 27		27	1						d76	1	d77	1	d78	1	d79	1	d7a	1	d7b	1	d7c	1	d7d	1	d7e	1	d7f	1				
+Darkening weap 30		30	1						d76	1	d77	1	e77	1	d78	1	d79	1	d7a	1	d7b	1	d7c	1	d7d	1	d7e	1				
+Darkening weap 33		33	1						d76	1	e76	1	d77	1	e77	1	d78	1	d79	1	d7a	1	d7b	1	d7c	1	d7d	1				
+Darkening weap 36		36	1						d76	1	e76	1	d77	1	e77	1	d78	1	d79	1	d7a	1	d7b	1	d7c	1	e7c	1				
+Darkening weap 39		39	1						d76	1	e76	1	d77	1	e77	1	d78	1	e78	1	d79	1	d7a	1	d7b	1	d7c	1				
+Darkening weap 42		42	1						d76	1	e76	1	d77	1	e77	1	d78	1	e78	1	d79	1	d7a	1	e7a	1	d7b	1				
+Darkening weap 45		45	1						d76	1	e76	1	d77	1	e77	1	d78	1	e78	1	d79	1	e79	1	d7a	1	e7a	1				
+Darkening weap 48		48	1						d76	1	e76	1	d77	1	e77	1	d78	1	e78	1	d79	1	e79	1	d7a	1	e7a	1				
+Darkening weap 51		51	1						d76	1	e76	1	d77	1	e77	1	d78	1	e78	1	d79	1	e79	1	d7a	1	e7a	1				
+Darkening weap 54		54	1						d76	1	e76	1	d77	1	e77	1	d78	1	e78	1	d79	1	e79	1	d7a	1	e7a	1				
+Darkening weap 57		57	1						d76	1	e76	1	d77	1	e77	1	f77	1	d78	1	e78	1	d79	1	e79	1	d7a	1				
+Darkening weap 60		60	1						d76	1	e76	1	f76	1	d77	1	e77	1	f77	1	d78	1	e78	1	d79	1	e79	1				
+Darkening weap 63		63	1						d76	1	e76	1	f76	1	d77	1	e77	1	f77	1	d78	1	e78	1	d79	1	e79	1				
+Darkening weap 66		66	1						d76	1	e76	1	f76	1	d77	1	e77	1	f77	1	d78	1	e78	1	d79	1	e79	1				
+Darkening weap 69		69	1						d76	1	e76	1	f76	1	d77	1	e77	1	f77	1	d78	1	e78	1	f78	1	d79	1				
+Darkening weap 72		72	1						d76	1	e76	1	f76	1	d77	1	e77	1	f77	1	d78	1	e78	1	f78	1	d79	1				
+Darkening weap 75		75	1						d76	1	e76	1	f76	1	d77	1	e77	1	f77	1	d78	1	e78	1	f78	1	d79	1				
+Darkening weap 78		78	1						d76	1	e76	1	f76	1	d77	1	e77	1	f77	1	d78	1	e78	1	f78	1	d79	1				
+Darkening weap 81		81	1						d76	1	e76	1	f76	1	d77	1	e77	1	f77	1	d78	1	e78	1	f78	1	d79	1				
+Darkening weap 84		84	1						d76	1	e76	1	f76	1	d77	1	e77	1	f77	1	d78	1	e78	1	f78	1	d79	1				
+Darkening weap 87		87	1						d76	1	e76	1	f76	1	d77	1	e77	1	f77	1	d78	1	e78	1	f78	1	d79	1				
+Darkening armo 12		12	1						d30	1	d36	1	d37	1	d38	1	d39	1	d47	1												
+Darkening armo 15		15	1						d30	1	d31	1	d32	1	d36	1	d37	1	d38	1	d39	1	d3a	1	d3b	1	d3c	1				
+Darkening armo 18		18	1						d30	1	d31	1	d32	1	d33	1	d36	1	d37	1	d38	1	d39	1	d3a	1	d3b	1				
+Darkening armo 21		21	1						d30	1	d31	1	d32	1	d33	1	d34	1	d36	1	d37	1	d38	1	d39	1	d3a	1				
+Darkening armo 24		24	1						d30	1	d31	1	d32	1	d33	1	d34	1	d35	1	d36	1	d37	1	d38	1	d39	1				
+Darkening armo 27		27	1						d30	1	d31	1	d32	1	d33	1	d34	1	d35	1	d36	1	d37	1	d38	1	d39	1				
+Darkening armo 30		30	1						d30	1	d31	1	d32	1	d33	1	d34	1	d35	1	d36	1	d37	1	d38	1	d39	1				
+Darkening armo 33		33	1						d30	1	d31	1	d32	1	d33	1	d34	1	d35	1	d36	1	d37	1	d38	1	d39	1				
+Darkening armo 36		36	1						d30	1	e30	1	d31	1	d32	1	d33	1	d34	1	d35	1	d36	1	d37	1	d38	1				
+Darkening armo 39		39	1						d30	1	e30	1	d31	1	e31	1	d32	1	d33	1	d34	1	d35	1	d36	1	e36	1				
+Darkening armo 42		42	1						d30	1	e30	1	d31	1	e31	1	d32	1	e32	1	d33	1	d34	1	d35	1	d36	1				
+Darkening armo 45		45	1						d30	1	e30	1	d31	1	e31	1	d32	1	e32	1	d33	1	e33	1	d34	1	d35	1				
+Darkening armo 48		48	1						d30	1	e30	1	d31	1	e31	1	d32	1	e32	1	d33	1	e33	1	d34	1	d35	1				
+Darkening armo 51		51	1						d30	1	e30	1	d31	1	e31	1	d32	1	e32	1	d33	1	e33	1	d34	1	d35	1				
+Darkening armo 54		54	1						d30	1	e30	1	d31	1	e31	1	d32	1	e32	1	d33	1	e33	1	f33	1	d34	1				
+Darkening armo 57		57	1						d30	1	e30	1	d31	1	e31	1	d32	1	e32	1	d33	1	e33	1	f33	1	d34	1				
+Darkening armo 60		60	1						d30	1	e30	1	f30	1	d31	1	e31	1	d32	1	e32	1	d33	1	e33	1	f33	1				
+Darkening armo 63		63	1						d30	1	e30	1	f30	1	d31	1	e31	1	f31	1	d32	1	e32	1	d33	1	e33	1				
+Darkening armo 66		66	1						d30	1	e30	1	f30	1	d31	1	e31	1	f31	1	d32	1	e32	1	d33	1	e33	1				
+Darkening armo 69		69	1						d30	1	e30	1	f30	1	d31	1	e31	1	f31	1	d32	1	e32	1	f32	1	d33	1				
+Darkening armo 72		72	1						d30	1	e30	1	f30	1	d31	1	e31	1	f31	1	d32	1	e32	1	f32	1	d33	1				
+Darkening armo 75		75	1						d30	1	e30	1	f30	1	d31	1	e31	1	f31	1	d32	1	e32	1	f32	1	d33	1				
+Darkening armo 78		78	1						d30	1	e30	1	f30	1	d31	1	e31	1	f31	1	d32	1	e32	1	f32	1	d33	1				
+Darkening armo 81		81	1						d30	1	e30	1	f30	1	d31	1	e31	1	f31	1	d32	1	e32	1	f32	1	d33	1				
+Darkening armo 84		84	1						d30	1	e30	1	f30	1	d31	1	e31	1	f31	1	d32	1	e32	1	f32	1	d33	1				
+Darkening armo 87		87	1						d30	1	e30	1	f30	1	d31	1	e31	1	f31	1	d32	1	e32	1	f32	1	d33	1				
+Darkening misc 12		12	1						d4d	1	d4e	1	d4f	1	d50	1	d51	1	d53	1	d54	1	d55	1	d5b	1	d5c	1				
+Darkening misc 15		15	1						d4d	1	d4e	1	d4f	1	d50	1	d51	1	d52	1	d53	1	d54	1	d55	1	d5b	1				
+Darkening misc 18		18	1						d4d	1	d4e	1	d4f	1	d50	1	d51	1	d52	1	d53	1	d54	1	d55	1	d56	1				
+Darkening misc 21		21	1						d4d	1	d4e	1	d4f	1	d50	1	d51	1	d52	1	d53	1	d54	1	d55	1	d56	1				
+Darkening misc 24		24	1						d4d	1	d4e	1	d4f	1	d50	1	d51	1	d52	1	d53	1	d54	1	d55	1	d56	1				
+Darkening misc 27		27	1						d4d	1	d4e	1	d4f	1	d50	1	d51	1	d52	1	d53	1	d54	1	d55	1	d56	1				
+Darkening misc 30		30	1						d4d	1	d4e	1	d4f	1	d50	1	d51	1	d52	1	d53	1	d54	1	d55	1	d56	1				
+Darkening misc 33		33	1						d4d	1	d4e	1	d4f	1	d50	1	d51	1	d52	1	d53	1	d54	1	d55	1	d56	1				
+Darkening misc 36		36	1						d4d	1	d4e	1	d4f	1	d50	1	d51	1	d52	1	d53	1	d54	1	d55	1	d56	1				
+Darkening misc 39		39	1						d4d	1	d4e	1	d4f	1	d50	1	d51	1	d52	1	d53	1	d54	1	d55	1	d56	1				
+Darkening misc 42		42	1						d4d	1	d4e	1	d4f	1	d50	1	d51	1	d52	1	d53	1	d54	1	d55	1	d56	1				
+Darkening misc 45		45	1						d4d	1	d4e	1	d4f	1	d50	1	d51	1	d52	1	d53	1	d54	1	d55	1	d56	1				
+Darkening misc 48		48	1						d4d	1	d4e	1	d4f	1	d50	1	d51	1	d52	1	d53	1	d54	1	d55	1	d56	1				
+Darkening misc 51		51	1						d4d	1	d4e	1	d4f	1	d50	1	d51	1	d52	1	d53	1	d54	1	d55	1	d56	1				
+Darkening misc 54		54	1						d4d	1	d4e	1	d4f	1	d50	1	d51	1	d52	1	d53	1	d54	1	d55	1	d56	1				
+Darkening misc 57		57	1						d4d	1	d4e	1	d4f	1	d50	1	d51	1	d52	1	d53	1	d54	1	d55	1	d56	1				
+Darkening misc 60		60	1						d4d	1	d4e	1	d4f	1	d50	1	d51	1	d52	1	d53	1	d54	1	d55	1	d56	1				
+Darkening misc 63		63	1						d4d	1	d4e	1	d4f	1	d50	1	d51	1	d52	1	d53	1	d54	1	d55	1	d56	1				
+Darkening misc 66		66	1						d4d	1	d4e	1	d4f	1	d50	1	d51	1	d52	1	d53	1	d54	1	d55	1	d56	1				
+Darkening misc 69		69	1						d4d	1	d4e	1	d4f	1	d50	1	d51	1	d52	1	d53	1	d54	1	d55	1	d56	1				
+Darkening misc 72		72	1						d4d	1	d4e	1	d4f	1	d50	1	d51	1	d52	1	d53	1	d54	1	d55	1	d56	1				
+Darkening misc 75		75	1						d4d	1	d4e	1	d4f	1	d50	1	d51	1	d52	1	d53	1	d54	1	d55	1	d56	1				
+Darkening misc 78		78	1						d4d	1	d4e	1	d4f	1	d50	1	d51	1	d52	1	d53	1	d54	1	d55	1	d56	1				
+Darkening misc 81		81	1						d4d	1	d4e	1	d4f	1	d50	1	d51	1	d52	1	d53	1	d54	1	d55	1	d56	1				
+Darkening misc 84		84	1						d4d	1	d4e	1	d4f	1	d50	1	d51	1	d52	1	d53	1	d54	1	d55	1	d56	1				
+Darkening misc 87		87	1						d4d	1	d4e	1	d4f	1	d50	1	d51	1	d52	1	d53	1	d54	1	d55	1	d56	1				
+Darkening item 12		12	1						Darkening weap 12	13	Darkening armo 12	6	Darkening misc 12	16																		
+Darkening 12		12	1				810	60	gld	30	Darkening item 12	10																				
+Darkening books 12		12	1						d72	1																						
+Darkening item 15		15	1						Darkening weap 15	30	Darkening armo 15	12	Darkening misc 15	32																		
+Darkening 15		15	1				858	60	gld	30	Darkening item 15	10																				
+Darkening boss 15		15	1	800	800	800	1024	0	Darkening item 15	1																						
+Darkening books 15		15	1						d72	1	d73	1																				
+Darkening item 18		18	1						Darkening weap 18	40	Darkening armo 18	17	Darkening misc 18	38																		
+Darkening 18		18	1				885	60	gld	30	Darkening item 18	10																				
+Darkening boss 18		18	1	800	800	800	1024	0	Darkening item 18	1																						
+Darkening books 18		18	1						d72	1	d73	1																				
+Darkening item 21		21	1						Darkening weap 21	44	Darkening armo 21	22	Darkening misc 21	46																		
+Darkening 21		21	1				905	60	gld	30	Darkening item 21	10																				
+Darkening boss 21		21	1	800	800	800	1024	0	Darkening item 21	1																						
+Darkening books 21		21	1						d72	1	d73	1	d74	1																		
+Darkening item 24		24	1						Darkening weap 24	46	Darkening armo 24	26	Darkening misc 24	49																		
+Darkening 24		24	1				919	60	gld	30	Darkening item 24	10																				
+Darkening boss 24		24	1	800	800	800	1024	0	Darkening item 24	1																						
+Darkening books 24		24	1						d72	1	d73	1	d74	1	d75	1																
+Darkening item 27		27	1						Darkening weap 27	46	Darkening armo 27	29	Darkening misc 27	49																		
+Darkening 27		27	1				929	60	gld	30	Darkening item 27	10																				
+Darkening boss 27		27	1	800	800	800	1024	0	Darkening item 27	1																						
+Darkening books 27		27	1						d72	1	d73	1	d74	1	d75	1																
+Darkening item 30		30	1						Darkening weap 30	51	Darkening armo 30	29	Darkening misc 30	49																		
+Darkening 30		30	1				936	60	gld	30	Darkening item 30	10																				
+Darkening boss 30		30	1	800	800	800	1024	0	Darkening item 30	1																						
+Darkening books 30		30	1						d72	1	d73	1	d74	1	d75	1																
+Darkening item 33		33	1						Darkening weap 33	55	Darkening armo 33	29	Darkening misc 33	49																		
+Darkening books 33		33	1						d72	1	d73	1	d74	1	d75	1																
+Darkening item 36		36	1						Darkening weap 36	62	Darkening armo 36	33	Darkening misc 36	49																		
+Darkening books 36		36	1						d72	1	d73	1	d74	1	d75	1																
+Darkening item 39		39	1						Darkening weap 39	68	Darkening armo 39	38	Darkening misc 39	49																		
+Darkening books 39		39	1						d72	1	d73	1	d74	1	d75	1																
+Darkening item 42		42	1						Darkening weap 42	73	Darkening armo 42	44	Darkening misc 42	49																		
+Darkening (N) 42		42	1				886	60	gld	30	Darkening item 42	10																				
+Darkening boss 42		42	1	800	800	800	1024	0	Darkening item 42	1																						
+Darkening books 42		42	1						d72	1	d73	1	d74	1	d75	1																
+Darkening item 45		45	1						Darkening weap 45	80	Darkening armo 45	48	Darkening misc 45	49																		
+Darkening (N) 45		45	1				898	60	gld	30	Darkening item 45	10																				
+Darkening boss 45		45	1	800	800	800	1024	0	Darkening item 45	1																						
+Darkening books 45		45	1						d72	1	d73	1	d74	1	d75	1																
+Darkening item 48		48	1						Darkening weap 48	87	Darkening armo 48	49	Darkening misc 48	49																		
+Darkening (N) 48		48	1				909	60	gld	30	Darkening item 48	10																				
+Darkening boss 48		48	1	800	800	800	1024	0	Darkening item 48	1																						
+Darkening books 48		48	1						d72	1	d73	1	d74	1	d75	1																
+Darkening item 51		51	1						Darkening weap 51	89	Darkening armo 51	52	Darkening misc 51	49																		
+Darkening (N) 51		51	1				916	60	gld	30	Darkening item 51	10																				
+Darkening boss 51		51	1	800	800	800	1024	0	Darkening item 51	1																						
+Darkening books 51		51	1						d72	1	d73	1	d74	1	d75	1																
+Darkening item 54		54	1						Darkening weap 54	93	Darkening armo 54	54	Darkening misc 54	49																		
+Darkening (N) 54		54	1				923	60	gld	30	Darkening item 54	10																				
+Darkening boss 54		54	1	800	800	800	1024	0	Darkening item 54	1																						
+Darkening books 54		54	1						d72	1	d73	1	d74	1	d75	1																
+Darkening item 57		57	1						Darkening weap 57	98	Darkening armo 57	57	Darkening misc 57	49																		
+Darkening (N) 57		57	1				927	60	gld	30	Darkening item 57	10																				
+Darkening boss 57		57	1	800	800	800	1024	0	Darkening item 57	1																						
+Darkening books 57		57	1						d72	1	d73	1	d74	1	d75	1																
+Darkening item 60		60	1						Darkening weap 60	103	Darkening armo 60	60	Darkening misc 60	49																		
+Darkening (N) 60		60	1				931	60	gld	30	Darkening item 60	10																				
+Darkening boss 60		60	1	800	800	800	1024	0	Darkening item 60	1																						
+Darkening books 60		60	1						d72	1	d73	1	d74	1	d75	1																
+Darkening item 63		63	1						Darkening weap 63	109	Darkening armo 63	64	Darkening misc 63	49																		
+Darkening boss 63		63	1	800	800	800	1024	0	Darkening item 63	1																						
+Darkening books 63		63	1						d72	1	d73	1	d74	1	d75	1																
+Darkening item 66		66	1						Darkening weap 66	112	Darkening armo 66	66	Darkening misc 66	49																		
+Darkening books 66		66	1						d72	1	d73	1	d74	1	d75	1																
+Darkening item 69		69	1						Darkening weap 69	117	Darkening armo 69	73	Darkening misc 69	49																		
+Darkening books 69		69	1						d72	1	d73	1	d74	1	d75	1																
+Darkening item 72		72	1						Darkening weap 72	122	Darkening armo 72	76	Darkening misc 72	49																		
+Darkening books 72		72	1						d72	1	d73	1	d74	1	d75	1																
+Darkening item 75		75	1						Darkening weap 75	123	Darkening armo 75	78	Darkening misc 75	49																		
+Darkening (H) 75		75	1				874	60	gld	30	Darkening item 75	10																				
+Darkening books 75		75	1						d72	1	d73	1	d74	1	d75	1																
+Darkening item 78		78	1						Darkening weap 78	128	Darkening armo 78	80	Darkening misc 78	49																		
+Darkening (H) 78		78	1				903	60	gld	30	Darkening item 78	10																				
+Darkening boss 78		78	1	800	800	800	1024	0	Darkening item 78	1																						
+Darkening books 78		78	1						d72	1	d73	1	d74	1	d75	1																
+Darkening item 81		81	1						Darkening weap 81	130	Darkening armo 81	83	Darkening misc 81	49																		
+Darkening (H) 81		81	1				913	60	gld	30	Darkening item 81	10																				
+Darkening boss 81		81	1	800	800	800	1024	0	Darkening item 81	1																						
+Darkening books 81		81	1						d72	1	d73	1	d74	1	d75	1																
+Darkening item 84		84	1						Darkening weap 84	133	Darkening armo 84	86	Darkening misc 84	49																		
+Darkening (H) 84		84	1				926	60	gld	30	Darkening item 84	10																				
+Darkening boss 84		84	1	800	800	800	1024	0	Darkening item 84	1																						
+Darkening books 84		84	1						d72	1	d73	1	d74	1	d75	1																
+Darkening item 87		87	1						Darkening weap 87	138	Darkening armo 87	87	Darkening misc 87	49																		
+Darkening (H) 87		87	1				933	60	gld	30	Darkening item 87	10																				
+Darkening boss 87		87	1	800	800	800	1024	0	Darkening item 87	1																						
+Darkening books 87		87	1						d72	1	d73	1	d74	1	d75	1																
+Darkening The Butcher			1					0	unique:The Butcher's Cleaver	1																						
+Darkening Skeleton King			1					0	unique:The Undead Crown	1																						

@@ -1,0 +1,5 @@
+Item	class	code	skills	covers
+Hellfire Torch	darkening:warrior	dwr	3	class trees
+Hellfire Torch	darkening:rogue	drg	3	class trees
+Hellfire Torch	darkening:sorcerer	dsr	3	class trees
+Hellfire Torch	darkening:monk	dmk	3	class trees

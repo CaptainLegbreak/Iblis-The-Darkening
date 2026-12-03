@@ -1,0 +1,32 @@
+from	to	how	when
+darkening:cathedral_3	darkening:set_level_1	quest entrance	Q_SKELKING
+darkening:catacombs_2	darkening:set_level_2	quest entrance	Q_SCHAMB
+darkening:cathedral_2	darkening:set_level_4	quest entrance	Q_PWATER
+darkening:hell_3	darkening:set_level_5	quest entrance	Q_BETRAYER
+darkening:old_tristram	darkening:cathedral_1	stairs (both ways)	
+darkening:cathedral_1	darkening:cathedral_2	stairs (both ways)	
+darkening:cathedral_2	darkening:cathedral_3	stairs (both ways)	
+darkening:cathedral_3	darkening:cathedral_4	stairs (both ways)	
+darkening:cathedral_4	darkening:catacombs_1	stairs (both ways)	
+darkening:catacombs_1	darkening:catacombs_2	stairs (both ways)	
+darkening:catacombs_2	darkening:catacombs_3	stairs (both ways)	
+darkening:catacombs_3	darkening:catacombs_4	stairs (both ways)	
+darkening:catacombs_4	darkening:caves_1	stairs (both ways)	
+darkening:caves_1	darkening:caves_2	stairs (both ways)	
+darkening:caves_2	darkening:caves_3	stairs (both ways)	
+darkening:caves_3	darkening:caves_4	stairs (both ways)	
+darkening:caves_4	darkening:hell_1	stairs (both ways)	
+darkening:hell_1	darkening:hell_2	stairs (both ways)	
+darkening:hell_2	darkening:hell_3	stairs (both ways)	
+darkening:hell_3	darkening:hell_4	stairs (both ways)	
+darkening:hive_1	darkening:hive_2	stairs (both ways)	
+darkening:hive_2	darkening:hive_3	stairs (both ways)	
+darkening:hive_3	darkening:hive_4	stairs (both ways)	
+darkening:crypt_1	darkening:crypt_2	stairs (both ways)	
+darkening:crypt_2	darkening:crypt_3	stairs (both ways)	
+darkening:crypt_3	darkening:crypt_4	stairs (both ways)	
+darkening:old_tristram	darkening:catacombs_1	town shortcut	visited, or character level 10 (single player); always (multiplayer)
+darkening:old_tristram	darkening:caves_1	town shortcut	visited, or character level 15 (single player); always (multiplayer)
+darkening:old_tristram	darkening:hell_1	town shortcut	visited, or character level 20 (single player); always (multiplayer)
+darkening:old_tristram	darkening:hive_1	town entrance	Q_FARMER
+darkening:old_tristram	darkening:crypt_1	town entrance	Q_GRAVE

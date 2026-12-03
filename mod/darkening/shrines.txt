@@ -1,0 +1,35 @@
+index	name	d1Name	kind	teaches	oncePer	d1MinLevel	d1MaxLevel	d1Players	does	thenShrine	thenCode	thenDuration	othersShrine	othersCode	nameStr
+0	Mysterious Shrine	Mysterious Shrine	permanent		difficulty	1	24	any	-1 to every attribute, then +6 to one at random (net +2)	Skill Boost	12	96	Skill Boost	12	Mysterious Shrine
+1	Hidden Shrine	Hidden Shrine	permanent		difficulty	1	24	any	+10 durability and maximum durability to every equipped item, -20 to one at random	Armor Boost	6	96	Armor Boost	6	Hidden Shrine
+2	Gloomy Shrine	Gloomy Shrine	permanent		difficulty	1	24	single	+2 armour to every helm, armour and shield carried; -1 maximum damage to every weapon	Armor Boost	6	96	Armor Boost	6	Gloomy Shrine
+3	Weird Shrine	Weird Shrine	permanent		difficulty	1	24	single	+1 maximum damage to every weapon carried	Combat Boost	7	96	Combat Boost	7	Weird Shrine
+4	Magical Shrine	Magical Shrine	moment			1	24	any	casts Mana Shield				Armor Boost	6	Magical Shrine
+5	Stone Shrine	Stone Shrine	moment			1	24	any	recharges every staff carried				Recharge Boost	13	Stone Shrine
+6	Religious Shrine	Religious Shrine	moment			1	24	any	repairs every item carried				Armor Boost	6	Religious Shrine
+7	Enchanted Shrine	Enchanted Shrine	permanent		difficulty	1	8	any	+1 to every book spell the player knows, -2 to one of them at random	Skill Boost	12	96	Skill Boost	12	Enchanted Shrine
+8	Thaumaturgic Shrine	Thaumaturgic Shrine	moment			1	24	single	refills the level's opened chests (single player)				Refill	1	Thaumaturgic Shrine
+9	Fascinating Shrine	Fascinating Shrine	permanent	Firebolt	difficulty	1	24	any	teaches Firebolt if the player lacks it, +2 to it, -10 % maximum mana	Skill Boost	12	96	Skill Boost	12	Fascinating Shrine
+10	Cryptic Shrine	Cryptic Shrine	moment			1	24	any	casts Nova and restores mana				Mana Boost	3	Cryptic Shrine
+11	Magical Shrine	Magical Shrine	moment			1	24	any	casts Mana Shield (Diablo I's second Magical shrine)				Armor Boost	6	Magical Shrine
+12	Eldritch Shrine	Eldritch Shrine	moment			1	24	any	turns the healing and mana potions carried into rejuvenation potions				Refill	1	Eldritch Shrine
+13	Eerie Shrine	Eerie Shrine	permanent		difficulty	1	24	any	+2 Magic (Energy)	Mana Boost	3		Mana Boost	3	Eerie Shrine
+14	Divine Shrine	Divine Shrine	moment			1	24	any	restores life and mana; drops two full potions (full mana and healing on the first levels, full rejuvenation deeper)				Refill	1	Divine Shrine
+15	Holy Shrine	Holy Shrine	moment			1	24	any	casts Phasing				Warping Shrine	20	Holy Shrine
+16	Sacred Shrine	Sacred Shrine	permanent	Charged Bolt	difficulty	1	24	any	teaches Charged Bolt if the player lacks it, +2 to it, -10 % maximum mana	Skill Boost	12	96	Skill Boost	12	Sacred Shrine
+17	Spiritual Shrine	Spiritual Shrine	moment			1	24	any	fills empty inventory squares with gold				Refill	1	Spiritual Shrine
+18	Spooky Shrine	Spooky Shrine	moment			1	24	multi	restores every other player's life and mana (multiplayer)				Refill	1	Spooky Shrine
+19	Abandoned Shrine	Abandoned Shrine	permanent		difficulty	1	24	any	+2 Dexterity	Combat Boost	7	96	Combat Boost	7	Abandoned Shrine
+20	Creepy Shrine	Creepy Shrine	permanent		difficulty	1	24	any	+2 Strength	Combat Boost	7	96	Combat Boost	7	Creepy Shrine
+21	Quiet Shrine	Quiet Shrine	permanent		difficulty	1	24	any	+2 Vitality	Health Boost	2		Health Boost	2	Quiet Shrine
+22	Secluded Shrine	Secluded Shrine	moment			1	24	any	reveals the level's map				Experience Boost	15	Secluded Shrine
+23	Ashen Shrine	Ornate Shrine	permanent	Bone Spirit	difficulty	9	24	any	teaches Bone Spirit if the player lacks it, +2 to it, -10 % maximum mana	Skill Boost	12	96	Skill Boost	12	Ashen Shrine
+24	Glimmering Shrine	Glimmering Shrine	moment			1	24	any	identifies every item carried				Skill Boost	12	Glimmering Shrine
+25	Tainted Shrine	Tainted Shrine	permanent		difficulty	1	24	multi	every other player: +1 to one attribute at random, -1 to the others (multiplayer)	Refill	1		Refill	1	Tainted Shrine
+26	Oily Shrine	Oily Shrine	permanent		difficulty	1	24	any	+2 to the class's main attribute (Warrior Strength, Rogue Dexterity, Sorcerer Magic, Monk +1 Strength and +1 Dexterity); a wall of fire springs up around the shrine each use	Resist Fire Boost	8	144	Resist Fire Boost	8	Oily Shrine
+27	Glowing Shrine	Glowing Shrine	permanent		difficulty	1	24	any	+5 Magic (Energy), -5 % of experience	Mana Boost	3		Mana Boost	3	Glowing Shrine
+28	Mendicant's Shrine	Mendicant's Shrine	moment			1	24	any	half the player's gold becomes experience				Experience Boost	15	Mendicant's Shrine
+29	Sparkling Shrine	Sparkling Shrine	permanent		difficulty	1	24	any	experience (1,000 x the dungeon level), and a Flash each use	Experience Boost	15	144	Experience Boost	15	Sparkling Shrine
+30	Town Shrine	Town Shrine	moment			1	24	any	opens a Town Portal				Refill	1	Town Shrine
+31	Shimmering Shrine	Shimmering Shrine	moment			1	24	any	restores mana				Mana Boost	3	Shimmering Shrine
+32	Solar Shrine	Solar Shrine	permanent		difficulty	1	24	single	+2 to an attribute by the time of day (Strength, Dexterity, Magic or Vitality); Diablo II's day and night cycle stands in for the clock	Combat Boost	7	96	Combat Boost	7	Solar Shrine
+33	Murphy's Shrine	Murphy's Shrine	moment			1	24	any	a curse: one in three uses damages an equipped item or takes gold				Exploding Shrine	21	Murphy's Shrine

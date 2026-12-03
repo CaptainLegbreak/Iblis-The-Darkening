@@ -1,0 +1,7 @@
+shop	countMin	countMax	d1MaxValue	maxCost	fixed	multiplayerFixed	quality	magicChance	staffAlwaysMagic	books	price	lookCost	identifyCost	freeHealing	premiumOffsets	maxLevel	affixFrom	affixTo	sell	ui
+smith	10	24	200000	471200			normal												0.25	diablo1
+premium	15	15	200000	471200			magic								-1,-1,-1,0,0,0,0,1,1,1,1,2,2,3,3	99	0.5		0.25	diablo1
+witch	10	24	200000	471200	d19,d1e,d1b			5	1	0-3									0.25	diablo1
+healer	10	19			d18,d1d	d22								1					0.25	diablo1
+boy			200000	471200			magic				0.75	50					1.0	2.0	0.25	diablo1
+elder													100						0.25	diablo1

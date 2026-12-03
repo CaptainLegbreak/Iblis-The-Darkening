@@ -1,0 +1,52 @@
+Id	Attack1	Weapon1	Att1Del	Wea1Del	Att1Prb	Wea1Vol	Attack2	Weapon2	Att2Del	Wea2Del	Att2Prb	Wea2Vol	HitSound	DeathSound	HitDelay	DeaDelay	Skill1	Skill2	Skill3	Skill4	Footstep	FootstepLayer	FsCnt	FsOff	FsPrb	Neutral	NeuTime	Init	Taunt	Flee	CvtMo1	CvtSk1	CvtTgt1	CvtMo2	CvtSk2	CvtTgt2	CvtMo3	CvtSk3	CvtTgt3	EOL
+darkening:zombie	darkening:zombiea1												darkening:zombieh1	darkening:zombied1																										
+darkening:phall	darkening:phalla1												darkening:phallh1	darkening:phalld1			darkening:phalls1																							
+darkening:sklax	darkening:sklaxa1												darkening:sklaxh1	darkening:sklaxd1																										
+darkening:fall	darkening:falla1												darkening:fallh1	darkening:falld1			darkening:falls1																							
+darkening:scav	darkening:scava1												darkening:scavh1	darkening:scavd1																										
+darkening:sklbw	darkening:sklbwa1												darkening:sklbwh1	darkening:sklbwd1																										
+darkening:sklsr	darkening:sklsra1												darkening:sklsrh1	darkening:sklsrd1			darkening:sklsrs1																							
+darkening:sneakl	darkening:sneakla1												darkening:sneaklh1	darkening:sneakld1																										
+darkening:sneak	darkening:sneaka1												darkening:sneakh1	darkening:sneakd1																										
+darkening:satyr	darkening:satyra1												darkening:satyrh1	darkening:satyrd1																										
+darkening:goat	darkening:goata1												darkening:goath1	darkening:goatd1																										
+darkening:bat	darkening:bata1												darkening:bath1	darkening:batd1																										
+darkening:goatb	darkening:goatba1												darkening:goatbh1	darkening:goatbd1																										
+darkening:acid	darkening:acida1												darkening:acidh1	darkening:acidd1			darkening:acid/acids1																							
+darkening:sking	darkening:skinga1												darkening:skingh1	darkening:skingd1			darkening:skings1																							
+darkening:fatc	darkening:fatca1												darkening:fatch1	darkening:fatcd1																										
+darkening:fat	darkening:fata1												darkening:fath1	darkening:fatd1																										
+darkening:magma	darkening:magmaa1												darkening:magmah1	darkening:magmad1			darkening:magmas1																							
+darkening:rhino	darkening:rhinoa1												darkening:rhinoh1	darkening:rhinod1			darkening:rhinos1																							
+darkening:thin	darkening:thina1												darkening:thinh1	darkening:thind1			darkening:thins1																							
+darkening:kbrute	darkening:kbrutea1												darkening:kbruteh1	darkening:kbruted1																										
+darkening:gargo	darkening:gargoa1												darkening:gargoh1	darkening:gargod1																										
+darkening:mega	darkening:megaa1												darkening:megah1	darkening:megad1			darkening:megas1																							
+darkening:snake	darkening:snakea1												darkening:snakeh1	darkening:snaked1																										
+darkening:black	darkening:blacka1												darkening:blackh1	darkening:blackd1																										
+darkening:shred	darkening:shreda1												darkening:shredh1	darkening:shredd1																										
+darkening:scbs	darkening:scbsa1												darkening:scbsh1	darkening:scbsd1																										
+darkening:mage	darkening:magea1												darkening:mageh1	darkening:maged1																										
+darkening:golm	darkening:golma1												darkening:golmh1	darkening:golmd1																										
+darkening:diablo	darkening:diabloa1												darkening:diabloh1	darkening:diablod1			darkening:diablos1																							
+darkening:dmag	darkening:dmaga1												darkening:dmagh1	darkening:dmagd1																										
+darkening:hboar	darkening:hboara1												darkening:hboarh1	darkening:hboard1																										
+darkening:stingr	darkening:stingra1												darkening:stingrh1	darkening:stingrd1																										
+darkening:psyco	darkening:psycoa1												darkening:psycoh1	darkening:psycod1																										
+darkening:slord	darkening:slorda1												darkening:slordh1	darkening:slordd1																										
+darkening:ftwin	darkening:ftwina1												darkening:ftwinh1	darkening:ftwind1																										
+darkening:hspawn	darkening:hspawna1												darkening:hspawnh1	darkening:hspawnd1			darkening:hspawns1																							
+darkening:lworm	darkening:lworma1												darkening:lwormh1	darkening:lwormd1																										
+darkening:tchant	darkening:tchanta1												darkening:tchanth1	darkening:tchantd1																										
+darkening:hdemon	darkening:hdemona1												darkening:hdemonh1	darkening:hdemond1			darkening:hdemons1																							
+darkening:defile	darkening:defilea1												darkening:defileh1	darkening:defiled1			darkening:defiles1																							
+darkening:gdiggr	darkening:gdiggra1												darkening:gdiggrh1	darkening:gdiggrd1			darkening:gdiggrs1																							
+darkening:tmbrat	darkening:tmbrata1												darkening:tmbrath1	darkening:tmbratd1																										
+darkening:helbat	darkening:helbata1												darkening:helbath1	darkening:helbatd1																										
+darkening:swing	darkening:swinga1												darkening:swingh1	darkening:swingd1																										
+darkening:lich	darkening:licha1												darkening:lichh1	darkening:lichd1			darkening:lichs1																							
+darkening:crypt	darkening:crypta1												darkening:crypth1	darkening:cryptd1			darkening:crypts1																							
+darkening:biclop	darkening:biclopa1												darkening:bicloph1	darkening:biclopd1																										
+darkening:flesht	darkening:fleshta1												darkening:fleshth1	darkening:fleshtd1			darkening:fleshts1																							
+darkening:reaper	darkening:reapera1												darkening:reaperh1	darkening:reaperd1																										
+darkening:nakrul	darkening:nakrula1												darkening:nakrulh1	darkening:nakruld1			darkening:nakruls1																							

@@ -1,0 +1,255 @@
+Id	d1Level	d1Ai	d1Class	d1Art	d1Trn	d1hp	ratio_hp	d1damage	ratio_damage	d1to_hit	ratio_to_hit	d1armor	ratio_armor	d1exp	ratio_exp	d1FramesNU	AnimRateNU	d1FramesWL	AnimRateWL	d1FramesA1	AnimRateA1	d1FramesGH	AnimRateGH	d1FramesDT	AnimRateDT	d1FramesS1	AnimRateS1	d1EffectiveLevel	d1damage_special	ratio_damage_special	d1to_hit_special	ratio_to_hit_special	d2Anchor	d1Base	d1Restored	d1DungeonLevel	d1UMods	d1Density	hellfire
+Zombie	1	Zombie	Undead	Monsters\Zombie\Zombie%c.CL2		5.5	0.519	3.5	0.857	10	0.452	5	0.543	54	0.396	11	41	24	205	12	205	6	205	16	205	0	0	1.7										1.5	
+Ghoul	2	Zombie	Undead	Monsters\Zombie\Zombie%c.CL2	Monsters\Zombie\Bluered.TRN	9.0	0.722	6.5	1.351	10	0.427	10	0.935	58	0.375	11	41	24	205	12	205	6	205	16	205	0	0	3.0										1.5	
+Rotting Carcass	4	Zombie	Undead	Monsters\Zombie\Zombie%c.CL2	Monsters\Zombie\Grey.TRN	20.0	1.241	10.0	1.771	25	0.902	15	1.199	136	0.677	11	41	24	205	12	205	6	205	16	205	0	0	4.4										1.5	
+Black Death	6	Zombie	Undead	Monsters\Zombie\Zombie%c.CL2	Monsters\Zombie\Yellow.TRN	32.5	1.621	14.0	2.159	30	0.961	20	1.388	240	0.927	11	41	24	205	12	205	6	205	16	205	0	0	6.2										1.5	
+Fallen One	1	Fallen	Animal	Monsters\FalSpear\Phall%c.CL2	Monsters\FalSpear\FallenT.TRN	2.5	0.279	2.0	0.571	15	0.657	0	0.25	46	0.338	11	51	11	205	13	205	11	205	18	205	13	205	1.7										1.5	
+Carver	3	Fallen	Animal	Monsters\FalSpear\Phall%c.CL2	Monsters\FalSpear\Dark.TRN	6.0	0.457	3.5	0.766	20	0.771	5	0.479	80	0.454	11	51	11	205	13	205	11	205	18	205	13	205	3.5										1.5	
+Devil Kin	5	Fallen	Animal	Monsters\FalSpear\Phall%c.CL2		18.0	1.016	5.0	0.913	25	0.853	10	0.774	155	0.68	11	51	11	205	13	205	11	205	18	205	13	205	4.8										1.5	
+Dark One	7	Fallen	Animal	Monsters\FalSpear\Phall%c.CL2	Monsters\FalSpear\Blue.TRN	28.0	1.27	6.0	0.953	30	0.908	15	0.993	255	0.869	11	51	11	205	13	205	11	205	18	205	13	205	6.6										1.5	
+Skeleton	1	SkeletonMelee	Undead	Monsters\SkelAxe\SklAx%c.CL2	Monsters\SkelAxe\White.TRN	3.0	0.319	2.5	0.667	20	0.862	0	0.25	64	0.468	12	34	8	205	13	205	6	205	17	205	16	205	1.7										1.5	
+Corpse Axe	2	SkeletonMelee	Undead	Monsters\SkelAxe\SklAx%c.CL2	Monsters\SkelAxe\Skelt.TRN	5.5	0.469	4.0	0.9	25	1.009	0	0.25	68	0.438	12	41	8	205	13	205	6	205	17	205	16	205	3.0										1.5	
+Burning Dead	4	SkeletonMelee	Undead	Monsters\SkelAxe\SklAx%c.CL2		10.0	0.65	5.0	0.966	30	1.075	5	0.45	154	0.766	12	68	8	205	13	205	6	205	17	205	16	205	4.4										1.5	
+Horror	6	SkeletonMelee	Undead	Monsters\SkelAxe\SklAx%c.CL2	Monsters\SkelAxe\Black.TRN	16.0	0.823	6.5	1.079	35	1.116	15	1.058	264	1.02	12	51	8	205	13	205	6	205	17	205	16	205	6.2										1.5	
+Fallen One (2)	1	Fallen	Animal	Monsters\FalSword\Fall%c.CL2	Monsters\FalSword\FallenT.TRN	3.5	0.359	2.5	0.667	15	0.657	10	0.996	52	0.381	12	51	12	205	13	205	11	205	14	205	15	205	1.7										1.5	
+Carver (2)	3	Fallen	Animal	Monsters\FalSword\Fall%c.CL2	Monsters\FalSword\Dark.TRN	7.0	0.523	4.5	0.936	20	0.771	15	1.277	90	0.51	12	51	12	205	13	205	11	205	14	205	15	205	3.5										1.5	
+Devil Kin (2)	5	Fallen	Animal	Monsters\FalSword\Fall%c.CL2		20.0	1.123	7.0	1.218	25	0.853	20	1.478	180	0.789	12	51	12	205	13	205	11	205	14	205	15	205	4.8										1.5	
+Dark One (2)	7	Fallen	Animal	Monsters\FalSword\Fall%c.CL2	Monsters\FalSword\Blue.TRN	30.0	1.357	8.0	1.225	30	0.908	25	1.614	280	0.954	12	51	12	205	13	205	11	205	14	205	15	205	6.6										1.5	
+Scavenger	2	Scavenger	Animal	Monsters\Scav\Scav%c.CL2		4.5	0.397	3.0	0.72	20	0.815	10	0.935	80	0.514	12	68	8	205	12	205	6	205	20	205	11	205	2.6										1.5	
+Plague Eater	4	Scavenger	Animal	Monsters\Scav\Scav%c.CL2	Monsters\Scav\ScavBr.TRN	18.0	1.123	4.5	0.885	30	1.075	20	1.574	188	0.934	12	68	8	205	12	205	6	205	20	205	11	205	4.4										1.5	
+Shadow Beast	6	Scavenger	Animal	Monsters\Scav\Scav%c.CL2	Monsters\Scav\ScavBe.TRN	30.0	1.5	7.5	1.223	35	1.116	25	1.719	375	1.447	12	68	8	205	12	205	6	205	20	205	11	205	6.2										1.5	
+Bone Gasher	8	Scavenger	Animal	Monsters\Scav\Scav%c.CL2	Monsters\Scav\ScavW.TRN	34.0	1.387	10.0	1.415	35	0.997	30	1.807	552	1.657	12	68	8	205	12	205	6	205	20	205	11	205	8.1										1.5	
+Skeleton (2)	3	SkeletonRanged	Undead	Monsters\SkelBow\SklBw%c.CL2	Monsters\SkelBow\White.TRN	3.0	0.261	1.5	0.426	15	0.587	0	0.25	110	0.622	9	41	8	205	16	205	5	205	16	205	16	205	3.5										1.5	
+Corpse Bow	5	SkeletonRanged	Undead	Monsters\SkelBow\SklBw%c.CL2	Monsters\SkelBow\Skelt.TRN	12.0	0.695	2.5	0.533	25	0.853	0	0.25	210	0.92	9	41	8	205	16	205	5	205	16	205	16	205	4.8										1.5	
+Burning Dead (2)	7	SkeletonRanged	Undead	Monsters\SkelBow\SklBw%c.CL2		17.0	0.788	3.5	0.612	30	0.908	5	0.372	364	1.239	9	68	8	205	16	205	5	205	16	205	16	205	6.6										1.5	
+Horror (2)	9	SkeletonRanged	Undead	Monsters\SkelBow\SklBw%c.CL2	Monsters\SkelBow\Black.TRN	30.0	1.111	5.5	0.791	35	0.943	15	0.876	594	1.573	9	51	8	205	16	205	5	205	16	205	16	205	8.5										1.5	
+Skeleton Captain	2	SkeletonMelee	Undead	Monsters\SkelSd\SklSr%c.CL2	Monsters\SkelSd\White.TRN	4.5	0.397	4.5	0.99	20	0.815	10	0.935	90	0.578	13	41	8	205	12	205	7	205	15	205	16	205	2.6										1.5	
+Corpse Captain	4	SkeletonMelee	Undead	Monsters\SkelSd\SklSr%c.CL2	Monsters\SkelSd\Skelt.TRN	16.0	1.005	6.0	1.127	30	1.075	5	0.45	200	0.994	13	41	8	205	12	205	7	205	15	205	16	205	4.4										1.5	
+Burning Dead Captain	6	SkeletonMelee	Undead	Monsters\SkelSd\SklSr%c.CL2		23.0	1.161	7.0	1.151	35	1.116	15	1.058	393	1.516	13	41	8	205	12	205	7	205	15	205	16	205	6.2										1.5	
+Horror Captain	8	SkeletonMelee	Undead	Monsters\SkelSd\SklSr%c.CL2	Monsters\SkelSd\Black.TRN	42.5	1.723	9.5	1.351	40	1.136	30	1.807	604	1.813	13	41	8	205	12	205	7	205	15	205	16	205	8.1										1.5	
+Invisible Lord	14	SkeletonMelee	Demon	Monsters\TSneak\TSneak%c.CL2		278.0	6.0	23.0	2.206	65	1.305	60	2.439	2000	2.83	13	68	13	205	15	205	11	205	16	205	0	0	19.8										1.5	
+Hidden	5	Sneak	Demon	Monsters\Sneak\Sneak%c.CL2		16.0	0.909	4.5	0.837	35	1.181	25	1.83	278	1.217	16	68	8	205	12	205	8	205	24	205	15	205	5.3										1.5	
+Stalker	9	Sneak	Demon	Monsters\Sneak\Sneak%c.CL2	Monsters\Sneak\Sneakv2.TRN	37.5	1.38	12.0	1.581	40	1.074	30	1.697	630	1.668	16	68	8	205	12	205	8	205	24	205	15	205	9.6										1.5	
+Unseen	11	Sneak	Demon	Monsters\Sneak\Sneak%c.CL2	Monsters\Sneak\Sneakv3.TRN	42.5	1.277	16.0	1.849	45	1.077	30	1.497	935	1.927	16	68	8	205	12	205	8	205	24	205	15	205	11.5										1.5	
+Illusion Weaver	13	Sneak	Demon	Monsters\Sneak\Sneak%c.CL2	Monsters\Sneak\Sneakv1.TRN	50.0	1.225	20.0	2.042	60	1.276	30	1.32	1500	2.405	16	68	8	205	12	205	8	205	24	205	15	205	14.5										1.5	
+Satyr Lord	28	SkeletonMelee	Animal	Monsters\GoatLord\GoatL%c.CL2		180.0	0.97	25.0	1.091	90	0.819	70	1.178	2800	0.687	13	68	13	205	14	205	9	205	16	205	0	0	26.0										1.5	1
+Flesh Clan	8	GoatMelee	Demon	Monsters\GoatMace\Goat%c.CL2		37.5	1.525	7.0	1.029	50	1.413	40	2.39	460	1.381	12	68	8	205	12	205	6	205	20	102	12	205	8.1										1.5	
+Stone Clan	10	GoatMelee	Demon	Monsters\GoatMace\Goat%c.CL2	Monsters\GoatMace\Beige.TRN	47.5	1.573	9.0	1.15	60	1.51	40	2.108	685	1.6	12	68	8	205	12	205	6	205	20	102	12	205	10.0										1.5	
+Fire Clan	12	GoatMelee	Demon	Monsters\GoatMace\Goat%c.CL2	Monsters\GoatMace\Red.TRN	57.5	1.553	12.0	1.337	70	1.571	45	2.086	906	1.647	12	68	8	205	12	205	6	205	20	102	12	205	11.9										1.5	
+Night Clan	14	GoatMelee	Demon	Monsters\GoatMace\Goat%c.CL2	Monsters\GoatMace\Gray.TRN	62.5	1.381	15.0	1.471	80	1.602	50	2.039	1190	1.684	12	68	8	205	12	205	6	205	20	102	12	205	13.8	30.0	2.85	15	0.316						1.5	
+Fiend	3	Bat	Animal	Monsters\Bat\Bat%c.CL2	Monsters\Bat\red.trn	4.5	0.359	3.5	0.766	35	1.321	0	0.25	102	0.577	9	205	13	205	10	205	9	205	13	205	0	0	3.5										1.5	
+Blink	7	Bat	Animal	Monsters\Bat\Bat%c.CL2		20.0	0.919	4.5	0.748	45	1.348	15	0.993	340	1.158	9	205	13	205	10	205	9	205	13	205	0	0	6.6										1.5	
+Gloom	9	Bat	Animal	Monsters\Bat\Bat%c.CL2	Monsters\Bat\grey.trn	32.0	1.183	8.0	1.095	70	1.859	35	1.971	509	1.348	9	205	13	205	10	205	9	205	13	205	0	0	8.5										1.5	
+Familiar	13	Bat	Demon	Monsters\Bat\Bat%c.CL2	Monsters\Bat\orange.trn	27.5	0.685	10.0	1.069	50	1.067	35	1.533	448	0.72	9	205	13	205	10	205	9	205	13	205	0	0	12.3										1.5	
+Flesh Clan (2)	8	GoatRanged	Demon	Monsters\GoatBow\GoatB%c.CL2		27.5	1.129	4.0	0.643	35	0.997	35	2.099	448	1.345	12	51	8	205	16	205	6	205	20	205	0	0	8.1										1.5	
+Stone Clan (2)	10	GoatRanged	Demon	Monsters\GoatBow\GoatB%c.CL2	Monsters\GoatBow\Beige.TRN	35.0	1.168	5.5	0.748	40	1.015	35	1.851	645	1.507	12	51	8	205	16	205	6	205	20	205	0	0	10.0										1.5	
+Fire Clan (2)	12	GoatRanged	Demon	Monsters\GoatBow\GoatB%c.CL2	Monsters\GoatBow\Red.TRN	45.0	1.222	7.0	0.823	45	1.018	35	1.632	822	1.495	12	51	8	205	16	205	6	205	20	205	0	0	11.9										1.5	
+Night Clan (2)	14	GoatRanged	Demon	Monsters\GoatBow\GoatB%c.CL2	Monsters\GoatBow\Gray.TRN	57.5	1.272	8.5	0.873	50	1.008	40	1.639	1092	1.546	12	51	8	205	16	205	6	205	20	205	0	0	13.8										1.5	
+Acid Beast	11	Acid	Animal	Monsters\Acid\Acid%c.CL2		53.0	1.585	8.0	0.979	40	0.96	30	1.497	846	1.743	13	205	8	205	12	205	8	205	16	205	12	205	11.5										1.5	
+Poison Spitter	15	Acid	Animal	Monsters\Acid\Acid%c.CL2	Monsters\Acid\AcidBlk.TRN	72.5	1.446	10.0	0.956	45	0.86	30	1.164	1248	1.558	13	205	8	205	12	205	8	205	16	205	12	205	15.3										1.5	
+Pit Beast	21	Acid	Animal	Monsters\Acid\Acid%c.CL2	Monsters\Acid\AcidB.TRN	95.0	1.036	13.0	0.869	55	0.747	35	0.927	2060	1.214	13	205	8	205	12	205	8	205	16	205	12	205	20.3										1.5	
+Lava Maw	25	Acid	Animal	Monsters\Acid\Acid%c.CL2	Monsters\Acid\AcidR.TRN	125.0	0.912	15.0	0.794	65	0.703	35	0.721	2940	1.05	13	205	8	205	12	205	8	205	16	205	12	205	24.4										1.5	
+Skeleton King	9	SkeletonKing	Undead	Monsters\SKing\SKing%c.CL2	Monsters\SkelAxe\White.TRN	140.0	5.054	11.0	1.46	60	1.598	70	3.887	570	1.51	8	68	6	205	16	205	6	205	16	205	6	68	7.4										1.5	
+The Butcher	1	Butcher	Demon	Monsters\FatC\FatC%c.CL2		320.0	6.0	9.0	1.905	50	2.094	50	4.616	710	5.116	10	102	8	205	12	205	6	205	16	205	0	0	1.2										1.5	
+Overlord	10	Fat	Demon	Monsters\Fat\Fat%c.CL2		70.0	2.303	9.0	1.15	55	1.386	55	2.879	635	1.484	8	41	10	205	15	205	6	205	16	205	10	205	10.0										1.5	
+Mud Man	14	Fat	Demon	Monsters\Fat\Fat%c.CL2	Monsters\Fat\Blue.TRN	112.5	2.468	12.0	1.195	60	1.206	60	2.439	1165	1.649	8	41	10	205	15	205	6	205	16	205	10	205	13.8										1.5	
+Toad Demon	16	Fat	Demon	Monsters\Fat\Fat%c.CL2	Monsters\Fat\FatB.TRN	147.5	2.643	12.0	1.068	70	1.255	65	2.327	1380	1.52	8	41	10	205	15	205	6	205	16	205	10	205	15.7	14.0	1.233	40	0.724						1.5	
+Flayed One	20	Fat	Demon	Monsters\Fat\Fat%c.CL2	Monsters\Fat\FatF.TRN	180.0	2.16	15.0	1.051	85	1.214	70	1.947	2058	1.374	8	41	10	205	15	205	6	205	16	205	10	205	19.9										1.5	
+Wyrm	11	SkeletonMelee	Animal	Monsters\AntWorm\Worm%c.CL2		75.0	2.23	7.0	0.87	40	0.96	25	1.255	660	1.361	13	205	13	205	13	205	11	205	19	205	0	0	10.4										1.5	
+Cave Slug	13	SkeletonMelee	Animal	Monsters\AntWorm\Worm%c.CL2		92.5	2.247	9.5	1.021	50	1.067	30	1.32	994	1.595	13	205	13	205	13	205	11	205	19	205	0	0	12.3										1.5	
+Devil Wyrm	15	SkeletonMelee	Animal	Monsters\AntWorm\Worm%c.CL2		120.0	2.38	12.0	1.13	55	1.047	30	1.164	1320	1.648	13	205	13	205	13	205	11	205	19	205	0	0	14.2										1.5	
+Devourer	17	SkeletonMelee	Animal	Monsters\AntWorm\Worm%c.CL2		162.5	2.633	15.0	1.243	60	1.019	35	1.192	1827	1.776	13	205	13	205	13	205	11	205	19	205	0	0	16.1										1.5	
+Magma Demon	13	Magma	Demon	Monsters\Magma\Magma%c.CL2		60.0	1.466	6.0	0.681	45	0.962	45	1.959	1076	1.726	8	68	10	205	14	205	7	205	18	102	18	205	13.9										1.5	
+Blood Stone	14	Magma	Demon	Monsters\Magma\Magma%c.CL2	Monsters\Magma\Yellow.TRN	65.0	1.435	7.0	0.735	50	1.008	45	1.839	1309	1.852	8	68	10	205	14	205	7	205	18	102	18	205	14.9										1.5	
+Hell Stone	16	Magma	Demon	Monsters\Magma\Magma%c.CL2	Monsters\Magma\Blue.TRN	70.0	1.264	11.0	0.986	60	1.078	50	1.798	1680	1.851	8	68	10	205	14	205	7	205	18	102	18	205	17.0										1.5	
+Lava Lord	18	Magma	Demon	Monsters\Magma\Magma%c.CL2	Monsters\Magma\Wierd.TRN	77.5	1.144	14.0	1.102	75	1.2	60	1.897	2124	1.821	8	68	10	205	14	205	7	205	18	102	18	205	17.8										1.5	
+Horned Demon	13	Rhino	Animal	Monsters\Rhino\Rhino%c.CL2		60.0	1.466	9.0	0.972	60	1.276	40	1.746	1172	1.88	8	68	8	205	14	205	6	205	16	205	6	205	13.4	18.5	1.896	100	2.112						1.5	
+Mud Runner	15	Rhino	Animal	Monsters\Rhino\Rhino%c.CL2	Monsters\Rhino\Orange.TRN	70.0	1.397	12.0	1.13	70	1.327	45	1.727	1404	1.753	8	68	8	205	14	205	6	205	16	205	6	205	15.3	24.0	2.173	100	1.888						1.5	
+Frost Charger	17	Rhino	Animal	Monsters\Rhino\Rhino%c.CL2	Monsters\Rhino\Blue.TRN	80.0	1.305	14.0	1.165	80	1.353	50	1.689	1720	1.672	8	68	8	205	14	205	6	205	16	205	6	205	17.4	30.0	2.409	100	1.687						1.5	
+Obsidian Lord	19	Rhino	Animal	Monsters\Rhino\Rhino%c.CL2	Monsters\Rhino\RhinoB.TRN	90.0	1.2	16.0	1.181	90	1.358	55	1.635	1809	1.369	8	68	8	205	14	205	6	205	16	205	6	205	19.5	35.0	2.5	100	1.508						1.5	
+oldboned	12	Storm	Demon	Monsters\Demskel\Demskl%c.CL2	Monsters\Thin\Thinv3.TRN	70.0	1.885	10.0	1.131	60	1.35	50	2.312	1344	2.443	10	51	8	205	20	205	6	205	24	205	16	205	20.2										1.5	1
+Red Death	16	Storm	Demon	Monsters\Thin\Thin%c.CL2	Monsters\Thin\Thinv3.TRN	96.0	1.727	15.0	1.315	75	1.343	60	2.151	2168	2.388	8	51	8	205	18	205	4	205	17	205	14	205	15.7										1.5	
+Litch Demon	18	Storm	Demon	Monsters\Thin\Thin%c.CL2	Monsters\Thin\Thinv3.TRN	110.0	1.618	17.0	1.322	80	1.279	45	1.431	2736	2.346	8	51	8	205	18	205	4	205	17	205	14	205	17.8										1.5	
+Undead Balrog	22	Storm	Demon	Monsters\Thin\Thin%c.CL2	Monsters\Thin\Thinv3.TRN	130.0	1.28	21.0	1.292	85	1.085	65	1.596	3575	1.858	8	51	8	205	18	205	4	205	17	205	14	205	22.0										1.5	
+Incinerator	16	FireMan	Demon	Monsters\Fireman\FireM%c.CL2		37.5	0.685	12.0	1.068	75	1.343	25	0.917	1888	2.08	14	205	19	205	20	205	8	205	14	205	23	205	21.2										1.5	
+Flame Lord	18	FireMan	Demon	Monsters\Fireman\FireM%c.CL2		47.5	0.707	15.0	1.175	75	1.2	25	0.809	2250	1.929	14	205	19	205	20	205	8	205	14	205	23	205	22.5										1.5	
+Doom Fire	20	FireMan	Demon	Monsters\Fireman\FireM%c.CL2		57.5	0.698	18.0	1.248	80	1.143	30	0.85	2740	1.829	14	205	19	205	20	205	8	205	14	205	23	205	23.8										1.5	
+Hell Burner	22	FireMan	Demon	Monsters\Fireman\FireM%c.CL2		70.0	0.694	22.5	1.38	85	1.085	30	0.75	3355	1.744	14	205	19	205	20	205	8	205	14	205	23	205	24.2										1.5	
+Red Storm	18	Storm	Demon	Monsters\Thin\Thin%c.CL2	Monsters\Thin\Thinv3.TRN	82.5	1.217	13.0	1.028	80	1.279	30	0.964	2160	1.852	8	51	8	205	18	205	4	205	17	205	14	205	17.8	10.0	0.808	75	1.2						1.5	
+Storm Rider	20	Storm	Demon	Monsters\Thin\Thin%c.CL2		90.0	1.086	13.0	0.919	80	1.143	30	0.85	2391	1.596	8	51	8	205	18	205	4	205	17	205	14	205	19.9	10.0	0.722	80	1.143						1.5	
+Storm Lord	22	Storm	Demon	Monsters\Thin\Thin%c.CL2	Monsters\Thin\Thinv2.TRN	105.0	1.035	18.0	1.115	85	1.085	35	0.871	2775	1.442	8	51	8	205	18	205	4	205	17	205	14	205	22.0	10.0	0.646	75	0.958						1.5	
+Maelstorm	24	Storm	Demon	Monsters\Thin\Thin%c.CL2	Monsters\Thin\Thinv1.TRN	120.0	0.968	20.0	1.102	90	1.026	40	0.875	3177	1.286	8	51	8	205	18	205	4	205	17	205	14	205	24.0	10.0	0.577	75	0.857						1.5	
+Devil Kin Brute	27	SkeletonMelee	Animal	Monsters\BigFall\Fallg%c.CL2		140.0	0.835	21.0	0.976	100	0.962	70	1.254	2400	0.667	10	205	8	205	11	205	8	205	17	68	0	0	25.6										1.5	
+Winged-Demon	9	Gargoyle	Demon	Monsters\Gargoyle\Gargo%c.CL2		52.5	1.918	13.0	1.703	50	1.336	45	2.518	662	1.753	14	205	14	205	14	205	10	205	18	205	14	68	9.6										1.5	
+Gargoyle	13	Gargoyle	Demon	Monsters\Gargoyle\Gargo%c.CL2	Monsters\Gargoyle\GarE.TRN	75.0	1.826	13.0	1.361	65	1.38	45	1.959	1205	1.933	14	205	14	205	14	205	10	205	18	205	14	68	13.4										1.5	
+Blood Claw	19	Gargoyle	Demon	Monsters\Gargoyle\Gargo%c.CL2	Monsters\Gargoyle\GargBr.TRN	100.0	1.332	18.0	1.32	80	1.209	50	1.489	1873	1.417	14	205	14	205	14	205	10	205	18	205	14	205	18.2										1.5	
+Death Wing	23	Gargoyle	Demon	Monsters\Gargoyle\Gargo%c.CL2	Monsters\Gargoyle\GargB.TRN	120.0	1.069	22.0	1.277	95	1.145	60	1.385	2278	1.045	14	205	14	205	14	205	10	205	18	205	14	205	21.1										1.5	
+Slayer	20	Mega	Demon	Monsters\Mega\Mega%c.CL2		130.0	1.563	16.0	1.116	100	1.425	60	1.673	2300	1.536	6	51	7	205	14	205	1	205	24	68	5	205	19.9										1.5	
+Guardian	22	Mega	Demon	Monsters\Mega\Mega%c.CL2	Monsters\Mega\Guard.TRN	150.0	1.475	18.0	1.115	110	1.4	65	1.596	2714	1.411	6	51	7	205	14	205	1	205	24	68	5	205	22.0										1.5	
+Vortex Lord	24	Mega	Demon	Monsters\Mega\Mega%c.CL2	Monsters\Mega\Vtexl.TRN	170.0	1.368	21.0	1.155	120	1.364	70	1.514	3252	1.316	6	51	7	205	14	205	1	205	24	68	5	205	24.0										1.5	
+Balrog	26	Mega	Demon	Monsters\Mega\Mega%c.CL2	Monsters\Mega\Balr.TRN	190.0	1.251	26.0	1.267	130	1.319	75	1.43	3643	1.148	6	51	7	205	14	205	1	205	24	68	5	205	25.9										1.5	
+Cave Viper	21	Snake	Demon	Monsters\Snake\Snake%c.CL2		125.0	1.36	14.0	0.931	90	1.214	60	1.571	2725	1.605	12	68	11	205	13	205	5	205	18	102	0	0	21.6										1.5	
+Fire Drake	23	Snake	Demon	Monsters\Snake\Snake%c.CL2	Monsters\Snake\SnakR.TRN	145.0	1.29	18.0	1.055	105	1.264	65	1.499	3139	1.44	12	68	11	205	13	205	5	205	18	102	0	0	23.6										1.5	
+Gold Viper	25	Snake	Demon	Monsters\Snake\Snake%c.CL2	Monsters\Snake\Snakg.TRN	160.0	1.165	20.5	1.067	120	1.289	70	1.422	3540	1.264	12	68	11	205	13	205	5	205	18	102	0	0	25.0										1.5	
+Azure Drake	27	Snake	Demon	Monsters\Snake\Snake%c.CL2	Monsters\Snake\Snakb.TRN	180.0	1.072	24.0	1.109	130	1.247	75	1.343	3791	1.054	12	68	11	205	13	205	5	205	18	102	0	0	27.6										1.5	
+Black Knight	24	SkeletonMelee	Demon	Monsters\Black\Black%c.CL2		150.0	1.208	17.5	0.971	110	1.251	75	1.621	3360	1.36	8	68	8	205	16	205	4	205	24	205	0	0	24.0										1.5	
+Doom Guard	26	SkeletonMelee	Demon	Monsters\Black\Black%c.CL2	Monsters\Black\BlkKntRT.TRN	165.0	1.087	21.5	1.056	130	1.319	75	1.43	3650	1.15	8	68	8	205	16	205	4	205	24	205	0	0	25.9										1.5	
+Steel Lord	28	SkeletonMelee	Demon	Monsters\Black\Black%c.CL2	Monsters\Black\BlkKntBT.TRN	180.0	0.97	25.0	1.091	120	1.089	80	1.344	4252	1.043	8	68	8	205	16	205	4	205	24	205	0	0	27.6										1.5	
+Blood Knight	30	SkeletonMelee	Demon	Monsters\Black\Black%c.CL2	Monsters\Black\BlkKntBe.TRN	200.0	0.882	30.0	1.162	130	1.054	85	1.258	5130	0.98	8	68	8	205	16	205	4	205	24	205	0	0	27.0										1.5	
+The Shredded	23	SkeletonMelee	Undead	Monsters\Unrav\Unrav%c.CL2		80.0	0.716	8.0	0.5	75	0.906	65	1.499	900	0.413	10	205	10	205	12	205	5	205	16	205	0	0	22.8										1.5	1
+Hollow One	27	SkeletonMelee	Undead	Monsters\Unrav\Unrav%c.CL2		187.5	1.117	18.0	0.843	75	0.724	75	1.343	4374	1.216	10	205	10	205	12	205	5	205	16	205	0	0	24.7										1.5	
+Pain Master	29	SkeletonMelee	Undead	Monsters\Unrav\Unrav%c.CL2		155.0	0.757	23.0	0.952	80	0.689	80	1.262	5147	1.114	10	205	10	205	12	205	5	205	16	205	0	0	25.8										1.5	
+Reality Weaver	30	SkeletonMelee	Undead	Monsters\Unrav\Unrav%c.CL2		187.5	0.827	27.5	1.069	85	0.692	85	1.258	5925	1.131	10	205	10	205	12	205	5	205	16	205	0	0	26.5										1.5	
+Succubus	24	Succubus	Demon	Monsters\Succ\Scbs%c.CL2		135.0	1.088	10.5	0.604	100	1.138	60	1.301	3696	1.496	14	205	8	205	16	205	7	205	24	205	0	0	24.0										1.5	
+Snow Witch	26	Succubus	Demon	Monsters\Succ\Scbs%c.CL2	Monsters\Succ\Succb.TRN	155.0	1.021	12.5	0.633	110	1.118	65	1.241	4084	1.287	14	205	8	205	16	205	7	205	24	205	0	0	25.9										1.5	
+Hell Spawn	28	Succubus	Animal	Monsters\Succ\Scbs%c.CL2	Monsters\Succ\Succrw.TRN	175.0	0.943	15.5	0.692	115	1.044	75	1.261	4480	1.099	14	205	8	205	16	205	7	205	24	205	0	0	27.6										1.5	
+Soul Burner	30	Succubus	Demon	Monsters\Succ\Scbs%c.CL2	Monsters\Succ\Succbw.TRN	182.5	0.805	18.0	0.712	120	0.973	85	1.258	4644	0.887	14	205	8	205	16	205	7	205	24	205	0	0	28.8										1.5	
+Counselor	25	Counselor	Demon	Monsters\Mage\Mage%c.CL2		70.0	0.514	14.0	0.744	90	0.97	0	0.25	4070	1.453	12	205	1	205	20	205	8	205	28	205	20	205	25.0										1.5	
+Magistrate	27	Counselor	Demon	Monsters\Mage\Mage%c.CL2	Monsters\Mage\Cnselg.TRN	85.0	0.509	17.0	0.799	100	0.962	0	0.25	4478	1.245	12	205	1	205	20	205	8	205	28	205	20	205	26.7										1.5	
+Cabalist	29	Counselor	Demon	Monsters\Mage\Mage%c.CL2	Monsters\Mage\Cnselgd.TRN	120.0	0.587	22.0	0.912	110	0.944	0	0.25	4929	1.067	12	205	1	205	20	205	8	205	28	205	20	205	28.4										1.5	
+Advocate	30	Counselor	Demon	Monsters\Mage\Mage%c.CL2	Monsters\Mage\Cnselbk.TRN	145.0	0.641	20.0	0.787	120	0.973	0	0.25	4968	0.949	12	205	1	205	20	205	8	205	28	205	20	205	29.2										1.5	
+Golem	12	Golem	Demon	Monsters\Golem\Golem%c.CL2		1.0	0.25	1.0	0.25	0	0.25	1	0.25	0	0.25	0	0	16	205	12	205	0	0	12	205	20	205	11.9										1.5	
+The Dark Lord	45	Diablo	Demon	Monsters\Diablo\Diablo%c.CL2		3333.0	3.264	45.0	0.744	220	0.765	90	0.519	31666	0.925	16	205	6	205	16	205	2	205	16	205	16	205	35.2					diablo					1.5	
+The Arch-Litch Malignus	30	Counselor	Demon	Monsters\DarkMage\Dmage%c.CL2		160.0	0.707	30.0	1.162	120	0.973	70	1.039	4968	0.949	6	205	1	205	21	205	6	205	23	205	18	205	27.1										1.5	
+Hellboar	23	SkeletonMelee	Demon	Monsters\Fork\Fork%c.CL2		90.0	0.804	20.0	1.166	70	0.846	60	1.385	750	0.344	10	68	10	205	15	205	6	205	16	205	0	0	22.8										1.5	1
+Stinger	22	SkeletonMelee	Animal	Monsters\Scorp\Scorp%c.CL2		35.0	0.352	10.5	0.675	85	1.085	50	1.233	500	0.26	10	68	10	205	12	205	6	205	15	205	0	0	22.4										1.5	1
+Psychorb	22	Psychorb	Animal	Monsters\Eye\Eye%c.CL2		25.0	0.254	10.0	0.646	80	1.022	40	0.992	450	0.25	12	68	13	205	13	205	7	205	21	205	0	0	22.4										1.5	1
+Arachnon	22	SkeletonMelee	Animal	Monsters\Spider\Spider%c.CL2		70.0	0.694	10.0	0.646	50	0.643	50	1.233	500	0.26	12	68	10	205	15	205	6	205	20	205	0	0	22.4										1.5	1
+Felltwin	22	SkeletonMelee	Demon	Monsters\TSneak\TSneak%c.CL2		60.0	0.596	14.0	0.881	70	0.895	50	1.233	600	0.312	13	68	13	205	15	205	11	205	16	205	0	0	22.4										1.5	1
+Hork Spawn	22	SkeletonMelee	Demon	Monsters\Spawn\Spawn%c.CL2		30.0	0.303	17.5	1.086	60	0.769	25	0.629	250	0.25	15	205	12	205	14	205	11	205	14	205	0	0	22.7										1.5	1
+Venomtail	24	SkeletonMelee	Animal	Monsters\WScorp\WScorp%c.CL2		45.0	0.368	15.5	0.866	85	0.969	60	1.301	1000	0.405	10	68	10	205	12	205	6	205	15	205	0	0	23.8										1.5	1
+Necromorb	24	Necromorb	Animal	Monsters\Eye2\Eye2%c.CL2		35.0	0.288	20.0	1.102	80	0.913	50	1.088	1100	0.445	12	68	13	205	13	205	7	205	21	205	0	0	23.8										1.5	1
+Spider Lord	24	Acid	Animal	Monsters\bSpidr\bSpidr%c.CL2		90.0	0.728	14.0	0.787	60	0.687	60	1.301	1250	0.506	12	68	10	205	15	205	6	205	20	205	10	205	23.8	10.0	0.577	75	0.857						1.5	1
+Lashworm	20	SkeletonMelee	Animal	Monsters\Clasp\Clasp%c.CL2		30.0	0.37	16.0	1.116	90	1.284	50	1.399	600	0.401	10	205	12	205	15	205	6	205	16	205	0	0	22.2										1.5	1
+Torchant	22	Torchant	Animal	Monsters\AntWorm\Worm%c.CL2		70.0	0.694	25.0	1.526	75	0.958	70	1.717	1250	0.65	14	68	12	205	12	205	6	205	20	205	0	0	23.0										1.5	1
+Hork Demon	27	SkeletonMelee	Demon	Monsters\HorkD\HorkD%c.CL2		140.0	0.835	27.5	1.264	60	0.581	80	1.431	2000	0.556	15	68	8	205	16	205	6	205	16	205	9	68	24.8										1.5	1
+Hell Bug	30	SkeletonMelee	Demon	Monsters\Hellbug\Hellbg%c.CL2		240.0	1.058	25.0	0.975	110	0.893	80	1.185	5000	0.955	8	205	8	205	14	205	6	205	14	205	12	205	26.5	55.0	2.1	90	0.732						1.5	1
+Gravedigger	26	Scavenger	Undead	Monsters\Gravdg\Gravdg%c.CL2		180.0	1.185	7.0	0.375	80	0.816	20	0.395	2000	0.63	24	68	24	205	12	205	6	205	16	205	16	205	25.5										1.5	1
+Tomb Rat	24	SkeletonMelee	Animal	Monsters\Rat\Rat%c.CL2		100.0	0.808	18.5	1.023	120	1.364	30	0.661	1800	0.729	11	68	8	205	12	205	6	205	20	205	0	0	24.4										1.5	1
+Firebat	24	FireBat	Animal	Monsters\Hellbat\Helbat%c.CL2		70.0	0.568	17.5	0.971	100	1.138	70	1.514	2400	0.971	18	68	16	205	14	205	6	205	18	205	11	205	24.4										1.5	1
+Skullwing	27	SkeletonMelee	Undead	Monsters\Demskel\Demskl%c.CL2	Monsters\Thin\Thinv3.TRN	70.0	0.421	17.5	0.821	75	0.724	80	1.431	3000	0.834	10	51	8	205	20	205	6	205	24	205	16	205	25.6	17.5	0.821	75	0.724						1.5	1
+Lich	25	Lich	Undead	Monsters\Lich\Lich%c.CL2		90.0	0.658	17.5	0.918	100	1.076	60	1.222	3000	1.071	12	68	10	205	10	205	7	205	21	68	0	0	24.8										1.5	1
+Crypt Demon	28	SkeletonMelee	Demon	Monsters\Bubba\Bubba%c.CL2		220.0	1.185	30.0	1.3	100	0.909	85	1.427	3200	0.785	8	51	18	205	12	205	8	205	21	205	0	0	26.5										1.5	1
+Hellbat	29	Torchant	Demon	Monsters\Hellbat2\bhelbt%c.CL2		120.0	0.587	30.0	1.229	110	0.944	80	1.262	3600	0.779	18	68	16	205	14	205	6	205	18	205	11	205	27.4										1.5	1
+Bone Demon	30	BoneDemon	Undead	Monsters\Demskel\Demskl%c.CL2	Monsters\Thin\Thinv3.TRN	260.0	1.145	45.0	1.725	100	0.812	50	0.746	5000	0.955	10	51	8	205	20	205	6	205	24	205	16	205	27.8	50.0	1.912	160	1.295						1.5	
+Arch Lich	30	ArchLich	Undead	Monsters\Lich2\Lich2%c.CL2		190.0	0.838	30.0	1.162	120	0.973	75	1.112	4000	0.764	12	68	10	205	10	205	7	205	21	68	0	0	27.8										1.5	1
+Biclops	30	SkeletonMelee	Demon	Monsters\Byclps\Byclps%c.CL2		220.0	0.97	45.0	1.725	90	0.732	80	1.185	4000	0.764	10	68	11	205	16	205	6	205	16	68	0	0	27.8										1.5	1
+Flesh Thing	28	SkeletonMelee	Demon	Monsters\Flesh\Flesh%c.CL2		350.0	1.882	15.0	0.671	150	1.359	70	1.178	4000	0.981	15	205	24	205	15	205	6	205	16	205	0	0	27.0										1.5	1
+Reaper	30	SkeletonMelee	Demon	Monsters\Reaper\Reap%c.CL2		280.0	1.233	32.5	1.256	120	0.973	90	1.331	6000	1.146	12	68	10	205	14	205	6	205	16	205	0	0	27.8										1.5	1
+Na-Krul	40	SkeletonMelee	Demon	Monsters\Nkr\Nkr%c.CL2		1332.0	2.152	45.0	0.985	150	0.692	125	0.983	13333	0.728	2	205	6	205	16	205	3	205	16	205	16	205	33.2	45.0	0.985	150	0.692	diablo					1.5	1
+Gharbad the Weak	8	GoatMelee	Demon	Monsters\GoatMace\Goat%c.CL2		120.0	4.794	12.0	1.673	50	1.413	40	2.39	460	1.381	12	68	8	205	12	205	6	205	20	102	12	205							Flesh Clan				1.5	
+Skeleton King (2)	9	SkeletonKing	Undead	Monsters\SKing\SKing%c.CL2	Monsters\SkelAxe\White.TRN	240.0	8.639	11.0	1.46	60	1.598	70	3.887	570	1.51	8	68	6	205	16	205	6	205	16	205	6	68							Skeleton King				1.5	
+Zhar the Mad	25	Counselor	Demon	Monsters\Mage\Mage%c.CL2		360.0	2.612	28.0	1.439	90	0.97	0	0.25	4070	1.453	12	205	1	205	20	205	8	205	28	205	20	205							Counselor				1.5	
+Snotspill	7	Fallen	Animal	Monsters\FalSpear\Phall%c.CL2	Monsters\FalSpear\Blue.TRN	220.0	9.676	14.0	2.041	30	0.908	15	0.993	255	0.869	11	51	11	205	13	205	11	205	18	205	13	205							Dark One				1.5	
+Arch-Bishop Lazarus	30	Counselor	Demon	Monsters\Mage\Mage%c.CL2	Monsters\Mage\Cnselbk.TRN	600.0	2.638	40.0	1.537	120	0.973	0	0.25	4968	0.949	12	205	1	205	20	205	8	205	28	205	20	205						mephisto	Advocate				1.5	
+Red Vex	28	Succubus	Animal	Monsters\Succ\Scbs%c.CL2	Monsters\Succ\Succrw.TRN	400.0	2.15	40.0	1.72	115	1.044	75	1.261	4480	1.099	14	205	8	205	16	205	7	205	24	205	0	0							Hell Spawn				1.5	
+BlackJade	28	Succubus	Animal	Monsters\Succ\Scbs%c.CL2	Monsters\Succ\Succrw.TRN	400.0	2.15	40.0	1.72	115	1.044	75	1.261	4480	1.099	14	205	8	205	16	205	7	205	24	205	0	0							Hell Spawn				1.5	
+Lachdanan	30	SkeletonMelee	Demon	Monsters\Black\Black%c.CL2	Monsters\Black\BlkKntBe.TRN	500.0	2.199	0.0	0.25	130	1.054	85	1.258	5130	0.98	8	68	8	205	16	205	4	205	24	205	0	0							Blood Knight				1.5	
+Warlord of Blood	28	SkeletonMelee	Demon	Monsters\Black\Black%c.CL2	Monsters\Black\BlkKntBT.TRN	850.0	4.562	42.5	1.825	120	1.089	80	1.344	4252	1.043	8	68	8	205	16	205	4	205	24	205	0	0							Steel Lord				1.5	
+The Butcher (2)	1	Butcher	Demon	Monsters\FatC\FatC%c.CL2		220.0	17.632	9.0	1.905	50	2.094	50	4.616	710	5.116	10	102	8	205	12	205	6	205	16	205	0	0							The Butcher				1.5	
+Hork Demon (2)	27	SkeletonMelee	Demon	Monsters\HorkD\HorkD%c.CL2		300.0	1.783	27.5	1.264	60	0.581	80	1.431	2000	0.556	15	68	8	205	16	205	6	205	16	205	9	68							Hork Demon				1.5	1
+The Defiler	30	SkeletonMelee	Demon	Monsters\Hellbug\Hellbg%c.CL2		480.0	2.111	35.0	1.35	110	0.893	80	1.185	5000	0.955	8	205	8	205	14	205	6	205	14	205	12	205		55.0	2.1	90	0.732		Hell Bug				1.5	1
+Na-Krul (2)	40	SkeletonMelee	Demon	Monsters\Nkr\Nkr%c.CL2		1332.0	2.152	45.0	0.985	150	0.692	125	0.983	13333	0.728	2	205	6	205	16	205	3	205	16	205	16	205		45.0	0.985	150	0.692	diablo	Na-Krul				1.5	1
+Bonehead Keenaxe	2	SkeletonMelee	Undead	Monsters\SkelAxe\SklAx%c.CL2	Monsters\SkelAxe\Skelt.TRN	91.0	6.642	7.0	1.441	25	1.009	0	0.25	68	0.438	12	41	8	205	13	205	6	205	17	205	16	205							Corpse Axe				1.5	
+Bladeskin the Slasher	1	Fallen	Animal	Monsters\FalSword\Fall%c.CL2	Monsters\FalSword\FallenT.TRN	51.0	4.149	12.0	2.476	15	0.657	10	0.996	52	0.381	12	51	12	205	13	205	11	205	14	205	15	205							Fallen One				1.5	
+Soulpus	1	Zombie	Undead	Monsters\Zombie\Zombie%c.CL2		133.0	10.691	6.0	1.333	10	0.452	5	0.543	54	0.396	11	41	24	205	12	205	6	205	16	205	0	0							Zombie				1.5	
+Pukerat the Unclean	1	Fallen	Animal	Monsters\FalSpear\Phall%c.CL2	Monsters\FalSpear\FallenT.TRN	77.0	6.223	3.0	0.762	15	0.657	0	0.25	46	0.338	11	51	11	205	13	205	11	205	18	205	13	205							Fallen One				1.5	
+Boneripper	1	SkeletonMelee	Undead	Monsters\SkelAxe\SklAx%c.CL2	Monsters\SkelAxe\White.TRN	54.0	4.388	10.5	2.19	20	0.862	0	0.25	64	0.468	12	34	8	205	13	205	6	205	17	205	16	205							Skeleton				1.5	
+Rotfeast the Hungry	1	Zombie	Undead	Monsters\Zombie\Zombie%c.CL2		85.0	6.861	8.0	1.714	10	0.452	5	0.543	54	0.396	11	41	24	205	12	205	6	205	16	205	0	0							Zombie				1.5	
+Gutshank the Quick	3	Fallen	Animal	Monsters\FalSword\Fall%c.CL2	Monsters\FalSword\Dark.TRN	66.0	4.377	11.0	2.043	20	0.771	15	1.277	90	0.51	12	51	12	205	13	205	11	205	14	205	15	205							Carver				1.5	
+Brokenhead Bangshield	4	SkeletonMelee	Undead	Monsters\SkelSd\SklSr%c.CL2	Monsters\SkelSd\Skelt.TRN	108.0	6.442	16.0	2.737	30	1.075	5	0.45	200	0.994	13	41	8	205	12	205	7	205	15	205	16	205							Corpse Captain				1.5	
+Bongo	5	Fallen	Animal	Monsters\FalSpear\Phall%c.CL2		178.0	9.573	15.0	2.435	25	0.853	10	0.774	155	0.68	11	51	11	205	13	205	11	205	18	205	13	205							Devil Kin				1.5	
+Rotcarnage	2	Zombie	Undead	Monsters\Zombie\Zombie%c.CL2	Monsters\Zombie\Bluered.TRN	102.0	7.436	16.5	3.152	10	0.427	10	0.935	58	0.375	11	41	24	205	12	205	6	205	16	205	0	0							Ghoul				1.5	
+Shadowbite	2	Scavenger	Animal	Monsters\Scav\Scav%c.CL2		60.0	4.404	11.5	2.251	20	0.815	10	0.935	80	0.514	12	68	8	205	12	205	6	205	20	205	11	205							Scavenger				1.5	
+Deadeye	3	SkeletonRanged	Undead	Monsters\SkelBow\SklBw%c.CL2	Monsters\SkelBow\White.TRN	49.0	3.266	7.5	1.447	15	0.587	0	0.25	110	0.622	9	41	8	205	16	205	5	205	16	205	16	205							Skeleton				1.5	
+Madeye the Dead	4	SkeletonMelee	Undead	Monsters\SkelAxe\SklAx%c.CL2		75.0	4.492	15.0	2.576	30	1.075	5	0.45	154	0.766	12	68	8	205	13	205	6	205	17	205	16	205							Burning Dead				1.5	
+El Chupacabras	4	Scavenger	Animal	Monsters\Scav\Scav%c.CL2	Monsters\Scav\ScavBr.TRN	120.0	7.152	14.0	2.415	30	1.075	20	1.574	188	0.934	12	68	8	205	12	205	6	205	20	205	11	205							Plague Eater				1.5	
+Skullfire	5	SkeletonRanged	Undead	Monsters\SkelBow\SklBw%c.CL2	Monsters\SkelBow\Skelt.TRN	125.0	6.738	8.0	1.37	25	0.853	0	0.25	210	0.92	9	41	8	205	16	205	5	205	16	205	16	205							Corpse Bow				1.5	
+Warpskull	5	Sneak	Demon	Monsters\Sneak\Sneak%c.CL2		117.0	6.311	12.0	1.979	35	1.181	25	1.83	278	1.217	16	68	8	205	12	205	8	205	24	205	15	205							Hidden				1.5	
+Goretongue	4	Zombie	Undead	Monsters\Zombie\Zombie%c.CL2	Monsters\Zombie\Grey.TRN	156.0	9.279	22.5	3.783	25	0.902	15	1.199	136	0.677	11	41	24	205	12	205	6	205	16	205	0	0							Rotting Carcass				1.5	
+Pulsecrawler	6	Scavenger	Animal	Monsters\Scav\Scav%c.CL2	Monsters\Scav\ScavBe.TRN	150.0	7.307	18.0	2.735	35	1.116	25	1.719	375	1.447	12	68	8	205	12	205	6	205	20	205	11	205							Shadow Beast				1.5	
+Moonbender	7	Bat	Animal	Monsters\Bat\Bat%c.CL2		135.0	5.955	18.0	2.585	45	1.348	15	0.993	340	1.158	9	205	13	205	10	205	9	205	13	205	0	0							Blink				1.5	
+Wrathraven	7	Bat	Animal	Monsters\Bat\Bat%c.CL2		135.0	5.955	15.5	2.245	45	1.348	15	0.993	340	1.158	9	205	13	205	10	205	9	205	13	205	0	0							Blink				1.5	
+Spineeater	8	Scavenger	Animal	Monsters\Scav\Scav%c.CL2	Monsters\Scav\ScavW.TRN	180.0	7.171	21.5	2.895	35	0.997	30	1.807	552	1.657	12	68	8	205	12	205	6	205	20	205	11	205							Bone Gasher				1.5	
+Blackash the Burning	7	SkeletonRanged	Undead	Monsters\SkelBow\SklBw%c.CL2		120.0	5.298	11.0	1.633	30	0.908	5	0.372	364	1.239	9	68	8	205	16	205	5	205	16	205	16	205							Burning Dead				1.5	
+Shadowcrow	7	Fallen	Animal	Monsters\FalSword\Fall%c.CL2	Monsters\FalSword\Blue.TRN	270.0	11.866	18.5	2.654	30	0.908	25	1.614	280	0.954	12	51	12	205	13	205	11	205	14	205	15	205							Dark One				1.5	
+Blightstone the Weak	28	SkeletonMelee	Animal	Monsters\GoatLord\GoatL%c.CL2		360.0	1.935	8.0	0.377	90	0.819	70	1.178	2800	0.687	13	68	13	205	14	205	9	205	16	205	0	0							Satyr Lord				1.5	1
+Bilefroth the Pit Master	10	Fat	Demon	Monsters\Fat\Fat%c.CL2		210.0	6.844	19.5	2.358	55	1.386	55	2.879	635	1.484	8	41	10	205	15	205	6	205	16	205	10	205							Overlord				1.5	
+Bloodskin Darkbow	8	GoatRanged	Demon	Monsters\GoatBow\GoatB%c.CL2		207.0	8.24	9.5	1.351	35	0.997	35	2.099	448	1.345	12	51	8	205	16	205	6	205	20	205	0	0							Flesh Clan				1.5	
+Foulwing	9	Bat	Animal	Monsters\Bat\Bat%c.CL2	Monsters\Bat\grey.trn	246.0	8.854	20.0	2.555	70	1.859	35	1.971	509	1.348	9	205	13	205	10	205	9	205	13	205	0	0							Gloom				1.5	
+Shadowdrinker	8	SkeletonMelee	Undead	Monsters\SkelSd\SklSr%c.CL2	Monsters\SkelSd\Black.TRN	300.0	11.925	22.0	2.959	40	1.136	30	1.807	604	1.813	13	41	8	205	12	205	7	205	15	205	16	205							Horror Captain				1.5	
+Hazeshifter	11	Sneak	Demon	Monsters\Sneak\Sneak%c.CL2	Monsters\Sneak\Sneakv3.TRN	285.0	8.394	24.0	2.719	45	1.077	30	1.497	935	1.927	16	68	8	205	12	205	8	205	24	205	15	205							Unseen				1.5	
+Deathspit	11	Acid	Animal	Monsters\Acid\Acid%c.CL2		303.0	8.922	22.0	2.501	40	0.96	30	1.497	846	1.743	13	205	8	205	12	205	8	205	16	205	12	205							Acid Beast				1.5	
+Bloodgutter	12	GoatMelee	Demon	Monsters\GoatMace\Goat%c.CL2	Monsters\GoatMace\Red.TRN	315.0	8.391	29.0	3.085	70	1.571	45	2.086	906	1.647	12	68	8	205	12	205	6	205	20	102	12	205							Fire Clan				1.5	
+Deathshade Fleshmaul	10	GoatMelee	Demon	Monsters\GoatMace\Goat%c.CL2	Monsters\GoatMace\Beige.TRN	276.0	8.985	18.0	2.185	60	1.51	40	2.108	685	1.6	12	68	8	205	12	205	6	205	20	102	12	205							Stone Clan				1.5	
+Warmaggot the Mad	11	SkeletonMelee	Animal	Monsters\AntWorm\Worm%c.CL2		246.0	7.249	22.5	2.556	40	0.96	25	1.255	660	1.361	13	205	13	205	13	205	11	205	19	205	0	0							Wyrm				1.5	
+Glasskull the Jagged	18	Storm	Demon	Monsters\Thin\Thin%c.CL2	Monsters\Thin\Thinv3.TRN	354.0	5.173	24.0	1.837	80	1.279	30	0.964	2160	1.852	8	51	8	205	18	205	4	205	17	205	14	205		10.0	0.808	75	1.2		Red Storm				1.5	
+Blightfire	12	GoatRanged	Demon	Monsters\GoatBow\GoatB%c.CL2	Monsters\GoatBow\Red.TRN	321.0	8.551	17.0	1.851	45	1.018	35	1.632	822	1.495	12	51	8	205	16	205	6	205	20	205	0	0							Fire Clan				1.5	
+Nightwing the Cold	13	Gargoyle	Demon	Monsters\Gargoyle\Gargo%c.CL2	Monsters\Gargoyle\GarE.TRN	342.0	8.242	22.0	2.236	65	1.38	45	1.959	1205	1.933	14	205	14	205	14	205	10	205	18	205	14	68							Gargoyle				1.5	
+Gorestone	14	GoatRanged	Demon	Monsters\GoatBow\GoatB%c.CL2	Monsters\GoatBow\Gray.TRN	303.0	6.609	21.5	2.068	50	1.008	40	1.639	1092	1.546	12	51	8	205	16	205	6	205	20	205	0	0							Night Clan				1.5	
+Bronzefist Firestone	16	Magma	Demon	Monsters\Magma\Magma%c.CL2	Monsters\Magma\Blue.TRN	360.0	6.426	33.0	2.794	60	1.078	50	1.798	1680	1.851	8	68	10	205	14	205	7	205	18	102	18	205							Hell Stone				1.5	
+Wrathfire the Doomed	16	FireMan	Demon	Monsters\Fireman\FireM%c.CL2		270.0	4.824	25.0	2.137	75	1.343	25	0.917	1888	2.08	14	205	19	205	20	205	8	205	14	205	23	205							Incinerator				1.5	
+Firewound the Grim	13	Magma	Demon	Monsters\Magma\Magma%c.CL2		303.0	7.304	20.0	2.042	45	0.962	45	1.959	1076	1.726	8	68	10	205	14	205	7	205	18	102	18	205							Magma Demon				1.5	
+Baron Sludge	14	Fat	Demon	Monsters\Fat\Fat%c.CL2	Monsters\Fat\Blue.TRN	315.0	6.87	29.5	2.804	60	1.206	60	2.439	1165	1.649	8	41	10	205	15	205	6	205	16	205	10	205							Mud Man				1.5	
+Blighthorn Steelmace	14	GoatMelee	Demon	Monsters\GoatMace\Goat%c.CL2	Monsters\GoatMace\Gray.TRN	250.0	5.457	24.0	2.298	80	1.602	50	2.039	1190	1.684	12	68	8	205	12	205	6	205	20	102	12	205		30.0	2.85	15	0.316		Night Clan				1.5	
+Chaoshowler	15	Acid	Animal	Monsters\Acid\Acid%c.CL2	Monsters\Acid\AcidBlk.TRN	240.0	4.741	16.0	1.477	45	0.86	30	1.164	1248	1.558	13	205	8	205	12	205	8	205	16	205	12	205							Poison Spitter				1.5	
+Doomgrin the Rotting	16	Storm	Demon	Monsters\Thin\Thin%c.CL2	Monsters\Thin\Thinv3.TRN	405.0	7.227	37.5	3.164	75	1.343	60	2.151	2168	2.388	8	51	8	205	18	205	4	205	17	205	14	205							Red Death				1.5	
+Madburner	18	FireMan	Demon	Monsters\Fireman\FireM%c.CL2		270.0	3.949	30.0	2.277	75	1.2	25	0.809	2250	1.929	14	205	19	205	20	205	8	205	14	205	23	205							Flame Lord				1.5	
+Bonesaw the Litch	18	Storm	Demon	Monsters\Thin\Thin%c.CL2	Monsters\Thin\Thinv3.TRN	495.0	7.228	42.5	3.196	80	1.279	45	1.431	2736	2.346	8	51	8	205	18	205	4	205	17	205	14	205							Litch Demon				1.5	
+Breakspine	15	Rhino	Animal	Monsters\Rhino\Rhino%c.CL2	Monsters\Rhino\Orange.TRN	351.0	6.925	29.5	2.651	70	1.327	45	1.727	1404	1.753	8	68	8	205	14	205	6	205	16	205	6	205		24.0	2.173	100	1.888		Mud Runner				1.5	
+Devilskull Sharpbone	16	Storm	Demon	Monsters\Thin\Thin%c.CL2	Monsters\Thin\Thinv3.TRN	444.0	7.921	32.5	2.753	75	1.343	60	2.151	2168	2.388	8	51	8	205	18	205	4	205	17	205	14	205							Red Death				1.5	
+Brokenstorm	18	Storm	Demon	Monsters\Thin\Thin%c.CL2	Monsters\Thin\Thinv3.TRN	411.0	6.004	30.5	2.314	80	1.279	30	0.964	2160	1.852	8	51	8	205	18	205	4	205	17	205	14	205		10.0	0.808	75	1.2		Red Storm				1.5	
+Stormbane	20	Storm	Demon	Monsters\Thin\Thin%c.CL2		555.0	6.634	30.0	2.036	80	1.143	30	0.85	2391	1.596	8	51	8	205	18	205	4	205	17	205	14	205		10.0	0.722	80	1.143		Storm Rider				1.5	
+Oozedrool	16	Fat	Demon	Monsters\Fat\Fat%c.CL2	Monsters\Fat\FatB.TRN	483.0	8.615	27.5	2.342	70	1.255	65	2.327	1380	1.52	8	41	10	205	15	205	6	205	16	205	10	205		14.0	1.233	40	0.724		Toad Demon				1.5	
+Goldblight of the Flame	19	Gargoyle	Demon	Monsters\Gargoyle\Gargo%c.CL2	Monsters\Gargoyle\GargBr.TRN	405.0	5.353	25.0	1.806	80	1.209	50	1.489	1873	1.417	14	205	14	205	14	205	10	205	18	205	14	205							Blood Claw				1.5	
+Blackstorm	19	Rhino	Animal	Monsters\Rhino\Rhino%c.CL2	Monsters\Rhino\RhinoB.TRN	525.0	6.936	30.0	2.153	90	1.358	55	1.635	1809	1.369	8	68	8	205	14	205	6	205	16	205	6	205		35.0	2.5	100	1.508		Obsidian Lord				1.5	
+Plaguewrath	15	Acid	Animal	Monsters\Acid\Acid%c.CL2	Monsters\Acid\AcidBlk.TRN	450.0	8.872	25.0	2.26	45	0.86	30	1.164	1248	1.558	13	205	8	205	12	205	8	205	16	205	12	205							Poison Spitter				1.5	
+The Flayer	20	Storm	Demon	Monsters\Thin\Thin%c.CL2		501.0	5.989	27.5	1.872	80	1.143	30	0.85	2391	1.596	8	51	8	205	18	205	4	205	17	205	14	205		10.0	0.722	80	1.143		Storm Rider				1.5	
+Bluehorn	17	Rhino	Animal	Monsters\Rhino\Rhino%c.CL2	Monsters\Rhino\Blue.TRN	477.0	7.699	27.5	2.214	80	1.353	50	1.689	1720	1.672	8	68	8	205	14	205	6	205	16	205	6	205		30.0	2.409	100	1.687		Frost Charger				1.5	
+Warpfire Hellspawn	22	FireMan	Demon	Monsters\Fireman\FireM%c.CL2		525.0	5.138	25.0	1.526	85	1.085	30	0.75	3355	1.744	14	205	19	205	20	205	8	205	14	205	23	205							Hell Burner				1.5	
+Fangspeir	21	Snake	Demon	Monsters\Snake\Snake%c.CL2		444.0	4.804	23.5	1.521	90	1.214	60	1.571	2725	1.605	12	68	11	205	13	205	5	205	18	102	0	0							Cave Viper				1.5	
+Festerskull	22	Storm	Demon	Monsters\Thin\Thin%c.CL2	Monsters\Thin\Thinv3.TRN	600.0	5.871	22.5	1.38	85	1.085	65	1.596	3575	1.858	8	51	8	205	18	205	4	205	17	205	14	205							Undead Balrog				1.5	
+Lionskull the Bent	24	SkeletonMelee	Demon	Monsters\Black\Black%c.CL2		525.0	4.207	25.0	1.365	110	1.251	75	1.621	3360	1.36	8	68	8	205	16	205	4	205	24	205	0	0							Black Knight				1.5	
+Blacktongue	25	Counselor	Demon	Monsters\Mage\Mage%c.CL2		360.0	2.612	22.5	1.166	90	0.97	0	0.25	4070	1.453	12	205	1	205	20	205	8	205	28	205	20	205							Counselor				1.5	
+Viletouch	23	Gargoyle	Demon	Monsters\Gargoyle\Gargo%c.CL2	Monsters\Gargoyle\GargB.TRN	525.0	4.649	30.0	1.721	95	1.145	60	1.385	2278	1.045	14	205	14	205	14	205	10	205	18	205	14	205							Death Wing				1.5	
+Viperflame	23	Snake	Demon	Monsters\Snake\Snake%c.CL2	Monsters\Snake\SnakR.TRN	570.0	5.047	30.0	1.721	105	1.264	65	1.499	3139	1.44	12	68	11	205	13	205	5	205	18	102	0	0							Fire Drake				1.5	
+Fangskin	25	Snake	Demon	Monsters\Snake\Snake%c.CL2	Monsters\Snake\Snakg.TRN	681.0	4.935	32.5	1.662	120	1.289	70	1.422	3540	1.264	12	68	11	205	13	205	5	205	18	102	0	0							Gold Viper				1.5	
+Witchfire the Unholy	24	Succubus	Demon	Monsters\Succ\Scbs%c.CL2		444.0	3.559	15.0	0.84	100	1.138	60	1.301	3696	1.496	14	205	8	205	16	205	7	205	24	205	0	0							Succubus				1.5	
+Blackskull	26	Mega	Demon	Monsters\Mega\Mega%c.CL2	Monsters\Mega\Balr.TRN	750.0	4.917	32.5	1.572	130	1.319	75	1.43	3643	1.148	6	51	7	205	14	205	1	205	24	68	5	205							Balrog				1.5	
+Soulslash	23	SkeletonMelee	Undead	Monsters\Unrav\Unrav%c.CL2		450.0	3.986	25.0	1.443	75	0.906	65	1.499	900	0.413	10	205	10	205	12	205	5	205	16	205	0	0							The Shredded				1.5	1
+Windspawn	24	Mega	Demon	Monsters\Mega\Mega%c.CL2	Monsters\Mega\Vtexl.TRN	711.0	5.694	37.5	2.021	120	1.364	70	1.514	3252	1.316	6	51	7	205	14	205	1	205	24	68	5	205							Vortex Lord				1.5	
+Lord of the Pit	27	Snake	Demon	Monsters\Snake\Snake%c.CL2	Monsters\Snake\Snakb.TRN	762.0	4.52	33.5	1.53	130	1.247	75	1.343	3791	1.054	12	68	11	205	13	205	5	205	18	102	0	0							Azure Drake				1.5	
+Rustweaver	26	SkeletonMelee	Demon	Monsters\Black\Black%c.CL2	Monsters\Black\BlkKntRT.TRN	400.0	2.626	30.5	1.478	130	1.319	75	1.43	3650	1.15	8	68	8	205	16	205	4	205	24	205	0	0							Doom Guard				1.5	
+Howlingire the Shade	27	SkeletonMelee	Undead	Monsters\Unrav\Unrav%c.CL2		450.0	2.672	57.5	2.595	75	0.724	75	1.343	4374	1.216	10	205	10	205	12	205	5	205	16	205	0	0							Hollow One				1.5	
+Doomcloud	24	Storm	Demon	Monsters\Thin\Thin%c.CL2	Monsters\Thin\Thinv1.TRN	612.0	4.902	30.5	1.653	90	1.026	40	0.875	3177	1.286	8	51	8	205	18	205	4	205	17	205	14	205		10.0	0.577	75	0.857		Maelstorm				1.5	
+Bloodmoon Soulfire	29	SkeletonMelee	Undead	Monsters\Unrav\Unrav%c.CL2		684.0	3.322	27.5	1.13	80	0.689	80	1.262	5147	1.114	10	205	10	205	12	205	5	205	16	205	0	0							Pain Master				1.5	
+Witchmoon	26	Succubus	Demon	Monsters\Succ\Scbs%c.CL2	Monsters\Succ\Succb.TRN	310.0	2.036	35.0	1.689	110	1.118	65	1.241	4084	1.287	14	205	8	205	16	205	7	205	24	205	0	0							Snow Witch				1.5	
+Gorefeast	24	Mega	Demon	Monsters\Mega\Mega%c.CL2	Monsters\Mega\Vtexl.TRN	771.0	6.174	37.5	2.021	120	1.364	70	1.514	3252	1.316	6	51	7	205	14	205	1	205	24	68	5	205							Vortex Lord				1.5	
+Graywar the Slayer	26	SkeletonMelee	Demon	Monsters\Black\Black%c.CL2	Monsters\Black\BlkKntRT.TRN	672.0	4.406	40.0	1.924	130	1.319	75	1.43	3650	1.15	8	68	8	205	16	205	4	205	24	205	0	0							Doom Guard				1.5	
+Dreadjudge	27	Counselor	Demon	Monsters\Mage\Mage%c.CL2	Monsters\Mage\Cnselg.TRN	540.0	3.205	35.0	1.597	100	0.962	0	0.25	4478	1.245	12	205	1	205	20	205	8	205	28	205	20	205							Magistrate				1.5	
+Stareye the Witch	28	Succubus	Animal	Monsters\Succ\Scbs%c.CL2	Monsters\Succ\Succrw.TRN	726.0	3.897	40.0	1.72	115	1.044	75	1.261	4480	1.099	14	205	8	205	16	205	7	205	24	205	0	0							Hell Spawn				1.5	
+Steelskull the Hunter	28	SkeletonMelee	Demon	Monsters\Black\Black%c.CL2	Monsters\Black\BlkKntBT.TRN	831.0	4.46	45.0	1.929	120	1.089	80	1.344	4252	1.043	8	68	8	205	16	205	4	205	24	205	0	0							Steel Lord				1.5	
+Sir Gorash	30	SkeletonMelee	Demon	Monsters\Black\Black%c.CL2	Monsters\Black\BlkKntBe.TRN	1050.0	4.613	40.0	1.537	130	1.054	85	1.258	5130	0.98	8	68	8	205	16	205	4	205	24	205	0	0							Blood Knight				1.5	
+The Vizier	29	Counselor	Demon	Monsters\Mage\Mage%c.CL2	Monsters\Mage\Cnselgd.TRN	850.0	4.128	32.5	1.329	110	0.944	0	0.25	4929	1.067	12	205	1	205	20	205	8	205	28	205	20	205							Cabalist				1.5	
+Zamphir	30	SkeletonMelee	Undead	Monsters\Unrav\Unrav%c.CL2		891.0	3.915	40.0	1.537	85	0.692	85	1.258	5925	1.131	10	205	10	205	12	205	5	205	16	205	0	0							Reality Weaver				1.5	
+Bloodlust	28	Succubus	Animal	Monsters\Succ\Scbs%c.CL2	Monsters\Succ\Succrw.TRN	825.0	4.428	37.5	1.615	115	1.044	75	1.261	4480	1.099	14	205	8	205	16	205	7	205	24	205	0	0							Hell Spawn				1.5	
+Webwidow	28	Succubus	Animal	Monsters\Succ\Scbs%c.CL2	Monsters\Succ\Succrw.TRN	774.0	4.154	35.0	1.51	115	1.044	75	1.261	4480	1.099	14	205	8	205	16	205	7	205	24	205	0	0							Hell Spawn				1.5	
+Fleshdancer	30	Succubus	Demon	Monsters\Succ\Scbs%c.CL2	Monsters\Succ\Succbw.TRN	999.0	4.389	40.0	1.537	120	0.973	85	1.258	4644	0.887	14	205	8	205	16	205	7	205	24	205	0	0							Soul Burner				1.5	
+Grimspike	19	Rhino	Animal	Monsters\Rhino\Rhino%c.CL2	Monsters\Rhino\RhinoB.TRN	534.0	7.054	32.5	2.327	90	1.358	55	1.635	1809	1.369	8	68	8	205	14	205	6	205	16	205	6	205		35.0	2.5	100	1.508		Obsidian Lord				1.5	
+Doomlock	22	Storm	Demon	Monsters\Thin\Thin%c.CL2	Monsters\Thin\Thinv2.TRN	534.0	5.226	45.0	2.701	85	1.085	35	0.871	2775	1.442	8	51	8	205	18	205	4	205	17	205	14	205		10.0	0.646	75	0.958		Storm Lord				1.5	
+Fleshdoom	28	SkeletonMelee	Demon	Monsters\Flesh\Flesh%c.CL2		700.0	3.758	32.5	1.405	150	1.359	70	1.178	4000	0.981	15	205	24	205	15	205	6	205	16	205	0	0							Flesh Thing	cut quest Q_SHADOWFANG	11	fast	1.5	
+Andariel	24	Succubus	Demon	Monsters\Succ\Scbs%c.CL2		800.0	6.406	27.5	1.496	100	1.138	60	1.301	3696	1.496	14	205	8	205	16	205	7	205	24	205	0	0							Succubus	cut quest Q_ANDARIEL	10		1.5	
+Izual	26	Mega	Demon	Monsters\Mega\Mega%c.CL2	Monsters\Mega\Balr.TRN	1300.0	8.518	40.0	1.924	130	1.319	75	1.43	3643	1.148	6	51	7	205	14	205	1	205	24	68	5	205							Balrog	cut quest Q_IZUAL	15		1.5	
+Uber Red Vex	28	Succubus	Animal	Monsters\Succ\Scbs%c.CL2	Monsters\Succ\Succrw.TRN	400.0	2.15	35.0	1.51	115	1.044	75	1.261	4480	1.099	14	205	8	205	16	205	7	205	24	205	0	0						uberandariel	Hell Spawn	cut quest Q_UBERS	15		1.5	
+Uber Black Jade	28	Succubus	Animal	Monsters\Succ\Scbs%c.CL2	Monsters\Succ\Succrw.TRN	400.0	2.15	35.0	1.51	115	1.044	75	1.261	4480	1.099	14	205	8	205	16	205	7	205	24	205	0	0						uberandariel	Hell Spawn	cut quest Q_UBERS	15		1.5	
+Uber Lachdanan	30	SkeletonMelee	Demon	Monsters\Black\Black%c.CL2	Monsters\Black\BlkKntBe.TRN	500.0	2.199	32.5	1.256	130	1.054	85	1.258	5130	0.98	8	68	8	205	16	205	4	205	24	205	0	0						uberduriel	Blood Knight	cut quest Q_UBERS	14		1.5	
+Uber Lazarus	30	Counselor	Demon	Monsters\Mage\Mage%c.CL2	Monsters\Mage\Cnselbk.TRN	600.0	2.638	37.5	1.444	120	0.973	0	0.25	4968	0.949	12	205	1	205	20	205	8	205	28	205	20	205						uberizual	Advocate	cut quest Q_UBERS	15		1.5	
+Infernal Diablo	45	Diablo	Demon	Monsters\Diablo\Diablo%c.CL2		1666.0	1.632	45.0	0.744	220	0.765	90	0.519	31666	0.925	16	205	6	205	16	205	2	205	16	205	16	205						uberdiablo	The Dark Lord	cut quest Q_UBERS	16		1.5	
+Uber Butcher	1	Butcher	Demon	Monsters\FatC\FatC%c.CL2		220.0	17.632	9.0	1.905	50	2.094	50	4.616	710	5.116	10	102	8	205	12	205	6	205	16	205	0	0						uberbaal	The Butcher	cut quest Q_UBERS	16		1.5	
+Uber Leoric	9	SkeletonKing	Undead	Monsters\SKing\SKing%c.CL2	Monsters\SkelAxe\White.TRN	240.0	8.639	11.0	1.46	60	1.598	70	3.887	570	1.51	8	68	6	205	16	205	6	205	16	205	6	68						ubermephisto	Skeleton King	cut quest Q_UBERS	16		1.5	
+Uber Horazon	30	Counselor	Demon	Monsters\Mage\Mage%c.CL2	Monsters\Mage\Cnselbk.TRN	600.0	2.638	37.5	1.444	120	0.973	0	0.25	4968	0.949	12	205	1	205	20	205	8	205	28	205	20	205						uberandariel	Advocate	cut quest Q_UBERS	14		1.5	
+Uber Fleshdoom	28	SkeletonMelee	Demon	Monsters\Flesh\Flesh%c.CL2		700.0	3.758	32.5	1.405	150	1.359	70	1.178	4000	0.981	15	205	24	205	15	205	6	205	16	205	0	0						uberduriel	Flesh Thing	cut quest Q_UBERS	11	fast	1.5	
+Uber Defiler	30	SkeletonMelee	Demon	Monsters\Hellbug\Hellbg%c.CL2		1000.0	4.393	37.5	1.444	110	0.893	80	1.185	5000	0.955	8	205	8	205	14	205	6	205	14	205	12	205		55.0	2.1	90	0.732	uberizual	Hell Bug	cut quest Q_UBERS	20		1.5	1
+Uber Izual	26	Mega	Demon	Monsters\Mega\Mega%c.CL2	Monsters\Mega\Balr.TRN	1300.0	8.518	40.0	1.924	130	1.319	75	1.43	3643	1.148	6	51	7	205	14	205	1	205	24	68	5	205						ubermephisto	Balrog	cut quest Q_UBERS	16		1.5	
+Uber Andariel	24	Succubus	Demon	Monsters\Succ\Scbs%c.CL2		800.0	6.406	27.5	1.496	100	1.138	60	1.301	3696	1.496	14	205	8	205	16	205	7	205	24	205	0	0						uberdiablo	Succubus	cut quest Q_UBERS	16		1.5	
+Uber Na-Krul	40	SkeletonMelee	Demon	Monsters\Nkr\Nkr%c.CL2		1666.0	2.691	45.0	0.985	150	0.692	125	0.983	13333	0.728	2	205	6	205	16	205	3	205	16	205	16	205		45.0	0.985	150	0.692	uberbaal	Na-Krul	cut quest Q_UBERS	16		1.5	1

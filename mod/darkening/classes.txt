@@ -1,0 +1,5 @@
+Id	code	name	tree1	tree2	tree3	nameStr	tree1Str	tree2Str	tree3Str
+darkening:warrior	dwr	Warrior	Arms	Bulwark	Spellbook	Warrior	Arms	Bulwark	Spellbook
+darkening:rogue	drg	Rogue	Traps	Marksman	Spellbook	Rogue	Traps	Marksman	Spellbook
+darkening:sorcerer	dsr	Sorcerer	Lore	Arcana	Spellbook	Sorcerer	Lore	Arcana	Spellbook
+darkening:monk	dmk	Monk	Seeker	Fists	Spellbook	Monk	Seeker	Fists	Spellbook

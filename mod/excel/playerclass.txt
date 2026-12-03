@@ -1,0 +1,5 @@
+Player Class	Code
+Warrior	dwr
+Rogue	drg
+Sorcerer	dsr
+Monk	dmk

@@ -1,0 +1,92 @@
+Name	d1Name	d1Art	d1ArtCrypt	d1ArtHive	d1Frame	d1Width	d1MinLevel	d1MaxLevel	d1LevelType	d1Theme	d1Quest	d1Load	d1Trap	d1Model
+darkening:l1light		L1Braz				64	1	4	DTYPE_CATHEDRAL	THEME_NONE	Q_INVALID	1	0	Floor brazier
+darkening:l1ldoor	Door	L1Doors	L5Door		1	64	1	4	DTYPE_CATHEDRAL	THEME_NONE	Q_INVALID	1	1	Door Cathedral Left
+darkening:l1rdoor	Door	L1Doors	L5Door		2	64	1	4	DTYPE_CATHEDRAL	THEME_NONE	Q_INVALID	1	1	Door Cathedral Right
+darkening:skfire		SkulFire				96	0	0	DTYPE_TOWN	THEME_SKELROOM	Q_INVALID	3	0	fire small
+darkening:lever	Lever	Lever	L5Lever		1	96	1	4	DTYPE_CATHEDRAL	THEME_NONE	Q_INVALID	1	1	lever for act 3 sewer quest
+darkening:chest1	Small Chest	Chest1			1	96	1	16	DTYPE_TOWN	THEME_NONE	Q_INVALID	1	1	gchest1L general
+darkening:chest2	Chest	Chest2			1	96	1	16	DTYPE_TOWN	THEME_NONE	Q_INVALID	1	1	gchest1L general
+darkening:chest3	Large Chest	Chest3			1	96	1	16	DTYPE_TOWN	THEME_NONE	Q_INVALID	1	1	gchest1L general
+darkening:candle2		Candle2	L5Light			96	0	0	DTYPE_TOWN	THEME_SHRINE	Q_INVALID	3	0	Candles1
+darkening:bannerl		Banner			2	96	0	0	DTYPE_TOWN	THEME_SKELROOM	Q_INVALID	3	0	Standard1
+darkening:bannerm		Banner			1	96	0	0	DTYPE_TOWN	THEME_SKELROOM	Q_INVALID	3	0	Standard1
+darkening:bannerr		Banner			3	96	0	0	DTYPE_TOWN	THEME_SKELROOM	Q_INVALID	3	0	Standard1
+darkening:skpile		SkulPile			0	96	1	4	DTYPE_TOWN	THEME_NONE	Q_INVALID	2	0	Standard1
+darkening:crux1	Crucified Skeleton	CruxSk1			1	96	0	0	DTYPE_TOWN	THEME_NONE	Q_INVALID	2	0	Barrel
+darkening:crux2	Crucified Skeleton	CruxSk2			1	96	0	0	DTYPE_TOWN	THEME_NONE	Q_INVALID	2	0	Barrel
+darkening:crux3	Crucified Skeleton	CruxSk3			1	96	0	0	DTYPE_TOWN	THEME_NONE	Q_INVALID	2	0	Barrel
+darkening:stand		Rockstan			1	96	5	5	DTYPE_TOWN	THEME_NONE	Q_INVALID	1	0	Standard1
+darkening:angel		Angel			1	96	0	0	DTYPE_TOWN	THEME_NONE	Q_INVALID	2	0	Standard1
+darkening:book2l	Ancient Tome	Book2			1	96	0	0	DTYPE_TOWN	THEME_NONE	Q_INVALID	2	0	Tower Tome
+darkening:bcross		Burncros				160	0	0	DTYPE_TOWN	THEME_NONE	Q_INVALID	2	0	fire small
+darkening:nudew2r		Nude2				128	0	0	DTYPE_TOWN	THEME_NONE	Q_INVALID	2	0	Standard1
+darkening:switchskl	Skull Lever	Switch4			1	96	16	16	DTYPE_TOWN	THEME_NONE	Q_INVALID	1	1	lever for act 3 sewer quest
+darkening:tnudem1		TNudeM			1	128	13	16	DTYPE_TOWN	THEME_NONE	Q_BUTCHER	1	0	Standard1
+darkening:tnudem2		TNudeM			2	128	13	16	DTYPE_TOWN	THEME_TORTURE	Q_BUTCHER	1	0	Standard1
+darkening:tnudem3		TNudeM			3	128	13	16	DTYPE_TOWN	THEME_TORTURE	Q_BUTCHER	1	0	Standard1
+darkening:tnudem4		TNudeM			4	128	13	16	DTYPE_TOWN	THEME_TORTURE	Q_BUTCHER	1	0	Standard1
+darkening:tnudew1		TNudeW			1	128	13	16	DTYPE_TOWN	THEME_TORTURE	Q_BUTCHER	1	0	Standard1
+darkening:tnudew2		TNudeW			2	128	13	16	DTYPE_TOWN	THEME_TORTURE	Q_BUTCHER	1	0	Standard1
+darkening:tnudew3		TNudeW			3	128	13	16	DTYPE_TOWN	THEME_TORTURE	Q_BUTCHER	1	0	Standard1
+darkening:torture1		TSoul			1	128	13	16	DTYPE_TOWN	THEME_NONE	Q_BUTCHER	1	0	Standard1
+darkening:torture2		TSoul			2	128	13	16	DTYPE_TOWN	THEME_NONE	Q_BUTCHER	1	0	Standard1
+darkening:torture3		TSoul			3	128	13	16	DTYPE_TOWN	THEME_NONE	Q_BUTCHER	1	0	Standard1
+darkening:torture4		TSoul			4	128	13	16	DTYPE_TOWN	THEME_NONE	Q_BUTCHER	1	0	Standard1
+darkening:torture5		TSoul			5	128	13	16	DTYPE_TOWN	THEME_NONE	Q_BUTCHER	1	0	Standard1
+darkening:book2r	Mythical Book	Book2			4	96	6	6	DTYPE_TOWN	THEME_NONE	Q_INVALID	1	0	Tower Tome
+darkening:l2ldoor	Door	L2Doors			1	64	5	8	DTYPE_CATACOMBS	THEME_NONE	Q_INVALID	1	1	Door Cathedral Left
+darkening:l2rdoor	Door	L2Doors			2	64	5	8	DTYPE_CATACOMBS	THEME_NONE	Q_INVALID	1	1	Door Cathedral Right
+darkening:torchl		WTorch4				96	5	8	DTYPE_CATACOMBS	THEME_NONE	Q_INVALID	1	0	Torch2 Wall
+darkening:torchr		WTorch3				96	5	8	DTYPE_CATACOMBS	THEME_NONE	Q_INVALID	1	0	Torch2 Wall
+darkening:torchl2		WTorch1				96	5	8	DTYPE_CATACOMBS	THEME_NONE	Q_INVALID	1	0	Torch2 Wall
+darkening:torchr2		WTorch2				96	5	8	DTYPE_CATACOMBS	THEME_NONE	Q_INVALID	1	0	Torch2 Wall
+darkening:sarc	Sarcophagus	Sarc	L5Sarco		1	128	1	4	DTYPE_CATHEDRAL	THEME_NONE	Q_INVALID	1	1	mummy coffinL, tomb
+darkening:flamehole		Flame1			1	96	1	4	DTYPE_CATHEDRAL	THEME_NONE	Q_INVALID	2	0	test data floortrap
+darkening:flamelvr	Lever	Lever	L5Lever		1	96	1	4	DTYPE_CATHEDRAL	THEME_NONE	Q_INVALID	2	1	lever for act 3 sewer quest
+darkening:water		MiniWatr				64	1	4	DTYPE_CATHEDRAL	THEME_NONE	Q_INVALID	2	0	Standard1
+darkening:booklvr		Book1			1	96	3	4	DTYPE_CATHEDRAL	THEME_NONE	Q_INVALID	1	0	Tower Tome
+darkening:trapl		Traphole			1	64	1	16	DTYPE_TOWN	THEME_NONE	Q_INVALID	1	0	test data floortrap
+darkening:trapr		Traphole			2	64	1	16	DTYPE_TOWN	THEME_NONE	Q_INVALID	1	0	test data floortrap
+darkening:bookshelf		BCase			1	96	0	0	DTYPE_TOWN	THEME_NONE	Q_INVALID	2	0	Standard1
+darkening:weaprack		WeapStnd			1	96	0	0	DTYPE_TOWN	THEME_NONE	Q_INVALID	2	0	Standard1
+darkening:barrel	Barrel	Barrel	Urn	L6Pod1	1	96	1	16	DTYPE_TOWN	THEME_NONE	Q_INVALID	1	0	Barrel
+darkening:barrelex	Barrel	Barrelex	Urnexpld	L6Pod2	1	96	1	16	DTYPE_TOWN	THEME_NONE	Q_INVALID	1	0	BarrelExploding
+darkening:shrinel	Shrine	LShrineG			1	128	0	0	DTYPE_TOWN	THEME_SHRINE	Q_INVALID	3	0	act 1 cathedral
+darkening:shriner	Shrine	RShrineG			1	128	0	0	DTYPE_TOWN	THEME_SHRINE	Q_INVALID	3	0	act 1 cathedral
+darkening:skelbook	Skeleton Tome	Book2			4	96	0	0	DTYPE_TOWN	THEME_SKELROOM	Q_INVALID	3	0	bookshelf1
+darkening:bookcasel	Bookcase	BCase			3	96	0	0	DTYPE_TOWN	THEME_LIBRARY	Q_INVALID	3	0	bookshelf1
+darkening:bookcaser	Bookcase	BCase			4	96	0	0	DTYPE_TOWN	THEME_LIBRARY	Q_INVALID	3	0	bookshelf1
+darkening:bookstand	Library Book	Book2			1	96	0	0	DTYPE_TOWN	THEME_LIBRARY	Q_INVALID	3	0	bookshelf1
+darkening:bookcandle		Candle2	L5Light			96	0	0	DTYPE_TOWN	THEME_LIBRARY	Q_INVALID	3	0	Candles1
+darkening:bloodftn	Blood Fountain	Bloodfnt				96	0	0	DTYPE_TOWN	THEME_BLOODFOUNTAIN	Q_INVALID	3	0	cathedralwell act 1 inside
+darkening:decap	Decapitated Body	Decap			1	96	13	16	DTYPE_TOWN	THEME_DECAPITATED	Q_INVALID	1	0	corpse
+darkening:tchest1	Small Chest	Chest1			1	96	1	16	DTYPE_TOWN	THEME_NONE	Q_INVALID	1	1	gchest1L general
+darkening:tchest2	Chest	Chest2			1	96	1	16	DTYPE_TOWN	THEME_NONE	Q_INVALID	1	1	gchest1L general
+darkening:tchest3	Large Chest	Chest3			1	96	1	16	DTYPE_TOWN	THEME_NONE	Q_INVALID	1	1	gchest1L general
+darkening:blindbook	Book of the Blind	Book1			1	96	7	7	DTYPE_CATACOMBS	THEME_NONE	Q_BLIND	1	0	Tower Tome
+darkening:bloodbook	Book of Blood	Book1			4	96	5	5	DTYPE_CATACOMBS	THEME_NONE	Q_BLOOD	1	0	Tower Tome
+darkening:pedistal	Pedestal of Blood	Pedistl			1	96	5	5	DTYPE_CATACOMBS	THEME_NONE	Q_BLOOD	1	0	Tower Tome
+darkening:l3ldoor	Door	L3Doors			1	64	9	12	DTYPE_CAVES	THEME_NONE	Q_INVALID	1	1	Door Cathedral Left
+darkening:l3rdoor	Door	L3Doors			2	64	9	12	DTYPE_CAVES	THEME_NONE	Q_INVALID	1	1	Door Cathedral Right
+darkening:purifyingftn	Purifying Spring	PFountn				128	0	0	DTYPE_TOWN	THEME_PURIFYINGFOUNTAIN	Q_INVALID	3	0	cathedralwell act 1 inside
+darkening:armorstand	Armor	Armstand			1	96	0	0	DTYPE_TOWN	THEME_ARMORSTAND	Q_INVALID	3	0	Armor Stand 1R
+darkening:armorstandn		Armstand			2	96	0	0	DTYPE_TOWN	THEME_ARMORSTAND	Q_INVALID	3	0	Standard1
+darkening:goatshrine	Goat Shrine	Goatshrn				96	0	0	DTYPE_TOWN	THEME_GOATSHRINE	Q_INVALID	3	0	act 1 cathedral
+darkening:cauldron	Cauldron	Cauldren			1	96	13	16	DTYPE_TOWN	THEME_NONE	Q_INVALID	1	0	act 1 cathedral
+darkening:murkyftn	Murky Pool	MFountn				128	0	0	DTYPE_TOWN	THEME_MURKYFOUNTAIN	Q_INVALID	3	0	cathedralwell act 1 inside
+darkening:tearftn	Fountain of Tears	TFountn				128	0	0	DTYPE_TOWN	THEME_TEARFOUNTAIN	Q_INVALID	3	0	cathedralwell act 1 inside
+darkening:altboy		Altboy			1	128	0	0	DTYPE_CATHEDRAL	THEME_NONE	Q_BETRAYER	1	0	Standard1
+darkening:mcircle1		Mcirl			1	96	0	0	DTYPE_CATHEDRAL	THEME_NONE	Q_BETRAYER	1	0	Standard1
+darkening:mcircle2		Mcirl			1	96	0	0	DTYPE_CATHEDRAL	THEME_NONE	Q_BETRAYER	1	0	Standard1
+darkening:storybook		Bkslbrnt	L5Books		1	96	1	24	DTYPE_TOWN	THEME_NONE	Q_INVALID	1	0	Tower Tome
+darkening:storycandle		Candle2	L5Light			96	2	12	DTYPE_TOWN	THEME_NONE	Q_BETRAYER	1	0	Candles1
+darkening:steeltome	Steel Tome	Book1			4	96	13	13	DTYPE_HELL	THEME_NONE	Q_WARLORD	1	0	Tower Tome
+darkening:wararmor	Armor	Armstand			1	96	13	13	DTYPE_TOWN	THEME_NONE	Q_WARLORD	1	0	Armor Stand 1R
+darkening:warweap	Weapon Rack	WeapStnd			1	96	13	13	DTYPE_TOWN	THEME_NONE	Q_WARLORD	2	0	Weapon Rack 1R
+darkening:tbcross		Burncros				160	0	0	DTYPE_TOWN	THEME_BRNCROSS	Q_INVALID	2	0	fire small
+darkening:weaponrack	Weapon Rack	WeapStnd			1	96	0	0	DTYPE_TOWN	THEME_WEAPONRACK	Q_INVALID	2	0	Weapon Rack 1R
+darkening:weaponrackn		WeapStnd			2	96	0	0	DTYPE_TOWN	THEME_WEAPONRACK	Q_INVALID	2	0	Standard1
+darkening:mushpatch	Mushroom Patch	Mushptch			1	96	0	0	DTYPE_TOWN	THEME_NONE	Q_MUSHROOM	2	1	corpse
+darkening:lazstand	Vile Stand	LzStand			1	128	0	0	DTYPE_TOWN	THEME_NONE	Q_BETRAYER	2	0	Tower Tome
+darkening:slainhero	Slain Hero	Decap			2	96	9	9	DTYPE_CAVES	THEME_NONE	Q_INVALID	1	0	corpse
+darkening:signchest	Large Chest	Chest3			1	96	0	0	DTYPE_TOWN	THEME_NONE	Q_INVALID	2	1	gchest1L general

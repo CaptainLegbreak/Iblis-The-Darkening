@@ -1,0 +1,5 @@
+code	name	attribute	permanent	perDifficulty	difficulties	afterAmount	afterSeconds	classes	nameStr
+d57	Elixir of Strength	Strength	1	5	3	5	96	all	Elixir of Strength
+d58	Elixir of Magic	Energy	1	5	3	5	96	all	Elixir of Magic
+d59	Elixir of Dexterity	Dexterity	1	5	3	5	96	all	Elixir of Dexterity
+d5a	Elixir of Vitality	Vitality	1	5	3	5	96	all	Elixir of Vitality

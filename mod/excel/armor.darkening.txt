@@ -1,0 +1,106 @@
+name	d1Tier	d1Index	d1Name	d1Class	d1DropRate	d1Graphic	d1UniqueBase	d2Match	d1Tooltip	d1Label	d1DropAnim	namestrWas
+Buckler		2	Buckler	Armor	0	BUCKLER	NONE	buc	1	1	WShield	
+Buckler	Exceptional	2	Buckler	Armor	0	BUCKLER	NONE	buc	1	1	WShield	
+Buckler	Elite	2	Buckler	Armor	0	BUCKLER	NONE	buc	1	1	WShield	
+The Undead Crown		7	The Undead Crown	Armor	0	THE_UNDEAD_CROWN	SKCROWN		1	1	CrownF	
+The Undead Crown	Exceptional	7	The Undead Crown	Armor	0	THE_UNDEAD_CROWN	SKCROWN		1	1	CrownF	
+The Undead Crown	Elite	7	The Undead Crown	Armor	0	THE_UNDEAD_CROWN	SKCROWN		1	1	CrownF	
+Harlequin Crest		13	Harlequin Crest	Armor	0	HARLEQUIN_CREST	HARCREST		1	1	Helmut	
+Harlequin Crest	Exceptional	13	Harlequin Crest	Armor	0	HARLEQUIN_CREST	HARCREST		1	1	Helmut	
+Harlequin Crest	Elite	13	Harlequin Crest	Armor	0	HARLEQUIN_CREST	HARCREST		1	1	Helmut	
+Veil of Steel		14	Veil of Steel	Armor	0	VEIL_OF_STEEL	STEELVEIL		1	1	Helmut	
+Veil of Steel	Exceptional	14	Veil of Steel	Armor	0	VEIL_OF_STEEL	STEELVEIL		1	1	Helmut	
+Veil of Steel	Elite	14	Veil of Steel	Armor	0	VEIL_OF_STEEL	STEELVEIL		1	1	Helmut	
+Arkaine's Valor		28	Arkaine's Valor	Armor	0	ARKAINES_VALOR	ARMOFVAL		1	1	Armor2	
+Arkaine's Valor	Exceptional	28	Arkaine's Valor	Armor	0	ARKAINES_VALOR	ARMOFVAL		1	1	Armor2	
+Arkaine's Valor	Elite	28	Arkaine's Valor	Armor	0	ARKAINES_VALOR	ARMOFVAL		1	1	Armor2	
+Bovine Plate		32	Bovine Plate	Armor	0	BOVINE	BOVINE		1	1	cows1	
+Bovine Plate	Exceptional	32	Bovine Plate	Armor	0	BOVINE	BOVINE		1	1	cows1	
+Bovine Plate	Elite	32	Bovine Plate	Armor	0	BOVINE	BOVINE		1	1	cows1	
+Cap		48	Cap	Armor	1	CAP	NONE	cap	1	1	Helmut	
+Cap	Exceptional	48	Cap	Armor	1	CAP	NONE	cap	1	1	Helmut	
+Cap	Elite	48	Cap	Armor	1	CAP	NONE	cap	1	1	Helmut	
+Skull Cap		49	Skull Cap	Armor	1	SKULL_CAP	SKULLCAP	skp	1	1	Helmut	
+Skull Cap	Exceptional	49	Skull Cap	Armor	1	SKULL_CAP	SKULLCAP	skp	1	1	Helmut	
+Skull Cap	Elite	49	Skull Cap	Armor	1	SKULL_CAP	SKULLCAP	skp	1	1	Helmut	
+Helm		50	Helm	Armor	1	HELM	HELM	hlm	1	1	Helmut	
+Helm	Exceptional	50	Helm	Armor	1	HELM	HELM	hlm	1	1	Helmut	
+Helm	Elite	50	Helm	Armor	1	HELM	HELM	hlm	1	1	Helmut	
+Full Helm		51	Full Helm	Armor	1	FULL_HELM	NONE	fhl	1	1	Helmut	d33
+Full Helm	Exceptional	51	Full Helm	Armor	1	FULL_HELM	NONE	fhl	1	1	Helmut	
+Full Helm	Elite	51	Full Helm	Armor	1	FULL_HELM	NONE	fhl	1	1	Helmut	
+Crown		52	Crown	Armor	1	CROWN	CROWN	crn	1	1	CrownF	
+Crown	Exceptional	52	Crown	Armor	1	CROWN	CROWN	crn	1	1	CrownF	
+Crown	Elite	52	Crown	Armor	1	CROWN	CROWN	crn	1	1	CrownF	
+Great Helm		53	Great Helm	Armor	1	GREAT_HELM	GREATHELM	ghm	1	1	Helmut	
+Great Helm	Exceptional	53	Great Helm	Armor	1	GREAT_HELM	GREATHELM	ghm	1	1	Helmut	
+Great Helm	Elite	53	Great Helm	Armor	1	GREAT_HELM	GREATHELM	ghm	1	1	Helmut	
+Cape		54	Cape	Armor	1	CAPE	CAPE		1	1	LArmor	
+Cape	Exceptional	54	Cape	Armor	1	CAPE	CAPE		1	1	LArmor	
+Cape	Elite	54	Cape	Armor	1	CAPE	CAPE		1	1	LArmor	
+Rags		55	Rags	Armor	1	RAGS	RAGS		1	1	LArmor	
+Rags	Exceptional	55	Rags	Armor	1	RAGS	RAGS		1	1	LArmor	
+Rags	Elite	55	Rags	Armor	1	RAGS	RAGS		1	1	LArmor	
+Cloak		56	Cloak	Armor	1	CLOAK	CLOAK		1	1	LArmor	
+Cloak	Exceptional	56	Cloak	Armor	1	CLOAK	CLOAK		1	1	LArmor	
+Cloak	Elite	56	Cloak	Armor	1	CLOAK	CLOAK		1	1	LArmor	
+Robe		57	Robe	Armor	1	ROBE	ROBE		1	1	LArmor	
+Robe	Exceptional	57	Robe	Armor	1	ROBE	ROBE		1	1	LArmor	
+Robe	Elite	57	Robe	Armor	1	ROBE	ROBE		1	1	LArmor	
+Quilted Armor		58	Quilted Armor	Armor	1	QUILTED_ARMOR	NONE	qui	1	1	LArmor	
+Quilted Armor	Exceptional	58	Quilted Armor	Armor	1	QUILTED_ARMOR	NONE	qui	1	1	LArmor	
+Quilted Armor	Elite	58	Quilted Armor	Armor	1	QUILTED_ARMOR	NONE	qui	1	1	LArmor	
+Leather Armor		59	Leather Armor	Armor	1	LEATHER_ARMOR	LEATHARMOR	lea	1	1	LArmor	
+Leather Armor	Exceptional	59	Leather Armor	Armor	1	LEATHER_ARMOR	LEATHARMOR	lea	1	1	LArmor	
+Leather Armor	Elite	59	Leather Armor	Armor	1	LEATHER_ARMOR	LEATHARMOR	lea	1	1	LArmor	
+Hard Leather Armor		60	Hard Leather Armor	Armor	1	HARD_LEATHER_ARMOR	NONE	hla	1	1	LArmor	
+Hard Leather Armor	Exceptional	60	Hard Leather Armor	Armor	1	HARD_LEATHER_ARMOR	NONE	hla	1	1	LArmor	
+Hard Leather Armor	Elite	60	Hard Leather Armor	Armor	1	HARD_LEATHER_ARMOR	NONE	hla	1	1	LArmor	
+Studded Leather Armor		61	Studded Leather Armor	Armor	1	STUDDED_LEATHER_ARMOR	STUDARMOR	stu	1	1	LArmor	
+Studded Leather Armor	Exceptional	61	Studded Leather Armor	Armor	1	STUDDED_LEATHER_ARMOR	STUDARMOR	stu	1	1	LArmor	
+Studded Leather Armor	Elite	61	Studded Leather Armor	Armor	1	STUDDED_LEATHER_ARMOR	STUDARMOR	stu	1	1	LArmor	
+Ring Mail		62	Ring Mail	Armor	1	RING_MAIL	NONE	rng	1	1	Armor2	
+Ring Mail	Exceptional	62	Ring Mail	Armor	1	RING_MAIL	NONE	rng	1	1	Armor2	
+Ring Mail	Elite	62	Ring Mail	Armor	1	RING_MAIL	NONE	rng	1	1	Armor2	
+Chain Mail		63	Chain Mail	Armor	1	CHAIN_MAIL	CHAINMAIL	chn	1	1	Armor2	
+Chain Mail	Exceptional	63	Chain Mail	Armor	1	CHAIN_MAIL	CHAINMAIL	chn	1	1	Armor2	
+Chain Mail	Elite	63	Chain Mail	Armor	1	CHAIN_MAIL	CHAINMAIL	chn	1	1	Armor2	
+Scale Mail		64	Scale Mail	Armor	1	SCALE_MAIL	NONE	scl	1	1	Armor2	
+Scale Mail	Exceptional	64	Scale Mail	Armor	1	SCALE_MAIL	NONE	scl	1	1	Armor2	
+Scale Mail	Elite	64	Scale Mail	Armor	1	SCALE_MAIL	NONE	scl	1	1	Armor2	
+Breast Plate		65	Breast Plate	Armor	1	BREAST_PLATE	BREASTPLATE	brs	1	1	FPlateAr	
+Breast Plate	Exceptional	65	Breast Plate	Armor	1	BREAST_PLATE	BREASTPLATE	brs	1	1	FPlateAr	
+Breast Plate	Elite	65	Breast Plate	Armor	1	BREAST_PLATE	BREASTPLATE	brs	1	1	FPlateAr	
+Splint Mail		66	Splint Mail	Armor	1	SPLINT_MAIL	NONE	spl	1	1	Armor2	
+Splint Mail	Exceptional	66	Splint Mail	Armor	1	SPLINT_MAIL	NONE	spl	1	1	Armor2	
+Splint Mail	Elite	66	Splint Mail	Armor	1	SPLINT_MAIL	NONE	spl	1	1	Armor2	
+Plate Mail		67	Plate Mail	Armor	1	FIELD_PLATE	PLATEMAIL	plt	1	1	FPlateAr	
+Plate Mail	Exceptional	67	Plate Mail	Armor	1	FIELD_PLATE	PLATEMAIL	plt	1	1	FPlateAr	
+Plate Mail	Elite	67	Plate Mail	Armor	1	FIELD_PLATE	PLATEMAIL	plt	1	1	FPlateAr	
+Field Plate		68	Field Plate	Armor	1	FIELD_PLATE	NONE	fld	1	1	FPlateAr	
+Field Plate	Exceptional	68	Field Plate	Armor	1	FIELD_PLATE	NONE	fld	1	1	FPlateAr	
+Field Plate	Elite	68	Field Plate	Armor	1	FIELD_PLATE	NONE	fld	1	1	FPlateAr	
+Gothic Plate		69	Gothic Plate	Armor	1	GOTHIC_PLATE	NONE	gth	1	1	FPlateAr	
+Gothic Plate	Exceptional	69	Gothic Plate	Armor	1	GOTHIC_PLATE	NONE	gth	1	1	FPlateAr	
+Gothic Plate	Elite	69	Gothic Plate	Armor	1	GOTHIC_PLATE	NONE	gth	1	1	FPlateAr	
+Full Plate Mail		70	Full Plate Mail	Armor	1	FULL_PLATE_MAIL	FULLPLATE	ful	1	1	FPlateAr	
+Full Plate Mail	Exceptional	70	Full Plate Mail	Armor	1	FULL_PLATE_MAIL	FULLPLATE	ful	1	1	FPlateAr	
+Full Plate Mail	Elite	70	Full Plate Mail	Armor	1	FULL_PLATE_MAIL	FULLPLATE	ful	1	1	FPlateAr	
+Buckler		71	Buckler	Armor	1	BUCKLER	BUCKLER	buc	1	1	WShield	
+Buckler	Exceptional	71	Buckler	Armor	1	BUCKLER	BUCKLER	buc	1	1	WShield	
+Buckler	Elite	71	Buckler	Armor	1	BUCKLER	BUCKLER	buc	1	1	WShield	
+Small Shield		72	Small Shield	Armor	1	SMALL_SHIELD	SMALLSHIELD	sml	1	1	WShield	
+Small Shield	Exceptional	72	Small Shield	Armor	1	SMALL_SHIELD	SMALLSHIELD	sml	1	1	WShield	
+Small Shield	Elite	72	Small Shield	Armor	1	SMALL_SHIELD	SMALLSHIELD	sml	1	1	WShield	
+Large Shield		73	Large Shield	Armor	1	LARGE_SHIELD	LARGESHIELD	lrg	1	1	Shield	
+Large Shield	Exceptional	73	Large Shield	Armor	1	LARGE_SHIELD	LARGESHIELD	lrg	1	1	Shield	
+Large Shield	Elite	73	Large Shield	Armor	1	LARGE_SHIELD	LARGESHIELD	lrg	1	1	Shield	
+Kite Shield		74	Kite Shield	Armor	1	KITE_SHIELD	KITESHIELD	kit	1	1	Shield	
+Kite Shield	Exceptional	74	Kite Shield	Armor	1	KITE_SHIELD	KITESHIELD	kit	1	1	Shield	
+Kite Shield	Elite	74	Kite Shield	Armor	1	KITE_SHIELD	KITESHIELD	kit	1	1	Shield	
+Tower Shield		75	Tower Shield	Armor	1	TOWER_SHIELD	GOTHSHIELD	tow	1	1	Shield	
+Tower Shield	Exceptional	75	Tower Shield	Armor	1	TOWER_SHIELD	GOTHSHIELD	tow	1	1	Shield	
+Tower Shield	Elite	75	Tower Shield	Armor	1	TOWER_SHIELD	GOTHSHIELD	tow	1	1	Shield	
+Gothic Shield		76	Gothic Shield	Armor	1	GOTHIC_SHIELD	GOTHSHIELD	gts	1	1	Shield	
+Gothic Shield	Exceptional	76	Gothic Shield	Armor	1	GOTHIC_SHIELD	GOTHSHIELD	gts	1	1	Shield	
+Gothic Shield	Elite	76	Gothic Shield	Armor	1	GOTHIC_SHIELD	GOTHSHIELD	gts	1	1	Shield	

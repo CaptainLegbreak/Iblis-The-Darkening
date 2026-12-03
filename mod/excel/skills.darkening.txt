@@ -1,0 +1,102 @@
+skill	tree	d1Spell	d1Id	d1ManaCost	d1ManaPerLevel	d1MinMana	d1BookLevel	d1StaffLevel	d1MinMagic	tomeReqEnergy	d1Targeted	d1TownSpell	d1Missiles	d1MissileGraphics	d1Does	d2Model	strength	d1ManaPerLevelExact	raisedBy	d2DamagePer	d1DamagePer	kind	source	engineNeeds	proposed	does	d1Icon	d1IconFile	toBalance	d1ReqLevel	d1Art	bookTier	sameAs
+Rage	warrior	1	22	15	1	1	-1	-1	0		false	false	Rage						skill points			spell	Hellfire Barbarian			Bursts of strength and speed, then a short weakness. A fixed burst and lockout.	22	data\spelicon.cel					
+Weapon Training	warrior																		skill points			new				Bonus with the weapon type he uses most.			1				
+Overlord's Blow	warrior																		skill points			monster	Overlords			A slow, heavy blow that knocks the target back and staggers it.			1				
+Cleaver Frenzy	warrior																		skill points			monster	The Butcher			A flurry of chopping blows.			1				
+Horned Charge	warrior																		skill points			monster	Horned Demons			Charges and knocks the first enemy back.	33	data\spelicon.cel	1				
+Berserk	warrior	1	44	35	3	15	3	3	35	35	true	false	Berserk						skill points			spell				Drives a monster berserk so it attacks its own side.	47	data\spelicon.cel		6			
+Sunder	warrior																		skill points			new				Breaks the target's armour for a while.			1				
+Arsenal	warrior																		skill points			inspired	Diablo IV Barbarian	weapon stances beyond the two-slot swap		Carries extra weapons as stances; each stance unlocks its own attack.			1				
+Weapon Master	warrior																		skill points			inspired	Diablo IV weapon expertise			Each weapon type gives its own passive bonus (axes bleed, maces stun, swords crit).			1				
+Butcher's Reckoning	warrior																		skill points			monster	The Butcher			A frenzy that lasts as long as he keeps killing; each kill extends it.	30	data\spelicon.cel	1				
+Shield Wall	warrior																		skill points			new				Blocks more often for a short time.			1				
+Shield Glare	warrior																		skill points			inspired	Diablo III Crusader			A flash off his shield that blinds the enemies in front of him.			1				
+Item Repair	warrior	1	26	0	0	0	-1	-1	0		false	true	ItemRepair						skill points			spell				Repairs an item, at the cost of some of its maximum durability (Diablo I's Warrior skill).	25	data\spelicon.cel					
+Stone Skin	warrior																		skill points			monster	Gargoyles			Turns to stone for a moment: cannot move, heals fast.			1				
+Reflect	warrior	1	43	35	3	15	3	3	25	25	false	false	Reflect	reflect					skill points			spell				Returns part of the melee damage he takes.	44	data\spelicon.cel					
+Etherealize	warrior	1	25	100	0	100	-1	-1	93	93	false	false	Etherealize	Ethrshld					skill points			spell				Briefly immune to physical damage.	21	data\spelicon.cel					
+Challenge	warrior																		skill points			new				Forces nearby enemies to attack him.			1				
+Guardian	warrior	1	13	50	2	30	9	8	61	61	true	false	Guardian	Guard	a three-headed guardian that spits firebolts for (slvl + clvl/2) seconds	Hydra	1	0.5	skill points			spell				Raises a fire-breathing guardian that holds a spot.	17	data\spelicon.cel		12			
+Veteran	warrior																		skill points			new				Gear wears out more slowly.			1				
+Ricochet Shield	warrior																		skill points			inspired	Diablo III Blessed Shield			Throws his shield; it bounces between enemies and returns.			1				
+Bastion	warrior																		skill points			inspired	Diablo IV Fortify			Blocking fills a bastion bar; while full, damage taken is heavily reduced.			1				
+Trap Disarm	rogue	1	28	0	0	0	-1	-1	0		false	false	TrapDisarm						skill points			spell	Diablo I Rogue			Disarms trapped chests, doors and Hellfire runes, and keeps the trap to place later. Earns a trap point.	36	data\spelicon.cel					
+Sprung	rogue																		skill points			inspired	Diablo IV combo points	per-character resource		Her trap points: one for each trap she disarms or an enemy sets off, up to three; they fade out of combat.			1				
+Rune of Fire	rogue	1	47	all	1	10	-1	-1	48	48	true	false	RuneOfFire	rglows1	a placed rune; the first monster near it sets off a fire explosion on the nine squares around it (Hellfire: 2 x (clvl + 2d10 - 2) + 4, +1/8 per spell level)	Fire Ball	1.0	0.5	skill points			spell				A placed rune that bursts into fire.	34	data\spelicon.cel					
+Lightning Wall	rogue	1	40	28	2	16	3	2	27	27	true	false	LightningWallControl	Lghning	a wall of lightning across the target	Fire Wall	1	1.0	skill points	frame (x25 a second)	tick	spell				A placed wall of lightning.	45	data\spelicon.cel					
+Rune of Light	rogue	1	48	all	1	10	-1	-1	48	48	true	false	RuneOfLight	rglows1	a placed rune; the first monster near it sets off a lightning ball (Hellfire: Lightning's damage)	Lightning	1.0	0.5	skill points			spell				A placed rune that bursts into lightning.	34	data\spelicon.cel					
+Telekinesis	rogue	1	33	15	2	8	2	2	33	33	false	false	Telekinesis						skill points			spell				Opens chests, triggers traps and pulls items from a distance.	39	data\spelicon.cel		1			
+Rune of Stone	rogue	1	51	255	1	10	-1	-1	48	48	true	false	RuneOfStone	rglows1					skill points			spell				Turns whoever steps on it to stone.	34	data\spelicon.cel					
+Ring of Fire	rogue	1	45	28	2	16	5	5	27	27	false	false	RingOfFire	Firewal	a ring of fire walls around the caster	Fire Wall	0.5	1.0	skill points	frame (x25 a second)	tick	spell				A ring of flame placed around a spot.	48	data\spelicon.cel		6			
+Rune of Nova	rogue	1	49	all	1	10	-1	-1	48	48	true	false	RuneOfNova	rglows1	a placed rune that sets off a Nova where it is triggered	Nova	1.0	1.0	skill points			spell				A ring of lightning.	34	data\spelicon.cel					
+Rune of Immolation	rogue	1	50	all	1	10	-1	-1	48	48	true	false	RuneOfImmolation	rglows1	a placed rune that sets off an Immolation (a ring of fireballs) where it is triggered	Fire Ball	1.0	0.5	skill points			spell				A placed rune that engulfs whoever steps on it in fire.	34	data\spelicon.cel					
+Steady Aim	rogue																		skill points			new				More accuracy while standing still.			1				
+Infravision	rogue	1	9	40	5	20	-1	-1	36	36	false	false	Infravision						skill points			spell				Sees monsters through walls and in the dark.	8	data\spelicon.cel		6			
+Goat Volley	rogue																		skill points			monster	Goat archers			A quick three-shot volley.			1				
+Oil Coating	rogue																		skill points			inspired	Hellfire oils, Diablo IV imbuements			Coats her arrows with a Hellfire oil that changes how they behave (a poison cloud, a frost shatter).			1				
+Pinning Shot	rogue																		skill points			new				Pins the target in place for 2 seconds; costs one trap point.			1				
+Unseen	rogue																		skill points			monster	Hidden			Invisible until she attacks or an enemy comes close.			1				
+Quickdraw	rogue																		skill points			inspired	Diablo IV Rapid Fire			A rapid string of shots at one target; cheaper the more trap points she holds.			1				
+Point Blank	rogue																		skill points			new				Arrows hit harder at close range.			1				
+Tripwire Shot	rogue																		skill points			new				Spends all trap points: one arrow per point, each leaving a small snare where it lands.			1				
+Deadeye	rogue																		skill points			inspired	Diablo IV Precision			Critical hits build focus; at full focus the next shot is a guaranteed critical that pierces everything.			1				
+Identify	sorcerer	1	5	13	2	1	-1	-1	23	23	false	true	Identify						skill points			spell	Hellfire Bard			Identifies items and shows the exact ranges an item can roll and its item level.	4	data\spelicon.cel					
+Mana Shield	sorcerer	1	11	33	0	33	6	5	25	25	false	false	ManaShield	Manashld					skill points			spell				Damage drains mana before life.	12	data\spelicon.cel		12			
+Staff Recharge	sorcerer	1	27	0	0	0	-1	-1	0		false	true	StaffRecharge						skill points			spell				Recharges a staff, at the cost of some of its maximum charges (Diablo I's Sorcerer skill).	28	data\spelicon.cel		1			
+Phasing	sorcerer	1	10	12	2	4	7	6	39	39	false	false	Phasing						skill points			spell				A short random teleport; higher ranks fire it on their own when he is badly hurt.	27	data\spelicon.cel		12			
+Staff Lore	sorcerer																		skill points			new				Spells are stronger while he holds a staff.			1				
+Teleport	sorcerer	1	23	35	3	15	14	12	105	105	true	false	Teleport						skill points			spell				Teleports to a chosen spot.	23	data\spelicon.cel		24			
+Spell Memory	sorcerer																		skill points			new				Spells cost less mana.			1				
+Warp	sorcerer	1	42	35	3	18	3	3	25	25	false	false	Warp						skill points			spell				Teleports him to the nearest exit of the level.	42	data\spelicon.cel		6			
+Enchantment	sorcerer																		skill points			inspired	Diablo IV Sorcerer	passive spell slots		Puts one spell in a passive slot, where it works on its own.			1				
+Jester's Gambit	sorcerer																		skill points			monster	Hellfire's Jester spell			Casts a random spell from the book at a bonus.			1				
+Arcane Form	sorcerer																		skill points			inspired	Diablo III Archon	transformations		A late transformation into pure arcane power.			1				
+Magma Spit	sorcerer																		skill points			monster	Magma Demons			Lobs molten fire.			1				
+Mind Mace	sorcerer															Blessed Hammer			skill points			restored	Diablo I's cut Mind Mace (missiles\mindmace: the spinning mace is all that survived)			A spectral mace of force spins out from him in a widening spiral, crushing whatever it passes. Restored (owner, 2026-12-01): a cut Diablo I spell whose spinning-mace graphic survived.			1		mindmace		
+Stone Curse	sorcerer	1	8	60	3	40	6	5	51	51	true	false	StoneCurse						skill points			spell		darkening:stone-shatter		Turns a monster to stone.	7	data\spelicon.cel		12			
+Lich Orb	sorcerer																		skill points			monster	Hellfire Liches			A slow orb of fire that bursts.			1				
+Elemental	sorcerer	1	29	35	2	20	8	6	68	68	false	false	Elemental	Firerun	a fireball that seeks the nearest monster (the game shows half this; it deals the full amount)	Fire Ball	1.0	1.094	skill points			spell				Sends out an elemental that seeks a target and explodes.	37	data\spelicon.cel		12			
+Firebat Swarm	sorcerer																		skill points			monster	Hellfire Firebats			Releases fire-breathing bats.			1				
+Sentinel	sorcerer															Hydra			skill points			restored	Diablo I's cut Sentinel (missiles\sentup, sentfr, sentout: rising, firing, fading)			Raises a floating eye where he points that hurls fireballs at nearby enemies until it fades; one at a time, more fireballs and a longer watch with rank. Restored (owner, 2026-12-01): a cut Diablo I spell whose graphics survived.	16	data\spelicon.cel	1		sentup,sentfr,sentout		
+Golem	sorcerer	1	21	100	6	60	11	9	81	81	false	false	Golem		a fighting golem; this is its hit				skill points			spell				Raises a golem that fights for him.	20	data\spelicon.cel		18			
+Searing Ray	sorcerer																		skill points			inspired	Diablo III Disintegrate	channelled beams		A channelled beam; until the engine has beams, a fast piercing bolt.			1				
+Void Rift	sorcerer																		skill points			inspired	Diablo III Black Hole			Opens a rift that pulls enemies in and crushes them.			1				
+Familiar	sorcerer																		skill points			inspired	Diablo III Familiar			An orb that floats beside him and fires bolts at his targets (1.14d's unused familiar art).			1				
+Doom Serpents	sorcerer	1	16	0	0	0	-1	-1	0		false	false							skill points			spell				Serpents of flame that seek out enemies. Restored: a Diablo I spell that was never usable.	17	data\spelicon.cel		24			
+Search	monk	1	46	15	1	1	1	3	25	25	false	false	Search						skill points			spell	Hellfire Monk			Reveals hidden things: items on the ground, invisible monsters, hidden stashes.	43	data\spelicon.cel					
+Healing	monk	1	2	5	3	1	1	1	17	17	false	true	Healing		1 + clvl + slvl to 10 + 4*clvl + 6*slvl life (x2 for Warrior and Monk, x1.5 for Rogue)				skill points			spell				Heals himself.	1	data\spelicon.cel					
+Heal Other	monk	1	34	5	3	1	1	1	17	17	false	true	HealOther		as Healing, on another player				skill points			spell				Heals another player or a mercenary.	9	data\spelicon.cel		1			
+Holy Bolt	monk	1	31	7	1	3	1	1	20	20	true	false	HolyBolt	Holy	a bolt that only hurts undead (and Diablo)	Holy Bolt	1.0	0.062	skill points			spell				A bolt that harms only the undead.	41	data\spelicon.cel		1			
+Hidden Paths	monk																		skill points			new				Reveals the map around him.			1				
+Mana	monk	1	37	all	3	1	-1	5	17	17	false	true	Mana		as Healing, but restores mana				skill points			spell				Restores mana.	50	data\spelicon.cel		6			
+Resurrect	monk	1	32	20	0	20	-1	5	30	30	false	true	Resurrect						skill points			spell		reviving a player where they fell		Brings a dead player back where they fell.	40	data\spelicon.cel		6			
+the Magi	monk	1	38	all	3	1	-1	20	45	45	false	true	Magi						skill points			spell				Restores life and mana.	50	data\spelicon.cel		30			
+Serenity	monk																		skill points			inspired	Diablo III Serenity			Brief immunity to damage and control, healing a little.			1				
+Epiphany	monk																		skill points			inspired	Diablo III Epiphany			For a while each strike dashes him to the target and restores mana.			1				
+Open Hand	monk																		skill points			new	Hellfire Monk			Unarmed and staff attacks gain speed; more defence without body armour.			1				
+Sweeping Palm	monk																		skill points			new				Strikes everything in an arc and slows it.			1				
+Storm Palm	monk																		skill points			monster	Lightning Demons			A charging palm strike with lightning.			1				
+Flurry	monk																		skill points			inspired	Diablo III Way of the Hundred Fists			A three-hit combo whose third strike hits harder.			1				
+Acid Touch	monk																		skill points			monster	Acid Beasts			Strikes that eat armour.			1				
+Flash	monk	1	4	30	2	16	5	4	33	33	false	false	FlashBottom,FlashTop	Bluexfr,Bluexbk	a burst of light around the caster	Nova	0.48	0.5	skill points			spell				A burst of holy light around him.	3	data\spelicon.cel		6			
+Bursting Palm	monk																		skill points			inspired	Diablo III Exploding Palm			A strike that makes the target bleed and burst when it dies.			1				
+Cyclone Palm	monk																		skill points			inspired	Diablo III Cyclone Strike			Pulls nearby enemies to him with a spinning palm.			1				
+Bell of Light	monk																		skill points			inspired	Diablo III Wave of Light			Brings down a great bell of light on the enemies in front of him.			1				
+Spirit of the Order	monk																		skill points			inspired	Diablo III Mystic Ally			A spirit monk fights beside him for a while.			1				
+Blood Boil	book	1	22	15	1	1	-1	-1	0		false	false	Rage						tomes			spell					32	data\spelicon.cel					darkening:Rage
+Charged Bolt	book	1	30	6	1	6	1	1	25	25	true	false	ChargedBolt	Miniltng	several wandering sparks, each dealing this	Charged Bolt	1.0	0.5	tomes			spell					38	data\spelicon.cel				1	
+Firebolt	book	1	1	6	1	3	1	1	15	15	true	false	Firebolt	Fireba		Fire Bolt	1.0	0.0	tomes			spell					0	data\spelicon.cel				1	
+Fire Wall	book	1	6	28	2	16	3	2	27	27	true	false	FireWallControl	Firewal	a wall of fire across the target for a few seconds	Fire Wall	1.0	1.0	tomes	frame (x25 a second)	second	spell					5	data\spelicon.cel				6	
+Inferno	book	1	20	11	1	6	3	2	20	20	true	false	InfernoControl		a short jet of flame	Inferno	1.0	0.016	tomes	frame (x25 a second)	second	spell					14	data\spelicon.cel				6	
+Lightning	book	1	3	10	1	6	4	3	20	20	true	false	LightningControl	Lghning	a bolt that hits everything along its path, several times on a large monster	Lightning	1.0	0.5	tomes			spell					2	data\spelicon.cel				6	
+Town Portal	book	1	7	35	3	18	3	3	20	20	true	false	TownPortal	Portal					tomes			spell					6	data\spelicon.cel				6	
+Blood Ritual	book	1	17	0	0	0	-1	-1	0		false	false							tomes			spell					31	data\spelicon.cel				12	
+Bone Spirit	book	1	36	24	1	12	9	7	34	34	false	false	BoneSpirit	Sklball	takes a third of the target's current life (never kills); costs 6 life a cast				tomes			spell					29	data\spelicon.cel				12	
+Chain Lightning	book	1	14	30	1	18	8	7	54	54	false	false	ChainLightning	Lghning	lightning to every monster within (slvl + 3) squares	Chain Lightning	1.0	1.0	tomes			spell					15	data\spelicon.cel				12	
+Fireball	book	1	12	16	1	10	8	7	48	48	true	false	Fireball	Fireba	a ball that explodes on impact, hurting everything around it	Fire Ball	1.0	0.5	tomes			spell					11	data\spelicon.cel				12	
+Flame Wave	book	1	15	35	3	20	9	8	54	54	true	false	FlameWaveControl	Firewal	a wall of fire that rolls forward	Fire Wall	1.5	1.25	tomes	frame (x25 a second)	second	spell					13	data\spelicon.cel				12	
+Invisibility	book	1	19	0	0	0	-1	-1	0		false	false							tomes			spell					19	data\spelicon.cel				18	
+Blood Star	book	1	35	25	2	14	14	13	70	70	false	false	BloodStar	Flare	a bolt of the caster's blood: costs 5 life a cast	Bone Spear	1	0.25	tomes			spell					35	data\spelicon.cel				24	
+Immolation	book	1	41	60	3	35	14	10	87	87	false	false	Immolation	Fireba	a ring of fireballs outward from the caster	Fire Ball	1.0	1.875	tomes			spell					46	data\spelicon.cel				24	
+Nova	book	1	18	60	3	35	14	10	87	87	false	false	Nova	Lghning	a ring of lightning outward from the caster	Nova	1.0	1.0	tomes			spell					10	data\spelicon.cel				24	
+Apocalypse	book	1	24	150	6	90	19	15	149	149	false	false	Apocalypse	Newexp	explosions on every monster in sight	Meteor	1	0.5	tomes			spell					24	data\spelicon.cel				30	

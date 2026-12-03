@@ -1,0 +1,671 @@
+shop	code	name	d1Index	d1MinLevel	d2Level	weight	singlePlayerOnly	multiplayerOnly	notSinglePlayer	elixir
+smith	d30	Cap	48	1	11	1				
+smith	e30	Cap	48	1	34	1				
+smith	f30	Cap	48	1	58	1				
+smith	d31	Skull Cap	49	4	13	1				
+smith	e31	Skull Cap	49	4	37	1				
+smith	f31	Skull Cap	49	4	63	1				
+smith	d32	Helm	50	8	15	1				
+smith	e32	Helm	50	8	42	1				
+smith	f32	Helm	50	8	68	1				
+smith	d33	Full Helm	51	12	18	1				
+smith	e33	Full Helm	51	12	45	1				
+smith	f33	Full Helm	51	12	54	1				
+smith	d34	Crown	52	16	20	1				
+smith	e34	Crown	52	16	55	1				
+smith	f34	Crown	52	16	85	1				
+smith	d35	Great Helm	53	20	23	1				
+smith	e35	Great Helm	53	20	51	1				
+smith	f35	Great Helm	53	20	79	1				
+smith	d36	Cape	54	1	11	1				
+smith	e36	Cape	54	1	39	1				
+smith	f36	Cape	54	1	68	1				
+smith	d37	Rags	55	1	11	1				
+smith	e37	Rags	55	1	39	1				
+smith	f37	Rags	55	1	68	1				
+smith	d38	Cloak	56	2	12	1				
+smith	e38	Cloak	56	2	40	1				
+smith	f38	Cloak	56	2	69	1				
+smith	d39	Robe	57	3	12	1				
+smith	e39	Robe	57	3	40	1				
+smith	f39	Robe	57	3	69	1				
+smith	d3a	Quilted Armor	58	4	13	1				
+smith	e3a	Quilted Armor	58	4	34	1				
+smith	f3a	Quilted Armor	58	4	65	1				
+smith	d3b	Leather Armor	59	6	14	1				
+smith	e3b	Leather Armor	59	6	36	1				
+smith	f3b	Leather Armor	59	6	67	1				
+smith	d3c	Hard Leather Armor	60	7	15	1				
+smith	e3c	Hard Leather Armor	60	7	37	1				
+smith	f3c	Hard Leather Armor	60	7	68	1				
+smith	d3d	Studded Leather Armor	61	9	16	1				
+smith	e3d	Studded Leather Armor	61	9	40	1				
+smith	f3d	Studded Leather Armor	61	9	70	1				
+smith	d3e	Ring Mail	62	11	17	1				
+smith	e3e	Ring Mail	62	11	42	1				
+smith	f3e	Ring Mail	62	11	72	1				
+smith	d3f	Chain Mail	63	13	18	1				
+smith	e3f	Chain Mail	63	13	45	1				
+smith	f3f	Chain Mail	63	13	62	1				
+smith	d40	Scale Mail	64	15	20	1				
+smith	e40	Scale Mail	64	15	43	1				
+smith	f40	Scale Mail	64	15	73	1				
+smith	d41	Breast Plate	65	16	20	1				
+smith	e41	Breast Plate	65	16	47	1				
+smith	f41	Breast Plate	65	16	75	1				
+smith	d42	Splint Mail	66	17	21	1				
+smith	e42	Splint Mail	66	17	49	1				
+smith	f42	Splint Mail	66	17	76	1				
+smith	d43	Plate Mail	67	19	22	1				
+smith	e43	Plate Mail	67	19	52	1				
+smith	f43	Plate Mail	67	19	78	1				
+smith	d44	Field Plate	68	21	23	1				
+smith	e44	Field Plate	68	21	55	1				
+smith	f44	Field Plate	68	21	81	1				
+smith	d45	Gothic Plate	69	23	25	1				
+smith	e45	Gothic Plate	69	23	58	1				
+smith	f45	Gothic Plate	69	23	82	1				
+smith	d46	Full Plate Mail	70	25	26	1				
+smith	e46	Full Plate Mail	70	25	61	1				
+smith	f46	Full Plate Mail	70	25	83	1				
+smith	d47	Buckler	71	1	11	1				
+smith	e47	Buckler	71	1	34	1				
+smith	f47	Buckler	71	1	58	1				
+smith	d48	Small Shield	72	5	13	1				
+smith	e48	Small Shield	72	5	37	1				
+smith	f48	Small Shield	72	5	61	1				
+smith	d49	Large Shield	73	9	16	1				
+smith	e49	Large Shield	73	9	42	1				
+smith	f49	Large Shield	73	9	64	1				
+smith	d4a	Kite Shield	74	14	19	1				
+smith	e4a	Kite Shield	74	14	45	1				
+smith	f4a	Kite Shield	74	14	72	1				
+smith	d4b	Tower Shield	75	20	23	1				
+smith	e4b	Tower Shield	75	20	50	1				
+smith	f4b	Tower Shield	75	20	79	1				
+smith	d4c	Gothic Shield	76	23	25	1				
+smith	e4c	Gothic Shield	76	23	56	1				
+smith	f4c	Gothic Shield	76	23	84	1				
+smith	d76	Dagger	118	1	11	1				
+smith	e76	Dagger	118	1	31	1				
+smith	f76	Dagger	118	1	58	1				
+smith	d77	Short Sword	119	1	11	1				
+smith	e77	Short Sword	119	1	30	1				
+smith	f77	Short Sword	119	1	56	1				
+smith	d78	Falchion	120	2	12	1				
+smith	e78	Falchion	120	2	37	1				
+smith	f78	Falchion	120	2	69	1				
+smith	d79	Scimitar	121	4	13	1				
+smith	e79	Scimitar	121	4	43	1				
+smith	f79	Scimitar	121	4	61	1				
+smith	d7a	Claymore	122	5	13	1				
+smith	e7a	Claymore	122	5	42	1				
+smith	f7a	Claymore	122	5	66	1				
+smith	d7b	Blade	123	4	13	1				
+smith	e7b	Blade	123	4	46	1				
+smith	f7b	Blade	123	4	85	1				
+smith	d7c	Sabre	124	1	11	1				
+smith	e7c	Sabre	124	1	35	1				
+smith	f7c	Sabre	124	1	63	1				
+smith	d7d	Long Sword	125	6	14	1				
+smith	e7d	Long Sword	125	6	44	1				
+smith	f7d	Long Sword	125	6	82	1				
+smith	d7e	Broad Sword	126	8	15	1				
+smith	e7e	Broad Sword	126	8	40	1				
+smith	f7e	Broad Sword	126	8	78	1				
+smith	d7f	Bastard Sword	127	10	17	1				
+smith	e7f	Bastard Sword	127	10	48	1				
+smith	f7f	Bastard Sword	127	10	77	1				
+smith	d80	Two-Handed Sword	128	14	19	1				
+smith	e80	Two-Handed Sword	128	14	37	1				
+smith	f80	Two-Handed Sword	128	14	59	1				
+smith	d81	Great Sword	129	17	21	1				
+smith	e81	Great Sword	129	17	54	1				
+smith	f81	Great Sword	129	17	85	1				
+smith	d82	Small Axe	130	2	12	1				
+smith	e82	Small Axe	130	2	40	1				
+smith	f82	Small Axe	130	2	69	1				
+smith	d83	Axe	131	4	13	1				
+smith	e83	Axe	131	4	34	1				
+smith	f83	Axe	131	4	61	1				
+smith	d84	Large Axe	132	6	14	1				
+smith	e84	Large Axe	132	6	34	1				
+smith	f84	Large Axe	132	6	57	1				
+smith	d85	Broad Axe	133	8	15	1				
+smith	e85	Broad Axe	133	8	38	1				
+smith	f85	Broad Axe	133	8	65	1				
+smith	d86	Battle Axe	134	10	17	1				
+smith	e86	Battle Axe	134	10	42	1				
+smith	f86	Battle Axe	134	10	73	1				
+smith	d87	Great Axe	135	12	18	1				
+smith	e87	Great Axe	135	12	46	1				
+smith	f87	Great Axe	135	12	82	1				
+smith	d88	Mace	136	2	12	1				
+smith	e88	Mace	136	2	35	1				
+smith	f88	Mace	136	2	63	1				
+smith	d89	Morning Star	137	3	12	1				
+smith	e89	Morning Star	137	3	39	1				
+smith	f89	Morning Star	137	3	70	1				
+smith	d8a	War Hammer	138	5	13	1				
+smith	e8a	War Hammer	138	5	48	1				
+smith	f8a	War Hammer	138	5	82	1				
+smith	d8b	Spiked Club	139	4	13	1				
+smith	e8b	Spiked Club	139	4	32	1				
+smith	f8b	Spiked Club	139	4	57	1				
+smith	d8c	Club	140	1	11	1				
+smith	e8c	Club	140	1	30	1				
+smith	f8c	Club	140	1	52	1				
+smith	d8d	Flail	141	7	15	1				
+smith	e8d	Flail	141	7	43	1				
+smith	f8d	Flail	141	7	76	1				
+smith	d8e	Maul	142	10	17	1				
+smith	e8e	Maul	142	10	45	1				
+smith	f8e	Maul	142	10	69	1				
+smith	d8f	Short Bow	143	1	11	2				
+smith	e8f	Short Bow	143	1	30	2				
+smith	f8f	Short Bow	143	1	55	2				
+smith	d90	Hunter's Bow	144	3	12	2				
+smith	e90	Hunter's Bow	144	3	33	2				
+smith	f90	Hunter's Bow	144	3	60	2				
+smith	d91	Long Bow	145	5	13	2				
+smith	e91	Long Bow	145	5	35	2				
+smith	f91	Long Bow	145	5	63	2				
+smith	d92	Composite Bow	146	7	15	2				
+smith	e92	Composite Bow	146	7	39	2				
+smith	f92	Composite Bow	146	7	68	2				
+smith	d93	Short Battle Bow	147	9	16	2				
+smith	e93	Short Battle Bow	147	9	43	2				
+smith	f93	Short Battle Bow	147	9	72	2				
+smith	d94	Long Battle Bow	148	11	17	2				
+smith	e94	Long Battle Bow	148	11	46	2				
+smith	f94	Long Battle Bow	148	11	77	2				
+smith	d95	Short War Bow	149	15	20	2				
+smith	e95	Short War Bow	149	15	49	2				
+smith	f95	Short War Bow	149	15	80	2				
+smith	d96	Long War Bow	150	19	22	2				
+smith	e96	Long War Bow	150	19	52	2				
+smith	f96	Long War Bow	150	19	85	2				
+smith	d97	Short Staff	151	1	11	1				
+smith	e97	Short Staff	151	1	30	1				
+smith	f97	Short Staff	151	1	58	1				
+smith	d98	Long Staff	152	4	13	1				
+smith	e98	Long Staff	152	4	35	1				
+smith	f98	Long Staff	152	4	66	1				
+smith	d99	Composite Staff	153	6	14	1				
+smith	e99	Composite Staff	153	6	42	1				
+smith	f99	Composite Staff	153	6	71	1				
+smith	d9a	Quarter Staff	154	9	16	1				
+smith	e9a	Quarter Staff	154	9	43	1				
+smith	f9a	Quarter Staff	154	9	72	1				
+smith	d9b	War Staff	155	12	18	1				
+smith	e9b	War Staff	155	12	47	1				
+smith	f9b	War Staff	155	12	85	1				
+premium	d30	Cap	48	1	11	1				
+premium	e30	Cap	48	1	34	1				
+premium	f30	Cap	48	1	58	1				
+premium	d31	Skull Cap	49	4	13	1				
+premium	e31	Skull Cap	49	4	37	1				
+premium	f31	Skull Cap	49	4	63	1				
+premium	d32	Helm	50	8	15	1				
+premium	e32	Helm	50	8	42	1				
+premium	f32	Helm	50	8	68	1				
+premium	d33	Full Helm	51	12	18	1				
+premium	e33	Full Helm	51	12	45	1				
+premium	f33	Full Helm	51	12	54	1				
+premium	d34	Crown	52	16	20	1				
+premium	e34	Crown	52	16	55	1				
+premium	f34	Crown	52	16	85	1				
+premium	d35	Great Helm	53	20	23	1				
+premium	e35	Great Helm	53	20	51	1				
+premium	f35	Great Helm	53	20	79	1				
+premium	d36	Cape	54	1	11	1				
+premium	e36	Cape	54	1	39	1				
+premium	f36	Cape	54	1	68	1				
+premium	d37	Rags	55	1	11	1				
+premium	e37	Rags	55	1	39	1				
+premium	f37	Rags	55	1	68	1				
+premium	d38	Cloak	56	2	12	1				
+premium	e38	Cloak	56	2	40	1				
+premium	f38	Cloak	56	2	69	1				
+premium	d39	Robe	57	3	12	1				
+premium	e39	Robe	57	3	40	1				
+premium	f39	Robe	57	3	69	1				
+premium	d3a	Quilted Armor	58	4	13	1				
+premium	e3a	Quilted Armor	58	4	34	1				
+premium	f3a	Quilted Armor	58	4	65	1				
+premium	d3b	Leather Armor	59	6	14	1				
+premium	e3b	Leather Armor	59	6	36	1				
+premium	f3b	Leather Armor	59	6	67	1				
+premium	d3c	Hard Leather Armor	60	7	15	1				
+premium	e3c	Hard Leather Armor	60	7	37	1				
+premium	f3c	Hard Leather Armor	60	7	68	1				
+premium	d3d	Studded Leather Armor	61	9	16	1				
+premium	e3d	Studded Leather Armor	61	9	40	1				
+premium	f3d	Studded Leather Armor	61	9	70	1				
+premium	d3e	Ring Mail	62	11	17	1				
+premium	e3e	Ring Mail	62	11	42	1				
+premium	f3e	Ring Mail	62	11	72	1				
+premium	d3f	Chain Mail	63	13	18	1				
+premium	e3f	Chain Mail	63	13	45	1				
+premium	f3f	Chain Mail	63	13	62	1				
+premium	d40	Scale Mail	64	15	20	1				
+premium	e40	Scale Mail	64	15	43	1				
+premium	f40	Scale Mail	64	15	73	1				
+premium	d41	Breast Plate	65	16	20	1				
+premium	e41	Breast Plate	65	16	47	1				
+premium	f41	Breast Plate	65	16	75	1				
+premium	d42	Splint Mail	66	17	21	1				
+premium	e42	Splint Mail	66	17	49	1				
+premium	f42	Splint Mail	66	17	76	1				
+premium	d43	Plate Mail	67	19	22	1				
+premium	e43	Plate Mail	67	19	52	1				
+premium	f43	Plate Mail	67	19	78	1				
+premium	d44	Field Plate	68	21	23	1				
+premium	e44	Field Plate	68	21	55	1				
+premium	f44	Field Plate	68	21	81	1				
+premium	d45	Gothic Plate	69	23	25	1				
+premium	e45	Gothic Plate	69	23	58	1				
+premium	f45	Gothic Plate	69	23	82	1				
+premium	d46	Full Plate Mail	70	25	26	1				
+premium	e46	Full Plate Mail	70	25	61	1				
+premium	f46	Full Plate Mail	70	25	83	1				
+premium	d47	Buckler	71	1	11	1				
+premium	e47	Buckler	71	1	34	1				
+premium	f47	Buckler	71	1	58	1				
+premium	d48	Small Shield	72	5	13	1				
+premium	e48	Small Shield	72	5	37	1				
+premium	f48	Small Shield	72	5	61	1				
+premium	d49	Large Shield	73	9	16	1				
+premium	e49	Large Shield	73	9	42	1				
+premium	f49	Large Shield	73	9	64	1				
+premium	d4a	Kite Shield	74	14	19	1				
+premium	e4a	Kite Shield	74	14	45	1				
+premium	f4a	Kite Shield	74	14	72	1				
+premium	d4b	Tower Shield	75	20	23	1				
+premium	e4b	Tower Shield	75	20	50	1				
+premium	f4b	Tower Shield	75	20	79	1				
+premium	d4c	Gothic Shield	76	23	25	1				
+premium	e4c	Gothic Shield	76	23	56	1				
+premium	f4c	Gothic Shield	76	23	84	1				
+premium	d76	Dagger	118	1	11	1				
+premium	e76	Dagger	118	1	31	1				
+premium	f76	Dagger	118	1	58	1				
+premium	d77	Short Sword	119	1	11	1				
+premium	e77	Short Sword	119	1	30	1				
+premium	f77	Short Sword	119	1	56	1				
+premium	d78	Falchion	120	2	12	1				
+premium	e78	Falchion	120	2	37	1				
+premium	f78	Falchion	120	2	69	1				
+premium	d79	Scimitar	121	4	13	1				
+premium	e79	Scimitar	121	4	43	1				
+premium	f79	Scimitar	121	4	61	1				
+premium	d7a	Claymore	122	5	13	1				
+premium	e7a	Claymore	122	5	42	1				
+premium	f7a	Claymore	122	5	66	1				
+premium	d7b	Blade	123	4	13	1				
+premium	e7b	Blade	123	4	46	1				
+premium	f7b	Blade	123	4	85	1				
+premium	d7c	Sabre	124	1	11	1				
+premium	e7c	Sabre	124	1	35	1				
+premium	f7c	Sabre	124	1	63	1				
+premium	d7d	Long Sword	125	6	14	1				
+premium	e7d	Long Sword	125	6	44	1				
+premium	f7d	Long Sword	125	6	82	1				
+premium	d7e	Broad Sword	126	8	15	1				
+premium	e7e	Broad Sword	126	8	40	1				
+premium	f7e	Broad Sword	126	8	78	1				
+premium	d7f	Bastard Sword	127	10	17	1				
+premium	e7f	Bastard Sword	127	10	48	1				
+premium	f7f	Bastard Sword	127	10	77	1				
+premium	d80	Two-Handed Sword	128	14	19	1				
+premium	e80	Two-Handed Sword	128	14	37	1				
+premium	f80	Two-Handed Sword	128	14	59	1				
+premium	d81	Great Sword	129	17	21	1				
+premium	e81	Great Sword	129	17	54	1				
+premium	f81	Great Sword	129	17	85	1				
+premium	d82	Small Axe	130	2	12	1				
+premium	e82	Small Axe	130	2	40	1				
+premium	f82	Small Axe	130	2	69	1				
+premium	d83	Axe	131	4	13	1				
+premium	e83	Axe	131	4	34	1				
+premium	f83	Axe	131	4	61	1				
+premium	d84	Large Axe	132	6	14	1				
+premium	e84	Large Axe	132	6	34	1				
+premium	f84	Large Axe	132	6	57	1				
+premium	d85	Broad Axe	133	8	15	1				
+premium	e85	Broad Axe	133	8	38	1				
+premium	f85	Broad Axe	133	8	65	1				
+premium	d86	Battle Axe	134	10	17	1				
+premium	e86	Battle Axe	134	10	42	1				
+premium	f86	Battle Axe	134	10	73	1				
+premium	d87	Great Axe	135	12	18	1				
+premium	e87	Great Axe	135	12	46	1				
+premium	f87	Great Axe	135	12	82	1				
+premium	d88	Mace	136	2	12	1				
+premium	e88	Mace	136	2	35	1				
+premium	f88	Mace	136	2	63	1				
+premium	d89	Morning Star	137	3	12	1				
+premium	e89	Morning Star	137	3	39	1				
+premium	f89	Morning Star	137	3	70	1				
+premium	d8a	War Hammer	138	5	13	1				
+premium	e8a	War Hammer	138	5	48	1				
+premium	f8a	War Hammer	138	5	82	1				
+premium	d8b	Spiked Club	139	4	13	1				
+premium	e8b	Spiked Club	139	4	32	1				
+premium	f8b	Spiked Club	139	4	57	1				
+premium	d8c	Club	140	1	11	1				
+premium	e8c	Club	140	1	30	1				
+premium	f8c	Club	140	1	52	1				
+premium	d8d	Flail	141	7	15	1				
+premium	e8d	Flail	141	7	43	1				
+premium	f8d	Flail	141	7	76	1				
+premium	d8e	Maul	142	10	17	1				
+premium	e8e	Maul	142	10	45	1				
+premium	f8e	Maul	142	10	69	1				
+premium	d8f	Short Bow	143	1	11	1				
+premium	e8f	Short Bow	143	1	30	1				
+premium	f8f	Short Bow	143	1	55	1				
+premium	d90	Hunter's Bow	144	3	12	1				
+premium	e90	Hunter's Bow	144	3	33	1				
+premium	f90	Hunter's Bow	144	3	60	1				
+premium	d91	Long Bow	145	5	13	1				
+premium	e91	Long Bow	145	5	35	1				
+premium	f91	Long Bow	145	5	63	1				
+premium	d92	Composite Bow	146	7	15	1				
+premium	e92	Composite Bow	146	7	39	1				
+premium	f92	Composite Bow	146	7	68	1				
+premium	d93	Short Battle Bow	147	9	16	1				
+premium	e93	Short Battle Bow	147	9	43	1				
+premium	f93	Short Battle Bow	147	9	72	1				
+premium	d94	Long Battle Bow	148	11	17	1				
+premium	e94	Long Battle Bow	148	11	46	1				
+premium	f94	Long Battle Bow	148	11	77	1				
+premium	d95	Short War Bow	149	15	20	1				
+premium	e95	Short War Bow	149	15	49	1				
+premium	f95	Short War Bow	149	15	80	1				
+premium	d96	Long War Bow	150	19	22	1				
+premium	e96	Long War Bow	150	19	52	1				
+premium	f96	Long War Bow	150	19	85	1				
+premium	d97	Short Staff	151	1	11	1				
+premium	e97	Short Staff	151	1	30	1				
+premium	f97	Short Staff	151	1	58	1				
+premium	d98	Long Staff	152	4	13	1				
+premium	e98	Long Staff	152	4	35	1				
+premium	f98	Long Staff	152	4	66	1				
+premium	d99	Composite Staff	153	6	14	1				
+premium	e99	Composite Staff	153	6	42	1				
+premium	f99	Composite Staff	153	6	71	1				
+premium	d9a	Quarter Staff	154	9	16	1				
+premium	e9a	Quarter Staff	154	9	43	1				
+premium	f9a	Quarter Staff	154	9	72	1				
+premium	d9b	War Staff	155	12	18	1				
+premium	e9b	War Staff	155	12	47	1				
+premium	f9b	War Staff	155	12	85	1				
+premium	d9c	Ring	156	5	13	1				
+premium	d9d	Ring	157	10	17	1				
+premium	d9e	Ring	158	15	20	1				
+premium	d9f	Amulet	159	8	15	1				
+premium	da0	Amulet	160	16	20	1				
+witch	d51	Potion of Rejuvenation	81	3	12	1				
+witch	d52	Potion of Full Rejuvenation	82	7	15	1				
+witch	d57	Elixir of Strength	87	15	20	1				1
+witch	d58	Elixir of Magic	88	15	20	1				1
+witch	d59	Elixir of Dexterity	89	15	20	1				1
+witch	d5a	Elixir of Vitality	90	20	23	1				1
+witch	d5b	Scroll of Healing	91	1	11	1				
+witch	d5c	Scroll of Search	92	1	11	1				
+witch	d5d	Scroll of Lightning	93	4	13	1				
+witch	d5e	Scroll of Identify	94	1	11	1				
+witch	d5f	Scroll of Resurrect	95	1	11	1			1	
+witch	d60	Scroll of Fire Wall	96	4	13	1				
+witch	d61	Scroll of Inferno	97	1	11	1				
+witch	d63	Scroll of Flash	99	6	14	1				
+witch	d64	Scroll of Infravision	100	8	15	1				
+witch	d65	Scroll of Phasing	101	6	14	1				
+witch	d66	Scroll of Mana Shield	102	8	15	1				
+witch	d67	Scroll of Flame Wave	103	10	17	1				
+witch	d68	Scroll of Fireball	104	8	15	1				
+witch	d69	Scroll of Stone Curse	105	6	14	1				
+witch	d6a	Scroll of Chain Lightning	106	10	17	1				
+witch	d6b	Scroll of Guardian	107	12	18	1				
+witch	d6d	Scroll of Nova	109	14	19	1				
+witch	d6e	Scroll of Golem	110	10	17	1				
+witch	d70	Scroll of Teleport	112	14	19	1				
+witch	d71	Scroll of Apocalypse	113	22	24	1				
+witch	d72	Book of 	114	2	12	1				
+witch	d73	Book of 	115	8	15	1				
+witch	d74	Book of 	116	14	19	1				
+witch	d75	Book of 	117	20	23	1				
+witch	d97	Short Staff	151	1	11	1				
+witch	e97	Short Staff	151	1	30	1				
+witch	f97	Short Staff	151	1	58	1				
+witch	d98	Long Staff	152	4	13	1				
+witch	e98	Long Staff	152	4	35	1				
+witch	f98	Long Staff	152	4	66	1				
+witch	d99	Composite Staff	153	6	14	1				
+witch	e99	Composite Staff	153	6	42	1				
+witch	f99	Composite Staff	153	6	71	1				
+witch	d9a	Quarter Staff	154	9	16	1				
+witch	e9a	Quarter Staff	154	9	43	1				
+witch	f9a	Quarter Staff	154	9	72	1				
+witch	d9b	War Staff	155	12	18	1				
+witch	e9b	War Staff	155	12	47	1				
+witch	f9b	War Staff	155	12	85	1				
+witch	da1	Rune of Fire	161	1	11	1				
+witch	da2	Rune of Lightning	162	3	12	1				
+witch	da3	Greater Rune of Fire	163	7	15	1				
+witch	da4	Greater Rune of Lightning	164	7	15	1				
+witch	da5	Rune of Stone	165	7	15	1				
+healer	d51	Potion of Rejuvenation	81	3	12	1				
+healer	d52	Potion of Full Rejuvenation	82	7	15	1				
+healer	d57	Elixir of Strength	87	15	20	1	1			1
+healer	d58	Elixir of Magic	88	15	20	1	1			1
+healer	d59	Elixir of Dexterity	89	15	20	1	1			1
+healer	d5a	Elixir of Vitality	90	20	23	1	1			1
+healer	d5b	Scroll of Healing	91	1	11	1				
+boy	d30	Cap	48	1	11	1				
+boy	e30	Cap	48	1	34	1				
+boy	f30	Cap	48	1	58	1				
+boy	d31	Skull Cap	49	4	13	1				
+boy	e31	Skull Cap	49	4	37	1				
+boy	f31	Skull Cap	49	4	63	1				
+boy	d32	Helm	50	8	15	1				
+boy	e32	Helm	50	8	42	1				
+boy	f32	Helm	50	8	68	1				
+boy	d33	Full Helm	51	12	18	1				
+boy	e33	Full Helm	51	12	45	1				
+boy	f33	Full Helm	51	12	54	1				
+boy	d34	Crown	52	16	20	1				
+boy	e34	Crown	52	16	55	1				
+boy	f34	Crown	52	16	85	1				
+boy	d35	Great Helm	53	20	23	1				
+boy	e35	Great Helm	53	20	51	1				
+boy	f35	Great Helm	53	20	79	1				
+boy	d36	Cape	54	1	11	1				
+boy	e36	Cape	54	1	39	1				
+boy	f36	Cape	54	1	68	1				
+boy	d37	Rags	55	1	11	1				
+boy	e37	Rags	55	1	39	1				
+boy	f37	Rags	55	1	68	1				
+boy	d38	Cloak	56	2	12	1				
+boy	e38	Cloak	56	2	40	1				
+boy	f38	Cloak	56	2	69	1				
+boy	d39	Robe	57	3	12	1				
+boy	e39	Robe	57	3	40	1				
+boy	f39	Robe	57	3	69	1				
+boy	d3a	Quilted Armor	58	4	13	1				
+boy	e3a	Quilted Armor	58	4	34	1				
+boy	f3a	Quilted Armor	58	4	65	1				
+boy	d3b	Leather Armor	59	6	14	1				
+boy	e3b	Leather Armor	59	6	36	1				
+boy	f3b	Leather Armor	59	6	67	1				
+boy	d3c	Hard Leather Armor	60	7	15	1				
+boy	e3c	Hard Leather Armor	60	7	37	1				
+boy	f3c	Hard Leather Armor	60	7	68	1				
+boy	d3d	Studded Leather Armor	61	9	16	1				
+boy	e3d	Studded Leather Armor	61	9	40	1				
+boy	f3d	Studded Leather Armor	61	9	70	1				
+boy	d3e	Ring Mail	62	11	17	1				
+boy	e3e	Ring Mail	62	11	42	1				
+boy	f3e	Ring Mail	62	11	72	1				
+boy	d3f	Chain Mail	63	13	18	1				
+boy	e3f	Chain Mail	63	13	45	1				
+boy	f3f	Chain Mail	63	13	62	1				
+boy	d40	Scale Mail	64	15	20	1				
+boy	e40	Scale Mail	64	15	43	1				
+boy	f40	Scale Mail	64	15	73	1				
+boy	d41	Breast Plate	65	16	20	1				
+boy	e41	Breast Plate	65	16	47	1				
+boy	f41	Breast Plate	65	16	75	1				
+boy	d42	Splint Mail	66	17	21	1				
+boy	e42	Splint Mail	66	17	49	1				
+boy	f42	Splint Mail	66	17	76	1				
+boy	d43	Plate Mail	67	19	22	1				
+boy	e43	Plate Mail	67	19	52	1				
+boy	f43	Plate Mail	67	19	78	1				
+boy	d44	Field Plate	68	21	23	1				
+boy	e44	Field Plate	68	21	55	1				
+boy	f44	Field Plate	68	21	81	1				
+boy	d45	Gothic Plate	69	23	25	1				
+boy	e45	Gothic Plate	69	23	58	1				
+boy	f45	Gothic Plate	69	23	82	1				
+boy	d46	Full Plate Mail	70	25	26	1				
+boy	e46	Full Plate Mail	70	25	61	1				
+boy	f46	Full Plate Mail	70	25	83	1				
+boy	d47	Buckler	71	1	11	1				
+boy	e47	Buckler	71	1	34	1				
+boy	f47	Buckler	71	1	58	1				
+boy	d48	Small Shield	72	5	13	1				
+boy	e48	Small Shield	72	5	37	1				
+boy	f48	Small Shield	72	5	61	1				
+boy	d49	Large Shield	73	9	16	1				
+boy	e49	Large Shield	73	9	42	1				
+boy	f49	Large Shield	73	9	64	1				
+boy	d4a	Kite Shield	74	14	19	1				
+boy	e4a	Kite Shield	74	14	45	1				
+boy	f4a	Kite Shield	74	14	72	1				
+boy	d4b	Tower Shield	75	20	23	1				
+boy	e4b	Tower Shield	75	20	50	1				
+boy	f4b	Tower Shield	75	20	79	1				
+boy	d4c	Gothic Shield	76	23	25	1				
+boy	e4c	Gothic Shield	76	23	56	1				
+boy	f4c	Gothic Shield	76	23	84	1				
+boy	d76	Dagger	118	1	11	1				
+boy	e76	Dagger	118	1	31	1				
+boy	f76	Dagger	118	1	58	1				
+boy	d77	Short Sword	119	1	11	1				
+boy	e77	Short Sword	119	1	30	1				
+boy	f77	Short Sword	119	1	56	1				
+boy	d78	Falchion	120	2	12	1				
+boy	e78	Falchion	120	2	37	1				
+boy	f78	Falchion	120	2	69	1				
+boy	d79	Scimitar	121	4	13	1				
+boy	e79	Scimitar	121	4	43	1				
+boy	f79	Scimitar	121	4	61	1				
+boy	d7a	Claymore	122	5	13	1				
+boy	e7a	Claymore	122	5	42	1				
+boy	f7a	Claymore	122	5	66	1				
+boy	d7b	Blade	123	4	13	1				
+boy	e7b	Blade	123	4	46	1				
+boy	f7b	Blade	123	4	85	1				
+boy	d7c	Sabre	124	1	11	1				
+boy	e7c	Sabre	124	1	35	1				
+boy	f7c	Sabre	124	1	63	1				
+boy	d7d	Long Sword	125	6	14	1				
+boy	e7d	Long Sword	125	6	44	1				
+boy	f7d	Long Sword	125	6	82	1				
+boy	d7e	Broad Sword	126	8	15	1				
+boy	e7e	Broad Sword	126	8	40	1				
+boy	f7e	Broad Sword	126	8	78	1				
+boy	d7f	Bastard Sword	127	10	17	1				
+boy	e7f	Bastard Sword	127	10	48	1				
+boy	f7f	Bastard Sword	127	10	77	1				
+boy	d80	Two-Handed Sword	128	14	19	1				
+boy	e80	Two-Handed Sword	128	14	37	1				
+boy	f80	Two-Handed Sword	128	14	59	1				
+boy	d81	Great Sword	129	17	21	1				
+boy	e81	Great Sword	129	17	54	1				
+boy	f81	Great Sword	129	17	85	1				
+boy	d82	Small Axe	130	2	12	1				
+boy	e82	Small Axe	130	2	40	1				
+boy	f82	Small Axe	130	2	69	1				
+boy	d83	Axe	131	4	13	1				
+boy	e83	Axe	131	4	34	1				
+boy	f83	Axe	131	4	61	1				
+boy	d84	Large Axe	132	6	14	1				
+boy	e84	Large Axe	132	6	34	1				
+boy	f84	Large Axe	132	6	57	1				
+boy	d85	Broad Axe	133	8	15	1				
+boy	e85	Broad Axe	133	8	38	1				
+boy	f85	Broad Axe	133	8	65	1				
+boy	d86	Battle Axe	134	10	17	1				
+boy	e86	Battle Axe	134	10	42	1				
+boy	f86	Battle Axe	134	10	73	1				
+boy	d87	Great Axe	135	12	18	1				
+boy	e87	Great Axe	135	12	46	1				
+boy	f87	Great Axe	135	12	82	1				
+boy	d88	Mace	136	2	12	1				
+boy	e88	Mace	136	2	35	1				
+boy	f88	Mace	136	2	63	1				
+boy	d89	Morning Star	137	3	12	1				
+boy	e89	Morning Star	137	3	39	1				
+boy	f89	Morning Star	137	3	70	1				
+boy	d8a	War Hammer	138	5	13	1				
+boy	e8a	War Hammer	138	5	48	1				
+boy	f8a	War Hammer	138	5	82	1				
+boy	d8b	Spiked Club	139	4	13	1				
+boy	e8b	Spiked Club	139	4	32	1				
+boy	f8b	Spiked Club	139	4	57	1				
+boy	d8c	Club	140	1	11	1				
+boy	e8c	Club	140	1	30	1				
+boy	f8c	Club	140	1	52	1				
+boy	d8d	Flail	141	7	15	1				
+boy	e8d	Flail	141	7	43	1				
+boy	f8d	Flail	141	7	76	1				
+boy	d8e	Maul	142	10	17	1				
+boy	e8e	Maul	142	10	45	1				
+boy	f8e	Maul	142	10	69	1				
+boy	d8f	Short Bow	143	1	11	1				
+boy	e8f	Short Bow	143	1	30	1				
+boy	f8f	Short Bow	143	1	55	1				
+boy	d90	Hunter's Bow	144	3	12	1				
+boy	e90	Hunter's Bow	144	3	33	1				
+boy	f90	Hunter's Bow	144	3	60	1				
+boy	d91	Long Bow	145	5	13	1				
+boy	e91	Long Bow	145	5	35	1				
+boy	f91	Long Bow	145	5	63	1				
+boy	d92	Composite Bow	146	7	15	1				
+boy	e92	Composite Bow	146	7	39	1				
+boy	f92	Composite Bow	146	7	68	1				
+boy	d93	Short Battle Bow	147	9	16	1				
+boy	e93	Short Battle Bow	147	9	43	1				
+boy	f93	Short Battle Bow	147	9	72	1				
+boy	d94	Long Battle Bow	148	11	17	1				
+boy	e94	Long Battle Bow	148	11	46	1				
+boy	f94	Long Battle Bow	148	11	77	1				
+boy	d95	Short War Bow	149	15	20	1				
+boy	e95	Short War Bow	149	15	49	1				
+boy	f95	Short War Bow	149	15	80	1				
+boy	d96	Long War Bow	150	19	22	1				
+boy	e96	Long War Bow	150	19	52	1				
+boy	f96	Long War Bow	150	19	85	1				
+boy	d97	Short Staff	151	1	11	1				
+boy	e97	Short Staff	151	1	30	1				
+boy	f97	Short Staff	151	1	58	1				
+boy	d98	Long Staff	152	4	13	1				
+boy	e98	Long Staff	152	4	35	1				
+boy	f98	Long Staff	152	4	66	1				
+boy	d99	Composite Staff	153	6	14	1				
+boy	e99	Composite Staff	153	6	42	1				
+boy	f99	Composite Staff	153	6	71	1				
+boy	d9a	Quarter Staff	154	9	16	1				
+boy	e9a	Quarter Staff	154	9	43	1				
+boy	f9a	Quarter Staff	154	9	72	1				
+boy	d9b	War Staff	155	12	18	1				
+boy	e9b	War Staff	155	12	47	1				
+boy	f9b	War Staff	155	12	85	1				
+boy	d9c	Ring	156	5	13	1				
+boy	d9d	Ring	157	10	17	1				
+boy	d9e	Ring	158	15	20	1				
+boy	d9f	Amulet	159	8	15	1				
+boy	da0	Amulet	160	16	20	1				

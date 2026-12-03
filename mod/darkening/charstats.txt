@@ -1,0 +1,5 @@
+class	name	str	dex	int	vit	hpadd	LifePerLevel	LifePerVitality	ManaPerLevel	ManaPerMagic	StatPerLevel	BlockFactor	ToHitFactor	baseWClass	analogue	stamina	StaminaPerLevel	StaminaPerVitality	WalkVelocity	RunVelocity	RunDrain	ManaRegen	#walk	#run	#swing	#spell	#gethit	#bow	item1	item1loc	item1count	item2	item2loc	item2count	item3	item3loc	item3count	item4	item4loc	item4count	item5	item5loc	item5count	item6	item6loc	item6count	d1Gold	d1Spells	d1MaxStr	d1MaxMag	d1MaxDex	d1MaxVit
+darkening:warrior	Warrior	30	20	10	25	49	8	17	4	5	5	33	20	hth	Barbarian	92	4	4	6	9	20	120	7	4	15	22	5	16	d01	rarm	1	d02	larm	1	d03		1	d18		2	d1b		1	d1a		1	100		250	50	60	100
+darkening:rogue	Rogue	20	30	15	20	27	8	9	8	5	5	22	20	hth	Amazon	84	4	4	6	9	20	120	6	4	16	20	6	14	d04	rarm	1	d18		2	d1b		1	d1a		1							100		55	70	250	80
+darkening:sorcerer	Sorcerer	15	15	35	20	12	4	9	8	11	5	11	-9	hth	Sorceress	74	4	4	6	9	20	120	8	5	20	14	8	18	d05	rarm	1	d18		2	d1b		1	d1a		1							100	Firebolt:2	45	250	85	80
+darkening:monk	Monk	25	25	15	20	27	8	9	8	5	5	28	-9	hth	Assassin	95	5	5	6	9	15	120	6	4	16	20	6	14	d24	rarm	1	d18		2	d1b		1	d1a		1							100		150	80	150	80
