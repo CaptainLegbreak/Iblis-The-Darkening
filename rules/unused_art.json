@@ -17,10 +17,12 @@
  },
  "pictures": {
   "2": {
-   "looks": "scroll, red ribbon, tan paper"
+   "looks": "scroll, red ribbon, tan paper",
+   "use": "Crimson Scroll: a Hellfire major key (Uber Horazon)"
   },
   "3": {
-   "looks": "scroll, blue ribbon, grey paper"
+   "looks": "scroll, blue ribbon, grey paper",
+   "use": "Azure Scroll: a Hellfire major key (Uber Fleshdoom)"
   },
   "7": {
    "looks": "plain gold band"
@@ -58,8 +60,7 @@
    "use": "Bundle of Reagents (errand item)"
   },
   "41": {
-   "looks": "gold clawed glove",
-   "use": "Golden Claw: an alternate major key (Uber Fleshdoom)"
+   "looks": "gold clawed glove"
   },
   "42": {
    "looks": "pale horn or tusk",
@@ -82,7 +83,8 @@
    "use": "Strange Device (Adria's errand item)"
   },
   "49": {
-   "looks": "brown leather scrap"
+   "looks": "brown leather scrap",
+   "use": "Scrap of Hide: a Hellfire major key (Uber Defiler)"
   },
   "52": {
    "looks": "brown flask",
