@@ -545,21 +545,23 @@ player's machine; nothing it produces is committed (README, "No game files").
        Quest progress and bosses (owner, 2026-12-02; pack.json game_rules): quests stay done per character
        and difficulty from game to game, as in Diablo II; bosses respawn in every game, quest done or not, and drop
        again, but a finished quest's reward is given once. Lachdanan and Tremain, who die at peace, do not come back.
-       The event in full (owner, 2026-12-02), run like Diablo II's Pandemonium: the old chamber's short fight is Night
-       Clan goat men and archers with Black Death zombies; one gold sphere, box and pyramid (Gharbad, Zhar, the Warlord;
-       Hell; bosses respawn every game while quests stay done) placed in its door open one of three lairs at random,
-       each once per game. Key sets cross over: the door takes Diablo II's Terror, Hate and Destruction too, and Diablo
-       II's cube takes the gold keys for its own Pandemonium; a set is whole and of one game, never mixed. The lairs:
-       the Bloodbath (Uber Red Vex and Uber Black Jade as a pair, the red orb; Diablo I's unused blood-floored
-       rnd6.dun), the Black King's Tomb (Uber Lachdanan, the blue cube; Diablo I's Skeleton King's lair) and the Betrayer's
-       Altar (Uber Lazarus, the orange pyramid; Diablo I's Lazarus's lair). The three pieces in the same door open
-       Burning Tristram, Diablo I's town on fire: Infernal Diablo, Uber Butcher and Uber Leoric together; Infernal Diablo drops
-       the Hellfire Torch. An alternate fight, Uber Izual, Uber Andariel and Uber Na-Krul, opens with drops from a trio: Uber
-       Horazon (in Diablo I's unused hall with a stone circle, rnd1.dun), Uber Fleshdoom and Uber Defiler; its
-       place, reward and pieces are open, and the order of bosses across both fights may change. The Ubers keep
-       Diablo I's art and ways of fighting and take Diablo II's Ubers' values (a cut-quest monster's "anchor"), all
-       level 110, 660,000 HP in Hell; their helpers at Pandemonium's monster level 83. The names are ours. The door
-       and the cube are engine hooks (darkening:pandemonium-door, darkening:cube-gold-keys).
+       The Uber bosses (owner, 2026-12-02; Q_UBERS), just like Diablo II's: Hell difficulty only, no journey to a
+       place. Minor keys, the gold sphere, box and pyramid, drop from Gharbad, Zhar and the Warlord of Blood (bosses
+       respawn every game while quests stay done). A whole set transmuted in the Horadric Cube in Tristram opens a red
+       portal to one of three lesser Übers at random, never the same one twice in a game (nine keys for all three):
+       Uber Red Vex and Uber Black Jade together, Uber Lachdanan, Uber Lazarus. They drop the major keys, the jewelled
+       orb, cube and pyramid; the three cubed in Tristram open Burning Tristram, Diablo I's town on fire, where
+       Infernal Diablo, Uber Butcher and Uber Leoric wait; Infernal Diablo drops the Hellfire Torch. An Über does not
+       replace its boss: Red Vex and Black Jade still stand by Lazarus, and the Übers are fought only in their own
+       arenas (Diablo I's unused blood-floored rnd6.dun, copies of the Skeleton King's and Lazarus's lairs). Key sets
+       cross over with Diablo II's (Terror, Hate, Destruction in Tristram; the gold keys in Harrogath), whole sets
+       only. An alternate fight, Uber Izual, Uber Andariel and Uber Na-Krul, opens through a second trio, Uber Horazon
+       (in Diablo I's unused hall with a stone circle, rnd1.dun), Uber Fleshdoom and Uber Defiler; how its portals
+       open and its reward are still open. The Übers keep Diablo I's art and ways of fighting and take Diablo II's
+       Ubers' values (a cut-quest monster's "anchor"), all level 110, 660,000 HP in Hell. The names are ours. The cube
+       recipes are engine hooks (darkening:uber-portals, darkening:cube-gold-keys). The Butcher's old chamber is now
+       the cut quest alone: Hell only, the red portal and a short fight (Night Clan goat men and archers with Black
+       Death zombies); what it gives is still open.
        The errands (2026-12-02), from the transcribed lines: eighteen, each with a start, a reminder and a closing line;
        where a line leaves the thing unnamed ('the right weapon'), the quest log names one at the player's depth (ours).
        Griswold steps weapons and armour up a tier and maxes an enchantment; Pepin's Clearwater gives an elixir; Wirt's
