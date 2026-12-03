@@ -555,8 +555,8 @@ player's machine; nothing it produces is committed (README, "No game files").
        when struck, life stolen, crushing blow, thorns, less light), and Uber Na-Krul the Cornerstone Fragment, its
        caster's and ranged counterpart (elemental skill damage, enemy resistances down, Immolation on striking, mana
        stolen, piercing, knockback); both carried one per character, added by darkening.py uniques. The Shard, a small charm,
-       shows Diablo II's own unused picture of Diablo's Soulstone (invdss, named, not copied); the Fragment, a grand
-       charm, Diablo I's unused bone (picture 69). An Über does not
+       shows Diablo II's own unused picture of Diablo's Soulstone (invdss, named, not copied); the Fragment, also a
+       small charm, Diablo II's unused glowing stone (invsol, with its unused drop animation flpsol). An Über does not
        replace its boss: Red Vex and Black Jade still stand by Lazarus, and the Übers are fought only in their own
        arenas (Diablo I's unused blood-floored rnd6.dun, copies of the Skeleton King's and Lazarus's lairs). Key sets
        cross over with Diablo II's (Terror, Hate, Destruction in Tristram; the gold keys in Harrogath), whole sets

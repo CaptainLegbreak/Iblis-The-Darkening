@@ -1010,7 +1010,7 @@
     ],
     "portals_about": "Each lesser portal opens at most once per game, chosen at random among those not yet opened.",
     "rewards": {
-     "about": "The two finales' signature drops (owner, 2026-12-02), unique charms carried one per character, as Diablo II's Annihilus and Hellfire Torch are; the other Übers drop from the top boss table. The Shard is for fighters, the Fragment its ranged and casting counterpart, line for line. Numbers are first guesses for balance testing. tools/darkening.py uniques adds them to uniqueitems (Diablo II's property codes; the Shard shows Diablo II's unused Diablo's Soulstone, the Fragment Diablo I's unused bone).",
+     "about": "The two finales' signature drops (owner, 2026-12-02), unique charms carried one per character, as Diablo II's Annihilus and Hellfire Torch are; the other Übers drop from the top boss table. The Shard is for fighters, the Fragment its ranged and casting counterpart, line for line. Numbers are first guesses for balance testing. tools/darkening.py uniques adds them to uniqueitems (Diablo II's property codes; the Shard shows Diablo II's unused Diablo's Soulstone, the Fragment Diablo II's unused glowing stone (invsol)).",
      "Soulstone Shard": {
       "from": "Infernal Diablo",
       "code": "cm1",
@@ -1053,7 +1053,7 @@
      },
      "Cornerstone Fragment": {
       "from": "Uber Na-Krul",
-      "code": "cm3",
+      "code": "cm1",
       "lvl": 110,
       "lvl req": 70,
       "why": "a piece of Hellfire's Cornerstone of the World, which kept Na-Krul sealed; for casters (owner, 2026-12-02), with the Shard's melee lines turned ranged (owner, 2026-12-02): Immolation on striking for Apocalypse when struck, mana for life stolen, piercing for crushing blow, knockback for thorns",
@@ -1123,8 +1123,9 @@
        }
       ],
       "left_out": "+20-40 life, agreed first, gave way: a Diablo II item holds twelve properties and the four elements take eight (owner to confirm)",
-      "d1_picture": 69,
-      "picture_about": "Diablo I's unused picture 69, a bone club with a red wrap (owner, 2026-12-02), one wide and three tall: a grand charm."
+      "picture_about": "Diablo II's own unused glowing stone (invsol, with its own unused drop animation flpsol, in the player's d2data.mpq; owner, 2026-12-02: an unused icon, not the bone), one square: a small charm. Named, not copied.",
+      "invfile": "invsol",
+      "flippyfile": "flpsol"
      }
     }
    }
