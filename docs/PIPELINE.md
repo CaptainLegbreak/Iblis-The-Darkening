@@ -546,16 +546,20 @@ player's machine; nothing it produces is committed (README, "No game files").
        and difficulty from game to game, as in Diablo II; bosses respawn in every game, quest done or not, and drop
        again, but a finished quest's reward is given once. Lachdanan and Tremain, who die at peace, do not come back.
        The event in full (owner, 2026-12-02), run like Diablo II's Pandemonium: the old chamber's short fight is Night
-       Clan goat men and archers with Black Death zombies; one gold sphere, box and pyramid (Gharbad, Zhar, the Warlord; Hell;
-       bosses respawn every game while quests stay done) placed in its door open one of three lairs at random, each once per game: the Slaughterhouse (Uber
-       Butcher; no map survives, ours from the Cathedral's tiles), the Black King's Tomb (Uber Lachdanan; Diablo I's
-       Skeleton King's lair) and the Betrayer's Altar (Uber Lazarus; Diablo I's Lazarus's lair). Their drops, the
-       jewelled orb, cube and pyramid, placed in the same door open Burning Tristram: Diablo I's town on fire, where
-       Uber Diablo, Uber Na-Krul and Uber Leoric are fought together; Uber Diablo drops the Hellfire Torch. The six
-       Ubers keep Diablo I's art and ways of fighting and take Diablo II's Ubers' values (a cut-quest monster's
-       "anchor"): Butcher Lilith's, Lachdanan Uber Duriel's, Lazarus Uber Izual's, Diablo Uber Diablo's, Na-Krul
-       Uber Baal's, Leoric Uber Mephisto's; all level 110, 660,000 HP in Hell; their helpers at Pandemonium's monster level
-       83. The lairs' names are ours. The door is an engine hook (darkening:pandemonium-door).
+       Clan goat men and archers with Black Death zombies; one gold sphere, box and pyramid (Gharbad, Zhar, the Warlord;
+       Hell; bosses respawn every game while quests stay done) placed in its door open one of three lairs at random,
+       each once per game. Key sets cross over: the door takes Diablo II's Terror, Hate and Destruction too, and Diablo
+       II's cube takes the gold keys for its own Pandemonium; a set is whole and of one game, never mixed. The lairs:
+       an iconic Diablo I boss still to be chosen (the red orb; Diablo I's unused blood-floored rnd6.dun is free for
+       it), the Black King's Tomb (Uber Lachdanan, the blue cube; Diablo I's Skeleton King's lair) and the Betrayer's
+       Altar (Uber Lazarus, the orange pyramid; Diablo I's Lazarus's lair). The three pieces in the same door open
+       Burning Tristram, Diablo I's town on fire: Uber Diablo, Uber Butcher and Uber Leoric together; Uber Diablo drops
+       the Hellfire Torch. An alternate fight, Uber Izual, Uber Andariel and Uber Na-Krul, opens with drops from Uber
+       Horazon (in Diablo I's unused hall with a stone circle, rnd1.dun) and two more uniques still to be chosen; its
+       place, reward and pieces are open, and the order of bosses across both fights may change. The Ubers keep
+       Diablo I's art and ways of fighting and take Diablo II's Ubers' values (a cut-quest monster's "anchor"), all
+       level 110, 660,000 HP in Hell; their helpers at Pandemonium's monster level 83. The names are ours. The door
+       and the cube are engine hooks (darkening:pandemonium-door, darkening:cube-gold-keys).
        The errands (2026-12-02), from the transcribed lines: eighteen, each with a start, a reminder and a closing line;
        where a line leaves the thing unnamed ('the right weapon'), the quest log names one at the player's depth (ours).
        Griswold steps weapons and armour up a tier and maxes an enchantment; Pepin's Clearwater gives an elixir; Wirt's

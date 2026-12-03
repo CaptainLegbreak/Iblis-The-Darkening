@@ -105,19 +105,7 @@
    "about": "The fallen angel guarding Azurewrath, built on Diablo I's Balrog (owner, 2026-12-01): wings burned to leathery skin and horns, as Cain describes him. Speaks his own line on sight (izual01)."
   },
   {
-   "name": "Uber Butcher",
-   "base": "The Butcher",
-   "dlvl": 3,
-   "hp": 220,
-   "damage": [
-    6,
-    12
-   ],
    "quest": "Q_BUTCHERCHAMBER",
-   "anchor": "uberandariel",
-   "about": "The Slaughterhouse's boss; Diablo I's Butcher art, with Diablo II's Uber Andariel's (Lilith's) values. Drops the Red Jewelled Orb."
-  },
-  {
    "name": "Uber Lachdanan",
    "base": "Blood Knight",
    "dlvl": 14,
@@ -126,11 +114,11 @@
     25,
     40
    ],
-   "quest": "Q_BUTCHERCHAMBER",
    "anchor": "uberduriel",
-   "about": "The Black King's Tomb's boss: Lachdanan as the curse holds him, the friendly knight of his own quest turned (Diablo I's Lachdanan is a Blood Knight), with Diablo II's Uber Duriel's values. Drops the Blue Jewelled Cube. His own quest is untouched: he still dies at peace with the Elixir."
+   "about": "The Black King's Tomb's boss: Lachdanan as the curse holds him (Diablo I's Lachdanan is a Blood Knight), with Diablo II's Uber Duriel's values. Drops the Blue Jewelled Cube. His own quest is untouched: he still dies at peace with the Elixir."
   },
   {
+   "quest": "Q_BUTCHERCHAMBER",
    "name": "Uber Lazarus",
    "base": "Advocate",
    "dlvl": 15,
@@ -139,11 +127,11 @@
     30,
     45
    ],
-   "quest": "Q_BUTCHERCHAMBER",
    "anchor": "uberizual",
-   "about": "The Betrayer's Altar's boss; teleports and casts as Lazarus does, with Uber Izual's values. Drops the Orange Jewelled Pyramid."
+   "about": "The Betrayer's Altar's boss; teleports and casts as Lazarus does, with Diablo II's Uber Izual's values. Drops the Orange Jewelled Pyramid."
   },
   {
+   "quest": "Q_BUTCHERCHAMBER",
    "name": "Uber Diablo",
    "base": "The Dark Lord",
    "dlvl": 16,
@@ -152,24 +140,24 @@
     30,
     60
    ],
-   "quest": "Q_BUTCHERCHAMBER",
    "anchor": "uberdiablo",
-   "about": "Burning Tristram; Diablo I's Diablo with Diablo II's Uber Diablo's values. Drops the Hellfire Torch."
+   "about": "Burning Tristram, before the cathedral; Diablo I's Diablo with Diablo II's Uber Diablo's values. Drops the Hellfire Torch."
   },
   {
-   "name": "Uber Na-Krul",
-   "base": "Na-Krul",
-   "dlvl": 16,
-   "hp": 1666,
-   "damage": [
-    30,
-    60
-   ],
    "quest": "Q_BUTCHERCHAMBER",
+   "name": "Uber Butcher",
+   "base": "The Butcher",
+   "dlvl": 16,
+   "hp": 220,
+   "damage": [
+    6,
+    12
+   ],
    "anchor": "uberbaal",
-   "about": "Burning Tristram; Hellfire's Na-Krul with Diablo II's Uber Baal's values."
+   "about": "Burning Tristram, by the river (owner, 2026-12-02, in place of Uber Na-Krul); Diablo I's Butcher with Diablo II's Uber Baal's values."
   },
   {
+   "quest": "Q_BUTCHERCHAMBER",
    "name": "Uber Leoric",
    "base": "Skeleton King",
    "dlvl": 16,
@@ -178,9 +166,60 @@
     6,
     16
    ],
-   "quest": "Q_BUTCHERCHAMBER",
    "anchor": "ubermephisto",
-   "about": "Burning Tristram, in the square of the town he ruled (owner, 2026-12-02, in place of Uber Izual); raises skeletons as Leoric does, with Diablo II's Uber Mephisto's values."
+   "about": "Burning Tristram, in the square of the town he ruled (owner, 2026-12-02); raises skeletons as Leoric does, with Diablo II's Uber Mephisto's values."
+  },
+  {
+   "quest": "Q_BUTCHERCHAMBER",
+   "name": "Uber Horazon",
+   "base": "Advocate",
+   "dlvl": 14,
+   "hp": 600,
+   "damage": [
+    30,
+    45
+   ],
+   "anchor": "uberandariel",
+   "about": "Horazon's Hall (rnd1.dun), on the way to the alternate fight (owner, 2026-12-02). Diablo I has no Horazon: for now Diablo I's mage art (the Advocate line, like Zhar and Lazarus), his own look still to be decided; Diablo II's Lilith's values."
+  },
+  {
+   "quest": "Q_BUTCHERCHAMBER",
+   "name": "Uber Izual",
+   "base": "Balrog",
+   "dlvl": 16,
+   "hp": 1300,
+   "damage": [
+    30,
+    50
+   ],
+   "anchor": "ubermephisto",
+   "about": "The alternate fight (owner, 2026-12-02); the restored Izual (built on the Balrog, as in the Fallen Angel) with Diablo II's Uber Mephisto's values."
+  },
+  {
+   "quest": "Q_BUTCHERCHAMBER",
+   "name": "Uber Andariel",
+   "base": "Succubus",
+   "dlvl": 16,
+   "hp": 800,
+   "damage": [
+    20,
+    35
+   ],
+   "anchor": "uberdiablo",
+   "about": "The alternate fight (owner, 2026-12-02); the restored Andariel of Lights in the Wood (built on the Succubus) with Diablo II's Uber Diablo's values."
+  },
+  {
+   "quest": "Q_BUTCHERCHAMBER",
+   "name": "Uber Na-Krul",
+   "base": "Na-Krul",
+   "dlvl": 16,
+   "hp": 1666,
+   "damage": [
+    30,
+    60
+   ],
+   "anchor": "uberbaal",
+   "about": "The alternate fight (owner, 2026-12-02); Hellfire's Na-Krul with Diablo II's Uber Baal's values."
   }
  ],
  "uniques": [
@@ -477,7 +516,7 @@
    "picture": 26,
    "type": "ques",
    "quest": "Q_BUTCHERCHAMBER",
-   "note": "the lineup key's third the Uber Butcher drops; all three, placed in the old chamber's door, open Burning Tristram (owner, 2026-12-02)"
+   "note": "the lineup key's third the first lair's boss drops (an iconic Diablo I boss, still to be chosen: owner, 2026-12-02; the Uber Butcher moved to the finale); all three, placed in the old chamber's door, open Burning Tristram (owner, 2026-12-02)"
   },
   {
    "code": "dj2",
@@ -580,11 +619,12 @@
   },
   {
    "dun": "",
-   "name": "The Slaughterhouse",
+   "name": "(the first lair, still to be chosen)",
    "tileset": "cathedral",
    "dlvl": 3,
    "quest": "Q_BUTCHERCHAMBER",
-   "use": "Ours (owner, 2026-12-02): the Uber Butcher's lair, behind the old chamber's door; Hell difficulty only. No map survives: a slaughterhouse built from the Cathedral's tiles, larger than his room on level 2 and laid out like it, hung with Diablo I's impaled and tortured bodies, under a blood-red shade of the Cathedral palette (ours). Only the Uber Butcher is in it, as Diablo II's Uber minis are alone or nearly."
+   "use": "Ours (owner, 2026-12-02): the first lair behind the old chamber's door, for an iconic Diablo I boss still to be chosen; the Uber Butcher, who held it as the Slaughterhouse, moved to Burning Tristram. Diablo I's unused blood-floored room (levels\\l1data\\rnd6.dun) is free for it.",
+   "also_free": "levels\\l1data\\rnd6.dun"
   },
   {
    "dun": "levels\\l1data\\sklkng2.dun",
@@ -611,7 +651,15 @@
    "tileset": "town",
    "dlvl": 16,
    "quest": "Q_BUTCHERCHAMBER",
-   "use": "Ours (owner, 2026-12-02): the finale, through the red portal the three jewelled pieces open in the old chamber's door. Diablo I's own town (its four sectors) set on fire: Diablo I's flames and burning crosses on it, under a fire palette of our own, like Diablo II's Uber Tristram but in Diablo I's look."
+   "use": "Ours (owner, 2026-12-02): the finale, through the red portal the three jewelled pieces open in the old chamber's door. Diablo I's own town (its four sectors) set on fire: Diablo I's flames and burning crosses on it, under a fire palette of our own, for Uber Diablo, Uber Butcher and Uber Leoric, like Diablo II's Uber Tristram but in Diablo I's look."
+  },
+  {
+   "dun": "levels\\l1data\\rnd1.dun",
+   "name": "Horazon's Hall",
+   "tileset": "cathedral",
+   "dlvl": 14,
+   "quest": "Q_BUTCHERCHAMBER",
+   "use": "Ours (owner, 2026-12-02): where Uber Horazon is fought, on the way to the alternate fight. Diablo I's unused hall with a stone circle in the middle and four dark pits around it (rnd1.dun), as the owner picked it. Its name is ours."
   }
  ],
  "quests": [
@@ -670,14 +718,15 @@
     "Casting Town Portal inside the Butcher's room opens a red portal instead of the blue one, into his older chamber (levels\\l1data\\rnd5.dun); entering it plays his unused video (gendata\\fbutch3.smk).",
     "In the old chamber, a short fight among the corpses: Night Clan goat men and goat archers with Black Death zombies (owner, 2026-12-02), at Diablo II's Pandemonium monster level (83).",
     "A door in the chamber has three sockets for Diablo I's unused gold sphere, box and pyramid (dd1-dd3). On Hell difficulty Gharbad the Weak drops the sphere, Zhar the Mad the box and the Warlord of Blood the pyramid. Bosses respawn in every game while quests stay done (owner, 2026-12-02; pack.json game_rules), so the three are farmed by killing them again game after game.",
-    "One of each, placed in the door, is used up and opens it onto one of three lairs at random, like Diablo II's Pandemonium portals (owner, 2026-12-02): the Slaughterhouse (the Uber Butcher), the Black King's Tomb (Uber Lachdanan) or the Betrayer's Altar (Uber Lazarus). Each lair opens at most once per game; a game holds all three when three sets of keys are spent in it.",
-    "Each Uber drops his third of the lineup key: the Uber Butcher the Red Jewelled Orb (dj1), Uber Lachdanan the Blue Jewelled Cube (dj2), Uber Lazarus the Orange Jewelled Pyramid (dj3).",
-    "All three jewelled pieces, placed in the same door, are used up and open a red portal to Burning Tristram (owner, 2026-12-02): the town in Diablo I's own look, set on fire, where Uber Diablo, Uber Na-Krul and Uber Leoric are fought together (owner, 2026-12-02; Uber Leoric in place of Uber Izual), like Diablo II's Uber Tristram."
+    "Key sets cross over (owner, 2026-12-02): the door also takes Diablo II's three Pandemonium keys (Terror, Hate, Destruction), and Diablo II's Horadric Cube in Harrogath also takes the three gold keys to open Diablo II's own Pandemonium (Lilith, Uber Duriel, Uber Izual). A set must be whole and of one game: three gold keys or three Diablo II keys, never mixed.",
+    "One whole set, placed in the door, is used up and opens it onto one of three lairs at random, like Diablo II's Pandemonium portals (owner, 2026-12-02); each lair opens at most once per game: an iconic Diablo I boss still to be chosen (owner, 2026-12-02), who drops the Red Jewelled Orb (dj1); the Black King's Tomb (Uber Lachdanan), who drops the Blue Jewelled Cube (dj2); the Betrayer's Altar (Uber Lazarus), who drops the Orange Jewelled Pyramid (dj3).",
+    "All three jewelled pieces, placed in the same door, are used up and open a red portal to Burning Tristram (owner, 2026-12-02): the town in Diablo I's own look, set on fire, where Uber Diablo, Uber Butcher and Uber Leoric are fought together (owner, 2026-12-02), like Diablo II's Uber Tristram.",
+    "The alternate fight (owner, 2026-12-02): Uber Izual, Uber Andariel and Uber Na-Krul together, a second finale beside Burning Tristram's. Its way is opened with drops from Uber Horazon, fought in Diablo I's unused hall with a stone circle in the middle (levels\\l1data\\rnd1.dun), and from two more uniques, likely Hellfire's or restored cut ones (still to be chosen). Which bosses stand in which fight may still be reordered (owner, 2026-12-02)."
    ],
-   "done": "Uber Diablo, Uber Na-Krul and Uber Leoric dead in Burning Tristram. Uber Diablo drops the Hellfire Torch, as Diablo II's Uber Diablo does (with the Darkening's classes in its random class, rules/darkening/classes.json torch); each lair's Uber drops his third of the lineup key.",
+   "done": "Burning Tristram: Uber Diablo, Uber Butcher and Uber Leoric dead; Uber Diablo drops the Hellfire Torch, as Diablo II's Uber Diablo does (with the Darkening's classes in its random class, rules/darkening/classes.json torch). The alternate fight's reward is still to be decided.",
    "reward": [
     {
-     "open": "the three lairs, one per set of gold keys, and with all three jewelled pieces Burning Tristram"
+     "open": "the three lairs, one per whole key set; with all three jewelled pieces, Burning Tristram; with the alternate pieces, the alternate fight"
     },
     {
      "item": "the Hellfire Torch, from Uber Diablo"
@@ -716,24 +765,35 @@
    "survives": "the old chamber (rnd5.dun), its video (fbutch3.smk) and the lines",
    "difficulty": "hell",
    "bosses": [
-    "Uber Butcher",
+    "(lair 1: still to be chosen)",
     "Uber Lachdanan",
     "Uber Lazarus",
     "Uber Diablo",
-    "Uber Na-Krul",
-    "Uber Leoric"
+    "Uber Butcher",
+    "Uber Leoric",
+    "Uber Horazon",
+    "Uber Izual",
+    "Uber Andariel",
+    "Uber Na-Krul"
    ],
    "ours": "Ours (owner's design, 2026-12-01/02): Hell difficulty only, the short fight, the three-socket door and what it opens, the six Ubers, the lairs and Burning Tristram. From the evidence: Town Portal cast in the Butcher's room, the red portal, the old chamber and its video.",
    "hell_lead_in": "On Hell difficulty the wounded townsman by the cathedral speaks his earlier, unused recording (deadguy2) in place of Diablo I's line (owner, 2026-12-02): he barely escaped the Butcher, who killed his wife and children. Diablo I's Butcher quest is otherwise unchanged; on Normal and Nightmare he speaks as Diablo I has him.",
    "repeatable": true,
    "event": {
-    "about": "Run like Diablo II's Pandemonium event: three farmed keys open a mini-boss lair at random; the three minis' drops open the finale. The Ubers take Diablo II's Uber monsters' base values and levels (110 in every difficulty; rules/monsters.json anchors), and keep Diablo I's art, resistances and ways of fighting: the Uber Butcher charges and cleaves, Uber Lachdanan fights as the cursed knight he was, Uber Lazarus teleports with his succubi, Uber Leoric raises skeletons, Uber Diablo casts his Apocalypse.",
+    "about": "Run like Diablo II's Pandemonium event: three farmed keys open a mini-boss lair at random; the three minis' drops open the finale. The Ubers take Diablo II's Uber monsters' base values and levels (110 in every difficulty; a cut monster's anchor) and keep Diablo I's art, resistances and ways of fighting: the Uber Butcher charges and cleaves, Uber Leoric raises skeletons, Uber Lachdanan fights as the cursed knight he was, Uber Lazarus teleports with his succubi, Uber Diablo casts his Apocalypse.",
     "keys": {
      "door": [
       "dd1",
       "dd2",
       "dd3"
      ],
+     "door_also": [
+      "pk1",
+      "pk2",
+      "pk3"
+     ],
+     "cube_also": "dd1+dd2+dd3 in Diablo II's Horadric Cube opens Diablo II's Pandemonium as pk1+pk2+pk3 do",
+     "mixing": "never: a whole set of one game's keys",
      "finale": [
       "dj1",
       "dj2",
@@ -742,8 +802,8 @@
     },
     "lairs": [
      {
-      "area": "The Slaughterhouse",
-      "boss": "Uber Butcher",
+      "area": "(still to be chosen with its boss; Diablo I's unused blood-floored room, levels\\l1data\\rnd6.dun, is free)",
+      "boss": "(an iconic Diablo I boss, still to be chosen)",
       "drops": "dj1",
       "anchor": "uberandariel"
      },
@@ -768,7 +828,7 @@
        "uberdiablo"
       ],
       [
-       "Uber Na-Krul",
+       "Uber Butcher",
        "uberbaal"
       ],
       [
@@ -776,12 +836,43 @@
        "ubermephisto"
       ]
      ],
-     "about": "Uber Diablo waits before the cathedral, Uber Na-Krul by the river, Uber Leoric in the square of the town he ruled; they come for the player as Diablo II's Uber Tristram trio does. The town's own people are gone. Hell Burners (Diablo I's fire men) walk the burning streets."
+     "about": "Uber Diablo waits before the cathedral, the Uber Butcher by the river, Uber Leoric in the square of the town he ruled; they come for the player as Diablo II's Uber Tristram trio does. The town's own people are gone. Hell Burners (Diablo I's fire men) walk the burning streets."
     },
     "monster_level": 83,
-    "engine": "darkening:pandemonium-door (sockets, the random lair once per game, the finale portal)",
-    "names": "The lairs' and the finale's names, and which of Uber Lachdanan and Uber Lazarus drops the cube and which the pyramid, are ours and may be changed.",
-    "changes": "Owner, 2026-12-02: Uber Leoric moved from the Black King's Tomb to the finale in place of Uber Izual; Uber Lachdanan took the tomb and the cube."
+    "engine": "darkening:pandemonium-door (the sockets, whole sets of either game's keys, the random lair once per game, the finale portals) and darkening:cube-gold-keys (Diablo II's cube taking the three gold keys)",
+    "names": "The lairs' and the finales' names, and which of Uber Lachdanan and Uber Lazarus drops the cube and which the pyramid, are ours and may be changed.",
+    "changes": "Owner, 2026-12-02: Uber Leoric moved from the Black King's Tomb to the finale in place of Uber Izual; Uber Lachdanan took the tomb and the cube. Then: the Uber Butcher moved from his lair to the finale in place of Uber Na-Krul; Na-Krul, Izual and Andariel became the alternate fight, opened through Uber Horazon and two more; key sets cross over with Diablo II's.",
+    "alternate": {
+     "bosses": [
+      [
+       "Uber Izual",
+       "ubermephisto"
+      ],
+      [
+       "Uber Andariel",
+       "uberdiablo"
+      ],
+      [
+       "Uber Na-Krul",
+       "uberbaal"
+      ]
+     ],
+     "opened_by": [
+      {
+       "boss": "Uber Horazon",
+       "area": "Horazon's Hall (Diablo I's unused levels\\l1data\\rnd1.dun: a hall with a stone circle in the middle)",
+       "drops": "(still to be chosen)",
+       "anchor": "uberandariel"
+      },
+      {
+       "boss": "(still to be chosen: a Hellfire or restored cut unique)"
+      },
+      {
+       "boss": "(still to be chosen: a Hellfire or restored cut unique)"
+      }
+     ],
+     "open": "how the alternate minis' way is opened, where the alternate fight stands, its reward, and the pieces' pictures are still to be decided; the order of bosses across both fights may change (owner, 2026-12-02)."
+    }
    },
    "repeatable_about": "The event repeats in every game, as Diablo II's Pandemonium does; the quests around it stay done."
   },
