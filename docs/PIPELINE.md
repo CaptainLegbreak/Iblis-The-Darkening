@@ -564,8 +564,9 @@ player's machine; nothing it produces is committed (README, "No game files").
        underground temple (Crypt tiles, no monsters) unearthed in Tristram's graveyard once the character has killed
        both Na-Krul and Diablo on Hell difficulty (darkening:unearth): Uber Horazon (in Diablo I's unused hall with a stone circle,
        rnd1.dun), Uber Fleshdoom or Uber Defiler, whose major keys (pictures 2, 3 and 49: the Crimson Scroll,
-       the Azure Scroll, the Scrap of Hide) open the alternate fight, Uber Izual, Uber Andariel and Uber Na-Krul;
-       its reward and place are still open. The Übers keep Diablo I's art and ways of fighting and take Diablo II's
+       the Azure Scroll, the Scrap of Hide) open the alternate fight in the Burning Prison (Na-Krul's
+       prison from the Crypt, larger and on fire): Uber Izual, Uber Andariel and Uber Na-Krul; Uber Na-Krul drops the
+       Cornerstone Fragment. The Übers keep Diablo I's art and ways of fighting and take Diablo II's
        Ubers' values (a cut-quest monster's "anchor"), all level 110, 660,000 HP in Hell. The names are ours. The cube
        recipes are engine hooks (darkening:uber-portals, darkening:cube-gold-keys). The Butcher's old chamber is now
        the cut quest alone, fully restored in every difficulty: the red portal and a short fight (Night Clan goat men
