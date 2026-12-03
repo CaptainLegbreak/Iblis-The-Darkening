@@ -247,7 +247,17 @@
     "quest_progress": "kept",
     "quest_progress_about": "Quests do not run fresh in each game (owner, 2026-12-02): a character's quest progress is kept from game to game, per difficulty, as Diablo II and Diablo I's own saves keep it. A finished quest stays finished, its reward is given once, and the townsfolk's talk moves on.",
     "bosses": "respawn",
-    "bosses_about": "Bosses come back in every new game, quest done or not, as Diablo II's do (owner, 2026-12-02): the Butcher, the Skeleton King, Gharbad, Zhar, the Warlord of Blood, Lazarus, Diablo and the rest, the cut quests' bosses included. A respawned boss drops as a boss (and, on Hell difficulty, the Uber Butcher event's key it carries); a finished quest's own reward is not given again. Not the ones who die at peace or leave: Lachdanan after his Elixir, Tremain."
+    "bosses_about": "Bosses come back in every new game, quest done or not, as Diablo II's do (owner, 2026-12-02): the Butcher, the Skeleton King, Gharbad, Zhar, the Warlord of Blood, Lazarus, Diablo and the rest, the cut quests' bosses included. A respawned boss drops as a boss (and, on Hell difficulty, the Uber Butcher event's key it carries); a finished quest's own reward is not given again. Not the ones who die at peace or leave: Lachdanan after his Elixir, Tremain.",
+    "nemesis": {
+      "monster": "The Butcher",
+      "chance": "1 in 400 per dungeon level",
+      "when": "after Diablo I's Butcher quest is done; at most once per game",
+      "where": "any dungeon level, not the town and not a quest's own level",
+      "level": "the level he appears on, as its area level plus the bosses' level bonus",
+      "line": "sfx\\monsters\\butcher.wav, when he first sees the player, as in Diablo I",
+      "engine": "darkening:nemesis"
+    },
+    "nemesis_about": "The Butcher as a nemesis (owner, 2026-12-02): very rarely he turns up on a dungeon level of his own accord, to catch the player off guard, and drops as a boss. The chance (1 in 400 levels) is ours, to be tuned in play."
   },
   "assets": {
     "about": "Where tools/pack_assets.py puts the converted files: item pictures and drop animations where Diablo II reads items (data/global/items/, as the tables' darkening\\inv and darkening\\flp), sounds where it reads sfx (data/global/sfx/, as sounds.txt's darkening\\sfx and, for Diablo I's monsters, whose sounds sit beside their art, darkening\\monsters), and Diablo I's own art and media under data/global/darkening/, found through darkening/art.json and media.json.",

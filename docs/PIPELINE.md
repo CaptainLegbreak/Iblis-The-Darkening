@@ -555,13 +555,16 @@ player's machine; nothing it produces is committed (README, "No game files").
        replace its boss: Red Vex and Black Jade still stand by Lazarus, and the Übers are fought only in their own
        arenas (Diablo I's unused blood-floored rnd6.dun, copies of the Skeleton King's and Lazarus's lairs). Key sets
        cross over with Diablo II's (Terror, Hate, Destruction in Tristram; the gold keys in Harrogath), whole sets
-       only. An alternate fight, Uber Izual, Uber Andariel and Uber Na-Krul, opens through a second trio, Uber Horazon
-       (in Diablo I's unused hall with a stone circle, rnd1.dun), Uber Fleshdoom and Uber Defiler; how its portals
-       open and its reward are still open. The Übers keep Diablo I's art and ways of fighting and take Diablo II's
+       only. An alternate track works the same way with keys of its own: Hellfire's bosses (the Hork Demon, the Defiler,
+       Na-Krul) drop its minor keys; cubed in Tristram they open Uber Horazon (in Diablo I's unused hall with a stone
+       circle, rnd1.dun), Uber Fleshdoom or Uber Defiler, whose major keys (pictures 16, 41, 42) open the alternate
+       fight, Uber Izual, Uber Andariel and Uber Na-Krul; its reward and place are still open. The Übers keep Diablo I's art and ways of fighting and take Diablo II's
        Ubers' values (a cut-quest monster's "anchor"), all level 110, 660,000 HP in Hell. The names are ours. The cube
        recipes are engine hooks (darkening:uber-portals, darkening:cube-gold-keys). The Butcher's old chamber is now
-       the cut quest alone: Hell only, the red portal and a short fight (Night Clan goat men and archers with Black
-       Death zombies); what it gives is still open.
+       the cut quest alone, fully restored in every difficulty: the red portal and a short fight (Night Clan goat men
+       and archers with Black Death zombies); what it gives is still open. The Butcher is also a nemesis (pack.json
+       game_rules): very rarely, 1 in 400 dungeon levels once his quest is done, he turns up unannounced at the
+       level's strength (darkening:nemesis).
        The errands (2026-12-02), from the transcribed lines: eighteen, each with a start, a reminder and a closing line;
        where a line leaves the thing unnamed ('the right weapon'), the quest log names one at the player's depth (ours).
        Griswold steps weapons and armour up a tier and maxes an enchantment; Pepin's Clearwater gives an elixir; Wirt's
