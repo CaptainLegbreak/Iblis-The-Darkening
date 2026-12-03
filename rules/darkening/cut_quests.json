@@ -753,7 +753,7 @@
    "tileset": "crypt",
    "dlvl": 24,
    "quest": "Q_UBERS",
-   "use": "Ours (owner, 2026-12-02): the Hellfire track's final fight, through the portal the three Hellfire major keys open in the Sunken Temple. Na-Krul's prison from the bottom of Hellfire's Crypt (its set piece, the room he was sealed in), made larger and set on fire: Diablo I's flames over Hellfire's Crypt tiles, under a fire palette of our own, as Burning Tristram is the town on fire. The set piece's file name is to be checked against hellfire.mpq when the map is built. Its name is ours."
+   "use": "Ours (owner, 2026-12-02): the Hellfire track's final fight, through the portal the three Hellfire major keys open in the Sunken Temple. Na-Krul's prison from the bottom of Hellfire's Crypt (its set piece, the room he was sealed in), made larger and set on fire: Diablo I's flames over Hellfire's Crypt tiles, under a fire palette of our own, as Burning Tristram is the town on fire. Hellfire ships no map file for it (checked 2026-12-03: hellfire.mpq's Crypt has no .dun files at all); its generator builds Na-Krul's room from a layout inside hellfire.exe, so the Burning Prison is built from that layout, read from the player's own program at build time as the interface text is. Its name is ours."
   }
  ],
  "quests": [
