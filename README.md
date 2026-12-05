@@ -49,6 +49,11 @@ Leave out the Hellfire archives if you don't have Hellfire. Pillow is needed.
 with the four classes, patch tables (`patches/base/`), `strings/darkening.json`, and `deferred.txt` listing the
 rows that wait on a step of the engine framework (Iblis-Engine `docs/DARKENING.md`). `--d2-keys` checks that every
 row is new to Diablo II's tables; `--art` copies the art and sound a `build.py` pack holds.
+With the pack's player art (from `--art`, or `--plrgfx`) the four classes become whole-sprite players drawn from
+Diablo I's own figures (`tools/player_sprites.py`, engine framework step D2): their own folders (DW, DR, DS, DM),
+one-layer COFs, sets picked by armour weight, weapon and shield, Diablo I's timing and hit frames in
+`animdata/darkening_classes.txt`. `--d2-pal` (Diablo II's `data/global/palette/act1/pal.dat`) gives them Diablo II's
+colours; without the art they are drawn as the Barbarian, Amazon, Sorceress and Assassin.
 
 ## Making the tables (maintainers)
 

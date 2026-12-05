@@ -49,6 +49,43 @@
     "shield_block": {
       "about": "Diablo I shields have no block value of their own (block comes from class, level and dexterity). A shield takes its Diablo II namesake's block, or this default.",
       "default": 20
+    },
+    "armour_weight": {
+      "about": "Diablo I's body armour types (devilution itemdat.cpp: ITYPE_LARMOR, ITYPE_MARMOR, ITYPE_HARMOR), which pick a player's light, medium or heavy sprite set; written to armor.txt's Torso column (0 lit, 1 med, 2 hvy) for the whole-sprite classes (Iblis-Engine docs/DARKENING.md, D2).",
+      "light": [
+        "Cape",
+        "Rags",
+        "Cloak",
+        "Robe",
+        "Quilted Armor",
+        "Leather Armor",
+        "Hard Leather Armor",
+        "Studded Leather Armor"
+      ],
+      "medium": [
+        "Ring Mail",
+        "Chain Mail",
+        "Scale Mail",
+        "Splint Mail",
+        "Arkaine's Valor"
+      ],
+      "heavy": [
+        "Breast Plate",
+        "Plate Mail",
+        "Field Plate",
+        "Gothic Plate",
+        "Full Plate Mail",
+        "Bovine Plate"
+      ]
+    },
+    "weapon_class": {
+      "about": "Diablo II weapon classes for the Darkening's weapon types, so a whole-sprite class's animation names the Diablo I set: swords 1hs (Diablo I s, d with a shield), maces and clubs 1ht (m, h), axes 2hs (a), staves stf (t), bows bow (b); bare hands are hth (n, u).",
+      "swor": "1hs",
+      "mace": "1ht",
+      "club": "1ht",
+      "axe": "2hs",
+      "staf": "stf",
+      "bow": "bow"
     }
   },
   "affixes": {
@@ -715,7 +752,7 @@
     }
   },
   "naming": {
-    "about": "Uniques that share a Diablo II unique's name get a marker so the two are never confused: 'Heirloom' (owner, 2026-11-30) \u2014 Heirloom Windforce, Heirloom The Grandfather, Heirloom Harlequin Crest... Normal items keep their usual names (owner, 2026-11-30): a Short Sword is a Short Sword. 'apply_to' can also list 'bases'. The aliases are used to find a base's Diablo II namesake (for tiers and d2Match).",
+    "about": "Uniques that share a Diablo II unique's name get a marker so the two are never confused: 'Heirloom' (owner, 2026-11-30) — Heirloom Windforce, Heirloom The Grandfather, Heirloom Harlequin Crest... Normal items keep their usual names (owner, 2026-11-30): a Short Sword is a Short Sword. 'apply_to' can also list 'bases'. The aliases are used to find a base's Diablo II namesake (for tiers and d2Match).",
     "marker": "Heirloom",
     "format": "{marker} {name}",
     "aliases": {
