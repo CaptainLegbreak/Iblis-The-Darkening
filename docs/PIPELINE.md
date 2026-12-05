@@ -714,6 +714,10 @@ strings (this replaces keeping them only in the owner's work folder).
    the screens themselves are engine work, drawn from the converted interface art (`tools/convert_ui.py`).
 5. **Resolution: decided (owner, 2026-11-30).** Fixed and adjustable, as in DevilutionX and Iblis Engine: the
    player picks the resolution, as for the rest of the game.
+7. **Not a new act (owner, 2026-12-05).** "diablo 1 won't be a new act if the code doesn't need it to be. it can
+   have its own quest trackers and menu and such. maybe a separate quest tab for darkening quests." The
+   Darkening's places are reached by a way in from Diablo II and sit outside the act chain, with their own quests,
+   menus and quest-log tab. The engine framework for it, in build order: Iblis-Engine `docs/DARKENING.md`.
 
 ## What the owner's files hold (step 1, 2026-11-30)
 
