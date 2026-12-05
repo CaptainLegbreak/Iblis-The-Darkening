@@ -43,6 +43,13 @@ Convert your own files' art and sound, then build the pack from `mod/`:
 
 Leave out the Hellfire archives if you don't have Hellfire. Pillow is needed.
 
+## The pack for Iblis Engine's mod loader
+
+`tools/engine_pack.py` writes the mod as Iblis Engine loads it (Iblis-Engine `docs/MODDING.md`): `manifest.json`
+with the four classes, patch tables (`patches/base/`), `strings/darkening.json`, and `deferred.txt` listing the
+rows that wait on a step of the engine framework (Iblis-Engine `docs/DARKENING.md`). `--d2-keys` checks that every
+row is new to Diablo II's tables; `--art` copies the art and sound a `build.py` pack holds.
+
 ## Making the tables (maintainers)
 
 The tables in `mod/` were first made from the owner's copies of Diablo I and Hellfire by the steps below, then frozen
