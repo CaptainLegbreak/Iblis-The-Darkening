@@ -46,7 +46,7 @@ HELD = {
     "skills": "D7: Diablo I's spells as named behaviours",
     "skilldesc": "D7: with the skills",
 }
-# Diablo II's stock classes the four are drawn and voiced as until they have their own art (framework step D2)
+# Diablo II's stock classes the four are voiced as, and drawn as when the pack has no art
 BASE = {"Warrior": ("barbarian", "BA"), "Rogue": ("amazon", "AM"), "Sorcerer": ("sorceress", "SO"),
         "Monk": ("assassin", "AI")}
 
@@ -71,6 +71,10 @@ def main():
     ap.add_argument("--mod", default=os.path.join(ROOT, "mod"))
     ap.add_argument("--out", default="out/engine/iblis-darkening")
     ap.add_argument("--art", help="a pack built by tools/build.py, to copy its art and sound from")
+    ap.add_argument("--plrgfx", help="the pack's converted Diablo I player art (default: <art>/data/global/"
+                    "darkening/art/plrgfx); with it the four are whole-sprite classes (tools/player_sprites.py)")
+    ap.add_argument("--d2-pal", help="Diablo II's data/global/palette/act1/pal.dat (the player's own), to give the "
+                    "whole-sprite classes Diablo II's colours")
     ap.add_argument("--d2-keys", help="JSON {table: [key column, [Diablo II keys]]} to check new keys against")
     a = ap.parse_args()
     old = json.load(open(os.path.join(a.mod, "manifest.json"), encoding="utf-8"))
@@ -82,6 +86,10 @@ def main():
     if os.path.isdir(a.out):
         shutil.rmtree(a.out)
     strings, deferred, report = {}, [], []
+    plrgfx = a.plrgfx or (a.art and os.path.join(a.art, "data", "global", "darkening", "art", "plrgfx"))
+    sprites = bool(plrgfx and os.path.isdir(plrgfx))
+    irules = json.load(open(os.path.join(ROOT, "rules", "items.json"), encoding="utf-8"))["bases"]
+    weight = {n: i for i, k in enumerate(("light", "medium", "heavy")) for n in irules["armour_weight"][k]}
 
     # strings
     with open(os.path.join(a.mod, "darkening", "strings.txt"), encoding="utf-8", newline="") as f:
@@ -99,6 +107,19 @@ def main():
         if table not in KEYS:
             continue
         head, rows = read(os.path.join(excel, fn))
+        if sprites and table == "weapons":
+            # the weapon class names a whole-sprite class's Diablo I set (tools/player_sprites.py)
+            for r in rows:
+                wc = irules["weapon_class"].get(r[head.index("type")], "")
+                r[head.index("wclass")] = r[head.index("2handedwclass")] = wc
+        if sprites and table == "armor":
+            # the body armour's weight picks the light, medium or heavy set
+            dh, drows = read(os.path.join(excel, "armor.darkening.txt"))
+            for r, d in zip(rows, drows):
+                w = weight.get(d[dh.index("d1Name")])
+                if r[head.index("type")] == "tors" and w is not None:
+                    for col in ("Torso", "Legs", "rArm", "lArm", "rSPad", "lSPad"):
+                        r[head.index(col)] = str(w)
         key = KEYS[table]
         ki = head.index(key)
         out, seen = [], set()
@@ -137,11 +158,19 @@ def main():
               [ohead[j] for j in keep], [[r[j] for j in keep] for r in out])
         report.append("%s\t%d rows" % (table, len(out)))
 
-    # the classes' animation token rows, until their own art (framework step D2)
+    # the classes' animation tokens: their own whole-sprite folders, or the stock classes' without the art
     head, rows = read(os.path.join(excel, "playerclass.txt"))
     names = [r[head.index("Player Class")] for r in rows]
+    tokens = {n: BASE[n][1] for n in names}
+    if sprites:
+        sys.path.insert(0, HERE)
+        import player_sprites
+        sys.argv = ["player_sprites.py", plrgfx, a.out]
+        if a.d2_pal:
+            sys.argv += ["--d1-pal", os.path.join(plrgfx, "..", "pal", "levels_towndata_town.dat"), "--d2-pal", a.d2_pal]
+        tokens = player_sprites.main()
     write(os.path.join(a.out, "patches", "base", "plrtype.patch.txt"), ["Name", "Token"],
-          [[n, BASE[n][1]] for n in names])
+          [[n, tokens[n]] for n in names])
 
     # the skill tab names, from the Darkening's own playerclass columns
     ph, prow = read(os.path.join(excel, "playerclass.darkening.txt"))
@@ -153,7 +182,11 @@ def main():
             k = "darkening:tab:%s:%d" % (d["name"].lower(), t)
             strings[k] = d["tree%dStr" % t]
             tabs.append(k)
-        classes.append({"name": d["name"], "base": BASE[d["name"]][0], "skillTabs": tabs})
+        c = {"name": d["name"], "base": BASE[d["name"]][0], "skillTabs": tabs}
+        if sprites:
+            c["sprite"] = "whole"
+            c["art"] = {"token": tokens[d["name"]]}
+        classes.append(c)
     order = {n: i for i, n in enumerate(names)}
     classes.sort(key=lambda c: order[c["name"]])
 
