@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""Diablo I's levels for Iblis Engine's Diablo I tile layer (Iblis-Engine docs/DARKENING.md, step D4; docs/MODDING.md,
+"Diablo I tile layer").
+
+    python tools/d1_levels.py LEVELS OUT --d2-pal PAL.DAT
+
+LEVELS is a pack's converted level folder (data/global/darkening/art/levels from tools/build.py: each tileset's
+CEL, MIN, SOL and PAL, and the fixed layouts as level JSON from convert_levels.py). OUT is the engine mod folder.
+For each level it carries (LEVELS_DONE below) it writes:
+
+- data/global/darkening/tiles/<tileset>_floor.dc6 and <tileset>_upper.dc6: every pillar of the tileset, frame n
+  being pillar n, split where Diablo I splits its drawing: the bottom 32 rows (the floor, drawn under everything)
+  and the rest (drawn in depth order with the units). Each frame is cropped to its pixels; its offsets place it
+  from the bottom corner of its square. Colours are mapped from the tileset's palette to the nearest of Diablo II's
+  Act I palette (the player's own pal.dat), index 0 never chosen: Diablo I's own per-tileset colours wait on the
+  engine's per-level palettes (docs/DARKENING.md).
+- data/global/darkening/levels/<name>.d1lvl: the square grid, "D1LV", version 1, width, height (uint32 each),
+  then width x height pillar numbers (uint16, 0xFFFF for none) and the squares' SOL bytes, rows top first.
+- data/global/tiles/darkening/<name>.ds1: a preset map of the level's size in Diablo II tiles (5 sub-tiles, 2.5
+  squares), every cell one plain floor of the level type: it gives Diablo II's map generator the level's rooms; the
+  engine draws the pillars over it and sets the collision from SOL.
+
+and returns the levels.txt, lvlprest.txt rows and manifest places for engine_pack.py.
+"""
+import json
+import os
+import struct
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import d1gfx  # noqa: E402
+import dc6  # noqa: E402
+
+# name: (level JSON, tileset folder, palette, levels.txt Name, shown name, Diablo II level its way in stands in)
+LEVELS_DONE = {
+    "oldtristram": ("town/old_tristram.json", "town", "town/town.pal", "Darkening - Old Tristram", "Old Tristram",
+                    "Act 1 - Town"),
+}
+# levels.txt fields of a place drawn by the tile layer: a preset (DrlgType 2) outdoors in Act I, on Act I
+# Tristram's level type (11) for the plain floor under the pillars, no monsters, no entry tile (Position 0: a portal
+# lands in the middle), each at its own place in the act's world (OffsetX), away from Diablo II's levels
+LEVEL_FIELDS = {
+    "Pal": 0, "Act": 0, "Layer": 25, "OffsetY": 1000, "Depend": 0, "Teleport": 1, "Rain": 1, "Mud": 0, "NoPer": 0,
+    "LOSDraw": 0, "FloorFilter": 1, "BlankScreen": 1, "DrawEdges": 1, "IsInside": 0, "DrlgType": 2, "LevelType": 11,
+    "SubType": -1, "SubTheme": -1, "SubWaypoint": -1, "SubShrine": -1, "Intensity": 0, "Red": 0, "Green": 0,
+    "Blue": 0, "Portal": 0, "Position": 0, "SaveMonsters": 1, "Quest": 0, "WarpDist": 2025, "MonLvl1": 1,
+    "MonLvl2": 1, "MonLvl3": 1, "MonLvl1Ex": 1, "MonLvl2Ex": 1, "MonLvl3Ex": 1, "NumMon": 0, "Themes": 0,
+    "SoundEnv": 3, "Waypoint": 255, "EntryFile": "A1L39",
+}
+LEVEL_FIELDS.update({"Vis%d" % i: 0 for i in range(8)})
+LEVEL_FIELDS.update({"Warp%d" % i: -1 for i in range(8)})
+LEVEL_FIELDS.update({"ObjGrp%d" % i: 0 for i in range(8)})
+LEVEL_FIELDS.update({"ObjPrb%d" % i: 0 for i in range(8)})
+for _k in ("MonDen", "MonUMin", "MonUMax"):
+    for _s in ("", "(N)", "(H)"):
+        LEVEL_FIELDS[_k + _s] = 0
+
+
+def remap_table(d1_pal, d2_pal):
+    a, b = open(d1_pal, "rb").read(768), open(d2_pal, "rb").read(768)
+    # Diablo I's .pal is RGB; Diablo II's pal.dat is BGR
+    d1 = [tuple(a[i * 3:i * 3 + 3]) for i in range(256)]
+    d2 = [(b[i * 3 + 2], b[i * 3 + 1], b[i * 3]) for i in range(256)]
+    return [min(range(1, 256), key=lambda j: sum((x - y) ** 2 for x, y in zip(c, d2[j]))) for c in d1]
+
+
+def crop(rows, w, h, bottom):
+    """rows top first -> (frame, ox, oy) with the frame cropped to its pixels; the image's bottom edge sits
+    `bottom` pixels above the anchor and its centre on it."""
+    ys = [y for y in range(h) if any(c is not None for c in rows[y])]
+    if not ys:
+        return (1, 1, [[None]]), 0, 0
+    xs = [x for y in ys for x in range(w) if rows[y][x] is not None]
+    x0, x1, y0, y1 = min(xs), max(xs) + 1, ys[0], ys[-1] + 1
+    return (x1 - x0, y1 - y0, [r[x0:x1] for r in rows[y0:y1]]), x0 - w // 2, -bottom - (h - y1)
+
+
+def tileset_dc6(levels, tileset, table, out):
+    tdir = os.path.join(levels, tileset)
+    cel = open(os.path.join(tdir, tileset + ".cel"), "rb").read()
+    mn = open(os.path.join(tdir, tileset + ".min"), "rb").read()
+    blocks = 16 if tileset in ("town", "l1", "l2", "l5", "l6") else 10
+    rend = d1gfx.PillarRenderer(cel, mn, blocks)
+    floors, uppers, foffs, uoffs = [], [], [], []
+    for i in range(len(rend.pillars)):
+        h, img = rend.pillar(i)
+        img = [[None if c is None else table[c] for c in row] for row in img]
+        f, ox, oy = crop(img[h - 32:], 64, 32, 0)
+        floors.append(f)
+        foffs.append((ox, oy))
+        u, ox, oy = crop(img[:h - 32], 64, h - 32, 32)
+        uppers.append(u)
+        uoffs.append((ox, oy))
+    os.makedirs(os.path.join(out, "data", "global", "darkening", "tiles"), exist_ok=True)
+    for name, frames, offs in (("floor", floors, foffs), ("upper", uppers, uoffs)):
+        it = iter(offs)
+        data = dc6.write([frames], lambda w, h: next(it))
+        open(os.path.join(out, "data", "global", "darkening", "tiles", "%s_%s.dc6" % (tileset, name)), "wb").write(data)
+    return len(rend.pillars)
+
+
+def write_ds1(path, w_tiles, h_tiles):
+    w, h = w_tiles + 1, h_tiles + 1
+    head = struct.pack("<8i", 18, w - 1, h - 1, 0, 0, 0, 1, 1)   # version, size, act, tag type, files, walls, floors
+    empty = b"\0" * (4 * w * h)
+    # every cell a floor (Diablo II builds a preset's rooms where it has floors): the level type's main 5, sub 0
+    # (Tristram's grass, the cell value its own map uses most), under the pillars, which cover it
+    floor = struct.pack("<I", 0x5000C2) * (w * h)
+    body = empty + empty + floor + empty                                     # wall, orientation, floor, shadow
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    open(path, "wb").write(head + body + struct.pack("<2i", 0, 0))          # no objects, no paths
+
+
+def main(levels, out, d2_pal):
+    """-> (levels rows, lvlprest rows, places)."""
+    level_rows, preset_rows, places, done = [], [], [], {}
+    for name, (lj, tileset, pal, row_name, shown, way_from) in LEVELS_DONE.items():
+        table = remap_table(os.path.join(levels, pal), d2_pal)
+        if tileset not in done:
+            done[tileset] = tileset_dc6(levels, tileset, table, out)
+        level = json.load(open(os.path.join(levels, lj)))
+        sq = level["squares"]
+        P, S = sq["pillars"], sq["sol"]
+        cells = [(x, y) for y in range(sq["height"]) for x in range(sq["width"]) if P[y][x] >= 0]
+        w = max(x for x, _ in cells) + 1
+        h = max(y for _, y in cells) + 1
+        grid = struct.pack("<%dH" % (w * h), *[P[y][x] if P[y][x] >= 0 else 0xFFFF for y in range(h) for x in range(w)])
+        sol = bytes(S[y][x] & 0xFF if P[y][x] >= 0 else 0 for y in range(h) for x in range(w))
+        os.makedirs(os.path.join(out, "data", "global", "darkening", "levels"), exist_ok=True)
+        open(os.path.join(out, "data", "global", "darkening", "levels", name + ".d1lvl"), "wb").write(
+            b"D1LV" + struct.pack("<3I", 1, w, h) + grid + sol)
+        tiles_w, tiles_h = -(-2 * w // 5), -(-2 * h // 5)
+        write_ds1(os.path.join(out, "data", "global", "tiles", "darkening", name + ".ds1"), tiles_w, tiles_h)
+        row = dict(LEVEL_FIELDS)
+        row.update({"Name": row_name, "Id": "", "OffsetX": 6000 + 300 * len(level_rows), "SizeX": tiles_w,
+                    "SizeY": tiles_h, "SizeX(N)": tiles_w, "SizeY(N)": tiles_h, "SizeX(H)": tiles_w,
+                    "SizeY(H)": tiles_h, "LevelName": shown, "LevelWarp": shown})
+        level_rows.append(row)
+        preset_rows.append({"Name": row_name, "Def": "", "LevelId": row_name, "Populate": 0, "Logicals": 0,
+                            "Outdoors": 1, "Animate": 0, "KillEdge": 0, "FillBlanks": 0, "SizeX": 0, "SizeY": 0,
+                            "AutoMap": 0, "Scan": 0, "Pops": 0, "PopPad": 0, "Files": 1,
+                            "File1": "Darkening\\%s.ds1" % name, "File2": 0, "File3": 0, "File4": 0,
+                            "File5": 0, "File6": 0, "Dt1Mask": 63, "Expansion": 0})   # the level type's tiles, as Tristram's
+        places.append({"level": row_name, "from": way_from, "way": "portal", "town": True,
+                       "d1": {"map": "data\\global\\darkening\\levels\\%s.d1lvl" % name,
+                              "floors": "data\\global\\darkening\\tiles\\%s_floor" % tileset,
+                              "pillars": "data\\global\\darkening\\tiles\\%s_upper" % tileset}})
+        print("%s: %d x %d squares (%d x %d tiles), tileset %s with %d pillars" % (name, w, h, tiles_w, tiles_h,
+                                                                                   tileset, done[tileset]))
+    return level_rows, preset_rows, places
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 5 or sys.argv[3] != "--d2-pal":
+        sys.exit(__doc__)
+    main(sys.argv[1], sys.argv[2], sys.argv[4])

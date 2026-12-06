@@ -201,6 +201,20 @@ def main():
         deferred.append("%s\t(all rows)\tadds Diablo I items to Diablo II's drops: needs Diablo II's own rows "
                         "to find each drop's free slot" % t)
 
+    # Diablo I's levels on the engine's Diablo I tile layer (tools/d1_levels.py): with the pack's level art and
+    # Diablo II's palette
+    places = []
+    d1levels = a.art and os.path.join(a.art, "data", "global", "darkening", "art", "levels")
+    if d1levels and os.path.isdir(d1levels) and a.d2_pal:
+        sys.path.insert(0, HERE)
+        import d1_levels
+        lrows, prows, places = d1_levels.main(d1levels, a.out, a.d2_pal)
+        for table, rows in (("levels", lrows), ("lvlprest", prows)):
+            cols = ["Name"] + sorted({k for r in rows for k in r if k != "Name"})
+            write(os.path.join(a.out, "patches", "base", "%s.patch.txt" % table), cols,
+                  [[str(r.get(c, "")) for c in cols] for r in rows])
+            report.append("%s\t%d rows (Diablo I tile layer)" % (table, len(rows)))
+
     os.makedirs(os.path.join(a.out, "strings"), exist_ok=True)
     json.dump(strings, open(os.path.join(a.out, "strings", "darkening.json"), "w", encoding="utf-8"),
               ensure_ascii=False, indent=0, sort_keys=True)
@@ -212,6 +226,8 @@ def main():
         "kind": "gameplay",
         "classes": classes,
     }
+    if places:
+        manifest["places"] = places
     json.dump(manifest, open(os.path.join(a.out, "manifest.json"), "w", encoding="utf-8"), indent=2,
               ensure_ascii=False)
     open(os.path.join(a.out, "deferred.txt"), "w", encoding="utf-8").write(
