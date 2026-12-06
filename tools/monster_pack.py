@@ -20,7 +20,9 @@ monstats2.txt row zombie1), with the Darkening's numbers over them:
 - monstats2.txt: a row per token (darkening_<folder>), torso only, the modes above, 8 directions, its size;
 - monstats.txt: the Darkening's rows (mod/excel/monstats.txt) made whole: Code, MonStatsEx, AI (d1<ai>, a monai.txt
   row each, the Darkening's native AI by that name), the template's other fields where the Darkening has none;
-- monai.txt: a row per Diablo I AI.
+- monai.txt: a row per Diablo I AI;
+- for monsters that fire a missile (tools/missile_pack.py): the attack graphic again as A2, MissA2 or MissS1, the
+  mode's damage and element, and missiles.txt rows with the missiles' art.
 
 Not yet: Diablo I's colour variants (TRN; each variant shows the base colours), the monsters' sounds (monsounds).
 """
@@ -33,6 +35,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import player_sprites as ps  # noqa: E402
+import missile_pack  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MONSTDAT = os.path.join(HERE, "..", "native", "devilution", "Source", "monstdat.cpp")
@@ -45,9 +48,35 @@ FIELDS = ["width", "mImage", "GraphicType", "has_special", "sndfile", "snd_speci
           "mHit", "mAFNum", "mMinDamage", "mMaxDamage", "mHit2", "mAFNum2"]
 
 
-def monsterdata():
-    """-> [dict] Diablo's (Hellfire's) monsterdata, in order."""
-    text = open(MONSTDAT, encoding="latin-1").read()
+def preprocess(text, defined=("HELLFIRE",)):
+    """text with the #ifdef/#ifndef/#else/#endif branches taken as with these names defined (others undefined)."""
+    out, stack = [], []
+    for line in text.split("\n"):
+        t = line.strip()
+        if t.startswith("#ifdef") or t.startswith("#ifndef"):
+            name = t.split()[1]
+            on = (name in defined) == t.startswith("#ifdef")
+            stack.append(on and all(stack))
+            continue
+        if t.startswith("#if"):
+            stack.append(all(stack))
+            continue
+        if t.startswith("#else"):
+            outer = all(stack[:-1])
+            stack[-1] = outer and not stack[-1]
+            continue
+        if t.startswith("#endif"):
+            stack.pop()
+            continue
+        if all(stack):
+            out.append(line)
+    return "\n".join(out)
+
+
+def monsterdata(text=None):
+    """-> [dict] Diablo's monsterdata, in order (text: monstdat.cpp, already preprocessed; default the file as it
+    is, both branches of each #ifdef)."""
+    text = text if text is not None else open(MONSTDAT, encoding="latin-1").read()
     body = text[text.index("MonsterData monsterdata[]"):]
     body = body[:body.index("\n};")]
     rows = []
@@ -90,6 +119,25 @@ def monsterdata():
     return rows
 
 
+def uniques():
+    """-> {name: (its monster type's name, AI, intelligence)} of Hellfire's unique monsters (UniqMonst)."""
+    enums = preprocess(open(os.path.join(HERE, "..", "native", "devilution", "enums.h"), encoding="latin-1").read())
+    body = enums[enums.index("enum _monster_id"):]
+    body = body[body.index("{") + 1:body.index("}")]
+    mt = [w.strip().split("=")[0].strip() for w in body.split(",")]
+    mt = [w for w in mt if w.startswith("MT_")]
+    text = preprocess(open(MONSTDAT, encoding="latin-1").read())
+    names = [d["mName"] for d in monsterdata(text)]
+    body = text[text.index("UniqMonstStruct UniqMonst[]"):]
+    body = body[:body.index("\n};")]
+    out = {}
+    for line in body.split("\n"):
+        m = re.match(r'\s*\{\s*(MT_\w+),\s*"([^"]+)",\s*"?[^,]*"?,\s*-?\d+,\s*-?\d+,\s*(AI_\w+),\s*(\d+)', line)
+        if m and m.group(1) in mt:
+            out[m.group(2)] = (names[mt.index(m.group(1))], m.group(3), int(m.group(4)))
+    return out
+
+
 def read_table(text):
     rows = list(csv.reader(io.StringIO(text), delimiter="\t"))
     return rows[0], [r for r in rows[1:] if r and r[0]]
@@ -114,9 +162,26 @@ def main(art, out, d2_tables, table, report):
     m2_template = next(r for r in m2_rows if r[0] == "zombie1")
     ms_template = next(r for r in ms_rows if r[0] == "zombie1")
 
+    # the graphics of monsters whose ranged attack uses their attack animation in Diablo II's A2 (missile_pack.py)
+    need_a2 = set()
+    md_hf = monsterdata(preprocess(open(MONSTDAT, encoding="latin-1").read()))   # as the native code has it
+    hf_by_name = {}   # name, and "name (n)" for the n-th of that name (Diablo's goatman archers share the names)
+    for d in md_hf:
+        k, n = d["mName"], 1
+        while k in hf_by_name:
+            n += 1
+            k = "%s (%d)" % (d["mName"], n)
+        hf_by_name[k] = d
+    for d in md + md_hf:
+        spec = missile_pack.ranged(d["mAi"], d["mInt"] if isinstance(d["mInt"], int) else 0, d["mName"])
+        if spec and spec[0] == "A2":
+            need_a2.add(d["GraphicType"])
+    uniq = uniques()
+
     graphics = {}   # GraphicType -> (token, monstats2 Id, monsterdata row)
     records, written = [], 0
     m2_out = []
+    m2_modes = {}
     for d in md:
         g = d["GraphicType"]
         if g in graphics:
@@ -132,7 +197,7 @@ def main(art, out, d2_tables, table, report):
             else "darkening_%s_%s" % (folder, prefix)
         graphics[g] = (tk, m2id, d)
         modes = {}
-        for mode, ix, letter, hit_field in MODES:
+        for mode, ix, letter, hit_field in MODES + ([("A2", 2, "a", "mAFNum")] if g in need_a2 else []):
             path = os.path.join(src, prefix + letter + ".dc6")
             if not os.path.exists(path) or (mode == "S1" and not d["has_special"]):
                 continue
@@ -182,6 +247,7 @@ def main(art, out, d2_tables, table, report):
             row["m" + mode] = "1" if have else ""
             row["d" + mode] = "8" if have else ""
         row["ResurrectMode"] = "NU"
+        m2_modes[m2id] = tuple(modes)
         m2_out.append([row.get(c, "") for c in m2_head])
     print("monsters: %d graphics as tokens, %d sprite files" % (len(graphics), written))
 
@@ -190,7 +256,7 @@ def main(art, out, d2_tables, table, report):
     ext_head, ext_rows = read_table(open(os.path.join(HERE, "..", "mod", "excel", "monstats.darkening.txt"),
                                          encoding="latin-1").read())
     ext = {r[0]: dict(zip(ext_head, r)) for r in ext_rows}
-    ms_out, ais, ids = [], {}, []
+    ms_out, ais, ids, missiles_used = [], {}, [], set()
     for r in dk_rows:
         dk = dict(zip(dk_head, r + [""] * (len(dk_head) - len(r))))
         name = dk["Id"][len("darkening:"):] if dk["Id"].startswith("darkening:") else dk["Id"]
@@ -215,6 +281,24 @@ def main(art, out, d2_tables, table, report):
                     "aip1": "", "aip1(N)": "", "aip1(H)": "", "aip2": "", "aip2(N)": "", "aip2(H)": "", "aip4": "",
                     "aip4(N)": "", "aip4(H)": "", "Velocity": "1" if ai == "d1zombie" else "3", "Run": "5",
                     "DescStr": ""})
+        # its missile (missile_pack.py): the mode it fires in, the missile, its damage there
+        if name in hf_by_name or base in hf_by_name or mi is not None:
+            dd = hf_by_name.get(name) or hf_by_name.get(base) or md[mi]
+            mname, ai_e, mint = dd["mName"], dd["mAi"], dd["mInt"]
+        else:
+            mname, ai_e, mint = uniq.get(name, (None, None, 0))
+        spec = missile_pack.ranged(ai_e, mint if isinstance(mint, int) else 0, mname) if ai_e else None
+        if spec:
+            if spec[0] == "A2" and "A2" not in [m for m in m2_modes.get(m2id, ())]:
+                report.append("monsters: %s fires from A2 but its graphics have no A2" % dk["Id"])
+            try:
+                ratio = float(x.get("ratio_damage") or 1)
+            except ValueError:
+                ratio = 1.0
+            slot = next((n for n in (1, 2, 3) if not row.get("El%dMode" % n)), 3)
+            for k, v in missile_pack.monster_columns(spec, dk, ratio).items():
+                row[k.replace("El%d", "El%d" % slot)] = v
+            missiles_used.add(spec[1])
         ms_out.append([row.get(c, "") for c in ms_head])
     monai = [[a] for a in sorted(ais)]
     # for the native code's placement (darkening.monsters): each Darkening row's name, in Diablo's order, and its
@@ -223,4 +307,7 @@ def main(art, out, d2_tables, table, report):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="latin-1", newline="") as f:
         f.write("name\tId\r\n" + "".join("%s\t%s\r\n" % i for i in ids))
-    return (ms_head, ms_out), (m2_head, m2_out), (["AI"], monai), records
+    mis = missile_pack.main(ps, art, out, d2_tables["missiles"], table, report) if "missiles" in d2_tables else None
+    if mis:
+        report.append("missiles: %d monster missiles used (%s)" % (len(missiles_used), ", ".join(sorted(missiles_used))))
+    return (ms_head, ms_out), (m2_head, m2_out), (["AI"], monai), records, mis

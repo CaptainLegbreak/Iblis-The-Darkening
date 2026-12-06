@@ -468,6 +468,10 @@ static int PlaceMonsters(IblisPopulateRequest *pRequest)
 		snprintf(szLine, sizeof(szLine), "monsters of dungeon level %d (game seed %u, difficulty %d): %d placed, %d types, %d with no row",
 		    nLevel, pRequest->nGameSeed, pRequest->nDifficulty, pRequest->nSpawns, nummtypes, nMissing);
 		gpEngine->Log(szLine);
+		std::string sTypes = "  types:";
+		for (int t = 0; t < nummtypes; t++)
+			sTypes += std::string(t ? ", " : " ") + Monsters[t].MData->mName;
+		gpEngine->Log(sTypes.c_str());
 		return 1;
 	} catch (const Fatal &tFatal) {
 		char szLine[320];
@@ -503,19 +507,27 @@ static int MonsterType(const char *szClass, int *pUnique)
 			c = (char)tolower((unsigned char)c);
 		return s;
 	};
-	if (aTypes.empty()) {
-		for (int i = 0; i < NUM_MTYPES; i++)
-			if (monsterdata[i].mName)
-				aTypes.emplace(Lower(monsterdata[i].mName), i);
+	if (aTypes.empty()) {   // a name, and "name (n)" for the n-th type of that name (the goatman archers share theirs)
+		for (int i = 0; i < NUM_MTYPES; i++) {
+			if (!monsterdata[i].mName)
+				continue;
+			std::string sKey = Lower(monsterdata[i].mName);
+			for (int n = 2; aTypes.count(sKey); n++)
+				sKey = Lower(monsterdata[i].mName) + " (" + std::to_string(n) + ")";
+			aTypes.emplace(sKey, i);
+		}
 	}
-	/* the row's name in Diablo: its Id, "darkening:" taken off, a " (n)" too */
+	/* the row's name in Diablo: its Id, "darkening:" taken off; "name (n)" is the n-th of that name */
 	std::string sName = Lower(szClass);
 	if (sName.compare(0, 10, "darkening:") == 0)
 		sName = sName.substr(10);
+	auto it = aTypes.find(sName);
+	if (it != aTypes.end())
+		return it->second;
 	const size_t n = sName.rfind(" (");
 	if (n != std::string::npos && sName.back() == ')')
 		sName = sName.substr(0, n);
-	const auto it = aTypes.find(sName);
+	it = aTypes.find(sName);
 	if (it != aTypes.end())
 		return it->second;
 	for (int u = 0; UniqMonst[u].mtype != -1; u++) {
@@ -672,14 +684,18 @@ static void Think(const IblisMonster *pMonster)
 	}
 	MonsterStruct &m = monster[i];
 	const auto Square = [&](int sq, int origin) { return origin + 2 * sq + 1; };
-	static int nLogged;
-	if (nLogged < 40) {   // the first thinks of a game, for -modlog
+	static int nLogged, nRangedLogged;
+	const bool bRanged = m._mmode == MM_RATTACK || m._mmode == MM_RSPATTACK;
+	if (nLogged < 40 || (bRanged && nRangedLogged++ < 20)) {   // the first thinks of a game (and ranged ones), for -modlog
 		static const char *const kModes[] = { "stands", "walks", "walks", "walks", "attacks", "is hit", "dies", "special attack",
 			"fades in", "fades out", "ranged attack", "special stand", "ranged special", "delays", "charges", "stone", "heals", "talks" };
 		char szLine[200];
-		snprintf(szLine, sizeof(szLine), "%s (Diablo AI %d) at %d,%d, target %s: %s%s", pMonster->szClass, m._mAi, nX, nY,
+		char szMissile[24] = "";
+		if (bRanged)
+			snprintf(szMissile, sizeof(szMissile), " (missile %d)", m._mVar1);
+		snprintf(szLine, sizeof(szLine), "%s (Diablo AI %d) at %d,%d, target %s: %s%s%s", pMonster->szClass, m._mAi, nX, nY,
 		    pMonster->nTargetId ? "in sight" : "none", (unsigned)m._mmode < 18 ? kModes[m._mmode] : "?",
-		    m._mmode == MM_DELAY ? " (delay)" : "");
+		    m._mmode == MM_DELAY ? " (delay)" : "", szMissile);
 		gpEngine->Log(szLine);
 		nLogged++;
 	}
@@ -694,8 +710,12 @@ static void Think(const IblisMonster *pMonster)
 		if (!gpEngine->AiAttack(IBLIS_MODE_ATTACK1))
 			gpEngine->AiApproach(0);
 		break;
+	case MM_RATTACK:   // the attack animation, its missile on the hit frame: the row's A2 and MissA2 (missile_pack.py)
+		if (!gpEngine->AiAttack(IBLIS_MODE_ATTACK2))
+			gpEngine->AiIdle(5);
+		break;
 	case MM_SATTACK:
-	case MM_RSPATTACK:
+	case MM_RSPATTACK:   // the special animation; ranged, the row's MissS1
 		if (!gpEngine->AiAttack(IBLIS_MODE_SKILL1) && !gpEngine->AiAttack(IBLIS_MODE_ATTACK1))
 			gpEngine->AiIdle(5);
 		break;
@@ -706,7 +726,7 @@ static void Think(const IblisMonster *pMonster)
 		if (!gpEngine->AiApproach(1))
 			gpEngine->AiIdle(5);
 		break;
-	default:   // standing (no target), ranged (waits on the spells), fading, healing, talking
+	default:   // standing (no target), fading, healing, talking
 		gpEngine->AiIdle(5);
 		break;
 	}

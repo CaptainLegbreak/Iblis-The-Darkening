@@ -45,8 +45,13 @@ engine gives the level's corner and seed with each monster) and kept while its m
 another level marks it stale, so it is made again when they next think (`-modlog` counts how often). Each monster
 gets a slot in Diablo's `monster[]` (`InitMonster` with its type, on its square), is set standing with the first
 player as its target, and its routine runs once; the mode it leaves is the command given to the engine: walking to
-its next square, attacking, a special attack, waiting its delay, charging, else standing. Spells and missiles
-(ranged and casting monsters) are the next part of D7.
+its next square, attacking, a special attack, waiting its delay, charging, else standing. A ranged attack is the
+row's A2 (the attack graphic again) and a ranged special its S1: Diablo II fires the row's MissA2 or MissS1 on the
+mode's action frame, with the monster's damage for that mode (tools/missile_pack.py: Diablo's arrows, firebolts,
+fireballs, magma balls, flares, acid, the Hellfire orbs, charged bolts, lightning, each with Diablo's art, speed,
+range, element and explosion). Diablo's own missile behaviours where Diablo II's straight flight doesn't have them
+(the charged bolt's wandering, lightning as a chain, acid's puddle, Diablo's and Lazarus's spells, the firewalls
+of Mega demons) and the players' spells are the next part of D7.
 
 ## Building
 
