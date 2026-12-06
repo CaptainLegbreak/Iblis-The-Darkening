@@ -65,7 +65,15 @@ point of life, 48 ticks a character level (drawn as Diablo II's energy-shield or
 stock class; Diablo's own shield art is still to come). Blood Boil and Rage (the same Hellfire spell) raise strength, dexterity and vitality by 2, 1.5 and 2 a
 character level for (character level + 10 a spell level + 245) ticks, then lower them as much for as long, then cost
 6 life a character level (Iblis-Engine's SkillStates, on two states of the Darkening's own: darkening_bloodboil and
-darkening_fatigue, rows 185 and 186). The rest wait for more native behaviours; deferred.txt says why for each.
+darkening_fatigue, rows 185 and 186). Charged Bolt's sparks wander as Diablo's MI_Cbolt does them, as a
+missile.move behaviour (Iblis-Engine's "Missiles in native code"): each starts towards the point cast at and, every 17
+ticks, turns to that direction plus Diablo's step table (-1, 0 or 1 of 8 directions), from a place in the table
+drawn from the spark's seed, which the server and the client share. The rest wait for more native behaviours;
+deferred.txt says why for each.
+
+Missile speeds: Diablo's v is in its screen's units a tick (a square's step is 32 x sqrt(2) of them), and a square is
+two of Diablo II's sub-tiles, so Diablo II's Vel (16ths of a sub-tile a frame) is about 0.566 v. The packs used half
+of that until 2026-12-06, so Diablo's missiles flew at half their speed.
 
 ## Building
 

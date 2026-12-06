@@ -13,8 +13,8 @@ spells, the Diablo II skill each is modelled on (d2Model). Here a spell with a m
   (so its damage and levels are the spell's), with Diablo's art where Diablo draws that part (Firebolt's and
   Fireball's ball, the Fire Wall's flames, Holy Bolt, Inferno, Nova's sparks...: tools/missile_pack.py's ART),
   Diablo's speed where Diablo's differs (Firebolt and Fireball 16 + 2 a spell level, capped at 63 and 50; Holy Bolt
-  16 + 2 a level, capped at 63; Charged Bolt keeps Diablo II's, as its wandering path is worked out from the speed and
-  Diablo's slower one never reached a target 8 sub-tiles away), and the Darkening's sounds (mod/excel/missiles.txt);
+  16 + 2 a level, capped at 63; Charged Bolt 8, its sparks zigzagging as Diablo's do through the native missile.move
+  behaviour in native/src/darkening_spells.cpp), and the Darkening's sounds (mod/excel/missiles.txt);
 - its skilldesc row ships with it.
 
 Healing, Heal Other, Teleport and Phasing run as the Darkening's native skill.cast behaviours (NATIVE below,
@@ -63,7 +63,7 @@ SPELL_ART = {
     ("Lightning Wall", "firesmall"): "lghning",
 }
 # Diablo's speeds (v in its screen pixels a tick, as in tools/missile_pack.py): base, per spell level, cap
-SPEED = {"firebolt": (16, 2, 63), "fireball": (16, 2, 50), "holybolt": (16, 2, 63)}
+SPEED = {"firebolt": (16, 2, 63), "fireball": (16, 2, 50), "holybolt": (16, 2, 63), "chargedbolt": (8, 0, 8)}
 # spells that run as the Darkening's native skill.cast behaviours (native/src/darkening_spells.cpp), each on a Diablo
 # II row that gives the targeting and the casting figure; the row's own effects are cleared
 NATIVE = {"Healing": "Frozen Armor", "Heal Other": "Teleport", "Teleport": "Teleport", "Phasing": "Teleport",
@@ -105,7 +105,7 @@ def read(text):
 
 
 def vel(v):
-    return 16 * 20 * v / (25 * 32 * math.sqrt(2))
+    return 16 * 20 * 2 * v / (25 * 32 * math.sqrt(2))   # a Diablo square is two sub-tiles
 
 
 def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_states=None):
