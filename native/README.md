@@ -79,7 +79,11 @@ that both sides keep; the first player or monster on its square (the caster too,
 side: the fire rune's fireball and the light rune's bolt at whoever stepped on it, the nova rune's ring of 32 and the
 immolation rune's 16 fireballs all around, with the skill's damage, and the rune is gone. Diablo's fire rune is a
 blast over the nine squares and its light rune a lightning ball; these use the Fire Ball and Lightning models' missiles
-instead. Rune of Stone turns a monster on it to stone as Stone Curse does (a player only sets it off). Bone Spirit
+instead. Rune of Stone turns a monster on it to stone as Stone Curse does (a player only sets it off). Guardian (AddGuardian, MI_Guardian) is laid the same way, on a
+free square near the point (cast at a monster: two squares back towards the caster), as Diablo's standing guardian
+(guard2), and every 16 ticks fires Fire Bolt's missile at the nearest monster within 23 squares on each side, for
+(spell level + 2) x 16 ticks (Diablo adds half the character level, which a missile doesn't know); a wall takes the
+bolt (Diablo's needs a clear line). Sentinel, a restored spell with no numbers yet, is held. Bone Spirit
 (MI_Bonespirit) is Diablo II's Bone Spirit row flying straight at Diablo's speed 16 (Diablo II's seeking circles its
 target and differs between the sides): at the point cast at it turns once at the nearest player or monster within 19
 squares other than its caster, and the first monster it reaches loses a third of its life, as magic (Iblis-Engine's
