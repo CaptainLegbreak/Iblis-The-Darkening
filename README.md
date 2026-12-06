@@ -32,7 +32,8 @@ enter Diablo I's world in 1.0 (they just can't read spellbooks). For 1.0:
   more (only the Warrior, Rogue, Sorcerer and Monk read them; Diablo II's own classes can't, owner, 2026-12-06); each class keeps only
   its own Diablo skill (the Warrior's Repair, the Rogue's Trap Disarm, the Sorcerer's Recharge, the Monk's Search). Each starts
   with it. Repair and Recharge work as Diablo's: cast, then click the item (Diablo's formulas, by character level:
-  `native/src/darkening_spells.cpp`); Trap Disarm and Search are still to come. Every class also gets Diablo II's
+  `native/src/darkening_spells.cpp`); Trap Disarm is cast at a chest or a door and disarms its trap by Diablo's chance
+  (2 x Dexterity - 5 x the dungeon level, in 100). Search is still to come. Every class also gets Diablo II's
   scrolls and books of Identify and Town Portal.
   The books are the four Diablo book items as magic items "of" a spell, each naming one of the 13 spells with a
   Diablo book level, from that level on; the engine's `item.use` behaviour (Iblis-Engine docs/MODDING.md) reads
