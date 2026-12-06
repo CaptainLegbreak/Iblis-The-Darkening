@@ -37,7 +37,6 @@ ROOT = os.path.join(HERE, "..")
 
 HOLD = {
     "Sentinel": "Diablo's Guardian, not a summoned Hydra (D7 native behaviour)",
-    "Apocalypse": "explosions on everything in sight, not a Meteor (D7 native behaviour)",
     "Blood Star": "its art and behaviour (D7 native behaviour)",
     "Mind Mace": "no damage in the Darkening's row yet (a restored spell, still to balance)",
 }
@@ -65,12 +64,15 @@ SPEED = {"firebolt": (16, 2, 63), "fireball": (16, 2, 50), "holybolt": (16, 2, 6
 # missile with Diablo's rglows1 art, sent to the clients) at the point; the first player or monster on its square sets
 # off the model's missile there, on each side (native/src/darkening_spells.cpp). Spell -> the model missile it sets off
 RUNES = {"Rune of Fire": "fireball", "Rune of Light": "lightningbolt", "Rune of Nova": "nova",
-         "Rune of Immolation": "fireball", "Rune of Stone": "fireball", "Guardian": "firebolt"}
+         "Rune of Immolation": "fireball", "Rune of Stone": "fireball", "Guardian": "firebolt",
+         "Apocalypse": "meteorcenter"}
 # Diablo's Guardian (AddGuardian, MI_Guardian, Sentfire) is laid the same way and fires Fire Bolt's missile at the
 # nearest monster every 16 ticks: on Fire Bolt's row, with its own art (guard2, the standing guardian) and range,
 # (spell level + 2) x 16 ticks (Diablo adds half the character level, which a missile doesn't know; at least 30 ticks)
+# Apocalypse (AddApoca, MI_Apoca, MI_Boom): an unseen missile laid at the caster that bursts (Diablo's Newexp) on every
+# monster within 8 squares, each hit with the skill's damage, and is gone
 RUNE_MODEL = {"Guardian": "Fire Bolt"}
-RUNE_ART = {"Guardian": "guard2"}
+RUNE_ART = {"Guardian": "guard2", "Apocalypse": None}
 RUNE_EDITS = {"Guardian": {"Range": "40", "LevRange": "20", "Light": "1"}}
 RUNE_ROW = {"pCltDoFunc": "1", "pSrvDoFunc": "1", "pCltHitFunc": "", "pSrvHitFunc": "", "pSrvDmgFunc": "",
             "CltParam1": "", "*client param1 desc": "", "Vel": "0", "MaxVel": "0", "VelLev": "", "Accel": "",
@@ -96,6 +98,12 @@ ROW_EDITS = {
 EXTRA_MISSILES = {
     # a segment of Diablo's lightning (AddLightning: (spell level / 2 + 6) ticks, light 4), drawn where the bolt
     # passed; only the client makes them (the bolt does the hits)
+    # Apocalypse's burst on each monster (MI_Boom, Diablo's Newexp): drawn only; the hit is the native behaviour's
+    "Apocalypse": [("boom", "meteorcenter", {"pCltDoFunc": "1", "pSrvDoFunc": "1", "Vel": "0", "MaxVel": "0",
+                   "Range": str(round(15 * 2 * 25 / 20)), "LevRange": "", "CollideType": "0", "CollideKill": "",
+                   "ClientSend": "", "TravelSound": "", "HitSound": "", "Light": "4", "pSrvHitFunc": "",
+                   "pCltHitFunc": "", "HitSubMissile1": "", "CltSubMissile1": "", "CltParam1": "",
+                   "*client param1 desc": ""}, "newexp")],
     "Lightning": [("segment", "lightningbolt", {"pCltDoFunc": "1", "CltParam1": "", "*client param1 desc": "",
                    "Vel": "0", "MaxVel": "0", "Range": "7", "LevRange": "1", "CollideType": "0",
                    "LastCollide": "", "ClientCol": "", "TravelSound": "", "CltSubMissile1": "", "ReturnFire": "",
@@ -243,11 +251,14 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
             r.update({"Missile": tag + "_rune", "Id": "", "Skill": dk["skill"]})
             key = RUNE_ART.get(name, "rglows1")
             r.update(RUNE_EDITS.get(name, {}))
-            nd, nf = art_file(key)
-            r.update({"CelFile": "darkening\\" + key, "NumDirections": str(nd), "AnimLen": str(nf),
-                      "animrate": str(round(1024 * 20 / (25 * (missile_pack.ART[key][3] + 1)))),
-                      "AnimSpeed": "16", "LoopAnim": "1", "Trans": "0", "RandStart": "", "SubStart": "",
-                      "SubStop": "", "SubLoop": ""})
+            if key is None:   # unseen
+                r.update({"CelFile": "null", "NumDirections": "1", "AnimLen": "1", "LoopAnim": "1", "Light": ""})
+            else:
+                nd, nf = art_file(key)
+                r.update({"CelFile": "darkening\\" + key, "NumDirections": str(nd), "AnimLen": str(nf),
+                          "animrate": str(round(1024 * 20 / (25 * (missile_pack.ART[key][3] + 1)))),
+                          "AnimSpeed": "16", "LoopAnim": "1", "Trans": "0", "RandStart": "", "SubStart": "",
+                          "SubStop": "", "SubLoop": ""})
             missiles.append(r)
         snd = sounds.get(i.get("d1Missiles", "").split(",")[0].lower().replace(" ", ""), {})
         for x in closure:
