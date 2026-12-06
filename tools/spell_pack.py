@@ -66,7 +66,12 @@ SPELL_ART = {
 SPEED = {"firebolt": (16, 2, 63), "fireball": (16, 2, 50), "holybolt": (16, 2, 63)}
 # spells that run as the Darkening's native skill.cast behaviours (native/src/darkening_spells.cpp), each on a Diablo
 # II row that gives the targeting and the casting figure; the row's own effects are cleared
-NATIVE = {"Healing": "Frozen Armor", "Heal Other": "Teleport", "Teleport": "Teleport", "Phasing": "Teleport"}
+NATIVE = {"Healing": "Frozen Armor", "Heal Other": "Teleport", "Teleport": "Teleport", "Phasing": "Teleport",
+          "Stone Curse": "Teleport"}
+# spells whose model the design didn't name but whose Diablo II skill is their behaviour, with the columns that make it
+# Diablo's: Mana Shield takes all damage from mana, one mana a point of life (Energy Shield's calc2 is 16ths), for
+# 48 ticks a character level (AddManashield: 60 frames)
+MODEL_EXTRA = {"Mana Shield": ("Energy Shield", {"calc1": "100", "calc2": "16", "auralencalc": "ulvl*60"})}
 NATIVE_CLEAR = ["srvstfunc", "srvdofunc", "srvprgfunc1", "srvprgfunc2", "srvprgfunc3", "prgcalc1", "prgcalc2",
                 "prgcalc3", "prgdam", "srvoverlay", "aurafilter", "aurastate", "auratargetstate", "auralencalc",
                 "aurarangecalc", "auraevent1", "auraeventfunc1", "auraevent2", "auraeventfunc2", "auraevent3",
@@ -136,6 +141,9 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report):
         native = NATIVE.get(name)
         if native:
             model = native
+        extra = None
+        if not model and name in MODEL_EXTRA:
+            model, extra = MODEL_EXTRA[name]
         if name in HOLD or not model or model not in d2s:
             deferred.append("skills\t%s\t%s" % (dk["skill"], HOLD.get(name) or "no Diablo II model: D7 native behaviour"))
             continue
@@ -155,6 +163,8 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report):
                 if c in m:
                     m[c] = ""
             m["warp"] = "1" if name in ("Teleport", "Phasing") else ""
+        if extra:
+            m.update(extra)
         elem = dk.get("EType", "")
         if m.get("anim") == "SC":
             m["anim"] = m["seqtrans"] = {"fire": "S1", "ltng": "S2"}.get(elem, "SC")

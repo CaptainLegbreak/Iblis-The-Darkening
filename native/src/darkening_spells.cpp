@@ -86,6 +86,22 @@ int Phasing(const IblisSkillCast *pCast)
 	return 0;
 }
 
+/* Stone Curse: the monster cast at turns to stone for (spell level + 6) x 16 ticks, at most 240 (AddStone): held in
+ * place, still to be hit. Diablo II's stunned state holds it. (Diablo never stones Diablo himself: that check comes
+ * with him, D8.) */
+int StoneCurse(const IblisSkillCast *pCast)
+{
+	if (pCast->nTargetType != IBLIS_UNIT_MONSTER)
+		return 0;
+	int nTicks = pCast->nSkillLevel + 6;
+	if (nTicks > 15)
+		nTicks = 15;
+	nTicks <<= 4;
+	const int nDone = gpSpells->SkillState(pCast->nTargetType, pCast->nTargetId, "stunned", nTicks * 25 / 20, 0, 0);
+	Note(pCast, "stones the monster cast at, frames", nTicks * 25 / 20, nDone);
+	return nDone;
+}
+
 } // namespace
 
 /* called from IblisModInit */
@@ -96,4 +112,5 @@ void RegisterSpells(const IblisEngine *pEngine)
 	pEngine->Register("skill.cast", "darkening:Heal Other", (void *)&HealOther);
 	pEngine->Register("skill.cast", "darkening:Teleport", (void *)&Teleport);
 	pEngine->Register("skill.cast", "darkening:Phasing", (void *)&Phasing);
+	pEngine->Register("skill.cast", "darkening:Stone Curse", (void *)&StoneCurse);
 }
