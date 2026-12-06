@@ -46,6 +46,10 @@ ART = {
     "bigexp": ("bigexp", 1, 15, 0), "ex_ora1": ("ex_ora1", 1, 13, 0), "ex_yel2": ("ex_yel2", 1, 10, 0),
     "ex_blu2": ("ex_blu2", 1, 10, 0), "ex_red3": ("ex_red3", 1, 7, 0), "ex_blu3": ("ex_blu3", 1, 7, 0),
     "scbsexpb": ("scbsexpb", 1, 6, 0), "scbsexpc": ("scbsexpc", 1, 6, 0), "scbsexpd": ("scbsexpd", 1, 6, 0),
+    # the players' spells (tools/spell_pack.py)
+    "holy": ("holy", 16, 14, 1), "holyexpl": ("holyexpl", 1, 8, 0), "firewal2": ("firewal2", 1, 13, 0),
+    "inferno": ("inferno", 1, 20, 0), "bluexfr": ("bluexfr", 1, 19, 0), "firerun": ("firerun", 8, 12, 1),
+    "mindmace": ("mindmace", 1, 8, 0),
 }
 
 # missiles: art, Diablo's speed v and range in ticks, element, explosion art, light radius, extra columns

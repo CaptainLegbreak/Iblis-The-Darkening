@@ -106,11 +106,11 @@ def main():
         table, ext = fn.split(".", 1)
         if ext != "txt":
             continue
-        if table in HELD and not (table == "monstats" and a.d2_data and a.art and a.d2_pal):
+        if table in HELD and not (table in ("monstats", "skills", "skilldesc") and a.d2_data and a.art and a.d2_pal):
             deferred.append("%s\t(all rows)\t%s" % (table, HELD[table]))
             continue
-        if table == "monstats":
-            continue   # tools/monster_pack.py, below
+        if table in ("monstats", "skills", "skilldesc"):
+            continue   # tools/monster_pack.py and tools/spell_pack.py, below
         if table not in KEYS:
             continue
         head, rows = read(os.path.join(excel, fn))
@@ -231,12 +231,21 @@ def main():
         import player_sprites as ps_mod
         from mpq import MPQ
         arch = MPQ(os.path.join(a.d2_data, "Patch_D2.mpq"))
-        d2t = {t: arch.read("data\\global\\excel\\%s.txt" % t).decode("latin-1") for t in ("monstats", "monstats2", "missiles")}
+        d2t = {t: arch.read("data\\global\\excel\\%s.txt" % t).decode("latin-1") for t in ("monstats", "monstats2", "missiles", "skills")}
         art_root = os.path.join(a.art, "data", "global", "darkening", "art")
         mtable = ps_mod.remap_table(os.path.join(art_root, "pal", "levels_towndata_town.dat"), a.d2_pal)
         mreport = []
         (msh, msr), (m2h, m2r), (aih, air), arecs, mis = monster_pack.main(art_root, a.out, d2t, mtable, mreport)
+        # Diablo I's spells (tools/spell_pack.py): the ones with a Diablo II model, castable; their missiles
+        import spell_pack
+        (skh, skr), (sdh, sdr), smis, sdef = spell_pack.main(ps_mod, monster_pack.missile_pack, art_root, a.out,
+                                                            d2t["skills"], d2t["missiles"], mtable, mreport)
+        write(os.path.join(a.out, "patches", "base", "skills.patch.txt"), skh, skr)
+        write(os.path.join(a.out, "patches", "base", "skilldesc.patch.txt"), sdh, sdr)
+        report.append("skills\t%d rows (Diablo I's spells with a model)" % len(skr))
+        deferred += sdef
         if mis:
+            mis = (mis[0], mis[1] + smis)
             write(os.path.join(a.out, "patches", "base", "missiles.patch.txt"), mis[0], mis[1])
             report.append("missiles\t%d rows (Diablo I's monster missiles)" % len(mis[1]))
         for t, (h, rr) in (("monstats", (msh, msr)), ("monstats2", (m2h, m2r)), ("monai", (aih, air))):

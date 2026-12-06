@@ -51,7 +51,12 @@ mode's action frame, with the monster's damage for that mode (tools/missile_pack
 fireballs, magma balls, flares, acid, the Hellfire orbs, charged bolts, lightning, each with Diablo's art, speed,
 range, element and explosion). Diablo's own missile behaviours where Diablo II's straight flight doesn't have them
 (the charged bolt's wandering, lightning as a chain, acid's puddle, Diablo's and Lazarus's spells, the firewalls
-of Mega demons) and the players' spells are the next part of D7.
+of Mega demons) are the next part of D7.
+
+The players' spells (tools/spell_pack.py): the 15 whose Diablo II model is their behaviour (Firebolt, Fireball,
+Elemental, Immolation, Charged Bolt, Lightning, Chain Lightning, Fire Wall, Flame Wave, Lightning Wall, Ring of
+Fire, Inferno, Nova, Flash, Holy Bolt) cast with the model's mechanics, Diablo's numbers, art, speeds and casting
+figures. The rest wait for native skill behaviours; deferred.txt says why for each.
 
 ## Building
 

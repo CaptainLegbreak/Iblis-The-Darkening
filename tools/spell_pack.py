@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+"""Diablo I's spells as Diablo II skills that cast (Iblis-Engine docs/DARKENING.md, step D7; called by engine_pack.py).
+
+The Darkening's skills.txt rows (mod/excel/skills.txt, from tools/translate_spells.py and the design's trees) hold
+Diablo's numbers: mana, damage per level, required level, the tree. skills.darkening.txt names, for most damage
+spells, the Diablo II skill each is modelled on (d2Model). Here a spell with a model becomes castable:
+
+- its skills.txt row is the model's row (start, do and progress functions, missiles, animation, range, targeting,
+  flags) with the Darkening's own values over it and the damage columns only the Darkening's (Diablo's formulas);
+  the casting animation follows Diablo's: fire spells the fire-casting figure (S1), lightning the lightning one
+  (S2), the rest the plain cast (SC);
+- the model's missiles, and every missile they spawn, are copied as d1s_<spell>_<missile>, each naming the spell
+  (so its damage and levels are the spell's), with Diablo's art where Diablo draws that part (Firebolt's and
+  Fireball's ball, the Fire Wall's flames, Holy Bolt, Inferno, Nova's sparks...: tools/missile_pack.py's ART),
+  Diablo's speed where Diablo's differs (Firebolt and Fireball 16 + 2 a spell level, capped at 63 and 50; Holy Bolt
+  16 + 2 a level, capped at 63; Charged Bolt keeps Diablo II's, as its wandering path is worked out from the speed and
+  Diablo's slower one never reached a target 8 sub-tiles away), and the Darkening's sounds (mod/excel/missiles.txt);
+- its skilldesc row ships with it.
+
+Held back (deferred.txt) until the native behaviours of D7 (the engine running Diablo's own Add/MI code by name):
+spells without a model, and these whose model is not their behaviour: the Runes (traps that wait for a monster),
+Guardian and Sentinel (Diablo's Guardian is not a summoned Hydra), Apocalypse (explosions on everything in sight,
+not a Meteor), Blood Star (its art), and Mind Mace (the Darkening's row has no damage yet).
+
+Checked with Iblis Engine's -testuse (each spell cast for real at a dummy, -modlog listing each hit).
+"""
+import csv
+import io
+import math
+import os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.join(HERE, "..")
+
+HOLD = {
+    "Rune of Fire": "a trap that waits for a monster (D7 native behaviour)",
+    "Rune of Light": "a trap that waits for a monster (D7 native behaviour)",
+    "Rune of Nova": "a trap that waits for a monster (D7 native behaviour)",
+    "Rune of Immolation": "a trap that waits for a monster (D7 native behaviour)",
+    "Guardian": "Diablo's Guardian, not a summoned Hydra (D7 native behaviour)",
+    "Sentinel": "Diablo's Guardian, not a summoned Hydra (D7 native behaviour)",
+    "Apocalypse": "explosions on everything in sight, not a Meteor (D7 native behaviour)",
+    "Blood Star": "its art and behaviour (D7 native behaviour)",
+    "Mind Mace": "no damage in the Darkening's row yet (a restored spell, still to balance)",
+}
+
+# per spell: the model's missile -> Diablo's art (tools/missile_pack.py ART key), by default for every spell
+# using that model missile; SPELL_ART overrides for one spell
+MODEL_ART = {
+    "firebolt": "fireba", "fireball": "fireba", "fireexplode": "magblos", "fireexplosion2": "bigexp",
+    "explodingarrowexp": "bigexp", "chargedbolt": "miniltng", "lightninghit": "lghning",
+    "chainlightning": "lghning", "nova": "lghning", "firewall": "firewal2", "firewallmaker": None,
+    "firemedium": "firewal2", "firesmall": "firewal2", "infernoflame1": "inferno", "infernoflame2": "inferno",
+    "holybolt": "holy", "teethexplode": "holyexpl", "blessedhammer": "mindmace",
+}
+SPELL_ART = {
+    ("Flash", "nova"): "bluexfr",
+    ("Elemental", "fireball"): "firerun",
+    ("Lightning Wall", "firewall"): "lghning", ("Lightning Wall", "firemedium"): "lghning",
+    ("Lightning Wall", "firesmall"): "lghning",
+}
+# Diablo's speeds (v in its screen pixels a tick, as in tools/missile_pack.py): base, per spell level, cap
+SPEED = {"firebolt": (16, 2, 63), "fireball": (16, 2, 50), "holybolt": (16, 2, 63)}
+SUBS = ("ExplosionMissile", "SubMissile1", "SubMissile2", "SubMissile3", "HitSubMissile1", "HitSubMissile2",
+        "HitSubMissile3", "HitSubMissile4", "CltSubMissile1", "CltSubMissile2", "CltSubMissile3",
+        "CltHitSubMissile1", "CltHitSubMissile2", "CltHitSubMissile3", "CltHitSubMissile4")
+SKILL_MISSILES = ("srvmissile", "srvmissilea", "srvmissileb", "srvmissilec", "cltmissile", "cltmissilea",
+                  "cltmissileb", "cltmissilec", "cltmissiled")
+DAMAGE = ["MinDam", "MaxDam", "DmgSymPerCalc", "EType", "EMin", "EMax", "EDmgSymPerCalc", "ELen", "ELevLen1",
+          "ELevLen2", "ELevLen3", "ELenSymPerCalc"] + ["MinLevDam%d" % i for i in range(1, 6)] + \
+    ["MaxLevDam%d" % i for i in range(1, 6)] + ["EMinLev%d" % i for i in range(1, 6)] + \
+    ["EMaxLev%d" % i for i in range(1, 6)]
+# the model's own tree, class and prerequisites are not the Darkening's
+NOT_MODEL = ["skill", "Id", "charclass", "skilldesc", "reqlevel", "reqskill1", "reqskill2", "reqskill3",
+             "reqstr", "reqdex", "reqint", "reqvit", "manashift", "mana", "lvlmana", "minmana", "HitShift"]
+
+
+def read(text):
+    rows = list(csv.reader(io.StringIO(text), delimiter="\t"))
+    return rows[0], [dict(zip(rows[0], r + [""] * (len(rows[0]) - len(r)))) for r in rows[1:] if r and r[0]]
+
+
+def vel(v):
+    return 16 * 20 * v / (25 * 32 * math.sqrt(2))
+
+
+def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report):
+    """-> (skills (head, rows), skilldesc (head, rows), missiles rows (in d2_missiles' columns), deferred lines)."""
+    sh, d2s = read(d2_skills)
+    d2s = {r["skill"]: r for r in d2s}
+    mh, d2m = read(d2_missiles)
+    d2m = {r["Missile"]: r for r in d2m}
+    ex = os.path.join(ROOT, "mod", "excel")
+    dk_head, dk_rows = read(open(os.path.join(ex, "skills.txt"), encoding="latin-1").read())
+    _, info = read(open(os.path.join(ex, "skills.darkening.txt"), encoding="latin-1").read())
+    info = {r["skill"]: r for r in info}
+    sd_head, sd_rows = read(open(os.path.join(ex, "skilldesc.txt"), encoding="latin-1").read())
+    sd = {r["skilldesc"]: r for r in sd_rows}
+    _, dk_mis = read(open(os.path.join(ex, "missiles.txt"), encoding="latin-1").read())
+    sounds = {r["Missile"][len("darkening:"):].lower(): r for r in dk_mis if r["Missile"].startswith("darkening:")}
+
+    made_art = {}
+
+    def art_file(key):
+        if key not in made_art:
+            if key not in missile_pack.ART:
+                return None
+            nd, files = missile_pack.frames_of(ps, os.path.join(art, "missiles"), key, table)
+            path = os.path.join(out, "data", "global", "missiles", "darkening", key + ".dc6")
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            ps.write_dc6(path, nd, files)
+            made_art[key] = (nd, len(files[0]))
+        return made_art[key]
+
+    skills, descs, missiles, deferred = [], [], [], []
+    for dk in dk_rows:
+        name = dk["skill"][len("darkening:"):] if dk["skill"].startswith("darkening:") else dk["skill"]
+        i = info.get(name, {})
+        model = i.get("d2Model", "")
+        if name in HOLD or not model or model not in d2s:
+            deferred.append("skills\t%s\t%s" % (dk["skill"], HOLD.get(name) or "no Diablo II model: D7 native behaviour"))
+            continue
+        m = dict(d2s[model])
+        for c in DAMAGE:
+            m[c] = ""
+        for c in NOT_MODEL:
+            m[c] = ""
+        for c, v in dk.items():
+            if v != "" and c in m:
+                m[c] = v
+        for c in NOT_MODEL:
+            if c in dk:
+                m[c] = dk[c]
+        elem = dk.get("EType", "")
+        if m.get("anim") == "SC":
+            m["anim"] = m["seqtrans"] = {"fire": "S1", "ltng": "S2"}.get(elem, "SC")
+        # the model's missiles and all they spawn, as the spell's own
+        tag = "d1s_" + name.lower().replace(" ", "").replace("'", "")
+        closure, todo = [], [m.get(c, "") for c in SKILL_MISSILES]
+        while todo:
+            x = todo.pop()
+            if not x or x in closure or x not in d2m:
+                continue
+            closure.append(x)
+            todo += [d2m[x].get(c, "") for c in SUBS]
+        ren = {x: "%s_%s" % (tag, x.replace(" ", "")) for x in closure}
+        for c in SKILL_MISSILES:
+            if m.get(c) in ren:
+                m[c] = ren[m[c]]
+        snd = sounds.get(i.get("d1Missiles", "").split(",")[0].lower().replace(" ", ""), {})
+        for x in closure:
+            r = dict(d2m[x])
+            r["Missile"] = ren[x]
+            r["Id"] = ""
+            if r.get("Skill"):
+                r["Skill"] = dk["skill"]
+            for c in SUBS:
+                if r.get(c) in ren:
+                    r[c] = ren[r[c]]
+            key = SPELL_ART.get((name, x), MODEL_ART.get(x))
+            a = art_file(key) if key else None
+            if a:
+                nd, nf = a
+                r.update({"CelFile": "darkening\\" + key, "NumDirections": str(nd), "AnimLen": str(nf),
+                          "animrate": str(round(1024 * 20 / (25 * (missile_pack.ART[key][3] + 1)))), "AnimSpeed": "16",
+                          "Trans": "0", "RandStart": "", "SubStart": "", "SubStop": "", "SubLoop": ""})
+                if key == "lghning":   # Diablo's lightning has no direction: its frames are the flicker
+                    r["LoopAnim"] = "1"
+            if x in SPEED:
+                base, per, cap = SPEED[x]
+                r["Vel"] = str(round(vel(base)))
+                r["VelLev"] = str(round(vel(per) * 8)) if per else ""
+                r["MaxVel"] = str(round(vel(cap)))
+            if x == closure[0] and snd:
+                for c in ("TravelSound", "HitSound"):
+                    if snd.get(c):
+                        r[c] = snd[c]
+            missiles.append(r)
+        skills.append(m)
+        if dk.get("skilldesc") in sd:
+            descs.append(sd[dk["skilldesc"]])
+        report.append("spells: %s on %s (%s)" % (name, model, ", ".join(ren[x] for x in closure) or "no missiles"))
+    print("spells: %d castable, %d held, %d missiles, %d art files" % (len(skills), len(deferred), len(missiles), len(made_art)))
+    return (sh, [[r.get(c, "") for c in sh] for r in skills]), \
+        (sd_head, [[r.get(c, "") for c in sd_head] for r in descs]), \
+        [[r.get(c, "") for c in mh] for r in missiles], deferred
