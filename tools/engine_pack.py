@@ -19,6 +19,10 @@ Reads only the mod's own tables (mod/) and writes:
 With --art, the converted art and sound already built into a pack by tools/build.py are copied over as well
 (the player's own files; never committed). With --art, --d2-pal and --d2-data (the player's Diablo II folder) too,
 Diablo I's monsters go in: their whole-sprite art, monstats, monstats2 and monai rows (tools/monster_pack.py).
+
+--layer base (the default) builds version 1.0, Diablo I and Hellfire as they were (README, "The base build"):
+without the skills the Darkening designed, the spells Diablo never let a player learn, the Uber bosses and the cut
+quests; --layer full builds everything, for version 2.0.
 """
 import argparse
 import csv
@@ -52,6 +56,12 @@ BASE = {"Warrior": ("barbarian", "BA"), "Rogue": ("amazon", "AM"), "Sorcerer": (
         "Monk": ("assassin", "AI")}
 
 
+# version 1.0, the base build (README, "The base build", owner 2026-12-06): what it leaves out of the full pack.
+# Skills: every skill the Darkening designed (skills.darkening.txt kind new, inspired, monster, restored) and the
+# spells Diablo I and Hellfire never let a player learn; monsters: the Uber bosses; tables: the cut quests
+BASE_NEVER_LEARNED = {"Rage", "Etherealize", "Doom Serpents", "Blood Boil", "Blood Ritual", "Invisibility"}
+BASE_LEAVES_TABLES = ("cut_quests.txt", "cut_quest_speech.txt")
+
 def read(path):
     with open(path, encoding="utf-8", newline="") as f:
         r = csv.reader(f, delimiter="\t")
@@ -80,6 +90,9 @@ def main():
                     "darkening_diablo.dll, native/README.md): copied into the mod with its manifest's \"native\"")
     ap.add_argument("--d2-data", help="the player's Diablo II folder (its Patch_D2.mpq): Diablo II's monstats.txt and "
                     "monstats2.txt rows are the template for Diablo I's monsters (tools/monster_pack.py)")
+    ap.add_argument("--layer", choices=("base", "full"), default="base",
+                    help="base (the default): version 1.0, Diablo I and Hellfire as they were, nothing the Darkening "
+                    "designed on top (README, 'The base build'); full: everything, for version 2.0")
     ap.add_argument("--d2-keys", help="JSON {table: [key column, [Diablo II keys]]} to check new keys against")
     a = ap.parse_args()
     old = json.load(open(os.path.join(a.mod, "manifest.json"), encoding="utf-8"))
@@ -203,7 +216,7 @@ def main():
             os.makedirs(os.path.join(a.out, "data", "darkening", "excel"), exist_ok=True)
             shutil.copy(os.path.join(excel, fn), os.path.join(a.out, "data", "darkening", "excel", fn))
     shutil.copytree(os.path.join(a.mod, "darkening"), os.path.join(a.out, "data", "darkening", "tables"),
-                    dirs_exist_ok=True)
+                    dirs_exist_ok=True, ignore=shutil.ignore_patterns(*BASE_LEAVES_TABLES) if a.layer == "base" else None)
     for t in ("treasureclassex.edits",):
         deferred.append("%s\t(all rows)\tadds Diablo I items to Diablo II's drops: needs Diablo II's own rows "
                         "to find each drop's free slot" % t)
@@ -228,6 +241,9 @@ def main():
     if a.d2_data and a.art and a.d2_pal:
         sys.path.insert(0, HERE)
         import monster_pack
+        if a.layer == "base":
+            _, mrows = read(os.path.join(excel, "monstats.txt"))
+            monster_pack.EXCLUDE = {r[0] for r in mrows if r[0].startswith("Uber ")}
         import player_sprites as ps_mod
         from mpq import MPQ
         arch = MPQ(os.path.join(a.d2_data, "Patch_D2.mpq"))
@@ -238,6 +254,11 @@ def main():
         (msh, msr), (m2h, m2r), (aih, air), arecs, mis = monster_pack.main(art_root, a.out, d2t, mtable, mreport)
         # Diablo I's spells (tools/spell_pack.py): the ones with a Diablo II model, castable; their missiles
         import spell_pack
+        if a.layer == "base":
+            sh_, srows = read(os.path.join(excel, "skills.darkening.txt"))
+            spell_pack.EXCLUDE = {r[sh_.index("skill")] for r in srows if r[sh_.index("kind")] != "spell"} | BASE_NEVER_LEARNED
+            report.append("layer base: %d skills and %d monsters left out (version 2.0's)" % (
+                len(spell_pack.EXCLUDE), len(monster_pack.EXCLUDE)))
         (skh, skr), (sdh, sdr), smis, sdef, (sth, str_) = spell_pack.main(
             ps_mod, monster_pack.missile_pack, art_root, a.out, d2t["skills"], d2t["missiles"], mtable, mreport, d2t["states"])
         if sth:

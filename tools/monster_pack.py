@@ -147,6 +147,10 @@ def speed(rate):
     return ps.speed(rate)   # 256 * 20 / (Rate + 1) / 25
 
 
+# monsters left out of the pack being built (tools/engine_pack.py sets it for the 1.0 base: the Uber bosses)
+EXCLUDE = set()
+
+
 def main(art, out, d2_tables, table, report):
     """art: the pack's converted art (data/global/darkening/art); d2_tables: {name: text} of the player's
     monstats.txt and monstats2.txt; table: the D1 -> D2 palette remap. -> (monstats rows, monstats2 rows,
@@ -260,6 +264,8 @@ def main(art, out, d2_tables, table, report):
     for r in dk_rows:
         dk = dict(zip(dk_head, r + [""] * (len(dk_head) - len(r))))
         name = dk["Id"][len("darkening:"):] if dk["Id"].startswith("darkening:") else dk["Id"]
+        if name in EXCLUDE:   # not in this layer (tools/engine_pack.py --layer)
+            continue
         x = ext.get(name, {})
         ids.append((name, dk["Id"]))
         g = x.get("d1Art", "").replace("\\\\", "\\")

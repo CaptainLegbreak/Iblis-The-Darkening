@@ -160,6 +160,9 @@ def vel(v):
     return 16 * 20 * 2 * v / (25 * 32 * math.sqrt(2))   # a Diablo square is two sub-tiles
 
 
+# skills left out of the pack being built (tools/engine_pack.py sets it for the 1.0 base)
+EXCLUDE = set()
+
 def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_states=None):
     """-> (skills (head, rows), skilldesc (head, rows), missiles rows (in d2_missiles' columns), deferred lines,
     states (head, rows))."""
@@ -193,6 +196,8 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
     skills, descs, missiles, deferred = [], [], [], []
     for dk in dk_rows:
         name = dk["skill"][len("darkening:"):] if dk["skill"].startswith("darkening:") else dk["skill"]
+        if name in EXCLUDE:   # not in this layer (tools/engine_pack.py --layer)
+            continue
         i = info.get(name, {})
         model = i.get("d2Model", "")
         model = RUNE_MODEL.get(name, model)
@@ -308,6 +313,11 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
         if dk.get("skilldesc") in sd:
             descs.append(sd[dk["skilldesc"]])
         report.append("spells: %s on %s%s (%s)" % (name, model, " (native behaviour)" if native or rune else "", ", ".join(ren[x] for x in closure) or "no missiles"))
+    made = {m["skill"] for m in skills}
+    for m in skills:   # a prerequisite that isn't packed (left out of this layer, or held) goes
+        for c in ("reqskill1", "reqskill2", "reqskill3"):
+            if m.get(c) and m[c] not in made:
+                m[c] = ""
     states = [[{"state": n, "id": i}.get(c, "") for c in st_head] for n, i in STATES] if st_head else []
     print("spells: %d castable, %d held, %d missiles, %d art files" % (len(skills), len(deferred), len(missiles), len(made_art)))
     return (sh, [[r.get(c, "") for c in sh] for r in skills]), \
