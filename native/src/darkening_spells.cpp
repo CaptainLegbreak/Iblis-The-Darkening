@@ -433,6 +433,20 @@ int TrapDisarm(const IblisSkillCast *pCast)
 	return bDisarmed ? 1 : 0;
 }
 
+/* the Monk's Search (Hellfire's AddSearch): for 2 x character level + 10 x spell level + 245 of Diablo's frames (20 a
+ * second) the items on the ground show on the automap. Hellfire adds a new cast's time to what is left; here a new
+ * cast starts the time again */
+int Search(const IblisSkillCast *pCast)
+{
+	const int nLevel = pCast->nSkillLevel > 0 ? pCast->nSkillLevel : 1;
+	const int nFrames = (2 * pCast->nCharLevel + 10 * nLevel + 245) * 25 / 20;
+	const int nDone = gpSpells->SkillState(pCast->nCasterType, pCast->nCasterId, "darkening_search", nFrames, 0, 0);
+	char szLine[100];
+	snprintf(szLine, sizeof(szLine), "Search (level %d, character level %d): %d frames", nLevel, pCast->nCharLevel, nFrames);
+	gpSpells->Log(szLine);
+	return nDone;
+}
+
 /* ---- the classes' own skills that work on an item (Iblis-Engine's SkillTargetItem): the first cast shows the item
  * cursor, the second runs on the item the player clicks ---- */
 constexpr int kStatDurability = 72, kStatMaxDurability = 73, kStatChargedSkill = 204;
@@ -591,6 +605,7 @@ void RegisterSpells(const IblisEngine *pEngine)
 	pEngine->Register("skill.cast", "darkening:Item Repair", (void *)&ItemRepair);
 	pEngine->Register("skill.cast", "darkening:Staff Recharge", (void *)&StaffRecharge);
 	pEngine->Register("skill.cast", "darkening:Trap Disarm", (void *)&TrapDisarm);
+	pEngine->Register("skill.cast", "darkening:Search", (void *)&Search);
 	static const char *const kBooks[] = { "d72", "d73", "d74", "d75" };   /* the spellbooks' misc codes */
 	for (const char *szBook : kBooks)
 		pEngine->Register("item.use", szBook, (void *)&ReadBook);
