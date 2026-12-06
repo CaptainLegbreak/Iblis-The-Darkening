@@ -59,7 +59,10 @@ Fire, Inferno, Nova, Flash, Holy Bolt) cast with the model's mechanics, Diablo's
 figures. Healing, Heal Other, Teleport and Phasing run as native skill.cast behaviours (src/darkening_spells.cpp,
 Iblis-Engine's "Skills in native code"), as Diablo's AddHeal, AddHealOther, AddTeleport and AddRndTeleport do them:
 Diablo's heal (doubled for warriors and monks, half again for rogues), the caster moved to the point or 4 to 6
-squares away. The rest wait for more native behaviours; deferred.txt says why for each.
+squares away. Stone Curse holds the monster cast at for (spell level + 6) x 16 ticks, at most 240 (Diablo II's
+stunned state). Mana Shield is Diablo II's Energy Shield with Diablo's terms: all damage taken from mana, a mana a
+point of life, 48 ticks a character level (its orb is drawn misplaced over the whole-sprite classes: an engine fix
+to come). The rest wait for more native behaviours; deferred.txt says why for each.
 
 ## Building
 
