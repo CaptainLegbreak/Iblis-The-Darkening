@@ -228,6 +228,33 @@ void RuneOfLight(const IblisMissile *p) { RuneWait(p, "d1s_runeoflight_lightning
 void RuneOfNova(const IblisMissile *p) { RuneWait(p, "d1s_runeofnova_nova", 32); }
 void RuneOfImmolation(const IblisMissile *p) { RuneWait(p, "d1s_runeofimmolation_fireball", 16); }
 
+/* Bone Spirit (MI_Bonespirit, MonsterMHit): it flies to the point cast at, then turns once at the nearest monster
+ * within 19 squares (FindClosest; here the nearest player or monster other than its owner, 38 sub-tiles). The first
+ * monster other than its owner it comes within a sub-tile of takes a third of its life, as magic (it never kills: a
+ * third of 1 is nothing), and the spirit bursts, on each side (the life is the server's; a client only draws the
+ * burst). Memory 0: it has turned. */
+void BoneSpirit(const IblisMissile *pMissile)
+{
+	int nType, nX, nY;
+	unsigned int nId;
+	int *m = pMissile->pMemory;
+	const int dx = pMissile->nX - pMissile->nAimX, dy = pMissile->nY - pMissile->nAimY;
+	if (!m[0] && dx >= -1 && dx <= 1 && dy >= -1 && dy <= 1) {
+		m[0] = 1;
+		if (gpSpells->MissileFindUnit(38, &nType, &nId, &nX, &nY) && !(nType == pMissile->nOwnerType && nId == pMissile->nOwnerId)
+		    && (nX != pMissile->nX || nY != pMissile->nY))
+			gpSpells->MissileTurn(nX, nY);
+	}
+	if (!gpSpells->MissileFindUnit(1, &nType, &nId, &nX, &nY) || nType != IBLIS_UNIT_MONSTER
+	    || (nType == pMissile->nOwnerType && nId == pMissile->nOwnerId))
+		return;
+	int nLife = 0;
+	if (pMissile->bServer && gpSpells->SkillUnitLife(nType, nId, &nLife, 0) && nLife / 3 > 0)
+		gpSpells->SkillDamage(nType, nId, nLife / 3, "mag");
+	gpSpells->MissileSpawn("d1s_bonespirit_bonespiritexplode", pMissile->nX, pMissile->nY, pMissile->nX, pMissile->nY);
+	gpSpells->MissileEnd();
+}
+
 } // namespace
 
 /* called from IblisModInit */
@@ -251,4 +278,5 @@ void RegisterSpells(const IblisEngine *pEngine)
 	pEngine->Register("missile.move", "d1s_runeoflight_rune", (void *)&RuneOfLight);
 	pEngine->Register("missile.move", "d1s_runeofnova_rune", (void *)&RuneOfNova);
 	pEngine->Register("missile.move", "d1s_runeofimmolation_rune", (void *)&RuneOfImmolation);
+	pEngine->Register("missile.move", "d1s_bonespirit_bonespirit", (void *)&BoneSpirit);
 }
