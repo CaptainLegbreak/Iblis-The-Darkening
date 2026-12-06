@@ -49,7 +49,7 @@ ART = {
     # the players' spells (tools/spell_pack.py)
     "holy": ("holy", 16, 14, 1), "holyexpl": ("holyexpl", 1, 8, 0), "firewal2": ("firewal2", 1, 13, 0),
     "inferno": ("inferno", 1, 20, 0), "bluexfr": ("bluexfr", 1, 19, 0), "firerun": ("firerun", 8, 12, 1),
-    "mindmace": ("mindmace", 1, 8, 0),
+    "mindmace": ("mindmace", 1, 8, 0), "rglows1": ("rglows1", 1, 10, 0),
 }
 
 # missiles: art, Diablo's speed v and range in ticks, element, explosion art, light radius, extra columns
