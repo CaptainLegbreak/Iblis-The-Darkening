@@ -37,7 +37,6 @@ ROOT = os.path.join(HERE, "..")
 
 HOLD = {
     "Sentinel": "Diablo's Guardian, not a summoned Hydra (D7 native behaviour)",
-    "Blood Star": "its art and behaviour (D7 native behaviour)",
     "Mind Mace": "no damage in the Darkening's row yet (a restored spell, still to balance)",
 }
 
@@ -56,10 +55,11 @@ SPELL_ART = {
     ("Elemental", "fireball"): "firerun",
     ("Lightning Wall", "firewall"): "lghning", ("Lightning Wall", "firemedium"): "lghning",
     ("Lightning Wall", "firesmall"): "lghning",
+    ("Blood Star", "bonespear"): "flare", ("Blood Star", "bonespearexplode"): "flareexp",
 }
 # Diablo's speeds (v in its screen pixels a tick, as in tools/missile_pack.py): base, per spell level, cap
 SPEED = {"firebolt": (16, 2, 63), "fireball": (16, 2, 50), "holybolt": (16, 2, 63), "chargedbolt": (8, 0, 8),
-         "lightningbolt": (32, 0, 32), "bonespirit": (16, 0, 16)}
+         "lightningbolt": (32, 0, 32), "bonespirit": (16, 0, 16), "bonespear": (16, 0, 16)}
 # Hellfire's runes (missiles_*_rune, MI_Rune): cast as a native skill.cast behaviour that lays the rune (a still
 # missile with Diablo's rglows1 art, sent to the clients) at the point; the first player or monster on its square sets
 # off the model's missile there, on each side (native/src/darkening_spells.cpp). Spell -> the model missile it sets off
@@ -89,6 +89,10 @@ ROW_EDITS = {
     # Diablo's Bone Spirit (AddBoneSpirit, MI_Bonespirit): flies straight (not Diablo II's seeking, which circles its
     # target and differs between the sides) and hits nothing itself: the native behaviour turns it at the point cast
     # at and takes a third of the life of the first monster it reaches (native/src/darkening_spells.cpp)
+    # Diablo's Blood Star (AddFlare, MI_Firebolt): a plain bolt that ends on its first hit (Diablo II's Bone Spear
+    # pierces), 256 ticks, light 8; the 5 life it costs is the native behaviour's
+    ("Blood Star", "bonespear"): {"pCltDoFunc": "1", "CollideKill": "1", "Pierce": "", "CltHitSubMissile1": "",
+                                  "Range": str(256 * 25 // 20), "Light": "8"},
     ("Bone Spirit", "bonespirit"): {"pCltDoFunc": "1", "pSrvDoFunc": "1", "Param1": "", "Param2": "",
                                     "CollideType": "0", "CollideKill": "", "pSrvHitFunc": "",
                                     "Range": str(256 * 25 // 20)},

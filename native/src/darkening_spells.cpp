@@ -265,6 +265,13 @@ void RuneOfLight(const IblisMissile *p) { RuneWait(p, "d1s_runeoflight_lightning
 void RuneOfNova(const IblisMissile *p) { RuneWait(p, "d1s_runeofnova_nova", 32); }
 void RuneOfImmolation(const IblisMissile *p) { RuneWait(p, "d1s_runeofimmolation_fireball", 16); }
 
+/* Blood Star (AddFlare): its caster pays 5 life (320) as it leaves, on the server */
+void BloodStar(const IblisMissile *pMissile)
+{
+	if (pMissile->bFirst && pMissile->bServer)
+		gpSpells->SkillLifeCost(5);
+}
+
 /* Diablo's Guardian (MI_Guardian, Sentfire): every 16 ticks it fires a firebolt at the nearest monster within 23
  * squares (Diablo's also needs a clear line; here a wall takes the bolt), on each side */
 void Guardian(const IblisMissile *pMissile)
@@ -303,6 +310,8 @@ void BoneSpirit(const IblisMissile *pMissile)
 	int nType, nX, nY;
 	unsigned int nId;
 	int *m = pMissile->pMemory;
+	if (pMissile->bFirst && pMissile->bServer)
+		gpSpells->SkillLifeCost(6);   /* AddBoneSpirit: 384 = 6 life */
 	const int dx = pMissile->nX - pMissile->nAimX, dy = pMissile->nY - pMissile->nAimY;
 	if (!m[0] && dx >= -1 && dx <= 1 && dy >= -1 && dy <= 1) {
 		m[0] = 1;
@@ -350,4 +359,5 @@ void RegisterSpells(const IblisEngine *pEngine)
 	pEngine->Register("missile.move", "d1s_apocalypse_rune", (void *)&Apocalypse);
 	pEngine->Register("missile.move", "d1s_guardian_rune", (void *)&Guardian);
 	pEngine->Register("missile.move", "d1s_bonespirit_bonespirit", (void *)&BoneSpirit);
+	pEngine->Register("missile.move", "d1s_bloodstar_bonespear", (void *)&BloodStar);
 }
