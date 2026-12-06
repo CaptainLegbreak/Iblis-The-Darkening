@@ -123,6 +123,50 @@ int BloodBoil(const IblisSkillCast *pCast)
 	return nDone;
 }
 
+/* ---- missiles (missile.move: every frame, on the server and on each client, from what both share) ---- */
+
+/* Diablo's eight directions in its squares (and so in Diablo II's sub-tiles): S, SW, W, NW, N, NE, E, SE */
+const int kDirX[8] = { 1, 0, -1, -1, -1, 0, 1, 1 };
+const int kDirY[8] = { 1, 1, 1, 0, -1, -1, -1, 0 };
+
+int Direction8(int dx, int dy)
+{
+	int nBest = 0;
+	long long nBestDot = -(1LL << 62);
+	for (int d = 0; d < 8; d++) {
+		/* the diagonals are longer: compare on the unit circle (x 1000, rounded) */
+		const int nLen = (kDirX[d] && kDirY[d]) ? 707 : 1000;
+		const long long nDot = ((long long)dx * kDirX[d] + (long long)dy * kDirY[d]) * nLen;
+		if (nDot > nBestDot) {
+			nBestDot = nDot;
+			nBest = d;
+		}
+	}
+	return nBest;
+}
+
+/* Charged Bolt's sparks (MI_Cbolt): every 16 + 1 ticks a spark turns to its cast direction plus the next step of a
+ * fixed table, starting at a random step (AddCbolt: 1 to 15); so each spark zigzags its own way about the line cast
+ * along. Memory: 0 the cast direction, 1 the table step, 2 frames to the next turn. */
+void ChargedBoltSpark(const IblisMissile *pMissile)
+{
+	static const int kPath[16] = { -1, 0, 1, -1, 0, 1, -1, -1, 0, 0, 1, 1, 0, 1, -1, 0 };
+	int *m = pMissile->pMemory;
+	if (pMissile->bFirst) {
+		m[0] = Direction8(pMissile->nAimX - pMissile->nStartX, pMissile->nAimY - pMissile->nStartY);
+		m[1] = (int)(pMissile->nSeed % 15) + 1;
+		m[2] = 0;
+	}
+	if (m[2] > 0) {
+		m[2]--;
+		return;
+	}
+	const int d = (m[0] + kPath[m[1]]) & 7;
+	m[1] = (m[1] + 1) & 15;
+	m[2] = 17 * 25 / 20;   /* 17 ticks, in frames */
+	gpSpells->MissileTurn(pMissile->nX + 64 * kDirX[d], pMissile->nY + 64 * kDirY[d]);
+}
+
 } // namespace
 
 /* called from IblisModInit */
@@ -136,4 +180,5 @@ void RegisterSpells(const IblisEngine *pEngine)
 	pEngine->Register("skill.cast", "darkening:Stone Curse", (void *)&StoneCurse);
 	pEngine->Register("skill.cast", "darkening:Blood Boil", (void *)&BloodBoil);
 	pEngine->Register("skill.cast", "darkening:Rage", (void *)&BloodBoil);
+	pEngine->Register("missile.move", "d1s_chargedbolt_chargedbolt", (void *)&ChargedBoltSpark);
 }

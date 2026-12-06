@@ -10,9 +10,9 @@ becomes
 
 - a missiles.txt row (d1_<name>) on Diablo II's plain missile functions (straight flight, die on a hit or a wall;
   fireball's splash), with Diablo's numbers: speed (Diablo's v, in screen pixels a tick at 20 ticks a second, is
-  Diablo II's Vel, in 16ths of a sub-tile a frame at 25 frames, as Vel = 16 * 20 * v / (25 * 32 * sqrt(2)), about
-  0.566 v), range (ticks * 25 / 20), the frame rate (Diablo's frame every delay + 1 ticks), its light, and its
-  explosion as a second row drawn where it ends;
+  Diablo II's Vel, in 16ths of a sub-tile a frame at 25 frames; a square's step is 32 * sqrt(2) of v's units and two
+  sub-tiles, so Vel = 16 * 20 * 2 * v / (25 * 32 * sqrt(2)), about 0.566 v), range (ticks * 25 / 20), the frame
+  rate (Diablo's frame every delay + 1 ticks), its light, and its explosion as a second row drawn where it ends;
 - its art: Diablo's frames (the pack's data/global/darkening/art/missiles) as one .dc6 per missile with Diablo
   II's directions, in data/global/missiles/darkening/;
 - the monster's mode: MissA2 (ranged attack, the attack graphic copied as A2) or MissS1 (ranged special), and its
@@ -100,7 +100,7 @@ def ranged(ai, mint, name):
 
 
 def vel(v):
-    return max(1, round(16 * 20 * v / (25 * 32 * math.sqrt(2))))
+    return max(1, round(16 * 20 * 2 * v / (25 * 32 * math.sqrt(2))))   # a Diablo square is two sub-tiles
 
 
 def frames_of(ps, art_dir, key, table):
