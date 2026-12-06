@@ -164,6 +164,29 @@ def spell_trans(kind):
     return t
 
 
+OWN_SKILLS = ("Item Repair", "Trap Disarm", "Staff Recharge", "Search")
+
+
+def spellbook_places(a, skh, skr, sdh, sdr, report):
+    """Version 1.0's spellbook (Iblis-Engine "skillPanel": "spellbook": the panel shows the classless skills the player has
+    that skilldesc.txt puts on a page): the first page holds the class's own skill in its first square (each class has
+    only its own, so the four share it), then the book spells by Diablo's book level and name, three to a row."""
+    bh, brows = read(os.path.join(a.mod, "darkening", "books.txt"))
+    level = {"darkening:" + b[bh.index("spell")]: int(b[bh.index("d1BookLevel")] or 0) for b in brows}
+    names = {r[skh.index("skill")]: r[skh.index("skilldesc")] for r in skr}
+    spells = sorted((n for n in names if n in level), key=lambda n: (level[n], n))
+    place = {names["darkening:" + n]: (1, 1) for n in OWN_SKILLS if "darkening:" + n in names}
+    for i, n in enumerate(spells):
+        place[names[n]] = (1 + (i + 1) // 3, 1 + (i + 1) % 3)
+    n = 0
+    for r in sdr:
+        p = place.get(r[sdh.index("skilldesc")])
+        if p:
+            r[sdh.index("SkillPage")], r[sdh.index("SkillRow")], r[sdh.index("SkillColumn")] = "1", str(p[0]), str(p[1])
+            n += 1
+    report.append("spellbook\t%d skills placed on the first page (the class's own and %d book spells)" % (n, len(spells)))
+
+
 def spell_icons(a, excel, art_root, mtable, skh, skr, sdh, sdr, report):
     """Version 1.0's skill icons: the Darkening's skills belong to no class, so Diablo II draws them from its shared
     Spells\\Skillicon.dc6. The pack's own copy holds Diablo II's frames (from the player's d2data.mpq) and then Diablo's
@@ -375,6 +398,7 @@ def main():
             c["art"] = {"token": tokens[d["name"]]}
         if a.layer == "base":
             c.setdefault("art", {})["skillIcons"] = SKILL_ICONS
+            c["skillPanel"] = "spellbook"   # Iblis-Engine: the skill panel shows the spells the player has
         classes.append(c)
     order = {n: i for i, n in enumerate(names)}
     classes.sort(key=lambda c: order[c["name"]])
@@ -518,6 +542,7 @@ def main():
         write(os.path.join(a.out, "patches", "base", "charstats.patch.txt"), ch, crows)
         if a.layer == "base":
             spell_icons(a, excel, art_root, mtable, skh, skr, sdh, sdr, report)
+            spellbook_places(a, skh, skr, sdh, sdr, report)
         write(os.path.join(a.out, "patches", "base", "skills.patch.txt"), skh, skr)
         write(os.path.join(a.out, "patches", "base", "skilldesc.patch.txt"), sdh, sdr)
         report.append("skills\t%d rows (Diablo I's spells with a model)" % len(skr))
