@@ -41,7 +41,12 @@ enter Diablo I's world in 1.0 (they just can't read spellbooks). For 1.0:
   Diablo book level, from that level on; the engine's `item.use` behaviour (Iblis-Engine docs/MODDING.md) reads
   them in `native/src/darkening_spells.cpp`: one level per book, to 15, when the reader has Diablo's Magic for it
   (the spell's own, a fifth more for each level he has; Magic is Energy); otherwise, or for another class, the book
-  stays. The four get no skill points (the engine's `"skillPoints": false`). The two Diablo II skill trees each class has, and the 50 skills designed for them (new, inspired, monster and
+  stays. The four get no skill points (the engine's `"skillPoints": false`).
+  Hellfire's runes are scrolls of their rune spell: carrying them puts the spell in the skill list with their count,
+  and each rune laid uses one up (Rune of Fire, Rune of Lightning, the Greater Runes of Fire and Lightning, which lay
+  Immolation and Nova, and Rune of Stone). Diablo's scrolls of Identify and Town Portal work as Diablo II's; its spell
+  scrolls (Healing, Fireball, Teleport and the rest) still need their scroll skills. The two Diablo II skill trees each
+  class has, and the 50 skills designed for them (new, inspired, monster and
   restored, Sentinel and Mind Mace among them), wait.
 - **The way in:** a red portal in the Rogue Encampment to Old Tristram, open from the start; no key, no quest. The
   Black Reliquary and the Countess's quest wait.
