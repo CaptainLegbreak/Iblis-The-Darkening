@@ -11,7 +11,8 @@ project(DarkeningNative CXX)
 set(IBLIS_ENGINE_INCLUDE "${CMAKE_SOURCE_DIR}/../../iblis-engine/engine/include" CACHE PATH "Iblis Engine's engine/include")
 file(GLOB DEVILUTION_SOURCES ${CMAKE_SOURCE_DIR}/devilution/Source/*.cpp)
 foreach(target darkening darkening_diablo)
-  add_library(${target} SHARED ${DEVILUTION_SOURCES} ${CMAKE_SOURCE_DIR}/src/darkening_native.cpp ${CMAKE_SOURCE_DIR}/src/devilution_stubs.cpp)
+  add_library(${target} SHARED ${DEVILUTION_SOURCES} ${CMAKE_SOURCE_DIR}/src/darkening_native.cpp ${CMAKE_SOURCE_DIR}/src/devilution_stubs.cpp
+    ${CMAKE_SOURCE_DIR}/src/darkening_spells.cpp)
   target_include_directories(${target} PRIVATE ${CMAKE_SOURCE_DIR}/src ${IBLIS_ENGINE_INCLUDE})
   # /EHs, not /EHsc: app_fatal throws through Devilution's extern "C" functions
   target_compile_options(${target} PRIVATE /O2 /EHs /W1)

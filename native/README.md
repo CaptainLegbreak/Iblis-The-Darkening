@@ -56,7 +56,10 @@ of Mega demons) are the next part of D7.
 The players' spells (tools/spell_pack.py): the 15 whose Diablo II model is their behaviour (Firebolt, Fireball,
 Elemental, Immolation, Charged Bolt, Lightning, Chain Lightning, Fire Wall, Flame Wave, Lightning Wall, Ring of
 Fire, Inferno, Nova, Flash, Holy Bolt) cast with the model's mechanics, Diablo's numbers, art, speeds and casting
-figures. The rest wait for native skill behaviours; deferred.txt says why for each.
+figures. Healing, Heal Other, Teleport and Phasing run as native skill.cast behaviours (src/darkening_spells.cpp,
+Iblis-Engine's "Skills in native code"), as Diablo's AddHeal, AddHealOther, AddTeleport and AddRndTeleport do them:
+Diablo's heal (doubled for warriors and monks, half again for rogues), the caster moved to the point or 4 to 6
+squares away. The rest wait for more native behaviours; deferred.txt says why for each.
 
 ## Building
 
