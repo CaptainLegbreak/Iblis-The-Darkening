@@ -143,6 +143,90 @@ def book_suffixes(a, excel, strings, report, packed, d2_itemtypes):
     write(os.path.join(a.out, "patches", "base", "magicsuffix.patch.txt"), sh, srows)
     report.append("books\t%d spells on Diablo's books (magicsuffix), item type %s" % (n, BOOK_TYPE))
 
+# Diablo's spell icon colours (DevilutionX panels/spell_icons.cpp, SetSpellTrans): the icons are drawn through a table
+# that turns their yellow, beige and orange into blue for a spell, beige for a scroll, orange for a staff's charges; a
+# class skill is drawn as it is. Diablo's palette numbers (engine/palette.h)
+PAL8_YELLOW, PAL16_BEIGE, PAL16_BLUE, PAL16_YELLOW, PAL16_ORANGE = 144, 160, 176, 192, 208
+SKILL_ICONS = "Spells\\DkSkillicon"   # the four classes' skill icon file, under data\\global\\ui\\
+
+
+def spell_trans(kind):
+    t = list(range(256))
+    t[255] = 0
+    to = {"spell": PAL16_BLUE, "scroll": PAL16_BEIGE, "charges": PAL16_ORANGE}.get(kind)
+    if to is None:
+        return t
+    t[PAL8_YELLOW], t[PAL8_YELLOW + 1], t[PAL8_YELLOW + 2] = to + 1, to + 3, to + 5
+    for k in range(16):
+        for src in (PAL16_BEIGE, PAL16_YELLOW, PAL16_ORANGE):
+            if src != to:
+                t[src + k] = to + k
+    return t
+
+
+def spell_icons(a, excel, art_root, mtable, skh, skr, sdh, sdr, report):
+    """Version 1.0's skill icons: the Darkening's skills belong to no class, so Diablo II draws them from its shared
+    Spells\\Skillicon.dc6. The pack's own copy holds Diablo II's frames (from the player's d2data.mpq) and then Diablo's
+    spell icons (data\\spelicon.cel, 56 x 56, made 48 x 48) in the colours Diablo draws them in (spell_trans: a book
+    spell blue, a scroll's beige, a class skill as it is), in Diablo's town palette taken to Diablo II's (mtable), each
+    twice (normal and pressed); each skill's IconCel names its icon (skills.darkening.txt d1Icon). A scroll skill gets
+    its own skilldesc row, its spell's with the scroll's icon."""
+    import dc6
+    from mpq import MPQ
+    d2 = dc6.read(MPQ(os.path.join(a.d2_data, "d2data.mpq")).read("data\\global\\ui\\spells\\Skillicon.dc6"))[0]
+    d1 = dc6.read(open(os.path.join(art_root, "data", "spelicon.dc6"), "rb").read())[0]
+    frames = [(f[0], f[1], f[2]) for f in d2]
+    base = len(frames)
+    made = {}
+
+    def cel(icon, kind):
+        if (icon, kind) not in made:
+            w, h, rows = d1[icon][0], d1[icon][1], d1[icon][2]
+            t = spell_trans(kind)
+            out = [[None if rows[y * h // 48][x * w // 48] is None else mtable[t[rows[y * h // 48][x * w // 48]]]
+                    for x in range(48)] for y in range(48)]
+            made[(icon, kind)] = len(frames)
+            frames.extend([(48, 48, out), (48, 48, out)])
+        return made[(icon, kind)]
+    ih, irows = read(os.path.join(excel, "skills.darkening.txt"))
+    info = {"darkening:" + r[ih.index("skill")]: r for r in irows}
+    descs = {r[sdh.index("skilldesc")]: r for r in sdr}
+    n, extra = 0, []
+    for r in skr:
+        name = r[skh.index("skill")]
+        scroll = name.startswith("darkening:Scroll of ")
+        i = info.get(name.replace("darkening:Scroll of ", "darkening:"))
+        if not i or not i[ih.index("d1Icon")].strip():
+            continue
+        if scroll or r[skh.index("scroll")] == "1":
+            kind = "scroll"
+        elif name[len("darkening:"):] in ("Item Repair", "Trap Disarm", "Staff Recharge", "Search"):
+            kind = "skill"   # the classes' own, drawn as they are
+        else:
+            kind = "spell"
+        d = descs.get(r[skh.index("skilldesc")])
+        if d is None:
+            continue
+        if scroll:
+            d = list(d)
+            d[sdh.index("skilldesc")] = name
+            r[skh.index("skilldesc")] = name
+            extra.append(d)
+        d[sdh.index("IconCel")] = str(cel(int(i[ih.index("d1Icon")]), kind))
+        n += 1
+    sdr.extend(extra)
+    out = os.path.join(a.out, "data", "global", "ui", "Spells")
+    os.makedirs(out, exist_ok=True)
+    data = dc6.write([frames], offset=lambda w, h: (0, 0))
+    # the shared file, and the classes' own (manifest "skillIcons"): Diablo II draws a mod class's skills from its
+    # class file, which falls back to its base class's (the Barbarian's for the Warrior) without one
+    for name in ("Skillicon.dc6", SKILL_ICONS.split("\\")[-1] + ".dc6"):
+        with open(os.path.join(out, name), "wb") as fh:
+            fh.write(data)
+    report.append("icons\t%d skills drawn with Diablo's spell icons in its colours (Spells\\Skillicon.dc6: %d of Diablo "
+                  "II's frames, then %d)" % (n, base, len(frames) - base))
+
+
 def read(path):
     with open(path, encoding="utf-8", newline="") as f:
         r = csv.reader(f, delimiter="\t")
@@ -289,6 +373,8 @@ def main():
         if sprites:
             c["sprite"] = "whole"
             c["art"] = {"token": tokens[d["name"]]}
+        if a.layer == "base":
+            c.setdefault("art", {})["skillIcons"] = SKILL_ICONS
         classes.append(c)
     order = {n: i for i, n in enumerate(names)}
     classes.sort(key=lambda c: order[c["name"]])
@@ -430,6 +516,8 @@ def main():
             for i, sk in enumerate(skills):
                 r[ch.index("Skill %d" % (i + 1))] = sk
         write(os.path.join(a.out, "patches", "base", "charstats.patch.txt"), ch, crows)
+        if a.layer == "base":
+            spell_icons(a, excel, art_root, mtable, skh, skr, sdh, sdr, report)
         write(os.path.join(a.out, "patches", "base", "skills.patch.txt"), skh, skr)
         write(os.path.join(a.out, "patches", "base", "skilldesc.patch.txt"), sdh, sdr)
         report.append("skills\t%d rows (Diablo I's spells with a model)" % len(skr))
