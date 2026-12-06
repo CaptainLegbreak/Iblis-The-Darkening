@@ -340,16 +340,20 @@ void BoneSpirit(const IblisMissile *pMissile)
  * spell at 15 already, keeps the book. Diablo's magic requirement for the next level is not asked yet. */
 /* Diablo's Magic to learn a spell from its book (spelldata's sMinInt, skills.darkening.txt d1MinMagic), by
  * skills.txt name without the "darkening:" prefix; read once from the pack */
-int BookMagic(const char *szSkill)
+/* a column of the pack's skills.darkening.txt (the Darkening's design of Diablo's spells), by skill name without the
+ * "darkening:" prefix, lower case; read once */
+const std::string &SkillInfo(const char *szSkill, const char *szColumn)
 {
-	static std::map<std::string, int> tMagic;
+	static std::map<std::string, std::map<std::string, std::string>> tRows;
 	static bool bRead;
+	static const std::string sNone;
 	if (!bRead) {
 		bRead = true;
 		unsigned int nSize = 0;
 		const char *pText = (const char *)gpSpells->ReadFile("data\\darkening\\excel\\skills.darkening.txt", &nSize);
 		std::string sText(pText ? pText : "", pText ? nSize : 0);
-		size_t nAt = 0, nSkill = std::string::npos, nMagic = std::string::npos;
+		std::vector<std::string> tHead;
+		size_t nAt = 0;
 		for (int nRow = 0; nAt < sText.size(); ++nRow) {
 			size_t nEnd = sText.find('\n', nAt);
 			if (nEnd == std::string::npos)
@@ -367,18 +371,17 @@ int BookMagic(const char *szSkill)
 				nFrom = nTab + 1;
 			}
 			if (nRow == 0) {
-				for (size_t i = 0; i < tCells.size(); ++i) {
-					if (tCells[i] == "skill")
-						nSkill = i;
-					if (tCells[i] == "d1MinMagic")
-						nMagic = i;
-				}
-			} else if (nSkill < tCells.size() && nMagic < tCells.size()) {
-				std::string sName = tCells[nSkill];
-				for (char &c : sName)
-					c = (char)tolower((unsigned char)c);
-				tMagic[sName] = atoi(tCells[nMagic].c_str());
+				tHead = tCells;
+				continue;
 			}
+			if (tCells.empty() || tHead.empty())
+				continue;
+			std::string sName = tCells[0];
+			for (char &c : sName)
+				c = (char)tolower((unsigned char)c);
+			auto &tRow = tRows[sName];
+			for (size_t i = 0; i < tCells.size() && i < tHead.size(); ++i)
+				tRow[tHead[i]] = tCells[i];
 		}
 	}
 	std::string sName = szSkill ? szSkill : "";
@@ -386,8 +389,131 @@ int BookMagic(const char *szSkill)
 		sName = sName.substr(10);
 	for (char &c : sName)
 		c = (char)tolower((unsigned char)c);
-	auto it = tMagic.find(sName);
-	return it == tMagic.end() ? 0 : it->second;
+	auto it = tRows.find(sName);
+	if (it == tRows.end())
+		return sNone;
+	auto jt = it->second.find(szColumn);
+	return jt == it->second.end() ? sNone : jt->second;
+}
+
+/* Diablo's Magic to learn a spell from its book (spelldata's sMinInt, d1MinMagic) */
+int BookMagic(const char *szSkill)
+{
+	return atoi(SkillInfo(szSkill, "d1MinMagic").c_str());
+}
+
+/* ---- the classes' own skills that work on an item (Iblis-Engine's SkillTargetItem): the first cast shows the item
+ * cursor, the second runs on the item the player clicks ---- */
+constexpr int kStatDurability = 72, kStatMaxDurability = 73, kStatChargedSkill = 204;
+constexpr int kTargetItem = 4;
+
+bool HasItemTargeting()
+{
+	return gpSpells->nSize >= (int)sizeof(IblisEngine);
+}
+
+/* the Warrior's Item Repair, as Diablo's RepairItem (player level lvl): repaired by lvl + rnd(lvl) at a time, each
+ * time losing a (lvl + 9)th of its most durability, at least 1, until it would be whole; Diablo destroys an item
+ * whose most durability reaches 0, here it stops at 1 */
+int ItemRepair(const IblisSkillCast *pCast)
+{
+	if (!HasItemTargeting())
+		return 0;
+	if (pCast->nTargetType != kTargetItem)
+		return gpSpells->SkillTargetItem(1);   /* the repair hammer */
+	const int nDurability = gpSpells->SkillItemStat(kStatDurability, 0);
+	int nMax = gpSpells->SkillItemStat(kStatMaxDurability, 0);
+	if (nMax <= 0 || nDurability >= nMax)
+		return 0;
+	const int nLevel = pCast->nCharLevel > 0 ? pCast->nCharLevel : 1;
+	int nRepair = 0;
+	do {
+		nRepair += nLevel + gpSpells->SkillRandom(nLevel);
+		const int nLoss = nMax / (nLevel + 9);
+		nMax -= nLoss > 1 ? nLoss : 1;
+		if (nMax <= 1) {
+			nMax = 1;
+			break;
+		}
+	} while (nRepair + nDurability < nMax);
+	const int nNew = nDurability + nRepair < nMax ? nDurability + nRepair : nMax;
+	gpSpells->SkillSetItemStat(kStatMaxDurability, 0, nMax);
+	gpSpells->SkillSetItemStat(kStatDurability, 0, nNew);
+	char szLine[120];
+	snprintf(szLine, sizeof(szLine), "Item Repair (level %d): durability %d to %d, most durability now %d", nLevel, nDurability, nNew, nMax);
+	gpSpells->Log(szLine);
+	return 1;
+}
+
+/* the charged spell's Diablo book level, by its skills.txt id (1 when it has none) */
+int ChargeBookLevel(int nSkillId)
+{
+	static std::map<int, int> tLevels;
+	auto it = tLevels.find(nSkillId);
+	if (it != tLevels.end())
+		return it->second;
+	int nLevel = 1;
+	/* look the id up among the Darkening's spells */
+	static std::vector<std::string> tNames;
+	if (tNames.empty()) {
+		unsigned int nSize = 0;
+		const char *pText = (const char *)gpSpells->ReadFile("data\\darkening\\excel\\skills.darkening.txt", &nSize);
+		std::string sText(pText ? pText : "", pText ? nSize : 0);
+		size_t nAt = sText.find('\n');
+		while (nAt != std::string::npos && nAt + 1 < sText.size()) {
+			size_t nTab = sText.find('\t', nAt + 1);
+			size_t nEnd = sText.find('\n', nAt + 1);
+			if (nTab != std::string::npos && (nEnd == std::string::npos || nTab < nEnd))
+				tNames.push_back(sText.substr(nAt + 1, nTab - nAt - 1));
+			nAt = nEnd;
+		}
+	}
+	for (const std::string &sName : tNames) {
+		if (gpSpells->SkillIdByName(("darkening:" + sName).c_str()) == nSkillId) {
+			const int nBook = atoi(SkillInfo(sName.c_str(), "d1BookLevel").c_str());
+			nLevel = nBook > 0 ? nBook : 1;
+			break;
+		}
+	}
+	tLevels[nSkillId] = nLevel;
+	return nLevel;
+}
+
+/* the Sorcerer's Staff Recharge, as Diablo's RechargeItem: each charged spell (Diablo's staves carry one) gains
+ * rnd(player level / its book level) + 1 charges at a time, each time losing one most charge, until it would be full */
+int StaffRecharge(const IblisSkillCast *pCast)
+{
+	if (!HasItemTargeting())
+		return 0;
+	if (pCast->nTargetType != kTargetItem)
+		return gpSpells->SkillTargetItem(1);
+	int anLayers[8], anValues[8];
+	const int nCount = gpSpells->SkillItemStats(kStatChargedSkill, anLayers, anValues, 8);
+	int bDone = 0;
+	for (int i = 0; i < nCount; ++i) {
+		int nCharges = anValues[i] & 0xFF, nMax = (anValues[i] >> 8) & 0xFF;
+		if (nCharges >= nMax)
+			continue;
+		const int nSkillId = anLayers[i] >> 6;
+		const int nPer = (pCast->nCharLevel > 0 ? pCast->nCharLevel : 1) / ChargeBookLevel(nSkillId);
+		const int nStep = (nPer > 0 ? gpSpells->SkillRandom(nPer) : 0) + 1;
+		const int nBefore = nCharges;
+		do {
+			if (--nMax <= 0) {
+				nMax = 0;
+				break;
+			}
+			nCharges += nStep;
+		} while (nCharges < nMax);
+		if (nCharges > nMax)
+			nCharges = nMax;
+		gpSpells->SkillSetItemStat(kStatChargedSkill, anLayers[i], nCharges | (nMax << 8));
+		char szLine[120];
+		snprintf(szLine, sizeof(szLine), "Staff Recharge: skill %d charges %d to %d, most charges now %d", nSkillId, nBefore, nCharges, nMax);
+		gpSpells->Log(szLine);
+		bDone = 1;
+	}
+	return bDone;
 }
 
 int ReadBook(const IblisItemUse *pUse)
@@ -431,6 +557,8 @@ void RegisterSpells(const IblisEngine *pEngine)
 {
 	gpSpells = pEngine;
 	pEngine->Register("skill.cast", "darkening:Healing", (void *)&Healing);
+	pEngine->Register("skill.cast", "darkening:Item Repair", (void *)&ItemRepair);
+	pEngine->Register("skill.cast", "darkening:Staff Recharge", (void *)&StaffRecharge);
 	static const char *const kBooks[] = { "d72", "d73", "d74", "d75" };   /* the spellbooks' misc codes */
 	for (const char *szBook : kBooks)
 		pEngine->Register("item.use", szBook, (void *)&ReadBook);
