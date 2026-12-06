@@ -50,7 +50,8 @@ MODEL_ART = {
     "explodingarrowexp": "bigexp", "chargedbolt": "miniltng", "lightninghit": "lghning",
     "chainlightning": "lghning", "nova": "lghning", "firewall": "firewal2", "firewallmaker": None,
     "firemedium": "firewal2", "firesmall": "firewal2", "infernoflame1": "inferno", "infernoflame2": "inferno",
-    "holybolt": "holy", "teethexplode": "holyexpl", "blessedhammer": "mindmace",
+    "holybolt": "holy", "teethexplode": "holyexpl", "blessedhammer": "mindmace", "bonespirit": "sklball",
+    "bonespiritexplode": "sklball9",
 }
 SPELL_ART = {
     ("Flash", "nova"): "bluexfr",
@@ -60,7 +61,7 @@ SPELL_ART = {
 }
 # Diablo's speeds (v in its screen pixels a tick, as in tools/missile_pack.py): base, per spell level, cap
 SPEED = {"firebolt": (16, 2, 63), "fireball": (16, 2, 50), "holybolt": (16, 2, 63), "chargedbolt": (8, 0, 8),
-         "lightningbolt": (32, 0, 32)}
+         "lightningbolt": (32, 0, 32), "bonespirit": (16, 0, 16)}
 # Hellfire's runes (missiles_*_rune, MI_Rune): cast as a native skill.cast behaviour that lays the rune (a still
 # missile with Diablo's rglows1 art, sent to the clients) at the point; the first player or monster on its square sets
 # off the model's missile there, on each side (native/src/darkening_spells.cpp). Spell -> the model missile it sets off
@@ -78,6 +79,12 @@ ROW_EDITS = {
     # leaving a segment on each square it crosses (native/src/darkening_spells.cpp); not Diablo II's drawn bolt
     ("Lightning", "lightningbolt"): {"pCltDoFunc": "1", "CltParam1": "", "*client param1 desc": "",
                                      "CltSubMissile1": "", "Range": str(256 * 25 // 20)},
+    # Diablo's Bone Spirit (AddBoneSpirit, MI_Bonespirit): flies straight (not Diablo II's seeking, which circles its
+    # target and differs between the sides) and hits nothing itself: the native behaviour turns it at the point cast
+    # at and takes a third of the life of the first monster it reaches (native/src/darkening_spells.cpp)
+    ("Bone Spirit", "bonespirit"): {"pCltDoFunc": "1", "pSrvDoFunc": "1", "Param1": "", "Param2": "",
+                                    "CollideType": "0", "CollideKill": "", "pSrvHitFunc": "",
+                                    "Range": str(256 * 25 // 20)},
 }
 # per spell: missiles of its own beside the model's, as (name after the spell's tag, the model missile it copies,
 # columns changed, Diablo's art)
@@ -99,7 +106,8 @@ STATES = [("darkening_bloodboil", "185"), ("darkening_fatigue", "186")]
 # spells whose model the design didn't name but whose Diablo II skill is their behaviour, with the columns that make it
 # Diablo's: Mana Shield takes all damage from mana, one mana a point of life (Energy Shield's calc2 is 16ths), for
 # 48 ticks a character level (AddManashield: 60 frames)
-MODEL_EXTRA = {"Mana Shield": ("Energy Shield", {"calc1": "100", "calc2": "16", "auralencalc": "ulvl*60"})}
+MODEL_EXTRA = {"Mana Shield": ("Energy Shield", {"calc1": "100", "calc2": "16", "auralencalc": "ulvl*60"}),
+               "Bone Spirit": ("Bone Spirit", {})}
 NATIVE_CLEAR = ["srvstfunc", "srvdofunc", "srvprgfunc1", "srvprgfunc2", "srvprgfunc3", "prgcalc1", "prgcalc2",
                 "prgcalc3", "prgdam", "srvoverlay", "aurafilter", "aurastate", "auratargetstate", "auralencalc",
                 "aurarangecalc", "auraevent1", "auraeventfunc1", "auraevent2", "auraeventfunc2", "auraevent3",
