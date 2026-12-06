@@ -36,7 +36,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
 
 HOLD = {
-    "Guardian": "Diablo's Guardian, not a summoned Hydra (D7 native behaviour)",
     "Sentinel": "Diablo's Guardian, not a summoned Hydra (D7 native behaviour)",
     "Apocalypse": "explosions on everything in sight, not a Meteor (D7 native behaviour)",
     "Blood Star": "its art and behaviour (D7 native behaviour)",
@@ -66,7 +65,13 @@ SPEED = {"firebolt": (16, 2, 63), "fireball": (16, 2, 50), "holybolt": (16, 2, 6
 # missile with Diablo's rglows1 art, sent to the clients) at the point; the first player or monster on its square sets
 # off the model's missile there, on each side (native/src/darkening_spells.cpp). Spell -> the model missile it sets off
 RUNES = {"Rune of Fire": "fireball", "Rune of Light": "lightningbolt", "Rune of Nova": "nova",
-         "Rune of Immolation": "fireball", "Rune of Stone": "fireball"}
+         "Rune of Immolation": "fireball", "Rune of Stone": "fireball", "Guardian": "firebolt"}
+# Diablo's Guardian (AddGuardian, MI_Guardian, Sentfire) is laid the same way and fires Fire Bolt's missile at the
+# nearest monster every 16 ticks: on Fire Bolt's row, with its own art (guard2, the standing guardian) and range,
+# (spell level + 2) x 16 ticks (Diablo adds half the character level, which a missile doesn't know; at least 30 ticks)
+RUNE_MODEL = {"Guardian": "Fire Bolt"}
+RUNE_ART = {"Guardian": "guard2"}
+RUNE_EDITS = {"Guardian": {"Range": "40", "LevRange": "20", "Light": "1"}}
 RUNE_ROW = {"pCltDoFunc": "1", "pSrvDoFunc": "1", "pCltHitFunc": "", "pSrvHitFunc": "", "pSrvDmgFunc": "",
             "CltParam1": "", "*client param1 desc": "", "Vel": "0", "MaxVel": "0", "VelLev": "", "Accel": "",
             "Range": "30000", "LevRange": "", "Light": "8", "Flicker": "", "Red": "255", "Green": "255", "Blue": "255",
@@ -178,6 +183,7 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
         name = dk["skill"][len("darkening:"):] if dk["skill"].startswith("darkening:") else dk["skill"]
         i = info.get(name, {})
         model = i.get("d2Model", "")
+        model = RUNE_MODEL.get(name, model)
         native = NATIVE.get(name)
         if native:
             model = native
@@ -235,9 +241,11 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
                 r[c] = ""
             r.update(RUNE_ROW)
             r.update({"Missile": tag + "_rune", "Id": "", "Skill": dk["skill"]})
-            nd, nf = art_file("rglows1")
-            r.update({"CelFile": "darkening\\rglows1", "NumDirections": str(nd), "AnimLen": str(nf),
-                      "animrate": str(round(1024 * 20 / (25 * (missile_pack.ART["rglows1"][3] + 1)))),
+            key = RUNE_ART.get(name, "rglows1")
+            r.update(RUNE_EDITS.get(name, {}))
+            nd, nf = art_file(key)
+            r.update({"CelFile": "darkening\\" + key, "NumDirections": str(nd), "AnimLen": str(nf),
+                      "animrate": str(round(1024 * 20 / (25 * (missile_pack.ART[key][3] + 1)))),
                       "AnimSpeed": "16", "LoopAnim": "1", "Trans": "0", "RandStart": "", "SubStart": "",
                       "SubStop": "", "SubLoop": ""})
             missiles.append(r)

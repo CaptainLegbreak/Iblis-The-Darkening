@@ -200,6 +200,20 @@ int RuneOfLightCast(const IblisSkillCast *p) { return LayRune(p, "d1s_runeofligh
 int RuneOfNovaCast(const IblisSkillCast *p) { return LayRune(p, "d1s_runeofnova_rune"); }
 int RuneOfImmolationCast(const IblisSkillCast *p) { return LayRune(p, "d1s_runeofimmolation_rune"); }
 int RuneOfStoneCast(const IblisSkillCast *p) { return LayRune(p, "d1s_runeofstone_rune"); }
+/* the Guardian stands on a free square near the point (AddGuardian); cast at a monster, here two squares back
+ * towards the caster */
+int GuardianCast(const IblisSkillCast *p)
+{
+	int x = p->nTargetX, y = p->nTargetY;
+	if (p->nTargetType >= 0) {
+		const int d = Direction8(p->nX - x, p->nY - y);
+		x += 4 * kDirX[d];
+		y += 4 * kDirY[d];
+	}
+	const int nDone = gpSpells->SkillMissile("d1s_guardian_rune", x, y, x, y);
+	Note(p, "guardian at x", x, nDone);
+	return nDone;
+}
 
 /* MI_Rune: the first player or monster on the rune's square (a Diablo square is two sub-tiles: within one) sets off its
  * missile there, on each side (each side's own units), and the rune is gone. The fire rune's fireball and the light
@@ -228,6 +242,17 @@ void RuneOfFire(const IblisMissile *p) { RuneWait(p, "d1s_runeoffire_fireball", 
 void RuneOfLight(const IblisMissile *p) { RuneWait(p, "d1s_runeoflight_lightningbolt", 0); }
 void RuneOfNova(const IblisMissile *p) { RuneWait(p, "d1s_runeofnova_nova", 32); }
 void RuneOfImmolation(const IblisMissile *p) { RuneWait(p, "d1s_runeofimmolation_fireball", 16); }
+
+/* Diablo's Guardian (MI_Guardian, Sentfire): every 16 ticks it fires a firebolt at the nearest monster within 23
+ * squares (Diablo's also needs a clear line; here a wall takes the bolt), on each side */
+void Guardian(const IblisMissile *pMissile)
+{
+	if (pMissile->nAge % 20 != 10)   /* 16 ticks; the first a little after it stands */
+		return;
+	IblisFoundUnit tUnit;
+	if (gpSpells->MissileFindUnits(46, 2, 1, &tUnit, 1) == 1)
+		gpSpells->MissileSpawn("d1s_guardian_firebolt", pMissile->nX, pMissile->nY, tUnit.nX, tUnit.nY);
+}
 
 /* The stone rune (MIS_STONE at the rune, AddStone): a monster on it (not a player, who only sets it off) is turned
  * to stone as Stone Curse does it, for (spell level + 6) x 16 ticks, at most 240, on the server */
@@ -298,5 +323,7 @@ void RegisterSpells(const IblisEngine *pEngine)
 	pEngine->Register("missile.move", "d1s_runeofimmolation_rune", (void *)&RuneOfImmolation);
 	pEngine->Register("skill.cast", "darkening:Rune of Stone", (void *)&RuneOfStoneCast);
 	pEngine->Register("missile.move", "d1s_runeofstone_rune", (void *)&RuneOfStone);
+	pEngine->Register("skill.cast", "darkening:Guardian", (void *)&GuardianCast);
+	pEngine->Register("missile.move", "d1s_guardian_rune", (void *)&Guardian);
 	pEngine->Register("missile.move", "d1s_bonespirit_bonespirit", (void *)&BoneSpirit);
 }
