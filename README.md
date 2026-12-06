@@ -54,6 +54,8 @@ Diablo I's own figures (`tools/player_sprites.py`, engine framework step D2): th
 one-layer COFs, sets picked by armour weight, weapon and shield, Diablo I's timing and hit frames in
 `animdata/darkening_classes.txt`. `--d2-pal` (Diablo II's `data/global/palette/act1/pal.dat`) gives them Diablo II's
 colours; without the art they are drawn as the Barbarian, Amazon, Sorceress and Assassin.
+With the pack's level art and `--d2-pal`, Diablo I's levels go on the engine's Diablo I tile layer
+(`tools/d1_levels.py`, engine framework step D4): Old Tristram, reached by a red portal from the Rogue Encampment.
 
 ## Making the tables (maintainers)
 
