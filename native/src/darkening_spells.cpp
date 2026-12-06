@@ -5,6 +5,7 @@
  *
  * Diablo's squares are 2x2 of Diablo II's sub-tiles; its random draws become draws from the caster's seed.
  */
+#include <string.h>
 #include "IblisModApi.h"
 #include <cstdio>
 
@@ -329,6 +330,29 @@ void BoneSpirit(const IblisMissile *pMissile)
 	gpSpells->MissileEnd();
 }
 
+/* Reading a spellbook (version 1.0, the Diablo way): the spell the book names is learnt at level 1, or raised by 1 up
+ * to Diablo's 15, and the book goes. Only the Darkening's four read books (owner, 2026-12-06): another class, or a
+ * spell at 15 already, keeps the book. Diablo's magic requirement for the next level is not asked yet. */
+int ReadBook(const IblisItemUse *pUse)
+{
+	static const char *const kReaders[] = { "dwr", "drg", "dsr", "dmk" };
+	bool bReader = false;
+	for (const char *sz : kReaders)
+		bReader |= strcmp(pUse->szUserClass, sz) == 0;
+	if (!bReader || pUse->nSkillId < 0)
+		return 2;
+	const int nLevel = gpSpells->ItemUserSkillLevel(pUse->nSkillId);
+	if (nLevel >= 15)
+		return 2;
+	if (!gpSpells->ItemUserSetSkill(pUse->nSkillId, nLevel + 1))
+		return 2;
+	char szLine[120];
+	snprintf(szLine, sizeof(szLine), "a %s reads a book (item level %d): skill %d to level %d", pUse->szUserClass,
+	    pUse->nItemLevel, pUse->nSkillId, nLevel + 1);
+	gpSpells->Log(szLine);
+	return 1;
+}
+
 } // namespace
 
 /* called from IblisModInit */
@@ -336,6 +360,9 @@ void RegisterSpells(const IblisEngine *pEngine)
 {
 	gpSpells = pEngine;
 	pEngine->Register("skill.cast", "darkening:Healing", (void *)&Healing);
+	static const char *const kBooks[] = { "d72", "d73", "d74", "d75" };   /* the spellbooks' misc codes */
+	for (const char *szBook : kBooks)
+		pEngine->Register("item.use", szBook, (void *)&ReadBook);
 	pEngine->Register("skill.cast", "darkening:Heal Other", (void *)&HealOther);
 	pEngine->Register("skill.cast", "darkening:Teleport", (void *)&Teleport);
 	pEngine->Register("skill.cast", "darkening:Phasing", (void *)&Phasing);
