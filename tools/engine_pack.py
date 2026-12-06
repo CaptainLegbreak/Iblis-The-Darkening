@@ -231,11 +231,14 @@ def main():
         import player_sprites as ps_mod
         from mpq import MPQ
         arch = MPQ(os.path.join(a.d2_data, "Patch_D2.mpq"))
-        d2t = {t: arch.read("data\\global\\excel\\%s.txt" % t).decode("latin-1") for t in ("monstats", "monstats2")}
+        d2t = {t: arch.read("data\\global\\excel\\%s.txt" % t).decode("latin-1") for t in ("monstats", "monstats2", "missiles")}
         art_root = os.path.join(a.art, "data", "global", "darkening", "art")
         mtable = ps_mod.remap_table(os.path.join(art_root, "pal", "levels_towndata_town.dat"), a.d2_pal)
         mreport = []
-        (msh, msr), (m2h, m2r), (aih, air), arecs = monster_pack.main(art_root, a.out, d2t, mtable, mreport)
+        (msh, msr), (m2h, m2r), (aih, air), arecs, mis = monster_pack.main(art_root, a.out, d2t, mtable, mreport)
+        if mis:
+            write(os.path.join(a.out, "patches", "base", "missiles.patch.txt"), mis[0], mis[1])
+            report.append("missiles\t%d rows (Diablo I's monster missiles)" % len(mis[1]))
         for t, (h, rr) in (("monstats", (msh, msr)), ("monstats2", (m2h, m2r)), ("monai", (aih, air))):
             write(os.path.join(a.out, "patches", "base", "%s.patch.txt" % t), h, rr)
             report.append("%s\t%d rows (Diablo I's monsters)" % (t, len(rr)))
