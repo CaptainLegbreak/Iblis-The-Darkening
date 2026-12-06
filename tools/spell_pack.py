@@ -121,12 +121,16 @@ NATIVE = {"Healing": "Frozen Armor", "Heal Other": "Teleport", "Teleport": "Tele
           # SkillTargetItem), in town too as Diablo's
           "Item Repair": "Frozen Armor", "Staff Recharge": "Frozen Armor",
           # the Rogue's own: cast at a chest or a door, as Telekinesis is (its TargetItem flag)
-          "Trap Disarm": "Telekinesis"}
+          "Trap Disarm": "Telekinesis",
+          # the Monk's own (and a book's, Hellfire's level 1): a timed state on the caster
+          "Search": "Frozen Armor"}
 # native spells Diablo lets the player cast in town (d1TownSpell)
 NATIVE_IN_TOWN = {"Item Repair", "Staff Recharge"}
 # the Darkening's own states (states.txt rows after 1.14d's 185): Blood Boil's strength and its fatigue, drawn with
 # nothing over the figure (Diablo shows neither)
-STATES = [("darkening_bloodboil", "185"), ("darkening_fatigue", "186")]
+STATES = [("darkening_bloodboil", "185"), ("darkening_fatigue", "186"),
+          # Search: while it lasts the items on the ground show on the automap (Iblis-Engine's states.txt showitems)
+          ("darkening_search", "187", {"showitems": "1"})]
 # spells whose model the design didn't name but whose Diablo II skill is their behaviour, with the columns that make it
 # Diablo's: Mana Shield takes all damage from mana, one mana a point of life (Energy Shield's calc2 is 16ths), for
 # 48 ticks a character level (AddManashield: 60 frames)
@@ -327,7 +331,10 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
         for c in ("reqskill1", "reqskill2", "reqskill3"):
             if m.get(c) and m[c] not in made:
                 m[c] = ""
-    states = [[{"state": n, "id": i}.get(c, "") for c in st_head] for n, i in STATES] if st_head else []
+    if st_head:
+        st_head = list(st_head) + sorted({c for st in STATES for c in (st[2] if len(st) > 2 else {}) if c not in st_head})
+    states = [[dict({"state": st[0], "id": st[1]}, **(st[2] if len(st) > 2 else {})).get(c, "") for c in st_head]
+              for st in STATES] if st_head else []
     print("spells: %d castable, %d held, %d missiles, %d art files" % (len(skills), len(deferred), len(missiles), len(made_art)))
     return (sh, [[r.get(c, "") for c in sh] for r in skills]), \
         (sd_head, [[r.get(c, "") for c in sd_head] for r in descs]), \
