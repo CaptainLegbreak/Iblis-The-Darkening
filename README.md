@@ -34,9 +34,11 @@ and comes back once the base is done:
   restored, Sentinel and Mind Mace among them), wait.
 - **The way in:** a red portal in the Rogue Encampment to Old Tristram, open from the start; no key, no quest. The
   Black Reliquary and the Countess's quest wait.
-- **Left out for now:** Diablo's cut quests (`cut_quests.txt`), Hellfire's cut items restored as uniques, the
-  Heirloom signatures, the Uber bosses and their keys and arenas (the Pandemonium-style event), and the spellbooks'
-  grimoire prices (Diablo's own book prices instead).
+- **Left out for now:** Diablo's cut quests (`cut_quests.txt`) and the Uber bosses with their arenas (the
+  Pandemonium-style event).
+- **Items:** every item change the Darkening made stays (owner, 2026-12-06): Hellfire's cut items restored as
+  uniques, the Heirloom signatures, the drops, the spellbooks' grimoire prices. The Uber bosses' rewards and keys stay
+  in the tables with no way to get them until the Ubers come back.
 - **Kept:** the rules that only stop Diablo II's remade levels being farmed without end (a shrine's permanent bonus
   once per character, elixirs capped per difficulty), and everything Hellfire shipped (its quests, the Hive and the
   Crypt, the Monk, its spells, monsters, items and shrines), still behind the Hellfire switch above.
