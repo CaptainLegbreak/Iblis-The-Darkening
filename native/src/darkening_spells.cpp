@@ -16,11 +16,12 @@ const IblisEngine *gpSpells;
 void Note(const IblisSkillCast *pCast, const char *szWhat, int nValue, int nDone)
 {
 	static int nNotes;
-	if (nNotes++ >= 40)
+	if (nNotes++ >= 80)
 		return;
 	char szLine[200];
-	snprintf(szLine, sizeof(szLine), "%s (level %d, by %s at %d,%d): %s %d%s", pCast->szSkill, pCast->nSkillLevel,
-	    pCast->szCasterClass, pCast->nX, pCast->nY, szWhat, nValue, nDone ? "" : " (not done)");
+	snprintf(szLine, sizeof(szLine), "%s (level %d, by %s at %d,%d, str %d dex %d vit %d life %d/%d): %s %d%s", pCast->szSkill,
+	    pCast->nSkillLevel, pCast->szCasterClass, pCast->nX, pCast->nY, pCast->nStrength, pCast->nDexterity, pCast->nVitality,
+	    pCast->nLife, pCast->nMaxLife, szWhat, nValue, nDone ? "" : " (not done)");
 	gpSpells->Log(szLine);
 }
 
@@ -102,6 +103,26 @@ int StoneCurse(const IblisSkillCast *pCast)
 	return nDone;
 }
 
+/* Blood Boil (Hellfire's, the book's) and Rage (the warrior's, the same spell): +2 strength, +1.5 dexterity and +2
+ * vitality a character level for (character level + 10 a spell level + 245) ticks, then the same the other way for
+ * as long, then 6 life a character level lost, never below 1 (AddBlodboil, MI_Blodboil, CalcPlrItemVals). Not while
+ * one runs, nor with no more life than the character level. */
+int BloodBoil(const IblisSkillCast *pCast)
+{
+	if (pCast->nCasterType != IBLIS_UNIT_PLAYER || pCast->nLife <= pCast->nCharLevel) {
+		Note(pCast, "refused: no more life than the character level, life", pCast->nLife, 0);
+		return 0;
+	}
+	const int l = pCast->nCharLevel;
+	char szStats[96];
+	snprintf(szStats, sizeof(szStats), "strength=%d;dexterity=%d;vitality=%d", 2 * l, l + l / 2, 2 * l);
+	const int nFrames = (l + 10 * pCast->nSkillLevel + 245) * 25 / 20;
+	const int nDone = gpSpells->SkillStates(pCast->nCasterType, pCast->nCasterId, "darkening_bloodboil", nFrames, szStats,
+	    "darkening_fatigue", nFrames, 6 * l);
+	Note(pCast, "boils the caster's blood, frames", nFrames, nDone);
+	return nDone;
+}
+
 } // namespace
 
 /* called from IblisModInit */
@@ -113,4 +134,6 @@ void RegisterSpells(const IblisEngine *pEngine)
 	pEngine->Register("skill.cast", "darkening:Teleport", (void *)&Teleport);
 	pEngine->Register("skill.cast", "darkening:Phasing", (void *)&Phasing);
 	pEngine->Register("skill.cast", "darkening:Stone Curse", (void *)&StoneCurse);
+	pEngine->Register("skill.cast", "darkening:Blood Boil", (void *)&BloodBoil);
+	pEngine->Register("skill.cast", "darkening:Rage", (void *)&BloodBoil);
 }

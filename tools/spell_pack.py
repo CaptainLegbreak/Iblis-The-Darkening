@@ -67,7 +67,10 @@ SPEED = {"firebolt": (16, 2, 63), "fireball": (16, 2, 50), "holybolt": (16, 2, 6
 # spells that run as the Darkening's native skill.cast behaviours (native/src/darkening_spells.cpp), each on a Diablo
 # II row that gives the targeting and the casting figure; the row's own effects are cleared
 NATIVE = {"Healing": "Frozen Armor", "Heal Other": "Teleport", "Teleport": "Teleport", "Phasing": "Teleport",
-          "Stone Curse": "Teleport"}
+          "Stone Curse": "Teleport", "Blood Boil": "Frozen Armor", "Rage": "Frozen Armor"}
+# the Darkening's own states (states.txt rows after 1.14d's 185): Blood Boil's strength and its fatigue, drawn with
+# nothing over the figure (Diablo shows neither)
+STATES = [("darkening_bloodboil", "185"), ("darkening_fatigue", "186")]
 # spells whose model the design didn't name but whose Diablo II skill is their behaviour, with the columns that make it
 # Diablo's: Mana Shield takes all damage from mana, one mana a point of life (Energy Shield's calc2 is 16ths), for
 # 48 ticks a character level (AddManashield: 60 frames)
@@ -105,8 +108,10 @@ def vel(v):
     return 16 * 20 * v / (25 * 32 * math.sqrt(2))
 
 
-def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report):
-    """-> (skills (head, rows), skilldesc (head, rows), missiles rows (in d2_missiles' columns), deferred lines)."""
+def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_states=None):
+    """-> (skills (head, rows), skilldesc (head, rows), missiles rows (in d2_missiles' columns), deferred lines,
+    states (head, rows))."""
+    st_head = read(d2_states)[0] if d2_states else None
     sh, d2s = read(d2_skills)
     d2s = {r["skill"]: r for r in d2s}
     mh, d2m = read(d2_missiles)
@@ -214,7 +219,8 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report):
         if dk.get("skilldesc") in sd:
             descs.append(sd[dk["skilldesc"]])
         report.append("spells: %s on %s%s (%s)" % (name, model, " (native behaviour)" if native else "", ", ".join(ren[x] for x in closure) or "no missiles"))
+    states = [[{"state": n, "id": i}.get(c, "") for c in st_head] for n, i in STATES] if st_head else []
     print("spells: %d castable, %d held, %d missiles, %d art files" % (len(skills), len(deferred), len(missiles), len(made_art)))
     return (sh, [[r.get(c, "") for c in sh] for r in skills]), \
         (sd_head, [[r.get(c, "") for c in sd_head] for r in descs]), \
-        [[r.get(c, "") for c in mh] for r in missiles], deferred
+        [[r.get(c, "") for c in mh] for r in missiles], deferred, (st_head, states)
