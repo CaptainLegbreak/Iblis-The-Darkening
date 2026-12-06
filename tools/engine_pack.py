@@ -39,7 +39,7 @@ KEYS = {
     "playerclass": "Player Class", "charstats": "class",
     "weapons": "code", "armor": "code", "misc": "code",
     "magicprefix": "Name", "magicsuffix": "Name", "automagic": "Name",
-    "uniqueitems": "index", "sounds": "Sound", "treasureclassex": "Treasure Class",
+    "uniqueitems": "index", "sounds": "Sound", "treasureclassex": "Treasure Class", "itemtypes": "Code",
 }
 # tables held back, with the framework step each waits on (Iblis-Engine docs/DARKENING.md)
 HELD = {
@@ -64,6 +64,56 @@ BASE_LEAVES_TABLES = ("cut_quests.txt", "cut_quest_speech.txt")
 # places: the Anvil of Fury on its own, with a portal from the Rogue Encampment (framework step D4's test); in Diablo it
 # is part of a Caves level (its quest, step D8). The way in is Old Tristram's red portal there, open from the start.
 BASE_LEAVES_PLACES = ("anvil",)
+
+# the spellbooks (misc codes d72-d75, four level tiers): an item type of their own, always magic, whose suffix is the
+# spell the book carries ("Book of Firebolt"), as a property the book only names (item_singleskill: a book in the
+# backpack gives nothing); reading it is the book.use behaviour
+BOOKS = ("d72", "d73", "d74", "d75")
+BOOK_TYPE = "dbok"
+
+
+def book_suffixes(a, excel, strings, report, packed, d2_itemtypes):
+    """Version 1.0's spellbooks: the itemtypes row, the misc rows' type and name, a magicsuffix row a book spell
+    (mod/darkening/books.txt: the dungeon level a book of it can drop from, normal difficulty)."""
+    lines = [l.split("\t") for l in d2_itemtypes.split("\r\n") if l]
+    head, book = lines[0], next(l for l in lines[1:] if len(l) > 1 and l[1] == "book")
+    row = dict(zip(head, book + [""] * (len(head) - len(book))))
+    row.update({"ItemType": "Darkening Spellbook", "Code": BOOK_TYPE, "Equiv1": "misc", "Equiv2": "", "Magic": "1",
+                "Rare": "0", "Normal": "0", "Repair": "0", "Body": "0", "Throwable": "0", "Reload": "0",
+                "ReEquip": "0", "AutoStack": "0", "Beltable": "0", "MaxSock1": "0", "MaxSock25": "0",
+                "MaxSock40": "0", "TreasureClass": "0", "Rarity": "1", "StaffMods": "", "CostFormula": "0",
+                "Class": "", "StorePage": "misc"})
+    cols = ["Code"] + [h for h in head if h != "Code" and h.strip() and row.get(h, "") != ""]
+    write(os.path.join(a.out, "patches", "base", "itemtypes.patch.txt"), cols, [[row.get(c, "") for c in cols]])
+    # the books' own rows: the type, and the base name ("Book", the suffix names the spell)
+    mh, mrows = read(os.path.join(a.out, "patches", "base", "misc.patch.txt"))
+    for r in mrows:
+        if r[0] in BOOKS:
+            r[mh.index("type")] = BOOK_TYPE
+            strings[r[mh.index("namestr")]] = "Book"
+    write(os.path.join(a.out, "patches", "base", "misc.patch.txt"), mh, mrows)
+    sh, srows = read(os.path.join(a.out, "patches", "base", "magicsuffix.patch.txt"))
+    for c in ("version", "spawnable", "rare", "level", "frequency", "group", "mod1code", "mod1param", "mod1min",
+              "mod1max", "itype1"):   # columns blank in every other row were left out of the patch
+        if c not in sh:
+            sh = sh + [c]
+            srows = [r + [""] for r in srows]
+    bh, brows = read(os.path.join(a.mod, "darkening", "books.txt"))
+    n = 0
+    for b in brows:
+        spell = b[bh.index("spell")]
+        if "darkening:" + spell not in packed or not b[bh.index("fromLevel")]:
+            continue
+        key = "darkening:book:%s" % spell
+        strings[key] = "of %s" % spell
+        r = dict.fromkeys(sh, "")
+        r.update({"Name": key, "version": "100", "spawnable": "1", "rare": "0", "level": b[bh.index("fromLevel")],
+                  "frequency": "1", "group": "1900", "mod1code": "skill", "mod1param": "darkening:" + spell,
+                  "mod1min": "1", "mod1max": "1", "itype1": BOOK_TYPE})
+        srows.append([r.get(c, "") for c in sh])
+        n += 1
+    write(os.path.join(a.out, "patches", "base", "magicsuffix.patch.txt"), sh, srows)
+    report.append("books\t%d spells on Diablo's books (magicsuffix), item type %s" % (n, BOOK_TYPE))
 
 def read(path):
     with open(path, encoding="utf-8", newline="") as f:
@@ -251,7 +301,8 @@ def main():
         import player_sprites as ps_mod
         from mpq import MPQ
         arch = MPQ(os.path.join(a.d2_data, "Patch_D2.mpq"))
-        d2t = {t: arch.read("data\\global\\excel\\%s.txt" % t).decode("latin-1") for t in ("monstats", "monstats2", "missiles", "skills", "states")}
+        d2t = {t: arch.read("data\\global\\excel\\%s.txt" % t).decode("latin-1") for t in ("monstats", "monstats2", "missiles", "skills", "states", "itemtypes")}
+        d2_itemtypes = d2t["itemtypes"]
         art_root = os.path.join(a.art, "data", "global", "darkening", "art")
         mtable = ps_mod.remap_table(os.path.join(art_root, "pal", "levels_towndata_town.dat"), a.d2_pal)
         mreport = []
@@ -267,6 +318,15 @@ def main():
             ps_mod, monster_pack.missile_pack, art_root, a.out, d2t["skills"], d2t["missiles"], mtable, mreport, d2t["states"])
         if sth:
             write(os.path.join(a.out, "patches", "base", "states.patch.txt"), sth, str_)
+        if a.layer == "base":
+            # Diablo's way: a spell is no class's own and sits on no skill page; any of the four learns it from a
+            # book (the book.use behaviour, native/src/darkening_items.cpp)
+            for r in skr:
+                r[skh.index("charclass")] = ""
+            for r in sdr:
+                for c in ("SkillPage", "SkillRow", "SkillColumn"):
+                    r[sdh.index(c)] = "0"
+            book_suffixes(a, excel, strings, report, {r[skh.index("skill")] for r in skr}, d2_itemtypes)
         write(os.path.join(a.out, "patches", "base", "skills.patch.txt"), skh, skr)
         write(os.path.join(a.out, "patches", "base", "skilldesc.patch.txt"), sdh, sdr)
         report.append("skills\t%d rows (Diablo I's spells with a model)" % len(skr))
