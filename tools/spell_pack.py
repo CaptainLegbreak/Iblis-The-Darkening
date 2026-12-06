@@ -116,7 +116,12 @@ EXTRA_MISSILES = {
 # spells that run as the Darkening's native skill.cast behaviours (native/src/darkening_spells.cpp), each on a Diablo
 # II row that gives the targeting and the casting figure; the row's own effects are cleared
 NATIVE = {"Healing": "Frozen Armor", "Heal Other": "Teleport", "Teleport": "Teleport", "Phasing": "Teleport",
-          "Stone Curse": "Teleport", "Blood Boil": "Frozen Armor", "Rage": "Frozen Armor"}
+          "Stone Curse": "Teleport", "Blood Boil": "Frozen Armor", "Rage": "Frozen Armor",
+          # the Warrior's and the Sorcerer's own skills: cast on themselves, then on the item clicked (Iblis-Engine's
+          # SkillTargetItem), in town too as Diablo's
+          "Item Repair": "Frozen Armor", "Staff Recharge": "Frozen Armor"}
+# native spells Diablo lets the player cast in town (d1TownSpell)
+NATIVE_IN_TOWN = {"Item Repair", "Staff Recharge"}
 # the Darkening's own states (states.txt rows after 1.14d's 185): Blood Boil's strength and its fatigue, drawn with
 # nothing over the figure (Diablo shows neither)
 STATES = [("darkening_bloodboil", "185"), ("darkening_fatigue", "186")]
@@ -226,6 +231,8 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
                 if c in m:
                     m[c] = ""
             m["warp"] = "1" if name in ("Teleport", "Phasing") else ""
+            if name in NATIVE_IN_TOWN:
+                m["InTown"] = "1"
         if extra:
             m.update(extra)
         rune = RUNES.get(name)

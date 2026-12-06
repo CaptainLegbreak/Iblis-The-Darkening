@@ -329,6 +329,25 @@ def main():
                 for c in ("SkillPage", "SkillRow", "SkillColumn"):
                     r[sdh.index(c)] = "0"
             book_suffixes(a, excel, strings, report, {r[skh.index("skill")] for r in skr}, d2_itemtypes)
+        # each class's default skills: Diablo II's scrolls and books of Identify and Town Portal (any class reads
+        # them), and in the base layer its own Diablo skill once that skill has a row
+        own = {"Warrior": "Item Repair", "Rogue": "Trap Disarm", "Sorcerer": "Staff Recharge", "Monk": "Search"}
+        have = {r[skh.index("skill")] for r in skr}
+        ch, crows = read(os.path.join(a.out, "patches", "base", "charstats.patch.txt"))
+        defaults = ["Throw", "Scroll of Identify", "Book of Identify", "Scroll of Townportal", "Book of Townportal"]
+        for i in range(1, 11):
+            if "Skill %d" % i not in ch:
+                ch.append("Skill %d" % i)
+                for r in crows:
+                    r.append("")
+        for r in crows:
+            cls = r[0].split(":")[-1].capitalize()
+            skills = list(defaults)
+            if a.layer == "base" and "darkening:" + own.get(cls, "") in have:
+                skills.append("darkening:" + own[cls])
+            for i, sk in enumerate(skills):
+                r[ch.index("Skill %d" % (i + 1))] = sk
+        write(os.path.join(a.out, "patches", "base", "charstats.patch.txt"), ch, crows)
         write(os.path.join(a.out, "patches", "base", "skills.patch.txt"), skh, skr)
         write(os.path.join(a.out, "patches", "base", "skilldesc.patch.txt"), sdh, sdr)
         report.append("skills\t%d rows (Diablo I's spells with a model)" % len(skr))
