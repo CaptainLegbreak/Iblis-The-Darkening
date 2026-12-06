@@ -338,23 +338,30 @@ static int Dungeon(IblisLevelRequest *pRequest)
  * LoadGameLevel): InitLevelMonsters, the level made again (CreateLevel, as above), FillSolidBlockTbls, then from the
  * level's seed GetLevelMTypes and InitThemes, then from it again one seed drawn (glMid1Seed) and InitMonsters. Each
  * monster goes to the engine as the Darkening's monstats row of its type (rows in Diablo's monster order, from
- * data/darkening/excel/monstats.darkening.txt), a unique one as its own row when the Darkening has one. */
+ * data/darkening/monster_rows.txt), a unique one as its own row when the Darkening has one. */
 static const char *MonsterRow(int nType, const char *szName)
 {
-	static std::string *aRows;
+	static std::string *aNames, *aIds;
 	static int nRows;
-	if (!aRows) {
+	if (!aNames) {
+		/* data/darkening/monster_rows.txt (tools/monster_pack.py): each Darkening row's name, in Diablo's monster
+		 * order, and its monstats Id */
 		unsigned int nSize = 0;
-		const char *pText = (const char *)gpEngine->ReadFile("data\\darkening\\excel\\monstats.darkening.txt", &nSize);
-		aRows = new std::string[1024];
+		const char *pText = (const char *)gpEngine->ReadFile("data\\darkening\\monster_rows.txt", &nSize);
+		aNames = new std::string[1024];
+		aIds = new std::string[1024];
 		for (unsigned int i = 0, nLine = 0; pText && i < nSize && nRows < 1024; ++nLine) {
 			unsigned int j = i;
-			while (j < nSize && pText[j] != '\t' && pText[j] != '\n' && pText[j] != '\r')
-				++j;
-			if (nLine > 0)
-				aRows[nRows++].assign(pText + i, j - i);
 			while (j < nSize && pText[j] != '\n')
 				++j;
+			std::string sLine(pText + i, j - i);
+			if (!sLine.empty() && sLine.back() == '\r')
+				sLine.pop_back();
+			const size_t nTab = sLine.find('\t');
+			if (nLine > 0 && nTab != std::string::npos) {
+				aNames[nRows] = sLine.substr(0, nTab);
+				aIds[nRows++] = sLine.substr(nTab + 1);
+			}
 			i = j + 1;
 		}
 	}
@@ -362,11 +369,11 @@ static const char *MonsterRow(int nType, const char *szName)
 		const size_t n = sId.rfind(" (");
 		return n != std::string::npos && sId.back() == ')' ? sId.substr(0, n) : sId;
 	};
-	if (nType >= 0 && nType < nRows && Base(aRows[nType]) == szName)
-		return aRows[nType].c_str();
+	if (nType >= 0 && nType < nRows && Base(aNames[nType]) == szName)
+		return aIds[nType].c_str();
 	for (int i = 0; i < nRows; i++)
-		if (Base(aRows[i]) == szName)
-			return aRows[i].c_str();
+		if (Base(aNames[i]) == szName)
+			return aIds[i].c_str();
 	return NULL;
 }
 
@@ -435,6 +442,27 @@ static int PlaceMonsters(IblisPopulateRequest *pRequest)
 	}
 }
 
+/* ---- the monsters' AI (monster.ai): d1<ai>, a monai.txt row per Diablo AI (tools/monster_pack.py) ----
+ *
+ * For now one behaviour stands for all of them: in reach it attacks, with a target in sight it walks to it, else it
+ * stands. Diablo's own routines (monster.cpp MAI_*) come next. */
+static void Chase(const IblisMonster *pMonster)
+{
+	if (pMonster->nTargetId && pMonster->bInMeleeRange)
+		gpEngine->AiAttack(IBLIS_MODE_ATTACK1);
+	else if (pMonster->nTargetId)
+		gpEngine->AiApproach(0);
+	else
+		gpEngine->AiIdle(20);
+}
+static const char *const kAiNames[] = {
+	"d1zombie", "d1fat", "d1skelsd", "d1skelbow", "d1scav", "d1rhino", "d1goatmc", "d1goatbow", "d1fallen", "d1magma",
+	"d1skelking", "d1bat", "d1garg", "d1cleaver", "d1succ", "d1sneak", "d1storm", "d1fireman", "d1garbud", "d1acid",
+	"d1aciduniq", "d1golum", "d1zhar", "d1snotspil", "d1snake", "d1counslr", "d1mega", "d1diablo", "d1lazurus",
+	"d1lazhelp", "d1lachdan", "d1warlord", "d1firebat", "d1torchant", "d1horkdmn", "d1lich", "d1archlich", "d1psychorb",
+	"d1necromorb", "d1bonedemon",
+};
+
 extern "C" IBLIS_MOD_EXPORT int IblisModInit(const IblisEngine *pEngine)
 {
 	gpEngine = pEngine;
@@ -442,5 +470,7 @@ extern "C" IBLIS_MOD_EXPORT int IblisModInit(const IblisEngine *pEngine)
 		return 0;
 	pEngine->Register("level.generate", "darkening.dungeon", (void *)&Dungeon);
 	pEngine->Register("level.populate", "darkening.monsters", (void *)&PlaceMonsters);
+	for (const char *szAi : kAiNames)
+		pEngine->Register("monster.ai", szAi, (void *)&Chase);
 	return IBLIS_MOD_INTERFACE;
 }

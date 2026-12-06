@@ -17,7 +17,8 @@ Reads only the mod's own tables (mod/) and writes:
   not have yet, or the Diablo I art modes).
 
 With --art, the converted art and sound already built into a pack by tools/build.py are copied over as well
-(the player's own files; never committed).
+(the player's own files; never committed). With --art, --d2-pal and --d2-data (the player's Diablo II folder) too,
+Diablo I's monsters go in: their whole-sprite art, monstats, monstats2 and monai rows (tools/monster_pack.py).
 """
 import argparse
 import csv
@@ -77,6 +78,8 @@ def main():
                     "whole-sprite classes Diablo II's colours")
     ap.add_argument("--native", help="the folder holding the Darkening's built native libraries (darkening.dll and "
                     "darkening_diablo.dll, native/README.md): copied into the mod with its manifest's \"native\"")
+    ap.add_argument("--d2-data", help="the player's Diablo II folder (its Patch_D2.mpq): Diablo II's monstats.txt and "
+                    "monstats2.txt rows are the template for Diablo I's monsters (tools/monster_pack.py)")
     ap.add_argument("--d2-keys", help="JSON {table: [key column, [Diablo II keys]]} to check new keys against")
     a = ap.parse_args()
     old = json.load(open(os.path.join(a.mod, "manifest.json"), encoding="utf-8"))
@@ -103,9 +106,11 @@ def main():
         table, ext = fn.split(".", 1)
         if ext != "txt":
             continue
-        if table in HELD:
+        if table in HELD and not (table == "monstats" and a.d2_data and a.art and a.d2_pal):
             deferred.append("%s\t(all rows)\t%s" % (table, HELD[table]))
             continue
+        if table == "monstats":
+            continue   # tools/monster_pack.py, below
         if table not in KEYS:
             continue
         head, rows = read(os.path.join(excel, fn))
@@ -218,6 +223,28 @@ def main():
             write(os.path.join(a.out, "patches", "base", "%s.patch.txt" % table), cols,
                   [[str(r.get(c, "")) for c in cols] for r in rows])
             report.append("%s\t%d rows (Diablo I tile layer)" % (table, len(rows)))
+
+    # Diablo I's monsters (tools/monster_pack.py): whole-sprite tokens, monstats2 and monstats rows, monai rows
+    if a.d2_data and a.art and a.d2_pal:
+        sys.path.insert(0, HERE)
+        import monster_pack
+        import player_sprites as ps_mod
+        from mpq import MPQ
+        arch = MPQ(os.path.join(a.d2_data, "Patch_D2.mpq"))
+        d2t = {t: arch.read("data\\global\\excel\\%s.txt" % t).decode("latin-1") for t in ("monstats", "monstats2")}
+        art_root = os.path.join(a.art, "data", "global", "darkening", "art")
+        mtable = ps_mod.remap_table(os.path.join(art_root, "pal", "levels_towndata_town.dat"), a.d2_pal)
+        mreport = []
+        (msh, msr), (m2h, m2r), (aih, air), arecs = monster_pack.main(art_root, a.out, d2t, mtable, mreport)
+        for t, (h, rr) in (("monstats", (msh, msr)), ("monstats2", (m2h, m2r)), ("monai", (aih, air))):
+            write(os.path.join(a.out, "patches", "base", "%s.patch.txt" % t), h, rr)
+            report.append("%s\t%d rows (Diablo I's monsters)" % (t, len(rr)))
+        with open(os.path.join(a.out, "animdata", "darkening_monsters.txt"), "w", newline="") as f:
+            f.write("CofName\tFramesPerDirection\tAnimationSpeed\t" + "\t".join("FrameData%03d" % i for i in range(144)) + "\r\n")
+            for r in arecs:
+                f.write("\t".join(str(v) for v in r + [0] * (147 - len(r))) + "\r\n")
+        for line in mreport:
+            deferred.append("monstats\t%s" % line)
 
     os.makedirs(os.path.join(a.out, "strings"), exist_ok=True)
     json.dump(strings, open(os.path.join(a.out, "strings", "darkening.json"), "w", encoding="utf-8"),

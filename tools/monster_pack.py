@@ -1,0 +1,226 @@
+#!/usr/bin/env python3
+"""Diablo I's monsters as Diablo II monsters for Iblis Engine (Iblis-Engine docs/DARKENING.md, step D7; called by
+engine_pack.py).
+
+Each of Diablo I's monster graphics (monsterdata's GraphicType) becomes one Diablo II monster token drawn whole
+(Iblis-Engine docs/MODDING.md, "Whole-sprite units"): a one-layer COF per mode and the converted Diablo I frames as
+the torso's .dc6, in
+
+    data/global/monsters/<TK>/COF/<TK><mode>HTH.cof
+    data/global/monsters/<TK>/TR/<TK>TRLIT<mode>HTH.dc6
+
+with the modes Diablo I has: NU stand, WL walk, RN the walk half again as fast, A1 attack, GH hit, DT death, DD the
+corpse (death's last frame), S1 the special (where the graphic has one). Frames, delays and the attack's hit frame are
+Diablo's own (native/devilution/Source/monstdat.cpp, monsterdata: Frames, Rate, mAFNum, mAFNum2); Diablo advances a
+monster's frame every Rate + 1 ticks at 20 a second, written as Diablo II's 256ths of a frame per tick at 25.
+
+Then the tables, from the player's own Diablo II rows as the template (Patch_D2.mpq's monstats.txt row zombie1 and
+monstats2.txt row zombie1), with the Darkening's numbers over them:
+
+- monstats2.txt: a row per token (darkening_<folder>), torso only, the modes above, 8 directions, its size;
+- monstats.txt: the Darkening's rows (mod/excel/monstats.txt) made whole: Code, MonStatsEx, AI (d1<ai>, a monai.txt
+  row each, the Darkening's native AI by that name), the template's other fields where the Darkening has none;
+- monai.txt: a row per Diablo I AI.
+
+Not yet: Diablo I's colour variants (TRN; each variant shows the base colours), the monsters' sounds (monsounds).
+"""
+import csv
+import io
+import os
+import re
+import struct
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import player_sprites as ps  # noqa: E402
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+MONSTDAT = os.path.join(HERE, "..", "native", "devilution", "Source", "monstdat.cpp")
+# Diablo I's animations (Frames/Rate index, file letter) by Diablo II mode, and the hit frame's monsterdata field
+MODES = [("NU", 0, "n", None), ("WL", 1, "w", None), ("RN", 1, "w", None), ("A1", 2, "a", "mAFNum"),
+         ("GH", 3, "h", None), ("DT", 4, "d", None), ("DD", 4, "d", None), ("S1", 5, "s", "mAFNum2")]
+TOKEN_FIRST = "QXJ"   # tokens Q0..QZ, X0..XZ, J0..JZ, skipping any Diablo II uses
+FIELDS = ["width", "mImage", "GraphicType", "has_special", "sndfile", "snd_special", "has_trans", "TransFile",
+          "Frames", "Rate", "mName", "mMinDLvl", "mMaxDLvl", "mLevel", "mMinHP", "mMaxHP", "mAi", "mFlags", "mInt",
+          "mHit", "mAFNum", "mMinDamage", "mMaxDamage", "mHit2", "mAFNum2"]
+
+
+def monsterdata():
+    """-> [dict] Diablo's (Hellfire's) monsterdata, in order."""
+    text = open(MONSTDAT, encoding="latin-1").read()
+    body = text[text.index("MonsterData monsterdata[]"):]
+    body = body[:body.index("\n};")]
+    rows = []
+    for line in body.split("\n"):
+        line = line.strip()
+        if not line.startswith("{ ") and not line.startswith("{"):
+            continue
+        if not re.match(r"\{\s*\d", line):
+            continue
+        # split the top-level fields, keeping { ... } groups and strings whole
+        parts, depth, cur, instr = [], 0, "", False
+        for ch in line.strip().rstrip(",").strip()[1:-1]:
+            if ch == '"':
+                instr = not instr
+            if not instr and ch == "{":
+                depth += 1
+            if not instr and ch == "}":
+                depth -= 1
+            if ch == "," and depth == 0 and not instr:
+                parts.append(cur.strip())
+                cur = ""
+            else:
+                cur += ch
+        parts.append(cur.strip())
+        d = {}
+        for name, v in zip(FIELDS, parts):
+            if v.startswith("{"):
+                d[name] = [int(x) for x in v.strip("{} ").split(",")]
+            elif v.startswith('"'):
+                d[name] = v.strip('"').replace("\\\\", "\\")
+            elif v in ("TRUE", "FALSE"):
+                d[name] = v == "TRUE"
+            elif v == "NULL":
+                d[name] = None
+            elif re.match(r"^-?\d+$", v):
+                d[name] = int(v)
+            else:
+                d[name] = v
+        rows.append(d)
+    return rows
+
+
+def read_table(text):
+    rows = list(csv.reader(io.StringIO(text), delimiter="\t"))
+    return rows[0], [r for r in rows[1:] if r and r[0]]
+
+
+def speed(rate):
+    return ps.speed(rate)   # 256 * 20 / (Rate + 1) / 25
+
+
+def main(art, out, d2_tables, table, report):
+    """art: the pack's converted art (data/global/darkening/art); d2_tables: {name: text} of the player's
+    monstats.txt and monstats2.txt; table: the D1 -> D2 palette remap. -> (monstats rows, monstats2 rows,
+    monai rows, animdata records) as (header, rows)."""
+    md = monsterdata()
+    by_name = {}
+    for i, d in enumerate(md):
+        by_name.setdefault(d["mName"], i)
+    m2_head, m2_rows = read_table(d2_tables["monstats2"])
+    ms_head, ms_rows = read_table(d2_tables["monstats"])
+    used = {r[ms_head.index("Code")].upper() for r in ms_rows} | {"DW", "DR", "DS", "DM"}
+    tokens = [a + b for a in TOKEN_FIRST for b in "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ" if a + b not in used]
+    m2_template = next(r for r in m2_rows if r[0] == "zombie1")
+    ms_template = next(r for r in ms_rows if r[0] == "zombie1")
+
+    graphics = {}   # GraphicType -> (token, monstats2 Id, monsterdata row)
+    records, written = [], 0
+    m2_out = []
+    for d in md:
+        g = d["GraphicType"]
+        if g in graphics:
+            continue
+        folder = g.split("\\")[1].lower()
+        prefix = g.split("\\")[2].split("%")[0].lower()
+        src = os.path.join(art, "monsters", folder)
+        if not os.path.isdir(src):
+            report.append("monsters: no converted art for %s (%s)" % (d["mName"], g))
+            continue
+        tk = tokens.pop(0)
+        m2id = "darkening_%s" % folder if not any(v[1] == "darkening_%s" % folder for v in graphics.values()) \
+            else "darkening_%s_%s" % (folder, prefix)
+        graphics[g] = (tk, m2id, d)
+        modes = {}
+        for mode, ix, letter, hit_field in MODES:
+            path = os.path.join(src, prefix + letter + ".dc6")
+            if not os.path.exists(path) or (mode == "S1" and not d["has_special"]):
+                continue
+            nd, nf, blocks = ps.read_dc6(path)
+            frames = [blocks[k * nf:(k + 1) * nf] for k in range(nd)]
+            n = min(nf, d["Frames"][ix]) if d["Frames"][ix] else nf
+            frames = [[fr[nf - 1]] for fr in frames] if mode == "DD" else [fr[:n] for fr in frames]
+            frames = [[bytearray(b) for b in fr] for fr in frames]
+            for fr in frames:
+                for blk in fr:
+                    oy = struct.unpack_from("<i", blk, 16)[0]
+                    struct.pack_into("<i", blk, 16, oy + 16)
+                    if table:
+                        ps.remap_block(blk, table)
+            nframes = len(frames[0])
+            hit = d.get(hit_field) if hit_field else None
+            if hit_field and (not hit or hit > nframes):
+                hit = max(1, nframes // 2)
+            events = [0] * nframes
+            if hit:
+                events[hit - 1] = 1
+            spd = ps.RUN_SPEED * speed(d["Rate"][ix]) // 205 if mode == "RN" else speed(d["Rate"][ix])
+            if mode == "DD":
+                spd = 256
+            dc6 = os.path.join(out, "data", "global", "monsters", tk, "TR", "%sTRLIT%sHTH.dc6" % (tk, mode))
+            os.makedirs(os.path.dirname(dc6), exist_ok=True)
+            ps.write_dc6(dc6, nd, frames)
+            cof = os.path.join(out, "data", "global", "monsters", tk, "COF", "%s%sHTH.cof" % (tk, mode))
+            os.makedirs(os.path.dirname(cof), exist_ok=True)
+            ps.write_cof(cof, "hth", nframes, events, ps.box(frames), 256)
+            records.append(["%s%sHTH" % (tk, mode), nframes, spd] + events)
+            modes[mode] = ps.box(frames)
+            written += 1
+        # monstats2: the template's row, torso only, these modes
+        row = dict(zip(m2_head, m2_template + [""] * (len(m2_head) - len(m2_template))))
+        for c in ("HDv", "TRv", "LGv", "Rav", "Lav", "RHv", "LHv", "SHv") + tuple("S%dv" % i for i in range(1, 9)):
+            row[c] = ""
+        for c in ("HD", "TR", "LG", "RA", "LA", "RH", "LH", "SH") + tuple("S%d" % i for i in range(1, 9)):
+            row[c] = "0"
+        row.update({"Id": m2id, "TRv": "lit", "TR": "1", "TotalPieces": "1", "BaseW": "hth", "Shadow": "0",
+                    "compositeDeath": "0", "SizeX": "3" if d["width"] > 128 else "2",
+                    "SizeY": "3" if d["width"] > 128 else "2"})
+        top = min((b[2] for b in modes.values()), default=-72)
+        row["pixHeight"] = str(max(32, -top))
+        for mode in ("DT", "NU", "WL", "GH", "A1", "A2", "BL", "SC", "S1", "S2", "S3", "S4", "DD", "KB", "SQ", "RN"):
+            have = mode in modes
+            row["m" + mode] = "1" if have else ""
+            row["d" + mode] = "8" if have else ""
+        row["ResurrectMode"] = "NU"
+        m2_out.append([row.get(c, "") for c in m2_head])
+    print("monsters: %d graphics as tokens, %d sprite files" % (len(graphics), written))
+
+    # monstats: the Darkening's rows made whole
+    dk_head, dk_rows = read_table(open(os.path.join(HERE, "..", "mod", "excel", "monstats.txt"), encoding="latin-1").read())
+    ext_head, ext_rows = read_table(open(os.path.join(HERE, "..", "mod", "excel", "monstats.darkening.txt"),
+                                         encoding="latin-1").read())
+    ext = {r[0]: dict(zip(ext_head, r)) for r in ext_rows}
+    ms_out, ais, ids = [], {}, []
+    for r in dk_rows:
+        dk = dict(zip(dk_head, r + [""] * (len(dk_head) - len(r))))
+        name = dk["Id"][len("darkening:"):] if dk["Id"].startswith("darkening:") else dk["Id"]
+        x = ext.get(name, {})
+        ids.append((name, dk["Id"]))
+        g = x.get("d1Art", "").replace("\\\\", "\\")
+        if g not in graphics:
+            report.append("monsters: %s has no graphics (%s): left out" % (dk["Id"], g or "none"))
+            continue
+        tk, m2id, d = graphics[g]
+        base = re.sub(r" \(\d+\)$", "", name)
+        mi = by_name.get(base)
+        ai = ("d1" + md[mi]["mAi"][3:].lower()) if mi is not None and isinstance(md[mi]["mAi"], str) else "d1zombie"
+        ais[ai] = True
+        row = dict(zip(ms_head, ms_template + [""] * (len(ms_head) - len(ms_template))))
+        for c, v in dk.items():
+            if c in row and v != "":
+                row[c] = v
+        row.update({"Id": dk["Id"], "hcIdx": "", "BaseId": dk["Id"], "NextInClass": "", "TransLvl": "0",
+                    "MonStatsEx": m2id, "MonType": "", "AI": ai, "Code": tk, "enabled": "1", "MinGrp": "1",
+                    "MaxGrp": "1", "Rarity": "0", "MonSound": "", "UMonSound": "", "switchai": "0", "zoo": "0",
+                    "aip1": "", "aip1(N)": "", "aip1(H)": "", "aip2": "", "aip2(N)": "", "aip2(H)": "", "aip4": "",
+                    "aip4(N)": "", "aip4(H)": "", "Velocity": "1" if ai == "d1zombie" else "3", "Run": "5",
+                    "DescStr": ""})
+        ms_out.append([row.get(c, "") for c in ms_head])
+    monai = [[a] for a in sorted(ais)]
+    # for the native code's placement (darkening.monsters): each Darkening row's name, in Diablo's order, and its
+    # monstats Id (a few are "darkening:" names, where Diablo II has the name)
+    path = os.path.join(out, "data", "darkening", "monster_rows.txt")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="latin-1", newline="") as f:
+        f.write("name\tId\r\n" + "".join("%s\t%s\r\n" % i for i in ids))
+    return (ms_head, ms_out), (m2_head, m2_out), (["AI"], monai), records
