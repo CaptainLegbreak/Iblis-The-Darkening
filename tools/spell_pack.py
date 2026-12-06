@@ -63,7 +63,25 @@ SPELL_ART = {
     ("Lightning Wall", "firesmall"): "lghning",
 }
 # Diablo's speeds (v in its screen pixels a tick, as in tools/missile_pack.py): base, per spell level, cap
-SPEED = {"firebolt": (16, 2, 63), "fireball": (16, 2, 50), "holybolt": (16, 2, 63), "chargedbolt": (8, 0, 8)}
+SPEED = {"firebolt": (16, 2, 63), "fireball": (16, 2, 50), "holybolt": (16, 2, 63), "chargedbolt": (8, 0, 8),
+         "lightningbolt": (32, 0, 32)}
+# per spell and model missile: columns changed from the model's row
+ROW_EDITS = {
+    # Diablo's lightning (AddLightctrl, MI_Lightctrl): an unseen bolt that flies until a wall, 256 ticks at most,
+    # leaving a segment on each square it crosses (native/src/darkening_spells.cpp); not Diablo II's drawn bolt
+    ("Lightning", "lightningbolt"): {"pCltDoFunc": "1", "CltParam1": "", "*client param1 desc": "",
+                                     "CltSubMissile1": "", "Range": str(256 * 25 // 20)},
+}
+# per spell: missiles of its own beside the model's, as (name after the spell's tag, the model missile it copies,
+# columns changed, Diablo's art)
+EXTRA_MISSILES = {
+    # a segment of Diablo's lightning (AddLightning: (spell level / 2 + 6) ticks, light 4), drawn where the bolt
+    # passed; only the client makes them (the bolt does the hits)
+    "Lightning": [("segment", "lightningbolt", {"pCltDoFunc": "1", "CltParam1": "", "*client param1 desc": "",
+                   "Vel": "0", "MaxVel": "0", "Range": "7", "LevRange": "1", "CollideType": "0",
+                   "LastCollide": "", "ClientCol": "", "TravelSound": "", "CltSubMissile1": "", "ReturnFire": "",
+                   "GetHit": "", "CanSlow": ""}, "lghning")],
+}
 # spells that run as the Darkening's native skill.cast behaviours (native/src/darkening_spells.cpp), each on a Diablo
 # II row that gives the targeting and the casting figure; the row's own effects are cleared
 NATIVE = {"Healing": "Frozen Armor", "Heal Other": "Teleport", "Teleport": "Teleport", "Phasing": "Teleport",
@@ -210,10 +228,21 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
                 r["Vel"] = str(round(vel(base)))
                 r["VelLev"] = str(round(vel(per) * 8)) if per else ""
                 r["MaxVel"] = str(round(vel(cap)))
+            r.update(ROW_EDITS.get((name, x), {}))
             if x == closure[0] and snd:
                 for c in ("TravelSound", "HitSound"):
                     if snd.get(c):
                         r[c] = snd[c]
+            missiles.append(r)
+        for suffix, base, cols, key in EXTRA_MISSILES.get(name, []):
+            r = dict(d2m[base])
+            r.update({"Missile": "%s_%s" % (tag, suffix), "Id": "", "Skill": dk["skill"]})
+            r.update(cols)
+            nd, nf = art_file(key)
+            r.update({"CelFile": "darkening\\" + key, "NumDirections": str(nd), "AnimLen": str(nf),
+                      "animrate": str(round(1024 * 20 / (25 * (missile_pack.ART[key][3] + 1)))), "AnimSpeed": "16",
+                      "Trans": "0", "RandStart": "", "SubStart": "", "SubStop": "", "SubLoop": "",
+                      "LoopAnim": "1" if key == "lghning" else r.get("LoopAnim", "")})
             missiles.append(r)
         skills.append(m)
         if dk.get("skilldesc") in sd:

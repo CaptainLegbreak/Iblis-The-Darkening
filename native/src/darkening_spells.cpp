@@ -167,6 +167,26 @@ void ChargedBoltSpark(const IblisMissile *pMissile)
 	gpSpells->MissileTurn(pMissile->nX + 64 * kDirX[d], pMissile->nY + 64 * kDirY[d]);
 }
 
+/* Diablo's lightning (MI_Lightctrl): the bolt leaves a segment (AddLightning) on each square it comes into after
+ * the first, where it lingers and flickers; a Diablo square is two sub-tiles. Only drawn: the client makes them,
+ * the bolt itself does the hits on the server. Memory 0, 1: where the last segment was left. */
+void LightningBolt(const IblisMissile *pMissile)
+{
+	int *m = pMissile->pMemory;
+	if (pMissile->bFirst) {
+		m[0] = pMissile->nStartX;
+		m[1] = pMissile->nStartY;
+	}
+	if (pMissile->bServer)
+		return;
+	const int dx = pMissile->nX - m[0], dy = pMissile->nY - m[1];
+	if (dx > -2 && dx < 2 && dy > -2 && dy < 2)
+		return;
+	m[0] = pMissile->nX;
+	m[1] = pMissile->nY;
+	gpSpells->MissileSpawn("d1s_lightning_segment", pMissile->nX, pMissile->nY, pMissile->nX, pMissile->nY);
+}
+
 } // namespace
 
 /* called from IblisModInit */
@@ -181,4 +201,5 @@ void RegisterSpells(const IblisEngine *pEngine)
 	pEngine->Register("skill.cast", "darkening:Blood Boil", (void *)&BloodBoil);
 	pEngine->Register("skill.cast", "darkening:Rage", (void *)&BloodBoil);
 	pEngine->Register("missile.move", "d1s_chargedbolt_chargedbolt", (void *)&ChargedBoltSpark);
+	pEngine->Register("missile.move", "d1s_lightning_lightningbolt", (void *)&LightningBolt);
 }

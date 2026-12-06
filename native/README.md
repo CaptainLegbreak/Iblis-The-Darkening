@@ -68,7 +68,12 @@ character level for (character level + 10 a spell level + 245) ticks, then lower
 darkening_fatigue, rows 185 and 186). Charged Bolt's sparks wander as Diablo's MI_Cbolt does them, as a
 missile.move behaviour (Iblis-Engine's "Missiles in native code"): each starts towards the point cast at and, every 17
 ticks, turns to that direction plus Diablo's step table (-1, 0 or 1 of 8 directions), from a place in the table
-drawn from the spark's seed, which the server and the client share. The rest wait for more native behaviours;
+drawn from the spark's seed, which the server and the client share. Lightning is Diablo's (AddLightctrl,
+MI_Lightctrl): an unseen bolt at Diablo's speed 32 that flies until a wall (256 ticks at most) and leaves a
+flickering segment on each square it crosses, for about (spell level / 2 + 6) ticks (Range 7 and 1 a level in frames,
+a little longer than Diablo's at high levels). The segments are only drawn, by the client; the bolt makes the hits on
+the server, once a unit it passes (Diablo's segments hit each tick they last, so a monster standing in the chain
+takes more there). The rest wait for more native behaviours;
 deferred.txt says why for each.
 
 Missile speeds: Diablo's v is in its screen's units a tick (a square's step is 32 x sqrt(2) of them), and a square is
