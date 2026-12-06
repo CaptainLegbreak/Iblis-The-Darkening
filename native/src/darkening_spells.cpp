@@ -6,6 +6,11 @@
  * Diablo's squares are 2x2 of Diablo II's sub-tiles; its random draws become draws from the caster's seed.
  */
 #include <string.h>
+#include <ctype.h>
+#include <stdlib.h>
+#include <vector>
+#include <string>
+#include <map>
 #include "IblisModApi.h"
 #include <cstdio>
 
@@ -333,6 +338,58 @@ void BoneSpirit(const IblisMissile *pMissile)
 /* Reading a spellbook (version 1.0, the Diablo way): the spell the book names is learnt at level 1, or raised by 1 up
  * to Diablo's 15, and the book goes. Only the Darkening's four read books (owner, 2026-12-06): another class, or a
  * spell at 15 already, keeps the book. Diablo's magic requirement for the next level is not asked yet. */
+/* Diablo's Magic to learn a spell from its book (spelldata's sMinInt, skills.darkening.txt d1MinMagic), by
+ * skills.txt name without the "darkening:" prefix; read once from the pack */
+int BookMagic(const char *szSkill)
+{
+	static std::map<std::string, int> tMagic;
+	static bool bRead;
+	if (!bRead) {
+		bRead = true;
+		unsigned int nSize = 0;
+		const char *pText = (const char *)gpSpells->ReadFile("data\\darkening\\excel\\skills.darkening.txt", &nSize);
+		std::string sText(pText ? pText : "", pText ? nSize : 0);
+		size_t nAt = 0, nSkill = std::string::npos, nMagic = std::string::npos;
+		for (int nRow = 0; nAt < sText.size(); ++nRow) {
+			size_t nEnd = sText.find('\n', nAt);
+			if (nEnd == std::string::npos)
+				nEnd = sText.size();
+			std::string sLine = sText.substr(nAt, nEnd - nAt);
+			nAt = nEnd + 1;
+			if (!sLine.empty() && sLine.back() == '\r')
+				sLine.pop_back();
+			std::vector<std::string> tCells;
+			for (size_t nFrom = 0;;) {
+				size_t nTab = sLine.find('\t', nFrom);
+				tCells.push_back(sLine.substr(nFrom, nTab == std::string::npos ? std::string::npos : nTab - nFrom));
+				if (nTab == std::string::npos)
+					break;
+				nFrom = nTab + 1;
+			}
+			if (nRow == 0) {
+				for (size_t i = 0; i < tCells.size(); ++i) {
+					if (tCells[i] == "skill")
+						nSkill = i;
+					if (tCells[i] == "d1MinMagic")
+						nMagic = i;
+				}
+			} else if (nSkill < tCells.size() && nMagic < tCells.size()) {
+				std::string sName = tCells[nSkill];
+				for (char &c : sName)
+					c = (char)tolower((unsigned char)c);
+				tMagic[sName] = atoi(tCells[nMagic].c_str());
+			}
+		}
+	}
+	std::string sName = szSkill ? szSkill : "";
+	if (sName.compare(0, 10, "darkening:") == 0)
+		sName = sName.substr(10);
+	for (char &c : sName)
+		c = (char)tolower((unsigned char)c);
+	auto it = tMagic.find(sName);
+	return it == tMagic.end() ? 0 : it->second;
+}
+
 int ReadBook(const IblisItemUse *pUse)
 {
 	static const char *const kReaders[] = { "dwr", "drg", "dsr", "dmk" };
@@ -344,6 +401,20 @@ int ReadBook(const IblisItemUse *pUse)
 	const int nLevel = gpSpells->ItemUserSkillLevel(pUse->nSkillId);
 	if (nLevel >= 15)
 		return 2;
+	/* Diablo's requirement grows a fifth for each level the reader has (CalcPlrBookVals), to at most 255 */
+	if (pUse->nSize >= (int)sizeof(IblisItemUse) && gpSpells->nSize >= (int)sizeof(IblisEngine)) {
+		int nNeed = BookMagic(pUse->szSkill);
+		for (int i = 0; i < nLevel && nNeed < 255; ++i)
+			nNeed = nNeed + 20 * nNeed / 100 > 255 ? 255 : nNeed + 20 * nNeed / 100;
+		const int nMagic = gpSpells->ItemUserStat(1);   /* energy: the Darkening classes' Magic */
+		if (nMagic < nNeed) {
+			char szLine[120];
+			snprintf(szLine, sizeof(szLine), "a %s can't read a book of %s: Magic %d, needs %d", pUse->szUserClass,
+			    pUse->szSkill, nMagic, nNeed);
+			gpSpells->Log(szLine);
+			return 2;
+		}
+	}
 	if (!gpSpells->ItemUserSetSkill(pUse->nSkillId, nLevel + 1))
 		return 2;
 	char szLine[120];

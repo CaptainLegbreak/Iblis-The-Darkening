@@ -33,7 +33,8 @@ enter Diablo I's world in 1.0 (they just can't read spellbooks). For 1.0:
   its own Diablo skill (the Warrior's Repair, the Rogue's Trap Disarm, the Sorcerer's Recharge, the Monk's Search).
   The books are the four Diablo book items as magic items "of" a spell, each naming one of the 13 spells with a
   Diablo book level, from that level on; the engine's `item.use` behaviour (Iblis-Engine docs/MODDING.md) reads
-  them in `native/src/darkening_spells.cpp`: one level per book, to 15; another class's use is refused and the book
+  them in `native/src/darkening_spells.cpp`: one level per book, to 15, when the reader has Diablo's Magic for it
+  (the spell's own, a fifth more for each level he has; Magic is Energy); otherwise, or for another class, the book
   stays. The two Diablo II skill trees each class has, and the 50 skills designed for them (new, inspired, monster and
   restored, Sentinel and Mind Mace among them), wait.
 - **The way in:** a red portal in the Rogue Encampment to Old Tristram, open from the start; no key, no quest. The
