@@ -22,6 +22,7 @@
 #include "IblisModApi.h"
 #include <new>
 #include <string>
+#include <map>
 
 /* ---- what the generators use from the rest of Devilution's game ---- */
 
@@ -30,6 +31,22 @@ DWORD glSeedTbl[NUMLEVELS];
 BOOL svgamode;
 BOOL light4flag;
 BOOL leveldebug;
+/* Diablo's AI state (see Think): one level's squares and monsters at a time; making or filling any level overwrites
+ * Diablo's globals, so that marks it stale */
+struct AiState {
+	int nLevelId = -1;
+	unsigned int nSeed = 0;
+	std::map<unsigned int, int> aSlots;   // the engine's unit id -> monster[] slot
+	int nNextSlot = 0;
+	int nLoads = 0;   // levels made again for thinking: many means two levels think in turn
+};
+static AiState &AiGlobals()
+{
+	static AiState tState;
+	return tState;
+}
+#define gtAi AiGlobals()
+
 #ifdef HELLFIRE
 CornerStoneStruct CornerStone;
 #endif
@@ -214,12 +231,15 @@ extern "C" void DarkeningCreateLevel(int nLevel)
  * beside this library) */
 static IblisLevelGenerateFn gpfnDiablo;
 static IblisLevelPopulateFn gpfnDiabloPopulate;
+static IblisMonsterAiFn gpfnDiabloThink;
 static int RegisterDiablo(const char *szKind, const char *szName, void *pfn)
 {
 	if (strcmp(szKind, "level.generate") == 0)
 		gpfnDiablo = (IblisLevelGenerateFn)pfn;
 	else if (strcmp(szKind, "level.populate") == 0)
 		gpfnDiabloPopulate = (IblisLevelPopulateFn)pfn;
+	else if (strcmp(szKind, "monster.ai") == 0)
+		gpfnDiabloThink = (IblisMonsterAiFn)pfn;
 	return 1;
 }
 static int LoadDiablo()
@@ -243,6 +263,7 @@ static int LoadDiablo()
 	}
 	return 1;
 }
+
 static int DiabloDungeon(IblisLevelRequest *pRequest)
 {
 	return LoadDiablo() ? gpfnDiablo(pRequest) : 0;
@@ -253,9 +274,21 @@ static int DiabloPopulate(IblisPopulateRequest *pRequest)
 }
 #endif
 
+#include <map>
+/* the engine's level id -> the place's param (both behaviours get it). Function statics: this library's file-scope
+ * objects with constructors are not constructed here (Devilution's own globals are all plain data). */
+static std::map<int, std::string> &LevelParams()
+{
+	static std::map<int, std::string> aParams;
+	return aParams;
+}
+#define gaLevelParams LevelParams()
+
 static int Dungeon(IblisLevelRequest *pRequest)
 {
+	gtAi.nLevelId = -1;
 	const char *szParam = pRequest->szParam;
+	gaLevelParams[pRequest->nLevelId] = szParam;
 	if (strncmp(szParam, "diablo:", 7) == 0) {
 #ifdef HELLFIRE
 		return DiabloDungeon(pRequest);
@@ -379,7 +412,9 @@ static const char *MonsterRow(int nType, const char *szName)
 
 static int PlaceMonsters(IblisPopulateRequest *pRequest)
 {
+	gtAi.nLevelId = -1;
 	const char *szParam = pRequest->szParam;
+	gaLevelParams[pRequest->nLevelId] = szParam;
 	if (strncmp(szParam, "diablo:", 7) == 0) {
 #ifdef HELLFIRE
 		return DiabloPopulate(pRequest);
@@ -444,16 +479,255 @@ static int PlaceMonsters(IblisPopulateRequest *pRequest)
 
 /* ---- the monsters' AI (monster.ai): d1<ai>, a monai.txt row per Diablo AI (tools/monster_pack.py) ----
  *
- * For now one behaviour stands for all of them: in reach it attacks, with a target in sight it walks to it, else it
- * stands. Diablo's own routines (monster.cpp MAI_*) come next. */
+ * Diablo's own routines (monster.cpp AiProc, MAI_Zombie ... MAI_BoneDemon) think for each monster, as Diablo's
+ * ProcessMonsters calls them for a standing monster: the monster has a slot in Diablo's monster table, made by Diablo's
+ * own InitMonster when it first thinks, on the level's own squares (made again from the game's seed, as the level
+ * was), with its target as player 0 where the engine sees it. What the routine starts is what the monster does: a walk
+ * goes to the square Diablo's walk would end on, an attack is an attack, a special attack the special, a delay
+ * stands that long (Diablo's 20 ticks a second as the engine's 25). Diablo's other monsters are not in the table, so
+ * routines that look at their pack (the Fallen, the goat clans) see a monster alone; ranged attacks (missiles) wait
+ * on the spells (the monster stands); every other mode stands a moment and thinks again. */
+/* monster.cpp's own, which its header doesn't declare */
+int AddMonsterType(int type, int placeflag);
+BOOL MAI_Path(int i);
+extern void (*AiProc[])(int i);
+
+
+static int MonsterType(const char *szClass, int *pUnique)
+{
+	*pUnique = 0;
+	MonsterRow(0, "");   // reads monster_rows.txt
+	static std::map<std::string, int> aTypes;
+	const auto Lower = [](std::string s) {   // the game gives the row's Id in lower case
+		for (char &c : s)
+			c = (char)tolower((unsigned char)c);
+		return s;
+	};
+	if (aTypes.empty()) {
+		for (int i = 0; i < NUM_MTYPES; i++)
+			if (monsterdata[i].mName)
+				aTypes.emplace(Lower(monsterdata[i].mName), i);
+	}
+	/* the row's name in Diablo: its Id, "darkening:" taken off, a " (n)" too */
+	std::string sName = Lower(szClass);
+	if (sName.compare(0, 10, "darkening:") == 0)
+		sName = sName.substr(10);
+	const size_t n = sName.rfind(" (");
+	if (n != std::string::npos && sName.back() == ')')
+		sName = sName.substr(0, n);
+	const auto it = aTypes.find(sName);
+	if (it != aTypes.end())
+		return it->second;
+	for (int u = 0; UniqMonst[u].mtype != -1; u++) {
+		if (sName == Lower(UniqMonst[u].mName)) {
+			*pUnique = u + 1;
+			return UniqMonst[u].mtype;
+		}
+	}
+	return -1;
+}
+
+static int LoadAiLevel(int nLevelId, unsigned int nSeed)
+{
+	if (gtAi.nLevelId == nLevelId && gtAi.nSeed == nSeed)
+		return 1;
+	const auto it = gaLevelParams.find(nLevelId);
+	if (it == gaLevelParams.end())
+		return 0;
+	const char *szParam = it->second.c_str();
+	if (strncmp(szParam, "diablo:", 7) == 0)
+		szParam += 7;
+	const int nLevel = atoi(szParam);
+	if (nLevel < 1 || nLevel > 24)
+		return 0;
+	try {
+		gbMaxPlayers = 1;
+		SetRndSeed((int)nSeed);
+		for (int i = 0; i < NUMLEVELS; i++)
+			glSeedTbl[i] = GetRndSeed();
+		InitQuests();
+		currlevel = nLevel;
+		leveltype = InitLevelType(nLevel);
+		InitLevelMonsters();
+		DarkeningCreateLevel(nLevel);
+		FillSolidBlockTbls();
+	} catch (const Fatal &) {
+		gtAi.nLevelId = -1;
+		return 0;
+	}
+	gtAi.nLevelId = nLevelId;
+	gtAi.nSeed = nSeed;
+	if (++gtAi.nLoads <= 20 || gtAi.nLoads % 100 == 0) {
+		char szLine[128];
+		snprintf(szLine, sizeof(szLine), "level %d made again for Diablo's AI (%d times)", nLevelId, gtAi.nLoads);
+		gpEngine->Log(szLine);
+	}
+	gtAi.aSlots.clear();
+	gtAi.nNextSlot = MAX_PLRS;
+	nummonsters = 0;
+	return 1;
+}
+
+static int AiSlot(const IblisMonster *pMonster, int nX, int nY)
+{
+	const auto it = gtAi.aSlots.find(pMonster->nUnitId);
+	if (it != gtAi.aSlots.end())
+		return it->second;
+	int nUnique;
+	const int nType = MonsterType(pMonster->szClass, &nUnique);
+	if (nType < 0)
+		return -1;
+	int nIndex = -1;
+	for (int t = 0; t < nummtypes; t++)
+		if (Monsters[t].mtype == nType)
+			nIndex = t;
+	if (nIndex < 0) {
+		if (nummtypes >= MAX_LVLMTYPES)
+			return -1;
+		nIndex = AddMonsterType(nType, PLACE_SCATTER);
+	}
+	if (gtAi.nNextSlot >= MAXMONSTERS) {   // full: the slots are given again from the first
+		gtAi.aSlots.clear();
+		gtAi.nNextSlot = MAX_PLRS;
+	}
+	const int i = gtAi.nNextSlot++;
+	InitMonster(i, random_(90, 8), nIndex, nX, nY);
+	if (nUnique)
+		monster[i]._uniqtype = nUnique;
+	gtAi.aSlots[pMonster->nUnitId] = i;
+	return i;
+}
+
+static void Think(const IblisMonster *pMonster)
+{
+	const int nX = (pMonster->nX - pMonster->nOriginX) >> 1, nY = (pMonster->nY - pMonster->nOriginY) >> 1;
+	if (!LoadAiLevel(pMonster->nLevelId, pMonster->nSeed) || nX < 0 || nY < 0 || nX >= MAXDUNX || nY >= MAXDUNY) {
+		static int nWarned;
+		if (nWarned++ < 3) {
+			char szLine[200];
+			snprintf(szLine, sizeof(szLine), "%s can't think as Diablo's: level %d (param %s) at %d,%d from %d,%d", pMonster->szClass,
+			    pMonster->nLevelId, gaLevelParams.count(pMonster->nLevelId) ? gaLevelParams[pMonster->nLevelId].c_str() : "unknown",
+			    pMonster->nX, pMonster->nY, pMonster->nOriginX, pMonster->nOriginY);
+			gpEngine->Log(szLine);
+		}
+		gpEngine->AiIdle(20);
+		return;
+	}
+	int i;
+	try {
+		SetRndSeed(gpEngine->AiRandom(0x7FFFFFFF));
+		i = AiSlot(pMonster, nX, nY);
+		if (i < 0) {
+			gpEngine->AiIdle(20);
+			return;
+		}
+		MonsterStruct &m = monster[i];
+		/* where the engine has it, standing */
+		m._mx = m._mfutx = m._moldx = nX;
+		m._my = m._mfuty = m._moldy = nY;
+		m._mmode = MM_STAND;
+		m._menemy = 0;
+		m._mFlags &= ~MFLAG_TARGETS_MONSTER;
+		if (pMonster->nMaxHitPoints > 0)
+			m._mhitpoints = (int)((long long)m._mmaxhp * pMonster->nHitPoints / pMonster->nMaxHitPoints);
+		dMonster[nX][nY] = i + 1;
+		/* its target, player 0 */
+		int nPX = -1, nPY = -1;
+		PlayerStruct &p = plr[0];
+		if (pMonster->nTargetId) {
+			nPX = (pMonster->nTargetX - pMonster->nOriginX) >> 1;
+			nPY = (pMonster->nTargetY - pMonster->nOriginY) >> 1;
+			if (nPX < 0 || nPY < 0 || nPX >= MAXDUNX || nPY >= MAXDUNY)
+				nPX = nPY = -1;
+		}
+		p.plractive = nPX >= 0;
+		p.plrlevel = currlevel;
+		p._pHitPoints = p._pMaxHP = nPX >= 0 ? 64 : 0;
+		p._pmode = PM_STAND;
+		if (nPX >= 0) {
+			p._px = p._pfutx = p._poldx = nPX;
+			p._py = p._pfuty = p._poldy = nPY;
+			dPlayer[nPX][nPY] = 1;
+			m._menemyx = nPX;
+			m._menemyy = nPY;
+			/* in sight: ProcessMonsters wakes it */
+			m._msquelch = UCHAR_MAX;
+			m._lastx = nPX;
+			m._lasty = nPY;
+		} else if (m._msquelch != 0) {
+			m._msquelch--;
+		}
+		if (!(m._mFlags & MFLAG_SEARCH) || !MAI_Path(i))
+			AiProc[m._mAi](i);
+		/* the squares the table marked go back as they were */
+		if (nPX >= 0)
+			dPlayer[nPX][nPY] = 0;
+		for (int dx = -2; dx <= 2; dx++)
+			for (int dy = -2; dy <= 2; dy++)
+				if (nX + dx >= 0 && nY + dy >= 0 && nX + dx < MAXDUNX && nY + dy < MAXDUNY && abs(dMonster[nX + dx][nY + dy]) == i + 1)
+					dMonster[nX + dx][nY + dy] = 0;
+	} catch (const Fatal &) {
+		gpEngine->AiIdle(20);
+		return;
+	}
+	MonsterStruct &m = monster[i];
+	const auto Square = [&](int sq, int origin) { return origin + 2 * sq + 1; };
+	static int nLogged;
+	if (nLogged < 40) {   // the first thinks of a game, for -modlog
+		static const char *const kModes[] = { "stands", "walks", "walks", "walks", "attacks", "is hit", "dies", "special attack",
+			"fades in", "fades out", "ranged attack", "special stand", "ranged special", "delays", "charges", "stone", "heals", "talks" };
+		char szLine[200];
+		snprintf(szLine, sizeof(szLine), "%s (Diablo AI %d) at %d,%d, target %s: %s%s", pMonster->szClass, m._mAi, nX, nY,
+		    pMonster->nTargetId ? "in sight" : "none", (unsigned)m._mmode < 18 ? kModes[m._mmode] : "?",
+		    m._mmode == MM_DELAY ? " (delay)" : "");
+		gpEngine->Log(szLine);
+		nLogged++;
+	}
+	switch (m._mmode) {
+	case MM_WALK:
+	case MM_WALK2:
+	case MM_WALK3:
+		if (!gpEngine->AiWalkTo(Square(m._mfutx, pMonster->nOriginX), Square(m._mfuty, pMonster->nOriginY), 0))
+			gpEngine->AiIdle(5);
+		break;
+	case MM_ATTACK:
+		if (!gpEngine->AiAttack(IBLIS_MODE_ATTACK1))
+			gpEngine->AiApproach(0);
+		break;
+	case MM_SATTACK:
+	case MM_RSPATTACK:
+		if (!gpEngine->AiAttack(IBLIS_MODE_SKILL1) && !gpEngine->AiAttack(IBLIS_MODE_ATTACK1))
+			gpEngine->AiIdle(5);
+		break;
+	case MM_DELAY:
+		gpEngine->AiIdle(m._mVar2 > 0 ? (m._mVar2 * 25 + 19) / 20 : 5);
+		break;
+	case MM_CHARGE:
+		if (!gpEngine->AiApproach(1))
+			gpEngine->AiIdle(5);
+		break;
+	default:   // standing (no target), ranged (waits on the spells), fading, healing, talking
+		gpEngine->AiIdle(5);
+		break;
+	}
+	m._mmode = MM_STAND;
+}
+
+/* a monster on a "diablo:" level thinks in darkening_diablo.dll, whose level is Diablo's */
 static void Chase(const IblisMonster *pMonster)
 {
-	if (pMonster->nTargetId && pMonster->bInMeleeRange)
-		gpEngine->AiAttack(IBLIS_MODE_ATTACK1);
-	else if (pMonster->nTargetId)
-		gpEngine->AiApproach(0);
-	else
-		gpEngine->AiIdle(20);
+
+#ifdef HELLFIRE
+	const auto it = gaLevelParams.find(pMonster->nLevelId);
+	if (it != gaLevelParams.end() && it->second.compare(0, 7, "diablo:") == 0) {
+		if (LoadDiablo() && gpfnDiabloThink)
+			gpfnDiabloThink(pMonster);
+		else
+			gpEngine->AiIdle(20);
+		return;
+	}
+#endif
+	Think(pMonster);
 }
 static const char *const kAiNames[] = {
 	"d1zombie", "d1fat", "d1skelsd", "d1skelbow", "d1scav", "d1rhino", "d1goatmc", "d1goatbow", "d1fallen", "d1magma",
