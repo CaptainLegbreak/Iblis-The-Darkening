@@ -402,6 +402,37 @@ int BookMagic(const char *szSkill)
 	return atoi(SkillInfo(szSkill, "d1MinMagic").c_str());
 }
 
+/* the Rogue's Trap Disarm, as Diablo's (DisarmTrap): cast at a chest or a door (Telekinesis's targeting), it disarms
+ * the object's trap when rnd(100) <= 2 * Dexterity - 5 * the dungeon level. The dungeon level is Diablo's, taken back
+ * from the area's monster level through the Darkening's level map (rules/monsters.json: from + (d1 - 1) * per_level),
+ * at least 1 (Diablo II's own areas below the Cathedral's level count as the first) */
+constexpr int kTargetObject = 2;
+bool HasItemTargeting();
+
+int TrapDisarm(const IblisSkillCast *pCast)
+{
+	if (!HasItemTargeting() || pCast->nTargetType != kTargetObject)
+		return 0;
+	const int nTrap = gpSpells->SkillObjectTrap(pCast->nTargetId);
+	if (nTrap <= 0)
+		return 0;
+	static const double kFrom[3] = { 11, 40, 75 }, kPer[3] = { 0.62, 0.65, 0.36 };
+	const int nDifficulty = pCast->nDifficulty >= 0 && pCast->nDifficulty < 3 ? pCast->nDifficulty : 0;
+	int nLevel = 1 + (int)((gpSpells->SkillAreaLevel() - kFrom[nDifficulty]) / kPer[nDifficulty]);
+	nLevel = nLevel < 1 ? 1 : nLevel > 24 ? 24 : nLevel;
+	const int nChance = 2 * pCast->nDexterity - 5 * nLevel;
+	const int nRoll = gpSpells->SkillRandom(100);
+	const bool bDisarmed = nRoll <= nChance;
+	if (bDisarmed)
+		gpSpells->SkillObjectSetTrap(pCast->nTargetId, 0);
+	char szLine[160];
+	snprintf(szLine, sizeof(szLine), "Trap Disarm: object %u, trap %d, dungeon level %d, Dexterity %d: rolled %d against %d, %s (trap now %d)",
+	    pCast->nTargetId, nTrap, nLevel, pCast->nDexterity, nRoll, nChance, bDisarmed ? "disarmed" : "failed",
+	    gpSpells->SkillObjectTrap(pCast->nTargetId));
+	gpSpells->Log(szLine);
+	return bDisarmed ? 1 : 0;
+}
+
 /* ---- the classes' own skills that work on an item (Iblis-Engine's SkillTargetItem): the first cast shows the item
  * cursor, the second runs on the item the player clicks ---- */
 constexpr int kStatDurability = 72, kStatMaxDurability = 73, kStatChargedSkill = 204;
@@ -559,6 +590,7 @@ void RegisterSpells(const IblisEngine *pEngine)
 	pEngine->Register("skill.cast", "darkening:Healing", (void *)&Healing);
 	pEngine->Register("skill.cast", "darkening:Item Repair", (void *)&ItemRepair);
 	pEngine->Register("skill.cast", "darkening:Staff Recharge", (void *)&StaffRecharge);
+	pEngine->Register("skill.cast", "darkening:Trap Disarm", (void *)&TrapDisarm);
 	static const char *const kBooks[] = { "d72", "d73", "d74", "d75" };   /* the spellbooks' misc codes */
 	for (const char *szBook : kBooks)
 		pEngine->Register("item.use", szBook, (void *)&ReadBook);

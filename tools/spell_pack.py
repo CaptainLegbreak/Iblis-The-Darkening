@@ -119,7 +119,9 @@ NATIVE = {"Healing": "Frozen Armor", "Heal Other": "Teleport", "Teleport": "Tele
           "Stone Curse": "Teleport", "Blood Boil": "Frozen Armor", "Rage": "Frozen Armor",
           # the Warrior's and the Sorcerer's own skills: cast on themselves, then on the item clicked (Iblis-Engine's
           # SkillTargetItem), in town too as Diablo's
-          "Item Repair": "Frozen Armor", "Staff Recharge": "Frozen Armor"}
+          "Item Repair": "Frozen Armor", "Staff Recharge": "Frozen Armor",
+          # the Rogue's own: cast at a chest or a door, as Telekinesis is (its TargetItem flag)
+          "Trap Disarm": "Telekinesis"}
 # native spells Diablo lets the player cast in town (d1TownSpell)
 NATIVE_IN_TOWN = {"Item Repair", "Staff Recharge"}
 # the Darkening's own states (states.txt rows after 1.14d's 185): Blood Boil's strength and its fatigue, drawn with
