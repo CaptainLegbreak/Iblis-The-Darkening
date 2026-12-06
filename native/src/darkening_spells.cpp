@@ -202,6 +202,28 @@ int RuneOfImmolationCast(const IblisSkillCast *p) { return LayRune(p, "d1s_runeo
 int RuneOfStoneCast(const IblisSkillCast *p) { return LayRune(p, "d1s_runeofstone_rune"); }
 /* the Guardian stands on a free square near the point (AddGuardian); cast at a monster, here two squares back
  * towards the caster */
+/* Apocalypse: laid at the caster */
+int ApocalypseCast(const IblisSkillCast *p)
+{
+	const int nDone = gpSpells->SkillMissile("d1s_apocalypse_rune", p->nX, p->nY, p->nX, p->nY);
+	Note(p, "apocalypse at x", p->nX, nDone);
+	return nDone;
+}
+
+/* MI_Apoca, MI_Boom: a burst on every monster within 8 squares of the caster (here all at once, not one a tick), each
+ * hit with the skill's damage on the server; drawn on each side */
+void Apocalypse(const IblisMissile *pMissile)
+{
+	IblisFoundUnit aUnits[64];
+	const int nFound = gpSpells->MissileFindUnits(16, 2, 1, aUnits, 64);
+	for (int i = 0; i < nFound; i++) {
+		if (pMissile->bServer)
+			gpSpells->SkillHit(aUnits[i].nUnitType, aUnits[i].nUnitId, 100);
+		gpSpells->MissileSpawn("d1s_apocalypse_boom", aUnits[i].nX, aUnits[i].nY, aUnits[i].nX, aUnits[i].nY);
+	}
+	gpSpells->MissileEnd();
+}
+
 int GuardianCast(const IblisSkillCast *p)
 {
 	int x = p->nTargetX, y = p->nTargetY;
@@ -324,6 +346,8 @@ void RegisterSpells(const IblisEngine *pEngine)
 	pEngine->Register("skill.cast", "darkening:Rune of Stone", (void *)&RuneOfStoneCast);
 	pEngine->Register("missile.move", "d1s_runeofstone_rune", (void *)&RuneOfStone);
 	pEngine->Register("skill.cast", "darkening:Guardian", (void *)&GuardianCast);
+	pEngine->Register("skill.cast", "darkening:Apocalypse", (void *)&ApocalypseCast);
+	pEngine->Register("missile.move", "d1s_apocalypse_rune", (void *)&Apocalypse);
 	pEngine->Register("missile.move", "d1s_guardian_rune", (void *)&Guardian);
 	pEngine->Register("missile.move", "d1s_bonespirit_bonespirit", (void *)&BoneSpirit);
 }
