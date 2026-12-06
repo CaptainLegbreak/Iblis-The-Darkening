@@ -27,7 +27,8 @@ The first build the Darkening ships is **Diablo I and Hellfire as they were, pla
 Darkening designed on top, so there is a plain base to work from. What the Darkening added waits in a later layer
 and comes back once the base is done:
 
-- **Skills:** Diablo's way. Any class learns a spell from a book and raises it by reading more; each class keeps only
+- **Skills:** Diablo's way. Any of the Darkening's four classes learns a spell from a book and raises it by reading
+  more (only the Warrior, Rogue, Sorcerer and Monk read them; Diablo II's own classes can't, owner, 2026-12-06); each class keeps only
   its own Diablo skill (the Warrior's Repair, the Rogue's Trap Disarm, the Sorcerer's Recharge, the Monk's Search).
   The two Diablo II skill trees each class has, and the 50 skills designed for them (new, inspired, monster and
   restored, Sentinel and Mind Mace among them), wait.
