@@ -87,8 +87,6 @@ static int InitLevelType(int l)
 }
 
 /* placed things (monsters, objects) and light come with D7 and the engine's own light; the layout doesn't use them */
-void SetMapMonsters(BYTE *pMap, int startx, int starty) { }
-void SetMapObjects(BYTE *pMap, int startx, int starty) { }
 void DoLighting(int nXPos, int nYPos, int nRadius, int Lnum) { }
 BOOL delta_quest_inited(int i) { return FALSE; }   // multiplayer's quest state; single player's rules are used
 
@@ -135,6 +133,17 @@ BYTE *LoadFileInMem(const char *pszName, DWORD *pdwFileLen)
 	if (sFolder.size() > 4 && sFolder.compare(sFolder.size() - 4, 4, "data") == 0)
 		sFolder.resize(sFolder.size() - 4);   // l1data -> l1, towndata -> town
 	const bool bDun = sFile.size() > 4 && sFile.compare(sFile.size() - 4, 4, ".dun") == 0;
+	const std::string sExt = sFile.size() > 4 ? sFile.substr(sFile.size() - 4) : std::string();
+	if (sExt != ".dun" && sExt != ".til" && sExt != ".sol") {
+		/* a monster's graphics or colours (InitMonsterGFX, InitMonsterTRN): drawn by the engine, not here; the monster
+		 * code only takes pointers into them, so an empty buffer stands in */
+		const DWORD nEmpty = 0x10000;
+		BYTE *pEmpty = DiabloAllocPtr(nEmpty);
+		memset(pEmpty, 0, nEmpty);
+		if (pdwFileLen)
+			*pdwFileLen = nEmpty;
+		return pEmpty;
+	}
 	const std::string sPath = std::string("data\\global\\darkening\\") + (bDun ? "levels\\dun\\" : "art\\levels\\") + sFolder + "\\" + sFile;
 	unsigned int nSize = 0;
 	const void *pData = gpEngine->ReadFile(sPath.c_str(), &nSize);
@@ -204,17 +213,21 @@ extern "C" void DarkeningCreateLevel(int nLevel)
 /* "diablo:N": the level as Diablo 1.09 makes it, from the same code built without HELLFIRE (darkening_diablo.dll,
  * beside this library) */
 static IblisLevelGenerateFn gpfnDiablo;
+static IblisLevelPopulateFn gpfnDiabloPopulate;
 static int RegisterDiablo(const char *szKind, const char *szName, void *pfn)
 {
-	gpfnDiablo = (IblisLevelGenerateFn)pfn;
+	if (strcmp(szKind, "level.generate") == 0)
+		gpfnDiablo = (IblisLevelGenerateFn)pfn;
+	else if (strcmp(szKind, "level.populate") == 0)
+		gpfnDiabloPopulate = (IblisLevelPopulateFn)pfn;
 	return 1;
 }
-static int DiabloDungeon(IblisLevelRequest *pRequest)
+static int LoadDiablo()
 {
 	if (!gpfnDiablo) {
 		HMODULE hSelf = NULL;
 		char szPath[MAX_PATH];
-		GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCSTR)&DiabloDungeon, &hSelf);
+		GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCSTR)&LoadDiablo, &hSelf);
 		GetModuleFileNameA(hSelf, szPath, MAX_PATH);
 		char *pSlash = strrchr(szPath, '\\');
 		strcpy(pSlash ? pSlash + 1 : szPath, "darkening_diablo.dll");
@@ -228,7 +241,15 @@ static int DiabloDungeon(IblisLevelRequest *pRequest)
 			return 0;
 		}
 	}
-	return gpfnDiablo(pRequest);
+	return 1;
+}
+static int DiabloDungeon(IblisLevelRequest *pRequest)
+{
+	return LoadDiablo() ? gpfnDiablo(pRequest) : 0;
+}
+static int DiabloPopulate(IblisPopulateRequest *pRequest)
+{
+	return LoadDiablo() && gpfnDiabloPopulate ? gpfnDiabloPopulate(pRequest) : 0;
 }
 #endif
 
@@ -311,11 +332,115 @@ static int Dungeon(IblisLevelRequest *pRequest)
 	}
 }
 
+/* ---- the monsters: darkening.monsters (level.populate) ----
+ *
+ * Where Diablo puts a level's monsters when a player first comes in, in Devilution's order (diablo.cpp
+ * LoadGameLevel): InitLevelMonsters, the level made again (CreateLevel, as above), FillSolidBlockTbls, then from the
+ * level's seed GetLevelMTypes and InitThemes, then from it again one seed drawn (glMid1Seed) and InitMonsters. Each
+ * monster goes to the engine as the Darkening's monstats row of its type (rows in Diablo's monster order, from
+ * data/darkening/excel/monstats.darkening.txt), a unique one as its own row when the Darkening has one. */
+static const char *MonsterRow(int nType, const char *szName)
+{
+	static std::string *aRows;
+	static int nRows;
+	if (!aRows) {
+		unsigned int nSize = 0;
+		const char *pText = (const char *)gpEngine->ReadFile("data\\darkening\\excel\\monstats.darkening.txt", &nSize);
+		aRows = new std::string[1024];
+		for (unsigned int i = 0, nLine = 0; pText && i < nSize && nRows < 1024; ++nLine) {
+			unsigned int j = i;
+			while (j < nSize && pText[j] != '\t' && pText[j] != '\n' && pText[j] != '\r')
+				++j;
+			if (nLine > 0)
+				aRows[nRows++].assign(pText + i, j - i);
+			while (j < nSize && pText[j] != '\n')
+				++j;
+			i = j + 1;
+		}
+	}
+	const auto Base = [](const std::string &sId) {   // "Fallen One (2)" is a second "Fallen One"
+		const size_t n = sId.rfind(" (");
+		return n != std::string::npos && sId.back() == ')' ? sId.substr(0, n) : sId;
+	};
+	if (nType >= 0 && nType < nRows && Base(aRows[nType]) == szName)
+		return aRows[nType].c_str();
+	for (int i = 0; i < nRows; i++)
+		if (Base(aRows[i]) == szName)
+			return aRows[i].c_str();
+	return NULL;
+}
+
+static int PlaceMonsters(IblisPopulateRequest *pRequest)
+{
+	const char *szParam = pRequest->szParam;
+	if (strncmp(szParam, "diablo:", 7) == 0) {
+#ifdef HELLFIRE
+		return DiabloPopulate(pRequest);
+#else
+		szParam += 7;
+#endif
+	}
+	const int nLevel = atoi(szParam);
+	if (nLevel < 1 || nLevel > 24)
+		return 0;
+	try {
+		gbMaxPlayers = 1;
+		gnDifficulty = pRequest->nDifficulty;
+		SetRndSeed((int)pRequest->nGameSeed);
+		for (int i = 0; i < NUMLEVELS; i++)
+			glSeedTbl[i] = GetRndSeed();
+		InitQuests();
+		currlevel = nLevel;
+		leveltype = InitLevelType(nLevel);
+		InitLevelMonsters();
+		DarkeningCreateLevel(nLevel);
+		FillSolidBlockTbls();
+		SetRndSeed(glSeedTbl[currlevel]);
+		GetLevelMTypes();
+		InitThemes();
+		SetRndSeed(glSeedTbl[currlevel]);
+		GetRndSeed();   // glMid1Seed
+		InitMonsters();
+		int nMissing = 0;
+		pRequest->nSpawns = 0;
+		for (int a = 0; a < nummonsters && pRequest->nSpawns < IBLIS_POPULATE_MAX; a++) {
+			const int m = monstactive[a];
+			const MonsterStruct &tMonster = monster[m];
+			if (m < MAX_PLRS || (tMonster._mx == 1 && tMonster._my == 0))   // the players' golems' places, off the map
+				continue;
+			const char *szRow = NULL;
+			if (tMonster._uniqtype)
+				szRow = MonsterRow(-1, UniqMonst[tMonster._uniqtype - 1].mName);
+			if (!szRow)
+				szRow = MonsterRow(tMonster.MType->mtype, tMonster.MData->mName);
+			if (!szRow) {
+				nMissing++;
+				continue;
+			}
+			IblisSpawn &tSpawn = pRequest->pSpawns[pRequest->nSpawns++];
+			tSpawn.szMonster = szRow;
+			tSpawn.nX = tMonster._mx;
+			tSpawn.nY = tMonster._my;
+		}
+		char szLine[160];
+		snprintf(szLine, sizeof(szLine), "monsters of dungeon level %d (game seed %u, difficulty %d): %d placed, %d types, %d with no row",
+		    nLevel, pRequest->nGameSeed, pRequest->nDifficulty, pRequest->nSpawns, nummtypes, nMissing);
+		gpEngine->Log(szLine);
+		return 1;
+	} catch (const Fatal &tFatal) {
+		char szLine[320];
+		snprintf(szLine, sizeof(szLine), "darkening.monsters, level %d: %s", nLevel, tFatal.szText);
+		gpEngine->Log(szLine);
+		return 0;
+	}
+}
+
 extern "C" IBLIS_MOD_EXPORT int IblisModInit(const IblisEngine *pEngine)
 {
 	gpEngine = pEngine;
 	if (pEngine->nSize < (int)sizeof(IblisEngine))   // ReadFile came after the first engine of interface 1
 		return 0;
 	pEngine->Register("level.generate", "darkening.dungeon", (void *)&Dungeon);
+	pEngine->Register("level.populate", "darkening.monsters", (void *)&PlaceMonsters);
 	return IBLIS_MOD_INTERFACE;
 }

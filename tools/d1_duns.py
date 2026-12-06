@@ -19,6 +19,7 @@ import sys
 DUNS = {
     'l1': ['banner1', 'banner2', 'skngdo', 'rnd6'],
     'l2': ['blind1', 'blind2', 'blood1', 'blood2', 'bonestr1', 'bonestr2'],
+    'l3': ['anvil'],
     'l4': ['vile1', 'warlord', 'warlord2', 'diab1', 'diab2a', 'diab2b', 'diab3a', 'diab3b', 'diab4a', 'diab4b'],
 }
 LAYERS = ['items', 'monsters', 'objects', 'transparency']

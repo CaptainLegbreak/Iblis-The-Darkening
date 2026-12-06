@@ -29,6 +29,17 @@ uses Diablo's for 1 to 16.
 Files it reads, from the profile's mods: the tilesets' TIL and SOL (data/global/darkening/art/levels/<set>/) and the
 DUN layouts its quest set pieces load, rebuilt by tools/d1_duns.py (data/global/darkening/levels/dun/<set>/).
 
+## The monsters
+
+`darkening.monsters`, the places' `level.populate` behaviour, puts a level's monsters where Diablo does when a player
+first comes in, in `LoadGameLevel`'s order: `InitLevelMonsters`, the level made again, `FillSolidBlockTbls`, from
+the level's seed `GetLevelMTypes` and `InitThemes`, from it again one seed drawn and `InitMonsters` (Devilution's
+monster.cpp, themes.cpp and path.cpp, unchanged): the level's monster types, its uniques and quest monsters, groups
+scattered away from what is seen from the stairs. Each goes to the engine as the Darkening's monstats row of its
+type (data/darkening/excel/monstats.darkening.txt, in Diablo's monster order), a unique as its own row. The same seed
+gives the same monsters every time. Until the monsters' rows and art are in the pack (the rest of step D7) the engine
+logs them as not in monstats and places none.
+
 ## Building
 
 MSVC for x64 (the engine is 64-bit), against Iblis Engine's mod interface:
@@ -42,7 +53,7 @@ levels to the second. Build output is never committed.
 
 ## Not yet
 
-- Monsters, objects and items a level places (`SetMapMonsters`, `SetMapObjects`: step D7), the level's light, Diablo's
+- Objects and items a level places, the level's light, Diablo's
   random palette per level (each set uses its first), the Hive's and Crypt's own colour cycling.
 - Quest progress: the generators see a new game's quests (D8 keeps them per character). Level 15's stairs down to 16
   appear only once Lazarus is dead, as in Diablo, so they stay closed for now; the ways up to town (levels 5, 9, 13,

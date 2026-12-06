@@ -220,7 +220,7 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places):
         # exit 2, the way up to town of levels 5, 9 and 13 (and the Hive's and Crypt's first): closed until the
         # Darkening's progression opens it (framework step D8)
         exits = [{"to": up}, {"to": down}, {"to": None}]
-        place = {"level": row_name, "town": False,
+        place = {"level": row_name, "town": False, "populate": "darkening.monsters",
                  "d1": {"generate": "darkening.dungeon", "param": param,
                         "palette": "data\\global\\darkening\\levels\\%s" % pal_name, "cycle": cycle,
                         "floors": "data\\global\\darkening\\tiles\\%s_floor" % tileset,
