@@ -36,9 +36,12 @@ first comes in, in `LoadGameLevel`'s order: `InitLevelMonsters`, the level made 
 the level's seed `GetLevelMTypes` and `InitThemes`, from it again one seed drawn and `InitMonsters` (Devilution's
 monster.cpp, themes.cpp and path.cpp, unchanged): the level's monster types, its uniques and quest monsters, groups
 scattered away from what is seen from the stairs. Each goes to the engine as the Darkening's monstats row of its
-type (data/darkening/excel/monstats.darkening.txt, in Diablo's monster order), a unique as its own row. The same seed
-gives the same monsters every time. Until the monsters' rows and art are in the pack (the rest of step D7) the engine
-logs them as not in monstats and places none.
+type (data/darkening/monster_rows.txt, in Diablo's monster order, from tools/monster_pack.py), a unique as its own row. The same seed
+gives the same monsters every time. The rows, their art and their monai rows come from tools/monster_pack.py.
+
+Their AI: a monai row per Diablo AI (`d1zombie` ... `d1bonedemon`), each a `monster.ai` behaviour here. For now one
+behaviour stands for all of them (attack in reach, walk to a target in sight, else stand); Diablo's own routines
+(monster.cpp's `MAI_*`) are the next part of D7.
 
 ## Building
 
