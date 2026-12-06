@@ -49,7 +49,8 @@ enter Diablo I's world in 1.0 (they just can't read spellbooks). For 1.0:
   them gives the skill with their count, each cast uses one up. The scrolls of Resurrect, Infravision and Golem (and
   Diablo's unused "Scroll of None") don't drop in 1.0: their spells aren't in it. The skills
   and scrolls show Diablo's spell icons in the colours Diablo draws them in (spells blue, scrolls and runes red, the
-  classes' own skills as they are); Diablo's spellbook panel in place of the skill tree is still to come. The two
+  classes' own skills as they are); The skill panel is Diablo's spellbook: the class's own skill and the spells
+  read from books, at fixed places on its first page (over the base class's tree art for now). The two
   Diablo II skill trees each class has, and the 50 skills designed for them (new, inspired, monster and
   restored, Sentinel and Mind Mace among them), wait.
 - **The way in:** a red portal in the Rogue Encampment to Old Tristram, open from the start; no key, no quest. The
