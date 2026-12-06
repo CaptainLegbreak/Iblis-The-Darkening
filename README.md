@@ -26,6 +26,9 @@ hides it, never clears it. A player without Hellfire's files gets it switched of
 - `tools/`: the converter. `mpq.py` reads Diablo I's archives (with `blast.py`, the PKWARE explode they use),
   `inventory.py` is step 1 of the pipeline, `d1gfx.py` decodes the level graphics, `render_town.py` and
   `palettes.py` make the first previews.
+- `native/`: the mod's native code for Iblis Engine: Diablo I's dungeon generators, Devilution's own code under the
+  **Sustainable Use License** (free, non-commercial; native/LICENSE.md, native/CHANGES.md), unlike the rest of the
+  repository (owner, 2026-12-05). native/README.md says how it is built and checked.
 - `mod/`: the mod itself: its tables (`excel/` in Diablo II's format, `darkening/` its own), strings and manifest.
 - `docs/PIPELINE.md`: what gets converted to what, in which order, and the decisions still open.
 - `out/`: local output on the player's machine (ignored).

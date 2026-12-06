@@ -24,7 +24,7 @@ strings (this replaces keeping them only in the owner's work folder).
 | PAL, one palette per dungeon level | D2 palettes | Diablo II has one palette per act; Diablo I changes palette per level (town, Cathedral, Catacombs, Caves, Hell, Hive, Crypt). Decision 3. |
 | TIL (megatiles), MIN (pillars), SOL (solidity), AMP (automap) | DT1 floor and wall tiles | Decision 1. |
 | DUN fixed layouts | DS1 maps | Old Tristram, the quest rooms (Butcher's room, King Leoric's tomb, Lazarus's lair...), the Hellfire set pieces. |
-| Diablo I's level generators (code, not data) | Engine code (a level-type generator) | The random Cathedral, Catacombs, Caves and Hell dungeons are made by code, not files. They are ported as an Iblis Engine level generator, with DevilutionX as the reference for the algorithm. |
+| Diablo I's level generators (code, not data) | Native code (Iblis Engine's `level.generate` behaviour) | The random Cathedral, Catacombs, Caves, Hell, Hive and Crypt levels are made by code, not files: Devilution's own generators, built unchanged in `native/` under the Sustainable Use License (owner, 2026-12-05; native/README.md), so each level matches Diablo I's for the game's seed. |
 | Player sprites: one whole sprite per class x armour weight x weapon mix | Player animations | Decision 2. |
 | WAV sounds and speech, SMK cinematics | WAV, SMK | Mostly direct (Iblis Engine keeps the Smacker player). |
 | Fonts, UI art, text | DC6 fonts, string tables | Text is the player's own, read at conversion time. |

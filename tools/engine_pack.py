@@ -75,6 +75,8 @@ def main():
                     "darkening/art/plrgfx); with it the four are whole-sprite classes (tools/player_sprites.py)")
     ap.add_argument("--d2-pal", help="Diablo II's data/global/palette/act1/pal.dat (the player's own), to give the "
                     "whole-sprite classes Diablo II's colours")
+    ap.add_argument("--native", help="the folder holding the Darkening's built native libraries (darkening.dll and "
+                    "darkening_diablo.dll, native/README.md): copied into the mod with its manifest's \"native\"")
     ap.add_argument("--d2-keys", help="JSON {table: [key column, [Diablo II keys]]} to check new keys against")
     a = ap.parse_args()
     old = json.load(open(os.path.join(a.mod, "manifest.json"), encoding="utf-8"))
@@ -209,6 +211,8 @@ def main():
         sys.path.insert(0, HERE)
         import d1_levels
         lrows, prows, places = d1_levels.main(d1levels, a.out, a.d2_pal)
+        import d1_duns
+        d1_duns.main(d1levels, a.out)   # the DUN layouts the dungeon generators load
         for table, rows in (("levels", lrows), ("lvlprest", prows)):
             cols = ["Name"] + sorted({k for r in rows for k in r if k != "Name"})
             write(os.path.join(a.out, "patches", "base", "%s.patch.txt" % table), cols,
@@ -228,6 +232,14 @@ def main():
     }
     if places:
         manifest["places"] = places
+    if a.native:
+        # Diablo I's dungeon generators (native/README.md): the places above name darkening.dungeon
+        os.makedirs(os.path.join(a.out, "native"), exist_ok=True)
+        for dll in ("darkening.dll", "darkening_diablo.dll"):
+            shutil.copy(os.path.join(a.native, dll), os.path.join(a.out, "native", dll))
+        manifest["native"] = {"library": "native\\darkening.dll", "interface": 1}
+    elif any("generate" in p.get("d1", {}) for p in places):
+        sys.exit("the Diablo I dungeons need the native libraries: build native/ and pass --native")
     json.dump(manifest, open(os.path.join(a.out, "manifest.json"), "w", encoding="utf-8"), indent=2,
               ensure_ascii=False)
     open(os.path.join(a.out, "deferred.txt"), "w", encoding="utf-8").write(
