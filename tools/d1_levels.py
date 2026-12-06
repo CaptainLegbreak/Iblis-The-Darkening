@@ -131,10 +131,12 @@ def write_ds1(path, w_tiles, h_tiles):
     open(path, "wb").write(head + body + struct.pack("<2i", 0, 0))          # no objects, no paths
 
 
-def main(levels, out, d2_pal):
+def main(levels, out, d2_pal, leave_out=()):
     """-> (levels rows, lvlprest rows, places)."""
     level_rows, preset_rows, places, done = [], [], [], {}
     for name, (lj, tileset, pal, row_name, shown, way_from, town, inside, cycle) in LEVELS_DONE.items():
+        if name in leave_out:
+            continue
         table = remap_table(os.path.join(levels, pal), d2_pal)
         if tileset not in done:
             done[tileset] = tileset_dc6(levels, tileset, out)

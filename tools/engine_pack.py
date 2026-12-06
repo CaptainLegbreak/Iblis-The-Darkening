@@ -61,6 +61,9 @@ BASE = {"Warrior": ("barbarian", "BA"), "Rogue": ("amazon", "AM"), "Sorcerer": (
 # spells Diablo I and Hellfire never let a player learn; monsters: the Uber bosses; tables: the cut quests
 BASE_NEVER_LEARNED = {"Rage", "Etherealize", "Doom Serpents", "Blood Boil", "Blood Ritual", "Invisibility"}
 BASE_LEAVES_TABLES = ("cut_quests.txt", "cut_quest_speech.txt")
+# places: the Anvil of Fury on its own, with a portal from the Rogue Encampment (framework step D4's test); in Diablo it
+# is part of a Caves level (its quest, step D8). The way in is Old Tristram's red portal there, open from the start.
+BASE_LEAVES_PLACES = ("anvil",)
 
 def read(path):
     with open(path, encoding="utf-8", newline="") as f:
@@ -228,7 +231,8 @@ def main():
     if d1levels and os.path.isdir(d1levels) and a.d2_pal:
         sys.path.insert(0, HERE)
         import d1_levels
-        lrows, prows, places = d1_levels.main(d1levels, a.out, a.d2_pal)
+        lrows, prows, places = d1_levels.main(d1levels, a.out, a.d2_pal,
+                                              BASE_LEAVES_PLACES if a.layer == "base" else ())
         import d1_duns
         d1_duns.main(d1levels, a.out)   # the DUN layouts the dungeon generators load
         for table, rows in (("levels", lrows), ("lvlprest", prows)):
