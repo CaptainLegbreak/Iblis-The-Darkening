@@ -11,9 +11,10 @@ For each level it carries (LEVELS_DONE below) it writes:
 - data/global/darkening/tiles/<tileset>_floor.dc6 and <tileset>_upper.dc6: every pillar of the tileset, frame n
   being pillar n, split where Diablo I splits its drawing: the bottom 32 rows (the floor, drawn under everything)
   and the rest (drawn in depth order with the units). Each frame is cropped to its pixels; its offsets place it
-  from the bottom corner of its square. Colours are mapped from the tileset's palette to the nearest of Diablo II's
-  Act I palette (the player's own pal.dat), index 0 never chosen: Diablo I's own per-tileset colours wait on the
-  engine's per-level palettes (docs/DARKENING.md).
+  from the bottom corner of its square. The pixels keep Diablo I's palette indices.
+- data/global/darkening/levels/<name>.d1pal: the level's Diablo I palette (768 bytes, red, green, blue) and the
+  nearest colour of Diablo II's Act I palette for each of its 256 (the player's own pal.dat; index 0 never chosen),
+  for the engine to draw the level in Diablo I's colours, or in Diablo II's where it can't.
 - data/global/darkening/levels/<name>.d1lvl: the square grid, "D1LV", version 1, width, height (uint32 each),
   then width x height pillar numbers (uint16, 0xFFFF for none) and the squares' SOL bytes, rows top first.
 - data/global/tiles/darkening/<name>.ds1: a preset map of the level's size in Diablo II tiles (5 sub-tiles, 2.5
@@ -31,10 +32,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import d1gfx  # noqa: E402
 import dc6  # noqa: E402
 
-# name: (level JSON, tileset folder, palette, levels.txt Name, shown name, Diablo II level its way in stands in)
+# name: (level JSON, tileset folder, palette, levels.txt Name, shown name, Diablo II level its way in stands in,
+#        a town, indoors, the palette ranges Diablo I cycles in it)
 LEVELS_DONE = {
     "oldtristram": ("town/old_tristram.json", "town", "town/town.pal", "Darkening - Old Tristram", "Old Tristram",
-                    "Act 1 - Town"),
+                    "Act 1 - Town", True, False, []),
+    # the Caves' lava: devilution palette_update_caves turns colours 1-31 one step each game tick
+    "anvil": ("l3/anvil.json", "l3", "l3/l3_1.pal", "Darkening - Anvil of Fury", "Anvil of Fury",
+              "Act 1 - Town", False, True, [[1, 31]]),
 }
 # levels.txt fields of a place drawn by the tile layer: a preset (DrlgType 2) outdoors in Act I, on Act I
 # Tristram's level type (11) for the plain floor under the pillars, no monsters, no entry tile (Position 0: a portal
@@ -75,16 +80,15 @@ def crop(rows, w, h, bottom):
     return (x1 - x0, y1 - y0, [r[x0:x1] for r in rows[y0:y1]]), x0 - w // 2, -bottom - (h - y1)
 
 
-def tileset_dc6(levels, tileset, table, out):
+def tileset_dc6(levels, tileset, out):
     tdir = os.path.join(levels, tileset)
     cel = open(os.path.join(tdir, tileset + ".cel"), "rb").read()
     mn = open(os.path.join(tdir, tileset + ".min"), "rb").read()
-    blocks = 16 if tileset in ("town", "l1", "l2", "l5", "l6") else 10
+    blocks = json.load(open(os.path.join(tdir, "tileset.json")))["pillar_blocks"]
     rend = d1gfx.PillarRenderer(cel, mn, blocks)
     floors, uppers, foffs, uoffs = [], [], [], []
     for i in range(len(rend.pillars)):
         h, img = rend.pillar(i)
-        img = [[None if c is None else table[c] for c in row] for row in img]
         f, ox, oy = crop(img[h - 32:], 64, 32, 0)
         floors.append(f)
         foffs.append((ox, oy))
@@ -114,10 +118,10 @@ def write_ds1(path, w_tiles, h_tiles):
 def main(levels, out, d2_pal):
     """-> (levels rows, lvlprest rows, places)."""
     level_rows, preset_rows, places, done = [], [], [], {}
-    for name, (lj, tileset, pal, row_name, shown, way_from) in LEVELS_DONE.items():
+    for name, (lj, tileset, pal, row_name, shown, way_from, town, inside, cycle) in LEVELS_DONE.items():
         table = remap_table(os.path.join(levels, pal), d2_pal)
         if tileset not in done:
-            done[tileset] = tileset_dc6(levels, tileset, table, out)
+            done[tileset] = tileset_dc6(levels, tileset, out)
         level = json.load(open(os.path.join(levels, lj)))
         sq = level["squares"]
         P, S = sq["pillars"], sq["sol"]
@@ -129,20 +133,24 @@ def main(levels, out, d2_pal):
         os.makedirs(os.path.join(out, "data", "global", "darkening", "levels"), exist_ok=True)
         open(os.path.join(out, "data", "global", "darkening", "levels", name + ".d1lvl"), "wb").write(
             b"D1LV" + struct.pack("<3I", 1, w, h) + grid + sol)
+        open(os.path.join(out, "data", "global", "darkening", "levels", name + ".d1pal"), "wb").write(
+            open(os.path.join(levels, pal), "rb").read(768) + bytes(table))
         tiles_w, tiles_h = -(-2 * w // 5), -(-2 * h // 5)
         write_ds1(os.path.join(out, "data", "global", "tiles", "darkening", name + ".ds1"), tiles_w, tiles_h)
         row = dict(LEVEL_FIELDS)
         row.update({"Name": row_name, "Id": "", "OffsetX": 6000 + 300 * len(level_rows), "SizeX": tiles_w,
                     "SizeY": tiles_h, "SizeX(N)": tiles_w, "SizeY(N)": tiles_h, "SizeX(H)": tiles_w,
-                    "SizeY(H)": tiles_h, "LevelName": shown, "LevelWarp": shown})
+                    "SizeY(H)": tiles_h, "LevelName": shown, "LevelWarp": shown, "IsInside": int(inside)})
         level_rows.append(row)
         preset_rows.append({"Name": row_name, "Def": "", "LevelId": row_name, "Populate": 0, "Logicals": 0,
                             "Outdoors": 1, "Animate": 0, "KillEdge": 0, "FillBlanks": 0, "SizeX": 0, "SizeY": 0,
                             "AutoMap": 0, "Scan": 0, "Pops": 0, "PopPad": 0, "Files": 1,
                             "File1": "Darkening\\%s.ds1" % name, "File2": 0, "File3": 0, "File4": 0,
                             "File5": 0, "File6": 0, "Dt1Mask": 63, "Expansion": 0})   # the level type's tiles, as Tristram's
-        places.append({"level": row_name, "from": way_from, "way": "portal", "town": True,
+        places.append({"level": row_name, "from": way_from, "way": "portal", "town": town,
                        "d1": {"map": "data\\global\\darkening\\levels\\%s.d1lvl" % name,
+                              "palette": "data\\global\\darkening\\levels\\%s.d1pal" % name,
+                              "cycle": cycle,
                               "floors": "data\\global\\darkening\\tiles\\%s_floor" % tileset,
                               "pillars": "data\\global\\darkening\\tiles\\%s_upper" % tileset}})
         print("%s: %d x %d squares (%d x %d tiles), tileset %s with %d pillars" % (name, w, h, tiles_w, tiles_h,

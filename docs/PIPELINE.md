@@ -664,8 +664,9 @@ strings (this replaces keeping them only in the owner's work folder).
    **Built (2026-12-05, Iblis-Engine framework step D4):** `tools/d1_levels.py` cuts each tileset's pillars into
    two cel files (the floor row and the rest) and writes each level's square grid and SOL; the engine draws the
    floors first and the pillars in depth order with the units, and takes collision from SOL. Old Tristram is the
-   first level on it. The pillars are mapped to Diablo II's Act I palette for now; decision 3's per-tileset colours
-   are the engine's next step.
+   first level on it. The pillars keep Diablo I's palette indices; each level carries its palette (a `.d1pal`) and the
+   ranges it cycles, and the engine draws them in Diablo I's colours (decision 3; Iblis-Engine D4b), or in their
+   nearest Diablo II colours without SDL. The Anvil of Fury is the first Caves level, for the lava.
 2. **Player graphics: decided (owner, 2026-12-01): whole sprites.** Diablo I has no layers: each class is drawn as
    full-body sprites, one set per armour weight (light, medium, heavy) and weapon mix, for every animation and
    direction. Iblis Engine gets a whole-sprite player mode that picks the sprite set from the worn gear (Diablo
