@@ -199,6 +199,7 @@ int RuneOfFireCast(const IblisSkillCast *p) { return LayRune(p, "d1s_runeoffire_
 int RuneOfLightCast(const IblisSkillCast *p) { return LayRune(p, "d1s_runeoflight_rune"); }
 int RuneOfNovaCast(const IblisSkillCast *p) { return LayRune(p, "d1s_runeofnova_rune"); }
 int RuneOfImmolationCast(const IblisSkillCast *p) { return LayRune(p, "d1s_runeofimmolation_rune"); }
+int RuneOfStoneCast(const IblisSkillCast *p) { return LayRune(p, "d1s_runeofstone_rune"); }
 
 /* MI_Rune: the first player or monster on the rune's square (a Diablo square is two sub-tiles: within one) sets off its
  * missile there, on each side (each side's own units), and the rune is gone. The fire rune's fireball and the light
@@ -227,6 +228,23 @@ void RuneOfFire(const IblisMissile *p) { RuneWait(p, "d1s_runeoffire_fireball", 
 void RuneOfLight(const IblisMissile *p) { RuneWait(p, "d1s_runeoflight_lightningbolt", 0); }
 void RuneOfNova(const IblisMissile *p) { RuneWait(p, "d1s_runeofnova_nova", 32); }
 void RuneOfImmolation(const IblisMissile *p) { RuneWait(p, "d1s_runeofimmolation_fireball", 16); }
+
+/* The stone rune (MIS_STONE at the rune, AddStone): a monster on it (not a player, who only sets it off) is turned
+ * to stone as Stone Curse does it, for (spell level + 6) x 16 ticks, at most 240, on the server */
+void RuneOfStone(const IblisMissile *pMissile)
+{
+	int nType, nX, nY;
+	unsigned int nId;
+	if (!gpSpells->MissileFindUnit(1, &nType, &nId, &nX, &nY))
+		return;
+	if (pMissile->bServer && nType == IBLIS_UNIT_MONSTER) {
+		int nTicks = pMissile->nSkillLevel + 6;
+		if (nTicks > 15)
+			nTicks = 15;
+		gpSpells->SkillState(nType, nId, "stunned", (nTicks << 4) * 25 / 20, 0, 0);
+	}
+	gpSpells->MissileEnd();
+}
 
 /* Bone Spirit (MI_Bonespirit, MonsterMHit): it flies to the point cast at, then turns once at the nearest monster
  * within 19 squares (FindClosest; here the nearest player or monster other than its owner, 38 sub-tiles). The first
@@ -278,5 +296,7 @@ void RegisterSpells(const IblisEngine *pEngine)
 	pEngine->Register("missile.move", "d1s_runeoflight_rune", (void *)&RuneOfLight);
 	pEngine->Register("missile.move", "d1s_runeofnova_rune", (void *)&RuneOfNova);
 	pEngine->Register("missile.move", "d1s_runeofimmolation_rune", (void *)&RuneOfImmolation);
+	pEngine->Register("skill.cast", "darkening:Rune of Stone", (void *)&RuneOfStoneCast);
+	pEngine->Register("missile.move", "d1s_runeofstone_rune", (void *)&RuneOfStone);
 	pEngine->Register("missile.move", "d1s_bonespirit_bonespirit", (void *)&BoneSpirit);
 }
