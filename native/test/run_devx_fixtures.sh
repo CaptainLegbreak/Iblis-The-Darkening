@@ -17,7 +17,7 @@ for build in diablo hellfire; do
 	DEF=""
 	[ $build = hellfire ] && DEF="/DHELLFIRE"
 	mkdir -p "$WORK/$build"
-	for f in "$NATIVE"/devilution/Source/*.cpp "$NATIVE/src/darkening_native.cpp" "$HERE/devx_fixtures.cpp"; do
+	for f in "$NATIVE"/devilution/Source/*.cpp "$NATIVE"/src/*.cpp "$HERE/devx_fixtures.cpp"; do
 		cl /nologo /c /O2 /EHs $DEF /I"$NATIVE/src" /I"$ENGINE_INCLUDE" /I"$WORK" "$f" /Fo"$WORK/$build/$(basename "$f" .cpp).obj" >/dev/null
 	done
 	link /nologo /OUT:"$WORK/$build/devx_fixtures.exe" "$WORK"/$build/*.obj >/dev/null
