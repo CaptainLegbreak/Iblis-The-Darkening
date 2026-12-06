@@ -594,8 +594,13 @@ static int AiSlot(const IblisMonster *pMonster, int nX, int nY)
 		if (Monsters[t].mtype == nType)
 			nIndex = t;
 	if (nIndex < 0) {
-		if (nummtypes >= MAX_LVLMTYPES)
-			return -1;
+		if (nummtypes >= MAX_LVLMTYPES) {
+			/* more kinds think on the level than Diablo's table holds (a level's own never are; monsters brought
+			 * in by a test can be): the table starts again, and each monster takes a new slot when it next thinks */
+			nummtypes = 0;
+			gtAi.aSlots.clear();
+			gtAi.nNextSlot = MAX_PLRS;
+		}
 		nIndex = AddMonsterType(nType, PLACE_SCATTER);
 	}
 	if (gtAi.nNextSlot >= MAXMONSTERS) {   // full: the slots are given again from the first
@@ -630,6 +635,12 @@ static void Think(const IblisMonster *pMonster)
 		SetRndSeed(gpEngine->AiRandom(0x7FFFFFFF));
 		i = AiSlot(pMonster, nX, nY);
 		if (i < 0) {
+			static std::map<std::string, int> aNoType;   // for -modlog: a row whose Diablo monster isn't found
+			if (aNoType[pMonster->szClass]++ == 0) {
+				char szLine[160];
+				snprintf(szLine, sizeof(szLine), "%s: no Diablo monster of that name; it stands", pMonster->szClass);
+				gpEngine->Log(szLine);
+			}
 			gpEngine->AiIdle(20);
 			return;
 		}
@@ -684,40 +695,60 @@ static void Think(const IblisMonster *pMonster)
 	}
 	MonsterStruct &m = monster[i];
 	const auto Square = [&](int sq, int origin) { return origin + 2 * sq + 1; };
-	static int nLogged, nRangedLogged;
+	static int nLogged, nRangedLogged, anPerAi[64];
 	const bool bRanged = m._mmode == MM_RATTACK || m._mmode == MM_RSPATTACK;
-	if (nLogged < 40 || (bRanged && nRangedLogged++ < 20)) {   // the first thinks of a game (and ranged ones), for -modlog
+	const bool bAiFirst = (unsigned)m._mAi < 64 && anPerAi[m._mAi] < 8;   // and each Diablo AI's first 8 (its test)
+	if (nLogged < 40 || (bRanged && nRangedLogged++ < 20) || bAiFirst) {   // the first thinks of a game, for -modlog
+		if ((unsigned)m._mAi < 64)
+			anPerAi[m._mAi]++;
 		static const char *const kModes[] = { "stands", "walks", "walks", "walks", "attacks", "is hit", "dies", "special attack",
 			"fades in", "fades out", "ranged attack", "special stand", "ranged special", "delays", "charges", "stone", "heals", "talks" };
 		char szLine[200];
 		char szMissile[24] = "";
 		if (bRanged)
 			snprintf(szMissile, sizeof(szMissile), " (missile %d)", m._mVar1);
-		snprintf(szLine, sizeof(szLine), "%s (Diablo AI %d) at %d,%d, target %s: %s%s%s", pMonster->szClass, m._mAi, nX, nY,
-		    pMonster->nTargetId ? "in sight" : "none", (unsigned)m._mmode < 18 ? kModes[m._mmode] : "?",
+		snprintf(szLine, sizeof(szLine), "%s (Diablo AI %d) at %d,%d, target %s at %d,%d: %s%s%s", pMonster->szClass, m._mAi, nX, nY,
+		    pMonster->nTargetId ? "in sight" : "none", (pMonster->nTargetX - pMonster->nOriginX) >> 1, (pMonster->nTargetY - pMonster->nOriginY) >> 1,
+		    (unsigned)m._mmode < 18 ? kModes[m._mmode] : "?",
 		    m._mmode == MM_DELAY ? " (delay)" : "", szMissile);
 		gpEngine->Log(szLine);
 		nLogged++;
 	}
+	static int anRefused[64];
+	const auto Refused = [&](const char *szCommand) {   // a command the engine didn't take, for -modlog: each AI's first 4
+		if ((unsigned)m._mAi >= 64 || anRefused[m._mAi]++ >= 4)
+			return;
+		char szLine[160];
+		snprintf(szLine, sizeof(szLine), "%s (Diablo AI %d): the engine didn't take its %s", pMonster->szClass, m._mAi, szCommand);
+		gpEngine->Log(szLine);
+	};
 	switch (m._mmode) {
 	case MM_WALK:
 	case MM_WALK2:
 	case MM_WALK3:
-		if (!gpEngine->AiWalkTo(Square(m._mfutx, pMonster->nOriginX), Square(m._mfuty, pMonster->nOriginY), 0))
+		if (!gpEngine->AiWalkTo(Square(m._mfutx, pMonster->nOriginX), Square(m._mfuty, pMonster->nOriginY), 0)) {
+			Refused("walk");
 			gpEngine->AiIdle(5);
+		}
 		break;
 	case MM_ATTACK:
-		if (!gpEngine->AiAttack(IBLIS_MODE_ATTACK1))
+		if (!gpEngine->AiAttack(IBLIS_MODE_ATTACK1)) {
+			Refused("attack");
 			gpEngine->AiApproach(0);
+		}
 		break;
 	case MM_RATTACK:   // the attack animation, its missile on the hit frame: the row's A2 and MissA2 (missile_pack.py)
-		if (!gpEngine->AiAttack(IBLIS_MODE_ATTACK2))
+		if (!gpEngine->AiAttack(IBLIS_MODE_ATTACK2)) {
+			Refused("ranged attack");
 			gpEngine->AiIdle(5);
+		}
 		break;
 	case MM_SATTACK:
 	case MM_RSPATTACK:   // the special animation; ranged, the row's MissS1
-		if (!gpEngine->AiAttack(IBLIS_MODE_SKILL1) && !gpEngine->AiAttack(IBLIS_MODE_ATTACK1))
+		if (!gpEngine->AiAttack(IBLIS_MODE_SKILL1) && !gpEngine->AiAttack(IBLIS_MODE_ATTACK1)) {
+			Refused("special attack");
 			gpEngine->AiIdle(5);
+		}
 		break;
 	case MM_DELAY:
 		gpEngine->AiIdle(m._mVar2 > 0 ? (m._mVar2 * 25 + 19) / 20 : 5);
