@@ -70,6 +70,11 @@ BASE_LEAVES_PLACES = ("anvil",)
 # backpack gives nothing); reading it is the book.use behaviour
 BOOKS = ("d72", "d73", "d74", "d75")
 BOOK_TYPE = "dbok"
+# Hellfire's runes: items that are Diablo II scrolls of their rune spell (books.txt ScrollSkill), so carrying them puts
+# the spell in the skill list with their count, and each cast (Iblis-Engine's native scroll skills) uses one up
+RUNE_TYPE = "drun"
+RUNES = {"Rune of Fire": "Rune of Fire", "Rune of Lightning": "Rune of Light", "Greater Rune of Fire": "Rune of Immolation",
+         "Greater Rune of Lightning": "Rune of Nova", "Rune of Stone": "Rune of Stone"}
 
 
 def book_suffixes(a, excel, strings, report, packed, d2_itemtypes):
@@ -83,15 +88,38 @@ def book_suffixes(a, excel, strings, report, packed, d2_itemtypes):
                 "ReEquip": "0", "AutoStack": "0", "Beltable": "0", "MaxSock1": "0", "MaxSock25": "0",
                 "MaxSock40": "0", "TreasureClass": "0", "Rarity": "1", "StaffMods": "", "CostFormula": "0",
                 "Class": "", "StorePage": "misc"})
-    cols = ["Code"] + [h for h in head if h != "Code" and h.strip() and row.get(h, "") != ""]
-    write(os.path.join(a.out, "patches", "base", "itemtypes.patch.txt"), cols, [[row.get(c, "") for c in cols]])
+    scro = next(l for l in lines[1:] if len(l) > 1 and l[1] == "scro")
+    rune = dict(zip(head, scro + [""] * (len(head) - len(scro))))
+    rune.update({"ItemType": "Darkening Rune", "Code": RUNE_TYPE, "Equiv1": "scro", "Equiv2": "", "Beltable": "0"})
+    cols = ["Code"] + [h for h in head if h != "Code" and h.strip() and (row.get(h, "") != "" or rune.get(h, "") != "")]
+    write(os.path.join(a.out, "patches", "base", "itemtypes.patch.txt"), cols,
+          [[row.get(c, "") for c in cols], [rune.get(c, "") for c in cols]])
     # the books' own rows: the type, and the base name ("Book", the suffix names the spell)
     mh, mrows = read(os.path.join(a.out, "patches", "base", "misc.patch.txt"))
+    runes = []
     for r in mrows:
         if r[0] in BOOKS:
             r[mh.index("type")] = BOOK_TYPE
             strings[r[mh.index("namestr")]] = "Book"
+        spell = RUNES.get(r[mh.index("name")])
+        if spell and "darkening:" + spell in packed:
+            r[mh.index("type")] = RUNE_TYPE
+            runes.append((r[0], r[mh.index("name")], spell))
     write(os.path.join(a.out, "patches", "base", "misc.patch.txt"), mh, mrows)
+    # books.txt rows (keyed by Namco, which the game doesn't read): each rune item is a scroll of its spell; no
+    # pSpell, so a right click on one does nothing and the spell is cast from the skill list
+    # Diablo's scrolls of Identify and Town Portal first: they are Diablo II's (pSpell 1 and 2, its scroll skills).
+    # A scroll's books row is found by its code when it is made and kept by number, so these come before the runes
+    scrolls = [[r[0], "1", "0", "Scroll of Identify"] if r[mh.index("name")] == "Scroll of Identify" else
+               [r[0], "2", "-1", "Scroll of Townportal"] for r in mrows
+               if r[mh.index("type")] == "scro" and r[mh.index("name")] in ("Scroll of Identify", "Scroll of Town Portal")]
+    write(os.path.join(a.out, "patches", "base", "books.patch.txt"),
+          ["Namco", "Name", "Completed", "ScrollSpellCode", "pSpell", "SpellIcon", "ScrollSkill", "BaseCost", "CostPerCharge"],
+          [["darkening scroll %s" % code, "unused", "1", code, pspell, icon, skill, "0", "0"]
+           for code, pspell, icon, skill in scrolls] +
+          [["darkening rune %s" % code, "unused", "1", code, "0", "-1", "darkening:" + spell, "0", "0"]
+           for code, _, spell in runes])
+    report.append("runes\t%d of Hellfire's runes as scrolls of their spell (books.txt), item type %s" % (len(runes), RUNE_TYPE))
     sh, srows = read(os.path.join(a.out, "patches", "base", "magicsuffix.patch.txt"))
     for c in ("version", "spawnable", "rare", "level", "frequency", "group", "mod1code", "mod1param", "mod1min",
               "mod1max", "itype1"):   # columns blank in every other row were left out of the patch
@@ -328,6 +356,19 @@ def main():
             for r in sdr:
                 for c in ("SkillPage", "SkillRow", "SkillColumn"):
                     r[sdh.index(c)] = "0"
+            # the rune spells are their items' (scroll skills: no mana, cast only while one is carried)
+            for c in ("scroll", "checkfunc"):
+                if c not in skh:
+                    skh.append(c)
+                    for r in skr:
+                        r.append("")
+            for r in skr:
+                if r[skh.index("skill")][len("darkening:"):] in RUNES.values():
+                    r[skh.index("scroll")] = "1"
+                    r[skh.index("checkfunc")] = "5"
+                    for c in ("mana", "minmana", "lvlmana"):
+                        if c in skh:
+                            r[skh.index(c)] = "0"
             book_suffixes(a, excel, strings, report, {r[skh.index("skill")] for r in skr}, d2_itemtypes)
         # each class's default skills: Diablo II's scrolls and books of Identify and Town Portal (any class reads
         # them), and in the base layer its own Diablo skill once that skill has a row
