@@ -37,3 +37,6 @@ out/
 
 __pycache__/
 *.pyc
+
+# The native code's build output
+native/build/

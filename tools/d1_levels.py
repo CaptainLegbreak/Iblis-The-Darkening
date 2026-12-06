@@ -52,6 +52,22 @@ LEVEL_FIELDS = {
     "MonLvl2": 1, "MonLvl3": 1, "MonLvl1Ex": 1, "MonLvl2Ex": 1, "MonLvl3Ex": 1, "NumMon": 0, "Themes": 0,
     "SoundEnv": 3, "Waypoint": 255, "EntryFile": "A1L39",
 }
+# Diablo I's 16 dungeon levels and Hellfire's 8, made by the Darkening's native code (native/README.md): the
+# behaviour darkening.dungeon, param the Diablo I level ("diablo:N": as Diablo 1.09 makes it; plain N: as Hellfire
+# 1.01 does). (name, levels.txt Name, shown name, tileset, palette, colours cycled, param)
+DUNGEON_SETS = [
+    # Diablo I's four, as Diablo 1.09 makes them
+    ("cathedral", "Cathedral", "l1", "l1/l1_1.pal", [], "diablo:%d", 1),
+    ("catacombs", "Catacombs", "l2", "l2/l2_1.pal", [], "diablo:%d", 5),
+    ("caves", "Caves", "l3", "l3/l3_1.pal", [[1, 31]], "diablo:%d", 9),
+    ("hell", "Hell", "l4", "l4/l4_1.pal", [], "diablo:%d", 13),
+    # Hellfire's two (their palettes turn in steps of their own: not yet, docs/HANDOFF.md)
+    ("hive", "Hive", "l6", "l6/l6base.pal", [], "%d", 17),
+    ("crypt", "Crypt", "l5", "l5/l5base.pal", [], "%d", 21),
+]
+DUNGEON_SQUARES = 112   # Diablo I's MAXDUNX and MAXDUNY: every generated level
+# Old Tristram's stairs down to the Cathedral (Devilution trigs.cpp InitTownTriggers)
+TOWN_STAIRS = [25, 29]
 LEVEL_FIELDS.update({"Vis%d" % i: 0 for i in range(8)})
 LEVEL_FIELDS.update({"Warp%d" % i: -1 for i in range(8)})
 LEVEL_FIELDS.update({"ObjGrp%d" % i: 0 for i in range(8)})
@@ -155,7 +171,66 @@ def main(levels, out, d2_pal):
                               "pillars": "data\\global\\darkening\\tiles\\%s_upper" % tileset}})
         print("%s: %d x %d squares (%d x %d tiles), tileset %s with %d pillars" % (name, w, h, tiles_w, tiles_h,
                                                                                    tileset, done[tileset]))
+    dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places)
     return level_rows, preset_rows, places
+
+
+def dungeon_names():
+    """-> [(levels.txt Name, shown name, set)] for Diablo I's levels 1 to 24, in order."""
+    out = []
+    for name, shown, tileset, pal, cycle, param, first in DUNGEON_SETS:
+        for i in range(4):
+            out.append(("Darkening - %s %d" % (shown, i + 1), "%s Level %d" % (shown, i + 1),
+                        (name, tileset, pal, cycle, param % (first + i))))
+    return out
+
+
+def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places):
+    """The generated levels: one preset map of Diablo I's 112 x 112 squares for them all, a row and a place each,
+    and their exits (up, down) to the levels beside them; Old Tristram's stairs lead to the first."""
+    tiles = -(-2 * DUNGEON_SQUARES // 5)
+    write_ds1(os.path.join(out, "data", "global", "tiles", "darkening", "dungeon.ds1"), tiles, tiles)
+    names = dungeon_names()
+    town = next(p for p in places if p["level"] == "Darkening - Old Tristram")
+    town["exits"] = [{"to": names[0][0], "at": TOWN_STAIRS}]
+    for n, (row_name, shown, (name, tileset, pal, cycle, param)) in enumerate(names):
+        if tileset not in done:
+            done[tileset] = tileset_dc6(levels, tileset, out)
+        pal_name = "%s.d1pal" % name
+        pal_path = os.path.join(out, "data", "global", "darkening", "levels", pal_name)
+        if not os.path.exists(pal_path):
+            open(pal_path, "wb").write(open(os.path.join(levels, pal), "rb").read(768)
+                                       + bytes(remap_table(os.path.join(levels, pal), d2_pal)))
+        row = dict(LEVEL_FIELDS)
+        row.update({"Name": row_name, "Id": "", "OffsetX": 6000 + 300 * len(level_rows), "SizeX": tiles,
+                    "SizeY": tiles, "SizeX(N)": tiles, "SizeY(N)": tiles, "SizeX(H)": tiles, "SizeY(H)": tiles,
+                    "LevelName": shown, "LevelWarp": shown, "IsInside": 1})
+        level_rows.append(row)
+        preset_rows.append({"Name": row_name, "Def": "", "LevelId": row_name, "Populate": 0, "Logicals": 0,
+                            "Outdoors": 1, "Animate": 0, "KillEdge": 0, "FillBlanks": 0, "SizeX": 0, "SizeY": 0,
+                            "AutoMap": 0, "Scan": 0, "Pops": 0, "PopPad": 0, "Files": 1,
+                            "File1": "Darkening\\dungeon.ds1", "File2": 0, "File3": 0, "File4": 0,
+                            "File5": 0, "File6": 0, "Dt1Mask": 63, "Expansion": 0})
+        # exit 0 up, 1 down, 2 up to town (darkening.dungeon's order); "to": null is a closed exit; the first of each four: up to Tristram from the
+        # Cathedral, the others' first up to the set before; Hellfire's two are entered from Old Tristram by a way
+        # in until the Darkening has Hellfire's Tristram
+        level = n + 1
+        up = ("Darkening - Old Tristram" if level == 1 else names[n - 1][0]) if level not in (17, 21) else None
+        down = names[n + 1][0] if level not in (16, 20, 24) else None
+        # exit 2, the way up to town of levels 5, 9 and 13 (and the Hive's and Crypt's first): closed until the
+        # Darkening's progression opens it (framework step D8)
+        exits = [{"to": up}, {"to": down}, {"to": None}]
+        place = {"level": row_name, "town": False,
+                 "d1": {"generate": "darkening.dungeon", "param": param,
+                        "palette": "data\\global\\darkening\\levels\\%s" % pal_name, "cycle": cycle,
+                        "floors": "data\\global\\darkening\\tiles\\%s_floor" % tileset,
+                        "pillars": "data\\global\\darkening\\tiles\\%s_upper" % tileset},
+                 "exits": exits}
+        if level in (17, 21):
+            place.update({"from": "Darkening - Old Tristram", "way": "portal"})
+        places.append(place)
+    print("dungeons: %d generated levels (Diablo I 1 to 16, Hellfire 17 to 24) on %d x %d tiles"
+          % (len(names), tiles, tiles))
 
 
 if __name__ == "__main__":

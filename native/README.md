@@ -1,0 +1,63 @@
+# The Darkening's native code
+
+Diablo I's dungeon generators for Iblis Engine (Iblis-Engine docs/DARKENING.md, step D6): the engine's
+`level.generate` behaviour `darkening.dungeon`, which makes each of Diablo I's 16 dungeon levels and Hellfire's 8 the
+way Diablo makes them, from the game's seed.
+
+**Licence.** This folder is not under the rest of the repository's terms: it is Devilution's code and code built on
+it, under the **Sustainable Use License** (LICENSE.md): free and non-commercial only, notices kept, changes marked
+(CHANGES.md). The owner chose this on 2026-12-05 so the levels match Diablo I seed for seed. Nothing here is
+Blizzard's data: the generators read the player's own converted files at run time.
+
+## What it does
+
+The generators are Devilution's own (the reconstruction of Diablo 1.09 and Hellfire 1.01), built unchanged.
+`src/darkening_native.cpp` does what Diablo's game does around them for one level, in Devilution's order:
+
+1. `SetRndSeed(game seed)`, then each level's seed `glSeedTbl[i] = GetRndSeed()` (multi.cpp).
+2. Single player's quests (`InitQuests`: the quest pools from level 15's seed), which decide the set pieces.
+3. The level type's megatiles (`LoadLvlGFX`), then `CreateL5Dungeon` ... `CreateL4Dungeon(glSeedTbl[level])` and the
+   level's triggers (`CreateLevel`).
+4. To the engine: Diablo's `dPiece` (112 x 112 squares, pillars counted from 0), each square's SOL, and the stairs:
+   exit 0 up, 1 down, 2 the way up to town.
+
+The place's `param` is the level: `"diablo:1"` to `"diablo:16"` as Diablo 1.09 makes them (darkening_diablo.dll),
+`17` to `24` (the Hive, the Crypt) as Hellfire 1.01 does (darkening.dll; Hellfire also changed the Cathedral's
+stairs, so `1` to `16` without the prefix are Hellfire's versions). The pack (tools/engine_pack.py, tools/d1_levels.py)
+uses Diablo's for 1 to 16.
+
+Files it reads, from the profile's mods: the tilesets' TIL and SOL (data/global/darkening/art/levels/<set>/) and the
+DUN layouts its quest set pieces load, rebuilt by tools/d1_duns.py (data/global/darkening/levels/dun/<set>/).
+
+## Building
+
+MSVC for x64 (the engine is 64-bit), against Iblis Engine's mod interface:
+
+    cmake -S native -B native/build -G Ninja -DIBLIS_ENGINE_INCLUDE=<Iblis-Engine>/engine/include
+    ninja -C native/build
+    python tools/engine_pack.py ... --native native/build
+
+Two libraries come out, `darkening.dll` (Hellfire) and `darkening_diablo.dll` (Diablo); the first hands `diablo:`
+levels to the second. Build output is never committed.
+
+## Not yet
+
+- Monsters, objects and items a level places (`SetMapMonsters`, `SetMapObjects`: step D7), the level's light, Diablo's
+  random palette per level (each set uses its first), the Hive's and Crypt's own colour cycling.
+- Quest progress: the generators see a new game's quests (D8 keeps them per character). Level 15's stairs down to 16
+  appear only once Lazarus is dead, as in Diablo, so they stay closed for now; the ways up to town (levels 5, 9, 13,
+  and the Hive's and Crypt's first) wait on the same step, and the Hive and the Crypt are entered from Old Tristram
+  by a way in until the Darkening has Hellfire's Tristram.
+- Multiplayer's quest rules (the generators use single player's).
+
+## The check against DevilutionX's fixtures
+
+`test/run_devx_fixtures.sh <DevilutionX checkout> <engine mod folder>` builds this code both ways with
+`test/devx_fixtures.cpp` and compares each level with DevilutionX's own test fixtures (its test/drlg_l*_test.cpp
+cases), megatile by megatile and room index by room index. On 2026-12-05, 15 of the 39 cases match exactly (5 of
+Diablo's, 10 of Hellfire's, every Hive and two of three Crypt levels among them). The rest differ where DevilutionX
+deliberately changed Diablo's behaviour, so its fixtures are not Diablo's own output there: for example its
+Catacombs `Substitution` skips the set piece's room where Diablo's `DRLG_L2Subs` uses a mistaken test (Devilution's
+own BUGFIX note on that line), which changes how many random numbers are drawn and every decoration after; DevilutionX's
+Cathedral, Catacombs and Caves code also notes bounds checks it added where Diablo reads past the map's edge, which
+the one-megatile differences at the edge look like (not traced case by case). This code keeps Diablo's behaviour. The fixtures are DevilutionX's and are never copied here.
