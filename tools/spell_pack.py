@@ -66,7 +66,7 @@ SPEED = {"firebolt": (16, 2, 63), "fireball": (16, 2, 50), "holybolt": (16, 2, 6
 # missile with Diablo's rglows1 art, sent to the clients) at the point; the first player or monster on its square sets
 # off the model's missile there, on each side (native/src/darkening_spells.cpp). Spell -> the model missile it sets off
 RUNES = {"Rune of Fire": "fireball", "Rune of Light": "lightningbolt", "Rune of Nova": "nova",
-         "Rune of Immolation": "fireball"}
+         "Rune of Immolation": "fireball", "Rune of Stone": "fireball"}
 RUNE_ROW = {"pCltDoFunc": "1", "pSrvDoFunc": "1", "pCltHitFunc": "", "pSrvHitFunc": "", "pSrvDmgFunc": "",
             "CltParam1": "", "*client param1 desc": "", "Vel": "0", "MaxVel": "0", "VelLev": "", "Accel": "",
             "Range": "30000", "LevRange": "", "Light": "8", "Flicker": "", "Red": "255", "Green": "255", "Blue": "255",
@@ -107,7 +107,9 @@ STATES = [("darkening_bloodboil", "185"), ("darkening_fatigue", "186")]
 # Diablo's: Mana Shield takes all damage from mana, one mana a point of life (Energy Shield's calc2 is 16ths), for
 # 48 ticks a character level (AddManashield: 60 frames)
 MODEL_EXTRA = {"Mana Shield": ("Energy Shield", {"calc1": "100", "calc2": "16", "auralencalc": "ulvl*60"}),
-               "Bone Spirit": ("Bone Spirit", {})}
+               "Bone Spirit": ("Bone Spirit", {}),
+               # sets off no missile (it stones the monster on it): Fire Ball's casting and its rune row only
+               "Rune of Stone": ("Fire Ball", {})}
 NATIVE_CLEAR = ["srvstfunc", "srvdofunc", "srvprgfunc1", "srvprgfunc2", "srvprgfunc3", "prgcalc1", "prgcalc2",
                 "prgcalc3", "prgdam", "srvoverlay", "aurafilter", "aurastate", "auratargetstate", "auralencalc",
                 "aurarangecalc", "auraevent1", "auraeventfunc1", "auraevent2", "auraeventfunc2", "auraevent3",
