@@ -83,14 +83,16 @@ instead. Rune of Stone turns a monster on it to stone as Stone Curse does (a pla
 free square near the point (cast at a monster: two squares back towards the caster), as Diablo's standing guardian
 (guard2), and every 16 ticks fires Fire Bolt's missile at the nearest monster within 23 squares on each side, for
 (spell level + 2) x 16 ticks (Diablo adds half the character level, which a missile doesn't know); a wall takes the
-bolt (Diablo's needs a clear line). Sentinel, a restored spell with no numbers yet, is held. Apocalypse (AddApoca, MI_Apoca, MI_Boom) is an
+bolt (Diablo's needs a clear line). Sentinel, a restored spell with no numbers yet, is held. Blood Star (AddFlare) is Diablo II's Bone Spear row as a plain
+bolt with Diablo's Flare art at speed 16 that ends on its first hit, and costs its caster 5 life as it leaves.
+Apocalypse (AddApoca, MI_Apoca, MI_Boom) is an
 unseen missile laid at the caster that bursts (Diablo's Newexp) on every monster within 8 squares, each hit with the
 skill's damage on the server; Diablo's go one a tick and need a clear line, these go all at once. Bone Spirit
 (MI_Bonespirit) is Diablo II's Bone Spirit row flying straight at Diablo's speed 16 (Diablo II's seeking circles its
 target and differs between the sides): at the point cast at it turns once at the nearest player or monster within 19
 squares other than its caster, and the first monster it reaches loses a third of its life, as magic (Iblis-Engine's
 Skill commands from a missile, and SkillUnitLife), and it bursts with Diablo's skull-ball art. Diablo's 6 life a cast
-is not taken yet. The rest wait for more native behaviours;
+is taken as it leaves (Iblis-Engine's SkillLifeCost). The rest wait for more native behaviours;
 deferred.txt says why for each.
 
 Missile speeds: Diablo's v is in its screen's units a tick (a square's step is 32 x sqrt(2) of them), and a square is
