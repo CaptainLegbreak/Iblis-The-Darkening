@@ -231,15 +231,17 @@ def main():
         import player_sprites as ps_mod
         from mpq import MPQ
         arch = MPQ(os.path.join(a.d2_data, "Patch_D2.mpq"))
-        d2t = {t: arch.read("data\\global\\excel\\%s.txt" % t).decode("latin-1") for t in ("monstats", "monstats2", "missiles", "skills")}
+        d2t = {t: arch.read("data\\global\\excel\\%s.txt" % t).decode("latin-1") for t in ("monstats", "monstats2", "missiles", "skills", "states")}
         art_root = os.path.join(a.art, "data", "global", "darkening", "art")
         mtable = ps_mod.remap_table(os.path.join(art_root, "pal", "levels_towndata_town.dat"), a.d2_pal)
         mreport = []
         (msh, msr), (m2h, m2r), (aih, air), arecs, mis = monster_pack.main(art_root, a.out, d2t, mtable, mreport)
         # Diablo I's spells (tools/spell_pack.py): the ones with a Diablo II model, castable; their missiles
         import spell_pack
-        (skh, skr), (sdh, sdr), smis, sdef = spell_pack.main(ps_mod, monster_pack.missile_pack, art_root, a.out,
-                                                            d2t["skills"], d2t["missiles"], mtable, mreport)
+        (skh, skr), (sdh, sdr), smis, sdef, (sth, str_) = spell_pack.main(
+            ps_mod, monster_pack.missile_pack, art_root, a.out, d2t["skills"], d2t["missiles"], mtable, mreport, d2t["states"])
+        if sth:
+            write(os.path.join(a.out, "patches", "base", "states.patch.txt"), sth, str_)
         write(os.path.join(a.out, "patches", "base", "skills.patch.txt"), skh, skr)
         write(os.path.join(a.out, "patches", "base", "skilldesc.patch.txt"), sdh, sdr)
         report.append("skills\t%d rows (Diablo I's spells with a model)" % len(skr))

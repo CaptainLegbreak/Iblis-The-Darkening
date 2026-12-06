@@ -62,7 +62,10 @@ Diablo's heal (doubled for warriors and monks, half again for rogues), the caste
 squares away. Stone Curse holds the monster cast at for (spell level + 6) x 16 ticks, at most 240 (Diablo II's
 stunned state). Mana Shield is Diablo II's Energy Shield with Diablo's terms: all damage taken from mana, a mana a
 point of life, 48 ticks a character level (its orb is drawn misplaced over the whole-sprite classes: an engine fix
-to come). The rest wait for more native behaviours; deferred.txt says why for each.
+to come). Blood Boil and Rage (the same Hellfire spell) raise strength, dexterity and vitality by 2, 1.5 and 2 a
+character level for (character level + 10 a spell level + 245) ticks, then lower them as much for as long, then cost
+6 life a character level (Iblis-Engine's SkillStates, on two states of the Darkening's own: darkening_bloodboil and
+darkening_fatigue, rows 185 and 186). The rest wait for more native behaviours; deferred.txt says why for each.
 
 ## Building
 
