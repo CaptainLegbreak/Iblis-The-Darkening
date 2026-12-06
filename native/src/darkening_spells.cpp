@@ -597,38 +597,46 @@ int ReadBook(const IblisItemUse *pUse)
 
 } // namespace
 
+/* a spell's skill.cast behaviour, under its name and its scroll's ("darkening:Scroll of <spell>", tools/engine_pack.py) */
+static void RegisterSpell(const IblisEngine *pEngine, const char *szName, void *pfnBehaviour)
+{
+	pEngine->Register("skill.cast", szName, pfnBehaviour);   /* the engine keeps its own copy of each name */
+	const std::string sScroll = std::string("darkening:Scroll of ") + (szName + 10);
+	pEngine->Register("skill.cast", sScroll.c_str(), pfnBehaviour);
+}
+
 /* called from IblisModInit */
 void RegisterSpells(const IblisEngine *pEngine)
 {
 	gpSpells = pEngine;
-	pEngine->Register("skill.cast", "darkening:Healing", (void *)&Healing);
-	pEngine->Register("skill.cast", "darkening:Item Repair", (void *)&ItemRepair);
-	pEngine->Register("skill.cast", "darkening:Staff Recharge", (void *)&StaffRecharge);
-	pEngine->Register("skill.cast", "darkening:Trap Disarm", (void *)&TrapDisarm);
-	pEngine->Register("skill.cast", "darkening:Search", (void *)&Search);
+	RegisterSpell(pEngine, "darkening:Healing", (void *)&Healing);
+	RegisterSpell(pEngine, "darkening:Item Repair", (void *)&ItemRepair);
+	RegisterSpell(pEngine, "darkening:Staff Recharge", (void *)&StaffRecharge);
+	RegisterSpell(pEngine, "darkening:Trap Disarm", (void *)&TrapDisarm);
+	RegisterSpell(pEngine, "darkening:Search", (void *)&Search);
 	static const char *const kBooks[] = { "d72", "d73", "d74", "d75" };   /* the spellbooks' misc codes */
 	for (const char *szBook : kBooks)
 		pEngine->Register("item.use", szBook, (void *)&ReadBook);
-	pEngine->Register("skill.cast", "darkening:Heal Other", (void *)&HealOther);
-	pEngine->Register("skill.cast", "darkening:Teleport", (void *)&Teleport);
-	pEngine->Register("skill.cast", "darkening:Phasing", (void *)&Phasing);
-	pEngine->Register("skill.cast", "darkening:Stone Curse", (void *)&StoneCurse);
-	pEngine->Register("skill.cast", "darkening:Blood Boil", (void *)&BloodBoil);
-	pEngine->Register("skill.cast", "darkening:Rage", (void *)&BloodBoil);
+	RegisterSpell(pEngine, "darkening:Heal Other", (void *)&HealOther);
+	RegisterSpell(pEngine, "darkening:Teleport", (void *)&Teleport);
+	RegisterSpell(pEngine, "darkening:Phasing", (void *)&Phasing);
+	RegisterSpell(pEngine, "darkening:Stone Curse", (void *)&StoneCurse);
+	RegisterSpell(pEngine, "darkening:Blood Boil", (void *)&BloodBoil);
+	RegisterSpell(pEngine, "darkening:Rage", (void *)&BloodBoil);
 	pEngine->Register("missile.move", "d1s_chargedbolt_chargedbolt", (void *)&ChargedBoltSpark);
 	pEngine->Register("missile.move", "d1s_lightning_lightningbolt", (void *)&LightningBolt);
-	pEngine->Register("skill.cast", "darkening:Rune of Fire", (void *)&RuneOfFireCast);
-	pEngine->Register("skill.cast", "darkening:Rune of Light", (void *)&RuneOfLightCast);
-	pEngine->Register("skill.cast", "darkening:Rune of Nova", (void *)&RuneOfNovaCast);
-	pEngine->Register("skill.cast", "darkening:Rune of Immolation", (void *)&RuneOfImmolationCast);
+	RegisterSpell(pEngine, "darkening:Rune of Fire", (void *)&RuneOfFireCast);
+	RegisterSpell(pEngine, "darkening:Rune of Light", (void *)&RuneOfLightCast);
+	RegisterSpell(pEngine, "darkening:Rune of Nova", (void *)&RuneOfNovaCast);
+	RegisterSpell(pEngine, "darkening:Rune of Immolation", (void *)&RuneOfImmolationCast);
 	pEngine->Register("missile.move", "d1s_runeoffire_rune", (void *)&RuneOfFire);
 	pEngine->Register("missile.move", "d1s_runeoflight_rune", (void *)&RuneOfLight);
 	pEngine->Register("missile.move", "d1s_runeofnova_rune", (void *)&RuneOfNova);
 	pEngine->Register("missile.move", "d1s_runeofimmolation_rune", (void *)&RuneOfImmolation);
-	pEngine->Register("skill.cast", "darkening:Rune of Stone", (void *)&RuneOfStoneCast);
+	RegisterSpell(pEngine, "darkening:Rune of Stone", (void *)&RuneOfStoneCast);
 	pEngine->Register("missile.move", "d1s_runeofstone_rune", (void *)&RuneOfStone);
-	pEngine->Register("skill.cast", "darkening:Guardian", (void *)&GuardianCast);
-	pEngine->Register("skill.cast", "darkening:Apocalypse", (void *)&ApocalypseCast);
+	RegisterSpell(pEngine, "darkening:Guardian", (void *)&GuardianCast);
+	RegisterSpell(pEngine, "darkening:Apocalypse", (void *)&ApocalypseCast);
 	pEngine->Register("missile.move", "d1s_apocalypse_rune", (void *)&Apocalypse);
 	pEngine->Register("missile.move", "d1s_guardian_rune", (void *)&Guardian);
 	pEngine->Register("missile.move", "d1s_bonespirit_bonespirit", (void *)&BoneSpirit);

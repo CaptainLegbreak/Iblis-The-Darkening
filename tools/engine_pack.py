@@ -370,6 +370,47 @@ def main():
                         if c in skh:
                             r[skh.index(c)] = "0"
             book_suffixes(a, excel, strings, report, {r[skh.index("skill")] for r in skr}, d2_itemtypes)
+            # Diablo's spell scrolls: each is a scroll of a "Scroll of <spell>" skill, a copy of the spell's row marked
+            # scroll (Iblis-Engine's mod scroll skills: carrying them gives the skill with their count, each cast uses
+            # one up), costing no mana and on no class; its books row comes after the others (a scroll keeps its row
+            # by number). A scroll whose spell isn't in this layer doesn't drop.
+            mh, mrows = read(os.path.join(a.out, "patches", "base", "misc.patch.txt"))
+            bh, brows = read(os.path.join(a.out, "patches", "base", "books.patch.txt"))
+            byname = {r[skh.index("skill")]: r for r in skr}
+            made, off = {}, []
+            for r in mrows:
+                name = r[mh.index("name")]
+                if r[mh.index("type")] != "scro" or not name.startswith("Scroll of ") or \
+                        name in ("Scroll of Identify", "Scroll of Town Portal"):
+                    continue
+                spell = name[len("Scroll of "):]
+                src = byname.get("darkening:" + spell)
+                if not src:
+                    r[mh.index("spawnable")] = "0"
+                    off.append(name)
+                    continue
+                key = "darkening:Scroll of " + spell
+                if key not in made:
+                    row = list(src)
+                    row[skh.index("skill")] = key
+                    if "Id" in skh:
+                        row[skh.index("Id")] = key
+                    row[skh.index("charclass")] = ""
+                    row[skh.index("scroll")] = "1"
+                    row[skh.index("checkfunc")] = "5"
+                    for c in ("mana", "minmana", "lvlmana"):
+                        if c in skh:
+                            row[skh.index(c)] = "0"
+                    made[key] = row
+                b = dict.fromkeys(bh, "")
+                b.update({"Namco": "darkening scroll " + r[0], "Name": "unused", "Completed": "1", "ScrollSpellCode": r[0],
+                          "pSpell": "0", "SpellIcon": "-1", "ScrollSkill": key, "BaseCost": "0", "CostPerCharge": "0"})
+                brows.append([b[c] for c in bh])
+            skr.extend(made.values())
+            write(os.path.join(a.out, "patches", "base", "misc.patch.txt"), mh, mrows)
+            write(os.path.join(a.out, "patches", "base", "books.patch.txt"), bh, brows)
+            report.append("scrolls\t%d of Diablo's spell scrolls as scrolls of their spell; not dropping (no spell in this "
+                          "layer): %s" % (len(made), ", ".join(off) or "none"))
         # each class's default skills: Diablo II's scrolls and books of Identify and Town Portal (any class reads
         # them), and in the base layer its own Diablo skill once that skill has a row
         own = {"Warrior": "Item Repair", "Rogue": "Trap Disarm", "Sorcerer": "Staff Recharge", "Monk": "Search"}
