@@ -187,6 +187,47 @@ void LightningBolt(const IblisMissile *pMissile)
 	gpSpells->MissileSpawn("d1s_lightning_segment", pMissile->nX, pMissile->nY, pMissile->nX, pMissile->nY);
 }
 
+/* Hellfire's runes: the cast lays the rune at the point (missiles_*_rune; not Diablo's search for a free square near
+ * it), a still missile that both sides keep (sent to the clients) */
+int LayRune(const IblisSkillCast *pCast, const char *szRune)
+{
+	const int nDone = gpSpells->SkillMissile(szRune, pCast->nTargetX, pCast->nTargetY, pCast->nTargetX, pCast->nTargetY);
+	Note(pCast, "rune laid at x", pCast->nTargetX, nDone);
+	return nDone;
+}
+int RuneOfFireCast(const IblisSkillCast *p) { return LayRune(p, "d1s_runeoffire_rune"); }
+int RuneOfLightCast(const IblisSkillCast *p) { return LayRune(p, "d1s_runeoflight_rune"); }
+int RuneOfNovaCast(const IblisSkillCast *p) { return LayRune(p, "d1s_runeofnova_rune"); }
+int RuneOfImmolationCast(const IblisSkillCast *p) { return LayRune(p, "d1s_runeofimmolation_rune"); }
+
+/* MI_Rune: the first player or monster on the rune's square (a Diablo square is two sub-tiles: within one) sets off its
+ * missile there, on each side (each side's own units), and the rune is gone. The fire rune's fireball and the light
+ * rune's bolt go at whoever set it off; the nova rune's ring and the immolation rune's fireballs go all around */
+void RuneWait(const IblisMissile *pMissile, const char *szSetsOff, int nRing)
+{
+	int nType, nX, nY;
+	unsigned int nId;
+	if (!gpSpells->MissileFindUnit(1, &nType, &nId, &nX, &nY))
+		return;
+	const int x = pMissile->nX, y = pMissile->nY;
+	if (nRing) {
+		for (int i = 0; i < nRing; i++) {   /* evenly round, 32 sub-tiles out */
+			static const int kCos[16] = { 32, 30, 23, 12, 0, -12, -23, -30, -32, -30, -23, -12, 0, 12, 23, 30 };
+			const int k = i * 16 / nRing, kSin = (k + 12) & 15;
+			gpSpells->MissileSpawn(szSetsOff, x, y, x + kCos[k], y + kCos[kSin]);
+		}
+	} else {
+		if (nX == x && nY == y)
+			nX++;   /* on the rune itself: any way, it hits at once */
+		gpSpells->MissileSpawn(szSetsOff, x, y, nX, nY);
+	}
+	gpSpells->MissileEnd();
+}
+void RuneOfFire(const IblisMissile *p) { RuneWait(p, "d1s_runeoffire_fireball", 0); }
+void RuneOfLight(const IblisMissile *p) { RuneWait(p, "d1s_runeoflight_lightningbolt", 0); }
+void RuneOfNova(const IblisMissile *p) { RuneWait(p, "d1s_runeofnova_nova", 32); }
+void RuneOfImmolation(const IblisMissile *p) { RuneWait(p, "d1s_runeofimmolation_fireball", 16); }
+
 } // namespace
 
 /* called from IblisModInit */
@@ -202,4 +243,12 @@ void RegisterSpells(const IblisEngine *pEngine)
 	pEngine->Register("skill.cast", "darkening:Rage", (void *)&BloodBoil);
 	pEngine->Register("missile.move", "d1s_chargedbolt_chargedbolt", (void *)&ChargedBoltSpark);
 	pEngine->Register("missile.move", "d1s_lightning_lightningbolt", (void *)&LightningBolt);
+	pEngine->Register("skill.cast", "darkening:Rune of Fire", (void *)&RuneOfFireCast);
+	pEngine->Register("skill.cast", "darkening:Rune of Light", (void *)&RuneOfLightCast);
+	pEngine->Register("skill.cast", "darkening:Rune of Nova", (void *)&RuneOfNovaCast);
+	pEngine->Register("skill.cast", "darkening:Rune of Immolation", (void *)&RuneOfImmolationCast);
+	pEngine->Register("missile.move", "d1s_runeoffire_rune", (void *)&RuneOfFire);
+	pEngine->Register("missile.move", "d1s_runeoflight_rune", (void *)&RuneOfLight);
+	pEngine->Register("missile.move", "d1s_runeofnova_rune", (void *)&RuneOfNova);
+	pEngine->Register("missile.move", "d1s_runeofimmolation_rune", (void *)&RuneOfImmolation);
 }

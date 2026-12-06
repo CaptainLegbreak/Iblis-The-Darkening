@@ -36,10 +36,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
 
 HOLD = {
-    "Rune of Fire": "a trap that waits for a monster (D7 native behaviour)",
-    "Rune of Light": "a trap that waits for a monster (D7 native behaviour)",
-    "Rune of Nova": "a trap that waits for a monster (D7 native behaviour)",
-    "Rune of Immolation": "a trap that waits for a monster (D7 native behaviour)",
     "Guardian": "Diablo's Guardian, not a summoned Hydra (D7 native behaviour)",
     "Sentinel": "Diablo's Guardian, not a summoned Hydra (D7 native behaviour)",
     "Apocalypse": "explosions on everything in sight, not a Meteor (D7 native behaviour)",
@@ -65,6 +61,17 @@ SPELL_ART = {
 # Diablo's speeds (v in its screen pixels a tick, as in tools/missile_pack.py): base, per spell level, cap
 SPEED = {"firebolt": (16, 2, 63), "fireball": (16, 2, 50), "holybolt": (16, 2, 63), "chargedbolt": (8, 0, 8),
          "lightningbolt": (32, 0, 32)}
+# Hellfire's runes (missiles_*_rune, MI_Rune): cast as a native skill.cast behaviour that lays the rune (a still
+# missile with Diablo's rglows1 art, sent to the clients) at the point; the first player or monster on its square sets
+# off the model's missile there, on each side (native/src/darkening_spells.cpp). Spell -> the model missile it sets off
+RUNES = {"Rune of Fire": "fireball", "Rune of Light": "lightningbolt", "Rune of Nova": "nova",
+         "Rune of Immolation": "fireball"}
+RUNE_ROW = {"pCltDoFunc": "1", "pSrvDoFunc": "1", "pCltHitFunc": "", "pSrvHitFunc": "", "pSrvDmgFunc": "",
+            "CltParam1": "", "*client param1 desc": "", "Vel": "0", "MaxVel": "0", "VelLev": "", "Accel": "",
+            "Range": "30000", "LevRange": "", "Light": "8", "Flicker": "", "Red": "255", "Green": "255", "Blue": "255",
+            "CollideType": "0", "CollideKill": "", "LastCollide": "", "ClientCol": "", "ClientSend": "1",
+            "TravelSound": "", "HitSound": "", "ProgOverlay": "", "ReturnFire": "", "GetHit": "", "CanSlow": "",
+            "Pierce": ""}
 # per spell and model missile: columns changed from the model's row
 ROW_EDITS = {
     # Diablo's lightning (AddLightctrl, MI_Lightctrl): an unseen bolt that flies until a wall, 256 ticks at most,
@@ -188,12 +195,18 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
             m["warp"] = "1" if name in ("Teleport", "Phasing") else ""
         if extra:
             m.update(extra)
+        rune = RUNES.get(name)
+        if rune:
+            m_missiles = {c: m.get(c, "") for c in SKILL_MISSILES}   # the closure still comes from the model
+            for c in NATIVE_CLEAR:
+                if c in m and not c.startswith("reqskill"):
+                    m[c] = ""
         elem = dk.get("EType", "")
         if m.get("anim") == "SC":
             m["anim"] = m["seqtrans"] = {"fire": "S1", "ltng": "S2"}.get(elem, "SC")
         # the model's missiles and all they spawn, as the spell's own
         tag = "d1s_" + name.lower().replace(" ", "").replace("'", "")
-        closure, todo = [], [m.get(c, "") for c in SKILL_MISSILES]
+        closure, todo = [], [(m_missiles if rune else m).get(c, "") for c in SKILL_MISSILES]
         while todo:
             x = todo.pop()
             if not x or x in closure or x not in d2m:
@@ -204,6 +217,20 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
         for c in SKILL_MISSILES:
             if m.get(c) in ren:
                 m[c] = ren[m[c]]
+        if rune:
+            for c in SKILL_MISSILES:
+                m[c] = ""
+            r = dict(d2m[rune])
+            for c in SUBS:
+                r[c] = ""
+            r.update(RUNE_ROW)
+            r.update({"Missile": tag + "_rune", "Id": "", "Skill": dk["skill"]})
+            nd, nf = art_file("rglows1")
+            r.update({"CelFile": "darkening\\rglows1", "NumDirections": str(nd), "AnimLen": str(nf),
+                      "animrate": str(round(1024 * 20 / (25 * (missile_pack.ART["rglows1"][3] + 1)))),
+                      "AnimSpeed": "16", "LoopAnim": "1", "Trans": "0", "RandStart": "", "SubStart": "",
+                      "SubStop": "", "SubLoop": ""})
+            missiles.append(r)
         snd = sounds.get(i.get("d1Missiles", "").split(",")[0].lower().replace(" ", ""), {})
         for x in closure:
             r = dict(d2m[x])
@@ -247,7 +274,7 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
         skills.append(m)
         if dk.get("skilldesc") in sd:
             descs.append(sd[dk["skilldesc"]])
-        report.append("spells: %s on %s%s (%s)" % (name, model, " (native behaviour)" if native else "", ", ".join(ren[x] for x in closure) or "no missiles"))
+        report.append("spells: %s on %s%s (%s)" % (name, model, " (native behaviour)" if native or rune else "", ", ".join(ren[x] for x in closure) or "no missiles"))
     states = [[{"state": n, "id": i}.get(c, "") for c in st_head] for n, i in STATES] if st_head else []
     print("spells: %d castable, %d held, %d missiles, %d art files" % (len(skills), len(deferred), len(missiles), len(made_art)))
     return (sh, [[r.get(c, "") for c in sh] for r in skills]), \
