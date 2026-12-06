@@ -17,6 +17,9 @@ spells, the Diablo II skill each is modelled on (d2Model). Here a spell with a m
   Diablo's slower one never reached a target 8 sub-tiles away), and the Darkening's sounds (mod/excel/missiles.txt);
 - its skilldesc row ships with it.
 
+Healing, Heal Other, Teleport and Phasing run as the Darkening's native skill.cast behaviours (NATIVE below,
+native/src/darkening_spells.cpp): their rows take a Diablo II row's targeting and casting figure, its effects cleared.
+
 Held back (deferred.txt) until the native behaviours of D7 (the engine running Diablo's own Add/MI code by name):
 spells without a model, and these whose model is not their behaviour: the Runes (traps that wait for a monster),
 Guardian and Sentinel (Diablo's Guardian is not a summoned Hydra), Apocalypse (explosions on everything in sight,
@@ -61,6 +64,19 @@ SPELL_ART = {
 }
 # Diablo's speeds (v in its screen pixels a tick, as in tools/missile_pack.py): base, per spell level, cap
 SPEED = {"firebolt": (16, 2, 63), "fireball": (16, 2, 50), "holybolt": (16, 2, 63)}
+# spells that run as the Darkening's native skill.cast behaviours (native/src/darkening_spells.cpp), each on a Diablo
+# II row that gives the targeting and the casting figure; the row's own effects are cleared
+NATIVE = {"Healing": "Frozen Armor", "Heal Other": "Teleport", "Teleport": "Teleport", "Phasing": "Teleport"}
+NATIVE_CLEAR = ["srvstfunc", "srvdofunc", "srvprgfunc1", "srvprgfunc2", "srvprgfunc3", "prgcalc1", "prgcalc2",
+                "prgcalc3", "prgdam", "srvoverlay", "aurafilter", "aurastate", "auratargetstate", "auralencalc",
+                "aurarangecalc", "auraevent1", "auraeventfunc1", "auraevent2", "auraeventfunc2", "auraevent3",
+                "auraeventfunc3", "passivestate", "passiveitype", "passivestat1", "passivecalc1", "summon",
+                "pettype", "petmax", "summode", "sumskill1", "sumsk1calc", "cltstfunc", "cltdofunc", "cltprgfunc1",
+                "cltprgfunc2", "cltprgfunc3", "cltoverlaya", "cltoverlayb", "cltcalc1", "cltcalc2", "cltcalc3",
+                "ItemEffect", "ItemCltEffect", "ItemTgtDo", "ItemTarget", "ItemCheckStart", "ItemCltCheckStart",
+                "ItemCastSound", "ItemCastOverlay", "calc1", "calc2", "calc3", "calc4", "reqskill1", "reqskill2",
+                "reqskill3"] + ["aurastat%d" % i for i in range(1, 7)] + ["aurastatcalc%d" % i for i in range(1, 7)] + \
+               ["Param%d" % i for i in range(1, 9)]
 SUBS = ("ExplosionMissile", "SubMissile1", "SubMissile2", "SubMissile3", "HitSubMissile1", "HitSubMissile2",
         "HitSubMissile3", "HitSubMissile4", "CltSubMissile1", "CltSubMissile2", "CltSubMissile3",
         "CltHitSubMissile1", "CltHitSubMissile2", "CltHitSubMissile3", "CltHitSubMissile4")
@@ -117,6 +133,9 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report):
         name = dk["skill"][len("darkening:"):] if dk["skill"].startswith("darkening:") else dk["skill"]
         i = info.get(name, {})
         model = i.get("d2Model", "")
+        native = NATIVE.get(name)
+        if native:
+            model = native
         if name in HOLD or not model or model not in d2s:
             deferred.append("skills\t%s\t%s" % (dk["skill"], HOLD.get(name) or "no Diablo II model: D7 native behaviour"))
             continue
@@ -131,6 +150,11 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report):
         for c in NOT_MODEL:
             if c in dk:
                 m[c] = dk[c]
+        if native:
+            for c in NATIVE_CLEAR + list(SKILL_MISSILES):
+                if c in m:
+                    m[c] = ""
+            m["warp"] = "1" if name in ("Teleport", "Phasing") else ""
         elem = dk.get("EType", "")
         if m.get("anim") == "SC":
             m["anim"] = m["seqtrans"] = {"fire": "S1", "ltng": "S2"}.get(elem, "SC")
@@ -179,7 +203,7 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report):
         skills.append(m)
         if dk.get("skilldesc") in sd:
             descs.append(sd[dk["skilldesc"]])
-        report.append("spells: %s on %s (%s)" % (name, model, ", ".join(ren[x] for x in closure) or "no missiles"))
+        report.append("spells: %s on %s%s (%s)" % (name, model, " (native behaviour)" if native else "", ", ".join(ren[x] for x in closure) or "no missiles"))
     print("spells: %d castable, %d held, %d missiles, %d art files" % (len(skills), len(deferred), len(missiles), len(made_art)))
     return (sh, [[r.get(c, "") for c in sh] for r in skills]), \
         (sd_head, [[r.get(c, "") for c in sd_head] for r in descs]), \

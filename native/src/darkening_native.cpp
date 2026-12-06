@@ -757,6 +757,8 @@ static const char *const kAiNames[] = {
 	"d1necromorb", "d1bonedemon",
 };
 
+void RegisterSpells(const IblisEngine *pEngine);
+
 extern "C" IBLIS_MOD_EXPORT int IblisModInit(const IblisEngine *pEngine)
 {
 	gpEngine = pEngine;
@@ -766,5 +768,8 @@ extern "C" IBLIS_MOD_EXPORT int IblisModInit(const IblisEngine *pEngine)
 	pEngine->Register("level.populate", "darkening.monsters", (void *)&PlaceMonsters);
 	for (const char *szAi : kAiNames)
 		pEngine->Register("monster.ai", szAi, (void *)&Chase);
+#ifdef HELLFIRE
+	RegisterSpells(pEngine);   // darkening_spells.cpp: the spells in native code (darkening.dll only)
+#endif
 	return IBLIS_MOD_INTERFACE;
 }
