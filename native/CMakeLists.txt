@@ -15,5 +15,6 @@ foreach(target darkening darkening_diablo)
   target_include_directories(${target} PRIVATE ${CMAKE_SOURCE_DIR}/src ${IBLIS_ENGINE_INCLUDE})
   # /EHs, not /EHsc: app_fatal throws through Devilution's extern "C" functions
   target_compile_options(${target} PRIVATE /O2 /EHs /W1)
+  target_link_options(${target} PRIVATE /MAP)   # for crash reports (the engine logs library offsets)
 endforeach()
 target_compile_definitions(darkening PRIVATE HELLFIRE)

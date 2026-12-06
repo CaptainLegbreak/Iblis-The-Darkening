@@ -39,9 +39,14 @@ scattered away from what is seen from the stairs. Each goes to the engine as the
 type (data/darkening/monster_rows.txt, in Diablo's monster order, from tools/monster_pack.py), a unique as its own row. The same seed
 gives the same monsters every time. The rows, their art and their monai rows come from tools/monster_pack.py.
 
-Their AI: a monai row per Diablo AI (`d1zombie` ... `d1bonedemon`), each a `monster.ai` behaviour here. For now one
-behaviour stands for all of them (attack in reach, walk to a target in sight, else stand); Diablo's own routines
-(monster.cpp's `MAI_*`) are the next part of D7.
+Their AI: a monai row per Diablo AI (`d1zombie` ... `d1bonedemon`), each a `monster.ai` behaviour here, run by Diablo's
+own routines (monster.cpp's `AiProc` table, `MAI_*`, unchanged). The level is made again from the game's seed (the
+engine gives the level's corner and seed with each monster) and kept while its monsters think; making or filling
+another level marks it stale, so it is made again when they next think (`-modlog` counts how often). Each monster
+gets a slot in Diablo's `monster[]` (`InitMonster` with its type, on its square), is set standing with the first
+player as its target, and its routine runs once; the mode it leaves is the command given to the engine: walking to
+its next square, attacking, a special attack, waiting its delay, charging, else standing. Spells and missiles
+(ranged and casting monsters) are the next part of D7.
 
 ## Building
 
