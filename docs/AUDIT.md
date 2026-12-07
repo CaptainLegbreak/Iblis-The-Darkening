@@ -189,6 +189,8 @@ The rest is to build.
   whether Diablo has the screen. The spellbook and the character sheet (0063/0064/0068) move onto it first.
 - **The HUD:** Diablo's control panel (`panel8.cel` and its buttons), the orbs, the eight belt slots, the text area
   and the "Level up" button.
+  Done (Iblis-Engine, 2026-12-07): the panel and its flasks (0079); the eight belt slots, drawn, clicked and used
+  (0080). Next: the number keys 5 to 8, the six buttons and "Level up", the spell button and the text area.
 - **The screens:**
   - the inventory panel, already cut by `tools/classic_inventory.py`;
   - the spell list (docs/SPELL_LIST.md);
