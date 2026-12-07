@@ -79,7 +79,14 @@ So a Darkening level has no objects and no items on the floor. That leaves out:
 **The steps (2026-12-07):**
 1. Done: a populate behaviour can place objects (Iblis-Engine 0099: an entry `"object:<objects.txt Name>"`). Seen
    with Diablo II's barrel in Cathedral 1.
-2. The pack installs the Darkening's object rows (`objects.patch.txt` from `rules/objects.json`'s models).
+2. Done: the pack installs the Darkening's object rows (`tools/object_pack.py`): rows 583 to 673 after the nine
+   spawner places, 81 art tokens with Diablo's sprites one direction each (idle, used and opened frames as Diablo's
+   object code steps them), the whole `objtype.txt`, no automap marks (the Diablo levels lie too far out for the
+   automap's 16 bits, an assert). The 25 objects whose use is a native behaviour (chests, shrines, levers, the
+   quest objects...) do nothing when used until step 4 (`deferred.txt`). Seen in Cathedral 1 (placed by a
+   temporary line): the sarcophagus and the left shrine in Diablo's art, clicking the sarcophagus labels it and
+   does nothing. Known: the cathedral's light (`L1Braz`) draws as a speckled glow, its colours to check against
+   Diablo.
 3. The native code ports `InitObjects` and the theme rooms' `AddObject`, writing objects into the populate plan.
 4. Operating each kind: Diablo II's own where one does the same (chest, barrel, door), native code for the rest
    (Diablo's shrines, the trapped chests, the quest objects).

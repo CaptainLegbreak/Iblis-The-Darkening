@@ -435,11 +435,11 @@ def main():
         table, ext = fn.split(".", 1)
         if ext != "txt":
             continue
-        if table in HELD and not (table in ("monstats", "skills", "skilldesc") and a.d2_data and a.art and a.d2_pal):
+        if table in HELD and not (table in ("monstats", "skills", "skilldesc", "objects") and a.d2_data and a.art and a.d2_pal):
             deferred.append("%s\t(all rows)\t%s" % (table, HELD[table]))
             continue
-        if table in ("monstats", "skills", "skilldesc"):
-            continue   # tools/monster_pack.py and tools/spell_pack.py, below
+        if table in ("monstats", "skills", "skilldesc", "objects"):
+            continue   # tools/monster_pack.py, tools/spell_pack.py and tools/object_pack.py, below
         if table not in KEYS:
             continue
         head, rows = read(os.path.join(excel, fn))
@@ -599,6 +599,17 @@ def main():
         mtable = ps_mod.remap_table(os.path.join(art_root, "pal", "levels_towndata_town.dat"), a.d2_pal)
         mreport = []
         (msh, msr), (m2h, m2r), (aih, air), arecs, mis = monster_pack.main(art_root, a.out, d2t, mtable, mreport)
+        # Diablo I's objects (tools/object_pack.py; docs/AUDIT.md 2.1 step 2): rows from 583, their art, objtype.txt.
+        # Keyed by the unread description column, as Name repeats (the spawners' places are all "dummy").
+        import object_pack
+        obh, obr = read(os.path.join(excel, "objects.txt"))
+        oxh, oxr = read(os.path.join(excel, "objects.darkening.txt"))
+        d2o = {t: read_first([MPQ(os.path.join(a.d2_data, n)) for n in ("Patch_D2.mpq", "d2exp.mpq", "d2data.mpq")],
+                             "data\\global\\excel\\%s.txt" % t).decode("latin-1") for t in ("objects", "objtype")}
+        orows = object_pack.main(art_root, a.out, d2o["objects"], d2o["objtype"], obh, obr, oxh, oxr, a.d2_pal, report, deferred)
+        ocols = ["description - not loaded"] + [c for c in obh if c != "description - not loaded"]
+        write(os.path.join(a.out, "patches", "base", "objects.patch.txt"), ocols,
+              [[r[obh.index(c)] for c in ocols] for r in orows])
         # Diablo I's spells (tools/spell_pack.py): the ones with a Diablo II model, castable; their missiles
         import spell_pack
         if a.layer == "base":
