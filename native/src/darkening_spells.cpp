@@ -668,6 +668,7 @@ void RegisterSpells(const IblisEngine *pEngine)
 	RegisterSpell(pEngine, "darkening:Staff Recharge", (void *)&StaffRecharge);
 	RegisterSpell(pEngine, "darkening:Trap Disarm", (void *)&TrapDisarm);
 	RegisterSpell(pEngine, "darkening:Search", (void *)&Search);
+	RegisterSpell(pEngine, "darkening:Search Spell", (void *)&Search);   /* the book's (Hellfire's), costing mana */
 	static const char *const kBooks[] = { "d72", "d73", "d74", "d75" };   /* the spellbooks' misc codes */
 	for (const char *szBook : kBooks) {
 		pEngine->Register("item.use", szBook, (void *)&ReadBook);

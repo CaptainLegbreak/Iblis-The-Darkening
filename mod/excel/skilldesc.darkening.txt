@@ -84,6 +84,7 @@ darkening:Cyclone Palm	darkening:Cyclone Palm	dmk	Fists
 darkening:Bell of Light	darkening:Bell of Light	dmk	Fists	
 darkening:Spirit of the Order	darkening:Spirit of the Order	dmk	Fists	
 darkening:Blood Boil	darkening:Blood Boil		Spellbook	1
+darkening:Search Spell	darkening:Search Spell		Spellbook	1
 darkening:Charged Bolt	darkening:Charged Bolt		Spellbook	2
 darkening:Firebolt	darkening:Firebolt		Spellbook	3
 darkening:Fire Wall	darkening:Fire Wall		Spellbook	4

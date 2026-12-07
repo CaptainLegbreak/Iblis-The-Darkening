@@ -140,7 +140,7 @@ def main():
         if not s:
             problems.append("skilldesc %s: no skill row" % d["skill"])
             continue
-        name = S["name"].format_map(Fmt(s))
+        name = s.get("shown") or S["name"].format_map(Fmt(s))   # a book row shown under another skill's name
         nk = key_for(name, name, False, "skills")
         add(nk, name, "skills name")
         long_text = next((s[c] for c in S["long"] if s.get(c)), "")

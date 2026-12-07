@@ -9,11 +9,11 @@
   30
  ],
  "book": {
-  "about": "The shared Diablo I spellbook: a page of its own, not a tree. Its spells are learned and raised only by reading tomes (owner, 2026-11-30), so they have no row, required level or prerequisites here; layer 2 gives each its tome requirement. 'also': a book tome that uses another spell's numbers (Blood Boil is Diablo I's unused spell that Hellfire turned into the Barbarian's Rage: the Warrior has Rage, the book keeps Blood Boil, owner 2026-11-20). Search is the Monk's own skill and, as in Hellfire, also a book any of the four may read (1.0, 2026-12-07): listed here because the Monk's tree holds it.",
+  "about": "The shared Diablo I spellbook: a page of its own, not a tree. Its spells are learned and raised only by reading tomes (owner, 2026-11-30), so they have no row, required level or prerequisites here; layer 2 gives each its tome requirement. 'also': a book tome that uses another spell's numbers (Blood Boil is Diablo I's unused spell that Hellfire turned into the Barbarian's Rage: the Warrior has Rage, the book keeps Blood Boil, owner 2026-11-20). Search is the Monk's own skill and, as in Hellfire, also a book any of the four may read (1.0, 2026-12-07): as its own row, \"Search Spell\" shown as \"Search\": the Monk's skill is free, the book's spell costs Hellfire's mana (2026-12-07).",
   "page": 3,
   "also": {
    "Blood Boil": "Rage",
-   "Search": "Search"
+   "Search Spell": {"from": "Search", "shown": "Search"}
   }
  },
  "torch": {
