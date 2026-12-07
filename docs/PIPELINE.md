@@ -699,7 +699,8 @@ strings (this replaces keeping them only in the owner's work folder).
    text-menu store screens and item lists, not Diablo II's trade grid), Cain's identify screen, item boxes
    (d1Tooltip), ground labels (d1Label) and the rest of Diablo I's panels. **The classic inventory** (owner,
    2026-12-01) is a per-character option with two switches, any combination: in the Darkening's areas and in
-   Diablo II's. Defaults: the Darkening classes have it everywhere; other classes in Old Tristram and its
+   Diablo II's. (Superseded 2026-12-07 by the README's "The interface by place": no switches, the place and the
+   class decide.) Defaults: the Darkening classes have it everywhere; other classes in Old Tristram and its
    dungeons. Diablo I's panel lacks Diablo II's gloves, belt and boots and holds 2 x 3 in the hands where Diablo
    II needs 2 x 4, so `tools/classic_inventory.py` (layout in `rules/inventory.json`) rearranges the slots inside
    Diablo I's own panel, at its own size and on its own stone: head, amulet and body stay put; the hands, grown

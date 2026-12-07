@@ -85,6 +85,41 @@ enter Diablo I's world in 1.0 (they just can't read spellbooks). For 1.0:
   once per character, elixirs capped per difficulty), and everything Hellfire shipped (its quests, the Hive and the
   Crypt, the Monk, its spells, monsters, items and shrines), still behind the Hellfire switch above.
 
+## The interface by place (owner, 2026-12-07)
+
+"For 1.0 I want classic classes to use entirely Diablo 1 HUDs and menus while in Tristram and Diablo 2 menus while
+in Diablo 2 where applicable, and Diablo 2 classes to use Diablo 1 menus where applicable."
+
+**What the interface switches by:** where the character is (Old Tristram and its dungeons, or Diablo II's acts)
+and the character's class. Read as follows (2026-12-07):
+
+**The four Diablo classes in Tristram: everything is Diablo's.**
+- **The HUD:** Diablo's control panel, its orbs, its eight belt slots, and its CHAR / QUESTS / MAP / MENU / INV /
+  SPELLS buttons.
+- **The screens:**
+  - the character sheet and the spellbook;
+  - the spell list (the right-hand picker);
+  - the inventory panel;
+  - the quest log and the automap;
+  - the game menu;
+  - talk and shops;
+  - item boxes, ground labels, and the gold box.
+
+**The four Diablo classes in Diablo II's acts: Diablo II's screens where one fits.**
+- These go back to Diablo II's: the HUD, the character panel, the inventory, the quest log, the automap, the game
+  menu, the trade screens and the item boxes.
+- These stay Diablo's, because Diablo II has none for their spells: the spellbook and the spell list.
+
+**Diablo II's classes in Tristram: Diablo's screens where one fits.**
+- These become Diablo's: the HUD, the inventory, the character sheet (Diablo II's numbers in Diablo's boxes, as
+  for the four), the quest log, the automap, the game menu, talk and shops, item boxes, labels and the gold box.
+- These stay Diablo II's, because Diablo has no screen for them: the skill trees and the right-hand skill picker.
+
+**Diablo II's classes in Diablo II's acts:** Diablo II's, as now.
+
+This replaces the classic inventory's per-character switches from 2026-12-01 (docs/PIPELINE.md, decision 6). The
+inventory now follows these rules. The work: docs/AUDIT.md, section 2.8.
+
 ## Layout
 
 - `tools/`: the converter. `mpq.py` reads Diablo I's archives (with `blast.py`, the PKWARE explode they use),
