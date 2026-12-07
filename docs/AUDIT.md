@@ -371,8 +371,9 @@ decides whether 1.0 keeps them.
   row (Diablo's MT_CLEAVER, level 1); Diablo's unique Butcher is level 6 (PlaceUniqueMonst: a unique without its own
   level takes its type's + 5), the Darkening's "The Butcher (2)", which also drops the Cleaver every time. Fixed
   2026-12-07: a unique monster placed by the native code takes the last row of its name, its own (also the Skeleton
-  King, the Hork Demon and Na-Krul). In the dungeon the ground labels' dark boxes come out speckled green: Diablo's level
-  palette (Iblis-Engine 0017) reaches the label background; the text keeps its colour. The staff's spell: 2.4.
+  King, the Hork Demon and Na-Krul). In the dungeon the ground labels' dark boxes came out speckled green: Diablo's level
+  palette (Iblis-Engine 0017) reached the label background. Fixed 2026-12-07 (Iblis-Engine 0098: the level's pixels
+  under a see-through box take their Diablo II colour first), seen plain in Cathedral 1. The staff's spell: 2.4.
 
   Found on the way: the Darkening's present treasure classes list up to 38 bases a band, but the pack carries
   only Items 1 to 10 (`treasureclassex.darkening.txt` holds the rest). Step 3 replaces them.
