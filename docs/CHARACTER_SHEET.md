@@ -67,3 +67,11 @@ It mirrors 0063/0064:
   so the points box and the buttons stay.
 - Diablo shows no cold or poison resistance. The Darkening's monsters may still deal those, so they are left off
   the sheet (as Diablo) and stay on the item tooltips.
+
+
+## Where it shows (2026-12-07)
+
+The owner's interface ruling (README, "The interface by place") moved the sheet from the class to the place:
+- In Old Tristram and its dungeons, every class sees it, Diablo II's included (Iblis-Engine 0075, the manifest's
+  `"uiArt"` and each place's `"ui": "diablo"`).
+- In Diablo II's acts, every class sees Diablo II's panel.
