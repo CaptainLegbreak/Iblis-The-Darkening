@@ -167,17 +167,19 @@ def spell_trans(kind):
 
 
 OWN_SKILLS = ("Item Repair", "Trap Disarm", "Staff Recharge", "Search")
+OWN_SKILL = {"Warrior": "Item Repair", "Rogue": "Trap Disarm", "Sorcerer": "Staff Recharge", "Monk": "Search"}
 
 
 # Diablo's spellbook pages (DevilutionX panels/spell_book.cpp SpellPages): the first square of the first page is the
 # class's own skill
 SPELL_PAGES = [[None, "Firebolt", "Charged Bolt", "Holy Bolt", "Healing", "Heal Other", "Inferno"],
-               ["Resurrect", "Fire Wall", "Telekinesis", "Lightning", "Town Portal", "Flash", "Stone Curse"],
+               ["Search", "Fire Wall", "Telekinesis", "Lightning", "Town Portal", "Flash", "Stone Curse"],
                ["Phasing", "Mana Shield", "Elemental", "Fireball", "Flame Wave", "Chain Lightning", "Guardian"],
                ["Nova", "Golem", "Teleport", "Apocalypse", "Bone Spirit", "Blood Star", "Immolation"]]
 # (the converted art is Diablo's four-tab book: Hellfire's fifth page held Lightning Wall, Immolation, Warp, Reflect,
 # Berserk, Ring of Fire and Search; of those 1.0 has Immolation, in the square of Etherealize, which no one learns,
-# and Search, the Monk's own, in the first square)
+# and Search. Search is the Monk's own (the first square, Iblis-Engine "ownSkill") and, as in Hellfire, a book anyone of
+# the four may read: for them it is in the square of Resurrect, which 1.0 doesn't have)
 
 
 def spellbook_places(a, skh, skr, sdh, sdr, report):
@@ -185,10 +187,11 @@ def spellbook_places(a, skh, skr, sdh, sdr, report):
     and row of Diablo's book (SPELL_PAGES), the class's own in the first row of the first page (each class has only
     its own, so the four share it)."""
     names = {r[skh.index("skill")]: r[skh.index("skilldesc")] for r in skr}
-    place = {names["darkening:" + n]: (1, 1) for n in OWN_SKILLS if "darkening:" + n in names}
+    place = {names["darkening:" + n]: (1, 1) for n in OWN_SKILLS if "darkening:" + n in names
+             and not any(n in p for p in SPELL_PAGES)}
     for page, spells in enumerate(SPELL_PAGES):
         for row, spell in enumerate(spells):
-            if spell and spell not in OWN_SKILLS and "darkening:" + spell in names:
+            if spell and "darkening:" + spell in names:
                 place[names["darkening:" + spell]] = (page + 1, row + 1)
     for r in skr:   # Diablo's class skills cost no mana (their rows were copied from a Diablo II spell's)
         if r[skh.index("skill")][len("darkening:"):] in OWN_SKILLS:
@@ -434,6 +437,7 @@ def main():
         if a.layer == "base":
             c.setdefault("art", {})["skillIcons"] = SKILL_ICONS
             c["skillPanel"] = "spellbook"   # Iblis-Engine: the skill panel shows the spells the player has
+            c["ownSkill"] = "darkening:" + OWN_SKILL[d["name"]]   # Iblis-Engine 0067: first in the book, for this class
             c["art"].update({"spellBook": "Darkening\\SpellBook", "spellBookTabs": "Darkening\\SpellBookTabs",
                              "spellBookIcons": "Darkening\\SpellBookIcons"})
         classes.append(c)
