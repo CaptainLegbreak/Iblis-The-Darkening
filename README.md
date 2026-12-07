@@ -82,6 +82,8 @@ enter Diablo I's world in 1.0 (they just can't read spellbooks). For 1.0:
   The monsters' numbers are done (tools/d1_monster_numbers.py, 2026-12-07), and the item bases' (tools/d1_item_numbers.py,
   2026-12-07: Diablo's level, requirements, damage, armour, durability and price, and no level requirement, as Diablo has none),
   and the affixes' and uniques' (tools/d1_affix_numbers.py, 2026-12-07: Diablo's minimum levels, no level requirements).
+  Monsters in the dungeons drop by Diablo's own rules (2026-12-07): nothing, gold or one item, magic and unique as
+  Diablo rolls them (the native `darkening.drop`, docs/AUDIT.md 3.3).
 - **Kept:** the rules that only stop Diablo II's remade levels being farmed without end (a shrine's permanent bonus
   once per character, elixirs capped per difficulty), and everything Hellfire shipped (its quests, the Hive and the
   Crypt, the Monk, its spells, monsters, items and shrines), still behind the Hellfire switch above.

@@ -39,6 +39,12 @@ scattered away from what is seen from the stairs. Each goes to the engine as the
 type (data/darkening/monster_rows.txt, in Diablo's monster order, from tools/monster_pack.py), a unique as its own row. The same seed
 gives the same monsters every time. The rows, their art and their monai rows come from tools/monster_pack.py.
 
+Their drops: `darkening.drop`, the dungeons' `monster.drop` behaviour (Iblis-Engine 0089), rolls what a monster
+killed there leaves by Diablo's own drop (items.cpp's `RndItem`, `SetupAllItems`, `CheckUnique`, `GetItemPower`,
+the gold of `GetItemAttrs`; native/CHANGES.md) with the engine's seed for the drop, and names the base by
+data/darkening/item_rows.txt, the affixes by Diablo's names and a unique by its name; the engine makes the item.
+A monster that isn't one of the Darkening's keeps its treasure class.
+
 Their AI: a monai row per Diablo AI (`d1zombie` ... `d1bonedemon`), each a `monster.ai` behaviour here, run by Diablo's
 own routines (monster.cpp's `AiProc` table, `MAI_*`, unchanged). The level is made again from the game's seed (the
 engine gives the level's corner and seed with each monster) and kept while its monsters think; making or filling

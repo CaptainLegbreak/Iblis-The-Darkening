@@ -284,7 +284,7 @@ as Hellfire) with Hellfire's code (`InitMonster`, `PlaceUniqueMonst`).
 | An immune monster takes | nothing: 100 % | 100 %, 110 % and 125 % |
 | For 1.0 | | 75 % and 100 %, by Diablo's flags (Hell's own flags in Hell) |
 
-### 3.3 Items on Diablo II's levels and tiers (steps 1 and 2 of 3 done 2026-12-07)
+### 3.3 Items on Diablo II's levels and tiers (steps 1 to 3 done 2026-12-07)
 
 `rules/items.json`:
 - puts the item levels on the same Diablo II level map;
@@ -347,6 +347,13 @@ decides whether 1.0 keeps them.
   - *Steps:* (a) Iblis-Engine: the API, the place key and the hook, with a test behaviour in the engine's test mods;
     (b) the Darkening's native code: `RndItem`, `SpawnItem`, `SetupAllItems`, `GetItemBonus` and `CheckUnique` ported
     from `native/devilution`, naming Diablo's rows.
+
+  **Done (2026-12-07):** (a) Iblis-Engine 0089; (b) `darkening.drop` in `native/src/darkening_native.cpp` (the port is
+  listed in native/CHANGES.md), bound to every Diablo dungeon by `tools/engine_pack.py` (`"drop"`), with
+  `data/darkening/item_rows.txt` (Diablo's item index to the Darkening's base code) written by the pack. Seen over
+  300 drops of a Ghoul in Cathedral 1: 61 % nothing, 29 % gold (5 to 14, dungeon level 1's range), 10 % an item, two
+  of them magic with Diablo's affixes. Not yet: a staff's spell (Hellfire gives every dropped staff one), the
+  unique-once flags, the quest drops Diablo's monsters make (Diablo's own code places those).
 
   Found on the way: the Darkening's present treasure classes list up to 38 bases a band, but the pack carries
   only Items 1 to 10 (`treasureclassex.darkening.txt` holds the rest). Step 3 replaces them.

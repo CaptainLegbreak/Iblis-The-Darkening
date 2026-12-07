@@ -757,6 +757,268 @@ static const char *const kAiNames[] = {
 	"d1necromorb", "d1bonedemon",
 };
 
+/* monster.drop "darkening.drop": what a monster killed in a Darkening place drops, by Diablo's rules (docs/AUDIT.md
+ * 3.3, step 3; Iblis-Engine engine/patches/0089). Ported from Devilution's items.cpp (Hellfire where it differs):
+ *   RndItem / RndUItem   nothing (61 %), gold (30 % of the rest), or a base the monster's level reaches, by iRnd;
+ *                        a unique monster: a base that isn't gold, misc or food, always made good
+ *   SetupAllItems        magic when d100 <= 10 or <= the item level (staves, rings and amulets always); a unique
+ *                        monster's item at the level + 4 and a unique on d100 <= 15, else d100 <= 1
+ *   CheckUnique          the last unique of the base the level reaches (Diablo's own bug kept: "the last in the
+ *                        array always gets chosen")
+ *   GetItemPower         prefix, suffix or both, between half the level (at most 25) and the level, Diablo's odds
+ *   GetItemAttrs         gold: 5 x level + d(10 x level), level + 16 / + 32 in Nightmare / Hell, + 1/8 in Hell's
+ *                        own levels, at most GOLD_MAX_LIMIT
+ * The item level is the monster's normal level (MData->mLevel), the base choice its level with the difficulty's.
+ * The rolls use the engine's seed for the drop with Diablo's generator. Each item goes to the engine by the
+ * Darkening's rows: the base by data/darkening/item_rows.txt (AllItemsList index -> code, tools/engine_pack.py), the
+ * affixes by Diablo's names (the two fire-arrow suffixes as the Darkening renamed them), a unique by its name.
+ * Not yet: a staff's spell (Hellfire gives every dropped staff one, GetStaffSpell): a staff drops plain. */
+static const char *ItemCode(int nIndex)
+{
+	static std::map<int, std::string> *pCodes;
+	if (!pCodes) {
+		pCodes = new std::map<int, std::string>();
+		unsigned int nSize = 0;
+		const char *pText = (const char *)gpEngine->ReadFile("data\\darkening\\item_rows.txt", &nSize);
+		for (unsigned int i = 0, nLine = 0; pText && i < nSize; ++nLine) {
+			unsigned int j = i;
+			while (j < nSize && pText[j] != '\n')
+				++j;
+			std::string sLine(pText + i, j - i);
+			if (!sLine.empty() && sLine.back() == '\r')
+				sLine.pop_back();
+			const size_t nTab = sLine.find('\t');
+			if (nLine > 0 && nTab != std::string::npos)
+				(*pCodes)[atoi(sLine.c_str())] = sLine.substr(nTab + 1);
+			i = j + 1;
+		}
+	}
+	const auto it = pCodes->find(nIndex);
+	return it == pCodes->end() ? NULL : it->second.c_str();
+}
+
+/* a monstats Id back to Diablo's monster type, or a unique (data/darkening/monster_rows.txt, Diablo's order) */
+static int MonsterOfRow(const char *szId, int *pnUnique)
+{
+	*pnUnique = -1;
+	MonsterRow(-1, "");   // loads the rows
+	unsigned int nSize = 0;
+	const char *pText = (const char *)gpEngine->ReadFile("data\\darkening\\monster_rows.txt", &nSize);
+	for (unsigned int i = 0, nLine = 0; pText && szId && i < nSize; ++nLine) {
+		unsigned int j = i;
+		while (j < nSize && pText[j] != '\n')
+			++j;
+		std::string sLine(pText + i, j - i);
+		if (!sLine.empty() && sLine.back() == '\r')
+			sLine.pop_back();
+		const size_t nTab = sLine.find('\t');
+		if (nLine > 0 && nTab != std::string::npos && _stricmp(sLine.substr(nTab + 1).c_str(), szId) == 0) {   // the engine's Ids come lower case
+			std::string sName = sLine.substr(0, nTab);
+			const size_t n = sName.rfind(" (");
+			if (n != std::string::npos && sName.back() == ')')
+				sName = sName.substr(0, n);
+			if ((int)nLine - 1 < NUM_MTYPES && sName == monsterdata[nLine - 1].mName)
+				return nLine - 1;
+			for (int u = 0; UniqMonst[u].mtype != -1; u++)
+				if (sName == UniqMonst[u].mName) {
+					*pnUnique = u;
+					return UniqMonst[u].mtype;
+				}
+			return -1;
+		}
+		i = j + 1;
+	}
+	return -1;
+}
+
+static int DropPower(int nType, int nMinLevel, int nMaxLevel, BOOL bGood, const char **pszPrefix, const char **pszSuffix)
+{
+	int pre = random_(23, 4);
+	int post = random_(23, 3);
+	if (pre != 0 && post == 0) {
+		if (random_(23, 2) != 0)
+			post = 1;
+		else
+			pre = 0;
+	}
+	int l[256];
+	BYTE goe = GOE_ANY;
+	if (!bGood && random_(0, 3) != 0)
+		bGood = TRUE;
+	if (pre == 0) {
+		int nt = 0;
+		for (int j = 0; PL_Prefix[j].PLPower != IPL_INVALID; j++)
+			if ((nType & PL_Prefix[j].PLIType) && PL_Prefix[j].PLMinLvl >= nMinLevel && PL_Prefix[j].PLMinLvl <= nMaxLevel
+			    && (!bGood || PL_Prefix[j].PLOk) && (nType != PLT_STAFF || PL_Prefix[j].PLPower != IPL_CHARGES) && nt < 255) {
+				l[nt++] = j;
+				if (PL_Prefix[j].PLDouble && nt < 256)
+					l[nt++] = j;
+			}
+		if (nt != 0) {
+			const int i = l[random_(23, nt)];
+			*pszPrefix = PL_Prefix[i].PLName;
+			goe = PL_Prefix[i].PLGOE;
+		}
+	}
+	if (post != 0) {
+		int nl = 0;
+		for (int j = 0; PL_Suffix[j].PLPower != IPL_INVALID; j++)
+			if ((PL_Suffix[j].PLIType & nType) && PL_Suffix[j].PLMinLvl >= nMinLevel && PL_Suffix[j].PLMinLvl <= nMaxLevel
+			    && (goe | PL_Suffix[j].PLGOE) != (GOE_GOOD | GOE_EVIL) && (!bGood || PL_Suffix[j].PLOk) && nl < 256)
+				l[nl++] = j;
+		if (nl != 0) {
+			const int i = l[random_(23, nl)];
+			*pszSuffix = PL_Suffix[i].PLName;
+			if (PL_Suffix[i].PLPower == IPL_FIRE_ARROWS)   // the Darkening's names for Diablo's two fire-arrow suffixes
+				*pszSuffix = strcmp(PL_Suffix[i].PLName, "flame") == 0 ? "darkening:flame" : "darkening:fire";
+		}
+	}
+	return *pszPrefix || *pszSuffix;
+}
+
+static int Drop(IblisMonsterDrop *pDrop)
+{
+	int nUnique;
+	const int nType = MonsterOfRow(pDrop->szMonster, &nUnique);
+	if (nType < 0)
+		return 0;   // not a Darkening monster: its treasure class
+	const MonsterData &tData = monsterdata[nType];
+	const int nLevel = pDrop->nLevel;
+	const auto itParam = gaLevelParams.find(pDrop->nLevelId);
+	int nDlvl = itParam == gaLevelParams.end() ? 1 : atoi(itParam->second.c_str() + (strncmp(itParam->second.c_str(), "diablo:", 7) == 0 ? 7 : 0));
+	if (nDlvl < 1)
+		nDlvl = 1;
+	gbMaxPlayers = 1;
+	SetRndSeed((int)pDrop->nSeed);
+	int idx;
+	BOOL bGood;
+	const BOOL bUniqueMonster = nUnique >= 0 || pDrop->bUnique;
+	if (bUniqueMonster) {   /* RndUItem (single player: a monster with its own unique drops that) */
+		if (tData.mTreasure & 0x8000) {
+			const int uid = tData.mTreasure & 0xFFF;
+			pDrop->szItem = ItemCode(0);
+			for (int i = 0; AllItemsList[i].iLoc != ILOC_INVALID; i++)
+				if (AllItemsList[i].iItemId == UniqueItemList[uid].UIItemId) {
+					pDrop->szItem = ItemCode(i);
+					break;
+				}
+			pDrop->nItemLevel = tData.mLevel;
+			pDrop->nQuality = IBLIS_QUALITY_UNIQUE;
+			pDrop->szUnique = UniqueItemList[uid].UIName;
+			return 1;
+		}
+		int ril[512], ri = 0;
+		for (int i = 0; AllItemsList[i].iLoc != ILOC_INVALID; i++) {
+			BOOL ok = AllItemsList[i].iRnd != IDROP_NEVER && nLevel >= AllItemsList[i].iMinMLvl;
+			if (AllItemsList[i].itype == ITYPE_MISC || AllItemsList[i].itype == ITYPE_GOLD || AllItemsList[i].itype == ITYPE_FOOD)
+				ok = FALSE;
+			if (AllItemsList[i].iMiscId == IMISC_BOOK)
+				ok = TRUE;
+			if (AllItemsList[i].iSpell == SPL_RESURRECT || AllItemsList[i].iSpell == SPL_HEALOTHER)
+				ok = FALSE;
+			if (ok && ri < 512)
+				ril[ri++] = i;
+		}
+		idx = ril[random_(25, ri)];
+		bGood = TRUE;
+	} else {   /* RndItem */
+		if (tData.mTreasure & 0x8000) {
+			const int uid = tData.mTreasure & 0xFFF;
+			for (int i = 0; AllItemsList[i].iLoc != ILOC_INVALID; i++)
+				if (AllItemsList[i].iItemId == UniqueItemList[uid].UIItemId) {
+					pDrop->szItem = ItemCode(i);
+					break;
+				}
+			pDrop->nItemLevel = tData.mLevel;
+			pDrop->nQuality = IBLIS_QUALITY_UNIQUE;
+			pDrop->szUnique = UniqueItemList[uid].UIName;
+			return 1;
+		}
+		if ((tData.mTreasure & 0x4000) || random_(24, 100) > 40)
+			return 1;   // nothing
+		if (random_(24, 100) > 25) {
+			idx = IDI_GOLD;
+		} else {
+			int ril[512], ri = 0;
+			for (int i = 0; AllItemsList[i].iLoc != ILOC_INVALID; i++) {
+				if (AllItemsList[i].iRnd == IDROP_DOUBLE && nLevel >= AllItemsList[i].iMinMLvl && ri < 512)
+					ril[ri++] = i;
+				if (AllItemsList[i].iRnd != IDROP_NEVER && nLevel >= AllItemsList[i].iMinMLvl && ri < 512)
+					ril[ri++] = i;
+				if (AllItemsList[i].iSpell == SPL_RESURRECT || AllItemsList[i].iSpell == SPL_HEALOTHER)
+					ri--;   // Diablo's single-player bug, kept
+			}
+			if (ri <= 0)
+				return 1;
+			idx = ril[random_(24, ri)];
+		}
+		bGood = FALSE;
+	}
+	const ItemDataStruct &tItem = AllItemsList[idx];
+	if (tItem.itype == ITYPE_GOLD) {   /* GetItemAttrs: gold by the dungeon level (Hellfire's items_get_currlevel) */
+		int nItemLvl = nDlvl;
+		if (nDlvl >= 17 && nDlvl <= 20)
+			nItemLvl = nDlvl - 8;
+		if (nDlvl >= 21 && nDlvl <= 24)
+			nItemLvl = nDlvl - 7;
+		const int nAdd = pDrop->nDifficulty == 1 ? 16 : pDrop->nDifficulty == 2 ? 32 : 0;
+		int rndv = 5 * (nItemLvl + nAdd) + random_(21, 10 * (nItemLvl + nAdd));
+		if (InitLevelType(nDlvl) == DTYPE_HELL)
+			rndv += rndv >> 3;
+		if (rndv > GOLD_MAX_LIMIT)
+			rndv = GOLD_MAX_LIMIT;
+		pDrop->nGold = rndv;
+		return 1;
+	}
+	pDrop->szItem = ItemCode(idx);
+	if (!pDrop->szItem)
+		return 1;   // a base the Darkening has no row for: nothing
+	const int lvl = tData.mLevel;
+	pDrop->nItemLevel = lvl;
+	pDrop->nQuality = IBLIS_QUALITY_NORMAL;
+	if (tItem.iMiscId == IMISC_UNIQUE)
+		return 1;
+	/* SetupAllItems */
+	const int uper = bUniqueMonster ? 15 : 1;
+	int iblvl = -1;
+	if (random_(32, 100) <= 10 || random_(33, 100) <= lvl)
+		iblvl = lvl;
+	if (tItem.iMiscId == IMISC_STAFF || tItem.iMiscId == IMISC_RING || tItem.iMiscId == IMISC_AMULET || bGood)
+		iblvl = lvl;
+	if (uper == 15)
+		iblvl = lvl + 4;
+	if (iblvl == -1)
+		return 1;
+	/* CheckUnique */
+	if (random_(28, 100) <= uper) {
+		int numu = 0, last = -1;
+		for (int j = 0; UniqueItemList[j].UIItemId != UITYPE_INVALID; j++)
+			if (UniqueItemList[j].UIItemId == tItem.iItemId && iblvl >= UniqueItemList[j].UIMinLvl) {
+				numu++;
+				last = j;
+			}
+		if (numu) {
+			random_(29, 10);
+			pDrop->nQuality = IBLIS_QUALITY_UNIQUE;
+			pDrop->szUnique = UniqueItemList[last].UIName;
+			return 1;
+		}
+	}
+	/* GetItemBonus */
+	int nPlt = 0;
+	switch (tItem.itype) {
+	case ITYPE_SWORD: case ITYPE_AXE: case ITYPE_MACE: nPlt = PLT_WEAP; break;
+	case ITYPE_BOW: nPlt = PLT_BOW; break;
+	case ITYPE_SHIELD: nPlt = PLT_SHLD; break;
+	case ITYPE_LARMOR: case ITYPE_HELM: case ITYPE_MARMOR: case ITYPE_HARMOR: nPlt = PLT_ARMO; break;
+	case ITYPE_RING: case ITYPE_AMULET: nPlt = PLT_MISC; break;
+	case ITYPE_STAFF: return 1;   // not yet: Hellfire's staff spell (above)
+	}
+	if (nPlt && DropPower(nPlt, (iblvl >> 1) > 25 ? 25 : (iblvl >> 1), iblvl, bGood, &pDrop->szPrefix, &pDrop->szSuffix))
+		pDrop->nQuality = IBLIS_QUALITY_MAGIC;
+	return 1;
+}
+
 void RegisterSpells(const IblisEngine *pEngine);
 
 extern "C" IBLIS_MOD_EXPORT int IblisModInit(const IblisEngine *pEngine)
@@ -766,6 +1028,7 @@ extern "C" IBLIS_MOD_EXPORT int IblisModInit(const IblisEngine *pEngine)
 		return 0;
 	pEngine->Register("level.generate", "darkening.dungeon", (void *)&Dungeon);
 	pEngine->Register("level.populate", "darkening.monsters", (void *)&PlaceMonsters);
+	pEngine->Register("monster.drop", "darkening.drop", (void *)&Drop);
 	for (const char *szAi : kAiNames)
 		pEngine->Register("monster.ai", szAi, (void *)&Chase);
 #ifdef HELLFIRE
