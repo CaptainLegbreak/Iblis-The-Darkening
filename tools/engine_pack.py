@@ -167,24 +167,39 @@ def spell_trans(kind):
 OWN_SKILLS = ("Item Repair", "Trap Disarm", "Staff Recharge", "Search")
 
 
+# Diablo's spellbook pages (DevilutionX panels/spell_book.cpp SpellPages): the first square of the first page is the
+# class's own skill
+SPELL_PAGES = [[None, "Firebolt", "Charged Bolt", "Holy Bolt", "Healing", "Heal Other", "Inferno"],
+               ["Resurrect", "Fire Wall", "Telekinesis", "Lightning", "Town Portal", "Flash", "Stone Curse"],
+               ["Phasing", "Mana Shield", "Elemental", "Fireball", "Flame Wave", "Chain Lightning", "Guardian"],
+               ["Nova", "Golem", "Teleport", "Apocalypse", "Bone Spirit", "Blood Star", "Immolation"]]
+# (the converted art is Diablo's four-tab book: Hellfire's fifth page held Lightning Wall, Immolation, Warp, Reflect,
+# Berserk, Ring of Fire and Search; of those 1.0 has Immolation, in the square of Etherealize, which no one learns,
+# and Search, the Monk's own, in the first square)
+
+
 def spellbook_places(a, skh, skr, sdh, sdr, report):
-    """Version 1.0's spellbook (Iblis-Engine "skillPanel": "spellbook": the panel shows the classless skills the player has
-    that skilldesc.txt puts on a page): the first page holds the class's own skill in its first square (each class has
-    only its own, so the four share it), then the book spells by Diablo's book level and name, three to a row."""
-    bh, brows = read(os.path.join(a.mod, "darkening", "books.txt"))
-    level = {"darkening:" + b[bh.index("spell")]: int(b[bh.index("d1BookLevel")] or 0) for b in brows}
+    """Version 1.0's spellbook (Iblis-Engine "skillPanel": "spellbook" with Diablo's book art): each skill on its page
+    and row of Diablo's book (SPELL_PAGES), the class's own in the first row of the first page (each class has only
+    its own, so the four share it)."""
     names = {r[skh.index("skill")]: r[skh.index("skilldesc")] for r in skr}
-    spells = sorted((n for n in names if n in level), key=lambda n: (level[n], n))
     place = {names["darkening:" + n]: (1, 1) for n in OWN_SKILLS if "darkening:" + n in names}
-    for i, n in enumerate(spells):
-        place[names[n]] = (1 + (i + 1) // 3, 1 + (i + 1) % 3)
+    for page, spells in enumerate(SPELL_PAGES):
+        for row, spell in enumerate(spells):
+            if spell and spell not in OWN_SKILLS and "darkening:" + spell in names:
+                place[names["darkening:" + spell]] = (page + 1, row + 1)
+    for r in skr:   # Diablo's class skills cost no mana (their rows were copied from a Diablo II spell's)
+        if r[skh.index("skill")][len("darkening:"):] in OWN_SKILLS:
+            for c in ("mana", "minmana", "lvlmana"):
+                if c in skh:
+                    r[skh.index(c)] = "0"
     n = 0
     for r in sdr:
         p = place.get(r[sdh.index("skilldesc")])
         if p:
-            r[sdh.index("SkillPage")], r[sdh.index("SkillRow")], r[sdh.index("SkillColumn")] = "1", str(p[0]), str(p[1])
+            r[sdh.index("SkillPage")], r[sdh.index("SkillRow")], r[sdh.index("SkillColumn")] = str(p[0]), str(p[1]), "1"
             n += 1
-    report.append("spellbook\t%d skills placed on the first page (the class's own and %d book spells)" % (n, len(spells)))
+    report.append("spellbook\t%d skills placed on Diablo's book pages" % n)
 
 
 def spell_icons(a, excel, art_root, mtable, skh, skr, sdh, sdr, report):
@@ -198,7 +213,11 @@ def spell_icons(a, excel, art_root, mtable, skh, skr, sdh, sdr, report):
     from mpq import MPQ
     d2 = dc6.read(MPQ(os.path.join(a.d2_data, "d2data.mpq")).read("data\\global\\ui\\spells\\Skillicon.dc6"))[0]
     d1 = dc6.read(open(os.path.join(art_root, "data", "spelicon.dc6"), "rb").read())[0]
+    d1s = dc6.read(open(os.path.join(art_root, "data", "spelli2.dc6"), "rb").read())[0]
     frames = [(f[0], f[1], f[2]) for f in d2]
+    def resize(w, h, rows, nw, nh):
+        return [[rows[y * h // nh][x * w // nw] for x in range(nw)] for y in range(nh)]
+    small = [(37, 38, resize(f[0], f[1], f[2], 37, 38)) for f in d2]   # the book's icons, numbered as these
     base = len(frames)
     made = {}
 
@@ -210,6 +229,9 @@ def spell_icons(a, excel, art_root, mtable, skh, skr, sdh, sdr, report):
                     for x in range(48)] for y in range(48)]
             made[(icon, kind)] = len(frames)
             frames.extend([(48, 48, out), (48, 48, out)])
+            sw, sh_, srows = (d1s[icon][0], d1s[icon][1], d1s[icon][2]) if icon < len(d1s) else (w, h, rows)
+            sout = [[None if v is None else mtable[t[v]] for v in row] for row in resize(sw, sh_, srows, 37, 38)]
+            small.extend([(37, 38, sout), (37, 38, sout)])
         return made[(icon, kind)]
     ih, irows = read(os.path.join(excel, "skills.darkening.txt"))
     info = {"darkening:" + r[ih.index("skill")]: r for r in irows}
@@ -241,6 +263,17 @@ def spell_icons(a, excel, art_root, mtable, skh, skr, sdh, sdr, report):
     out = os.path.join(a.out, "data", "global", "ui", "Spells")
     os.makedirs(out, exist_ok=True)
     data = dc6.write([frames], offset=lambda w, h: (0, 0))
+    # Diablo's book for the spellbook panel (manifest art "spellBook", "spellBookTabs", "spellBookIcons"), in Diablo
+    # II's palette
+    book = os.path.join(a.out, "data", "global", "ui", "Darkening")
+    os.makedirs(book, exist_ok=True)
+    for src, name in (("spellbk", "SpellBook"), ("spellbkb", "SpellBookTabs")):
+        fr = [(f[0], f[1], [[None if v is None else mtable[v] for v in row] for row in f[2]])
+              for f in dc6.read(open(os.path.join(art_root, "data", src + ".dc6"), "rb").read())[0]]
+        with open(os.path.join(book, name + ".dc6"), "wb") as fh:
+            fh.write(dc6.write([fr], offset=lambda w, h: (0, 0)))
+    with open(os.path.join(book, "SpellBookIcons.dc6"), "wb") as fh:
+        fh.write(dc6.write([small], offset=lambda w, h: (0, 0)))
     # the shared file, and the classes' own (manifest "skillIcons"): Diablo II draws a mod class's skills from its
     # class file, which falls back to its base class's (the Barbarian's for the Warrior) without one
     for name in ("Skillicon.dc6", SKILL_ICONS.split("\\")[-1] + ".dc6"):
@@ -399,6 +432,8 @@ def main():
         if a.layer == "base":
             c.setdefault("art", {})["skillIcons"] = SKILL_ICONS
             c["skillPanel"] = "spellbook"   # Iblis-Engine: the skill panel shows the spells the player has
+            c["art"].update({"spellBook": "Darkening\\SpellBook", "spellBookTabs": "Darkening\\SpellBookTabs",
+                             "spellBookIcons": "Darkening\\SpellBookIcons"})
         classes.append(c)
     order = {n: i for i, n in enumerate(names)}
     classes.sort(key=lambda c: order[c["name"]])
