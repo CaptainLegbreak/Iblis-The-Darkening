@@ -571,6 +571,12 @@ def main():
                                               BASE_LEAVES_PLACES if a.layer == "base" else ())
         import d1_duns
         d1_duns.main(d1levels, a.out)   # the DUN layouts the dungeon generators load
+        # each level's name and portal label are string keys: a key no table has shows as itself with Diablo II's
+        # "not translated" mark (" -no", seen as "Hive Level 1 -n" on Old Tristram's portals), so the names are strings too
+        for r in lrows:
+            for col in ("LevelName", "LevelWarp"):
+                if r.get(col):
+                    strings.setdefault(r[col], r[col])
         for table, rows in (("levels", lrows), ("lvlprest", prows)):
             cols = ["Name"] + sorted({k for r in rows for k in r if k != "Name"})
             write(os.path.join(a.out, "patches", "base", "%s.patch.txt" % table), cols,

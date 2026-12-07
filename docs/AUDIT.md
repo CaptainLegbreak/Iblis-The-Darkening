@@ -391,7 +391,7 @@ decides whether 1.0 keeps them.
 
 - Catacombs 1 to 4: flat blue-grey bands outside the walled rooms, where Diablo has solid rock.
 - Catacombs 3's grid differs when it is entered directly and when it is made beside Catacombs 4.
-- The Hive and Crypt portal labels end in a stray "-n".
+- ~~The Hive and Crypt portal labels end in a stray "-n".~~ Fixed 2026-12-07: the 24 dungeon level names had no string, so Diablo II showed each key with its "not translated" mark; the pack now gives each its string.
 - Search costs 5 mana where Hellfire's costs 15. That follows the base layer's mana conversion, which section 3
   revisits.
 
