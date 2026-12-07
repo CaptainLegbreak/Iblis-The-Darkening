@@ -177,8 +177,10 @@ Each needs its stat in the mod's native code (rules/stats.json says what each mu
 
 These come from the design layer written before the 1.0 ruling (2026-11-30). Diablo's numbers were put on Diablo II's
 scale then, because the Darkening was to run beside Diablo II and be entered from the Countess. 1.0 is entered from
-the Rogue Encampment at level 1 and is to play as Diablo. Each item below is a choice for the owner. Where Diablo's
-numbers are the 1.0 answer, the rule says how.
+the Rogue Encampment at level 1 and is to play as Diablo. **Decided (owner, 2026-12-07): Diablo's own numbers.** Each item below is therefore to be changed to Diablo's rule.
+The exceptions are what the README keeps on purpose:
+- the shrine and elixir limits;
+- Diablo II's controls (running).
 
 ### 3.1 Monsters are on Diablo II's scale (the largest change)
 
@@ -250,8 +252,8 @@ decides whether 1.0 keeps them.
 
 ## 5. Suggested order
 
-1. **The owner's call on section 3:** Diablo's own numbers for 1.0's monsters, items and characters, or Diablo II's
-   scale as now. Most of the rest is checked against whichever is chosen.
+1. **Section 3, Diablo's own numbers** (decided 2026-12-07), starting with the monsters (3.1, 3.2) and the drops' item
+   levels with them (3.3).
 2. **The 1.0 book list** (2.3). It is small and makes every Diablo spell learnable.
 3. **Objects and floor items** (2.1). The levels look and play like Diablo only with them, and most quests need them.
 4. **D8 and D9:** quests, talk and shops (2.2), in docs/QUESTS.md's order.
