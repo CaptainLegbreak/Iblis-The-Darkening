@@ -284,6 +284,13 @@ def spell_icons(a, excel, art_root, mtable, skh, skr, sdh, sdr, report):
               for f in dc6.read(open(os.path.join(art_root, "data", src + ".dc6"), "rb").read())[0]]
         with open(os.path.join(book, name + ".dc6"), "wb") as fh:
             fh.write(dc6.write([fr], offset=lambda w, h: (0, 0)))
+    # Diablo's control panel for the Darkening's places (manifest "uiArt" "controlPanel", "controlBulbs"; Iblis-Engine
+    # 0078): panel8.cel with its full flasks, and p8bulbs.cel, the empty ones
+    for src, name in (("panel8", "ControlPanel"), ("p8bulbs", "ControlBulbs")):
+        fr = [(f[0], f[1], [[None if v is None else mtable[v] for v in row] for row in f[2]])
+              for f in dc6.read(open(os.path.join(art_root, "ctrlpan", src + ".dc6"), "rb").read())[0]]
+        with open(os.path.join(book, name + ".dc6"), "wb") as fh:
+            fh.write(dc6.write([fr], offset=lambda w, h: (0, 0)))
     with open(os.path.join(book, "SpellBookIcons.dc6"), "wb") as fh:
         fh.write(dc6.write([small], offset=lambda w, h: (0, 0)))
     # the shared file, and the classes' own (manifest "skillIcons"): Diablo II draws a mod class's skills from its
@@ -629,7 +636,8 @@ def main():
             p["ui"] = "diablo"
         manifest["places"] = places
         if a.layer == "base":
-            manifest["uiArt"] = {"charSheet": "Darkening\\CharSheet", "charButtons": "Darkening\\CharButtons"}
+            manifest["uiArt"] = {"charSheet": "Darkening\\CharSheet", "charButtons": "Darkening\\CharButtons",
+                                 "controlPanel": "Darkening\\ControlPanel", "controlBulbs": "Darkening\\ControlBulbs"}
     if a.native:
         # Diablo I's dungeon generators (native/README.md): the places above name darkening.dungeon
         os.makedirs(os.path.join(a.out, "native"), exist_ok=True)
