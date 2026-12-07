@@ -60,7 +60,7 @@ enter Diablo I's world in 1.0 (they just can't read spellbooks). For 1.0:
   first ("Skill", costing nothing); a click on a spell readies it in the right hand. The character panel (C) is
   Diablo's character sheet the same way (Iblis-Engine's `"characterPanel": "diablo"`; docs/CHARACTER_SHEET.md),
   with Diablo II's numbers in Diablo's boxes. The right hand's skill picker is to be Diablo's spell list
-  (planned: docs/SPELL_LIST.md). How close 1.0 is to Diablo, level by level and
+  (planned: docs/SPELL_LIST.md). What 1.0 still lacks against Diablo and Hellfire, area by area: docs/AUDIT.md. How close 1.0 is to Diablo, level by level and
   quest by quest, is kept in docs/PLAYTHROUGH.md. The two
   Diablo II skill trees each class has, and the 50 skills designed for them (new, inspired, monster and
   restored, Sentinel and Mind Mace among them), wait.
