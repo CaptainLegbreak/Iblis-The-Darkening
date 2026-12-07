@@ -1,99 +1,99 @@
 Name	version	spawnable	rare	level	maxlevel	levelreq	classspecific	class	classlevelreq	frequency	group	mod1code	mod1param	mod1min	mod1max	mod2code	mod2param	mod2min	mod2max	mod3code	mod3param	mod3min	mod3max	transform	transformcolor	itype1	itype2	itype3	itype4	itype5	itype6	itype7	etype1	etype2	etype3	divide	multiply	add
-quality	100	1	1	1		1				8	1021	dmg-min		1	2	dmg-max		1	2							miss	staf	mele										
-maiming	100	1	1	18		13				1	1021	dmg-min		3	5	dmg-max		3	5							miss	staf	mele										
-slaying	100	1	1	24		18				6	1021	dmg-min		6	8	dmg-max		6	8							mele							staf					
-gore	100	1	1	48		40				5	1021	dmg-min		9	12	dmg-max		9	12							mele							staf					
-carnage	100	1	1	57		49				5	1021	dmg-min		13	16	dmg-max		13	16							mele							staf					
-slaughter	100	1	1	76		68				4	1021	dmg-min		17	20	dmg-max		17	20							mele							staf					
-pain	100	1	0	13		0				1	1022	red-dmg		-4	-2											ring	amul	shld	tors	helm								
-tears	100	1	0	12		0				1	1022	red-dmg		-1	-1											ring	amul	shld	tors	helm								
-health	100	1	1	7		5				1	1023	red-dmg		1	1											ring	amul	shld	tors	helm								
-protection	100	1	1	18		13				1	1023	red-dmg		2	2											shld	tors	helm										
-absorption	100	1	1	26		19				1	1023	red-dmg		3	3											shld	tors	helm										
-deflection	100	1	1	35		26				1	1023	red-dmg		4	4											tors	helm											
-osmosis	100	1	1	39		31				4	1023	red-dmg		5	6											tors	helm											
-frailty	100	1	0	12		0				1	1024	str		-10	-6											ring	amul	miss	mele	shld	tors	helm	staf					
-weakness	100	1	0	11		0				1	1024	str		-5	-1											ring	amul	miss	staf	mele	shld	tors						
-strength	100	1	1	10		7				1	1025	str		1	5											ring	amul	miss	staf	mele	shld	tors						
-might	100	1	1	18		13				1	1025	str		6	10											ring	amul	miss	mele	shld	tors	helm	staf					
-power	100	1	1	22		16				1	1025	str		11	15											ring	amul	miss	mele	shld	tors	helm	staf					
-giants	100	1	1	30		22				1	1025	str		16	20											ring	amul	miss	mele	tors	helm		staf					
-titans	100	1	1	71		63				3	1025	str		21	30											ring	amul	mele					staf					
-paralysis	100	1	0	12		0				1	1026	dex		-10	-6											ring	amul	miss	mele	shld	tors	helm	staf					
-atrophy	100	1	0	11		0				1	1026	dex		-5	-1											ring	amul	miss	staf	mele	shld	tors						
-dexterity	100	1	1	10		7				1	1027	dex		1	5											ring	amul	miss	staf	mele	shld	tors						
-skill	100	1	1	18		13				1	1027	dex		6	10											ring	amul	miss	mele	shld	tors	helm	staf					
-accuracy	100	1	1	22		16				1	1027	dex		11	15											ring	amul	miss	mele	shld	tors	helm	staf					
-precision	100	1	1	30		22				1	1027	dex		16	20											ring	amul	miss	mele	tors	helm		staf					
-perfection	100	1	1	72		64				3	1027	dex		21	30											ring	amul	miss										
-the fool	100	1	0	12		0				1	1028	enr		-10	-6											ring	amul	miss	staf	mele	shld	tors						
-dyslexia	100	1	0	11		0				1	1028	enr		-5	-1											ring	amul	miss	staf	mele	shld	tors						
-magic	100	1	1	5		2				4	1029	enr		1	5											ring	amul	miss	staf	mele	shld	tors						
-the mind	100	1	1	13		9				3	1029	enr		6	10											ring	amul	miss	staf	mele	shld	tors						
-brilliance	100	1	1	21		16				3	1029	enr		11	15											ring	amul	miss	staf	mele	shld	tors						
-sorcery	100	1	1	31		23				3	1029	enr		16	20											ring	amul	miss	staf	mele	tors	helm						
-wizardry	100	1	1	41		33				3	1029	enr		21	30											ring	amul	staf										
-illness	100	1	0	12		0				1	1030	vit		-10	-6											ring	amul	miss	staf	mele	shld	tors						
-disease	100	1	0	11		0				1	1030	vit		-5	-1											ring	amul	miss	staf	mele	shld	tors						
-vitality	100	1	1	10		7				1	1031	vit		1	5											ring	amul	miss	staf	mele	shld	tors						
-zest	100	1	1	18		13				1	1031	vit		6	10											ring	amul	miss	mele	shld	tors	helm	staf					
-vim	100	1	1	22		16				1	1031	vit		11	15											ring	amul	miss	mele	shld	tors	helm	staf					
-vigor	100	1	1	30		22				1	1031	vit		16	20											ring	amul	miss	mele	tors	helm		staf					
-life	100	1	1	71		63				3	1031	vit		21	30											ring	amul											
-trouble	100	1	0	18		0				1	1032	all-stats		-10	-6											ring	amul	miss	staf	mele	shld	tors						
-the pit	100	1	0	13		0				1	1032	all-stats		-5	-1											ring	amul	miss	staf	mele	shld	tors						
-the sky	100	1	1	10		7				1	1033	all-stats		1	3											ring	amul	miss	staf	mele	shld	tors						
-the moon	100	1	1	21		15				1	1033	all-stats		4	7											ring	amul	miss	staf	mele	shld	tors						
-the stars	100	1	1	38		30				1	1033	all-stats		8	11											ring	amul	miss	mele	tors	helm		staf					
-the heavens	100	1	1	71		63				3	1033	all-stats		12	15											ring	amul	miss	mele				staf					
-the zodiac	100	1	1	90		80				3	1033	all-stats		15	19											ring	amul											
-the vulture	100	1	0	13		0				1	1034	hp		-25	-11											ring	amul	shld	tors	helm								
-the jackal	100	1	0	11		0				1	1034	hp		-10	-1											ring	amul	shld	tors	helm								
-the fox	100	1	1	10		7				1	1035	hp		10	15											ring	amul	shld	tors	helm								
-the jaguar	100	1	1	14		10				1	1035	hp		16	20											ring	amul	shld	tors	helm								
-the eagle	100	1	1	20		15				1	1035	hp		21	30											ring	amul	shld	tors	helm								
-the wolf	100	1	1	24		18				1	1035	hp		30	40											ring	amul	shld	tors	helm								
-the tiger	100	1	1	27		20				1	1035	hp		41	50											ring	amul	shld	tors	helm								
-the lion	100	1	1	30		22				1	1035	hp		51	60											ring	amul	tors	helm									
-the mammoth	100	1	1	40		30				3	1035	hp		61	80											tors	helm											
-the whale	100	1	1	50		37				3	1035	hp		81	100											tors	helm											
-fragility	100	1	0	12		0				1	1036	dur%		-100	-100											mele	shld	tors	helm				staf					
-brittleness	100	1	0	11		0				1	1036	dur%		-75	-26											mele	shld	tors	helm				staf					
-sturdiness	100	1	1	11		8				1	1037	dur%		26	75											staf	mele	shld	tors	helm								
-craftsmanship	100	1	1	14		10				1	1037	dur%		51	100											staf	mele	shld	tors	helm								
-structure	100	1	1	18		14				1	1037	dur%		101	200											staf	mele	shld	tors	helm								
-the ages	100	1	1	26		20				1	1038	indestruct		1	1											staf	mele	shld	tors	helm								
-the dark	100	1	0	14		0				1	1039	light		-4	-4											ring	amul	mele	tors	helm			staf					
-the night	100	1	0	12		0				1	1039	light		-2	-2											ring	amul	mele	tors	helm			staf					
-light	100	1	1	6		4				1	1040	light		2	2											ring	amul	mele	tors	helm			staf					
-radiance	100	1	1	16		12				1	1040	light		4	4											ring	amul	mele	tors	helm			staf					
-darkening:flame	100	1	1	2		2				4	1041	dmg-fire		1	3											miss												
-darkening:fire	100	1	1	3		3				4	1041	dmg-fire		1	6											miss												
-burning	100	1	1	8		8				4	1041	dmg-fire		1	16											miss												
-shock	100	1	1	2		2				4	1042	dmg-ltng		1	6											miss												
-lightning	100	1	1	3		3				4	1042	dmg-ltng		1	10											miss												
-thunder	100	1	1	7		7				4	1042	dmg-ltng		1	20											miss												
-many	100	1	1	12		9				1	1037	dur%		100	100											miss												
-plenty	100	1	1	15		11				1	1037	dur%		200	200											miss												
-thorns	100	1	1	14		10				1	1043	thorns		1	3											shld	tors	helm										
-corruption	100	1	0	13		0				1	1044	darkening:no-mana		1	1											mele	shld	tors	helm				staf					
-thieves	100	1	1	17		13				1	1045	darkening:half-trap-damage		1	1											ring	amul	shld	tors	helm								
-the bear	100	1	1	8		6				1	1046	knock		1	1											miss	staf	mele										
-the bat	100	1	1	6		4				1	1047	manasteal		3	3											mele							staf					
-vampires	100	1	1	6		4				1	1047	manasteal		5	5											mele							staf					
-the leech	100	1	1	6		4				7	1048	lifesteal		3	3											mele							staf					
-blood	100	1	1	6		4				7	1048	lifesteal		5	5											mele							staf					
-piercing	100	1	1	11		8				1	1049	reduce-ac		25	25											miss	mele						staf					
-puncturing	100	1	1	16		12				1	1049	reduce-ac		50	50											miss	mele						staf					
-bashing	100	1	1	21		16				1	1049	reduce-ac		75	75											mele							staf					
-readiness	100	1	1	1		1				1	1050	swing2		10	10											miss	staf	mele										
-swiftness	100	1	1	8		6				1	1050	swing2		20	20											miss	staf	mele										
-speed	100	1	1	19		14				1	1050	swing2		30	30											staf	mele											
-haste	100	1	1	25		18				1	1050	swing2		40	40											staf	mele											
-balance	100	1	1	5		3				1	1051	balance2		10	10											ring	amul	tors	helm									
-stability	100	1	1	9		6				1	1051	balance2		20	20											ring	amul	tors	helm									
-harmony	100	1	1	24		17				4	1051	balance2		30	30											ring	amul	tors	helm									
-blocking	100	1	1	11		8				6	1052	block2		30	30											shld												
-devastation	100	1	1	11		8				1	1053	darkening:devastation		5	5											miss	staf	mele										
-decay	100	1	1	46		38				6	1054	dmg%		150	250	darkening:decay		5	5							miss	staf	mele										
-peril	100	1	1	13		10				1	1055	darkening:peril		1	1											miss	staf	mele										
+quality	100	1	1	2		0				8	1021	dmg-min		1	2	dmg-max		1	2							miss	staf	mele										
+maiming	100	1	1	7		0				1	1021	dmg-min		3	5	dmg-max		3	5							miss	staf	mele										
+slaying	100	1	1	15		0				6	1021	dmg-min		6	8	dmg-max		6	8							mele							staf					
+gore	100	1	1	25		0				5	1021	dmg-min		9	12	dmg-max		9	12							mele							staf					
+carnage	100	1	1	35		0				5	1021	dmg-min		13	16	dmg-max		13	16							mele							staf					
+slaughter	100	1	1	60		0				4	1021	dmg-min		17	20	dmg-max		17	20							mele							staf					
+pain	100	1	0	4		0				1	1022	red-dmg		-4	-2											ring	amul	shld	tors	helm								
+tears	100	1	0	2		0				1	1022	red-dmg		-1	-1											ring	amul	shld	tors	helm								
+health	100	1	1	2		0				1	1023	red-dmg		1	1											ring	amul	shld	tors	helm								
+protection	100	1	1	6		0				1	1023	red-dmg		2	2											shld	tors	helm										
+absorption	100	1	1	12		0				1	1023	red-dmg		3	3											shld	tors	helm										
+deflection	100	1	1	20		0				1	1023	red-dmg		4	4											tors	helm											
+osmosis	100	1	1	50		0				4	1023	red-dmg		5	6											tors	helm											
+frailty	100	1	0	3		0				1	1024	str		-10	-6											ring	amul	miss	mele	shld	tors	helm	staf					
+weakness	100	1	0	1		0				1	1024	str		-5	-1											ring	amul	miss	staf	mele	shld	tors						
+strength	100	1	1	1		0				1	1025	str		1	5											ring	amul	miss	staf	mele	shld	tors						
+might	100	1	1	5		0				1	1025	str		6	10											ring	amul	miss	mele	shld	tors	helm	staf					
+power	100	1	1	11		0				1	1025	str		11	15											ring	amul	miss	mele	shld	tors	helm	staf					
+giants	100	1	1	17		0				1	1025	str		16	20											ring	amul	miss	mele	tors	helm		staf					
+titans	100	1	1	23		0				3	1025	str		21	30											ring	amul	mele					staf					
+paralysis	100	1	0	3		0				1	1026	dex		-10	-6											ring	amul	miss	mele	shld	tors	helm	staf					
+atrophy	100	1	0	1		0				1	1026	dex		-5	-1											ring	amul	miss	staf	mele	shld	tors						
+dexterity	100	1	1	1		0				1	1027	dex		1	5											ring	amul	miss	staf	mele	shld	tors						
+skill	100	1	1	5		0				1	1027	dex		6	10											ring	amul	miss	mele	shld	tors	helm	staf					
+accuracy	100	1	1	11		0				1	1027	dex		11	15											ring	amul	miss	mele	shld	tors	helm	staf					
+precision	100	1	1	17		0				1	1027	dex		16	20											ring	amul	miss	mele	tors	helm		staf					
+perfection	100	1	1	23		0				3	1027	dex		21	30											ring	amul	miss										
+the fool	100	1	0	3		0				1	1028	enr		-10	-6											ring	amul	miss	staf	mele	shld	tors						
+dyslexia	100	1	0	1		0				1	1028	enr		-5	-1											ring	amul	miss	staf	mele	shld	tors						
+magic	100	1	1	1		0				4	1029	enr		1	5											ring	amul	miss	staf	mele	shld	tors						
+the mind	100	1	1	5		0				3	1029	enr		6	10											ring	amul	miss	staf	mele	shld	tors						
+brilliance	100	1	1	11		0				3	1029	enr		11	15											ring	amul	miss	staf	mele	shld	tors						
+sorcery	100	1	1	17		0				3	1029	enr		16	20											ring	amul	miss	staf	mele	tors	helm						
+wizardry	100	1	1	23		0				3	1029	enr		21	30											ring	amul	staf										
+illness	100	1	0	3		0				1	1030	vit		-10	-6											ring	amul	miss	staf	mele	shld	tors						
+disease	100	1	0	1		0				1	1030	vit		-5	-1											ring	amul	miss	staf	mele	shld	tors						
+vitality	100	1	1	1		0				1	1031	vit		1	5											ring	amul	miss	staf	mele	shld	tors						
+zest	100	1	1	5		0				1	1031	vit		6	10											ring	amul	miss	mele	shld	tors	helm	staf					
+vim	100	1	1	11		0				1	1031	vit		11	15											ring	amul	miss	mele	shld	tors	helm	staf					
+vigor	100	1	1	17		0				1	1031	vit		16	20											ring	amul	miss	mele	tors	helm		staf					
+life	100	1	1	23		0				3	1031	vit		21	30											ring	amul											
+trouble	100	1	0	12		0				1	1032	all-stats		-10	-6											ring	amul	miss	staf	mele	shld	tors						
+the pit	100	1	0	5		0				1	1032	all-stats		-5	-1											ring	amul	miss	staf	mele	shld	tors						
+the sky	100	1	1	5		0				1	1033	all-stats		1	3											ring	amul	miss	staf	mele	shld	tors						
+the moon	100	1	1	11		0				1	1033	all-stats		4	7											ring	amul	miss	staf	mele	shld	tors						
+the stars	100	1	1	17		0				1	1033	all-stats		8	11											ring	amul	miss	mele	tors	helm		staf					
+the heavens	100	1	1	25		0				3	1033	all-stats		12	15											ring	amul	miss	mele				staf					
+the zodiac	100	1	1	30		0				3	1033	all-stats		15	19											ring	amul											
+the vulture	100	1	0	4		0				1	1034	hp		-25	-11											ring	amul	shld	tors	helm								
+the jackal	100	1	0	1		0				1	1034	hp		-10	-1											ring	amul	shld	tors	helm								
+the fox	100	1	1	1		0				1	1035	hp		10	15											ring	amul	shld	tors	helm								
+the jaguar	100	1	1	5		0				1	1035	hp		16	20											ring	amul	shld	tors	helm								
+the eagle	100	1	1	9		0				1	1035	hp		21	30											ring	amul	shld	tors	helm								
+the wolf	100	1	1	15		0				1	1035	hp		30	40											ring	amul	shld	tors	helm								
+the tiger	100	1	1	21		0				1	1035	hp		41	50											ring	amul	shld	tors	helm								
+the lion	100	1	1	27		0				1	1035	hp		51	60											ring	amul	tors	helm									
+the mammoth	100	1	1	35		0				3	1035	hp		61	80											tors	helm											
+the whale	100	1	1	60		0				3	1035	hp		81	100											tors	helm											
+fragility	100	1	0	3		0				1	1036	dur%		-100	-100											mele	shld	tors	helm				staf					
+brittleness	100	1	0	1		0				1	1036	dur%		-75	-26											mele	shld	tors	helm				staf					
+sturdiness	100	1	1	1		0				1	1037	dur%		26	75											staf	mele	shld	tors	helm								
+craftsmanship	100	1	1	6		0				1	1037	dur%		51	100											staf	mele	shld	tors	helm								
+structure	100	1	1	12		0				1	1037	dur%		101	200											staf	mele	shld	tors	helm								
+the ages	100	1	1	25		0				1	1038	indestruct		1	1											staf	mele	shld	tors	helm								
+the dark	100	1	0	6		0				1	1039	light		-4	-4											ring	amul	mele	tors	helm			staf					
+the night	100	1	0	3		0				1	1039	light		-2	-2											ring	amul	mele	tors	helm			staf					
+light	100	1	1	4		0				1	1040	light		2	2											ring	amul	mele	tors	helm			staf					
+radiance	100	1	1	8		0				1	1040	light		4	4											ring	amul	mele	tors	helm			staf					
+darkening:flame	100	1	1	1		0				4	1041	dmg-fire		1	3											miss												
+darkening:fire	100	1	1	11		0				4	1041	dmg-fire		1	6											miss												
+burning	100	1	1	35		0				4	1041	dmg-fire		1	16											miss												
+shock	100	1	1	13		0				4	1042	dmg-ltng		1	6											miss												
+lightning	100	1	1	21		0				4	1042	dmg-ltng		1	10											miss												
+thunder	100	1	1	60		0				4	1042	dmg-ltng		1	20											miss												
+many	100	1	1	3		0				1	1037	dur%		100	100											miss												
+plenty	100	1	1	7		0				1	1037	dur%		200	200											miss												
+thorns	100	1	1	1		0				1	1043	thorns		1	3											shld	tors	helm										
+corruption	100	1	0	5		0				1	1044	darkening:no-mana		1	1											mele	shld	tors	helm				staf					
+thieves	100	1	1	11		0				1	1045	darkening:half-trap-damage		1	1											ring	amul	shld	tors	helm								
+the bear	100	1	1	5		0				1	1046	knock		1	1											miss	staf	mele										
+the bat	100	1	1	8		0				1	1047	manasteal		3	3											mele							staf					
+vampires	100	1	1	19		0				1	1047	manasteal		5	5											mele							staf					
+the leech	100	1	1	8		0				7	1048	lifesteal		3	3											mele							staf					
+blood	100	1	1	19		0				7	1048	lifesteal		5	5											mele							staf					
+piercing	100	1	1	1		0				1	1049	reduce-ac		25	25											miss	mele						staf					
+puncturing	100	1	1	9		0				1	1049	reduce-ac		50	50											miss	mele						staf					
+bashing	100	1	1	17		0				1	1049	reduce-ac		75	75											mele							staf					
+readiness	100	1	1	1		0				1	1050	swing2		10	10											miss	staf	mele										
+swiftness	100	1	1	10		0				1	1050	swing2		20	20											miss	staf	mele										
+speed	100	1	1	19		0				1	1050	swing2		30	30											staf	mele											
+haste	100	1	1	27		0				1	1050	swing2		40	40											staf	mele											
+balance	100	1	1	1		0				1	1051	balance2		10	10											ring	amul	tors	helm									
+stability	100	1	1	10		0				1	1051	balance2		20	20											ring	amul	tors	helm									
+harmony	100	1	1	20		0				4	1051	balance2		30	30											ring	amul	tors	helm									
+blocking	100	1	1	5		0				6	1052	block2		30	30											shld												
+devastation	100	1	1	1		0				1	1053	darkening:devastation		5	5											miss	staf	mele										
+decay	100	1	1	1		0				6	1054	dmg%		150	250	darkening:decay		5	5							miss	staf	mele										
+peril	100	1	1	5		0				1	1055	darkening:peril		1	1											miss	staf	mele										
