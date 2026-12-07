@@ -17,7 +17,7 @@ places come after Diablo II's 136 levels, in the manifest's order: 137 is Old Tr
 
 | Level | Diablo dungeon level | `-testlevel` | Seen in game |
 |---|---|---|---|
-| Old Tristram (the town) | 0 | 137 | 2026-12-07: the town's tiles; its exit to Cathedral 1 opens; three red portals stand side by side in the first view (the way back and the Hive's and Crypt's entrances, Hellfire's entrances in the world: to look at); townsfolk and shops not checked yet |
+| Old Tristram (the town) | 0 | 137 | 2026-12-07: the town's tiles; its exit to Cathedral 1 opens; three red portals stand side by side in the first view: the Hive's and the Crypt's ways in, which the engine opens on arrival with no condition (Hellfire opens the Hive with the Farmer's rune bomb or the Jersey quest, the Crypt with the Cathedral map or once Crypt 1 is visited: they wait on quests, D8), and most likely the way back; townsfolk and shops not checked yet |
 | Cathedral 1 | 1 | 138 | 2026-12-07: the level is made (112 x 112 squares, 2 exits) with the Cathedral's tiles; 106 monsters placed; a level-1 Warrior was killed by a Skeleton Captain within 30 seconds |
 | Cathedral 2 | 2 | 139 | 2026-12-07: made (112 x 112, 2 exits, linked to 138 and 140); 103 monsters; types Skeleton Captain, Plague Eater, Devil Kin (two kinds), Ghoul, Corpse Captain |
 | Cathedral 3 | 3 | 140 | 2026-12-07: made (2 exits, linked to 139 and 141); 143 monsters; types Black Death, Horror, Devil Kin, Burning Dead, Carver, Plague Eater; Cathedral tiles |
@@ -40,8 +40,8 @@ places come after Diablo II's 136 levels, in the manifest's order: 137 is Old Tr
 | Hive 4 | 20 | 157 | 2026-12-07: made (1 exit, linked to 156); 87 monsters; types Hell Bug, Venomtail, Necromorb, Lashworm, Spider Lord. The game stopped on arrival ("Unrecoverable internal error ... at (1420)"): the Necromorb's explosion, Diablo's ex_red3, has a frame 289 wide, and Diablo II's sprites stop at 256. Fixed 2026-12-07 (tools/missile_pack.py fits such frames; ex_blu3 too): the level plays, its Necromorbs firing |
 | Crypt 1 | 21 | 158 | 2026-12-07: made (2 exits: down to 159; the second, the way up, closed as level 0 is not a Darkening place: the Crypt is entered from Old Tristram's portal); 113 monsters; types Tomb Rat, Skullwing, Firebat |
 | Crypt 2 | 22 | 159 | 2026-12-07: made (2 exits, linked to 158 and 160); 113 monsters; types Tomb Rat, Lich, Satyr Lord, Devil Kin Brute, Firebat |
-| Crypt 3 | 23 | 160 | 2026-12-07: made (2 exits); types Flesh Thing, Crypt Demon, Arch Lich, Reaper. **The game stops** on arrival, twice, as Crypt 4 is filled beside it: a monster placed outside its room (UnitRoom.cpp line 46, from D2GAME_PopulateModRoom and D2GAME_SpawnMonster) |
-| Crypt 4 | 24 | 161 | 2026-12-07: made (1 exit) when Crypt 3 is entered; 111 monsters; types Arch Lich, Na-Krul, Hellbat, Flesh Thing; not seen in game (Crypt 3 stops first) |
+| Crypt 3 | 23 | 160 | 2026-12-07: made (2 exits); types Flesh Thing, Crypt Demon, Arch Lich, Reaper. The game stopped on arrival as Crypt 4 was filled beside it (UnitRoom.cpp line 46): Crypt 4 lay past subtile X 65535, and a unit's position is kept in 16 bits. Fixed 2026-12-07 (tools/d1_levels.py lays the places out in rows): it plays |
+| Crypt 4 | 24 | 161 | 2026-12-07: made (1 exit) when Crypt 3 is entered; 111 monsters; types Arch Lich, Na-Krul, Hellbat, Flesh Thing; plays (2026-12-07, after the fix above): Crypt tiles, its monsters |
 
 ## Quests
 
