@@ -125,6 +125,12 @@ Each is 1 book level in the table.
 - Diablo's two rules in `GetBookSpell` (single player gets no Resurrect or Heal Other books) need checking once the
   list is right.
 
+**Done (2026-12-07):** `tools/d1_book_list.py` rewrites `books.txt` from Hellfire's `spelldata`: the 32 book spells
+exactly (the 17 above added; Blood Boil, Blood Ritual and Invisibility gone), each at Diablo's book level and cost,
+dropping from monster level 2 x its book level. The native drop gives a dropped book its spell as Diablo's
+`GetBookSpell` picks it (single player: no Resurrect or Heal Other book, as in Diablo). Still to check in game:
+Warp, Reflect and Berserk (2.2), and the new books' suffixes once the pack is rebuilt.
+
 **The work:**
 - A 1.0 book list in `books.txt`: Diablo's and Hellfire's book spells exactly, at Diablo's book levels.
 - The missing rows' models already cast (the D7 sweep cast Healing, Heal Other, Holy Bolt, Flash, Stone Curse,
