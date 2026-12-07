@@ -43,16 +43,18 @@ def encode_rows(width, height, rows):
 
 
 def write(directions, offset=lambda w, h: (-(w // 2), 0)):
-    """directions: list (one per direction) of lists of frames. offset(w, h) -> (x, y) for each frame."""
+    """directions: list (one per direction) of lists of frames. offset(w, h) -> (x, y) for each frame; a frame
+    given as (w, h, rows, ox, oy), as read() returns them, keeps its own offsets."""
     nd = len(directions)
     nf = max(len(d) for d in directions)
     head = struct.pack('<3i', 6, 1, 0) + TERM + struct.pack('<2i', nd, nf)
     blocks = []
     for d in directions:
         for i in range(nf):
-            w, h, rows = d[i] if i < len(d) else (1, 1, [[None]])
+            frame = d[i] if i < len(d) else (1, 1, [[None]])
+            w, h, rows = frame[:3]
             data = encode_rows(w, h, rows)
-            ox, oy = offset(w, h)
+            ox, oy = frame[3:5] if len(frame) >= 5 else offset(w, h)
             blocks.append(struct.pack('<8i', 0, w, h, ox, oy, 0, 0, len(data)) + data + TERM[:3])
     ptrs = []
     pos = len(head) + 4 * len(blocks)

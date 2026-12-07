@@ -26,6 +26,7 @@ as a chain of segments, acid's puddle, Diablo's and Lazarus's spells) come with 
 import math
 import os
 import struct
+import dc6   # noqa: E402  (tools/, as the scripts that import this one have it on the path)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -134,6 +135,38 @@ def frames_of(ps, art_dir, key, table):
     return len(per_dir), files
 
 
+MAX_FRAME = 256   # Diablo II's sprite cache stops the game on a frame wider or taller (D2CMP SpriteCache.cpp, 0x58C)
+
+
+def fit_frames(path, report):
+    """Diablo's widest explosions (ex_red3, ex_blu3: 289 and 281 wide) don't fit Diablo II's frames: each wider one
+    loses its transparent edge columns, then, if still too wide, the same from both sides; its x offset moves with
+    its left edge, so the picture stays where it was. -> the number of frames changed."""
+    dirs = dc6.read(open(path, "rb").read())
+    changed = 0
+    out_dirs = []
+    for frames in dirs:
+        out = []
+        for w, h, rows, ox, oy in frames:
+            if w > MAX_FRAME:
+                used = [x for x in range(w) if any(r[x] is not None for r in rows)]
+                left, right = (used[0], used[-1] + 1) if used else (0, 1)
+                if right - left > MAX_FRAME:
+                    cut = right - left - MAX_FRAME
+                    left += cut // 2
+                    right -= cut - cut // 2
+                rows = [r[left:right] for r in rows]
+                w, ox = right - left, ox + left
+                changed += 1
+            out.append((w, h, rows, ox, oy))
+        out_dirs.append(out)
+    if changed:
+        with open(path, "wb") as fh:
+            fh.write(dc6.write(out_dirs))
+        report.append("missiles: %s: %d frame(s) wider than %d fitted" % (os.path.basename(path), changed, MAX_FRAME))
+    return changed
+
+
 def main(ps, art, out, d2_missiles, table, report):
     """ps: player_sprites; art: the pack's converted art; d2_missiles: the player's missiles.txt text. Writes the
     art; -> (missiles.txt header, rows)."""
@@ -153,6 +186,7 @@ def main(ps, art, out, d2_missiles, table, report):
         path = os.path.join(out, "data", "global", "missiles", "darkening", key + ".dc6")
         os.makedirs(os.path.dirname(path), exist_ok=True)
         ps.write_dc6(path, nd, files)
+        fit_frames(path, report)
         made[key] = (nd, len(files[0]))
     out_rows = []
 
