@@ -1,4 +1,8 @@
-# Plan: Diablo's character sheet as the four classes' character panel (1.0)
+# Diablo's character sheet as the four classes' character panel (1.0)
+
+Built 2026-12-07: Iblis-Engine 0068 (#232) and tools/engine_pack.py (art `Darkening\\CharSheet`, `Darkening\\CharButtons`).
+What follows was the plan; as built, Diablo II's own boxes above and below the 352-high sheet are blanked, and the
+damage is the right hand's, drawn by its skill's own damage function.
 
 Owner direction, 2026-12-06: use Diablo's own menus for the Darkening's four classes. The skill panel already is
 Diablo's spellbook (Iblis Engine 0063/0064). The character panel (C) follows the same way.
