@@ -200,8 +200,8 @@ The rest is to build.
   (the Warrior's, Rogue's or Sorcerer's, by the 2026-12-01 mapping), with Diablo's layout. No close button, the gold
   on the panel's stone (0088). Seen in Old Tristram: the Darkening Warrior (an item equipped and moved), a Diablo II
   Barbarian on the Warrior's panel with his shield and axe in the classic hand slots, the Darkening Monk on the
-  Sorcerer's panel. Still to see: the Rogue's panel. Found on the way: the Monk's life flask on Diablo's control panel
-  showed empty while he stood alive (2026-12-07, profile darkening); to check against his life on the sheet.
+  Sorcerer's panel. Still to see: the Rogue's panel. The Monk's empty life flask (seen 2026-12-07) is right: his
+  save has 0 of 47 life (the sheet shows the 0 in red) though he stands; the save, not the flask.
   Found on the way: Diablo drinks a potion at full life (the potion is spent); Diablo II's healing spell declines
   it. To settle with the items (3.3).
 - **The screens:**
@@ -284,7 +284,7 @@ as Hellfire) with Hellfire's code (`InitMonster`, `PlaceUniqueMonst`).
 | An immune monster takes | nothing: 100 % | 100 %, 110 % and 125 % |
 | For 1.0 | | 75 % and 100 %, by Diablo's flags (Hell's own flags in Hell) |
 
-### 3.3 Items on Diablo II's levels and tiers (step 1 of 3 done 2026-12-07)
+### 3.3 Items on Diablo II's levels and tiers (steps 1 and 2 of 3 done 2026-12-07)
 
 `rules/items.json`:
 - puts the item levels on the same Diablo II level map;
@@ -309,8 +309,12 @@ decides whether 1.0 keeps them.
 
   Diablo's Magic requirements on the Short Staff of Mana, the spell scrolls and the runes are listed by the tool,
   for the engine's `item.requirement`.
-- **Step 2, the affixes and uniques:** Diablo's levels for each affix (`PL_Prefix`/`PL_Suffix` `PLMinLvl`) and
-  unique (`UIMinLvl`), and no level requirements.
+- **Step 2, the affixes and uniques (done 2026-12-07):** `tools/d1_affix_numbers.py` gives each affix Diablo's
+  level (`PL_Prefix`/`PL_Suffix` `PLMinLvl`) and each unique Diablo's (`UIMinLvl`), with no level requirements, from
+  the `d1Level` column of the side tables (checked against Devilution: every level Diablo has agrees). The
+  Darkening's own uniques and renamed suffixes keep the level the Darkening gave them; two uniques without one are
+  left as they were. Diablo's lower bound (an affix rolls between half the item's level and the level) is the drop's
+  own rule, step 3.
 - **Step 3, the drop itself:** native code, because Diablo's rules don't fit Diablo II's treasure classes.
 
   | Diablo's rule | Where in Diablo's code |
