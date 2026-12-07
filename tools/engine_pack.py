@@ -272,7 +272,10 @@ def spell_icons(a, excel, art_root, mtable, skh, skr, sdh, sdr, report):
     # II's palette
     book = os.path.join(a.out, "data", "global", "ui", "Darkening")
     os.makedirs(book, exist_ok=True)
-    for src, name in (("spellbk", "SpellBook"), ("spellbkb", "SpellBookTabs")):
+    # and Diablo's character sheet with its attribute buttons (manifest "characterPanel": "diablo", art "charSheet",
+    # "charButtons"; Iblis-Engine 0068)
+    for src, name in (("spellbk", "SpellBook"), ("spellbkb", "SpellBookTabs"), ("char", "CharSheet"),
+                      ("charbut", "CharButtons")):
         fr = [(f[0], f[1], [[None if v is None else mtable[v] for v in row] for row in f[2]])
               for f in dc6.read(open(os.path.join(art_root, "data", src + ".dc6"), "rb").read())[0]]
         with open(os.path.join(book, name + ".dc6"), "wb") as fh:
@@ -438,8 +441,10 @@ def main():
             c.setdefault("art", {})["skillIcons"] = SKILL_ICONS
             c["skillPanel"] = "spellbook"   # Iblis-Engine: the skill panel shows the spells the player has
             c["ownSkill"] = "darkening:" + OWN_SKILL[d["name"]]   # Iblis-Engine 0067: first in the book, for this class
+            c["characterPanel"] = "diablo"   # Iblis-Engine 0068: Diablo's character sheet
             c["art"].update({"spellBook": "Darkening\\SpellBook", "spellBookTabs": "Darkening\\SpellBookTabs",
-                             "spellBookIcons": "Darkening\\SpellBookIcons"})
+                             "spellBookIcons": "Darkening\\SpellBookIcons", "charSheet": "Darkening\\CharSheet",
+                             "charButtons": "Darkening\\CharButtons"})
         classes.append(c)
     order = {n: i for i, n in enumerate(names)}
     classes.sort(key=lambda c: order[c["name"]])
