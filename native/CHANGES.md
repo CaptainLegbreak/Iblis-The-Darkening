@@ -9,7 +9,7 @@ reconstruction of Diablo 1.09 and Hellfire 1.01), Copyright its authors, under t
 - `devilution/defs.h`, `enums.h`, `structs.h`, `LICENSE.md`
 - `devilution/Source/drlg_l1.cpp`, `drlg_l2.cpp`, `drlg_l3.cpp`, `drlg_l4.cpp`, `gendung.cpp`, `monster.cpp`,
   `monstdat.cpp`, `themes.cpp`, `path.cpp`, `itemdat.cpp` (2026-12-07, SHA-256 2ef5ef8f…; read by
-  `tools/d1_item_numbers.py`, not built), and every header of Devilution's `Source/` but `all.h` (declarations
+  `tools/d1_item_numbers.py`, and built since the drop below uses its tables), and every header of Devilution's `Source/` but `all.h` (declarations
   only). The `.cpp` files are byte for byte Devilution's (SHA-256 checked when they were taken).
 
 ## Cut from a Devilution file
@@ -37,4 +37,10 @@ reconstruction of Diablo 1.09 and Hellfire 1.01), Copyright its authors, under t
 - `src/darkening_native.cpp`: what Diablo's game does around the generators for one level (multi.cpp's seeds,
   diablo.cpp's `LoadLvlGFX`, `CreateLevel` and `LoadGameLevel`'s monster steps, engine.cpp's random numbers and `InitLevelType`, copied where they are
   Devilution's), the files read from the Darkening's converted ones, and the Iblis Engine behaviour.
+  Its `darkening.drop` (2026-12-07) is `Source/items.cpp`'s drop, rewritten to answer the engine's request instead
+  of making Diablo's item: `RndItem` and `RndUItem` (the base, or nothing, or gold), `SetupAllItems`'s magic and
+  unique rolls, `CheckUnique` (its bug kept: the last unique of the base is chosen), `GetItemPower`'s affix choice
+  (the names only; the item's powers are the Darkening's rows) and `GetItemAttrs`'s gold, with Hellfire's
+  `items_get_currlevel`. Changed: the RNG's seed is the engine's for the drop; a staff gets no spell yet
+  (`GetStaffSpell` not ported); the single-player unique-once flags (`UniqueItemFlag`) are not kept.
 - `test/`: the check against DevilutionX's level fixtures (README.md).

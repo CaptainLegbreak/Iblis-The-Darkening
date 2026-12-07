@@ -307,6 +307,10 @@ def spell_icons(a, excel, art_root, mtable, skh, skr, sdh, sdr, report):
                 for r in rows]
     tables = os.path.join(a.out, "data", "darkening", "tables")
     os.makedirs(tables, exist_ok=True)
+    # Diablo's item list (AllItemsList, Hellfire) to the Darkening's bases, for the native drop (darkening.drop,
+    # docs/AUDIT.md 3.3 step 3): each base's d1Index in its side table, and its code
+    with open(os.path.join(a.out, "data", "darkening", "item_rows.txt"), "w", encoding="latin-1", newline="") as fh:
+        fh.write(item_rows())
     with open(os.path.join(tables, "inventory_ui.txt"), "w", encoding="latin-1", newline="") as fh:
         fh.write("\n".join(rows))
     with open(os.path.join(book, "SpellBookIcons.dc6"), "wb") as fh:
@@ -333,6 +337,30 @@ def write(path, head, rows):
         w = csv.writer(f, delimiter="\t", lineterminator="\r\n")
         w.writerow(head)
         w.writerows(rows)
+
+
+def item_rows():
+    """d1Index -> code, from mod/excel/weapons, armor and misc and their .darkening.txt side tables (row for row), as
+    "d1Index\tcode" lines under a header. A base's first row is Diablo's own (its exceptional and elite tiers follow
+    with the same d1Index and don't spawn in 1.0), so the first code of each d1Index is taken."""
+    import csv
+    excel = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "mod", "excel")
+    lines, seen = ["d1Index\tcode"], set()
+    for table in ("weapons", "armor", "misc"):
+        rows = list(csv.reader(open(os.path.join(excel, table + ".txt"), encoding="latin-1"), delimiter="\t",
+                               quoting=csv.QUOTE_NONE))
+        side = list(csv.reader(open(os.path.join(excel, table + ".darkening.txt"), encoding="latin-1"), delimiter="\t",
+                               quoting=csv.QUOTE_NONE))
+        ci, di = rows[0].index("code"), side[0].index("d1Index")
+        body = [r for r in rows[1:] if r and r[0]]
+        side_body = [r for r in side[1:] if r and r[0]]
+        if len(body) != len(side_body) or any(a[0] != b[0] for a, b in zip(body, side_body)):
+            sys.exit("%s: its side table's rows don't follow its own" % table)
+        for r, sr in zip(body, side_body):
+            if len(sr) > di and sr[di].isdigit() and sr[di] not in seen:
+                seen.add(sr[di])
+                lines.append("%s\t%s" % (sr[di], r[ci]))
+    return "\n".join(lines) + "\n"
 
 
 def main():
@@ -653,6 +681,9 @@ def main():
         # Diablo's screens where Diablo has one (Iblis-Engine 0075: so far the character sheet)
         for p in places:
             p["ui"] = "diablo"
+            # Diablo's drops in the dungeons (docs/AUDIT.md 3.3 step 3): the native monster.drop behaviour
+            if a.native and not p.get("town"):
+                p["drop"] = "darkening.drop"
         manifest["places"] = places
         if a.layer == "base":
             manifest["uiArt"] = {"charSheet": "Darkening\\CharSheet", "charButtons": "Darkening\\CharButtons",
