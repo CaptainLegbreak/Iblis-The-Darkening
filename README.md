@@ -117,6 +117,14 @@ and the character's class. Read as follows (2026-12-07):
 
 **Diablo II's classes in Diablo II's acts:** Diablo II's, as now.
 
+**The inventory (owner, 2026-12-07):** "let's use that inventory for d2 characters using the d1 HUD". In Tristram,
+Diablo II's classes, like the four, get the expanded classic inventory: Diablo's panel with Diablo II's gloves, boots,
+belt and 2 x 4 hands added (`tools/classic_inventory.py`, `rules/inventory.json`). It has the same 10 x 4 grid as
+Diablo II's. Each class gets one of Diablo's three panels, as decided on 2026-12-01:
+- the Rogue's for the Amazon, the Sorceress and the Assassin;
+- the Sorcerer's for the Monk, the Necromancer, the Druid and the Warlock;
+- the Warrior's for the Warrior, the Barbarian and the Paladin.
+
 This replaces the classic inventory's per-character switches from 2026-12-01 (docs/PIPELINE.md, decision 6). The
 inventory now follows these rules. The work: docs/AUDIT.md, section 2.8.
 
