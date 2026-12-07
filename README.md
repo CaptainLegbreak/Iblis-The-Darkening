@@ -31,7 +31,8 @@ enter Diablo I's world in 1.0 (they just can't read spellbooks). For 1.0:
 - **Skills:** Diablo's way. Any of the Darkening's four classes learns a spell from a book and raises it by reading
   more (only the Warrior, Rogue, Sorcerer and Monk read them; Diablo II's own classes can't, owner, 2026-12-06); each class keeps only
   its own Diablo skill (the Warrior's Repair, the Rogue's Trap Disarm, the Sorcerer's Recharge, the Monk's Search). Each starts
-  with it. Repair and Recharge work as Diablo's: cast, then click the item (Diablo's formulas, by character level:
+  with it. Repair and Recharge work as Diablo's: cast, then click the item (Diablo's formulas, by character level; a repair
+  that wears the item's most durability to 0 destroys it, as Diablo's does:
   `native/src/darkening_spells.cpp`); Trap Disarm is cast at a chest or a door and disarms its trap by Diablo's chance
   (2 x Dexterity - 5 x the dungeon level, in 100). Search (Hellfire's, also a
   level-1 book any of the four may read, in the spellbook's square of Resurrect, which 1.0 doesn't have; the Monk has
