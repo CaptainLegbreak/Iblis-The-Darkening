@@ -197,9 +197,11 @@ The rest is to build.
   automap, game menu and spell list (QUESTS, MAP, MENU, the spell button), and Diablo's monster lines in the text
   area (kills, the type's history).
   The inventory (2026-12-07, Iblis-Engine 0087): in Tristram's places every class's inventory is its classic panel
-  (the Warrior's, Rogue's or Sorcerer's, by the 2026-12-01 mapping), with Diablo's layout. Still to do: Diablo II's
-  close and gold buttons sit below the shorter panel; a Diablo II class in Tristram and the Rogue's and Sorcerer's
-  panels are not yet seen in game.
+  (the Warrior's, Rogue's or Sorcerer's, by the 2026-12-01 mapping), with Diablo's layout. No close button, the gold
+  on the panel's stone (0088). Seen in Old Tristram: the Darkening Warrior (an item equipped and moved), a Diablo II
+  Barbarian on the Warrior's panel with his shield and axe in the classic hand slots, the Darkening Monk on the
+  Sorcerer's panel. Still to see: the Rogue's panel. Found on the way: the Monk's life flask on Diablo's control panel
+  showed empty while he stood alive (2026-12-07, profile darkening); to check against his life on the sheet.
   Found on the way: Diablo drinks a potion at full life (the potion is spent); Diablo II's healing spell declines
   it. To settle with the items (3.3).
 - **The screens:**
