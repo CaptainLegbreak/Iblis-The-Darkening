@@ -404,6 +404,14 @@ static const char *MonsterRow(int nType, const char *szName)
 	};
 	if (nType >= 0 && nType < nRows && Base(aNames[nType]) == szName)
 		return aIds[nType].c_str();
+	/* a unique (nType -1) takes the last row of its name: the uniques' rows follow the monster types', so "The
+	 * Butcher" the unique (level 6, as Diablo's PlaceUniqueMonst makes him) is "The Butcher (2)", not his type's row */
+	if (nType < 0) {
+		for (int i = nRows - 1; i >= 0; i--)
+			if (Base(aNames[i]) == szName)
+				return aIds[i].c_str();
+		return NULL;
+	}
 	for (int i = 0; i < nRows; i++)
 		if (Base(aNames[i]) == szName)
 			return aIds[i].c_str();
