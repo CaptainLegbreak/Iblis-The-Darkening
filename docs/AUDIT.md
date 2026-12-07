@@ -76,6 +76,15 @@ So a Darkening level has no objects and no items on the floor. That leaves out:
 - `rules/objects.json` already maps the 91 object rows to Diablo II models, but the pack doesn't install them:
   there is no `objects.patch.txt`.
 
+**The steps (2026-12-07):**
+1. Done: a populate behaviour can place objects (Iblis-Engine 0099: an entry `"object:<objects.txt Name>"`). Seen
+   with Diablo II's barrel in Cathedral 1.
+2. The pack installs the Darkening's object rows (`objects.patch.txt` from `rules/objects.json`'s models).
+3. The native code ports `InitObjects` and the theme rooms' `AddObject`, writing objects into the populate plan.
+4. Operating each kind: Diablo II's own where one does the same (chest, barrel, door), native code for the rest
+   (Diablo's shrines, the trapped chests, the quest objects).
+5. `InitItems`: the items Diablo leaves on the floor.
+
 ### 2.2 Quests, talk and shops (engine D8, D9)
 
 Already tracked in Iblis-Engine docs/QUESTS.md (Q2 to Q6) and in HANDOFF.md. Without them none of these happen:
