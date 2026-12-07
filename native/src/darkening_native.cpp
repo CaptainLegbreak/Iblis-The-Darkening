@@ -772,7 +772,8 @@ static const char *const kAiNames[] = {
  * The rolls use the engine's seed for the drop with Diablo's generator. Each item goes to the engine by the
  * Darkening's rows: the base by data/darkening/item_rows.txt (AllItemsList index -> code, tools/engine_pack.py), the
  * affixes by Diablo's names (the two fire-arrow suffixes as the Darkening renamed them), a unique by its name.
- * Not yet: a staff's spell (Hellfire gives every dropped staff one, GetStaffSpell): a staff drops plain. */
+ * A staff (GetStaffSpell, GetStaffPower): its spell as a charged skill (the Darkening's darkening:<spell>, level 1,
+ * Diablo's charges between the spell's staff minimum and maximum; Iblis-Engine 0090), now and then a prefix. */
 static const char *ItemCode(int nIndex)
 {
 	static std::map<int, std::string> *pCodes;
@@ -1005,6 +1006,7 @@ static int Drop(IblisMonsterDrop *pDrop)
 		}
 	}
 	/* GetItemBonus */
+	int nlist[256];
 	int nPlt = 0;
 	switch (tItem.itype) {
 	case ITYPE_SWORD: case ITYPE_AXE: case ITYPE_MACE: nPlt = PLT_WEAP; break;
@@ -1012,7 +1014,52 @@ static int Drop(IblisMonsterDrop *pDrop)
 	case ITYPE_SHIELD: nPlt = PLT_SHLD; break;
 	case ITYPE_LARMOR: case ITYPE_HELM: case ITYPE_MARMOR: case ITYPE_HARMOR: nPlt = PLT_ARMO; break;
 	case ITYPE_RING: case ITYPE_AMULET: nPlt = PLT_MISC; break;
-	case ITYPE_STAFF: return 1;   // not yet: Hellfire's staff spell (above)
+	case ITYPE_STAFF: {   /* GetStaffSpell (Hellfire: always a spell) and GetStaffPower */
+#ifndef HELLFIRE
+		if (random_(17, 4) == 0) {
+			if (DropPower(PLT_STAFF, iblvl >> 1, iblvl, bGood, &pDrop->szPrefix, &pDrop->szSuffix))
+				pDrop->nQuality = IBLIS_QUALITY_MAGIC;
+			return 1;
+		}
+#endif
+		int l = iblvl >> 1;
+		if (l == 0)
+			l = 1;
+		int rv = random_(18, MAX_SPELLS) + 1, s = SPL_FIREBOLT, bs = SPL_FIREBOLT;
+		while (rv > 0) {
+			if (spelldata[s].sStaffLvl != -1 && l >= spelldata[s].sStaffLvl) {
+				rv--;
+				bs = s;
+			}
+			s++;
+			if (s == SPL_RESURRECT)
+				s++;
+			if (s == SPL_HEALOTHER)
+				s++;
+			if (s == MAX_SPELLS)
+				s = SPL_FIREBOLT;
+		}
+		const int minc = spelldata[bs].sStaffMin;
+		const int maxc = spelldata[bs].sStaffMax - minc + 1;
+		static char szSkill[64];   // the drop is read before the next one is asked
+		snprintf(szSkill, sizeof(szSkill), "darkening:%s", spelldata[bs].sNameText);
+		pDrop->szChargedSkill = szSkill;
+		pDrop->nChargedLevel = 1;   // Diablo casts a staff's spell at the player's own level in it; Diablo II's charges need one
+		pDrop->nCharges = minc + random_(19, maxc);
+		pDrop->nQuality = IBLIS_QUALITY_MAGIC;
+		if (random_(15, 10) == 0 || bGood) {   /* GetStaffPower: a prefix now and then */
+			int nl = 0;
+			for (int j = 0; PL_Prefix[j].PLPower != IPL_INVALID && nl < 255; j++)
+				if ((PL_Prefix[j].PLIType & PLT_STAFF) && PL_Prefix[j].PLMinLvl <= iblvl && (!bGood || PL_Prefix[j].PLOk)) {
+					nlist[nl++] = j;
+					if (PL_Prefix[j].PLDouble && nl < 256)
+						nlist[nl++] = j;
+				}
+			if (nl != 0)
+				pDrop->szPrefix = PL_Prefix[nlist[random_(16, nl)]].PLName;
+		}
+		return 1;
+	}
 	}
 	if (nPlt && DropPower(nPlt, (iblvl >> 1) > 25 ? 25 : (iblvl >> 1), iblvl, bGood, &pDrop->szPrefix, &pDrop->szSuffix))
 		pDrop->nQuality = IBLIS_QUALITY_MAGIC;
