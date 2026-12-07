@@ -11,6 +11,7 @@
 # D2PAL  Diablo II's data/global/palette/act1/pal.dat, from the player's own MPQs
 # GAME   the Diablo II folder the engine runs in (its Patch_D2.mpq is read for Diablo II's tables)
 # KEYS   optional: a JSON {table: [key column, [keys]]} of Diablo II's own rows, to check new keys against
+#        (without it they are read from GAME's MPQs)
 set -e
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 : "${ART:?set ART to the tools/build.py pack}" "${D2PAL:?set D2PAL to act1 pal.dat}" "${GAME:?set GAME to the Diablo II folder}"

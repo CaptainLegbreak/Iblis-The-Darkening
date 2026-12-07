@@ -161,8 +161,9 @@ Leave out the Hellfire archives if you don't have Hellfire. Pillow is needed.
 
 `tools/engine_pack.py` writes the mod as Iblis Engine loads it (Iblis-Engine `docs/MODDING.md`): `manifest.json`
 with the four classes, patch tables (`patches/base/`), `strings/darkening.json`, and `deferred.txt` listing the
-rows that wait on a step of the engine framework (Iblis-Engine `docs/DARKENING.md`). `--d2-keys` checks that every
-row is new to Diablo II's tables; `--art` copies the art and sound a `build.py` pack holds.
+rows that wait on a step of the engine framework (Iblis-Engine `docs/DARKENING.md`). Every row is checked to be new to
+Diablo II's tables: their keys are read from the player's Patch_D2.mpq, d2exp.mpq and d2data.mpq (`--d2-data`), or
+given with `--d2-keys`; `--art` copies the art and sound a `build.py` pack holds.
 `tools/install_pack.sh` builds it and installs it into a game folder's `Mods/iblis-darkening` (docs/HANDOFF.md,
 "Building"). Where the work stands and what's next: docs/HANDOFF.md.
 With the pack's player art (from `--art`, or `--plrgfx`) the four classes become whole-sprite players drawn from

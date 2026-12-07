@@ -331,6 +331,28 @@ def read(path):
         return head, [row + [""] * (len(head) - len(row)) for row in r]
 
 
+def read_text(text):
+    r = csv.reader(text.splitlines(), delimiter="\t")
+    head = next(r)
+    return head, [row for row in r if row and row[0]]
+
+
+def read_first(archs, name):
+    """the file from the first archive that has it, in the game's order (Patch_D2.mpq, d2exp.mpq, d2data.mpq)"""
+    for arch in archs:
+        try:
+            return arch.read(name)
+        except KeyError:
+            pass
+    raise KeyError(name)
+
+
+# Diablo II's tables whose keys the Darkening's rows must not reuse, and their key column
+D2_KEY_COLUMNS = {"playerclass": "Player Class", "charstats": "class", "weapons": "code", "armor": "code",
+                  "misc": "code", "magicprefix": "Name", "magicsuffix": "Name", "automagic": "Name",
+                  "uniqueitems": "index", "sounds": "Sound", "treasureclassex": "Treasure Class", "plrtype": "Name"}
+
+
 def write(path, head, rows):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="") as f:
@@ -387,6 +409,14 @@ def main():
     if a.d2_keys:
         for t, (col, keys) in json.load(open(a.d2_keys, encoding="utf-8")).items():
             d2keys[t] = {k.lower() for k in keys if k}
+    elif a.d2_data:
+        # without --d2-keys, Diablo II's own keys come from the player's Patch_D2.mpq, so the check is never skipped
+        # (without it, a Diablo affix named as one of Diablo II's would replace that row instead of adding one)
+        from mpq import MPQ
+        archs = [MPQ(os.path.join(a.d2_data, n)) for n in ("Patch_D2.mpq", "d2exp.mpq", "d2data.mpq")]
+        for t, col in D2_KEY_COLUMNS.items():
+            head, rows = read_text(read_first(archs, "data\\global\\excel\\%s.txt" % t).decode("latin-1"))
+            d2keys[t] = {r[head.index(col)].lower() for r in rows if len(r) > head.index(col) and r[head.index(col)]}
     if os.path.isdir(a.out):
         shutil.rmtree(a.out)
     strings, deferred, report = {}, [], []
