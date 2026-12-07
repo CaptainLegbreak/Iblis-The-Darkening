@@ -563,6 +563,7 @@ int StaffRecharge(const IblisSkillCast *pCast)
 	return bDone;
 }
 
+int BookNeed(const char *szSkill, int nLevel);
 int ReadBook(const IblisItemUse *pUse)
 {
 	static const char *const kReaders[] = { "dwr", "drg", "dsr", "dmk" };
@@ -576,9 +577,7 @@ int ReadBook(const IblisItemUse *pUse)
 		return 2;
 	/* Diablo's requirement grows a fifth for each level the reader has (CalcPlrBookVals), to at most 255 */
 	if (pUse->nSize >= (int)sizeof(IblisItemUse) && gpSpells->nSize >= (int)sizeof(IblisEngine)) {
-		int nNeed = BookMagic(pUse->szSkill);
-		for (int i = 0; i < nLevel && nNeed < 255; ++i)
-			nNeed = nNeed + 20 * nNeed / 100 > 255 ? 255 : nNeed + 20 * nNeed / 100;
+		const int nNeed = BookNeed(pUse->szSkill, nLevel);
 		const int nMagic = gpSpells->ItemUserStat(1);   /* energy: the Darkening classes' Magic */
 		if (nMagic < nNeed) {
 			char szLine[120];
@@ -595,6 +594,47 @@ int ReadBook(const IblisItemUse *pUse)
 	    pUse->nItemLevel, pUse->nSkillId, nLevel + 1);
 	gpSpells->Log(szLine);
 	return 1;
+}
+
+/* the Magic a book asks of its reader now: Diablo's sMinInt, grown a fifth for each level the reader has (CalcPlrBookVals),
+ * to at most 255 */
+int BookNeed(const char *szSkill, int nLevel)
+{
+	int nNeed = BookMagic(szSkill);
+	for (int i = 0; i < nLevel && nNeed < 255; ++i)
+		nNeed = nNeed + 20 * nNeed / 100 > 255 ? 255 : nNeed + 20 * nNeed / 100;
+	return nNeed;
+}
+
+/* "Required Magic" on a book's tooltip (Diablo's "Required: N Mag"), red when the reader's Magic is below it: the
+ * item.requirement behaviour (Iblis Engine 0066). Only for the four readers; a spell at 15 asks nothing */
+int BookRequirement(IblisItemRequirement *pReq)
+{
+	static const char *const kReaders[] = { "dwr", "drg", "dsr", "dmk" };
+	bool bReader = false;
+	for (const char *sz : kReaders)
+		bReader |= strcmp(pReq->szUserClass, sz) == 0;
+	if (!bReader || pReq->nSkillId < 0 || pReq->nSkillLevel >= 15)
+		return 0;
+	pReq->nStat = 1;   /* energy: the Darkening classes' Magic */
+	pReq->nValue = BookNeed(pReq->szSkill, pReq->nSkillLevel);
+	snprintf(pReq->szLabel, sizeof(pReq->szLabel), "Required Magic");
+	return pReq->nValue > 0;
+}
+
+/* a Hellfire rune's Magic (its item's iMinMag, misc.darkening.txt d1ReqMag), shown on its tooltip */
+int RuneRequirement(IblisItemRequirement *pReq)
+{
+	static const struct { const char *szCode; int nMagic; } kRunes[] = {
+		{ "da1", 0 }, { "da2", 13 }, { "da3", 42 }, { "da4", 42 }, { "da5", 25 } };
+	for (const auto &t : kRunes)
+		if (strcmp(pReq->szCode, t.szCode) == 0 && t.nMagic > 0) {
+			pReq->nStat = 1;
+			pReq->nValue = t.nMagic;
+			snprintf(pReq->szLabel, sizeof(pReq->szLabel), "Required Magic");
+			return 1;
+		}
+	return 0;
 }
 
 } // namespace
@@ -617,8 +657,13 @@ void RegisterSpells(const IblisEngine *pEngine)
 	RegisterSpell(pEngine, "darkening:Trap Disarm", (void *)&TrapDisarm);
 	RegisterSpell(pEngine, "darkening:Search", (void *)&Search);
 	static const char *const kBooks[] = { "d72", "d73", "d74", "d75" };   /* the spellbooks' misc codes */
-	for (const char *szBook : kBooks)
+	for (const char *szBook : kBooks) {
 		pEngine->Register("item.use", szBook, (void *)&ReadBook);
+		pEngine->Register("item.requirement", (std::string("requirement:") + szBook).c_str(), (void *)&BookRequirement);
+	}
+	static const char *const kRuneCodes[] = { "da1", "da2", "da3", "da4", "da5" };
+	for (const char *szRune : kRuneCodes)
+		pEngine->Register("item.requirement", (std::string("requirement:") + szRune).c_str(), (void *)&RuneRequirement);
 	RegisterSpell(pEngine, "darkening:Heal Other", (void *)&HealOther);
 	RegisterSpell(pEngine, "darkening:Teleport", (void *)&Teleport);
 	RegisterSpell(pEngine, "darkening:Phasing", (void *)&Phasing);
