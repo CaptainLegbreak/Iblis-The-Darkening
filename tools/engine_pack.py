@@ -726,6 +726,8 @@ def main():
             # Diablo's drops in the dungeons (docs/AUDIT.md 3.3 step 3): the native monster.drop behaviour
             if a.native and not p.get("town"):
                 p["drop"] = "darkening.drop"
+            # Diablo took nothing off resistances in Nightmare and Hell (docs/AUDIT.md 3.4; Iblis-Engine 0096)
+            p["resistPenalty"] = False
         manifest["places"] = places
         if a.layer == "base":
             manifest["uiArt"] = {"charSheet": "Darkening\\CharSheet", "charButtons": "Darkening\\CharButtons",
