@@ -71,6 +71,14 @@ enter Diablo I's world in 1.0 (they just can't read spellbooks). For 1.0:
 - **Items:** every item change the Darkening made stays (owner, 2026-12-06): Hellfire's cut items restored as
   uniques, the Heirloom signatures, the drops, the spellbooks' grimoire prices. The Uber bosses' rewards and keys stay
   in the tables with no way to get them until the Ubers come back.
+- **Diablo's own numbers (owner, 2026-12-07):** 1.0's monsters, items and characters take Diablo's and Hellfire's
+  numbers, not the earlier Diablo II scale (rules/monsters.json's level map, rules/classes.json's rescaling,
+  rules/items.json's levels):
+  - monsters: Diablo's level, life, damage, to-hit, armour and experience, Nightmare and Hell by Diablo's rules,
+    resistant 75 % and immune 100 %;
+  - items: Diablo's levels, and only Diablo's one version of each base drops: the exceptional and elite tiers wait for 2.0;
+  - the characters: life, mana and experience.
+  What changes and in what order: docs/AUDIT.md, section 3.
 - **Kept:** the rules that only stop Diablo II's remade levels being farmed without end (a shrine's permanent bonus
   once per character, elixirs capped per difficulty), and everything Hellfire shipped (its quests, the Hive and the
   Crypt, the Monk, its spells, monsters, items and shrines), still behind the Hellfire switch above.
