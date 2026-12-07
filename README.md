@@ -53,7 +53,8 @@ enter Diablo I's world in 1.0 (they just can't read spellbooks). For 1.0:
   and scrolls show Diablo's spell icons in the colours Diablo draws them in (spells blue, scrolls and runes red, the
   classes' own skills as they are); The skill panel (T) is Diablo's spellbook, its own art: four pages of seven,
   each known spell on its page and row as in Diablo's book with its icon, name, level and mana, the class's own skill
-  first ("Skill", costing nothing); a click on a spell readies it in the right hand. The two
+  first ("Skill", costing nothing); a click on a spell readies it in the right hand. The character panel (C) is to
+  be Diablo's character sheet the same way (planned: docs/CHARACTER_SHEET.md). The two
   Diablo II skill trees each class has, and the 50 skills designed for them (new, inspired, monster and
   restored, Sentinel and Mind Mace among them), wait.
 - **The way in:** a red portal in the Rogue Encampment to Old Tristram, open from the start; no key, no quest. The
