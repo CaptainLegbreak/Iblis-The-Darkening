@@ -4,6 +4,11 @@ The owner asked (2026-12-06) how close the Darkening's 1.0 is to 1:1 Diablo. Thi
 level and each quest, with what was seen in game, how, and when. "Not checked" means no one has looked yet, not that
 it is wrong.
 
+What the log gives for each level (`-modlog`): the generation line (`darkening.dungeon`: size, exits, grid hash), each
+exit and the level it links to, and the monster types Diablo's own `GetLevelMTypes` chose for it (the `[iblis-darkening]
+types:` line; "Golem" is always first, Diablo's slot for a player's golem). Every check below was with game seed
+1094114360, normal difficulty.
+
 How to reach a level for a check: `-testlevel N` (Iblis Engine, docs/MODDING.md "Test switches"). The Darkening's
 places come after Diablo II's 136 levels, in the manifest's order: 137 is Old Tristram, 138 Cathedral 1, and so on to
 161 Crypt 4. Use a copy of the test profile (the "darklevels" profile is one): a death there is saved.
@@ -12,13 +17,13 @@ places come after Diablo II's 136 levels, in the manifest's order: 137 is Old Tr
 
 | Level | Diablo dungeon level | `-testlevel` | Seen in game |
 |---|---|---|---|
-| Old Tristram (the town) | 0 | 137 | Not checked |
+| Old Tristram (the town) | 0 | 137 | 2026-12-07: the town's tiles; its exit to Cathedral 1 opens; three red portals stand side by side in the first view (the way back and the Hive's and Crypt's entrances, Hellfire's entrances in the world: to look at); townsfolk and shops not checked yet |
 | Cathedral 1 | 1 | 138 | 2026-12-07: the level is made (112 x 112 squares, 2 exits) with the Cathedral's tiles; 106 monsters placed; a level-1 Warrior was killed by a Skeleton Captain within 30 seconds |
-| Cathedral 2 | 2 | 139 | Not checked |
-| Cathedral 3 | 3 | 140 | Not checked |
-| Cathedral 4 | 4 | 141 | Not checked |
-| Catacombs 1 | 5 | 142 | Not checked |
-| Catacombs 2 | 6 | 143 | Not checked |
+| Cathedral 2 | 2 | 139 | 2026-12-07: made (112 x 112, 2 exits, linked to 138 and 140); 103 monsters; types Skeleton Captain, Plague Eater, Devil Kin (two kinds), Ghoul, Corpse Captain |
+| Cathedral 3 | 3 | 140 | 2026-12-07: made (2 exits, linked to 139 and 141); 143 monsters; types Black Death, Horror, Devil Kin, Burning Dead, Carver, Plague Eater; Cathedral tiles |
+| Cathedral 4 | 4 | 141 | 2026-12-07: made (2 exits, linked to 140 and 142); 152 monsters; types Flesh Clan, Dark One (two kinds), Horror, Burning Dead, Overlord; Cathedral tiles |
+| Catacombs 1 | 5 | 142 | 2026-12-07: made (3 exits: linked to 141 and 143; the third, Diablo's stairs straight to town, stays closed: "level 0 is not a Diablo I place"); 84 monsters; types Overlord, Stone Clan (two kinds), Bone Gasher; wide flat blue-grey areas beside the walls, to compare with Diablo's Catacombs |
+| Catacombs 2 | 6 | 143 | 2026-12-07: made (2 exits, linked to 142 and 144); 86 monsters; types Fire Clan, Stone Clan, Horror, Gloom, Familiar; the same blue-grey areas as Catacombs 1 |
 | Catacombs 3 | 7 | 144 | Not checked |
 | Catacombs 4 | 8 | 145 | Not checked |
 | Caves 1 | 9 | 146 | Not checked |
