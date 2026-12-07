@@ -329,6 +329,25 @@ decides whether 1.0 keeps them.
   The plan is a `monster.drop` behaviour in the engine, the way `monster.ai` works: the mod's native code ports
   those functions and names the base, quality, affixes or unique, and the engine makes the item.
 
+  **Design (2026-12-07), from reading Iblis-Engine and its D2Game:**
+  - *Binding:* a place's `"drop"` names a `monster.drop` behaviour; every monster killed in that level drops by it
+    instead of its treasure class. The acts and places without `"drop"` keep Diablo II's drop.
+  - *The hook:* D2Game `MonsterMode.cpp`, at the end of the death drop, just before `ITEMS_DropTreasureClassById`
+    (after the treasure class is chosen, quest drops included).
+  - *The request (`IblisMonsterDrop`, plain C like the others):* the monster (monstats Id), its level (difficulty
+    included) and its base level, the difficulty, whether it is unique (or a superunique), the level id, and a seed
+    from the monster's own (so a game replays the same drops). The behaviour writes: gold (an amount, 0 for none), and
+    at most one item: a base code, the item level, a quality (normal, magic, unique), a prefix and a suffix by
+    magicprefix/magicsuffix Name, or a unique by uniqueitems index. It returns 1 when that is the drop (nothing
+    included), 0 to leave the monster to its treasure class.
+  - *Making it:* the engine builds Diablo II's own `D2ItemDropStrc` (`ITEMS_CreateDropAtUnit`'s fields) with the
+    base's row, the item level and quality, the affix ids in `nPrefix[0]`/`nSuffix[0]` (names resolved to the
+    combined affix table's ids) or `bForce` with the unique's row in `nItemIndex`, and calls `D2GAME_CreateItemEx`;
+    gold is the `gld` item with its gold stat set. Gold find and the drop's place follow Diablo II's.
+  - *Steps:* (a) Iblis-Engine: the API, the place key and the hook, with a test behaviour in the engine's test mods;
+    (b) the Darkening's native code: `RndItem`, `SpawnItem`, `SetupAllItems`, `GetItemBonus` and `CheckUnique` ported
+    from `native/devilution`, naming Diablo's rows.
+
   Found on the way: the Darkening's present treasure classes list up to 38 bases a band, but the pack carries
   only Items 1 to 10 (`treasureclassex.darkening.txt` holds the rest). Step 3 replaces them.
 
