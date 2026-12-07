@@ -367,8 +367,11 @@ decides whether 1.0 keeps them.
   300 drops of a Ghoul in Cathedral 1: 61 % nothing, 29 % gold (5 to 14, dungeon level 1's range), 10 % an item, two
   of them magic with Diablo's affixes. Staves get their spell (2.4). Not yet: the unique-once flags, the quest drops Diablo's monsters make (Diablo's own code places those).
   Also seen (2026-12-07): the Butcher (his Darkening row, `-testdummy 785` in Cathedral 1) drops The Butcher's
-  Cleaver every time, as Diablo's special-drop monsters do; the engine gave his level as 1, to check against
-  Diablo's (his row's Level). In the dungeon the ground labels' dark boxes come out speckled green: Diablo's level
+  Cleaver every time, as Diablo's special-drop monsters do; the engine gave his level as 1: that was his type's
+  row (Diablo's MT_CLEAVER, level 1); Diablo's unique Butcher is level 6 (PlaceUniqueMonst: a unique without its own
+  level takes its type's + 5), the Darkening's "The Butcher (2)", which also drops the Cleaver every time. Fixed
+  2026-12-07: a unique monster placed by the native code takes the last row of its name, its own (also the Skeleton
+  King, the Hork Demon and Na-Krul). In the dungeon the ground labels' dark boxes come out speckled green: Diablo's level
   palette (Iblis-Engine 0017) reaches the label background; the text keeps its colour. The staff's spell: 2.4.
 
   Found on the way: the Darkening's present treasure classes list up to 38 bases a band, but the pack carries
