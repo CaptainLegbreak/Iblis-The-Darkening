@@ -173,6 +173,34 @@ Each needs its stat in the mod's native code (rules/stats.json says what each mu
 | The Hive and the Crypt | Entered from Hellfire's own town: the Hive in the farm's field, which the Farmer's rune bomb opens; the Crypt by the church, which the Cathedral map opens | Entered by two red portals that are always open |
 | The Hellfire switch (D10) | — | Not built |
 
+### 2.8 The interface by place (owner, 2026-12-07; README, "The interface by place")
+
+**Built so far:** the spellbook (T) and the character sheet (C) for the four classes. They currently show in every
+place, so the character sheet must go back to Diablo II's panel in the acts. The rest is to build.
+
+**The engine work:**
+- **The switch:** each place in the manifest carries `"ui": "diablo"`. The engine asks one question: "Diablo's
+  screen for this panel, here, for this class?" That uses the place, whether the class is a Diablo class, and
+  whether Diablo has the screen. The spellbook and the character sheet (0063/0064/0068) move onto it first.
+- **The HUD:** Diablo's control panel (`panel8.cel` and its buttons), the orbs, the eight belt slots, the text area
+  and the "Level up" button.
+- **The screens:**
+  - the inventory panel, already cut by `tools/classic_inventory.py`;
+  - the spell list (docs/SPELL_LIST.md);
+  - the quest log (QUESTS.md Q4);
+  - the automap;
+  - the game menu;
+  - talk and shops (D9);
+  - item boxes, ground labels and the gold box.
+
+**Order:**
+1. the switch, with the sheet and book moved onto it;
+2. the HUD;
+3. the inventory;
+4. the spell list;
+5. item boxes and labels;
+6. the rest, with D8 and D9 as they come.
+
 ## 3. What has to change: numbers that aren't Diablo's
 
 These come from the design layer written before the 1.0 ruling (2026-11-30). Diablo's numbers were put on Diablo II's
