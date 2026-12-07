@@ -104,6 +104,8 @@ def book_suffixes(a, excel, strings, report, packed, d2_itemtypes):
         spell = RUNES.get(r[mh.index("name")])
         if spell and "darkening:" + spell in packed:
             r[mh.index("type")] = RUNE_TYPE
+            # its name, Diablo's (the namestr is the code, which no string had: the tooltip showed no name)
+            strings[r[mh.index("namestr")]] = r[mh.index("name")]
             runes.append((r[0], r[mh.index("name")], spell))
     write(os.path.join(a.out, "patches", "base", "misc.patch.txt"), mh, mrows)
     # books.txt rows (keyed by Namco, which the game doesn't read): each rune item is a scroll of its spell; no
