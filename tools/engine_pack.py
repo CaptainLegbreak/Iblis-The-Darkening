@@ -445,10 +445,10 @@ def main():
             c.setdefault("art", {})["skillIcons"] = SKILL_ICONS
             c["skillPanel"] = "spellbook"   # Iblis-Engine: the skill panel shows the spells the player has
             c["ownSkill"] = "darkening:" + OWN_SKILL[d["name"]]   # Iblis-Engine 0067: first in the book, for this class
-            c["characterPanel"] = "diablo"   # Iblis-Engine 0068: Diablo's character sheet
+            # Diablo's character sheet comes with the place, not the class (README, "The interface by place";
+            # Iblis-Engine 0075): the manifest's "uiArt" and each place's "ui": "diablo" below
             c["art"].update({"spellBook": "Darkening\\SpellBook", "spellBookTabs": "Darkening\\SpellBookTabs",
-                             "spellBookIcons": "Darkening\\SpellBookIcons", "charSheet": "Darkening\\CharSheet",
-                             "charButtons": "Darkening\\CharButtons"})
+                             "spellBookIcons": "Darkening\\SpellBookIcons"})
         classes.append(c)
     order = {n: i for i, n in enumerate(names)}
     classes.sort(key=lambda c: order[c["name"]])
@@ -623,7 +623,13 @@ def main():
         "classes": classes,
     }
     if places:
+        # the interface by place (owner, 2026-12-07; README): in Old Tristram and its dungeons every class sees
+        # Diablo's screens where Diablo has one (Iblis-Engine 0075: so far the character sheet)
+        for p in places:
+            p["ui"] = "diablo"
         manifest["places"] = places
+        if a.layer == "base":
+            manifest["uiArt"] = {"charSheet": "Darkening\\CharSheet", "charButtons": "Darkening\\CharButtons"}
     if a.native:
         # Diablo I's dungeon generators (native/README.md): the places above name darkening.dungeon
         os.makedirs(os.path.join(a.out, "native"), exist_ok=True)

@@ -175,8 +175,13 @@ Each needs its stat in the mod's native code (rules/stats.json says what each mu
 
 ### 2.8 The interface by place (owner, 2026-12-07; README, "The interface by place")
 
-**Built so far:** the spellbook (T) and the character sheet (C) for the four classes. They currently show in every
-place, so the character sheet must go back to Diablo II's panel in the acts. The rest is to build.
+**Built so far:**
+- The spellbook (T) for the four classes, everywhere.
+- **The switch** (Iblis-Engine 0075, 2026-12-07), with the character sheet (C) on it. In Old Tristram and its
+  dungeons every class sees Diablo's sheet, Diablo II's Barbarian included. In the acts the four see Diablo II's
+  panel.
+
+The rest is to build.
 
 **The engine work:**
 - **The switch:** each place in the manifest carries `"ui": "diablo"`. The engine asks one question: "Diablo's
