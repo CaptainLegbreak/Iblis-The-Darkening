@@ -35,13 +35,13 @@ places come after Diablo II's 136 levels, in the manifest's order: 137 is Old Tr
 | Hell 3 | 15 | 152 | 2026-12-07: made with 1 exit (up to 151); 109 monsters; types Azure Drake, Snow Witch, Soul Burner. **No way down:** in Diablo the stairs to level 16 open once Lazarus is dead; they wait on quests (Iblis-Engine docs/DARKENING.md, step D8, not built). Its log's "quests here" line names only seven quests (Butcher, Leoric, the Banner, Blind, Valor, Bone, Warlord), not Lazarus, so it being empty here says nothing |
 | Hell 4 | 16 | 153 | 2026-12-07: made (1 exit, which stays closed: "level 152 is not a Diablo I place ... with an exit leading back"); 165 monsters; types Advocate, Blood Knight, The Dark Lord (Diablo), Black Knight. **Reached only with `-testlevel`**: not from Hell 3 (above) |
 | Hive 1 | 17 | 154 | 2026-12-07: the level is made (112 x 112 squares, 2 exits) with the Hive's tiles; 87 monsters placed; a level-1 Warrior was killed within 30 seconds |
-| Hive 2 | 18 | 155 | Not checked |
-| Hive 3 | 19 | 156 | Not checked |
-| Hive 4 | 20 | 157 | Not checked |
-| Crypt 1 | 21 | 158 | Not checked |
-| Crypt 2 | 22 | 159 | Not checked |
-| Crypt 3 | 23 | 160 | Not checked |
-| Crypt 4 | 24 | 161 | Not checked |
+| Hive 2 | 18 | 155 | 2026-12-07: made (2 exits, linked to 154 and 156); 79 monsters; types Hork Spawn, The Shredded, Psychorb, Hellboar, Felltwin |
+| Hive 3 | 19 | 156 | 2026-12-07: made (2 exits, linked to 155 and 157); 79 monsters; types Hork Spawn, Hork Demon, Spider Lord, Torchant, Venomtail |
+| Hive 4 | 20 | 157 | 2026-12-07: made (1 exit, linked to 156); 87 monsters; types Hell Bug, Venomtail, Necromorb, Lashworm, Spider Lord. **The game stops** on arrival, twice: "Unrecoverable internal error ... at (1420)" while the client draws a monster's sprite (D2CMPSpriteInitFrames, from GFX_DrawUnit): a broken sprite, likely Hell Bug's, Necromorb's or Lashworm's (Spider Lord and Venomtail draw on Hive 3) |
+| Crypt 1 | 21 | 158 | 2026-12-07: made (2 exits: down to 159; the second, the way up, closed as level 0 is not a Darkening place: the Crypt is entered from Old Tristram's portal); 113 monsters; types Tomb Rat, Skullwing, Firebat |
+| Crypt 2 | 22 | 159 | 2026-12-07: made (2 exits, linked to 158 and 160); 113 monsters; types Tomb Rat, Lich, Satyr Lord, Devil Kin Brute, Firebat |
+| Crypt 3 | 23 | 160 | 2026-12-07: made (2 exits); types Flesh Thing, Crypt Demon, Arch Lich, Reaper. **The game stops** on arrival, twice, as Crypt 4 is filled beside it: a monster placed outside its room (UnitRoom.cpp line 46, from D2GAME_PopulateModRoom and D2GAME_SpawnMonster) |
+| Crypt 4 | 24 | 161 | 2026-12-07: made (1 exit) when Crypt 3 is entered; 111 monsters; types Arch Lich, Na-Krul, Hellbat, Flesh Thing; not seen in game (Crypt 3 stops first) |
 
 ## Quests
 
