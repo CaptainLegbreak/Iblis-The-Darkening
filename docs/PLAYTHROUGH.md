@@ -24,10 +24,10 @@ places come after Diablo II's 136 levels, in the manifest's order: 137 is Old Tr
 | Cathedral 4 | 4 | 141 | 2026-12-07: made (2 exits, linked to 140 and 142); 152 monsters; types Flesh Clan, Dark One (two kinds), Horror, Burning Dead, Overlord; Cathedral tiles |
 | Catacombs 1 | 5 | 142 | 2026-12-07: made (3 exits: linked to 141 and 143; the third, Diablo's stairs straight to town, stays closed: "level 0 is not a Diablo I place"); 84 monsters; types Overlord, Stone Clan (two kinds), Bone Gasher; wide flat blue-grey areas beside the walls, to compare with Diablo's Catacombs |
 | Catacombs 2 | 6 | 143 | 2026-12-07: made (2 exits, linked to 142 and 144); 86 monsters; types Fire Clan, Stone Clan, Horror, Gloom, Familiar; the same blue-grey areas as Catacombs 1 |
-| Catacombs 3 | 7 | 144 | Not checked |
-| Catacombs 4 | 8 | 145 | Not checked |
-| Caves 1 | 9 | 146 | Not checked |
-| Caves 2 | 10 | 147 | Not checked |
+| Catacombs 3 | 7 | 144 | 2026-12-07: made (2 exits, linked to 143 and 145); 122 monsters; types Night Clan (two kinds), Mud Man, Familiar, Illusion Weaver; Halls of the Blind's level. To look at: entered directly its grid hash is AA5DAA1E, made beside Catacombs 4 it is C521A3C3 (with "quests here: Blind"), same seed: the quest's piece may be placed one way only. The blue-grey bands again, outside the walled rooms where Diablo has solid rock |
+| Catacombs 4 | 8 | 145 | 2026-12-07: made (2 exits, linked to 144 and 146; the same grid hash, 14B3E997, on two runs); 87 monsters; types Counselor, Fire Clan, Familiar; the blue-grey bands |
+| Caves 1 | 9 | 146 | 2026-12-07: made (3 exits: linked to 145 and 147; the third, the stairs to town, closed as Catacombs 1's); 85 monsters; types Lava Lord, Illusion Weaver, Poison Spitter; Caves tiles with lava |
+| Caves 2 | 10 | 147 | 2026-12-07: made (2 exits, linked to 146 and 148); 107 monsters; types Blood Stone, Flayed One, Pit Beast, Night Clan, Obsidian Lord; a pack around a unique Obsidian Lord on arrival, lava |
 | Caves 3 | 11 | 148 | Not checked |
 | Caves 4 | 12 | 149 | Not checked |
 | Hell 1 | 13 | 150 | Not checked |
