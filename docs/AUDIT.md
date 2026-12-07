@@ -378,7 +378,7 @@ decides whether 1.0 keeps them.
 
 | | Diablo | The Darkening |
 |---|---|---|
-| Life and mana | Diablo's formulas, per class (`player.cpp`). For example a Warrior has 2 x Vitality + 2 x level + 18 life | Diablo's per-class ratios rescaled to Diablo II's class means (`rules/classes.json`), so the numbers differ from Diablo's |
+| Life and mana | Diablo's formulas, per class (`player.cpp`). For example a Warrior has 2 x Vitality + 2 x level + 18 life | Diablo's own since 2026-12-07: hpadd and the gains per level and per point in `mod/excel/charstats.txt`, the starting mana above Energy as each class's `manaAdd` (Iblis-Engine 0091). Diablo's single-player extra 1/64 a level is left out |
 | Attribute caps | Diablo caps each attribute per class (a Warrior's Magic stops at 50) | Not enforced (owner, 2026-12-01), only kept as `d1Max` |
 | Experience | Diablo's table, to level 50, and its rule that kills of much lower monsters give less | Diablo II's experience and level 99 |
 | Combat | Diablo's formulas for to-hit, blocking and armour (Jarulf ch. 4–5) | Diablo II's |

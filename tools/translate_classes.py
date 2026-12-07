@@ -60,21 +60,20 @@ def main():
         i = c["index"]
         st = {k: num(base[k][i]["value"]) for k in ("Strength", "Magic", "Dexterity", "Vitality")}
         life0 = (st["Vitality"] + 10) * d1["life_start"][cid]
-        life0_mean = statistics.mean((num(base["Vitality"][cls[k]["index"]]["value"]) + 10) * d1["life_start"][k]
-                                     for k in cls)
-        start_life = life0 / life0_mean * statistics.mean(num(d2[x]["vit"]) + num(d2[x]["hpadd"]) for x in D2_CLASSES)
         tohit_spread = (max(num(d2[x]["ToHitFactor"]) for x in D2_CLASSES) - d2_mean("ToHitFactor")) / \
             max(1, max(d1["to_hit"].values()) - statistics.mean(d1["to_hit"][k] for k in cls))
         blk_mean = statistics.mean(num(base["ToBlk"][cls[k]["index"]]["value"]) for k in cls)
         an = d2[c["analogue"]]
         row = {"class": "darkening:" + cid, "name": c["name"], "str": st["Strength"], "dex": st["Dexterity"],
                "int": st["Magic"], "vit": st["Vitality"],
-               "hpadd": round(start_life - st["Vitality"]),
-               # Diablo II keeps these in quarters
-               "LifePerLevel": round(rel("life_per_level", cid) * d2_mean("LifePerLevel")),
-               "LifePerVitality": round(rel("life_per_vit", cid) * d2_mean("LifePerVitality")),
-               "ManaPerLevel": round(rel("mana_per_level", cid) * d2_mean("ManaPerLevel")),
-               "ManaPerMagic": round(rel("mana_per_mag", cid) * d2_mean("ManaPerMagic")),
+               # Diablo's own life and mana (owner, 2026-12-07: Diablo's numbers): Diablo II starts a class with
+               # Vitality + hpadd life and Energy mana, and keeps the gains in quarters
+               "hpadd": round(life0 - st["Vitality"]),
+               "manaAdd": st["Magic"] * d1["mana_start"][cid] - st["Magic"],   # on top of Energy (Iblis-Engine 0091)
+               "LifePerLevel": round(d1["life_per_level"][cid] * 4),
+               "LifePerVitality": round(d1["life_per_vit"][cid] * 4),
+               "ManaPerLevel": round(d1["mana_per_level"][cid] * 4),
+               "ManaPerMagic": round(d1["mana_per_mag"][cid] * 4),
                "StatPerLevel": 5,
                "BlockFactor": round(num(base["ToBlk"][i]["value"]) / blk_mean * d2_mean("BlockFactor")),
                "ToHitFactor": round(d2_mean("ToHitFactor") + (d1["to_hit"][cid] - statistics.mean(
@@ -95,10 +94,10 @@ def main():
         for j, s in enumerate(("Str", "Mag", "Dex", "Vit")):
             row["d1Max" + s] = maxs[i][str(j)]
         rows.append(row)
-        report.append("%-9s str %3d dex %3d ene %3d vit %3d | life %3d (+%.2f/lvl, +%.2f/vit) | mana %3d "
+        report.append("%-9s str %3d dex %3d ene %3d vit %3d | life %3d (+%.2f/lvl, +%.2f/vit) | mana %3g "
                       "(+%.2f/lvl, +%.2f/ene) | block %2d | to-hit %+d | stamina from the %s" % (
                           c["name"], row["str"], row["dex"], row["int"], row["vit"], row["vit"] + row["hpadd"],
-                          row["LifePerLevel"] / 4, row["LifePerVitality"] / 4, row["int"], row["ManaPerLevel"] / 4,
+                          row["LifePerLevel"] / 4, row["LifePerVitality"] / 4, row["int"] + row["manaAdd"], row["ManaPerLevel"] / 4,
                           row["ManaPerMagic"] / 4, row["BlockFactor"], row["ToHitFactor"], c["analogue"]))
     report.append("")
     for cid, c in cls.items():

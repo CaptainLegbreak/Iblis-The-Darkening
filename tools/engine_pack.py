@@ -510,6 +510,8 @@ def main():
 
     # the skill tab names, from the Darkening's own playerclass columns
     ph, prow = read(os.path.join(excel, "playerclass.darkening.txt"))
+    ch_, crow = read(os.path.join(excel, "charstats.darkening.txt"))
+    mana_add = {r[ch_.index("name")]: r[ch_.index("manaAdd")] for r in crow if "manaAdd" in ch_}
     classes = []
     for r in prow:
         d = dict(zip(ph, r))
@@ -533,6 +535,10 @@ def main():
             # Iblis-Engine 0075): the manifest's "uiArt" and each place's "ui": "diablo" below
             c["art"].update({"spellBook": "Darkening\\SpellBook", "spellBookTabs": "Darkening\\SpellBookTabs",
                              "spellBookIcons": "Darkening\\SpellBookIcons"})
+        if float(mana_add.get(d["name"]) or 0):
+            # Diablo's starting mana is a share of Magic (a Sorcerer's twice it); Diablo II's is Energy: the rest on top
+            # (mod/excel/charstats.darkening.txt, rules/classes.json; Iblis-Engine 0091)
+            c["manaAdd"] = float(mana_add[d["name"]])
         classes.append(c)
     order = {n: i for i, n in enumerate(names)}
     classes.sort(key=lambda c: order[c["name"]])

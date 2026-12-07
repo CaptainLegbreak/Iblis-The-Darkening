@@ -1,5 +1,5 @@
 class	str	dex	int	vit	tot	stamina	hpadd	PercentStr	PercentDex	PercentInt	PercentVit	ManaRegen	ToHitFactor	WalkVelocity	RunVelocity	RunDrain	Comment	LifePerLevel	StaminaPerLevel	ManaPerLevel	LifePerVitality	StaminaPerVitality	ManaPerMagic	StatPerLevel	#walk	#run	#swing	#spell	#gethit	#bow	BlockFactor	StartSkill	Skill 1	Skill 2	Skill 3	Skill 4	Skill 5	Skill 6	Skill 7	Skill 8	Skill 9	Skill 10	StrAllSkills	StrSkillTab1	StrSkillTab2	StrSkillTab3	StrClassOnly	baseWClass	item1	item1loc	item1count	item2	item2loc	item2count	item3	item3loc	item3count	item4	item4loc	item4count	item5	item5loc	item5count	item6	item6loc	item6count	item7	item7loc	item7count	item8	item8loc	item8count	item9	item9loc	item9count	item10	item10loc	item10count
-Warrior	30	20	10	25		92	49					120	20	6	9	20		8	4	4	17	4	5	5	7	4	15	22	5	16	33																	hth	d01	rarm	1	d02	larm	1	d03		1	d18		2	d1b		1	d1a		1												
-Rogue	20	30	15	20		84	27					120	20	6	9	20		8	4	8	9	4	5	5	6	4	16	20	6	14	22																	hth	d04	rarm	1	d18		2	d1b		1	d1a		1																		
-Sorcerer	15	15	35	20		74	12					120	-9	6	9	20		4	4	8	9	4	11	5	8	5	20	14	8	18	11																	hth	d05	rarm	1	d18		2	d1b		1	d1a		1																		
-Monk	25	25	15	20		95	27					120	-9	6	9	15		8	5	8	9	5	5	5	6	4	16	20	6	14	28																	hth	d24	rarm	1	d18		2	d1b		1	d1a		1																		
+Warrior	30	20	10	25		92	45					120	20	6	9	20		8	4	4	8	4	4	5	7	4	15	22	5	16	33																	hth	d01	rarm	1	d02	larm	1	d03		1	d18		2	d1b		1	d1a		1												
+Rogue	20	30	15	20		84	25					120	20	6	9	20		8	4	8	4	4	4	5	6	4	16	20	6	14	22																	hth	d04	rarm	1	d18		2	d1b		1	d1a		1																		
+Sorcerer	15	15	35	20		74	10					120	-9	6	9	20		4	4	8	4	4	8	5	8	5	20	14	8	18	11																	hth	d05	rarm	1	d18		2	d1b		1	d1a		1																		
+Monk	25	25	15	20		95	25					120	-9	6	9	15		8	5	8	4	5	4	5	6	4	16	20	6	14	28																	hth	d24	rarm	1	d18		2	d1b		1	d1a		1																		
