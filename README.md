@@ -43,7 +43,7 @@ enter Diablo I's world in 1.0 (they just can't read spellbooks). For 1.0:
   (the spell's own, a fifth more for each level he has; Magic is Energy); otherwise, or for another class, the book
   stays. A book shows that Magic on its tooltip, "Required Magic: N", red when the reader is short of it, and a
   rune its Hellfire Magic (Lightning 13, Stone 25, the Greater Runes 42; the engine's `item.requirement`). A rune
-  below it can still be laid for now. The four get no skill points (the engine's `"skillPoints": false`).
+  below it isn't laid and stays in the inventory. The four get no skill points (the engine's `"skillPoints": false`).
   Hellfire's runes are scrolls of their rune spell: carrying them puts the spell in the skill list with their count,
   and each rune laid uses one up (Rune of Fire, Rune of Lightning, the Greater Runes of Fire and Lightning, which lay
   Immolation and Nova, and Rune of Stone). Diablo's scrolls of Identify and Town Portal work as Diablo II's; its 16 spell
