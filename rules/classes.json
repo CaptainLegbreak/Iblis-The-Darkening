@@ -1,5 +1,5 @@
 {
-  "about": "Layer 2 for the four Darkening classes: Diablo I's class numbers turned into Diablo II's charstats.txt columns. Read by tools/translate_classes.py. Base attributes, block and the class index come from the player's program (out/tables/<game>/arrays: StrengthTbl, MagicTbl, DexterityTbl, VitalityTbl, MaxStats, ToBlkTbl); life and mana come from code, written down here from devilution player.cpp (CreatePlayer, NextPlrLevel, ModifyPlrVit, ModifyPlrMag; Hellfire). Same method as the monsters: each value keeps its standing against Diablo I's four classes and is put on Diablo II's scale (divided by the Diablo I class mean, multiplied by the Diablo II class mean over its seven classes, read from the player's charstats.txt).",
+  "about": "Layer 2 for the four Darkening classes: Diablo I's class numbers turned into Diablo II's charstats.txt columns. Read by tools/translate_classes.py. Base attributes, block and the class index come from the player's program (out/tables/<game>/arrays: StrengthTbl, MagicTbl, DexterityTbl, VitalityTbl, MaxStats, ToBlkTbl); life and mana come from code, written down here from devilution player.cpp (CreatePlayer, NextPlrLevel, ModifyPlrVit, ModifyPlrMag; Hellfire). Life and mana are Diablo's own (owner, 2026-12-07: Diablo's numbers): a Warrior has 2 x (Vitality + 10) life to start and gains 2 a level and 2 a Vitality point, as in Diablo. Block and to-hit keep the old method for now, as Diablo II's combat does (docs/AUDIT.md 3.4): each value keeps its standing against Diablo I's four classes and is put on Diablo II's scale (divided by the Diablo I class mean, multiplied by the Diablo II class mean over its seven classes, read from the player's charstats.txt).",
   "classes": {
     "warrior": {
       "index": 0,
@@ -67,7 +67,7 @@
       "monk": 0
     }
   },
-  "attributes": "Diablo I's starting Strength, Magic (as Energy), Dexterity and Vitality are kept as they are: both games start a class with 85 points or so, on the same scale. Starting mana is Energy, as in Diablo II, so Diablo I's mana multipliers show only in mana per level and per point.",
+  "attributes": "Diablo I's starting Strength, Magic (as Energy), Dexterity and Vitality are kept as they are: both games start a class with 85 points or so, on the same scale. Diablo II starts a class with mana equal to Energy; Diablo starts it with Magic x mana_start, so the rest goes on top through the class's manaAdd (Iblis-Engine 0091): a Sorcerer starts with 70 mana from 35 Magic.",
   "max_stats": "Diablo I caps each attribute per class (MaxStats: a Warrior's Magic stops at 50). Not enforced: Diablo II has no caps and its items and requirements assume none (owner, 2026-12-01). Diablo I's permanent gains are bounded another way: elixirs by a per-difficulty allowance (rules/darkening/elixirs.json), shrines once per character per difficulty (rules/darkening/shrines.json). Kept as d1Max columns for reference.",
   "from_analogue": [
     "stamina",
