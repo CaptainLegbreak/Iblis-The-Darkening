@@ -434,15 +434,17 @@ int TrapDisarm(const IblisSkillCast *pCast)
 }
 
 /* the Monk's Search (Hellfire's AddSearch): for 2 x character level + 10 x spell level + 245 of Diablo's frames (20 a
- * second) the items on the ground show on the automap. Hellfire adds a new cast's time to what is left; here a new
- * cast starts the time again */
+ * second) the items on the ground show on the automap; a cast while it lasts adds its time to what is left, as
+ * Hellfire's does (Iblis-Engine's SkillStateLeft) */
 int Search(const IblisSkillCast *pCast)
 {
 	const int nLevel = pCast->nSkillLevel > 0 ? pCast->nSkillLevel : 1;
-	const int nFrames = (2 * pCast->nCharLevel + 10 * nLevel + 245) * 25 / 20;
+	int nFrames = (2 * pCast->nCharLevel + 10 * nLevel + 245) * 25 / 20;
+	if (HasItemTargeting() && gpSpells->nSize >= (int)sizeof(IblisEngine))
+		nFrames += gpSpells->SkillStateLeft(pCast->nCasterType, pCast->nCasterId, "darkening_search");
 	const int nDone = gpSpells->SkillState(pCast->nCasterType, pCast->nCasterId, "darkening_search", nFrames, 0, 0);
 	char szLine[100];
-	snprintf(szLine, sizeof(szLine), "Search (level %d, character level %d): %d frames", nLevel, pCast->nCharLevel, nFrames);
+	snprintf(szLine, sizeof(szLine), "Search (level %d, character level %d): %d frames, the time left included", nLevel, pCast->nCharLevel, nFrames);
 	gpSpells->Log(szLine);
 	return nDone;
 }
