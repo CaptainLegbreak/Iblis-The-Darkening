@@ -1,6 +1,6 @@
 # Diablo's character sheet as the four classes' character panel (1.0)
 
-Built 2026-12-07: Iblis-Engine 0068 (#232) and tools/engine_pack.py (art `Darkening\\CharSheet`, `Darkening\\CharButtons`).
+Built 2026-12-07: Iblis-Engine 0068 (#232) and tools/engine_pack.py (art `Darkening\CharSheet`, `Darkening\CharButtons`).
 What follows was the plan; as built, Diablo II's own boxes above and below the 352-high sheet are blanked, and the
 damage is the right hand's, drawn by its skill's own damage function.
 
