@@ -354,6 +354,11 @@ decides whether 1.0 keeps them.
   300 drops of a Ghoul in Cathedral 1: 61 % nothing, 29 % gold (5 to 14, dungeon level 1's range), 10 % an item, two
   of them magic with Diablo's affixes. Not yet: a staff's spell (Hellfire gives every dropped staff one), the
   unique-once flags, the quest drops Diablo's monsters make (Diablo's own code places those).
+  Also seen (2026-12-07): the Butcher (his Darkening row, `-testdummy 785` in Cathedral 1) drops The Butcher's
+  Cleaver every time, as Diablo's special-drop monsters do; the engine gave his level as 1, to check against
+  Diablo's (his row's Level). In the dungeon the ground labels' dark boxes come out speckled green: Diablo's level
+  palette (Iblis-Engine 0017) reaches the label background; the text keeps its colour. The staff's spell is 2.4's
+  (spell suffixes with Diablo II's `charged` property, picked by `GetStaffSpell`).
 
   Found on the way: the Darkening's present treasure classes list up to 38 bases a band, but the pack carries
   only Items 1 to 10 (`treasureclassex.darkening.txt` holds the rest). Step 3 replaces them.
