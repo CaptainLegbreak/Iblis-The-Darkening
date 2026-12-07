@@ -196,6 +196,10 @@ The rest is to build.
   what the cursor is over or holds (0086). The control panel is complete; still Diablo II's behind it: the quest log,
   automap, game menu and spell list (QUESTS, MAP, MENU, the spell button), and Diablo's monster lines in the text
   area (kills, the type's history).
+  The inventory (2026-12-07, Iblis-Engine 0087): in Tristram's places every class's inventory is its classic panel
+  (the Warrior's, Rogue's or Sorcerer's, by the 2026-12-01 mapping), with Diablo's layout. Still to do: Diablo II's
+  close and gold buttons sit below the shorter panel; a Diablo II class in Tristram and the Rogue's and Sorcerer's
+  panels are not yet seen in game.
   Found on the way: Diablo drinks a potion at full life (the potion is spent); Diablo II's healing spell declines
   it. To settle with the items (3.3).
 - **The screens:**
