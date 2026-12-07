@@ -10,7 +10,8 @@ reconstruction of Diablo 1.09 and Hellfire 1.01), Copyright its authors, under t
 - `devilution/Source/drlg_l1.cpp`, `drlg_l2.cpp`, `drlg_l3.cpp`, `drlg_l4.cpp`, `gendung.cpp`, `monster.cpp`,
   `monstdat.cpp`, `themes.cpp`, `path.cpp`, `itemdat.cpp` (2026-12-07, SHA-256 2ef5ef8f…; read by
   `tools/d1_item_numbers.py`, and built since the drop below uses its tables), `spelldat.cpp` (2026-12-07, SHA-256
-  e0fad1ef…, for the staves' spells), and every header of Devilution's `Source/` but `all.h` (declarations
+  e0fad1ef…, for the staves' spells), `objects.cpp` and `objdat.cpp` (2026-12-07, SHA-256 69f39d8a… and 81af3044…, placing
+  the levels' objects), and every header of Devilution's `Source/` but `all.h` (declarations
   only). The `.cpp` files are byte for byte Devilution's (SHA-256 checked when they were taken).
 
 ## Cut from a Devilution file
@@ -34,7 +35,9 @@ reconstruction of Diablo 1.09 and Hellfire 1.01), Copyright its authors, under t
 - `devilution/3rdParty/Storm/Source/storm.h`: stands in for Storm's header (the two names `monster.cpp` uses).
 - `src/devilution_stubs.cpp`: the rest of Diablo's game as far as the monster code reaches it: `GetDirection`
   (engine.cpp), `SolidLoc` and `PosOkPlayer` (player.cpp) copied unchanged; graphics, sound, network, items,
-  missiles and lights stand in, doing nothing (none draws a random number while monsters are placed).
+  missiles and lights stand in, doing nothing (none draws a random number while monsters are placed); so do what
+  `objects.cpp` reaches beyond placing objects (operating them: the player, items, sound, the interface), none of which
+  draws a random number while objects are placed.
 - `src/darkening_native.cpp`: what Diablo's game does around the generators for one level (multi.cpp's seeds,
   diablo.cpp's `LoadLvlGFX`, `CreateLevel` and `LoadGameLevel`'s monster steps, engine.cpp's random numbers and `InitLevelType`, copied where they are
   Devilution's), the files read from the Darkening's converted ones, and the Iblis Engine behaviour.

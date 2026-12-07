@@ -418,6 +418,34 @@ static const char *MonsterRow(int nType, const char *szName)
 	return NULL;
 }
 
+static const char *const kObjectRow[] = {   /* Diablo's _object_id (enums.h) -> its objects.txt row, NULL for none */
+	"object:darkening:l1light", "object:darkening:l1ldoor", "object:darkening:l1rdoor", "object:darkening:skfire",
+	"object:darkening:lever", "object:darkening:chest1", "object:darkening:chest2", "object:darkening:chest3",
+	NULL, "object:darkening:candle2", NULL, "object:darkening:bannerl",
+	"object:darkening:bannerm", "object:darkening:bannerr", "object:darkening:skpile", NULL,
+	NULL, NULL, NULL, NULL,
+	"object:darkening:crux1", "object:darkening:crux2", "object:darkening:crux3", "object:darkening:stand",
+	"object:darkening:angel", "object:darkening:book2l", "object:darkening:bcross", "object:darkening:nudew2r",
+	"object:darkening:switchskl", "object:darkening:tnudem1", "object:darkening:tnudem2", "object:darkening:tnudem3",
+	"object:darkening:tnudem4", "object:darkening:tnudew1", "object:darkening:tnudew2", "object:darkening:tnudew3",
+	"object:darkening:torture1", "object:darkening:torture2", "object:darkening:torture3", "object:darkening:torture4",
+	"object:darkening:torture5", "object:darkening:book2r", "object:darkening:l2ldoor", "object:darkening:l2rdoor",
+	"object:darkening:torchl", "object:darkening:torchr", "object:darkening:torchl2", "object:darkening:torchr2",
+	"object:darkening:sarc", "object:darkening:flamehole", "object:darkening:flamelvr", "object:darkening:water",
+	"object:darkening:booklvr", "object:darkening:trapl", "object:darkening:trapr", "object:darkening:bookshelf",
+	"object:darkening:weaprack", "object:darkening:barrel", "object:darkening:barrelex", "object:darkening:shrinel",
+	"object:darkening:shriner", "object:darkening:skelbook", "object:darkening:bookcasel", "object:darkening:bookcaser",
+	"object:darkening:bookstand", "object:darkening:bookcandle", "object:darkening:bloodftn", "object:darkening:decap",
+	"object:darkening:tchest1", "object:darkening:tchest2", "object:darkening:tchest3", "object:darkening:blindbook",
+	"object:darkening:bloodbook", "object:darkening:pedistal", "object:darkening:l3ldoor", "object:darkening:l3rdoor",
+	"object:darkening:purifyingftn", "object:darkening:armorstand", "object:darkening:armorstandn", "object:darkening:goatshrine",
+	"object:darkening:cauldron", "object:darkening:murkyftn", "object:darkening:tearftn", "object:darkening:altboy",
+	"object:darkening:mcircle1", "object:darkening:mcircle2", "object:darkening:storybook", "object:darkening:storycandle",
+	"object:darkening:steeltome", "object:darkening:wararmor", "object:darkening:warweap", "object:darkening:tbcross",
+	"object:darkening:weaponrack", "object:darkening:weaponrackn", "object:darkening:mushpatch", "object:darkening:lazstand",
+	"object:darkening:slainhero", "object:darkening:signchest", NULL,
+};
+
 static int PlaceMonsters(IblisPopulateRequest *pRequest)
 {
 	gtAi.nLevelId = -1;
@@ -448,15 +476,32 @@ static int PlaceMonsters(IblisPopulateRequest *pRequest)
 		SetRndSeed(glSeedTbl[currlevel]);
 		GetLevelMTypes();
 		InitThemes();
+		InitObjectGFX();   /* LoadAllGFX's part the objects need: their file list (the graphics stand empty) */
 		SetRndSeed(glSeedTbl[currlevel]);
 		GetRndSeed();   // glMid1Seed
 		InitMonsters();
+		const int nAfterMonsters = nummonsters;
+		GetRndSeed();   // glMid2Seed
+		InitObjects();
+		/* Diablo's InitItems comes here, then the theme rooms; the items are not placed yet (AUDIT 2.1 step 5), so the
+		 * theme rooms' objects draw from another point of the level's random numbers than Diablo's */
+		const int nBeforeThemes = nummonsters;
+		if (currlevel < 17)
+			CreateThemeRooms();
+		{
+			char szThemes[120];
+			snprintf(szThemes, sizeof(szThemes), "  monster slots: %d after InitMonsters, %d after InitObjects, %d after %d theme rooms",
+			    nAfterMonsters, nBeforeThemes, nummonsters, numthemes);
+			gpEngine->Log(szThemes);
+		}
 		int nMissing = 0;
 		pRequest->nSpawns = 0;
 		for (int a = 0; a < nummonsters && pRequest->nSpawns < IBLIS_POPULATE_MAX; a++) {
 			const int m = monstactive[a];
 			const MonsterStruct &tMonster = monster[m];
 			if (m < MAX_PLRS || (tMonster._mx == 1 && tMonster._my == 0))   // the players' golems' places, off the map
+				continue;
+			if (tMonster._mx == 0 && tMonster._my == 0)   // a skeleton waiting in a sarcophagus (PreSpawnSkeleton): out when it opens
 				continue;
 			const char *szRow = NULL;
 			if (tMonster._uniqtype)
@@ -472,9 +517,27 @@ static int PlaceMonsters(IblisPopulateRequest *pRequest)
 			tSpawn.nX = tMonster._mx;
 			tSpawn.nY = tMonster._my;
 		}
-		char szLine[160];
-		snprintf(szLine, sizeof(szLine), "monsters of dungeon level %d (game seed %u, difficulty %d): %d placed, %d types, %d with no row",
-		    nLevel, pRequest->nGameSeed, pRequest->nDifficulty, pRequest->nSpawns, nummtypes, nMissing);
+		const int nMonsterSpawns = pRequest->nSpawns;
+		/* the objects (objects.cpp InitObjects, themes.cpp CreateThemeRooms), each as "object:<its row>" (Iblis-Engine
+		 * 0099); a kind the Darkening has no row for is left out */
+		int nNoRow = 0;
+		for (int a = 0; a < nobjects && pRequest->nSpawns < IBLIS_POPULATE_MAX; a++) {
+			const ObjectStruct &tObject = object[objectactive[a]];
+			const int ot = tObject._otype;
+			const char *szRow = ot >= 0 && ot < (int)(sizeof(kObjectRow) / sizeof(kObjectRow[0])) ? kObjectRow[ot] : NULL;
+			if (!szRow) {
+				nNoRow++;
+				continue;
+			}
+			IblisSpawn &tSpawn = pRequest->pSpawns[pRequest->nSpawns++];
+			tSpawn.szMonster = szRow;
+			tSpawn.nX = tObject._ox;
+			tSpawn.nY = tObject._oy;
+		}
+		char szLine[200];
+		snprintf(szLine, sizeof(szLine), "monsters of dungeon level %d (game seed %u, difficulty %d): %d placed, %d types, %d with no row; %d objects, %d with no row",
+		    nLevel, pRequest->nGameSeed, pRequest->nDifficulty, nMonsterSpawns, nummtypes, nMissing,
+		    pRequest->nSpawns - nMonsterSpawns, nNoRow);
 		gpEngine->Log(szLine);
 		std::string sTypes = "  types:";
 		for (int t = 0; t < nummtypes; t++)

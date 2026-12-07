@@ -13,6 +13,7 @@
 #include <string.h>
 #include <limits.h>
 #include <math.h>
+#include <time.h>   /* objects.cpp: the Hellfire shrine that looks at the date */
 #ifdef _MSC_VER
 #pragma warning(disable : 4305 4018 4700 4244 4146 4996 4309 4267 4302 4334)
 #endif
