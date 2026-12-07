@@ -484,7 +484,13 @@ int ItemRepair(const IblisSkillCast *pCast)
 		nRepair += nLevel + gpSpells->SkillRandom(nLevel);
 		const int nLoss = nMax / (nLevel + 9);
 		nMax -= nLoss > 1 ? nLoss : 1;
-		if (nMax <= 1) {
+		if (nMax <= 0) {
+			/* Diablo's DoRepair: the item is gone when its most durability reaches 0 (Iblis Engine 0069); an older
+			 * engine without the call keeps it at 1 */
+			if (gpSpells->nSize >= (int)sizeof(IblisEngine) && gpSpells->SkillDestroyItem()) {
+				gpSpells->Log("Item Repair: the item's most durability reached 0, and it fell apart");
+				return 1;
+			}
 			nMax = 1;
 			break;
 		}
