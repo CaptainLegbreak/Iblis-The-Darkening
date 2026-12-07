@@ -540,6 +540,7 @@ def main():
         # Diablo's experience table, to level 50 (owner, 2026-12-07; mod/excel/experience.darkening.txt, from devilution
         # player.cpp ExpLvlsTbl; Iblis-Engine 0092): where each level starts, level 1's 0 first
         c["experience"] = experience
+        c["experienceRule"] = "diablo"   # a kill's experience by Diablo's rule (devilution AddPlrExperience; Iblis-Engine 0093)
         if float(mana_add.get(d["name"]) or 0):
             # Diablo's starting mana is a share of Magic (a Sorcerer's twice it); Diablo II's is Energy: the rest on top
             # (mod/excel/charstats.darkening.txt, rules/classes.json; Iblis-Engine 0091)
