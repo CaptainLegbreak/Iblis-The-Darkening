@@ -192,8 +192,10 @@ The rest is to build.
   Done (Iblis-Engine, 2026-12-07): the panel and its flasks (0079); the eight belt slots, drawn, clicked and used
   (0080); the keys 5 to 8, and the Diablo classes' eight slots with no belt worn (0082, `"belt": 1`). The six buttons,
   CHAR / QUESTS / MAP / MENU / INV / SPELLS, opening Diablo II's screens for now (0083, `"controlButtons"`). "Level up"
-  (0084). The spell button, with Diablo II's skill list for the right hand for now (0085). Next: the text area;
-  QUESTS, MAP, MENU and the spell list then get Diablo's own screens.
+  (0084). The spell button, with Diablo II's skill list for the right hand for now (0085). The text area, naming
+  what the cursor is over or holds (0086). The control panel is complete; still Diablo II's behind it: the quest log,
+  automap, game menu and spell list (QUESTS, MAP, MENU, the spell button), and Diablo's monster lines in the text
+  area (kills, the type's history).
   Found on the way: Diablo drinks a potion at full life (the potion is spent); Diablo II's healing spell declines
   it. To settle with the items (3.3).
 - **The screens:**
