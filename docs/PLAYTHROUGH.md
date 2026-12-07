@@ -28,12 +28,12 @@ places come after Diablo II's 136 levels, in the manifest's order: 137 is Old Tr
 | Catacombs 4 | 8 | 145 | 2026-12-07: made (2 exits, linked to 144 and 146; the same grid hash, 14B3E997, on two runs); 87 monsters; types Counselor, Fire Clan, Familiar; the blue-grey bands |
 | Caves 1 | 9 | 146 | 2026-12-07: made (3 exits: linked to 145 and 147; the third, the stairs to town, closed as Catacombs 1's); 85 monsters; types Lava Lord, Illusion Weaver, Poison Spitter; Caves tiles with lava |
 | Caves 2 | 10 | 147 | 2026-12-07: made (2 exits, linked to 146 and 148); 107 monsters; types Blood Stone, Flayed One, Pit Beast, Night Clan, Obsidian Lord; a pack around a unique Obsidian Lord on arrival, lava |
-| Caves 3 | 11 | 148 | Not checked |
-| Caves 4 | 12 | 149 | Not checked |
-| Hell 1 | 13 | 150 | Not checked |
-| Hell 2 | 14 | 151 | Not checked |
-| Hell 3 | 15 | 152 | Not checked |
-| Hell 4 | 16 | 153 | Not checked |
+| Caves 3 | 11 | 148 | 2026-12-07: made (2 exits, linked to 147 and 149); 88 monsters; types Frost Charger, Flayed One, Pit Beast; Caves tiles with lava |
+| Caves 4 | 12 | 149 | 2026-12-07: made (2 exits, linked to 148 and 150); 98 monsters; types Maelstorm, Death Wing |
+| Hell 1 | 13 | 150 | 2026-12-07: made (3 exits: linked to 149 and 151; the third, the stairs to town, closed as on dungeon levels 5 and 9); 117 monsters; types Balrog, Fire Drake; Hell's tiles |
+| Hell 2 | 14 | 151 | 2026-12-07: made (2 exits, linked to 150 and 152); 109 monsters; types Blood Knight, Fire Drake |
+| Hell 3 | 15 | 152 | 2026-12-07: made with 1 exit (up to 151); 109 monsters; types Azure Drake, Snow Witch, Soul Burner. **No way down:** in Diablo the stairs to level 16 open once Lazarus is dead; here the level has no down exit, and its log lists no quests ("quests here:" empty, where Diablo always has Lazarus on 15) |
+| Hell 4 | 16 | 153 | 2026-12-07: made (1 exit, which stays closed: "level 152 is not a Diablo I place ... with an exit leading back"); 165 monsters; types Advocate, Blood Knight, The Dark Lord (Diablo), Black Knight. **Reached only with `-testlevel`**: not from Hell 3 (above) |
 | Hive 1 | 17 | 154 | 2026-12-07: the level is made (112 x 112 squares, 2 exits) with the Hive's tiles; 87 monsters placed; a level-1 Warrior was killed within 30 seconds |
 | Hive 2 | 18 | 155 | Not checked |
 | Hive 3 | 19 | 156 | Not checked |
