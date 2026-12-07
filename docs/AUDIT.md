@@ -87,7 +87,13 @@ So a Darkening level has no objects and no items on the floor. That leaves out:
    temporary line): the sarcophagus and the left shrine in Diablo's art, clicking the sarcophagus labels it and
    does nothing. Known: the cathedral's light (`L1Braz`) draws as a speckled glow, its colours to check against
    Diablo.
-3. The native code ports `InitObjects` and the theme rooms' `AddObject`, writing objects into the populate plan.
+3. Done: the native code runs Diablo's own `objects.cpp` (copied unchanged) in Diablo's order (`InitObjectGFX` with
+   the level's graphics, `InitMonsters`, a seed drawn, `InitObjects`, then `CreateThemeRooms`) and writes each object
+   into the populate plan as `object:<its row>`. Cathedral 1 for one seed: 124 objects, every kind with a row; the
+   barrels, chests and lights seen in place. Two differences from Diablo until later steps: the theme rooms come
+   before Diablo's `InitItems` (step 5) has drawn its random numbers, so their contents and the monsters they add
+   (Cathedral 1: 44 more) are not Diablo's for that seed; and the skeletons Diablo hides in sarcophagi and theme
+   rooms (`PreSpawnSkeleton`, 18 on Cathedral 1) are left out until opening them comes (step 4).
 4. Operating each kind: Diablo II's own where one does the same (chest, barrel, door), native code for the rest
    (Diablo's shrines, the trapped chests, the quest objects).
 5. `InitItems`: the items Diablo leaves on the floor.

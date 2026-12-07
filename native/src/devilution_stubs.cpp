@@ -8,7 +8,6 @@
 
 int gnLevelTypeTbl[NUMLEVELS];
 int DebugMonsters[10];
-BOOL InitObjFlag;
 BOOLEAN UseCowFarmer;
 BOOLEAN UseTheoQuest;
 const TextDataStruct alltext[1] = { 0 };
@@ -28,7 +27,6 @@ int missileactive[MAXMISSILES];
 BOOL monstdebug;
 int myplr;
 int nummissiles;
-ObjectStruct object[MAXOBJECTS];
 int pcursmonst = -1;
 BOOL pinfoflag;
 #ifdef HELLFIRE
@@ -159,7 +157,7 @@ BOOL PosOkPlayer(int pnum, int x, int y)
 void AddDead(int dx, int dy, char dv, int ddir) { }
 int AddLight(int x, int y, int r) { return 0; }
 int AddMissile(int sx, int sy, int dx, int dy, int midir, int mitype, char micaster, int id, int midam, int spllvl) { return -1; }
-void AddObject(int ot, int ox, int oy) { }
+
 void AddPanelString(const char *str, BOOL just) { }
 void AddPlrMonstExper(int lvl, int exp, char pmask) { }
 void ChangeLightOff(int i, int x, int y) { }
@@ -180,18 +178,14 @@ void InitQTextMsg(int m) { }
 int ItemNoFlippy() { return 0; }
 DWORD LoadFileWithMem(const char *pszName, BYTE *p) { return 0; }
 void LoadMissileGFX(BYTE mi) { }
-void MonstCheckDoors(int m) { }
 void NetSendCmdGolem(BYTE mx, BYTE my, BYTE dir, BYTE menemy, int hp, BYTE cl) { }
 void NetSendCmdLocParam1(BOOL bHiPri, BYTE bCmd, BYTE x, BYTE y, WORD wParam1) { }
 void NetSendCmdMonDmg(BOOL bHiPri, WORD bMon, DWORD dwDam) { }
 void NetSendCmdQuest(BOOL bHiPri, BYTE q) { }
-void ObjChangeMap(int x1, int y1, int x2, int y2) { }
-void ObjChangeMapResync(int x1, int y1, int x2, int y2) { }
 void PlayEffect(int i, int mode) { }
 void PlayInGameMovie(const char *pszMovie) { }
 void PlaySFX(int psfx) { }
 ItemStruct *PlrHasItem(int pnum, int item, int &i) { return NULL; }
-void RedoPlayerVision() { }
 void RemoveInvItem(int pnum, int iv) { }
 void SetPlayerOld(int pnum) { }
 void SpawnItem(int m, int x, int y, BOOL sendmsg) { }
@@ -210,6 +204,53 @@ void play_movie(const char *pszMovie, BOOL user_can_close) { }
 int sound_get_or_set_music_volume(int volume) { return 0; }
 void stream_stop() { }
 BOOL __stdcall SNetLeaveGame(int type) { return TRUE; }
-void SetMapObjects(BYTE *pMap, int startx, int starty) { }
 void NetSendCmdParam2(BOOL bHiPri, BYTE bCmd, WORD wParam1, WORD wParam2) { }
 void SetAutomapView(int x, int y) { }
+
+/* What objects.cpp reaches beyond placing objects (operating them, drawing, sound, the player): placing draws no random
+ * number through these, so they stand in doing nothing (AUDIT 2.1 step 3) */
+void AddUnLight(int i) { }
+void CalcPlrInv(int p, BOOL Loadgfx) { }
+void ChangeLightRadius(int i, int r) { }
+void ChangeVisionXY(int id, int x, int y) { }
+void CheckStats(int p) { }
+void ClrPlrPath(int pnum) { }
+void CreateItem(int uid, int x, int y) { }
+void CreateMagicArmor(int x, int y, int imisc, int icurs, BOOL sendmsg, BOOL delta) { }
+void CreateRndUseful(int pnum, int x, int y, BOOL sendmsg) { }
+void GetPlrHandSeed(ItemStruct *h) { }
+void GetSuperItemLoc(int x, int y, int &xx, int &yy) { xx = x; yy = y; }
+void InitDiabloMsg(char e) { }
+void ModifyPlrDex(int p, int l) { }
+void ModifyPlrMag(int p, int l) { }
+void ModifyPlrStr(int p, int l) { }
+void ModifyPlrVit(int p, int l) { }
+BOOL MonsterTrapHit(int m, int mindam, int maxdam, int dist, int t, BOOLEAN shift) { return FALSE; }
+void NetSendCmdParam1(BOOL bHiPri, BYTE bCmd, WORD wParam1) { }
+void NewCursor(int i) { }
+int ObjIndex(int x, int y) { return 0; }
+void PlaySfxLoc(int psfx, int x, int y) { }
+BOOL PlayerMHit(int pnum, int m, int dist, int mind, int maxd, int mtype, BOOLEAN shift, int earflag
+#ifdef HELLFIRE
+    , BOOLEAN *blocked
+#endif
+    ) { return FALSE; }
+void SetGoldCurs(int pnum, int i) { }
+void SetPlrHandItem(ItemStruct *h, int idata) { }
+void SpawnQuestItem(int itemid, int x, int y, int randarea, int selflag) { }
+void StartStand(int pnum, int dir) { }
+void track_repeat_walk(BOOL rep) { }
+void AddPlrExperience(int pnum, int lvl, int exp) { }
+void NetSendCmd(BOOL bHiPri, BYTE bCmd) { }
+void TakePlrsMoney(int cost) { }
+BOOLEAN automapview[DMAXX][DMAXY];
+BOOL deltaload;
+BOOL drawhpflag;
+BOOL dropGoldFlag;
+int dropGoldValue;
+int force_redraw;
+ItemStruct golditem;
+char infoclr;
+char infostr[256];
+BOOLEAN qtextflag;
+BYTE sgbMouseDown;
