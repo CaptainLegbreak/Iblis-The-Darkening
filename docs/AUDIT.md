@@ -182,7 +182,7 @@ The exceptions are what the README keeps on purpose:
 - the shrine and elixir limits;
 - Diablo II's controls (running).
 
-### 3.1 Monsters are on Diablo II's scale (the largest change)
+### 3.1 Monsters are on Diablo II's scale (the largest change; data done 2026-12-07)
 
 `rules/monsters.json` places Cathedral 1 at Diablo II level 11, 40 and 75 for the three difficulties, then sets each
 stat from its ratio to Diablo II's typical monster. In the installed pack:
@@ -206,7 +206,29 @@ That is why a new level-1 Warrior died on Cathedral 1 within 30 seconds (PLAYTHR
 
   To-hit and armour rise as well.
 
-### 3.2 Monster resistances
+**How (2026-12-07).** Diablo II scales a row's life, armour, experience, to-hit and damage by monlvl.txt for the
+monster's level (D2Common `DATATBLS_CalculateMonsterStatsByLevel`). In Nightmare and Hell it also replaces the row's
+level with the area's (D2Game's monster init). A row marked **noRatio**, a column Diablo II already has, is taken as
+written for each difficulty and keeps its own level. So no engine change is needed, only the data:
+`tools/d1_monster_numbers.py` rewrites `mod/excel/monstats.txt` from Devilution's tables (`monstdat.cpp`, built
+as Hellfire) with Hellfire's code (`InitMonster`, `PlaceUniqueMonst`).
+
+- Monsters get Diablo's level, life, damage, to-hit, armour and experience.
+- Life is single player's, which Diablo halves. Diablo II's bonus for more players is added on top.
+- Nightmare and Hell follow Hellfire's steps, including the byte and 16-bit wraps Diablo has.
+- A unique monster takes its base monster's numbers, then its own.
+- Resistant is 75 % and immune 100 %, with Hell reading the second set of flags.
+- Rows Diablo doesn't have (the cut quests' and the Ubers', 2.0) are left as they are.
+
+**Still Diablo II's after this:**
+- **The formulas that use these numbers:** whether a hit lands, blocking, and how armour counts.
+  - Diablo: a monster's to-hit is a percentage, 30 + to-hit + 2 x (monster level - player level) - the player's
+    armour.
+  - Diablo II: attack rating against defence, weighted by the two levels.
+  - The to-hit values are written as Diablo's. Matching Diablo's chance needs a combat option (3.4).
+- **Diablo II's experience table:** until 3.4, Diablo's experience values count on it.
+
+### 3.2 Monster resistances (done 2026-12-07 with 3.1)
 
 | | Diablo | The Darkening |
 |---|---|---|

@@ -79,6 +79,7 @@ enter Diablo I's world in 1.0 (they just can't read spellbooks). For 1.0:
   - items: Diablo's levels, and only Diablo's one version of each base drops: the exceptional and elite tiers wait for 2.0;
   - the characters: life, mana and experience.
   What changes and in what order: docs/AUDIT.md, section 3.
+  The monsters' numbers are done (tools/d1_monster_numbers.py, 2026-12-07).
 - **Kept:** the rules that only stop Diablo II's remade levels being farmed without end (a shrine's permanent bonus
   once per character, elixirs capped per difficulty), and everything Hellfire shipped (its quests, the Hive and the
   Crypt, the Monk, its spells, monsters, items and shrines), still behind the Hellfire switch above.
@@ -173,5 +174,6 @@ tables in `mod/` are the mod's own, edited there; the rules files in `rules/` re
     python tools/pack_assets.py --limit 150      # the graphics and sounds into the pack, checked (run again until it says done)
     python tools/d2fields.py --codex <Iblis-Codex checkout>                           # only when Iblis Codex's table code changes
     python tools/freeze.py --into mod                                                 # copy the finished tables into mod/, marking Hellfire's
+    python tools/d1_monster_numbers.py                                                # then 1.0's monsters on Diablo's own numbers (2026-12-07)
 
 Pillow is needed for the PNGs.

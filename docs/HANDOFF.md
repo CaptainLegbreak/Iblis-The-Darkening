@@ -84,7 +84,10 @@ These are never in a repo.
 - **Into a game:** `wait:60 click:512,405 wait:6 click:560,230 wait:1 key:Return` (Single Player, the first
   character, OK). Save and Exit is `key:Escape wait:2 click:512,357`.
   - Create New is `click:230,597`. The Classes list is `click:208,610`, and its Monk row `click:208,470`.
-  - Give the first wait 60 seconds: shorter, and the game may still be on the title screen.
+  - Give the first wait 60 seconds, or 85 after a fresh start of Wine: shorter, and the game may still be on the
+    title screen.
+  - Set `WINEPREFIX` to the game's 64-bit prefix (here `/root/.wine-game`, where the test profiles are) and
+    `WINEARCH=win64`. Without it, Wine says "Bad EXE format" and the game never starts.
 - **Test switches** (Iblis-Engine `docs/MODDING.md`, "Test switches"):
   - `-testlevel N`: the Darkening's places are 137 (Old Tristram), 138 to 153 (Cathedral 1 to Hell 4) and 154 to 161
     (Hive 1 to Crypt 4).
