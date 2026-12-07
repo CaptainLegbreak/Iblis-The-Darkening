@@ -191,8 +191,10 @@ The rest is to build.
   and the "Level up" button.
   Done (Iblis-Engine, 2026-12-07): the panel and its flasks (0079); the eight belt slots, drawn, clicked and used
   (0080); the keys 5 to 8, and the Diablo classes' eight slots with no belt worn (0082, `"belt": 1`). The six buttons,
-  CHAR / QUESTS / MAP / MENU / INV / SPELLS, opening Diablo II's screens for now (0083, `"controlButtons"`). Next:
-  "Level up", the spell button and the text area; QUESTS, MAP and MENU then get Diablo's own screens.
+  CHAR / QUESTS / MAP / MENU / INV / SPELLS, opening Diablo II's screens for now (0083, `"controlButtons"`). "Level up"
+  (0084). Next: the spell button and the text area; QUESTS, MAP and MENU then get Diablo's own screens.
+  Found on the way: Diablo's character sheet shows nothing in "Points to distribute" with 5 points to spend (seen
+  2026-12-07 with `-teststat 4,5`); to fix in the sheet (Iblis-Engine 0068).
   Found on the way: Diablo drinks a potion at full life (the potion is spent); Diablo II's healing spell declines
   it. To settle with the items (3.3).
 - **The screens:**
