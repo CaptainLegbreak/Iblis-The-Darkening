@@ -41,8 +41,9 @@ enter Diablo I's world in 1.0 (they just can't read spellbooks). For 1.0:
   the other book spells, Hellfire's 15 converted the same way, to 5) shows the items on the ground on the automap for 2 x character level + 10 x spell level + 245 of
   Diablo's frames. Every class also gets Diablo II's
   scrolls and books of Identify and Town Portal.
-  The books are the four Diablo book items as magic items "of" a spell, each naming one of the 13 spells with a
-  Diablo book level, from that level on; the engine's `item.use` behaviour (Iblis-Engine docs/MODDING.md) reads
+  The books are the four Diablo book items as magic items "of" a spell, each naming one of Diablo's and Hellfire's
+  32 book spells (tools/d1_book_list.py, 2026-12-07: Diablo's list exactly, at its book levels; a monster's book is
+  one of the spells half its level reaches, as Diablo's GetBookSpell picks it); the engine's `item.use` behaviour (Iblis-Engine docs/MODDING.md) reads
   them in `native/src/darkening_spells.cpp`: one level per book, to 15, when the reader has Diablo's Magic for it
   (the spell's own, a fifth more for each level he has; Magic is Energy); otherwise, or for another class, the book
   stays. A book shows that Magic on its tooltip, "Required Magic: N", red when the reader is short of it, and a
@@ -224,5 +225,6 @@ tables in `mod/` are the mod's own, edited there; the rules files in `rules/` re
     python tools/d1_monster_numbers.py                                                # then 1.0's monsters on Diablo's own numbers (2026-12-07)
     python tools/d1_item_numbers.py                                                   # and 1.0's item bases (2026-12-07)
     python tools/d1_affix_numbers.py                                                  # and 1.0's affix and unique levels (2026-12-07)
+    python tools/d1_book_list.py                                                      # and 1.0's book list, Diablo's (2026-12-07)
 
 Pillow is needed for the PNGs.

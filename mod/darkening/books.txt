@@ -1,19 +1,33 @@
 spell	d1BookLevel	d1BookCost	price	fromLevel	fromLevel(N)	fromLevel(H)	d1BookCostFrom
-Charged Bolt	1	1000	128	11	36	68	
-Firebolt	1	1000	128	11	36	68	
-Search Spell	1	1800.0	394	11	36	68	fit
-Fire Wall	3	6000	3956	13	36	68	
-Inferno	3	2000	483	13	36	68	
-Town Portal	3	3000	1049	13	36	68	
-Lightning	4	3000	1049	13	36	68	
-Blood Boil	7	5700.0	3586	15	36	68	fit
-Blood Ritual	7	5700.0	3586	15	36	68	fit
-Chain Lightning	8	11000	12628	16	36	68	
-Fireball	8	8000	6863	16	36	68	
-Bone Spirit	9	11500	13750	16	36	68	
-Flame Wave	9	10000	10521	16	36	68	
-Invisibility	11	12300.0	15640	18	37	68	fit
-Blood Star	14	27500	73003	20	39	69	
-Immolation	14	21000	43559	20	39	69	
-Nova	14	21000	43559	20	39	69	
-Apocalypse	19	30000	86238	23	42	71	
+Charged Bolt	1	1000	1000	2	2	2	
+Firebolt	1	1000	1000	2	2	2	
+Heal Other	1	1000	1000	2	2	2	
+Healing	1	1000	1000	2	2	2	
+Holy Bolt	1	1000	1000	2	2	2	
+Search Spell	1	3000	3000	2	2	2	
+Telekinesis	2	2500	2500	4	4	4	
+Berserk	3	3000	3000	6	6	6	
+Fire Wall	3	6000	6000	6	6	6	
+Inferno	3	2000	2000	6	6	6	
+Lightning Wall	3	6000	6000	6	6	6	
+Reflect	3	3000	3000	6	6	6	
+Town Portal	3	3000	3000	6	6	6	
+Warp	3	3000	3000	6	6	6	
+Lightning	4	3000	3000	8	8	8	
+Flash	5	7500	7500	10	10	10	
+Ring of Fire	5	6000	6000	10	10	10	
+Mana Shield	6	16000	16000	12	12	12	
+Stone Curse	6	12000	12000	12	12	12	
+Phasing	7	3500	3500	14	14	14	
+Chain Lightning	8	11000	11000	16	16	16	
+Elemental	8	10500	10500	16	16	16	
+Fireball	8	8000	8000	16	16	16	
+Bone Spirit	9	11500	11500	18	18	18	
+Flame Wave	9	10000	10000	18	18	18	
+Guardian	9	14000	14000	18	18	18	
+Golem	11	18000	18000	22	22	22	
+Blood Star	14	27500	27500	28	28	28	
+Immolation	14	21000	21000	28	28	28	
+Nova	14	21000	21000	28	28	28	
+Teleport	14	20000	20000	28	28	28	
+Apocalypse	19	30000	30000	38	38	38	

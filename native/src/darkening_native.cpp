@@ -772,6 +772,7 @@ static const char *const kAiNames[] = {
  * The rolls use the engine's seed for the drop with Diablo's generator. Each item goes to the engine by the
  * Darkening's rows: the base by data/darkening/item_rows.txt (AllItemsList index -> code, tools/engine_pack.py), the
  * affixes by Diablo's names (the two fire-arrow suffixes as the Darkening renamed them), a unique by its name.
+ * A book (GetBookSpell): its spell, as the Darkening's book suffix (darkening:book:<spell>).
  * A staff (GetStaffSpell, GetStaffPower): its spell as a charged skill (the Darkening's darkening:<spell>, level 1,
  * Diablo's charges between the spell's staff minimum and maximum; Iblis-Engine 0090), now and then a prefix. */
 static const char *ItemCode(int nIndex)
@@ -979,6 +980,32 @@ static int Drop(IblisMonsterDrop *pDrop)
 	pDrop->nQuality = IBLIS_QUALITY_NORMAL;
 	if (tItem.iMiscId == IMISC_UNIQUE)
 		return 1;
+	if (tItem.iMiscId == IMISC_BOOK) {   /* GetItemAttrs' GetBookSpell, from half the level: the book's spell */
+		int bl = lvl >> 1;
+		if (bl == 0)
+			bl = 1;
+		int rv = random_(14, MAX_SPELLS) + 1, s = SPL_FIREBOLT, bs = SPL_FIREBOLT;
+		while (rv > 0) {
+			if (spelldata[s].sBookLvl != -1 && bl >= spelldata[s].sBookLvl) {
+				rv--;
+				bs = s;
+			}
+			s++;
+			if (s == SPL_RESURRECT)
+				s++;
+			if (s == SPL_HEALOTHER)
+				s++;
+			if (s == MAX_SPELLS)
+				s = 1;
+		}
+		/* the Darkening's books are magic, their suffix the spell (tools/engine_pack.py book_suffixes) */
+		static char szBook[64];
+		snprintf(szBook, sizeof(szBook), "darkening:book:%s", strcmp(spelldata[bs].sNameText, "Search") == 0 ? "Search Spell"
+		                                                                                                    : spelldata[bs].sNameText);
+		pDrop->szSuffix = szBook;
+		pDrop->nQuality = IBLIS_QUALITY_MAGIC;
+		return 1;
+	}
 	/* SetupAllItems */
 	const int uper = bUniqueMonster ? 15 : 1;
 	int iblvl = -1;
