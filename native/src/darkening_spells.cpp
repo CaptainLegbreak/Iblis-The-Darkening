@@ -337,7 +337,7 @@ void BoneSpirit(const IblisMissile *pMissile)
 
 /* Reading a spellbook (version 1.0, the Diablo way): the spell the book names is learnt at level 1, or raised by 1 up
  * to Diablo's 15, and the book goes. Only the Darkening's four read books (owner, 2026-12-06): another class, or a
- * spell at 15 already, keeps the book. Diablo's magic requirement for the next level is not asked yet. */
+ * spell at 15 already, or a reader short of the book's Magic (BookNeed, shown on its tooltip), keeps the book. */
 /* Diablo's Magic to learn a spell from its book (spelldata's sMinInt, skills.darkening.txt d1MinMagic), by
  * skills.txt name without the "darkening:" prefix; read once from the pack */
 /* a column of the pack's skills.darkening.txt (the Darkening's design of Diablo's spells), by skill name without the
