@@ -292,6 +292,23 @@ def spell_icons(a, excel, art_root, mtable, skh, skr, sdh, sdr, report):
               for f in dc6.read(open(os.path.join(art_root, "ctrlpan", src + ".dc6"), "rb").read())[0]]
         with open(os.path.join(book, name + ".dc6"), "wb") as fh:
             fh.write(dc6.write([fr], offset=lambda w, h: (0, 0)))
+    # Diablo's inventory panels, as tools/classic_inventory.py cut them, and the classic layout with each row's panel
+    # pointed at them (manifest "uiArt" "inventoryTable"; Iblis-Engine 0087)
+    panels = {"inv": "Inventory", "inv_rog": "InventoryRogue", "inv_sor": "InventorySorcerer"}
+    for src, name in panels.items():
+        fr = [(f[0], f[1], [[None if v is None else mtable[v] for v in row] for row in f[2]])
+              for f in dc6.read(open(os.path.join(art_root, "data", "inv", "classic", src + ".dc6"), "rb").read())[0]]
+        with open(os.path.join(book, name + ".dc6"), "wb") as fh:
+            fh.write(dc6.write([fr], offset=lambda w, h: (0, 0)))
+    rows = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "mod", "darkening", "inventory_classic.txt"),
+                encoding="latin-1").read().split("\n")
+    for src, name in panels.items():
+        rows = [r.replace("data\\inv\\classic\\" + src, "Darkening\\" + name) if r.endswith("data\\inv\\classic\\" + src) else r
+                for r in rows]
+    tables = os.path.join(a.out, "data", "darkening", "tables")
+    os.makedirs(tables, exist_ok=True)
+    with open(os.path.join(tables, "inventory_ui.txt"), "w", encoding="latin-1", newline="") as fh:
+        fh.write("\n".join(rows))
     with open(os.path.join(book, "SpellBookIcons.dc6"), "wb") as fh:
         fh.write(dc6.write([small], offset=lambda w, h: (0, 0)))
     # the shared file, and the classes' own (manifest "skillIcons"): Diablo II draws a mod class's skills from its
@@ -640,7 +657,8 @@ def main():
         if a.layer == "base":
             manifest["uiArt"] = {"charSheet": "Darkening\\CharSheet", "charButtons": "Darkening\\CharButtons",
                                  "controlPanel": "Darkening\\ControlPanel", "controlBulbs": "Darkening\\ControlBulbs",
-                                 "controlButtons": "Darkening\\ControlButtons"}
+                                 "controlButtons": "Darkening\\ControlButtons",
+                                 "inventoryTable": "data\\darkening\\tables\\inventory_ui.txt"}
     if a.native:
         # Diablo I's dungeon generators (native/README.md): the places above name darkening.dungeon
         os.makedirs(os.path.join(a.out, "native"), exist_ok=True)
