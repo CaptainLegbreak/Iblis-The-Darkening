@@ -287,7 +287,7 @@ as Hellfire) with Hellfire's code (`InitMonster`, `PlaceUniqueMonst`).
     armour.
   - Diablo II: attack rating against defence, weighted by the two levels.
   - The to-hit values are written as Diablo's. Matching Diablo's chance needs a combat option (3.4).
-- **Diablo II's experience table:** until 3.4, Diablo's experience values count on it.
+- **Diablo II's experience table:** replaced by Diablo's for the four classes (3.4, 2026-12-07).
 
 ### 3.2 Monster resistances (done 2026-12-07 with 3.1)
 
@@ -380,7 +380,7 @@ decides whether 1.0 keeps them.
 |---|---|---|
 | Life and mana | Diablo's formulas, per class (`player.cpp`). For example a Warrior has 2 x Vitality + 2 x level + 18 life | Diablo's own since 2026-12-07: hpadd and the gains per level and per point in `mod/excel/charstats.txt`, the starting mana above Energy as each class's `manaAdd` (Iblis-Engine 0091). Diablo's single-player extra 1/64 a level is left out |
 | Attribute caps | Diablo caps each attribute per class (a Warrior's Magic stops at 50) | Not enforced (owner, 2026-12-01), only kept as `d1Max` |
-| Experience | Diablo's table, to level 50, and its rule that kills of much lower monsters give less | Diablo II's experience and level 99 |
+| Experience | Diablo's table, to level 50, and its rule that kills of much lower monsters give less | Diablo's table, to level 50, since 2026-12-07 (`mod/excel/experience.darkening.txt`, each class's `experience`; Iblis-Engine 0092). A kill's experience still follows Diablo II's rules for the level difference, not Diablo's (the monster's experience x (1 + (its level - the player's) / 10)) |
 | Combat | Diablo's formulas for to-hit, blocking and armour (Jarulf ch. 4–5) | Diablo II's |
 | Player resistances | No difficulty penalty | Diablo II takes 40 and 100 off in Nightmare and Hell. Not checked whether that applies in the Darkening's places |
 | Movement | No stamina and no running | Diablo II's run and stamina (the README keeps Diablo II's controls) |

@@ -512,6 +512,8 @@ def main():
     ph, prow = read(os.path.join(excel, "playerclass.darkening.txt"))
     ch_, crow = read(os.path.join(excel, "charstats.darkening.txt"))
     mana_add = {r[ch_.index("name")]: r[ch_.index("manaAdd")] for r in crow if "manaAdd" in ch_}
+    eh, erows = read(os.path.join(excel, "experience.darkening.txt"))
+    experience = [int(r[eh.index("Experience")]) for r in erows if r and r[0]]
     classes = []
     for r in prow:
         d = dict(zip(ph, r))
@@ -535,6 +537,9 @@ def main():
             # Iblis-Engine 0075): the manifest's "uiArt" and each place's "ui": "diablo" below
             c["art"].update({"spellBook": "Darkening\\SpellBook", "spellBookTabs": "Darkening\\SpellBookTabs",
                              "spellBookIcons": "Darkening\\SpellBookIcons"})
+        # Diablo's experience table, to level 50 (owner, 2026-12-07; mod/excel/experience.darkening.txt, from devilution
+        # player.cpp ExpLvlsTbl; Iblis-Engine 0092): where each level starts, level 1's 0 first
+        c["experience"] = experience
         if float(mana_add.get(d["name"]) or 0):
             # Diablo's starting mana is a share of Magic (a Sorcerer's twice it); Diablo II's is Energy: the rest on top
             # (mod/excel/charstats.darkening.txt, rules/classes.json; Iblis-Engine 0091)
