@@ -1,6 +1,7 @@
 spell	d1BookLevel	d1BookCost	price	fromLevel	fromLevel(N)	fromLevel(H)	d1BookCostFrom
 Charged Bolt	1	1000	128	11	36	68	
 Firebolt	1	1000	128	11	36	68	
+Search	1	1800.0	394	11	36	68	fit
 Fire Wall	3	6000	3956	13	36	68	
 Inferno	3	2000	483	13	36	68	
 Town Portal	3	3000	1049	13	36	68	
