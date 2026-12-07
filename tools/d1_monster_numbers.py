@@ -259,7 +259,7 @@ def main():
 
     path = os.path.join(ROOT, "mod", "excel", "monstats.txt")
     raw = open(path, encoding="latin-1", newline="").read()
-    rr = list(csv.reader(io.StringIO(raw), delimiter="\t"))
+    rr = list(csv.reader(io.StringIO(raw), delimiter="\t", quoting=csv.QUOTE_NONE))
     h = rr[0]
     ix = {k: i for i, k in enumerate(h)}
     hp_cols = [("minHP", "maxHP"), ("MinHP(N)", "MaxHP(N)"), ("MinHP(H)", "MaxHP(H)")]

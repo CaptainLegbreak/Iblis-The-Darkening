@@ -236,7 +236,7 @@ as Hellfire) with Hellfire's code (`InitMonster`, `PlaceUniqueMonst`).
 | An immune monster takes | nothing: 100 % | 100 %, 110 % and 125 % |
 | For 1.0 | | 75 % and 100 %, by Diablo's flags (Hell's own flags in Hell) |
 
-### 3.3 Items on Diablo II's levels and tiers
+### 3.3 Items on Diablo II's levels and tiers (step 1 of 3 done 2026-12-07)
 
 `rules/items.json`:
 - puts the item levels on the same Diablo II level map;
@@ -250,6 +250,35 @@ The README keeps "every item change the Darkening made" for 1.0. But the item le
 
 Otherwise a level-1 Zombie drops nothing. The exceptional and elite tiers have no Diablo counterpart. The owner
 decides whether 1.0 keeps them.
+
+**Plan and progress (2026-12-07).**
+
+- **Step 1, the bases (done):** `tools/d1_item_numbers.py` puts Diablo's numbers on the Diablo bases (codes `d..`),
+  from Devilution's `AllItemsList` (Hellfire):
+  - level, Strength and Dexterity requirements, damage, armour, durability and price;
+  - **no level requirement,** because Diablo has none;
+  - the exceptional and elite versions don't spawn and are out of the treasure classes.
+
+  Diablo's Magic requirements on the Short Staff of Mana, the spell scrolls and the runes are listed by the tool,
+  for the engine's `item.requirement`.
+- **Step 2, the affixes and uniques:** Diablo's levels for each affix (`PL_Prefix`/`PL_Suffix` `PLMinLvl`) and
+  unique (`UIMinLvl`), and no level requirements.
+- **Step 3, the drop itself:** native code, because Diablo's rules don't fit Diablo II's treasure classes.
+
+  | Diablo's rule | Where in Diablo's code |
+  |---|---|
+  | 59 % nothing, 30 % gold, 11 % an item | `RndItem` |
+  | Any base up to the monster's level (difficulty included), drop rate 1 or 2 | `RndItem` |
+  | The item's level is the monster's base level, without the difficulty step | `SpawnItem` |
+  | Magic when a d100 is at most 10 or at most the level | `SetupAllItems` |
+  | Affixes between half the level and the level | `GetItemBonus` |
+  | A unique on a d100 of 1 or less (15 for a unique monster) | `CheckUnique` |
+
+  The plan is a `monster.drop` behaviour in the engine, the way `monster.ai` works: the mod's native code ports
+  those functions and names the base, quality, affixes or unique, and the engine makes the item.
+
+  Found on the way: the Darkening's present treasure classes list up to 38 bases a band, but the pack carries
+  only Items 1 to 10 (`treasureclassex.darkening.txt` holds the rest). Step 3 replaces them.
 
 ### 3.4 The characters
 
