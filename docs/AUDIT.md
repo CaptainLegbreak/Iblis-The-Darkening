@@ -384,7 +384,7 @@ decides whether 1.0 keeps them.
 | Combat | Diablo's formulas for to-hit, blocking and armour (Jarulf ch. 4–5) | Diablo II's |
 | Player resistances | No difficulty penalty | Diablo II takes 40 and 100 off in Nightmare and Hell. Not checked whether that applies in the Darkening's places |
 | Movement | No stamina and no running | Diablo II's run and stamina (the README keeps Diablo II's controls) |
-| Potions | Heal at once | Probably heal over time, as Diablo II's do. Not checked |
+| Potions | Heal at once | At once, by Diablo's rolls, since 2026-12-07 (`native/src/darkening_spells.cpp` DrinkPotion, Iblis-Engine 0095): their rows had no healing at all before, so they did nothing |
 | Kept on purpose for 1.0 (README) | — | A shrine's permanent gain once per character, and elixirs capped per difficulty |
 
 ## 4. Smaller fixes already known

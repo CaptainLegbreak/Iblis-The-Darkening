@@ -575,6 +575,66 @@ int StaffRecharge(const IblisSkillCast *pCast)
 	return bDone;
 }
 
+/* Diablo's potions (devilution items.cpp UseItem: IMISC_HEAL, IMISC_FULLHEAL, IMISC_MANA, IMISC_FULLMANA, IMISC_REJUV,
+ * IMISC_FULLREJUV): healed at once, not over time as Diablo II's are. A potion gives a quarter of the most, half of it
+ * more or less (j / 2 + a roll below j, j a quarter of the most), twice that for a Warrior's life and a Sorcerer's mana,
+ * half as much again for a Rogue or a Monk (a Rejuvenation's only for a Rogue, as Hellfire has it); a Full one fills it.
+ * Diablo II's classes drink them without a class's share. */
+enum { POTION_LIFE = 1, POTION_MANA = 2, POTION_FULL = 4, POTION_REJUV = 8 };
+static const struct { const char *szCode; int nKind; } kPotions[] = {
+	{ "d18", POTION_LIFE }, { "d4d", POTION_LIFE }, { "d1d", POTION_LIFE | POTION_FULL }, { "d4e", POTION_LIFE | POTION_FULL },
+	{ "d19", POTION_MANA }, { "d4f", POTION_MANA }, { "d1e", POTION_MANA | POTION_FULL }, { "d50", POTION_MANA | POTION_FULL },
+	{ "d51", POTION_LIFE | POTION_MANA | POTION_REJUV }, { "d52", POTION_LIFE | POTION_MANA | POTION_FULL },
+};
+
+static int PotionRoll(int nRange)
+{
+	static unsigned int nSeed = 0x2F6E2B1u;   /* the potion's own roll: an item.use has no game seed to draw from */
+	nSeed = nSeed * 1103515245u + 12345u;
+	return nRange > 0 ? (int)((nSeed >> 8) % (unsigned int)nRange) : 0;
+}
+
+static int PotionAmount(int nMost, bool bDouble, bool bHalfMore)
+{
+	const int j = nMost >> 2;   /* Diablo: _pMaxHP >> 8 of a value kept in 64ths */
+	int l = (j >> 1) + PotionRoll(j);
+	if (bDouble)
+		l <<= 1;
+	if (bHalfMore)
+		l += l >> 1;
+	return l;
+}
+
+int DrinkPotion(const IblisItemUse *pUse)
+{
+	if (gpSpells->nSize < (int)sizeof(IblisEngine))
+		return 0;   /* an engine without ItemUserHeal (Iblis-Engine 0095): Diablo II's use, which heals nothing */
+	int nKind = 0;
+	for (const auto &t : kPotions)
+		if (strcmp(pUse->szCode, t.szCode) == 0)
+			nKind = t.nKind;
+	if (!nKind)
+		return 0;
+	int nLife = 0, nMostLife = 0, nMana = 0, nMostMana = 0;
+	if (!gpSpells->ItemUserLife(&nLife, &nMostLife, &nMana, &nMostMana))
+		return 0;
+	const char *szClass = pUse->szUserClass;
+	const bool bWarrior = strcmp(szClass, "dwr") == 0, bSorcerer = strcmp(szClass, "dsr") == 0;
+	const bool bRogue = strcmp(szClass, "drg") == 0, bMonk = strcmp(szClass, "dmk") == 0;
+	const bool bHalfMore = bRogue || (bMonk && !(nKind & POTION_REJUV));
+	int nAddLife = 0, nAddMana = 0;
+	if (nKind & POTION_LIFE)
+		nAddLife = (nKind & POTION_FULL) ? nMostLife : PotionAmount(nMostLife, bWarrior, bHalfMore);
+	if (nKind & POTION_MANA)
+		nAddMana = (nKind & POTION_FULL) ? nMostMana : PotionAmount(nMostMana, bSorcerer, bHalfMore);
+	gpSpells->ItemUserHeal(nAddLife, nAddMana);
+	char szLine[120];
+	snprintf(szLine, sizeof(szLine), "a %s drank %s: life %d/%d +%d, mana %d/%d +%d", szClass, pUse->szCode, nLife,
+	    nMostLife, nAddLife, nMana, nMostMana, nAddMana);
+	gpSpells->Log(szLine);
+	return 1;   /* used up */
+}
+
 int BookNeed(const char *szSkill, int nLevel);
 int ReadBook(const IblisItemUse *pUse)
 {
@@ -674,6 +734,8 @@ void RegisterSpells(const IblisEngine *pEngine)
 		pEngine->Register("item.use", szBook, (void *)&ReadBook);
 		pEngine->Register("item.requirement", (std::string("requirement:") + szBook).c_str(), (void *)&BookRequirement);
 	}
+	for (const auto &t : kPotions)
+		pEngine->Register("item.use", t.szCode, (void *)&DrinkPotion);
 	static const char *const kRuneCodes[] = { "da1", "da2", "da3", "da4", "da5" };
 	for (const char *szRune : kRuneCodes)
 		pEngine->Register("item.requirement", (std::string("requirement:") + szRune).c_str(), (void *)&RuneRequirement);
