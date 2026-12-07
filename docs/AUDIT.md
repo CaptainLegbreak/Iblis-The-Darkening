@@ -1,0 +1,261 @@
+# Audit: version 1.0 against Diablo 1.09 and Hellfire 1.01 (2026-12-07)
+
+The owner asked (2026-12-07) for a sweep of Diablo and Hellfire, compared with what the Darkening has, to list what is
+left to do and what has to change for 1.0 ("Diablo I and Hellfire as they were, played in Diablo II", README).
+
+**The sources:**
+- Devilution's reconstruction of Diablo 1.09 and Hellfire 1.01 (`spelldat.cpp`, `monster.cpp`, `missiles.cpp`,
+  `objects.cpp`, `items.cpp`, `quests.cpp`, `towners.cpp`, `stores.cpp`).
+- DevilutionX.
+- Jarulf's Guide to Diablo and Hellfire v1.62, the community reference for its formulas.
+
+**What was compared:**
+- this repo's `mod/` tables and `rules/`;
+- the pack as installed (`Mods/iblis-darkening/patches/base`);
+- `native/`;
+- the in-game checks in docs/PLAYTHROUGH.md.
+
+Where a line says "not checked", no one has looked yet, which isn't the same as it being wrong.
+
+## 1. Already as Diablo
+
+- **Levels:**
+  - Diablo's 16 dungeon levels and Hellfire's 8 are made by Devilution's own generators for the game's seed, in
+    Diablo's own tiles and colours.
+  - The Caves' lava cycles.
+  - Each level gets Diablo's monster types (`GetLevelMTypes`) and Diablo's unique monsters (`PlaceUniques`), and
+    Diablo's AI routines drive them.
+  - The quest set pieces are placed, and single player's quests are drawn from the seed (`InitQuests`).
+- **Classes:**
+  - The four classes are drawn from Diablo's own figures, by armour weight and weapon.
+  - They start with Diablo's base attributes and Diablo's starting items.
+- **Spells:**
+  - Spells are learned and raised from books, to level 15, with Diablo's Magic requirement.
+  - Runes and the 16 spell scrolls work.
+  - Each class has its own skill with Diablo's formulas: Repair, Trap Disarm, Recharge and Search.
+  - All 32 spells the pack ships cast and hit (Iblis-Engine docs/DARKENING.md, the D7 sweep).
+- **Menus:** Diablo's spellbook (T) and character sheet (C).
+- **Data that is complete:**
+  - the quest table, with each quest's level, reward and speech (16 of Diablo's, 8 of Hellfire's);
+  - the 12 townsfolk with their shops' stock rules;
+  - Diablo's 26 shrines and Hellfire's 8;
+  - every monster, item and missile row.
+
+## 2. What is left to build
+
+Ordered by how much of a playthrough each blocks.
+
+### 2.1 Nothing in the dungeons but monsters (the biggest gap)
+
+`native/src/devilution_stubs.cpp` stands in for `AddObject` and Diablo's item code with functions that do nothing.
+So a Darkening level has no objects and no items on the floor. That leaves out:
+
+- **The objects:**
+  - chests;
+  - barrels, and the Hive's and Crypt's pods and urns;
+  - sarcophagi;
+  - bookcases;
+  - decapitated bodies;
+  - weapon and armour racks;
+  - candles and torches;
+  - Diablo's 34 shrines;
+  - the theme rooms' objects: the library, the blood and purifying fountains, the cauldron, the murky pool, the goat
+    shrine, the tortured bodies and the skeleton tome;
+  - levers;
+  - the quest objects: Leoric's lever, the Blind's and the Blood's books, the Warlord's tome, the Anvil, the Pedestal
+    of Blood, Lazarus's staff altar and the Vile Betrayer's magic circles;
+  - doors that open and close;
+  - traps, on chests, doors, sarcophagi and walls (Trap Disarm has nothing to disarm).
+- **The items Diablo leaves on the floor:** `InitItems`.
+
+**The work:**
+- Port `objects.cpp`'s placement (`InitObjects`, the theme rooms' `AddObject` calls) as a native behaviour.
+- Port the operating code for each kind: open, break, read, pull, take the shrine.
+  - Diablo II objects where one does the same (a chest, a barrel, a door, a well).
+  - Native code where none does (Diablo's shrines, the trapped chests, the quest objects).
+- `rules/objects.json` already maps the 91 object rows to Diablo II models, but the pack doesn't install them:
+  there is no `objects.patch.txt`.
+
+### 2.2 Quests, talk and shops (engine D8, D9)
+
+Already tracked in Iblis-Engine docs/QUESTS.md (Q2 to Q6) and in HANDOFF.md. Without them none of these happen:
+- none of the 24 quests can be given, done or rewarded;
+- no townsperson stands in Old Tristram (the town is the only place with no `populate`);
+- nothing is bought, sold, repaired, recharged or identified in town;
+- the stairs 15→16 don't open (Lazarus) and the stairs up to town on 5, 9 and 13 don't exist;
+- Leoric's tomb, the Chamber of Bone, the Poisoned Water's cave and Lazarus's lair aren't places yet.
+
+D2 objects (2.1) come before most quests, which depend on the objects above.
+
+### 2.3 The spells 1.0 can't learn
+
+`mod/darkening/books.txt` holds 18 book spells. They come from the 2.0 split, in which the other Diablo spells sit
+in each class's two skill trees. 1.0 gives the four no skill points, so those spells can't be had at all.
+
+**Diablo's books that are missing in 1.0** (book level from `spelldat.cpp`):
+
+| Spell | Book level | Hellfire only |
+|---|---|---|
+| Healing | 1 | |
+| Heal Other | 1 | |
+| Holy Bolt | 1 | |
+| Telekinesis | 2 | |
+| Lightning Wall | 3 | yes |
+| Warp | 3 | yes |
+| Reflect | 3 | yes |
+| Berserk | 3 | yes |
+| Flash | 5 | |
+| Ring of Fire | 5 | yes |
+| Stone Curse | 6 | |
+| Mana Shield | 6 | |
+| Phasing | 7 | |
+| Elemental | 8 | |
+| Guardian | 9 | |
+| Golem | 11 | |
+| Teleport | 14 | |
+
+Each is 1 book level in the table.
+
+**The book list has three spells Diablo never gave books:** Blood Boil, Blood Ritual and Invisibility. Diablo's
+`spelldat.cpp` has them with no book (`sBookLvl` -1). They are 2.0's restored spells and shouldn't drop in 1.0.
+
+**Not in Diablo as books, and left out correctly:**
+- Infravision, Resurrect and Etherealize: scroll or staff only.
+- Identify and Town Portal: Diablo II's scrolls, which the README keeps.
+- Diablo's two rules in `GetBookSpell` (single player gets no Resurrect or Heal Other books) need checking once the
+  list is right.
+
+**The work:**
+- A 1.0 book list in `books.txt`: Diablo's and Hellfire's book spells exactly, at Diablo's book levels.
+- The missing rows' models already cast (the D7 sweep cast Healing, Heal Other, Holy Bolt, Flash, Stone Curse,
+  Phasing, Mana Shield, Elemental, Guardian, Teleport, Lightning Wall and Ring of Fire).
+- Golem, Telekinesis, Warp, Reflect and Berserk need checking or building:
+  - Golem's model is `par1 darkening:Golem` in deferred.txt.
+  - Warp, Reflect and Berserk have rows but weren't in the sweep.
+
+### 2.4 Staves of spells and their charges
+
+In Diablo, a magic staff gets a spell with charges in place of a suffix ("Staff of Fireball", `GetStaffSpell`):
+- the spell is picked by its staff level;
+- Plentiful and Bountiful raise the charges;
+- the Sorcerer's Recharge refills them.
+
+The Darkening's item tables have no such staves. Only the unique items carry charges, and Plentiful, Bountiful and
+nine more affixes wait on engine code (deferred.txt). Recharge works on charges but only finds them on uniques.
+
+### 2.5 Item powers waiting on the engine
+
+`deferred.txt` lists the rows whose Diablo power has no Diablo II property yet:
+- **39 unique items**, among them the Rift Bow, Gnat Sting, Gotterdamerung, Naj's Puzzler, Thundercall and the
+  Heirloom rings;
+- **11 affixes:** Angel's, Arch-Angel's, Plentiful, Bountiful, Jester's, Doppelganger's, and "of corruption",
+  "thieves", "devastation", "decay" and "peril";
+- **the swords' and maces' bonus against animals and undead.**
+
+Each needs its stat in the mod's native code (rules/stats.json says what each must do).
+
+### 2.6 The rest of the Diablo look on the levels
+
+| What | State |
+|---|---|
+| Diablo's light radius in the dungeons | Not checked: units outside the light should be hidden, and the light radius changes with items |
+| See-through walls | Not built (DARKENING.md: "still to come on the layer") |
+| Diablo's automap | Not built |
+| Each area's music (`d1Music` in levels.darkening.txt) | Not wired into the pack |
+| The cinematics: Diablo's intro and ending, Hellfire's intro and ending | Not wired. `extract_media.py` converts them; nothing plays them. Diablo's death should end the game with diabend and the credits |
+| Diablo's and Lazarus's own spells, the acid puddles | Not built (the D7 remainder) |
+| The quest log page, the spell list (S), and Diablo's talk, shop, gold and item boxes | Planned: QUESTS.md Q4, docs/SPELL_LIST.md, D9 |
+
+### 2.7 Hellfire's Tristram and the switch
+
+| What | Diablo / Hellfire | The Darkening |
+|---|---|---|
+| The Hive and the Crypt | Entered from Hellfire's own town: the Hive in the farm's field, which the Farmer's rune bomb opens; the Crypt by the church, which the Cathedral map opens | Entered by two red portals that are always open |
+| The Hellfire switch (D10) | — | Not built |
+
+## 3. What has to change: numbers that aren't Diablo's
+
+These come from the design layer written before the 1.0 ruling (2026-11-30). Diablo's numbers were put on Diablo II's
+scale then, because the Darkening was to run beside Diablo II and be entered from the Countess. 1.0 is entered from
+the Rogue Encampment at level 1 and is to play as Diablo. Each item below is a choice for the owner. Where Diablo's
+numbers are the 1.0 answer, the rule says how.
+
+### 3.1 Monsters are on Diablo II's scale (the largest change)
+
+`rules/monsters.json` places Cathedral 1 at Diablo II level 11, 40 and 75 for the three difficulties, then sets each
+stat from its ratio to Diablo II's typical monster. In the installed pack:
+
+| Monster | Diablo, Normal | The Darkening, Normal |
+|---|---|---|
+| Zombie | level 1, 4 to 7 life, 2 to 5 damage | level 11, 42 to 104 damage (Diablo II's percentages at its level) |
+| The Butcher | level 1, 320 life | level 11, 555 life |
+| The Skeleton King | 140 life | 468 life |
+
+Lazarus, Diablo and Na-Krul are tied to Mephisto and Diablo II's Diablo.
+
+That is why a new level-1 Warrior died on Cathedral 1 within 30 seconds (PLAYTHROUGH.md). For 1.0:
+- Monsters take Diablo's level, life, damage, to-hit, armour and experience as they are.
+- Nightmare and Hell use Diablo's rules (`monster.cpp`), not Diablo II's tables:
+
+  | | Level | Life | Damage | Experience |
+  |---|---|---|---|---|
+  | Nightmare | +15 | x3 + 50, or + 100 in multiplayer (Hellfire) | x2 + 4 | 2 x (exp + 1000) |
+  | Hell | +30 | x4 + 100 or 200 | x4 + 6 | 4 x (exp + 1000) |
+
+  To-hit and armour rise as well.
+
+### 3.2 Monster resistances
+
+| | Diablo | The Darkening |
+|---|---|---|
+| A resistant monster takes | a quarter of the damage (`missiles.cpp`: `dam >> 2`): 75 % in every difficulty | 50 % in Normal, 60 % in Nightmare, 75 % in Hell |
+| An immune monster takes | nothing: 100 % | 100 %, 110 % and 125 % |
+| For 1.0 | | 75 % and 100 %, by Diablo's flags (Hell's own flags in Hell) |
+
+### 3.3 Items on Diablo II's levels and tiers
+
+`rules/items.json`:
+- puts the item levels on the same Diablo II level map;
+- gives every Diablo base Diablo II's three tiers (normal, exceptional, elite);
+- re-levels the affixes by Diablo II's affix levels.
+
+The README keeps "every item change the Darkening made" for 1.0. But the item levels follow the monster levels, so
+3.1 and 3.3 go together. If the monsters go back to Diablo's levels, the drops need Diablo's item levels:
+- the monster's level, with + 15 and + 30 in Nightmare and Hell;
+- Diablo's affix and unique levels.
+
+Otherwise a level-1 Zombie drops nothing. The exceptional and elite tiers have no Diablo counterpart. The owner
+decides whether 1.0 keeps them.
+
+### 3.4 The characters
+
+| | Diablo | The Darkening |
+|---|---|---|
+| Life and mana | Diablo's formulas, per class (`player.cpp`). For example a Warrior has 2 x Vitality + 2 x level + 18 life | Diablo's per-class ratios rescaled to Diablo II's class means (`rules/classes.json`), so the numbers differ from Diablo's |
+| Attribute caps | Diablo caps each attribute per class (a Warrior's Magic stops at 50) | Not enforced (owner, 2026-12-01), only kept as `d1Max` |
+| Experience | Diablo's table, to level 50, and its rule that kills of much lower monsters give less | Diablo II's experience and level 99 |
+| Combat | Diablo's formulas for to-hit, blocking and armour (Jarulf ch. 4–5) | Diablo II's |
+| Player resistances | No difficulty penalty | Diablo II takes 40 and 100 off in Nightmare and Hell. Not checked whether that applies in the Darkening's places |
+| Movement | No stamina and no running | Diablo II's run and stamina (the README keeps Diablo II's controls) |
+| Potions | Heal at once | Probably heal over time, as Diablo II's do. Not checked |
+| Kept on purpose for 1.0 (README) | — | A shrine's permanent gain once per character, and elixirs capped per difficulty |
+
+## 4. Smaller fixes already known
+
+- Catacombs 1 to 4: flat blue-grey bands outside the walled rooms, where Diablo has solid rock.
+- Catacombs 3's grid differs when it is entered directly and when it is made beside Catacombs 4.
+- The Hive and Crypt portal labels end in a stray "-n".
+- Search costs 5 mana where Hellfire's costs 15. That follows the base layer's mana conversion, which section 3
+  revisits.
+
+## 5. Suggested order
+
+1. **The owner's call on section 3:** Diablo's own numbers for 1.0's monsters, items and characters, or Diablo II's
+   scale as now. Most of the rest is checked against whichever is chosen.
+2. **The 1.0 book list** (2.3). It is small and makes every Diablo spell learnable.
+3. **Objects and floor items** (2.1). The levels look and play like Diablo only with them, and most quests need them.
+4. **D8 and D9:** quests, talk and shops (2.2), in docs/QUESTS.md's order.
+5. **Staves of spells** (2.4) and the waiting item powers (2.5).
+6. **Hellfire's town ways in, then the switch** (2.7).
+7. **The look:** light, see-through walls, automap, music, cinematics (2.6).
+8. **A full playthrough,** recorded level by level and quest by quest in docs/PLAYTHROUGH.md.
