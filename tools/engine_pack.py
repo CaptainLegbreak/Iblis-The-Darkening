@@ -135,7 +135,8 @@ def book_suffixes(a, excel, strings, report, packed, d2_itemtypes):
         if "darkening:" + spell not in packed or not b[bh.index("fromLevel")]:
             continue
         key = "darkening:book:%s" % spell
-        strings[key] = "of %s" % spell
+        strings[key] = "of %s" % (b[bh.index("shown")] if "shown" in bh and b[bh.index("shown")] else
+                                  SHOWN.get(spell, spell))
         r = dict.fromkeys(sh, "")
         r.update({"Name": key, "version": "100", "spawnable": "1", "rare": "0", "level": b[bh.index("fromLevel")],
                   "frequency": "1", "group": "1900", "mod1code": "skill", "mod1param": "darkening:" + spell,
@@ -167,19 +168,22 @@ def spell_trans(kind):
 
 
 OWN_SKILLS = ("Item Repair", "Trap Disarm", "Staff Recharge", "Search")
+# book spells shown under another name (skills.darkening.txt "shown"): Hellfire's Search book is its own row
+SHOWN = {"Search Spell": "Search"}
 OWN_SKILL = {"Warrior": "Item Repair", "Rogue": "Trap Disarm", "Sorcerer": "Staff Recharge", "Monk": "Search"}
 
 
 # Diablo's spellbook pages (DevilutionX panels/spell_book.cpp SpellPages): the first square of the first page is the
 # class's own skill
 SPELL_PAGES = [[None, "Firebolt", "Charged Bolt", "Holy Bolt", "Healing", "Heal Other", "Inferno"],
-               ["Search", "Fire Wall", "Telekinesis", "Lightning", "Town Portal", "Flash", "Stone Curse"],
+               ["Search Spell", "Fire Wall", "Telekinesis", "Lightning", "Town Portal", "Flash", "Stone Curse"],
                ["Phasing", "Mana Shield", "Elemental", "Fireball", "Flame Wave", "Chain Lightning", "Guardian"],
                ["Nova", "Golem", "Teleport", "Apocalypse", "Bone Spirit", "Blood Star", "Immolation"]]
 # (the converted art is Diablo's four-tab book: Hellfire's fifth page held Lightning Wall, Immolation, Warp, Reflect,
 # Berserk, Ring of Fire and Search; of those 1.0 has Immolation, in the square of Etherealize, which no one learns,
 # and Search. Search is the Monk's own (the first square, Iblis-Engine "ownSkill") and, as in Hellfire, a book anyone of
-# the four may read: for them it is in the square of Resurrect, which 1.0 doesn't have)
+# the four may read: the book's spell, its own row "Search Spell" (shown as "Search", costing Hellfire's mana), is in the
+# square of Resurrect, which 1.0 doesn't have)
 
 
 def spellbook_places(a, skh, skr, sdh, sdr, report):

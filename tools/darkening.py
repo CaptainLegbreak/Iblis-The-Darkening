@@ -299,9 +299,12 @@ def cmd_trees(a):
                 row.pop("reqskill%d" % k, None)
             book.append(row)
     for name, base in rules["book"].get("also", {}).items():
+        shown = ""
+        if isinstance(base, dict):   # {"from": its numbers' skill, "shown": the name the player sees}
+            base, shown = base["from"], base.get("shown", "")
         row = dict(by_skill.get(base, {}))
         row.update(skill=name, Id="darkening:" + name, tree="book", charclass="", reqlevel="", raisedBy="tomes",
-                   kind="spell", sameAs="darkening:" + base)
+                   kind="spell", sameAs="darkening:" + base, shown=shown)
         book.append(row)
     book.sort(key=lambda r: (num(r.get("bookTier")), r["skill"]))
     for i, row in enumerate(book, 1):
@@ -414,7 +417,7 @@ def cmd_books(a):
              and (v.startswith("book") or (not classes.get("proposed", {}).get("accept", True) and "proposed" in v))]
     names += [k for k in classes["book"].get("also", {}) if k not in names]
     fixed = rules["spells"]["book_level"]
-    also = classes["book"].get("also", {})
+    also = {k: (v["from"] if isinstance(v, dict) else v) for k, v in classes["book"].get("also", {}).items()}
     book = []
     for n in names:
         sp = spells.get(also.get(n, n), {})

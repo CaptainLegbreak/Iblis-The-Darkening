@@ -123,7 +123,7 @@ NATIVE = {"Healing": "Frozen Armor", "Heal Other": "Teleport", "Teleport": "Tele
           # the Rogue's own: cast at a chest or a door, as Telekinesis is (its TargetItem flag)
           "Trap Disarm": "Telekinesis",
           # the Monk's own (and a book's, Hellfire's level 1): a timed state on the caster
-          "Search": "Frozen Armor"}
+          "Search": "Frozen Armor", "Search Spell": "Frozen Armor"}
 # native spells Diablo lets the player cast in town (d1TownSpell)
 NATIVE_IN_TOWN = {"Item Repair", "Staff Recharge"}
 # the Darkening's own states (states.txt rows after 1.14d's 185): Blood Boil's strength and its fatigue, drawn with

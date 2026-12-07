@@ -84,6 +84,7 @@ darkening:Cyclone Palm	2	4	2				Cyclone Palm	Cyclone Palm	darkening:skill:Cyclon
 darkening:Bell of Light	2	5	3				Bell of Light	Bell of Light	darkening:skill:Bell of Light:long																																																																																																								
 darkening:Spirit of the Order	2	6	2				Spirit of the Order	Spirit of the Order	darkening:skill:Spirit of the Order:long																																																																																																								
 darkening:Blood Boil	3						Blood Boil	Blood Boil																																																																																																									
+darkening:Search Spell	3						Search	Search	darkening:skill:Search:long																																																																																																								
 darkening:Charged Bolt	3						Charged Bolt	Charged Bolt	darkening:skill:Charged Bolt:long																																																																																																								
 darkening:Firebolt	3						Firebolt	Firebolt																																																																																																									
 darkening:Fire Wall	3						Fire Wall	Fire Wall	darkening:skill:Fire Wall:long																																																																																																								
