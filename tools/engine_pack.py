@@ -285,8 +285,9 @@ def spell_icons(a, excel, art_root, mtable, skh, skr, sdh, sdr, report):
         with open(os.path.join(book, name + ".dc6"), "wb") as fh:
             fh.write(dc6.write([fr], offset=lambda w, h: (0, 0)))
     # Diablo's control panel for the Darkening's places (manifest "uiArt" "controlPanel", "controlBulbs"; Iblis-Engine
-    # 0078): panel8.cel with its full flasks, and p8bulbs.cel, the empty ones
-    for src, name in (("panel8", "ControlPanel"), ("p8bulbs", "ControlBulbs")):
+    # 0078): panel8.cel with its full flasks, and p8bulbs.cel, the empty ones; panel8bu.cel, its buttons held down
+    # ("controlButtons", Iblis-Engine 0083)
+    for src, name in (("panel8", "ControlPanel"), ("p8bulbs", "ControlBulbs"), ("panel8bu", "ControlButtons")):
         fr = [(f[0], f[1], [[None if v is None else mtable[v] for v in row] for row in f[2]])
               for f in dc6.read(open(os.path.join(art_root, "ctrlpan", src + ".dc6"), "rb").read())[0]]
         with open(os.path.join(book, name + ".dc6"), "wb") as fh:
@@ -638,7 +639,8 @@ def main():
         manifest["places"] = places
         if a.layer == "base":
             manifest["uiArt"] = {"charSheet": "Darkening\\CharSheet", "charButtons": "Darkening\\CharButtons",
-                                 "controlPanel": "Darkening\\ControlPanel", "controlBulbs": "Darkening\\ControlBulbs"}
+                                 "controlPanel": "Darkening\\ControlPanel", "controlBulbs": "Darkening\\ControlBulbs",
+                                 "controlButtons": "Darkening\\ControlButtons"}
     if a.native:
         # Diablo I's dungeon generators (native/README.md): the places above name darkening.dungeon
         os.makedirs(os.path.join(a.out, "native"), exist_ok=True)
