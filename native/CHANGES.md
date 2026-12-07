@@ -8,7 +8,8 @@ reconstruction of Diablo 1.09 and Hellfire 1.01), Copyright its authors, under t
 
 - `devilution/defs.h`, `enums.h`, `structs.h`, `LICENSE.md`
 - `devilution/Source/drlg_l1.cpp`, `drlg_l2.cpp`, `drlg_l3.cpp`, `drlg_l4.cpp`, `gendung.cpp`, `monster.cpp`,
-  `monstdat.cpp`, `themes.cpp`, `path.cpp`, and every header of Devilution's `Source/` but `all.h` (declarations
+  `monstdat.cpp`, `themes.cpp`, `path.cpp`, `itemdat.cpp` (2026-12-07, SHA-256 2ef5ef8f…; read by
+  `tools/d1_item_numbers.py`, not built), and every header of Devilution's `Source/` but `all.h` (declarations
   only). The `.cpp` files are byte for byte Devilution's (SHA-256 checked when they were taken).
 
 ## Cut from a Devilution file
