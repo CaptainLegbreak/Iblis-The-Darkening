@@ -143,6 +143,13 @@ In Diablo, a magic staff gets a spell with charges in place of a suffix ("Staff 
 The Darkening's item tables have no such staves. Only the unique items carry charges, and Plentiful, Bountiful and
 nine more affixes wait on engine code (deferred.txt). Recharge works on charges but only finds them on uniques.
 
+**Dropped staves (2026-12-07):** the native drop gives every staff a spell with charges as Hellfire does
+(`GetStaffSpell`: the spell by the staff's level, charges between its staff minimum and maximum; `GetStaffPower`: a
+prefix now and then), as Diablo II's own charged skill (Iblis-Engine 0090), the Darkening's `darkening:<spell>` at
+level 1 (Diablo casts it at the player's own level in the spell; Diablo II's charges need a level). Still to do: the
+staff's name ("Short Staff of Firebolt": Diablo II names it by its affixes only), its Magic requirement (sMinInt),
+the charges' price, Plentiful and Bountiful.
+
 ### 2.5 Item powers waiting on the engine
 
 `deferred.txt` lists the rows whose Diablo power has no Diablo II property yet:
@@ -352,13 +359,11 @@ decides whether 1.0 keeps them.
   listed in native/CHANGES.md), bound to every Diablo dungeon by `tools/engine_pack.py` (`"drop"`), with
   `data/darkening/item_rows.txt` (Diablo's item index to the Darkening's base code) written by the pack. Seen over
   300 drops of a Ghoul in Cathedral 1: 61 % nothing, 29 % gold (5 to 14, dungeon level 1's range), 10 % an item, two
-  of them magic with Diablo's affixes. Not yet: a staff's spell (Hellfire gives every dropped staff one), the
-  unique-once flags, the quest drops Diablo's monsters make (Diablo's own code places those).
+  of them magic with Diablo's affixes. Staves get their spell (2.4). Not yet: the unique-once flags, the quest drops Diablo's monsters make (Diablo's own code places those).
   Also seen (2026-12-07): the Butcher (his Darkening row, `-testdummy 785` in Cathedral 1) drops The Butcher's
   Cleaver every time, as Diablo's special-drop monsters do; the engine gave his level as 1, to check against
   Diablo's (his row's Level). In the dungeon the ground labels' dark boxes come out speckled green: Diablo's level
-  palette (Iblis-Engine 0017) reaches the label background; the text keeps its colour. The staff's spell is 2.4's
-  (spell suffixes with Diablo II's `charged` property, picked by `GetStaffSpell`).
+  palette (Iblis-Engine 0017) reaches the label background; the text keeps its colour. The staff's spell: 2.4.
 
   Found on the way: the Darkening's present treasure classes list up to 38 bases a band, but the pack carries
   only Items 1 to 10 (`treasureclassex.darkening.txt` holds the rest). Step 3 replaces them.
