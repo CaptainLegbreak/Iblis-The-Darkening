@@ -77,6 +77,16 @@ for _k in ("MonDen", "MonUMin", "MonUMax"):
         LEVEL_FIELDS[_k + _s] = 0
 
 
+
+# Where each place lies in the act's world, in tiles (levels.txt OffsetX, OffsetY): past Diablo II's own levels (they end
+# at X 5200), 300 apart, 20 to a row. A unit's position is kept in 16 bits (a path's wPosX), so every square must stay
+# below 65536 subtiles, 13107 tiles: in one row the Crypt's last levels went past it and the game stopped (2026-12-07)
+PLACES_PER_ROW = 20
+
+
+def place_offset(n):
+    return {"OffsetX": 6000 + 300 * (n % PLACES_PER_ROW), "OffsetY": 1000 + 300 * (n // PLACES_PER_ROW)}
+
 def remap_table(d1_pal, d2_pal):
     a, b = open(d1_pal, "rb").read(768), open(d2_pal, "rb").read(768)
     # Diablo I's .pal is RGB; Diablo II's pal.dat is BGR
@@ -156,7 +166,7 @@ def main(levels, out, d2_pal, leave_out=()):
         tiles_w, tiles_h = -(-2 * w // 5), -(-2 * h // 5)
         write_ds1(os.path.join(out, "data", "global", "tiles", "darkening", name + ".ds1"), tiles_w, tiles_h)
         row = dict(LEVEL_FIELDS)
-        row.update({"Name": row_name, "Id": "", "OffsetX": 6000 + 300 * len(level_rows), "SizeX": tiles_w,
+        row.update({"Name": row_name, "Id": "", **place_offset(len(level_rows)), "SizeX": tiles_w,
                     "SizeY": tiles_h, "SizeX(N)": tiles_w, "SizeY(N)": tiles_h, "SizeX(H)": tiles_w,
                     "SizeY(H)": tiles_h, "LevelName": shown, "LevelWarp": shown, "IsInside": int(inside)})
         level_rows.append(row)
@@ -204,7 +214,7 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places):
             open(pal_path, "wb").write(open(os.path.join(levels, pal), "rb").read(768)
                                        + bytes(remap_table(os.path.join(levels, pal), d2_pal)))
         row = dict(LEVEL_FIELDS)
-        row.update({"Name": row_name, "Id": "", "OffsetX": 6000 + 300 * len(level_rows), "SizeX": tiles,
+        row.update({"Name": row_name, "Id": "", **place_offset(len(level_rows)), "SizeX": tiles,
                     "SizeY": tiles, "SizeX(N)": tiles, "SizeY(N)": tiles, "SizeX(H)": tiles, "SizeY(H)": tiles,
                     "LevelName": shown, "LevelWarp": shown, "IsInside": 1})
         level_rows.append(row)
