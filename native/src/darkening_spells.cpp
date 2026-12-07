@@ -195,17 +195,23 @@ void LightningBolt(const IblisMissile *pMissile)
 
 /* Hellfire's runes: the cast lays the rune at the point (missiles_*_rune; not Diablo's search for a free square near
  * it), a still missile that both sides keep (sent to the clients) */
-int LayRune(const IblisSkillCast *pCast, const char *szRune)
+/* Hellfire's runes ask their item's Magic (misc.darkening.txt d1ReqMag; shown on the rune, RuneRequirement): below
+ * it the rune isn't laid and stays (a native result of 0 uses no scroll up) */
+int LayRune(const IblisSkillCast *pCast, const char *szRune, int nMagic = 0)
 {
+	if (pCast->nCasterType == 0 && pCast->nEnergy < nMagic) {
+		Note(pCast, "rune refused, Magic", pCast->nEnergy, 0);
+		return 0;
+	}
 	const int nDone = gpSpells->SkillMissile(szRune, pCast->nTargetX, pCast->nTargetY, pCast->nTargetX, pCast->nTargetY);
 	Note(pCast, "rune laid at x", pCast->nTargetX, nDone);
 	return nDone;
 }
 int RuneOfFireCast(const IblisSkillCast *p) { return LayRune(p, "d1s_runeoffire_rune"); }
-int RuneOfLightCast(const IblisSkillCast *p) { return LayRune(p, "d1s_runeoflight_rune"); }
-int RuneOfNovaCast(const IblisSkillCast *p) { return LayRune(p, "d1s_runeofnova_rune"); }
-int RuneOfImmolationCast(const IblisSkillCast *p) { return LayRune(p, "d1s_runeofimmolation_rune"); }
-int RuneOfStoneCast(const IblisSkillCast *p) { return LayRune(p, "d1s_runeofstone_rune"); }
+int RuneOfLightCast(const IblisSkillCast *p) { return LayRune(p, "d1s_runeoflight_rune", 13); }
+int RuneOfNovaCast(const IblisSkillCast *p) { return LayRune(p, "d1s_runeofnova_rune", 42); }
+int RuneOfImmolationCast(const IblisSkillCast *p) { return LayRune(p, "d1s_runeofimmolation_rune", 42); }
+int RuneOfStoneCast(const IblisSkillCast *p) { return LayRune(p, "d1s_runeofstone_rune", 25); }
 /* the Guardian stands on a free square near the point (AddGuardian); cast at a monster, here two squares back
  * towards the caster */
 /* Apocalypse: laid at the caster */
