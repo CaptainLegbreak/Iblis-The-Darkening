@@ -53,5 +53,7 @@ reconstruction of Diablo 1.09 and Hellfire 1.01), Copyright its authors, under t
   `SetupAllItems` at twice Hellfire's `items_get_currlevel`) and `CreateRndUseful` (`SetupAllUseful`), rewritten to
   answer the engine; the item from its base is the drop's code, shared. Changed: the sounds, animation flags, network
   messages and missiles (the traps, the exploding barrel) are left out; the skeleton is the monstats row of the one
-  `PreSpawnSkeleton` made.
+  `PreSpawnSkeleton` made. Added the same way: `OperateSkelBook`, `OperateBookCase` (Zhar's talk left out), `OperateDecap`,
+  `OperateArmorStand`, `OperateWeaponRack` and `CreateTypeItem` (`RndTypeItems`). In `darkening_diablo.dll` an item's
+  index is turned into Hellfire's (darkening.dll's `DarkeningHellfireItem`) before `item_rows.txt` is read.
 - `test/`: the check against DevilutionX's level fixtures (README.md).

@@ -107,7 +107,16 @@ So a Darkening level has no objects and no items on the floor. That leaves out:
    - Done: the opened frames show. The rows kept Diablo II's `StartN` (its barrel's opened mode starts at frame 9),
      past the end of the Darkening's one-frame opened art, so a broken barrel drew nothing; every `StartN` is 0 now
      (32 values in 17 rows). Seen: a broken barrel's staves stay on the floor.
-   - Still to do: the exploding barrel's fire and the trapped chests' missiles; doors, levers, books, shrines, racks and the quest objects. Not
+   - Done: books, bookcases, the decapitated body and the racks: `OperateSkelBook` (the skeleton book and the book
+     stand: a scroll four times in five, else a book), `OperateBookCase` (a book; Zhar's words when his is taken
+     wait on the quests), `OperateDecap` (any item), `OperateArmorStand` (armor by depth) and `OperateWeaponRack` (a
+     sword, axe, bow or mace), with `items.cpp`'s `CreateTypeItem`. Each object's drop is in `-modlog`. Seen on
+     Cathedral 1: a Book of Charged Bolt, a Book of Healing, a magic Cape (of Vitality), a magic Short Bow (of
+     Readiness), 10 gold. Fixed on the way: `darkening_diablo.dll` (the `diablo:` levels) counts Diablo 1.09's item
+     list, `item_rows.txt` Hellfire's, so its objects dropped the wrong base (a book shown as "Scroll of Nova"); it now
+     asks `darkening.dll` for Hellfire's index of the same base (by name, type and occurrence). Known: books drop
+     unidentified, as every magic item the engine makes (Diablo always shows a book's spell).
+   - Still to do: the exploding barrel's fire and the trapped chests' missiles; doors, levers, shrines and the quest objects. Not
      yet checked: a real placed object used by a click; an object's state after its room is unloaded.
 5. `InitItems`: the items Diablo leaves on the floor.
 
