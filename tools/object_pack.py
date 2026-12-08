@@ -104,6 +104,11 @@ def main(art, out, d2_objects, d2_objtype, rows_head, rows, extra_head, extra, d
             for n, mode in enumerate(("NU", "OP", "ON")):
                 row["FrameCnt%d" % n] = str(counts[mode])
                 row["Mode%d" % n] = "1"
+            # each mode's art starts at its own first frame: a Diablo II row's StartN (its barrel's opened mode starts
+            # at 9, in art that repeats the breaking frames) would start past the end of ours, and nothing is drawn
+            for n in range(8):
+                if "Start%d" % n in row:
+                    row["Start%d" % n] = "0"
         row["Token"] = tk
         if not row.get("OperateFn", "0").lstrip("-").isdigit():
             # a native behaviour ("darkening:chest 1"), written in step 4 (docs/AUDIT.md 2.1): until then the object
