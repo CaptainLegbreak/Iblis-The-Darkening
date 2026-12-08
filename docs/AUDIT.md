@@ -133,11 +133,16 @@ So a Darkening level has no objects and no items on the floor. That leaves out:
         (Enchanted) stays at 1, a Diablo II skill can't be at 0; Hidden's last -20 picks among the worn items rather
         than rolling Diablo's body places; a weapon's most damage changes as a +max damage bonus. Not yet seen: worn
         items (the test character wore none), Enchanted with two spells known.
-     2. Next: casting and moving (Magical's Mana Shield, Cryptic's Nova and mana, Holy's teleport), the map
-        (Secluded), identifying (Glimmering), the potions turned to Rejuvenation (Eldritch), gold in the inventory
-        (Spiritual), the chests refilled (Thaumaturgic), and Hellfire's (Oily, Glowing, Mendicant, Sparkling, Town,
-        Shimmering, Solar, Murphy's); each needs an engine command it doesn't have yet.
-     3. Diablo's message for each shrine ("You feel more agile"...), its sound.
+     2. Done (Iblis-Engine 0114): Magical (Mana Shield cast on the player at twice the level type's number), Cryptic
+        (Nova, full mana), Holy (phased to a random square not solid and free of objects and monsters, Diablo's
+        rolls), Spiritual (gold for each empty cell of Diablo's 10 x 4 inventory, Diablo's rolls, to the player's
+        gold up to his limit, not as piles in the cells), Glimmering (every magic item identified). Seen: Spiritual's
+        333 gold, Holy's move; Magical's and Cryptic's casts ran, not seen on screen; Glimmering not tried (nothing to
+        identify).
+     3. Next: the map (Secluded), the potions turned to Rejuvenation (Eldritch), the chests refilled (Thaumaturgic),
+        and Hellfire's (Oily, Glowing, Mendicant, Sparkling, Town, Shimmering, Solar, Murphy's); each needs an engine
+        command it doesn't have yet.
+     4. Diablo's message for each shrine ("You feel more agile"...), its sound.
    - Still to do: the exploding barrel's fire and the trapped chests' missiles; levers and the quest objects. Not
      yet checked: a real placed object used by a click; an object's state after its room is unloaded.
 5. Done: `InitItems`, the items Diablo leaves on the floor: three to five healing or mana potions on free squares, in
