@@ -514,6 +514,12 @@ static void DarkeningInitItems()
 }
 
 /* a level's monsters and objects as Diablo's LoadGameLevel makes them, single player (throws Fatal) */
+/* pLevelPieces: the micros Diablo's ObjSetMicro copies for drawing, not used here (16 words a piece, Hell's size).
+ * InitObjects calls ObjSetMicro too (AddL2Door and AddL3Door, for the Catacombs' and Caves' doors), so MakeLevel needs
+ * it as much as a door's use does: without it, Catacombs 1, Caves 1 and Hell 1 crashed as they were made, reading
+ * through a null pLevelPieces (2026-12-08). */
+static WORD gaLevelPieces[16 * 4096];
+
 static void MakeLevel(int nLevel, unsigned int nGameSeed, int nDifficulty, int *pnAfterMonsters, int *pnBeforeThemes)
 {
 	gtAi.nLevelId = -1;   // Diablo's globals are this level's now
@@ -537,6 +543,7 @@ static void MakeLevel(int nLevel, unsigned int nGameSeed, int nDifficulty, int *
 	InitMonsters();
 	*pnAfterMonsters = nummonsters;
 	GetRndSeed();   // glMid2Seed
+	pLevelPieces = (BYTE *)gaLevelPieces;
 	InitObjects();
 	DarkeningInitItems();
 	*pnBeforeThemes = nummonsters;
@@ -1772,8 +1779,7 @@ static int UseDoor(UsedLevel &tLevel, UsedObject &tUsed, int nLevel)
 	ObjectStruct &o = tUsed.tObject;
 	if (o._oVar4 == 1 && gpEngine->ObjectSquareTaken(o._ox, o._oy))
 		return 0;   // something in the doorway: it stays open
-	static WORD aPieces[16 * 4096];   // pLevelPieces: the micros Diablo's ObjSetMicro copies for drawing, not used here
-	pLevelPieces = (BYTE *)aPieces;
+	pLevelPieces = (BYTE *)gaLevelPieces;
 	gtAi.nLevelId = -1;   // Diablo's squares are this level's for the door
 	currlevel = nLevel;
 	leveltype = InitLevelType(nLevel);
