@@ -1977,9 +1977,10 @@ extern "C" IBLIS_MOD_EXPORT int IblisModInit(const IblisEngine *pEngine)
 				pEngine->Register("object.operate", szRow + 7, (void *)&UseObject);
 	for (const char *szAi : kAiNames)
 		pEngine->Register("monster.ai", szAi, (void *)&Chase);
-	RegisterQuests(pEngine);   /* the quests: so far Diablo's town warps */
 #ifdef HELLFIRE
 	RegisterSpells(pEngine);   // darkening_spells.cpp: the spells in native code (darkening.dll only)
+	RegisterQuests(pEngine);   // darkening_quests.cpp: the quests and Old Tristram's people, darkening.dll only (the
+	                           // Diablo build's registrations are read by LoadDiablo: its level.populate is the dungeons')
 #endif
 	return IBLIS_MOD_INTERFACE;
 }

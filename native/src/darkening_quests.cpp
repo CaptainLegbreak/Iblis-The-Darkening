@@ -1,6 +1,15 @@
 /* The Darkening's quests in native code, on Iblis Engine's quest pieces (its docs/QUESTS.md, framework step D8).
  *
- * So far Diablo's town warps (not a quest in Diablo, but the same kind of per-character progress): Diablo's stairs up
+ * So far:
+ * - The Butcher (Q_BUTCHER): the Wounded Townsman by the Cathedral's stairs (placed by darkening.town, PlaceTown) tells of
+ *   him when first talked to (TEXT_BUTCH9, Wound01), which puts the quest in the log; talked to again, the player says
+ *   his own line (PS_WARR8 and the others' 8); the Butcher's death ends the quest with the player's line 80. Not yet:
+ *   the townsman lying still as the "Slain Townsman" once he has spoken (TownDead), and the Butcher's "fresh meat" when
+ *   he first sees a player (USFX_CLEAVER, monster.cpp). The Cleaver is his own drop (darkening.drop).
+ *   Differences from Diablo: the text shows in Diablo II's talk box (the engine's QuestText), not Diablo's parchment
+ *   box with its speed per text; the townsman stays in town once the quest is done (Diablo leaves him out when town is
+ *   made again: InitTowners), as the town's people are placed when the game makes the town, not per player.
+ * - Diablo's town warps (not a quest in Diablo, but the same kind of per-character progress): Diablo's stairs up
  * to town on dungeon levels 5, 9 and 13 (WM_DIABTWARPUP) set a bit of the player's pTownWarps (1, 2, 4), and in town
  * InitTownTriggers then opens the matching warp down (49,21 to the Catacombs, 17,69 to the Caves, 41,80 to Hell).
  * Here each is a linked pair of exits (the town's exit 1 to 3, the level's exit 2), which the engine opens both ways:
@@ -16,6 +25,7 @@
 #include "IblisModApi.h"
 #include <stdio.h>
 #include <string.h>
+#include <stddef.h>
 
 extern const IblisEngine *gpEngine;
 
@@ -23,10 +33,21 @@ namespace {
 
 const char *const kModId = "iblis-darkening";
 
-/* the character's quest state, as kept (its version first, so later quests can grow it) */
+/* the character's quest state, as kept (its version first, so later quests can grow it): one block per difficulty;
+ * the town warps are read from and kept in difficulty 0's (Diablo's pTownWarps is the character's) */
+enum { QUEST_INIT = 0, QUEST_ACTIVE = 1, QUEST_DONE = 2 };   /* Diablo's _qactive (its QUEST_NOTAVAIL never: every
+                                                                quest is in every game, owner 2026-12-02) */
+struct Quest {
+	unsigned char nActive;   /* _qactive */
+	unsigned char nVar1;     /* _qvar1 */
+	unsigned char bLog;      /* _qlog: in the quest log */
+	unsigned char nPad;
+};
+enum { Q_BUTCHER = 6 };   /* Diablo's quest ids (Devilution enums.h quest_id) */
 struct QuestState {
-	unsigned int nVersion;   /* 1 */
+	unsigned int nVersion;   /* 2 (1: the town warps alone) */
 	unsigned int nTownWarps; /* Diablo's pTownWarps: 1 Catacombs, 2 Caves, 4 Hell */
+	Quest aQuests[24];       /* by Diablo's quest id */
 };
 
 /* the warps: the dungeon level's levels.txt Name (its exit 2 leads up to town) and the town's exit */
@@ -40,22 +61,108 @@ const TownWarp kWarps[3] = {
 	{ "Darkening - Hell 1", 3 },
 };
 
-bool ReadState(unsigned int nPlayerId, QuestState &tState)
+bool ReadState(unsigned int nPlayerId, int nDifficulty, QuestState &tState)
 {
 	memset(&tState, 0, sizeof(tState));
-	const int nSize = gpEngine->StateRead(kModId, nPlayerId, 0, &tState, sizeof(tState));
+	const int nSize = gpEngine->StateRead(kModId, nPlayerId, nDifficulty, &tState, sizeof(tState));
 	if (nSize < 0)
 		return false;   // no such player
-	if (nSize < (int)sizeof(unsigned int) || tState.nVersion != 1)
+	if (nSize < (int)(2 * sizeof(unsigned int)) || (tState.nVersion != 1 && tState.nVersion != 2))
 		memset(&tState, 0, sizeof(tState));
-	tState.nVersion = 1;
+	else if (tState.nVersion == 1)   /* the town warps alone: no quests yet */
+		memset(tState.aQuests, 0, sizeof(tState.aQuests));
+	tState.nVersion = 2;
 	return true;
 }
 
+void WriteState(unsigned int nPlayerId, int nDifficulty, const QuestState &tState)
+{
+	gpEngine->StateWrite(kModId, nPlayerId, nDifficulty, &tState, sizeof(tState));
+}
+
+/* the player's own line for a quest moment, by his class (Devilution: PS_WARR8, PS_ROGUE8, PS_MAGE8, PS_MONK8 for 8;
+ * the same with 80 and so on): the sounds.txt row "darkening:<class file><n>" */
+const char *ClassSound(const char *szClass, int nLine)
+{
+	static char szSound[48];
+	const char *szFile = "warior";   /* a Diablo II class speaks as the Warrior */
+	if (szClass && (strstr(szClass, "rog") || strstr(szClass, "Rog")))
+		szFile = "rogue";
+	else if (szClass && (strstr(szClass, "sor") || strstr(szClass, "Sor")))
+		szFile = "mage";
+	else if (szClass && (strstr(szClass, "mon") || strstr(szClass, "Mon")))
+		szFile = "monk";
+	snprintf(szSound, sizeof(szSound), "darkening:%s%02d", szFile, nLine);
+	return szSound;
+}
+
+/* The Butcher (Devilution towners.cpp TalkToTowner's TOWN_DEADGUY, quests.cpp CheckQuestKill's MT_CLEAVER) */
+void ButcherTalk(const IblisQuestEvent *pEvent, Quest &q)
+{
+	if (q.nActive == QUEST_ACTIVE && q.nVar1 == 1) {
+		gpEngine->QuestSound(ClassSound(pEvent->szPlayerClass, 8));   /* PS_WARR8: the player's own line */
+	} else if (q.nActive == QUEST_DONE && q.nVar1 == 1) {
+		/* nothing said */
+	} else if (q.nActive == QUEST_INIT || (q.nActive == QUEST_ACTIVE && q.nVar1 == 0)) {
+		q.nActive = QUEST_ACTIVE;
+		q.bLog = 1;
+		q.nVar1 = 1;
+		gpEngine->QuestText("darkening:text:63", "darkening:wound01");   /* TEXT_BUTCH9 */
+	}
+}
+
+void ButcherKill(const IblisQuestEvent *pEvent, Quest &q)
+{
+	q.nActive = QUEST_DONE;
+	if (pEvent->nPlayerId)
+		gpEngine->QuestSound(ClassSound(pEvent->szPlayerClass, 80));   /* PS_WARR80 */
+}
+
+bool IsMonster(const char *szId, const char *szName)   /* "The Butcher" and its unique "The Butcher (2)" */
+{
+	const size_t n = strlen(szName);
+	return strncmp(szId, szName, n) == 0 && (szId[n] == 0 || szId[n] == ' ');
+}
+
+void TownWarps(const IblisQuestEvent *pEvent);
+
 void QuestEvent(const IblisQuestEvent *pEvent)
 {
-	if (pEvent->nEvent != IBLIS_QUEST_ENTER || !pEvent->nPlayerId)
+	if (pEvent->nSize < (int)(offsetof(IblisQuestEvent, nPlayerLevel) + sizeof(int)))
 		return;
+	if (pEvent->nEvent == IBLIS_QUEST_ENTER && pEvent->nPlayerId) {
+		TownWarps(pEvent);
+		return;
+	}
+	const bool bTalk = pEvent->nEvent == IBLIS_QUEST_TALK && pEvent->nPlayerId && !strcmp(pEvent->szMonster, "darkening:town_deadguy");
+	const bool bKill = pEvent->nEvent == IBLIS_QUEST_KILL && IsMonster(pEvent->szMonster, "The Butcher");
+	if (!bTalk && !bKill)
+		return;
+	if (bTalk)
+		gpEngine->QuestTalkTaken();   /* Diablo's talk, not Diablo II's */
+	/* the quest is each player's: a kill counts for the player who made it (Diablo's single player), a talk for the talker */
+	if (!pEvent->nPlayerId)
+		return;
+	QuestState tState;
+	if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+		return;
+	Quest &q = tState.aQuests[Q_BUTCHER];
+	const Quest tWas = q;
+	if (bTalk)
+		ButcherTalk(pEvent, q);
+	else
+		ButcherKill(pEvent, q);
+	if (memcmp(&q, &tWas, sizeof(q))) {
+		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+		char szLine[160];
+		snprintf(szLine, sizeof(szLine), "quests: %s (%s, level %d): the Butcher's quest now active %d, var1 %d, log %d", pEvent->szPlayerName,
+		    pEvent->szPlayerClass, pEvent->nPlayerLevel, q.nActive, q.nVar1, q.bLog);
+		gpEngine->Log(szLine);
+	}
+}
+
+void TownWarps(const IblisQuestEvent *pEvent)
+{
 	const int nTown = gpEngine->LevelIdByName("Darkening - Old Tristram");
 	const int nLast = gpEngine->LevelIdByName("Darkening - Crypt 4");   /* the 24 levels follow the town, in order */
 	if (nTown <= 0 || pEvent->nLevelId < nTown || pEvent->nLevelId > nLast)
@@ -64,14 +171,14 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 	for (int i = 0; i < 3; i++)
 		aLevels[i] = gpEngine->LevelIdByName(kWarps[i].szLevel);
 	QuestState tState;
-	if (!ReadState(pEvent->nPlayerId, tState))
+	if (!ReadState(pEvent->nPlayerId, 0, tState))
 		return;
 	const unsigned int nWas = tState.nTownWarps;
 	for (int i = 0; i < 3; i++)
 		if (pEvent->nLevelId == aLevels[i])
 			tState.nTownWarps |= 1u << i;   /* WM_DIABTWARPUP's pTownWarps |= 1, 2, 4 */
 	if (tState.nTownWarps != nWas) {
-		gpEngine->StateWrite(kModId, pEvent->nPlayerId, 0, &tState, sizeof(tState));
+		WriteState(pEvent->nPlayerId, 0, tState);
 		char szLine[120];
 		snprintf(szLine, sizeof(szLine), "quests: %s's town warps now %u", pEvent->szPlayerName, tState.nTownWarps);
 		gpEngine->Log(szLine);
@@ -84,9 +191,23 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 	}
 }
 
+/* level.populate for Old Tristram: its people on their squares (Devilution towners.cpp InitTowners; so far the
+ * Wounded Townsman, InitTownDead at 24,32, by the Cathedral's stairs) */
+int PlaceTown(IblisPopulateRequest *pRequest)
+{
+	static const IblisSpawn kTowners[] = { { "darkening:town_deadguy", 24, 32 } };
+	pRequest->nSpawns = 0;
+	for (const IblisSpawn &t : kTowners)
+		pRequest->pSpawns[pRequest->nSpawns++] = t;
+	return 1;
+}
+
 } // namespace
 
 void RegisterQuests(const IblisEngine *pEngine)
 {
+	if (pEngine->nSize < (int)(offsetof(IblisEngine, QuestText) + sizeof(void *)))
+		return;
 	pEngine->Register("quest.event", "darkening.quests", (void *)&QuestEvent);
+	pEngine->Register("level.populate", "darkening.town", (void *)&PlaceTown);
 }

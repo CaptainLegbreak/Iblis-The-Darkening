@@ -429,6 +429,9 @@ def main():
     with open(os.path.join(a.mod, "darkening", "strings.txt"), encoding="utf-8", newline="") as f:
         for r in csv.DictReader(f, delimiter="\t"):
             strings[r["key"]] = r["text"].replace("\\n", "\n")
+            if r["key"].startswith("darkening:text:"):
+                # Diablo's own end mark for its scrolling text (minitext.cpp stops at '|'), not part of what is said
+                strings[r["key"]] = strings[r["key"]].rstrip().rstrip("|").rstrip()
 
     excel = os.path.join(a.mod, "excel")
     for fn in sorted(os.listdir(excel)):
@@ -598,15 +601,18 @@ def main():
         art_root = os.path.join(a.art, "data", "global", "darkening", "art")
         mtable = ps_mod.remap_table(os.path.join(art_root, "pal", "levels_towndata_town.dat"), a.d2_pal)
         mreport = []
-        (msh, msr), (m2h, m2r), (aih, air), arecs, mis = monster_pack.main(art_root, a.out, d2t, mtable, mreport)
+        d2o = {t: read_first([MPQ(os.path.join(a.d2_data, n)) for n in ("Patch_D2.mpq", "d2exp.mpq", "d2data.mpq")],
+                             "data\\global\\excel\\%s.txt" % t).decode("latin-1") for t in ("objects", "objtype")}
+        oh_, orows_ = read_text(d2o["objects"])
+        d2_object_tokens = {r[oh_.index("Token")].strip() for r in orows_ if len(r) > oh_.index("Token") and r[oh_.index("Token")].strip()}
+        (msh, msr), (m2h, m2r), (aih, air), arecs, mis = monster_pack.main(art_root, a.out, d2t, mtable, mreport, d2_object_tokens)
         # Diablo I's objects (tools/object_pack.py; docs/AUDIT.md 2.1 step 2): rows from 583, their art, objtype.txt.
         # Keyed by the unread description column, as Name repeats (the spawners' places are all "dummy").
         import object_pack
         obh, obr = read(os.path.join(excel, "objects.txt"))
         oxh, oxr = read(os.path.join(excel, "objects.darkening.txt"))
-        d2o = {t: read_first([MPQ(os.path.join(a.d2_data, n)) for n in ("Patch_D2.mpq", "d2exp.mpq", "d2data.mpq")],
-                             "data\\global\\excel\\%s.txt" % t).decode("latin-1") for t in ("objects", "objtype")}
-        orows = object_pack.main(art_root, a.out, d2o["objects"], d2o["objtype"], obh, obr, oxh, oxr, a.d2_pal, report, deferred)
+        orows = object_pack.main(art_root, a.out, d2o["objects"], d2o["objtype"], obh, obr, oxh, oxr, a.d2_pal, report, deferred,
+                                 {r[msh.index("Code")] for r in msr})
         ocols = ["description - not loaded"] + [c for c in obh if c != "description - not loaded"]
         write(os.path.join(a.out, "patches", "base", "objects.patch.txt"), ocols,
               [[r[obh.index(c)] for c in ocols] for r in orows])

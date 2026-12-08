@@ -24,13 +24,23 @@ rulings) and this file. Earlier handoffs are in this file's git history.
 - **D8, quests,** is being built from its plan in Iblis-Engine `docs/QUESTS.md`. Built so far:
   - Q1, per-character mod state (engine/patches/0072);
   - Q2, quest events (0117);
-  - Q3, exits and ways in (0118) and quest things: drops, monsters, sounds (0121).
+  - Q3, exits and ways in (0118) and quest things: drops, monsters, sounds (0121);
+  - Q6's talk: a talk event, `QuestTalkTaken`, `QuestText` in the talk box (0130).
 - **The Darkening's quest code** is `native/src/darkening_quests.cpp` (`darkening.quests`). So far it opens Diablo's
   town warps (2026-12-08):
   - Coming into dungeon level 5, 9 or 13 sets the character's `pTownWarps` bit, kept in his state.
   - Each time he comes into a Darkening place, his warps open: the level's stairs up (exit 2) and the town's warp
     down (Old Tristram's exits 1 to 3) as a pair.
   - Where it differs from Diablo is recorded in the file.
+- **The Butcher** (2026-12-08): the Wounded Townsman lies by the Cathedral's stairs (24,32; `darkening.town`, Old
+  Tristram's `level.populate`). The first talk shows TEXT_BUTCH9 with its speech and makes the quest active; later
+  talks give the player's own line; the Butcher's death ends it. Not yet: the "Slain Townsman", the Butcher's "fresh
+  meat", the quest log page (Q4). The kill was not checked in play.
+- **Sprite tokens** (2026-12-08): Diablo II's sprite cache keys a sprite by its tokens and not its unit type, so a
+  monster's token is never an object's (Diablo II's or the Darkening's). The townsman first had XN, also Diablo II's
+  RockPIle object's token, and was drawn only now and then; with his own art under another token (V7, or for the
+  test Q0 and XM) he was drawn every frame. Which unit shared his cache entry was not found. `tools/monster_pack.py`
+  and `tools/object_pack.py` now keep their tokens apart (monster tokens also run on past J, to Z, V, K, W, Y, U).
 - D9 (Diablo's talk and shop screens) and D10 (the Hellfire switch) are not built.
 
 **Not playable yet:** the quests, talking and shops (D8, D9). Because of that, these don't work yet:

@@ -208,6 +208,7 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places):
     names = dungeon_names()
     town = next(p for p in places if p["level"] == "Darkening - Old Tristram")
     town["exits"] = [{"to": names[0][0], "at": TOWN_STAIRS}] + [{"to": None, "at": at} for at in TOWN_WARPS]
+    town["populate"] = "darkening.town"   # its people (native/src/darkening_quests.cpp PlaceTown)
     for n, (row_name, shown, (name, tileset, pal, cycle, param)) in enumerate(names):
         if tileset not in done:
             done[tileset] = tileset_dc6(levels, tileset, out)
