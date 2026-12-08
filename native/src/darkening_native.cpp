@@ -1958,6 +1958,7 @@ static int UseObject(const IblisObjectOperate *pOperate)
 }
 
 void RegisterSpells(const IblisEngine *pEngine);
+void RegisterQuests(const IblisEngine *pEngine);   // darkening_quests.cpp
 
 extern "C" IBLIS_MOD_EXPORT int IblisModInit(const IblisEngine *pEngine)
 {
@@ -1976,6 +1977,7 @@ extern "C" IBLIS_MOD_EXPORT int IblisModInit(const IblisEngine *pEngine)
 				pEngine->Register("object.operate", szRow + 7, (void *)&UseObject);
 	for (const char *szAi : kAiNames)
 		pEngine->Register("monster.ai", szAi, (void *)&Chase);
+	RegisterQuests(pEngine);   /* the quests: so far Diablo's town warps */
 #ifdef HELLFIRE
 	RegisterSpells(pEngine);   // darkening_spells.cpp: the spells in native code (darkening.dll only)
 #endif
