@@ -59,4 +59,6 @@ reconstruction of Diablo 1.09 and Hellfire 1.01), Copyright its authors, under t
   `pLevelPieces` (the micros `ObjSetMicro` copies for drawing) and empty `dMonster`, `dItem`, `dDead` (the engine is
   asked instead); each changed square goes to the engine. Changed: a door square's SOL loses its walking bit
   (`IsDoorPiece`, by `AddL1Objs`, `AddL2Objs`, `AddL3Objs`' pieces): the door object blocks it in Diablo II.
+  `DarkeningInitItems` is `items.cpp`'s `InitItems` and `AddInitItems` (with its `ItemPlace`) as far as their random
+  numbers and squares: the potions go to the engine by their code; the quest items and Hellfire's notes left out.
 - `test/`: the check against DevilutionX's level fixtures (README.md).

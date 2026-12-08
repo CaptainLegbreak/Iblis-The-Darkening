@@ -467,6 +467,51 @@ static const char *const kObjectRow[] = {   /* Diablo's _object_id (enums.h) -> 
 	"object:darkening:slainhero", "object:darkening:signchest", NULL,
 };
 
+static const char *ItemCode(int nIndex);
+static int ItemLevel(int nDlvl);
+
+/* the items Diablo leaves on a level's floor (items.cpp AddInitItems): Diablo's index and the square */
+struct FloorItem {
+	int nIndex, nX, nY;
+};
+static std::vector<FloorItem> &FloorItems()
+{
+	static std::vector<FloorItem> aItems;
+	return aItems;
+}
+
+/* items.cpp's ItemPlace */
+static BOOL FloorItemPlace(int xp, int yp)
+{
+	return dMonster[xp][yp] == 0 && dPlayer[xp][yp] == 0 && dItem[xp][yp] == 0 && dObject[xp][yp] == 0
+	    && !(dFlags[xp][yp] & BFLAG_POPULATED) && !nSolidTable[dPiece[xp][yp]];
+}
+
+/* items.cpp's InitItems for a level that isn't a set level: its random numbers in Diablo's order (one drawn and not
+ * used, the quest items, then AddInitItems' three to five healing or mana potions, each from its own seed), so the
+ * theme rooms that follow draw what Diablo's do. The quests' rock and anvil wait on the quests (AUDIT 2.2), the
+ * crypt's notes (Hellfire, 21 to 23) on the crypt. */
+static void DarkeningInitItems()
+{
+	FloorItems().clear();
+	memset(dItem, 0, sizeof(dItem));
+	GetRndSeed();   // InitItems' "s", unused
+	if (currlevel > 0 && currlevel < 16) {
+		const int rnd = random_(11, 3) + 3;
+		for (int j = 0; j < rnd; j++) {
+			int x = random_(12, 80) + 16;
+			int y = random_(12, 80) + 16;
+			while (!FloorItemPlace(x, y)) {
+				x = random_(12, 80) + 16;
+				y = random_(12, 80) + 16;
+			}
+			dItem[x][y] = j + 1;
+			SetRndSeed(GetRndSeed());   // the item's seed
+			FloorItems().push_back({ random_(12, 2) != 0 ? IDI_HEAL : IDI_MANA, x, y });
+		}
+	}
+}
+
 /* a level's monsters and objects as Diablo's LoadGameLevel makes them, single player (throws Fatal) */
 static void MakeLevel(int nLevel, unsigned int nGameSeed, int nDifficulty, int *pnAfterMonsters, int *pnBeforeThemes)
 {
@@ -492,8 +537,7 @@ static void MakeLevel(int nLevel, unsigned int nGameSeed, int nDifficulty, int *
 	*pnAfterMonsters = nummonsters;
 	GetRndSeed();   // glMid2Seed
 	InitObjects();
-	/* Diablo's InitItems comes here, then the theme rooms; the items are not placed yet (AUDIT 2.1 step 5), so the
-	 * theme rooms' objects draw from another point of the level's random numbers than Diablo's */
+	DarkeningInitItems();
 	*pnBeforeThemes = nummonsters;
 	if (currlevel < 17)
 		CreateThemeRooms();
@@ -563,10 +607,32 @@ static int PlaceMonsters(IblisPopulateRequest *pRequest)
 			tSpawn.nX = tObject._ox;
 			tSpawn.nY = tObject._oy;
 		}
-		char szLine[200];
-		snprintf(szLine, sizeof(szLine), "monsters of dungeon level %d (game seed %u, difficulty %d): %d placed, %d types, %d with no row; %d objects, %d with no row",
+		/* the floor's items (DarkeningInitItems), each as "item:<code>:<item level>" (Iblis-Engine 0109) */
+		static std::vector<std::string> aItemEntries;   // the plan's texts outlive the call
+		aItemEntries.clear();
+		for (const FloorItem &t : FloorItems()) {
+			const char *szCode = ItemCode(t.nIndex);
+			if (szCode)
+				aItemEntries.push_back(std::string("item:") + szCode + ":" + std::to_string(ItemLevel(nLevel)));
+		}
+		const int nObjectSpawns = pRequest->nSpawns - nMonsterSpawns;
+		int nItemSpawns = 0;
+		for (size_t k = 0, n = 0; k < FloorItems().size() && n < aItemEntries.size() && pRequest->nSpawns < IBLIS_POPULATE_MAX; k++) {
+			if (!ItemCode(FloorItems()[k].nIndex))
+				continue;
+			IblisSpawn &tSpawn = pRequest->pSpawns[pRequest->nSpawns++];
+			tSpawn.szMonster = aItemEntries[n++].c_str();
+			tSpawn.nX = FloorItems()[k].nX;
+			tSpawn.nY = FloorItems()[k].nY;
+			nItemSpawns++;
+			char szItem[120];
+			snprintf(szItem, sizeof(szItem), "  floor item %s (%s) at %d,%d", tSpawn.szMonster, AllItemsList[FloorItems()[k].nIndex].iName, tSpawn.nX, tSpawn.nY);
+			gpEngine->Log(szItem);
+		}
+		char szLine[240];
+		snprintf(szLine, sizeof(szLine), "monsters of dungeon level %d (game seed %u, difficulty %d): %d placed, %d types, %d with no row; %d objects, %d with no row; %d floor items",
 		    nLevel, pRequest->nGameSeed, pRequest->nDifficulty, nMonsterSpawns, nummtypes, nMissing,
-		    pRequest->nSpawns - nMonsterSpawns, nNoRow);
+		    nObjectSpawns, nNoRow, nItemSpawns);
 		gpEngine->Log(szLine);
 		std::string sTypes = "  types:";
 		for (int t = 0; t < nummtypes; t++)
