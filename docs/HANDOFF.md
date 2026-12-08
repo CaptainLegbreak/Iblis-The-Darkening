@@ -43,8 +43,11 @@ rulings) and this file. Earlier handoffs are in this file's git history.
    - Catacombs 1 to 4 show flat blue-grey bands outside the walled rooms, where Diablo has solid rock.
    - Catacombs 3's grid differs when entered directly and when made beside Catacombs 4 ("quests here: Blind" only
      one way).
-3. **Diablo's spell list** as the right-hand picker: its plan is `docs/SPELL_LIST.md`.
-4. **Open questions to the owner** (2026-12-07), not answered yet:
+3. **Diablo's objects** (docs/AUDIT.md 2.1): steps 1 to 3 done, and step 4's barrels, chests and sarcophagi (Diablo's
+   own code through Iblis-Engine's `object.operate`, 0103). Next: doors, levers, books, shrines, racks, the traps and
+   the quest objects; then step 5, `InitItems`.
+4. **Diablo's spell list** as the right-hand picker: its plan is `docs/SPELL_LIST.md`.
+5. **Open questions to the owner** (2026-12-07), not answered yet:
    - One plans document per mod, from the rulings made in chat: in the repos, or on his Drive?
    - Should the current Darkening build go on his PC? It would be `D:\Diablo II\IblisEngine64-darkening.exe`, a
      `run-darkening.bat`, `Mods\iblis-darkening` and `Profiles\darkening.txt`.

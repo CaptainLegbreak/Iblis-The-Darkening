@@ -48,4 +48,10 @@ reconstruction of Diablo 1.09 and Hellfire 1.01), Copyright its authors, under t
   `items_get_currlevel`, and `GetStaffSpell` and `GetStaffPower` for staves (the spell as the Darkening's skill at
   level 1, with Diablo's charges). Changed: the RNG's seed is the engine's for the drop; the single-player
   unique-once flags (`UniqueItemFlag`) are not kept.
+  Its objects' use (2026-12-07, `object.operate`): `objects.cpp`'s `BreakBarrel` (broken at the first blow),
+  `OperateChest` (not a set level) and `OperateSarc`, with `items.cpp`'s `CreateRndItem` (`RndAllItems`, `RndUItem`,
+  `SetupAllItems` at twice Hellfire's `items_get_currlevel`) and `CreateRndUseful` (`SetupAllUseful`), rewritten to
+  answer the engine; the item from its base is the drop's code, shared. Changed: the sounds, animation flags, network
+  messages and missiles (the traps, the exploding barrel) are left out; the skeleton is the monstats row of the one
+  `PreSpawnSkeleton` made.
 - `test/`: the check against DevilutionX's level fixtures (README.md).

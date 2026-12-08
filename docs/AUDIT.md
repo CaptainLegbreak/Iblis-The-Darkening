@@ -94,8 +94,19 @@ So a Darkening level has no objects and no items on the floor. That leaves out:
    before Diablo's `InitItems` (step 5) has drawn its random numbers, so their contents and the monsters they add
    (Cathedral 1: 44 more) are not Diablo's for that seed; and the skeletons Diablo hides in sarcophagi and theme
    rooms (`PreSpawnSkeleton`, 18 on Cathedral 1) are left out until opening them comes (step 4).
-4. Operating each kind: Diablo II's own where one does the same (chest, barrel, door), native code for the rest
-   (Diablo's shrines, the trapped chests, the quest objects).
+4. Operating each kind. Decision (Claude, 2026-12-07): every Darkening object is used by Diablo's own code, not
+   Diablo II's operate functions (Diablo II's barrel, corpse, racks and bookshelf drop Diablo II's treasure, not
+   Diablo's), through Iblis-Engine's `object.operate` behaviour (0103).
+   - Done: barrels, chests and sarcophagi. The level's objects are made again once per level and game, each with the
+     seed and contents Diablo rolled for it, and the one at the square used runs `BreakBarrel`, `OperateChest` or
+     `OperateSarc` from its own seed: Diablo's items (`CreateRndItem`, `CreateRndUseful`), and the skeleton
+     `PreSpawnSkeleton` kept in it now comes out. Objects on `diablo:` levels go to `darkening_diablo.dll`, as their
+     levels do. Seen on Cathedral 1: a barrel broke and released its skeleton, a chest opened and dropped Rags, a
+     sarcophagus opened and dropped 10 gold (objects placed by `-testobject`, matched to the level's own by a
+     test-only stand-in, since removed).
+   - Still to do: the exploding barrel's fire and the trapped chests' missiles; the broken barrel leaves no debris
+     (Diablo's does: the opened frame to check); doors, levers, books, shrines, racks and the quest objects. Not
+     yet checked: a real placed object used by a click; an object's state after its room is unloaded.
 5. `InitItems`: the items Diablo leaves on the floor.
 
 ### 2.2 Quests, talk and shops (engine D8, D9)
