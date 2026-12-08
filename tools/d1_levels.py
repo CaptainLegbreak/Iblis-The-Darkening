@@ -68,6 +68,9 @@ DUNGEON_SETS = [
 DUNGEON_SQUARES = 112   # Diablo I's MAXDUNX and MAXDUNY: every generated level
 # Old Tristram's stairs down to the Cathedral (Devilution trigs.cpp InitTownTriggers)
 TOWN_STAIRS = [25, 29]
+# Old Tristram's town warps to dungeon levels 5, 9 and 13 (InitTownTriggers: 49,21; 17,69; 41,80), the town's exits 1
+# to 3: closed here, opened by darkening.quests (native/src/darkening_quests.cpp) as Diablo's pTownWarps opens them
+TOWN_WARPS = [[49, 21], [17, 69], [41, 80]]
 LEVEL_FIELDS.update({"Vis%d" % i: 0 for i in range(8)})
 LEVEL_FIELDS.update({"Warp%d" % i: -1 for i in range(8)})
 LEVEL_FIELDS.update({"ObjGrp%d" % i: 0 for i in range(8)})
@@ -204,7 +207,7 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places):
     write_ds1(os.path.join(out, "data", "global", "tiles", "darkening", "dungeon.ds1"), tiles, tiles)
     names = dungeon_names()
     town = next(p for p in places if p["level"] == "Darkening - Old Tristram")
-    town["exits"] = [{"to": names[0][0], "at": TOWN_STAIRS}]
+    town["exits"] = [{"to": names[0][0], "at": TOWN_STAIRS}] + [{"to": None, "at": at} for at in TOWN_WARPS]
     for n, (row_name, shown, (name, tileset, pal, cycle, param)) in enumerate(names):
         if tileset not in done:
             done[tileset] = tileset_dc6(levels, tileset, out)
@@ -229,8 +232,8 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places):
         level = n + 1
         up = ("Darkening - Old Tristram" if level == 1 else names[n - 1][0]) if level not in (17, 21) else None
         down = names[n + 1][0] if level not in (16, 20, 24) else None
-        # exit 2, the way up to town of levels 5, 9 and 13 (and the Hive's and Crypt's first): closed until the
-        # Darkening's progression opens it (framework step D8)
+        # exit 2, the way up to town of levels 5, 9 and 13 (and the Hive's and Crypt's first): closed here;
+        # darkening.quests opens 5's, 9's and 13's with the town's warp (native/src/darkening_quests.cpp)
         exits = [{"to": up}, {"to": down}, {"to": None}]
         place = {"level": row_name, "town": False, "populate": "darkening.monsters",
                  "d1": {"generate": "darkening.dungeon", "param": param,

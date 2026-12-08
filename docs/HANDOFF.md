@@ -21,20 +21,26 @@ rulings) and this file. Earlier handoffs are in this file's git history.
 
 **The engine framework** (Iblis-Engine `docs/DARKENING.md`, steps D1 to D10):
 - D1 to D7 are done.
-- **D8, quests,** is being built from its plan in Iblis-Engine `docs/QUESTS.md`. Q1, per-character mod state, is
-  built (engine/patches/0072).
+- **D8, quests,** is being built from its plan in Iblis-Engine `docs/QUESTS.md`. Built so far:
+  - Q1, per-character mod state (engine/patches/0072);
+  - Q2, quest events (0117);
+  - Q3, exits and ways in (0118) and quest things: drops, monsters, sounds (0121).
+- **The Darkening's quest code** is `native/src/darkening_quests.cpp` (`darkening.quests`). So far it opens Diablo's
+  town warps (2026-12-08):
+  - Coming into dungeon level 5, 9 or 13 sets the character's `pTownWarps` bit, kept in his state.
+  - Each time he comes into a Darkening place, his warps open: the level's stairs up (exit 2) and the town's warp
+    down (Old Tristram's exits 1 to 3) as a pair.
+  - Where it differs from Diablo is recorded in the file.
 - D9 (Diablo's talk and shop screens) and D10 (the Hellfire switch) are not built.
 
 **Not playable yet:** the quests, talking and shops (D8, D9). Because of that, these don't work yet:
 - the stairs from 15 to 16;
-- the stairs to town on levels 5, 9 and 13;
 - the conditions for the Hive's and the Crypt's ways in;
 - the four set levels.
 
 ## What's next, in order
 
 1. **Q2 to Q6 of docs/QUESTS.md** (Iblis-Engine), one PR each. The Darkening's order on them:
-   - the town stairs (`pTownWarps`, kept in the Q1 state);
    - the Butcher (D8's own check);
    - level 15 to 16 with Lazarus's lair;
    - the Hive's and the Crypt's ways in;
