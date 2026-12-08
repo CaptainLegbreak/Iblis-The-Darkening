@@ -123,7 +123,22 @@ So a Darkening level has no objects and no items on the floor. That leaves out:
      needs; the art shows Diablo's open frame (two on). Seen on Cathedral 1: a click on the door at 43,30 opened it,
      and the player walked through it; closed, it blocked the same walk. Not yet: the crypt's doors (Hellfire), a door
      closed again.
-   - Still to do: the exploding barrel's fire and the trapped chests' missiles; levers, shrines and the quest objects. Not
+   - Shrines (plan, Claude, 2026-12-07): Diablo's `OperateShrine` on the player who used the shrine, through
+     Iblis-Engine 0112's User commands (his stats, spells, life and mana, and his items' base stats), in steps:
+     1. Done: Mysterious, Eerie, Abandoned, Creepy, Quiet (stats; Magic is energy), Fascinating, Sacred, Ornate,
+        Enchanted (spells, a tenth of base mana for the first three), Divine (two potions, full life and mana),
+        Religious, Stone, Hidden, Gloomy, Weird (durability, staff charges, defense, most damage). The kind is the one
+        Diablo's `AddShrine` rolled. Seen on Cathedral 1 (each kind forced by a test-only stand-in): Mysterious,
+        Eerie, Fascinating, Divine, Gloomy, Weird as Diablo's. Differences: a spell Diablo takes to level 0
+        (Enchanted) stays at 1, a Diablo II skill can't be at 0; Hidden's last -20 picks among the worn items rather
+        than rolling Diablo's body places; a weapon's most damage changes as a +max damage bonus. Not yet seen: worn
+        items (the test character wore none), Enchanted with two spells known.
+     2. Next: casting and moving (Magical's Mana Shield, Cryptic's Nova and mana, Holy's teleport), the map
+        (Secluded), identifying (Glimmering), the potions turned to Rejuvenation (Eldritch), gold in the inventory
+        (Spiritual), the chests refilled (Thaumaturgic), and Hellfire's (Oily, Glowing, Mendicant, Sparkling, Town,
+        Shimmering, Solar, Murphy's); each needs an engine command it doesn't have yet.
+     3. Diablo's message for each shrine ("You feel more agile"...), its sound.
+   - Still to do: the exploding barrel's fire and the trapped chests' missiles; levers and the quest objects. Not
      yet checked: a real placed object used by a click; an object's state after its room is unloaded.
 5. Done: `InitItems`, the items Diablo leaves on the floor: three to five healing or mana potions on free squares, in
    Diablo's order of random numbers (a seed drawn and unused, then `AddInitItems`, each potion from its own seed), so
