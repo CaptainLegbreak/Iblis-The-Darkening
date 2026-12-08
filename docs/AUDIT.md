@@ -125,7 +125,16 @@ So a Darkening level has no objects and no items on the floor. That leaves out:
      closed again.
    - Still to do: the exploding barrel's fire and the trapped chests' missiles; levers, shrines and the quest objects. Not
      yet checked: a real placed object used by a click; an object's state after its room is unloaded.
-5. `InitItems`: the items Diablo leaves on the floor.
+5. Done: `InitItems`, the items Diablo leaves on the floor: three to five healing or mana potions on free squares, in
+   Diablo's order of random numbers (a seed drawn and unused, then `AddInitItems`, each potion from its own seed), so
+   the theme rooms that follow now draw what Diablo's do (Cathedral 1 for one seed: 127 objects and 156 monster slots
+   after its 7 theme rooms, 124 and 160 before). Each goes to the engine as `item:<code>:<level>` (Iblis-Engine 0109)
+   and to `-modlog`. Seen: two Potions of Mana on Cathedral 1's floor. Wait on the quests: the Magic Rock and the
+   Anvil of Fury (`SpawnRock`, `SpawnQuestItem`), and Hellfire's crypt notes. Not checked yet: the levels against
+   DevilutionX for the same seed.
+   Traps (decision, Claude, 2026-12-07): Diablo's trap arrows and fire bolts deal damage by the dungeon level, so they
+   wait for a way to fire the Darkening's own missiles from an object, not Diablo II's trap monsters. Levers wait on
+   the quests: Diablo's are set pieces that swap in a quest's map (`ObjChangeMap`) and add objects.
 
 ### 2.2 Quests, talk and shops (engine D8, D9)
 
