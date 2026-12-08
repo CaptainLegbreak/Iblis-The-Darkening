@@ -861,8 +861,41 @@ static const char *const kAiNames[] = {
  * A book (GetBookSpell): its spell, as the Darkening's book suffix (darkening:book:<spell>).
  * A staff (GetStaffSpell, GetStaffPower): its spell as a charged skill (the Darkening's darkening:<spell>, level 1,
  * Diablo's charges between the spell's staff minimum and maximum; Iblis-Engine 0090), now and then a prefix. */
+#ifdef HELLFIRE
+/* Hellfire's AllItemsList index of the n-th base of that name and type, for darkening_diablo.dll: its list (Diablo
+ * 1.09's) is in another order, and item_rows.txt counts Hellfire's */
+extern "C" __declspec(dllexport) int DarkeningHellfireItem(const char *szName, int nType, int nNth)
+{
+	for (int i = 0; szName && AllItemsList[i].iLoc != ILOC_INVALID; i++)
+		if (AllItemsList[i].itype == nType && AllItemsList[i].iName && strcmp(AllItemsList[i].iName, szName) == 0 && nNth-- == 0)
+			return i;
+	return -1;
+}
+#endif
+
 static const char *ItemCode(int nIndex)
 {
+#ifndef HELLFIRE
+	/* this library's index (Diablo 1.09's list) as Hellfire's, which item_rows.txt counts, through darkening.dll */
+	{
+		typedef int (*HellfireItemFn)(const char *, int, int);
+		static HellfireItemFn pfnHellfire;
+		if (!pfnHellfire) {
+			HMODULE hDarkening = GetModuleHandleA("darkening.dll");
+			pfnHellfire = hDarkening ? (HellfireItemFn)GetProcAddress(hDarkening, "DarkeningHellfireItem") : NULL;
+		}
+		if (nIndex < 0 || !pfnHellfire)
+			return NULL;
+		int nNth = 0;
+		for (int i = 0; i < nIndex; i++)
+			if (AllItemsList[i].itype == AllItemsList[nIndex].itype && AllItemsList[i].iName && AllItemsList[nIndex].iName
+			    && strcmp(AllItemsList[i].iName, AllItemsList[nIndex].iName) == 0)
+				nNth++;
+		nIndex = pfnHellfire(AllItemsList[nIndex].iName, AllItemsList[nIndex].itype, nNth);
+		if (nIndex < 0)
+			return NULL;
+	}
+#endif
 	static std::map<int, std::string> *pCodes;
 	if (!pCodes) {
 		pCodes = new std::map<int, std::string>();
@@ -1220,6 +1253,8 @@ static int ItemLevel(int nDlvl)   // Hellfire's items_get_currlevel
 	return nDlvl;
 }
 
+static void DropAtObject(const IblisMonsterDrop &tDrop, int idx);
+
 /* CreateRndItem: the base from the object's seed, the item from the next */
 static void ObjectItem(int nDlvl, int nDifficulty, BOOL bOnlyGood)
 {
@@ -1256,8 +1291,43 @@ static void ObjectItem(int nDlvl, int nDifficulty, BOOL bOnlyGood)
 	tDrop.nSize = sizeof(tDrop);
 	tDrop.nDifficulty = nDifficulty;
 	SetupDrop(&tDrop, idx, 2 * curlv, 1, bOnlyGood, nDlvl);
-	if (tDrop.nGold > 0 || tDrop.szItem)
-		gpEngine->ObjectDrop(&tDrop);
+	DropAtObject(tDrop, idx);
+}
+
+/* the drop to the engine, and to -modlog */
+static void DropAtObject(const IblisMonsterDrop &tDrop, int idx)
+{
+	if (tDrop.nGold <= 0 && !tDrop.szItem)
+		return;
+	char szLine[240];
+	snprintf(szLine, sizeof(szLine), "  drops %d gold, item %s (Diablo's %d, %s), level %d, quality %d, %s %s %s", tDrop.nGold,
+	    tDrop.szItem ? tDrop.szItem : "-", idx, idx >= 0 ? AllItemsList[idx].iName : "-", tDrop.nItemLevel, tDrop.nQuality,
+	    tDrop.szPrefix ? tDrop.szPrefix : "", tDrop.szSuffix ? tDrop.szSuffix : "", tDrop.szUnique ? tDrop.szUnique : "");
+	gpEngine->Log(szLine);
+	gpEngine->ObjectDrop(&tDrop);
+}
+
+/* CreateTypeItem: a base of the type (RndTypeItems), the item from the next seed */
+static void ObjectTypeItem(int nDlvl, int nDifficulty, BOOL bOnlyGood, int nItemType, int nMisc)
+{
+	const int curlv = ItemLevel(nDlvl);
+	int idx = IDI_GOLD;
+	if (nItemType != ITYPE_GOLD) {
+		int ril[512], ri = 0;
+		for (int i = 0; AllItemsList[i].iLoc != ILOC_INVALID; i++)
+			if (AllItemsList[i].iRnd != IDROP_NEVER && curlv << 1 >= AllItemsList[i].iMinMLvl && AllItemsList[i].itype == nItemType
+			    && (nMisc == -1 || AllItemsList[i].iMiscId == nMisc) && ri < 512)
+				ril[ri++] = i;
+		if (ri <= 0)
+			return;
+		idx = ril[random_(27, ri)];
+	}
+	SetRndSeed(GetRndSeed());
+	IblisMonsterDrop tDrop = {};
+	tDrop.nSize = sizeof(tDrop);
+	tDrop.nDifficulty = nDifficulty;
+	SetupDrop(&tDrop, idx, 2 * curlv, 1, bOnlyGood, nDlvl);
+	DropAtObject(tDrop, idx);
 }
 
 /* CreateRndUseful: SetupAllUseful from a drawn seed */
@@ -1283,8 +1353,7 @@ static void ObjectUseful(int nDlvl)
 	tDrop.nSize = sizeof(tDrop);
 	tDrop.szItem = ItemCode(idx);
 	tDrop.nItemLevel = lvl;
-	if (tDrop.szItem)
-		gpEngine->ObjectDrop(&tDrop);
+	DropAtObject(tDrop, idx);
 }
 
 /* the level's objects, made again once per level and game */
@@ -1388,6 +1457,42 @@ static int UseObject(const IblisObjectOperate *pOperate)
 		if (o._oVar1 >= 8 && pUsed->szSkeleton)
 			gpEngine->ObjectSpawnMonster(pUsed->szSkeleton);
 		break;
+	case OBJ_SKELBOOK:
+	case OBJ_BOOKSTAND:   /* OperateSkelBook */
+		SetRndSeed(o._oRndSeed);
+		if (random_(161, 5) != 0)
+			ObjectTypeItem(nLevel, pOperate->nDifficulty, FALSE, ITYPE_MISC, IMISC_SCROLL);
+		else
+			ObjectTypeItem(nLevel, pOperate->nDifficulty, FALSE, ITYPE_MISC, IMISC_BOOK);
+		break;
+	case OBJ_BOOKCASEL:
+	case OBJ_BOOKCASER:   /* OperateBookCase (Zhar's words when his bookcase is taken wait on the quests) */
+		SetRndSeed(o._oRndSeed);
+		ObjectTypeItem(nLevel, pOperate->nDifficulty, FALSE, ITYPE_MISC, IMISC_BOOK);
+		break;
+	case OBJ_DECAP:   /* OperateDecap */
+		SetRndSeed(o._oRndSeed);
+		ObjectItem(nLevel, pOperate->nDifficulty, FALSE);
+		break;
+	case OBJ_ARMORSTAND: {   /* OperateArmorStand */
+		SetRndSeed(o._oRndSeed);
+		const BOOL bUniqueRnd = random_(0, 2);
+		if (nLevel <= 5)
+			ObjectTypeItem(nLevel, pOperate->nDifficulty, TRUE, ITYPE_LARMOR, IMISC_NONE);
+		else if (nLevel <= 9)
+			ObjectTypeItem(nLevel, pOperate->nDifficulty, bUniqueRnd, ITYPE_MARMOR, IMISC_NONE);
+		else if (nLevel <= 12)
+			ObjectTypeItem(nLevel, pOperate->nDifficulty, FALSE, ITYPE_HARMOR, IMISC_NONE);
+		else
+			ObjectTypeItem(nLevel, pOperate->nDifficulty, TRUE, ITYPE_HARMOR, IMISC_NONE);
+		break;
+	}
+	case OBJ_WEAPONRACK: {   /* OperateWeaponRack: a sword, axe, bow or mace; only good below the cathedral */
+		SetRndSeed(o._oRndSeed);
+		const int nType = random_(0, 4) + ITYPE_SWORD;
+		ObjectTypeItem(nLevel, pOperate->nDifficulty, InitLevelType(nLevel) > 1, nType, IMISC_NONE);
+		break;
+	}
 	default:
 		pUsed->bUsed = false;
 		return 0;   // its own use waits (doors, levers, shrines, books, quests: AUDIT 2.1 step 4)
@@ -1411,7 +1516,10 @@ extern "C" IBLIS_MOD_EXPORT int IblisModInit(const IblisEngine *pEngine)
 	pEngine->Register("monster.drop", "darkening.drop", (void *)&Drop);
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, ObjectSpawnMonster) + sizeof(void *)))
 		for (const char *szRow : kObjectRow)   /* Diablo's barrels, chests and sarcophagi; the others fall back */
-			if (szRow && (strstr(szRow, ":barrel") || strstr(szRow, "chest") || strstr(szRow, ":sarc")) && !strstr(szRow, "signchest"))
+			if (szRow && (strstr(szRow, ":barrel") || strstr(szRow, "chest") || strstr(szRow, ":sarc") || !strcmp(szRow + 17, "skelbook")
+			    || !strcmp(szRow + 17, "bookstand") || !strcmp(szRow + 17, "bookcasel") || !strcmp(szRow + 17, "bookcaser")
+			    || !strcmp(szRow + 17, "decap") || !strcmp(szRow + 17, "armorstand") || !strcmp(szRow + 17, "weaponrack"))
+			    && !strstr(szRow, "signchest"))
 				pEngine->Register("object.operate", szRow + 7, (void *)&UseObject);
 	for (const char *szAi : kAiNames)
 		pEngine->Register("monster.ai", szAi, (void *)&Chase);
