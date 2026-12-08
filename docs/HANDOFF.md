@@ -38,6 +38,9 @@ rulings) and this file. Earlier handoffs are in this file's git history.
   speed (`QuestMessage`, with Devilution's `txtspd`), and makes the quest active; later
   talks give the player's own line; the Butcher's death ends it. Not yet: the "Slain Townsman", the Butcher's "fresh
   meat", the quest log page (Q4). The kill was not checked in play.
+- **Diablo's stairs** (owner, 2026-12-08: the Cathedral's opening is Diablo's entrance, not a portal): every place has
+  `"exitsAs": "stairs"` (Iblis-Engine 0134). Its exits' portals are not drawn, and walking into the doorway or onto
+  the stairs takes the player through, as in Diablo.
 - **Sprite tokens** (2026-12-08): Diablo II's sprite cache keys a sprite by its tokens and not its unit type, so a
   monster's token is never an object's (Diablo II's or the Darkening's). The townsman first had XN, also Diablo II's
   RockPIle object's token, and was drawn only now and then; with his own art under another token (V7, or for the

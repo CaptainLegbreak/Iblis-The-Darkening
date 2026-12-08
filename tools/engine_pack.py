@@ -782,6 +782,8 @@ def main():
         # Diablo's screens where Diablo has one (Iblis-Engine 0075: so far the character sheet)
         for p in places:
             p["ui"] = "diablo"
+            # Diablo's stairs and town entrances, walked onto, with no portal drawn (owner, 2026-12-08; Iblis-Engine 0134)
+            p["exitsAs"] = "stairs"
             # Diablo's drops in the dungeons (docs/AUDIT.md 3.3 step 3): the native monster.drop behaviour
             if a.native and not p.get("town"):
                 p["drop"] = "darkening.drop"
