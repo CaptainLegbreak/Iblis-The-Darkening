@@ -65,5 +65,6 @@ reconstruction of Diablo 1.09 and Hellfire 1.01), Copyright its authors, under t
   Divine, Sacred, Abandoned, Creepy, Quiet and Ornate, rewritten on the engine's User commands (the player's stats,
   skills, life and mana, his items' base stats); `DarkeningItemType` gives a base code's Diablo type (darkening.dll's,
   asked by darkening_diablo.dll). Changed: no message or sound; a spell Enchanted would take to 0 stays at 1; Hidden's
-  last cut picks among the worn items.
+  last cut picks among the worn items. Then Magical, Cryptic, Holy, Spiritual and Glimmering the same way (casts, a teleport, gold, identifying);
+  Spiritual's gold goes to the player's gold, not as piles in his inventory.
 - `test/`: the check against DevilutionX's level fixtures (README.md).

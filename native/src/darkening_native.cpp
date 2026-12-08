@@ -1592,10 +1592,61 @@ static void ItemMaxDamage(const ShrineItem &tItem, int nDelta)
 }
 
 /* a shrine's use: 1 when its kind is ported (the others wait, AUDIT 2.1) */
-static int UseShrine(ObjectStruct &o, int nLevel, int nDifficulty)
+static int UseShrine(ObjectStruct &o, int nLevel, int nDifficulty, const std::vector<int> &aPieces, const std::vector<UsedObject> &aObjects)
 {
 	SetRndSeed(o._oRndSeed);
+	const int nLevelType = InitLevelType(nLevel);
 	switch (o._oVar1) {
+	case SHRINE_MAGICAL:
+	case SHRINE_MAGICAL2: {   /* Mana Shield cast on the player, at twice the level type's number */
+		const int nSkill = SpellSkill(SPL_MANASHIELD);
+		if (nSkill >= 0)
+			gpEngine->UserCastSkill(nSkill, 2 * nLevelType);
+		return 1;
+	}
+	case SHRINE_CRYPTIC: {   /* a Nova from the player, and full mana */
+		const int nSkill = SpellSkill(SPL_NOVA);
+		if (nSkill >= 0)
+			gpEngine->UserCastSkill(nSkill, 2 * nLevelType);
+		int nMaxMana = 0;
+		gpEngine->ItemUserLife(NULL, NULL, NULL, &nMaxMana);
+		gpEngine->ItemUserHeal(0, nMaxMana);
+		return 1;
+	}
+	case SHRINE_HOLY: {   /* the player phased to a random square: not solid, no object, no monster */
+		std::vector<bool> aObject(MAXDUNX * MAXDUNY, false);
+		for (const UsedObject &t : aObjects)
+			if (t.tObject._ox >= 0 && t.tObject._oy >= 0 && t.tObject._ox < MAXDUNX && t.tObject._oy < MAXDUNY)
+				aObject[t.tObject._ox * MAXDUNY + t.tObject._oy] = true;
+		int xx, yy, j = 0;
+		do {
+			xx = random_(159, MAXDUNX);
+			yy = random_(159, MAXDUNY);
+			j++;
+			if (j > MAXDUNX * MAXDUNY)
+				return 1;
+		} while (nSolidTable[aPieces[xx * MAXDUNY + yy]] || aObject[xx * MAXDUNY + yy] || gpEngine->ObjectSquareTaken(xx, yy));
+		gpEngine->UserTeleport(xx, yy);
+		return 1;
+	}
+	case SHRINE_SPIRITUAL: {   /* gold for each empty cell of the inventory (Diablo's 10 x 4 grid), to the player's gold */
+		int nUsed = 0;
+		for (const ShrineItem &t : ShrineItems())
+			if (t.t.nPlace == 1)
+				nUsed += t.t.nWidth * t.t.nHeight;
+		int nGold = 0;
+		for (int j = nUsed; j < NUM_INV_GRID_ELEM; j++) {
+			nGold += 5 * nLevelType + random_(160, 10 * nLevelType);
+			GetRndSeed();   // the pile's seed
+		}
+		gpEngine->UserGold(nGold);
+		return 1;
+	}
+	case SHRINE_GLIMMERING:   /* every magic item the player has identified */
+		for (const ShrineItem &t : ShrineItems())
+			if (t.t.nQuality >= 4 && !t.t.bIdentified)
+				gpEngine->UserIdentifyItem(t.t.nItemId);
+		return 1;
 	case SHRINE_MYSTERIOUS: {   /* -1 to each stat, +6 to one */
 		for (int nStat : { STAT_D2_STR, STAT_D2_ENERGY, STAT_D2_DEX, STAT_D2_VIT })
 			gpEngine->UserAddStat(nStat, -1);
@@ -1832,7 +1883,7 @@ static int UseObject(const IblisObjectOperate *pOperate)
 		break;
 	case OBJ_SHRINEL:
 	case OBJ_SHRINER: {
-		if (!UseShrine(o, nLevel, pOperate->nDifficulty)) {
+		if (!UseShrine(o, nLevel, pOperate->nDifficulty, pLevel->aPieces, pLevel->aObjects)) {
 			pUsed->bUsed = false;
 			snprintf(szLine, sizeof(szLine), "%s at %d,%d: shrine %d waits (AUDIT 2.1)", pOperate->szObject, nX, nY, o._oVar1);
 			gpEngine->Log(szLine);
