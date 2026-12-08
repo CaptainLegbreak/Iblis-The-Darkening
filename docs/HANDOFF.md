@@ -44,7 +44,7 @@ rulings) and this file. Earlier handoffs are in this file's git history.
    - Catacombs 3's grid differs when entered directly and when made beside Catacombs 4 ("quests here: Blind" only
      one way).
 3. **Diablo's objects** (docs/AUDIT.md 2.1): steps 1 to 3 done, and step 4's barrels, chests and sarcophagi (Diablo's
-   own code through Iblis-Engine's `object.operate`, 0103). Books, racks, doors and step 5 (`InitItems`) done too. Shrines: twenty done (two steps) (AUDIT 2.1, the shrines' plan). Next: the rest of the shrines; the traps and levers wait.
+   own code through Iblis-Engine's `object.operate`, 0103). Books, racks, doors and step 5 (`InitItems`) done too. Shrines: twenty-one done (three steps) (AUDIT 2.1, the shrines' plan). Next: the rest of the shrines; the traps and levers wait.
 4. **Diablo's spell list** as the right-hand picker: its plan is `docs/SPELL_LIST.md`.
 5. **Open questions to the owner** (2026-12-07), not answered yet:
    - One plans document per mod, from the rulings made in chat: in the repos, or on his Drive?
