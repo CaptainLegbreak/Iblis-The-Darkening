@@ -55,5 +55,8 @@ reconstruction of Diablo 1.09 and Hellfire 1.01), Copyright its authors, under t
   messages and missiles (the traps, the exploding barrel) are left out; the skeleton is the monstats row of the one
   `PreSpawnSkeleton` made. Added the same way: `OperateSkelBook`, `OperateBookCase` (Zhar's talk left out), `OperateDecap`,
   `OperateArmorStand`, `OperateWeaponRack` and `CreateTypeItem` (`RndTypeItems`). In `darkening_diablo.dll` an item's
-  index is turned into Hellfire's (darkening.dll's `DarkeningHellfireItem`) before `item_rows.txt` is read.
+  index is turned into Hellfire's (darkening.dll's `DarkeningHellfireItem`) before `item_rows.txt` is read. Doors: `OperateL1LDoor` ... `OperateL3RDoor` are called unchanged on the level's kept `dPiece`, with a blank
+  `pLevelPieces` (the micros `ObjSetMicro` copies for drawing) and empty `dMonster`, `dItem`, `dDead` (the engine is
+  asked instead); each changed square goes to the engine. Changed: a door square's SOL loses its walking bit
+  (`IsDoorPiece`, by `AddL1Objs`, `AddL2Objs`, `AddL3Objs`' pieces): the door object blocks it in Diablo II.
 - `test/`: the check against DevilutionX's level fixtures (README.md).

@@ -39,7 +39,9 @@ def kind(op, art):
         return "play"
     if "chest" in op:
         return "step 2"
-    if op in ("8", "19", "20") or "lever" in op or "book" in op or "quest" in op:
+    if op == "8":   # Diablo II's door: Diablo's doors show their open frame two on (OperateL1LDoor ... L3RDoor)
+        return "step 2"
+    if op in ("19", "20") or "lever" in op or "book" in op or "quest" in op:
         return "step 1"
     return "none"
 
@@ -109,6 +111,13 @@ def main(art, out, d2_objects, d2_objtype, rows_head, rows, extra_head, extra, d
             for n in range(8):
                 if "Start%d" % n in row:
                     row["Start%d" % n] = "0"
+            if row.get("OperateFn") == "8":
+                # a door blocks its whole square (2 x 2 sub-tiles, centred on its place) while closed, by the door
+                # object's own collision, as Diablo II's doors do (its walk to a door expects it); its square's SOL
+                # doesn't (native/src/darkening_native.cpp IsDoorPiece)
+                row.update({"SizeX": "2", "SizeY": "2"})
+                for n in range(8):
+                    row["HasCollision%d" % n] = "0" if n == 2 else "1"
         row["Token"] = tk
         if not row.get("OperateFn", "0").lstrip("-").isdigit():
             # a native behaviour ("darkening:chest 1"), written in step 4 (docs/AUDIT.md 2.1): until then the object

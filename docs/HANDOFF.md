@@ -44,7 +44,7 @@ rulings) and this file. Earlier handoffs are in this file's git history.
    - Catacombs 3's grid differs when entered directly and when made beside Catacombs 4 ("quests here: Blind" only
      one way).
 3. **Diablo's objects** (docs/AUDIT.md 2.1): steps 1 to 3 done, and step 4's barrels, chests and sarcophagi (Diablo's
-   own code through Iblis-Engine's `object.operate`, 0103). Books and racks done too. Next: doors, levers, shrines, the traps and
+   own code through Iblis-Engine's `object.operate`, 0103). Books, racks and doors done too. Next: levers, shrines, the traps and
    the quest objects; then step 5, `InitItems`.
 4. **Diablo's spell list** as the right-hand picker: its plan is `docs/SPELL_LIST.md`.
 5. **Open questions to the owner** (2026-12-07), not answered yet:
