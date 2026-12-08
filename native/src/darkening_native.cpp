@@ -1592,7 +1592,7 @@ static void ItemMaxDamage(const ShrineItem &tItem, int nDelta)
 }
 
 /* a shrine's use: 1 when its kind is ported (the others wait, AUDIT 2.1) */
-static int UseShrine(ObjectStruct &o, int nLevel, int nDifficulty, const std::vector<int> &aPieces, const std::vector<UsedObject> &aObjects)
+static int UseShrine(ObjectStruct &o, int nLevel, int nDifficulty, const std::vector<int> &aPieces, std::vector<UsedObject> &aObjects)
 {
 	SetRndSeed(o._oRndSeed);
 	const int nLevelType = InitLevelType(nLevel);
@@ -1640,6 +1640,19 @@ static int UseShrine(ObjectStruct &o, int nLevel, int nDifficulty, const std::ve
 			GetRndSeed();   // the pile's seed
 		}
 		gpEngine->UserGold(nGold);
+		return 1;
+	}
+	case SHRINE_THAUMATURGIC: {   /* every plain chest of the level opened is closed again, with a new seed */
+		int nRefilled = 0;
+		for (UsedObject &t : aObjects)
+			if ((t.tObject._otype == OBJ_CHEST1 || t.tObject._otype == OBJ_CHEST2 || t.tObject._otype == OBJ_CHEST3) && t.bUsed) {
+				t.tObject._oRndSeed = GetRndSeed();
+				t.bUsed = false;
+				nRefilled += gpEngine->ObjectReset(t.tObject._ox, t.tObject._oy);
+			}
+		char szLine[96];
+		snprintf(szLine, sizeof(szLine), "  %d chests refilled in rooms filled", nRefilled);
+		gpEngine->Log(szLine);
 		return 1;
 	}
 	case SHRINE_GLIMMERING:   /* every magic item the player has identified */

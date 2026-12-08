@@ -66,5 +66,6 @@ reconstruction of Diablo 1.09 and Hellfire 1.01), Copyright its authors, under t
   skills, life and mana, his items' base stats); `DarkeningItemType` gives a base code's Diablo type (darkening.dll's,
   asked by darkening_diablo.dll). Changed: no message or sound; a spell Enchanted would take to 0 stays at 1; Hidden's
   last cut picks among the worn items. Then Magical, Cryptic, Holy, Spiritual and Glimmering the same way (casts, a teleport, gold, identifying);
-  Spiritual's gold goes to the player's gold, not as piles in his inventory.
+  Spiritual's gold goes to the player's gold, not as piles in his inventory. Thaumaturgic too: its chests reopen through the engine,
+  where their rooms are filled.
 - `test/`: the check against DevilutionX's level fixtures (README.md).

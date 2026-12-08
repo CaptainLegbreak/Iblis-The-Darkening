@@ -139,10 +139,12 @@ So a Darkening level has no objects and no items on the floor. That leaves out:
         gold up to his limit, not as piles in the cells), Glimmering (every magic item identified). Seen: Spiritual's
         333 gold, Holy's move; Magical's and Cryptic's casts ran, not seen on screen; Glimmering not tried (nothing to
         identify).
-     3. Next: the map (Secluded), the potions turned to Rejuvenation (Eldritch), the chests refilled (Thaumaturgic),
-        and Hellfire's (Oily, Glowing, Mendicant, Sparkling, Town, Shimmering, Solar, Murphy's); each needs an engine
+     3. Done (Iblis-Engine 0116): Thaumaturgic: every plain chest of the level that was opened gets a new seed and is
+        closed and usable again (the engine resets those whose room is filled). Seen: a Large Chest opened by a
+        click, refilled by the shrine (closed on screen), opened again with new gold.
+     4. Next: the map (Secluded), the potions turned to Rejuvenation (Eldritch), and Hellfire's (Oily, Glowing, Mendicant, Sparkling, Town, Shimmering, Solar, Murphy's); each needs an engine
         command it doesn't have yet.
-     4. Diablo's message for each shrine ("You feel more agile"...), its sound.
+     5. Diablo's message for each shrine ("You feel more agile"...), its sound.
    - Still to do: the exploding barrel's fire and the trapped chests' missiles; levers and the quest objects. Not
      yet checked: a real placed object used by a click; an object's state after its room is unloaded.
 5. Done: `InitItems`, the items Diablo leaves on the floor: three to five healing or mana potions on free squares, in
