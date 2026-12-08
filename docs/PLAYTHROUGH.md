@@ -53,7 +53,7 @@ Diablo's stairs from 15 to 16 and the stairs up to town wait on D8 as well.
 
 | Quest | Diablo dungeon level | Hellfire | Seen in game |
 |---|---|---|---|
-| The Butcher | 2 |  | 2026-12-08: the Wounded Townsman by the Cathedral talks (TEXT_BUTCH9 in the talk box) and starts the quest; the kill was not checked |
+| The Butcher | 2 |  | 2026-12-08: the Wounded Townsman by the Cathedral talks (TEXT_BUTCH9 in Diablo's quest box) and starts the quest; the kill was not checked |
 | Poisoned Water Supply | 2 |  | Not checked |
 | The Curse of King Leoric | 3 |  | Not checked |
 | Gharbad The Weak | 4 |  | Not checked |

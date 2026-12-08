@@ -292,6 +292,16 @@ def spell_icons(a, excel, art_root, mtable, skh, skr, sdh, sdr, report):
               for f in dc6.read(open(os.path.join(art_root, "ctrlpan", src + ".dc6"), "rb").read())[0]]
         with open(os.path.join(book, name + ".dc6"), "wb") as fh:
             fh.write(dc6.write([fr], offset=lambda w, h: (0, 0)))
+    # Diablo's quest box (manifest "uiArt" "questTextBox", "questTextFont", "questTextFontTable"; Iblis-Engine 0131):
+    # TextBox.CEL and MedTextS.CEL, and the font's table
+    for src, name in (("textbox", "QuestTextBox"), ("medtexts", "QuestFont")):
+        fr = [(f[0], f[1], [[None if v is None else mtable[v] for v in row] for row in f[2]])
+              for f in dc6.read(open(os.path.join(art_root, "data", src + ".dc6"), "rb").read())[0]]
+        with open(os.path.join(book, name + ".dc6"), "wb") as fh:
+            fh.write(dc6.write([fr], offset=lambda w, h: (0, 0)))
+    os.makedirs(os.path.join(a.out, "data", "darkening", "tables"), exist_ok=True)
+    with open(os.path.join(a.out, "data", "darkening", "tables", "quest_font.txt"), "w", encoding="latin-1", newline="") as fh:
+        fh.write(quest_font_table())
     # Diablo's inventory panels, as tools/classic_inventory.py cut them, and the classic layout with each row's panel
     # pointed at them (manifest "uiArt" "inventoryTable"; Iblis-Engine 0087)
     panels = {"inv": "Inventory", "inv_rog": "InventoryRogue", "inv_sor": "InventorySorcerer"}
@@ -383,6 +393,32 @@ def item_rows():
                 seen.add(sr[di])
                 lines.append("%s\t%s" % (sr[di], r[ci]))
     return "\n".join(lines) + "\n"
+
+
+# Diablo's quest box's font (Iblis-Engine 0131, "questTextFontTable"): for each character code, its MedTextS.CEL frame
+# (from 1; 0 draws nothing) and how far the next starts, from Devilution's tables (native/LICENSE.md): control.cpp
+# gbFontTransTbl, then minitext.cpp mfontframe and mfontkern, with DrawQText's 2 pixels between characters. A code
+# the translation table maps to 0 is left out, as DrawQText leaves it out.
+FONT_TRANS = ([0] + [1] * 31 + list(range(32, 127)) + [1]
+              + [ord(c) for c in "CueaaaaceeeiiiAAEaAooouuyOUcLYPfaiounNao?"] + [1] * 4
+              + [ord(c) for c in "!<>o+23'uP.,10>"] + [1] * 3 + [ord("?")]
+              + [ord(c) for c in "AAAAAAACEEEEIIIIDNOOOOOX0UUUUYbBaaaaaaaceeeeiiiionooooo/0uuuuyby"])
+MFONTFRAME = [0] * 33 + [37, 49, 38, 0, 39, 40, 47, 42, 43, 41, 45, 52, 44, 53, 55, 36, 27, 28, 29, 30, 31, 32, 33, 34, 35,
+                         51, 50, 48, 46, 49, 54, 0] + list(range(1, 27)) + [42, 0, 43, 0, 0, 0] + list(range(1, 27)) \
+    + [48, 0, 49, 0, 0]
+MFONTKERN = [5, 15, 10, 13, 14, 10, 9, 13, 11, 5, 5, 11, 10, 16, 13, 16, 10, 15, 12, 10, 14, 17, 17, 22, 17, 16, 11, 5, 11,
+             11, 11, 10, 11, 11, 11, 11, 15, 5, 10, 18, 15, 8, 6, 6, 7, 10, 9, 6, 10, 10, 5, 5, 5, 5, 11, 12]
+
+
+def quest_font_table():
+    assert len(FONT_TRANS) == 256 and len(MFONTFRAME) == 128 and len(MFONTKERN) == 56
+    rows = ["code\tframe\tadvance"]
+    for code in range(256):
+        c = FONT_TRANS[code]
+        if c:
+            frame = MFONTFRAME[c]
+            rows.append("%d\t%d\t%d" % (code, frame, MFONTKERN[frame] + 2))
+    return "\r\n".join(rows) + "\r\n"
 
 
 def main():
@@ -756,7 +792,9 @@ def main():
             manifest["uiArt"] = {"charSheet": "Darkening\\CharSheet", "charButtons": "Darkening\\CharButtons",
                                  "controlPanel": "Darkening\\ControlPanel", "controlBulbs": "Darkening\\ControlBulbs",
                                  "controlButtons": "Darkening\\ControlButtons",
-                                 "inventoryTable": "data\\darkening\\tables\\inventory_ui.txt"}
+                                 "inventoryTable": "data\\darkening\\tables\\inventory_ui.txt",
+                                 "questTextBox": "Darkening\\QuestTextBox", "questTextFont": "Darkening\\QuestFont",
+                                 "questTextFontTable": "data\\darkening\\tables\\quest_font.txt"}
     if a.native:
         # Diablo I's dungeon generators (native/README.md): the places above name darkening.dungeon
         os.makedirs(os.path.join(a.out, "native"), exist_ok=True)
