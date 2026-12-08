@@ -58,13 +58,14 @@ def write_cof(path, nf, bounds, speed):
     open(path, "wb").write(out)
 
 
-def main(art, out, d2_objects, d2_objtype, rows_head, rows, extra_head, extra, d2_pal, report, deferred):
+def main(art, out, d2_objects, d2_objtype, rows_head, rows, extra_head, extra, d2_pal, report, deferred, avoid=()):
     """art: the pack's converted art (data/global/darkening/art); d2_objects, d2_objtype: Diablo II's tables' text;
     rows: mod/excel/objects.txt's rows; extra: objects.darkening.txt's (by Name). -> (objects rows with the spawners'
     placeholder rows first, as (header, rows)); writes objtype.txt and the sprite files."""
     oh, orows = read_table(d2_objects)
     th, trows = read_table(d2_objtype)
     used = {r[th.index("Token")].strip().upper() for r in trows} | {r[oh.index("Token")].strip().upper() for r in orows}
+    used |= {t.upper() for t in avoid}   # the monsters' tokens: the sprite cache does not tell the two apart (monster_pack)
     tokens = [a + b for a in TOKEN_FIRST for b in "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ" if a + b not in used]
     by_name = {e[extra_head.index("Name")]: dict(zip(extra_head, e)) for e in extra}
     tables = {}

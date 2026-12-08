@@ -42,7 +42,11 @@ MONSTDAT = os.path.join(HERE, "..", "native", "devilution", "Source", "monstdat.
 # Diablo I's animations (Frames/Rate index, file letter) by Diablo II mode, and the hit frame's monsterdata field
 MODES = [("NU", 0, "n", None), ("WL", 1, "w", None), ("RN", 1, "w", None), ("A1", 2, "a", "mAFNum"),
          ("GH", 3, "h", None), ("DT", 4, "d", None), ("DD", 4, "d", None), ("S1", 5, "s", "mAFNum2")]
-TOKEN_FIRST = "QXJ"   # tokens Q0..QZ, X0..XZ, J0..JZ, skipping any Diablo II uses
+# Old Tristram's people drawn as monsters: Devilution's towner id, its art folder and file (the pack's
+# data/global/darkening/art/towners), its animation delay (towners.cpp NewTownerAnim) and its name's string key
+TOWNERS = [("TOWN_DEADGUY", "butch", "deadguy", 6, "Wounded Townsman")]
+TOWNER_MODES = ("NU", "WL", "RN", "SC", "S1", "GH")
+TOKEN_FIRST = "QXJZVKWYU"   # two-character tokens (Q0.., X0.., J0.., then Z, V, K, W, Y, U), skipping any Diablo II monster or object uses
 FIELDS = ["width", "mImage", "GraphicType", "has_special", "sndfile", "snd_special", "has_trans", "TransFile",
           "Frames", "Rate", "mName", "mMinDLvl", "mMaxDLvl", "mLevel", "mMinHP", "mMaxHP", "mAi", "mFlags", "mInt",
           "mHit", "mAFNum", "mMinDamage", "mMaxDamage", "mHit2", "mAFNum2"]
@@ -151,7 +155,7 @@ def speed(rate):
 EXCLUDE = set()
 
 
-def main(art, out, d2_tables, table, report):
+def main(art, out, d2_tables, table, report, avoid=()):
     """art: the pack's converted art (data/global/darkening/art); d2_tables: {name: text} of the player's
     monstats.txt and monstats2.txt; table: the D1 -> D2 palette remap. -> (monstats rows, monstats2 rows,
     monai rows, animdata records) as (header, rows)."""
@@ -161,7 +165,10 @@ def main(art, out, d2_tables, table, report):
         by_name.setdefault(d["mName"], i)
     m2_head, m2_rows = read_table(d2_tables["monstats2"])
     ms_head, ms_rows = read_table(d2_tables["monstats"])
-    used = {r[ms_head.index("Code")].upper() for r in ms_rows} | {"DW", "DR", "DS", "DM"}
+    # Diablo II's sprite cache keys a sprite by its tokens (unit, component, armour, mode, weapon class) and not by its
+    # unit type (D2CMP GfxHash.cpp), so a monster's token must not be any object's either: one standing near would
+    # take turns with it in the cache, and the monster is drawn in a frame now and then (avoid: objects.txt's tokens)
+    used = {r[ms_head.index("Code")].upper() for r in ms_rows} | {"DW", "DR", "DS", "DM"} | {t.upper() for t in avoid}
     tokens = [a + b for a in TOKEN_FIRST for b in "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ" if a + b not in used]
     m2_template = next(r for r in m2_rows if r[0] == "zombie1")
     ms_template = next(r for r in ms_rows if r[0] == "zombie1")
@@ -305,6 +312,57 @@ def main(art, out, d2_tables, table, report):
             for k, v in missile_pack.monster_columns(spec, dk, ratio).items():
                 row[k.replace("El%d", "El%d" % slot)] = v
             missiles_used.add(spec[1])
+        ms_out.append([row.get(c, "") for c in ms_head])
+    # Old Tristram's people (Devilution towners.cpp; so far the Wounded Townsman, the Butcher's quest): a token each,
+    # its one animation as NU in all eight directions (Diablo draws a towner the same whichever way), a monstats2 row
+    # and an NPC row that stands still; darkening.town places them and darkening.quests answers their talk
+    for tid, folder, cel, delay, name_str in TOWNERS:
+        path = os.path.join(art, "towners", folder, cel + ".dc6")
+        if not os.path.exists(path):
+            report.append("towners: no converted art for %s (%s)" % (tid, path))
+            continue
+        nd, nf, blocks = ps.read_dc6(path)
+        frames = [[bytearray(b) for b in blocks[k * nf:(k + 1) * nf]] for k in range(nd)]
+        for fr in frames:
+            for blk in fr:
+                oy = struct.unpack_from("<i", blk, 16)[0]
+                struct.pack_into("<i", blk, 16, oy + 16)
+                if table:
+                    ps.remap_block(blk, table)
+        frames = (frames * 8)[:8] if nd == 1 else frames
+        tk = tokens.pop(0)
+        m2id = "darkening_%s" % tid.lower()
+        # the same animation in each mode Diablo II may put a townsperson in (standing, walking, the NPC's own S1/SC)
+        for mode in TOWNER_MODES:
+            dc6 = os.path.join(out, "data", "global", "monsters", tk, "TR", "%sTRLIT%sHTH.dc6" % (tk, mode))
+            os.makedirs(os.path.dirname(dc6), exist_ok=True)
+            ps.write_dc6(dc6, len(frames), frames)
+            cof = os.path.join(out, "data", "global", "monsters", tk, "COF", "%s%sHTH.cof" % (tk, mode))
+            os.makedirs(os.path.dirname(cof), exist_ok=True)
+            ps.write_cof(cof, "hth", nf, [0] * nf, ps.box(frames), 256)
+            records.append(["%s%sHTH" % (tk, mode), nf, speed(delay)] + [0] * nf)
+        row = dict(zip(m2_head, m2_template + [""] * (len(m2_head) - len(m2_template))))
+        for c in ("HDv", "TRv", "LGv", "Rav", "Lav", "RHv", "LHv", "SHv") + tuple("S%dv" % i for i in range(1, 9)):
+            row[c] = ""
+        for c in ("HD", "TR", "LG", "RA", "LA", "RH", "LH", "SH") + tuple("S%d" % i for i in range(1, 9)):
+            row[c] = "0"
+        row.update({"Id": m2id, "TRv": "lit", "TR": "1", "TotalPieces": "1", "BaseW": "hth", "Shadow": "0",
+                    "compositeDeath": "0", "SizeX": "2", "SizeY": "2", "pixHeight": str(max(32, -ps.box(frames)[2])),
+                    # selectable but not attackable, like Diablo II's own townspeople (Warriv, Akara): with isAtt
+                    # set, a click in town is taken as a skill on a hostile and never becomes a talk
+                    "isAtt": "", "revive": "", "corpseSel": "", "inert": "1", "Height": "0"})
+        for mode in ("DT", "NU", "WL", "GH", "A1", "A2", "BL", "SC", "S1", "S2", "S3", "S4", "DD", "KB", "SQ", "RN"):
+            row["m" + mode] = "1" if mode in TOWNER_MODES else ""
+            row["d" + mode] = "8" if mode in TOWNER_MODES else ""
+        row["ResurrectMode"] = "NU"
+        m2_out.append([row.get(c, "") for c in m2_head])
+        row = dict(zip(ms_head, ms_template + [""] * (len(ms_head) - len(ms_template))))
+        row.update({"Id": "darkening:%s" % tid.lower(), "hcIdx": "", "BaseId": "darkening:%s" % tid.lower(),
+                    "NextInClass": "", "TransLvl": "0", "NameStr": name_str, "MonStatsEx": m2id, "MonType": "",
+                    "AI": "NpcStationary", "Code": tk, "enabled": "1", "npc": "1", "interact": "1", "inTown": "1",
+                    "killable": "", "MinGrp": "1", "MaxGrp": "1", "Rarity": "0", "MonSound": "", "UMonSound": "",
+                    "Velocity": "0", "Run": "0", "isSpawn": "1", "DescStr": "", "zoo": "0", "switchai": "0",
+                    "lUndead": "", "hUndead": "", "demon": "", "threat": ""})
         ms_out.append([row.get(c, "") for c in ms_head])
     monai = [[a] for a in sorted(ais)]
     # for the native code's placement (darkening.monsters): each Darkening row's name, in Diablo's order, and its
