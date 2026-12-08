@@ -104,8 +104,10 @@ So a Darkening level has no objects and no items on the floor. That leaves out:
      levels do. Seen on Cathedral 1: a barrel broke and released its skeleton, a chest opened and dropped Rags, a
      sarcophagus opened and dropped 10 gold (objects placed by `-testobject`, matched to the level's own by a
      test-only stand-in, since removed).
-   - Still to do: the exploding barrel's fire and the trapped chests' missiles; the broken barrel leaves no debris
-     (Diablo's does: the opened frame to check); doors, levers, books, shrines, racks and the quest objects. Not
+   - Done: the opened frames show. The rows kept Diablo II's `StartN` (its barrel's opened mode starts at frame 9),
+     past the end of the Darkening's one-frame opened art, so a broken barrel drew nothing; every `StartN` is 0 now
+     (32 values in 17 rows). Seen: a broken barrel's staves stay on the floor.
+   - Still to do: the exploding barrel's fire and the trapped chests' missiles; doors, levers, books, shrines, racks and the quest objects. Not
      yet checked: a real placed object used by a click; an object's state after its room is unloaded.
 5. `InitItems`: the items Diablo leaves on the floor.
 
