@@ -61,4 +61,9 @@ reconstruction of Diablo 1.09 and Hellfire 1.01), Copyright its authors, under t
   (`IsDoorPiece`, by `AddL1Objs`, `AddL2Objs`, `AddL3Objs`' pieces): the door object blocks it in Diablo II.
   `DarkeningInitItems` is `items.cpp`'s `InitItems` and `AddInitItems` (with its `ItemPlace`) as far as their random
   numbers and squares: the potions go to the engine by their code; the quest items and Hellfire's notes left out.
+  `UseShrine` is `OperateShrine`'s Mysterious, Hidden, Gloomy, Weird, Stone, Religious, Enchanted, Fascinating, Eerie,
+  Divine, Sacred, Abandoned, Creepy, Quiet and Ornate, rewritten on the engine's User commands (the player's stats,
+  skills, life and mana, his items' base stats); `DarkeningItemType` gives a base code's Diablo type (darkening.dll's,
+  asked by darkening_diablo.dll). Changed: no message or sound; a spell Enchanted would take to 0 stays at 1; Hidden's
+  last cut picks among the worn items.
 - `test/`: the check against DevilutionX's level fixtures (README.md).

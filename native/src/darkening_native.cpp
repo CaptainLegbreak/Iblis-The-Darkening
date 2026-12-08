@@ -24,6 +24,7 @@
 #include <string>
 #include <map>
 #include <vector>
+#include <algorithm>
 #include <cstddef>
 
 /* ---- what the generators use from the rest of Devilution's game ---- */
@@ -1483,6 +1484,217 @@ static UsedLevel *ObjectsOf(int nLevelId, int nLevel, unsigned int nGameSeed, in
 /* a door (OperateL1LDoor ... OperateL3RDoor), run on the level's squares as the doors left them: Diablo's code changes
  * the door's square and its neighbours' pieces (ObjSetMicro, DoorSet); each changed square goes to the engine with its
  * SOL, so its walls and collision follow. A door doesn't close on a player, monster or corpse, as in Diablo. */
+/* ---- the shrines (objects.cpp OperateShrine; AUDIT 2.1 step 4) ----
+ * The shrine's kind is the one Diablo's AddShrine rolled for it (_oVar1); each runs from the shrine's seed on the player
+ * who used it, through the engine's User commands (Iblis-Engine 0111). Diablo's stats are Diablo II's base stats
+ * (Magic is energy), its spells the Darkening's skills ("darkening:<spell>"), its items' durability, armor, damage and
+ * charges their base stats. */
+enum { STAT_D2_STR = 0, STAT_D2_ENERGY = 1, STAT_D2_DEX = 2, STAT_D2_VIT = 3, STAT_D2_MANA = 8, STAT_D2_MAXMANA = 9,
+	STAT_D2_ARMOR = 31, STAT_D2_MAXDAM = 22, STAT_D2_MAXDAM2 = 24, STAT_D2_DUR = 72, STAT_D2_MAXDUR = 73, STAT_D2_CHARGED = 204 };
+
+/* a base code's Diablo item type, by Hellfire's list (item_rows.txt counts it); darkening_diablo.dll asks darkening.dll */
+#ifdef HELLFIRE
+extern "C" __declspec(dllexport) int DarkeningItemType(const char *szCode)
+{
+	for (int i = 0; szCode && AllItemsList[i].iLoc != ILOC_INVALID; i++)
+		if (const char *sz = ItemCode(i))
+			if (_stricmp(sz, szCode) == 0)
+				return AllItemsList[i].itype;
+	return -1;
+}
+#else
+static int DarkeningItemType(const char *szCode)
+{
+	typedef int (*ItemTypeFn)(const char *);
+	static ItemTypeFn pfn;
+	if (!pfn) {
+		HMODULE h = GetModuleHandleA("darkening.dll");
+		pfn = h ? (ItemTypeFn)GetProcAddress(h, "DarkeningItemType") : NULL;
+	}
+	return pfn ? pfn(szCode) : -1;
+}
+#endif
+
+static int SpellSkill(int nSpell)
+{
+	return gpEngine->SkillIdByName((std::string("darkening:") + spelldata[nSpell].sNameText).c_str());
+}
+
+/* Diablo's spell shrines' cost: a tenth of the most mana the player has without items (_pMaxManaBase) */
+static void ShrineManaCost()
+{
+	const int nMaxBase = gpEngine->ItemUserStat(STAT_D2_MAXMANA) >> 8;
+	const int t = nMaxBase / 10;
+	if (t <= 0)
+		return;
+	int nMana = 0;
+	gpEngine->ItemUserLife(NULL, NULL, &nMana, NULL);
+	gpEngine->UserAddStat(STAT_D2_MAXMANA, -t);
+	/* Diablo takes t from the mana too, but keeps what it had when that would leave none; the new most may already have
+	 * cut it down */
+	int nNow = 0;
+	gpEngine->ItemUserLife(NULL, NULL, &nNow, NULL);
+	const int nWant = nMana > t ? nMana - t : nMana;
+	if (nWant < nNow)
+		gpEngine->UserAddStat(STAT_D2_MANA, nWant - nNow);
+}
+
+/* a spell two levels up (at most Diablo's 15), learnt if it wasn't */
+static void ShrineSpellUp(int nSpell, int nLevels)
+{
+	const int nSkill = SpellSkill(nSpell);
+	if (nSkill < 0)
+		return;
+	int nLevel = gpEngine->ItemUserSkillLevel(nSkill);
+	for (int k = 0; k < nLevels; k++)
+		if (nLevel < MAX_SPELL_LEVEL)
+			nLevel++;
+	gpEngine->ItemUserSetSkill(nSkill, nLevel);
+}
+
+/* each of the player's items, with its Diablo type, for the item shrines */
+struct ShrineItem {
+	IblisUserItem t;
+	int nType;
+};
+static std::vector<ShrineItem> ShrineItems()
+{
+	IblisUserItem aItems[256];
+	const int n = gpEngine->UserItems(aItems, 256);
+	std::vector<ShrineItem> a;
+	for (int k = 0; k < n && k < 256; k++)
+		a.push_back({ aItems[k], DarkeningItemType(aItems[k].szCode) });
+	return a;
+}
+static int ItemStat(const ShrineItem &tItem, int nStat)
+{
+	gpEngine->UserTargetItem(tItem.t.nItemId);
+	return gpEngine->SkillItemStat(nStat, 0);
+}
+static void ItemSetStat(const ShrineItem &tItem, int nStat, int nValue)
+{
+	gpEngine->UserTargetItem(tItem.t.nItemId);
+	gpEngine->SkillSetItemStat(nStat, 0, nValue);
+}
+static bool IsWeapon(int nType)
+{
+	return nType == ITYPE_SWORD || nType == ITYPE_AXE || nType == ITYPE_BOW || nType == ITYPE_MACE || nType == ITYPE_STAFF;
+}
+static bool IsArmor(int nType)
+{
+	return nType == ITYPE_SHIELD || nType == ITYPE_HELM || nType == ITYPE_LARMOR || nType == ITYPE_MARMOR || nType == ITYPE_HARMOR;
+}
+/* _iMaxDam: as a bonus to the most damage, one hand's and two hands' (Diablo II keeps the most above the least) */
+static void ItemMaxDamage(const ShrineItem &tItem, int nDelta)
+{
+	for (int nStat : { STAT_D2_MAXDAM, STAT_D2_MAXDAM2 })
+		ItemSetStat(tItem, nStat, ItemStat(tItem, nStat) + nDelta);
+}
+
+/* a shrine's use: 1 when its kind is ported (the others wait, AUDIT 2.1) */
+static int UseShrine(ObjectStruct &o, int nLevel, int nDifficulty)
+{
+	SetRndSeed(o._oRndSeed);
+	switch (o._oVar1) {
+	case SHRINE_MYSTERIOUS: {   /* -1 to each stat, +6 to one */
+		for (int nStat : { STAT_D2_STR, STAT_D2_ENERGY, STAT_D2_DEX, STAT_D2_VIT })
+			gpEngine->UserAddStat(nStat, -1);
+		static const int kStats[4] = { STAT_D2_STR, STAT_D2_ENERGY, STAT_D2_DEX, STAT_D2_VIT };
+		gpEngine->UserAddStat(kStats[random_(0, 4)], 6);
+		return 1;
+	}
+	case SHRINE_EERIE: gpEngine->UserAddStat(STAT_D2_ENERGY, 2); return 1;
+	case SHRINE_ABANDONED: gpEngine->UserAddStat(STAT_D2_DEX, 2); return 1;
+	case SHRINE_CREEPY: gpEngine->UserAddStat(STAT_D2_STR, 2); return 1;
+	case SHRINE_QUIET: gpEngine->UserAddStat(STAT_D2_VIT, 2); return 1;
+	case SHRINE_FASCINATING: ShrineSpellUp(SPL_FIREBOLT, 2); ShrineManaCost(); return 1;
+	case SHRINE_SACRED: ShrineSpellUp(SPL_CBOLT, 2); ShrineManaCost(); return 1;
+	case SHRINE_ORNATE: ShrineSpellUp(SPL_HBOLT, 2); ShrineManaCost(); return 1;
+	case SHRINE_ENCHANTED: {   /* every spell known one up, then one of them two down */
+		std::vector<int> aKnown;
+		for (int j = SPL_FIREBOLT; j < MAX_SPELLS; j++) {
+			const int nSkill = SpellSkill(j);
+			if (nSkill >= 0 && gpEngine->ItemUserSkillLevel(nSkill) > 0)
+				aKnown.push_back(j);
+		}
+		if (aKnown.size() > 1) {
+			for (int j : aKnown)
+				ShrineSpellUp(j, 1);
+			int r;
+			do {
+				r = random_(0, MAX_SPELLS);
+			} while (std::find(aKnown.begin(), aKnown.end(), r + 1) == aKnown.end());
+			const int nSkill = SpellSkill(r + 1);
+			const int nLevel = gpEngine->ItemUserSkillLevel(nSkill);
+			gpEngine->ItemUserSetSkill(nSkill, nLevel > 2 ? nLevel - 2 : 1);   // Diablo goes to 0: a skill here keeps 1
+		}
+		return 1;
+	}
+	case SHRINE_DIVINE: {   /* two potions, and full life and mana */
+		if (2 * nLevel < 7) {
+			ObjectTypeItem(nLevel, nDifficulty, FALSE, ITYPE_MISC, IMISC_FULLMANA);
+			ObjectTypeItem(nLevel, nDifficulty, FALSE, ITYPE_MISC, IMISC_FULLHEAL);
+		} else {
+			ObjectTypeItem(nLevel, nDifficulty, FALSE, ITYPE_MISC, IMISC_FULLREJUV);
+			ObjectTypeItem(nLevel, nDifficulty, FALSE, ITYPE_MISC, IMISC_FULLREJUV);
+		}
+		int nMaxLife = 0, nMaxMana = 0;
+		gpEngine->ItemUserLife(NULL, &nMaxLife, NULL, &nMaxMana);
+		gpEngine->ItemUserHeal(nMaxLife, nMaxMana);
+		return 1;
+	}
+	case SHRINE_RELIGIOUS:   /* every item repaired */
+		for (const ShrineItem &t : ShrineItems())
+			if (ItemStat(t, STAT_D2_MAXDUR) > 0)
+				ItemSetStat(t, STAT_D2_DUR, ItemStat(t, STAT_D2_MAXDUR));
+		return 1;
+	case SHRINE_STONE:   /* every staff's charges full */
+		for (const ShrineItem &t : ShrineItems()) {
+			if (t.nType != ITYPE_STAFF)
+				continue;
+			gpEngine->UserTargetItem(t.t.nItemId);
+			int anLayers[8], anValues[8];
+			const int n = gpEngine->SkillItemStats(STAT_D2_CHARGED, anLayers, anValues, 8);
+			for (int k = 0; k < n && k < 8; k++)
+				gpEngine->SkillSetItemStat(STAT_D2_CHARGED, anLayers[k], (anValues[k] & 0xFF00) | ((anValues[k] >> 8) & 0xFF));
+		}
+		return 1;
+	case SHRINE_HIDDEN: {   /* worn items +10 durability, then one of them -20 */
+		std::vector<ShrineItem> aWorn;
+		for (const ShrineItem &t : ShrineItems())
+			if (t.t.nPlace == 0 && ItemStat(t, STAT_D2_MAXDUR) > 0)
+				aWorn.push_back(t);
+		if (aWorn.empty())
+			return 1;
+		for (const ShrineItem &t : aWorn) {
+			const int nMax = ItemStat(t, STAT_D2_MAXDUR) + 10;
+			ItemSetStat(t, STAT_D2_MAXDUR, nMax);
+			const int nDur = ItemStat(t, STAT_D2_DUR) + 10;
+			ItemSetStat(t, STAT_D2_DUR, nDur > nMax ? nMax : nDur);
+		}
+		/* Diablo rolls a body place until one holds such an item: its NUM_INVLOC places are not Diablo II's, so the roll
+		 * picks among the items themselves */
+		const ShrineItem &t = aWorn[random_(0, (int)aWorn.size())];
+		const int nMax = ItemStat(t, STAT_D2_MAXDUR) - 20, nDur = ItemStat(t, STAT_D2_DUR) - 20;
+		ItemSetStat(t, STAT_D2_MAXDUR, nMax <= 0 ? 1 : nMax);
+		ItemSetStat(t, STAT_D2_DUR, nDur <= 0 ? 1 : nDur);
+		return 1;
+	}
+	case SHRINE_GLOOMY:   /* armor +2 defense, weapons -1 most damage */
+	case SHRINE_WEIRD:    /* weapons +1 most damage */
+		for (const ShrineItem &t : ShrineItems()) {
+			if (t.t.nPlace == 2 || t.t.nPlace == 3)
+				continue;
+			if (o._oVar1 == SHRINE_GLOOMY && IsArmor(t.nType))
+				ItemSetStat(t, STAT_D2_ARMOR, ItemStat(t, STAT_D2_ARMOR) + 2);
+			else if (IsWeapon(t.nType))
+				ItemMaxDamage(t, o._oVar1 == SHRINE_GLOOMY ? -1 : 1);
+		}
+		return 1;
+	}
+	return 0;
+}
+
 /* objects.cpp's own, which its header doesn't declare */
 void OperateL1LDoor(int pnum, int oi, DIABOOL sendflag);
 void OperateL1RDoor(int pnum, int oi, DIABOOL sendflag);
@@ -1618,6 +1830,16 @@ static int UseObject(const IblisObjectOperate *pOperate)
 		if (o._oVar1 >= 8 && pUsed->szSkeleton)
 			gpEngine->ObjectSpawnMonster(pUsed->szSkeleton);
 		break;
+	case OBJ_SHRINEL:
+	case OBJ_SHRINER: {
+		if (!UseShrine(o, nLevel, pOperate->nDifficulty)) {
+			pUsed->bUsed = false;
+			snprintf(szLine, sizeof(szLine), "%s at %d,%d: shrine %d waits (AUDIT 2.1)", pOperate->szObject, nX, nY, o._oVar1);
+			gpEngine->Log(szLine);
+			return 0;
+		}
+		break;
+	}
 	case OBJ_SKELBOOK:
 	case OBJ_BOOKSTAND:   /* OperateSkelBook */
 		SetRndSeed(o._oRndSeed);
@@ -1677,7 +1899,7 @@ extern "C" IBLIS_MOD_EXPORT int IblisModInit(const IblisEngine *pEngine)
 	pEngine->Register("monster.drop", "darkening.drop", (void *)&Drop);
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, ObjectSpawnMonster) + sizeof(void *)))
 		for (const char *szRow : kObjectRow)   /* Diablo's barrels, chests and sarcophagi; the others fall back */
-			if (szRow && (strstr(szRow, "door") || strstr(szRow, ":barrel") || strstr(szRow, "chest") || strstr(szRow, ":sarc") || !strcmp(szRow + 17, "skelbook")
+			if (szRow && (strstr(szRow, "door") || strstr(szRow, ":shrine") || strstr(szRow, ":barrel") || strstr(szRow, "chest") || strstr(szRow, ":sarc") || !strcmp(szRow + 17, "skelbook")
 			    || !strcmp(szRow + 17, "bookstand") || !strcmp(szRow + 17, "bookcasel") || !strcmp(szRow + 17, "bookcaser")
 			    || !strcmp(szRow + 17, "decap") || !strcmp(szRow + 17, "armorstand") || !strcmp(szRow + 17, "weaponrack"))
 			    && !strstr(szRow, "signchest"))
