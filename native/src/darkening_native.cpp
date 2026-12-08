@@ -291,6 +291,18 @@ static std::map<int, std::string> &LevelParams()
 }
 #define gaLevelParams LevelParams()
 
+/* a door's square, by Diablo's pieces (objects.cpp AddL1Objs, AddL2Objs, AddL3Objs): its own collision is the door
+ * object's in Diablo II (blocking while closed, as its doors do), so the square's SOL doesn't block walking there */
+static bool IsDoorPiece(int nLevelType, int nPiece)
+{
+	switch (nLevelType) {
+	case DTYPE_CATHEDRAL: return nPiece == 44 || nPiece == 51 || nPiece == 214 || nPiece == 46 || nPiece == 56;
+	case DTYPE_CATACOMBS: return nPiece == 13 || nPiece == 541 || nPiece == 17 || nPiece == 542;
+	case DTYPE_CAVES: return nPiece == 531 || nPiece == 534;
+	}
+	return false;
+}
+
 static int Dungeon(IblisLevelRequest *pRequest)
 {
 	gtAi.nLevelId = -1;
@@ -335,6 +347,8 @@ static int Dungeon(IblisLevelRequest *pRequest)
 				const int nPiece = dPiece[x][y];
 				pRequest->pPillars[x + MAXDUNX * y] = nPiece > 0 ? (unsigned short)(nPiece - 1) : 0xFFFF;
 				pRequest->pSol[x + MAXDUNX * y] = nPiece > 0 && (DWORD)nPiece <= nSol ? pSol[nPiece - 1] : 0;
+				if (IsDoorPiece(leveltype, nPiece))
+					pRequest->pSol[x + MAXDUNX * y] &= ~1;
 				nHash = (nHash ^ (unsigned)nPiece) * 16777619u;
 			}
 		}
@@ -1236,9 +1250,14 @@ struct UsedObject {
 	const char *szSkeleton;   // the monstats row of the skeleton it keeps, or null
 	bool bUsed;
 };
-static std::map<unsigned long long, std::vector<UsedObject>> &LevelObjects()
+struct UsedLevel {
+	std::vector<UsedObject> aObjects;
+	std::vector<int> aPieces;   // dPiece as the level's doors and levers leave it
+	std::vector<BYTE> aSol;     // the tileset's SOL, by piece
+};
+static std::map<unsigned long long, UsedLevel> &LevelObjects()
 {
-	static std::map<unsigned long long, std::vector<UsedObject>> aLevels;
+	static std::map<unsigned long long, UsedLevel> aLevels;
 	return aLevels;
 }
 
@@ -1357,13 +1376,14 @@ static void ObjectUseful(int nDlvl)
 }
 
 /* the level's objects, made again once per level and game */
-static std::vector<UsedObject> *ObjectsOf(int nLevelId, int nLevel, unsigned int nGameSeed, int nDifficulty)
+static UsedLevel *ObjectsOf(int nLevelId, int nLevel, unsigned int nGameSeed, int nDifficulty)
 {
 	const unsigned long long nKey = ((unsigned long long)(unsigned)nLevelId << 32) | nGameSeed;
 	auto it = LevelObjects().find(nKey);
 	if (it != LevelObjects().end())
 		return &it->second;
-	std::vector<UsedObject> aObjects;
+	UsedLevel tLevel;
+	std::vector<UsedObject> &aObjects = tLevel.aObjects;
 	try {
 		int nAfterMonsters, nBeforeThemes;
 		MakeLevel(nLevel, nGameSeed, nDifficulty, &nAfterMonsters, &nBeforeThemes);
@@ -1383,7 +1403,72 @@ static std::vector<UsedObject> *ObjectsOf(int nLevelId, int nLevel, unsigned int
 			tUsed.szSkeleton = MonsterRow(monster[nSkeleton].MType->mtype, monster[nSkeleton].MData->mName);
 		aObjects.push_back(tUsed);
 	}
-	return &(LevelObjects()[nKey] = std::move(aObjects));
+	tLevel.aPieces.assign(&dPiece[0][0], &dPiece[0][0] + MAXDUNX * MAXDUNY);
+	char szName[64];
+	DWORD nSol = 0;
+	BYTE *pSol = LoadFileInMem(TilesetFile(nLevel, "SOL", szName, sizeof(szName)), &nSol);
+	if (pSol) {
+		tLevel.aSol.assign(pSol, pSol + nSol);
+		mem_free_dbg(pSol);
+	}
+	return &(LevelObjects()[nKey] = std::move(tLevel));
+}
+
+/* a door (OperateL1LDoor ... OperateL3RDoor), run on the level's squares as the doors left them: Diablo's code changes
+ * the door's square and its neighbours' pieces (ObjSetMicro, DoorSet); each changed square goes to the engine with its
+ * SOL, so its walls and collision follow. A door doesn't close on a player, monster or corpse, as in Diablo. */
+/* objects.cpp's own, which its header doesn't declare */
+void OperateL1LDoor(int pnum, int oi, DIABOOL sendflag);
+void OperateL1RDoor(int pnum, int oi, DIABOOL sendflag);
+void OperateL2LDoor(int pnum, int oi, BOOL sendflag);
+void OperateL2RDoor(int pnum, int oi, DIABOOL sendflag);
+void OperateL3LDoor(int pnum, int oi, DIABOOL sendflag);
+void OperateL3RDoor(int pnum, int oi, DIABOOL sendflag);
+
+static int UseDoor(UsedLevel &tLevel, UsedObject &tUsed, int nLevel)
+{
+	ObjectStruct &o = tUsed.tObject;
+	if (o._oVar4 == 1 && gpEngine->ObjectSquareTaken(o._ox, o._oy))
+		return 0;   // something in the doorway: it stays open
+	static WORD aPieces[16 * 4096];   // pLevelPieces: the micros Diablo's ObjSetMicro copies for drawing, not used here
+	pLevelPieces = (BYTE *)aPieces;
+	gtAi.nLevelId = -1;   // Diablo's squares are this level's for the door
+	currlevel = nLevel;
+	leveltype = InitLevelType(nLevel);
+	memcpy(&dPiece[0][0], tLevel.aPieces.data(), sizeof(dPiece));
+	memset(dMonster, 0, sizeof(dMonster));
+	memset(dItem, 0, sizeof(dItem));
+	memset(dDead, 0, sizeof(dDead));
+	const int oi = 0;
+	object[oi] = o;
+	deltaload = FALSE;
+	const int nWas = o._oVar4;
+	switch (o._otype) {
+	case OBJ_L1LDOOR: OperateL1LDoor(myplr, oi, FALSE); break;
+	case OBJ_L1RDOOR: OperateL1RDoor(myplr, oi, FALSE); break;
+	case OBJ_L2LDOOR: OperateL2LDoor(myplr, oi, FALSE); break;
+	case OBJ_L2RDOOR: OperateL2RDoor(myplr, oi, FALSE); break;
+	case OBJ_L3LDOOR: OperateL3LDoor(myplr, oi, FALSE); break;
+	case OBJ_L3RDOOR: OperateL3RDoor(myplr, oi, FALSE); break;
+	}
+	o = object[oi];
+	int nChanged = 0;
+	for (int x = 0; x < MAXDUNX; x++)
+		for (int y = 0; y < MAXDUNY; y++) {
+			int &nOld = tLevel.aPieces[x * MAXDUNY + y];
+			const int nPiece = dPiece[x][y];
+			if (nPiece == nOld)
+				continue;
+			nOld = nPiece;
+			BYTE nSol = nPiece > 0 && (size_t)nPiece <= tLevel.aSol.size() ? tLevel.aSol[nPiece - 1] : 0;
+			if (x == o._ox && y == o._oy)
+				nSol &= ~1;   // the door's own square: the door object blocks it while closed (IsDoorPiece)
+			gpEngine->ObjectSetSquare(x, y, nPiece > 0 ? nPiece - 1 : 0xFFFF, nSol);
+			nChanged++;
+		}
+	if (o._oVar4 != nWas)
+		gpEngine->ObjectSetMode(o._oVar4 == 1 ? 2 : 0, 1);   // opened or closed, and it can be used again
+	return nChanged;
 }
 
 static int UseObject(const IblisObjectOperate *pOperate)
@@ -1402,9 +1487,10 @@ static int UseObject(const IblisObjectOperate *pOperate)
 	const int nLevel = atoi(szParam);
 	if (nLevel < 1 || nLevel > 24)
 		return 0;
-	std::vector<UsedObject> *pObjects = ObjectsOf(pOperate->nLevelId, nLevel, pOperate->nGameSeed, pOperate->nDifficulty);
-	if (!pObjects)
+	UsedLevel *pLevel = ObjectsOf(pOperate->nLevelId, nLevel, pOperate->nGameSeed, pOperate->nDifficulty);
+	if (!pLevel)
 		return 0;
+	std::vector<UsedObject> *pObjects = &pLevel->aObjects;
 	/* the object of this row at the square (a Diablo square is 2 x 2 sub-tiles from the level's corner) */
 	const int nX = (pOperate->nX - pOperate->nOriginX) >> 1, nY = (pOperate->nY - pOperate->nOriginY) >> 1;
 	UsedObject *pUsed = NULL;
@@ -1421,10 +1507,19 @@ static int UseObject(const IblisObjectOperate *pOperate)
 		gpEngine->Log(szLine);
 		return 0;
 	}
+	ObjectStruct &o = pUsed->tObject;
+	switch (o._otype) {
+	case OBJ_L1LDOOR: case OBJ_L1RDOOR: case OBJ_L2LDOOR: case OBJ_L2RDOOR: case OBJ_L3LDOOR: case OBJ_L3RDOOR: {
+		const int nChanged = UseDoor(*pLevel, *pUsed, nLevel);
+		snprintf(szLine, sizeof(szLine), "%s at %d,%d: %s (%d squares changed)", pOperate->szObject, o._ox, o._oy,
+		    o._oVar4 == 1 ? "opened" : o._oVar4 == 2 ? "blocked" : "closed", nChanged);
+		gpEngine->Log(szLine);
+		return 1;
+	}
+	}
 	if (pUsed->bUsed)
 		return 1;
 	pUsed->bUsed = true;
-	ObjectStruct &o = pUsed->tObject;
 	gbMaxPlayers = 1;
 	currlevel = nLevel;
 	switch (o._otype) {
@@ -1516,7 +1611,7 @@ extern "C" IBLIS_MOD_EXPORT int IblisModInit(const IblisEngine *pEngine)
 	pEngine->Register("monster.drop", "darkening.drop", (void *)&Drop);
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, ObjectSpawnMonster) + sizeof(void *)))
 		for (const char *szRow : kObjectRow)   /* Diablo's barrels, chests and sarcophagi; the others fall back */
-			if (szRow && (strstr(szRow, ":barrel") || strstr(szRow, "chest") || strstr(szRow, ":sarc") || !strcmp(szRow + 17, "skelbook")
+			if (szRow && (strstr(szRow, "door") || strstr(szRow, ":barrel") || strstr(szRow, "chest") || strstr(szRow, ":sarc") || !strcmp(szRow + 17, "skelbook")
 			    || !strcmp(szRow + 17, "bookstand") || !strcmp(szRow + 17, "bookcasel") || !strcmp(szRow + 17, "bookcaser")
 			    || !strcmp(szRow + 17, "decap") || !strcmp(szRow + 17, "armorstand") || !strcmp(szRow + 17, "weaponrack"))
 			    && !strstr(szRow, "signchest"))

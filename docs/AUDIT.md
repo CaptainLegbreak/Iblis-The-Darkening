@@ -116,7 +116,14 @@ So a Darkening level has no objects and no items on the floor. That leaves out:
      list, `item_rows.txt` Hellfire's, so its objects dropped the wrong base (a book shown as "Scroll of Nova"); it now
      asks `darkening.dll` for Hellfire's index of the same base (by name, type and occurrence). Known: books drop
      unidentified, as every magic item the engine makes (Diablo always shows a book's spell).
-   - Still to do: the exploding barrel's fire and the trapped chests' missiles; doors, levers, shrines and the quest objects. Not
+   - Done: doors (cathedral, catacombs, caves). Diablo's own `OperateL1LDoor` ... `OperateL3RDoor` run on the level's
+     squares as its doors left them; each square they change goes to the engine (Iblis-Engine 0107 `ObjectSetSquare`),
+     so its walls and collision follow; a door doesn't close on a player, monster or corpse. As Diablo II's doors, a
+     door's own square blocks by the door object's collision (2 x 2, closed only), not its SOL, which its walk-to-door
+     needs; the art shows Diablo's open frame (two on). Seen on Cathedral 1: a click on the door at 43,30 opened it,
+     and the player walked through it; closed, it blocked the same walk. Not yet: the crypt's doors (Hellfire), a door
+     closed again.
+   - Still to do: the exploding barrel's fire and the trapped chests' missiles; levers, shrines and the quest objects. Not
      yet checked: a real placed object used by a click; an object's state after its room is unloaded.
 5. `InitItems`: the items Diablo leaves on the floor.
 
