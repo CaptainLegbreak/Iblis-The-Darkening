@@ -6,8 +6,7 @@
  *   his own line (PS_WARR8 and the others' 8); the Butcher's death ends the quest with the player's line 80. Not yet:
  *   the townsman lying still as the "Slain Townsman" once he has spoken (TownDead), and the Butcher's "fresh meat" when
  *   he first sees a player (USFX_CLEAVER, monster.cpp). The Cleaver is his own drop (darkening.drop).
- *   Differences from Diablo: the text shows in Diablo II's talk box (the engine's QuestText), not Diablo's parchment
- *   box with its speed per text; the townsman stays in town once the quest is done (Diablo leaves him out when town is
+ *   Differences from Diablo: the townsman stays in town once the quest is done (Diablo leaves him out when town is
  *   made again: InitTowners), as the town's people are placed when the game makes the town, not per player.
  * - Diablo's town warps (not a quest in Diablo, but the same kind of per-character progress): Diablo's stairs up
  * to town on dungeon levels 5, 9 and 13 (WM_DIABTWARPUP) set a bit of the player's pTownWarps (1, 2, 4), and in town
@@ -97,6 +96,16 @@ const char *ClassSound(const char *szClass, int nLine)
 }
 
 /* The Butcher (Devilution towners.cpp TalkToTowner's TOWN_DEADGUY, quests.cpp CheckQuestKill's MT_CLEAVER) */
+/* InitQTextMsg: a text of Diablo's text table at its scroll speed (txtspd) with its speech. Diablo's quest box where
+ * the engine has it (QuestScroll, Iblis-Engine 0131: in the Darkening's places), else the talk box (QuestText). */
+void QuestMessage(const char *szKey, const char *szSound, int nSpeed)
+{
+	if (gpEngine->nSize >= (int)(offsetof(IblisEngine, QuestScroll) + sizeof(void *)) && gpEngine->QuestScroll)
+		gpEngine->QuestScroll(szKey, szSound, nSpeed);
+	else
+		gpEngine->QuestText(szKey, szSound);
+}
+
 void ButcherTalk(const IblisQuestEvent *pEvent, Quest &q)
 {
 	if (q.nActive == QUEST_ACTIVE && q.nVar1 == 1) {
@@ -107,7 +116,7 @@ void ButcherTalk(const IblisQuestEvent *pEvent, Quest &q)
 		q.nActive = QUEST_ACTIVE;
 		q.bLog = 1;
 		q.nVar1 = 1;
-		gpEngine->QuestText("darkening:text:63", "darkening:wound01");   /* TEXT_BUTCH9 */
+		QuestMessage("darkening:text:63", "darkening:wound01", 5);   /* TEXT_BUTCH9 (textdat.inc: speed 5, TSFX_WOUND) */
 	}
 }
 

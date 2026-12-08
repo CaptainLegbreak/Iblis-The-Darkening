@@ -25,7 +25,8 @@ rulings) and this file. Earlier handoffs are in this file's git history.
   - Q1, per-character mod state (engine/patches/0072);
   - Q2, quest events (0117);
   - Q3, exits and ways in (0118) and quest things: drops, monsters, sounds (0121);
-  - Q6's talk: a talk event, `QuestTalkTaken`, `QuestText` in the talk box (0130).
+  - Q6's talk: a talk event, `QuestTalkTaken`, `QuestText` in the talk box (0130), and Diablo's own quest box in
+    the Darkening's places (0131; manifest `"uiArt"` `"questTextBox"`, `"questTextFont"`, `"questTextFontTable"`).
 - **The Darkening's quest code** is `native/src/darkening_quests.cpp` (`darkening.quests`). So far it opens Diablo's
   town warps (2026-12-08):
   - Coming into dungeon level 5, 9 or 13 sets the character's `pTownWarps` bit, kept in his state.
@@ -33,7 +34,8 @@ rulings) and this file. Earlier handoffs are in this file's git history.
     down (Old Tristram's exits 1 to 3) as a pair.
   - Where it differs from Diablo is recorded in the file.
 - **The Butcher** (2026-12-08): the Wounded Townsman lies by the Cathedral's stairs (24,32; `darkening.town`, Old
-  Tristram's `level.populate`). The first talk shows TEXT_BUTCH9 with its speech and makes the quest active; later
+  Tristram's `level.populate`). The first talk shows TEXT_BUTCH9 with its speech in Diablo's quest box, at its
+  speed (`QuestMessage`, with Devilution's `txtspd`), and makes the quest active; later
   talks give the player's own line; the Butcher's death ends it. Not yet: the "Slain Townsman", the Butcher's "fresh
   meat", the quest log page (Q4). The kill was not checked in play.
 - **Sprite tokens** (2026-12-08): Diablo II's sprite cache keys a sprite by its tokens and not its unit type, so a
