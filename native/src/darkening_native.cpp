@@ -23,6 +23,8 @@
 #include <new>
 #include <string>
 #include <map>
+#include <vector>
+#include <cstddef>
 
 /* ---- what the generators use from the rest of Devilution's game ---- */
 
@@ -232,6 +234,7 @@ extern "C" void DarkeningCreateLevel(int nLevel)
 static IblisLevelGenerateFn gpfnDiablo;
 static IblisLevelPopulateFn gpfnDiabloPopulate;
 static IblisMonsterAiFn gpfnDiabloThink;
+static IblisObjectOperateFn gpfnDiabloUseObject;
 static int RegisterDiablo(const char *szKind, const char *szName, void *pfn)
 {
 	if (strcmp(szKind, "level.generate") == 0)
@@ -240,6 +243,8 @@ static int RegisterDiablo(const char *szKind, const char *szName, void *pfn)
 		gpfnDiabloPopulate = (IblisLevelPopulateFn)pfn;
 	else if (strcmp(szKind, "monster.ai") == 0)
 		gpfnDiabloThink = (IblisMonsterAiFn)pfn;
+	else if (strcmp(szKind, "object.operate") == 0)
+		gpfnDiabloUseObject = (IblisObjectOperateFn)pfn;
 	return 1;
 }
 static int LoadDiablo()
@@ -275,6 +280,8 @@ static int DiabloPopulate(IblisPopulateRequest *pRequest)
 #endif
 
 #include <map>
+#include <vector>
+#include <cstddef>
 /* the engine's level id -> the place's param (both behaviours get it). Function statics: this library's file-scope
  * objects with constructors are not constructed here (Devilution's own globals are all plain data). */
 static std::map<int, std::string> &LevelParams()
@@ -446,6 +453,38 @@ static const char *const kObjectRow[] = {   /* Diablo's _object_id (enums.h) -> 
 	"object:darkening:slainhero", "object:darkening:signchest", NULL,
 };
 
+/* a level's monsters and objects as Diablo's LoadGameLevel makes them, single player (throws Fatal) */
+static void MakeLevel(int nLevel, unsigned int nGameSeed, int nDifficulty, int *pnAfterMonsters, int *pnBeforeThemes)
+{
+	gtAi.nLevelId = -1;   // Diablo's globals are this level's now
+	gbMaxPlayers = 1;
+	gnDifficulty = nDifficulty;
+	SetRndSeed((int)nGameSeed);
+	for (int i = 0; i < NUMLEVELS; i++)
+		glSeedTbl[i] = GetRndSeed();
+	InitQuests();
+	currlevel = nLevel;
+	leveltype = InitLevelType(nLevel);
+	InitLevelMonsters();
+	DarkeningCreateLevel(nLevel);
+	FillSolidBlockTbls();
+	SetRndSeed(glSeedTbl[currlevel]);
+	GetLevelMTypes();
+	InitThemes();
+	InitObjectGFX();   /* LoadAllGFX's part the objects need: their file list (the graphics stand empty) */
+	SetRndSeed(glSeedTbl[currlevel]);
+	GetRndSeed();   // glMid1Seed
+	InitMonsters();
+	*pnAfterMonsters = nummonsters;
+	GetRndSeed();   // glMid2Seed
+	InitObjects();
+	/* Diablo's InitItems comes here, then the theme rooms; the items are not placed yet (AUDIT 2.1 step 5), so the
+	 * theme rooms' objects draw from another point of the level's random numbers than Diablo's */
+	*pnBeforeThemes = nummonsters;
+	if (currlevel < 17)
+		CreateThemeRooms();
+}
+
 static int PlaceMonsters(IblisPopulateRequest *pRequest)
 {
 	gtAi.nLevelId = -1;
@@ -462,32 +501,8 @@ static int PlaceMonsters(IblisPopulateRequest *pRequest)
 	if (nLevel < 1 || nLevel > 24)
 		return 0;
 	try {
-		gbMaxPlayers = 1;
-		gnDifficulty = pRequest->nDifficulty;
-		SetRndSeed((int)pRequest->nGameSeed);
-		for (int i = 0; i < NUMLEVELS; i++)
-			glSeedTbl[i] = GetRndSeed();
-		InitQuests();
-		currlevel = nLevel;
-		leveltype = InitLevelType(nLevel);
-		InitLevelMonsters();
-		DarkeningCreateLevel(nLevel);
-		FillSolidBlockTbls();
-		SetRndSeed(glSeedTbl[currlevel]);
-		GetLevelMTypes();
-		InitThemes();
-		InitObjectGFX();   /* LoadAllGFX's part the objects need: their file list (the graphics stand empty) */
-		SetRndSeed(glSeedTbl[currlevel]);
-		GetRndSeed();   // glMid1Seed
-		InitMonsters();
-		const int nAfterMonsters = nummonsters;
-		GetRndSeed();   // glMid2Seed
-		InitObjects();
-		/* Diablo's InitItems comes here, then the theme rooms; the items are not placed yet (AUDIT 2.1 step 5), so the
-		 * theme rooms' objects draw from another point of the level's random numbers than Diablo's */
-		const int nBeforeThemes = nummonsters;
-		if (currlevel < 17)
-			CreateThemeRooms();
+		int nAfterMonsters, nBeforeThemes;
+		MakeLevel(nLevel, pRequest->nGameSeed, pRequest->nDifficulty, &nAfterMonsters, &nBeforeThemes);
 		{
 			char szThemes[120];
 			snprintf(szThemes, sizeof(szThemes), "  monster slots: %d after InitMonsters, %d after InitObjects, %d after %d theme rooms",
@@ -949,6 +964,8 @@ static int DropPower(int nType, int nMinLevel, int nMaxLevel, BOOL bGood, const 
 	return *pszPrefix || *pszSuffix;
 }
 
+static int SetupDrop(IblisMonsterDrop *pDrop, int idx, int lvl, int uper, BOOL bGood, int nDlvl);
+
 static int Drop(IblisMonsterDrop *pDrop)
 {
 	int nUnique;
@@ -1027,6 +1044,13 @@ static int Drop(IblisMonsterDrop *pDrop)
 		}
 		bGood = FALSE;
 	}
+	return SetupDrop(pDrop, idx, tData.mLevel, bUniqueMonster ? 15 : 1, bGood, nDlvl);
+}
+
+/* SetupAllItems and GetItemAttrs for base idx: gold by the dungeon level, else the item at level lvl (uper: a unique's
+ * odds, 15 or 1; bGood: Diablo's onlygood) */
+static int SetupDrop(IblisMonsterDrop *pDrop, int idx, int lvl, int uper, BOOL bGood, int nDlvl)
+{
 	const ItemDataStruct &tItem = AllItemsList[idx];
 	if (tItem.itype == ITYPE_GOLD) {   /* GetItemAttrs: gold by the dungeon level (Hellfire's items_get_currlevel) */
 		int nItemLvl = nDlvl;
@@ -1046,7 +1070,6 @@ static int Drop(IblisMonsterDrop *pDrop)
 	pDrop->szItem = ItemCode(idx);
 	if (!pDrop->szItem)
 		return 1;   // a base the Darkening has no row for: nothing
-	const int lvl = tData.mLevel;
 	pDrop->nItemLevel = lvl;
 	pDrop->nQuality = IBLIS_QUALITY_NORMAL;
 	if (tItem.iMiscId == IMISC_UNIQUE)
@@ -1078,7 +1101,6 @@ static int Drop(IblisMonsterDrop *pDrop)
 		return 1;
 	}
 	/* SetupAllItems */
-	const int uper = bUniqueMonster ? 15 : 1;
 	int iblvl = -1;
 	if (random_(32, 100) <= 10 || random_(33, 100) <= lvl)
 		iblvl = lvl;
@@ -1164,6 +1186,219 @@ static int Drop(IblisMonsterDrop *pDrop)
 	return 1;
 }
 
+/* ---- the objects used (object.operate; Iblis-Engine engine/patches/0102; docs/AUDIT.md 2.1, step 4) ----
+ *
+ * What a Darkening object does when a player uses it is Diablo's own (objects.cpp): the level's objects are made
+ * again, once per level and game, as darkening.monsters placed them (each with the seed and contents Diablo rolled for
+ * it: AddBarrel, AddChest, AddSarc), and the one at the square used runs Diablo's code from its own seed:
+ *   BreakBarrel     a barrel breaks at the first blow (its _oVar1 is 0): on _oVar2 <= 1 a useful item (_oVar3 0) or
+ *                   any item, on _oVar2 >= 8 the skeleton PreSpawnSkeleton kept for it (an exploding barrel's fire waits)
+ *   OperateChest    _oVar1 items: any item where _oVar2 isn't 0, else a useful one (a trapped chest's missile waits)
+ *   OperateSarc     on _oVar1 <= 2 an item, on _oVar1 >= 8 its skeleton
+ * Items are CreateRndItem's (RndAllItems, or RndUItem for onlygood, then SetupAllItems at twice the dungeon level,
+ * Hellfire's items_get_currlevel) and CreateRndUseful's (SetupAllUseful at the dungeon level), each from a seed drawn
+ * as Diablo draws it. The object then plays its operating frames and can't be used again. */
+struct UsedObject {
+	ObjectStruct tObject;
+	const char *szSkeleton;   // the monstats row of the skeleton it keeps, or null
+	bool bUsed;
+};
+static std::map<unsigned long long, std::vector<UsedObject>> &LevelObjects()
+{
+	static std::map<unsigned long long, std::vector<UsedObject>> aLevels;
+	return aLevels;
+}
+
+static int ItemLevel(int nDlvl)   // Hellfire's items_get_currlevel
+{
+#ifdef HELLFIRE
+	if (nDlvl >= 17 && nDlvl <= 20)
+		return nDlvl - 8;
+	if (nDlvl >= 21 && nDlvl <= 24)
+		return nDlvl - 7;
+#endif
+	return nDlvl;
+}
+
+/* CreateRndItem: the base from the object's seed, the item from the next */
+static void ObjectItem(int nDlvl, int nDifficulty, BOOL bOnlyGood)
+{
+	const int curlv = ItemLevel(nDlvl);
+	int ril[512], ri = 0, idx;
+	if (bOnlyGood) {   /* RndUItem(-1) */
+		for (int i = 0; AllItemsList[i].iLoc != ILOC_INVALID; i++) {
+			BOOL ok = AllItemsList[i].iRnd != IDROP_NEVER && 2 * curlv >= AllItemsList[i].iMinMLvl;
+			if (AllItemsList[i].itype == ITYPE_MISC || AllItemsList[i].itype == ITYPE_GOLD || AllItemsList[i].itype == ITYPE_FOOD)
+				ok = FALSE;
+			if (AllItemsList[i].iMiscId == IMISC_BOOK)
+				ok = TRUE;
+			if (AllItemsList[i].iSpell == SPL_RESURRECT || AllItemsList[i].iSpell == SPL_HEALOTHER)
+				ok = FALSE;
+			if (ok && ri < 512)
+				ril[ri++] = i;
+		}
+		idx = ril[random_(25, ri)];
+	} else if (random_(26, 100) > 25) {   /* RndAllItems */
+		idx = IDI_GOLD;
+	} else {
+		for (int i = 0; AllItemsList[i].iLoc != ILOC_INVALID; i++) {
+			if (AllItemsList[i].iRnd != IDROP_NEVER && 2 * curlv >= AllItemsList[i].iMinMLvl && ri < 512)
+				ril[ri++] = i;
+			if (AllItemsList[i].iSpell == SPL_RESURRECT || AllItemsList[i].iSpell == SPL_HEALOTHER)
+				ri--;   // Diablo's single-player bug, kept
+		}
+		if (ri <= 0)
+			return;
+		idx = ril[random_(26, ri)];
+	}
+	SetRndSeed(GetRndSeed());   // SetupAllItems' seed: Diablo's next item goes on from here
+	IblisMonsterDrop tDrop = {};
+	tDrop.nSize = sizeof(tDrop);
+	tDrop.nDifficulty = nDifficulty;
+	SetupDrop(&tDrop, idx, 2 * curlv, 1, bOnlyGood, nDlvl);
+	if (tDrop.nGold > 0 || tDrop.szItem)
+		gpEngine->ObjectDrop(&tDrop);
+}
+
+/* CreateRndUseful: SetupAllUseful from a drawn seed */
+static void ObjectUseful(int nDlvl)
+{
+	const int lvl = ItemLevel(nDlvl);
+	SetRndSeed(GetRndSeed());
+	int idx;
+#ifdef HELLFIRE
+	switch (random_(34, 7)) {
+	case 0: idx = lvl <= 1 ? IDI_HEAL : IDI_PORTAL; break;
+	case 1: case 2: idx = IDI_HEAL; break;
+	case 3: idx = lvl <= 1 ? IDI_MANA : IDI_PORTAL; break;
+	case 4: case 5: idx = IDI_MANA; break;
+	default: idx = IDI_OIL; break;
+	}
+#else
+	idx = random_(34, 2) != 0 ? IDI_HEAL : IDI_MANA;
+	if (lvl > 1 && random_(34, 3) == 0)
+		idx = IDI_PORTAL;
+#endif
+	IblisMonsterDrop tDrop = {};
+	tDrop.nSize = sizeof(tDrop);
+	tDrop.szItem = ItemCode(idx);
+	tDrop.nItemLevel = lvl;
+	if (tDrop.szItem)
+		gpEngine->ObjectDrop(&tDrop);
+}
+
+/* the level's objects, made again once per level and game */
+static std::vector<UsedObject> *ObjectsOf(int nLevelId, int nLevel, unsigned int nGameSeed, int nDifficulty)
+{
+	const unsigned long long nKey = ((unsigned long long)(unsigned)nLevelId << 32) | nGameSeed;
+	auto it = LevelObjects().find(nKey);
+	if (it != LevelObjects().end())
+		return &it->second;
+	std::vector<UsedObject> aObjects;
+	try {
+		int nAfterMonsters, nBeforeThemes;
+		MakeLevel(nLevel, nGameSeed, nDifficulty, &nAfterMonsters, &nBeforeThemes);
+	} catch (const Fatal &tFatal) {
+		char szLine[320];
+		snprintf(szLine, sizeof(szLine), "darkening.objects, level %d: %s", nLevel, tFatal.szText);
+		gpEngine->Log(szLine);
+		return NULL;
+	}
+	for (int a = 0; a < nobjects; a++) {
+		UsedObject tUsed = {};
+		tUsed.tObject = object[objectactive[a]];
+		const int ot = tUsed.tObject._otype;
+		const int nSkeleton = ot == OBJ_SARC ? tUsed.tObject._oVar2 : (ot == OBJ_BARREL || ot == OBJ_BARRELEX) ? tUsed.tObject._oVar4 : -1;
+		const bool bKeeps = ot == OBJ_SARC ? tUsed.tObject._oVar1 >= 8 : (ot == OBJ_BARREL || ot == OBJ_BARRELEX) && tUsed.tObject._oVar2 >= 8;
+		if (bKeeps && nSkeleton >= 0 && nSkeleton < MAXMONSTERS && monster[nSkeleton].MType)
+			tUsed.szSkeleton = MonsterRow(monster[nSkeleton].MType->mtype, monster[nSkeleton].MData->mName);
+		aObjects.push_back(tUsed);
+	}
+	return &(LevelObjects()[nKey] = std::move(aObjects));
+}
+
+static int UseObject(const IblisObjectOperate *pOperate)
+{
+	const auto itParam = gaLevelParams.find(pOperate->nLevelId);
+	if (itParam == gaLevelParams.end())
+		return 0;   // not a Darkening level
+	const char *szParam = itParam->second.c_str();
+	if (strncmp(szParam, "diablo:", 7) == 0) {
+#ifdef HELLFIRE   /* the level is darkening_diablo.dll's: so are its objects */
+		return LoadDiablo() && gpfnDiabloUseObject ? gpfnDiabloUseObject(pOperate) : 0;
+#else
+		szParam += 7;
+#endif
+	}
+	const int nLevel = atoi(szParam);
+	if (nLevel < 1 || nLevel > 24)
+		return 0;
+	std::vector<UsedObject> *pObjects = ObjectsOf(pOperate->nLevelId, nLevel, pOperate->nGameSeed, pOperate->nDifficulty);
+	if (!pObjects)
+		return 0;
+	/* the object of this row at the square (a Diablo square is 2 x 2 sub-tiles from the level's corner) */
+	const int nX = (pOperate->nX - pOperate->nOriginX) >> 1, nY = (pOperate->nY - pOperate->nOriginY) >> 1;
+	UsedObject *pUsed = NULL;
+	for (UsedObject &t : *pObjects) {
+		const int ot = t.tObject._otype;
+		const char *szRow = ot >= 0 && ot < (int)(sizeof(kObjectRow) / sizeof(kObjectRow[0])) ? kObjectRow[ot] : NULL;
+		if (szRow && _stricmp(szRow + 7, pOperate->szObject) == 0 && abs(t.tObject._ox - nX) <= 1 && abs(t.tObject._oy - nY) <= 1
+		    && (!pUsed || abs(t.tObject._ox - nX) + abs(t.tObject._oy - nY) < abs(pUsed->tObject._ox - nX) + abs(pUsed->tObject._oy - nY)))
+			pUsed = &t;
+	}
+	char szLine[200];
+	if (!pUsed) {
+		snprintf(szLine, sizeof(szLine), "%s at %d,%d: no such object of Diablo's level %d there", pOperate->szObject, nX, nY, nLevel);
+		gpEngine->Log(szLine);
+		return 0;
+	}
+	if (pUsed->bUsed)
+		return 1;
+	pUsed->bUsed = true;
+	ObjectStruct &o = pUsed->tObject;
+	gbMaxPlayers = 1;
+	currlevel = nLevel;
+	switch (o._otype) {
+	case OBJ_BARREL:
+	case OBJ_BARRELEX:   /* BreakBarrel, broken at the first blow */
+		SetRndSeed(o._oRndSeed);
+		if (o._otype == OBJ_BARREL && o._oVar2 <= 1) {
+			if (o._oVar3 == 0)
+				ObjectUseful(nLevel);
+			else
+				ObjectItem(nLevel, pOperate->nDifficulty, FALSE);
+		}
+		if (o._otype == OBJ_BARREL && o._oVar2 >= 8 && pUsed->szSkeleton)
+			gpEngine->ObjectSpawnMonster(pUsed->szSkeleton);
+		break;
+	case OBJ_CHEST1: case OBJ_CHEST2: case OBJ_CHEST3:
+	case OBJ_TCHEST1: case OBJ_TCHEST2: case OBJ_TCHEST3:   /* OperateChest, not a set level */
+		SetRndSeed(o._oRndSeed);
+		for (int j = 0; j < o._oVar1; j++) {
+			if (o._oVar2 != 0)
+				ObjectItem(nLevel, pOperate->nDifficulty, FALSE);
+			else
+				ObjectUseful(nLevel);
+		}
+		break;
+	case OBJ_SARC:   /* OperateSarc */
+		SetRndSeed(o._oRndSeed);
+		if (o._oVar1 <= 2)
+			ObjectItem(nLevel, pOperate->nDifficulty, FALSE);
+		if (o._oVar1 >= 8 && pUsed->szSkeleton)
+			gpEngine->ObjectSpawnMonster(pUsed->szSkeleton);
+		break;
+	default:
+		pUsed->bUsed = false;
+		return 0;   // its own use waits (doors, levers, shrines, books, quests: AUDIT 2.1 step 4)
+	}
+	gpEngine->ObjectSetMode(1, 0);
+	snprintf(szLine, sizeof(szLine), "%s at %d,%d used as Diablo's (var1 %d, var2 %d, var3 %d)%s", pOperate->szObject, nX, nY,
+	    o._oVar1, o._oVar2, o._oVar3, pUsed->szSkeleton ? ", a skeleton kept" : "");
+	gpEngine->Log(szLine);
+	return 1;
+}
+
 void RegisterSpells(const IblisEngine *pEngine);
 
 extern "C" IBLIS_MOD_EXPORT int IblisModInit(const IblisEngine *pEngine)
@@ -1174,6 +1409,10 @@ extern "C" IBLIS_MOD_EXPORT int IblisModInit(const IblisEngine *pEngine)
 	pEngine->Register("level.generate", "darkening.dungeon", (void *)&Dungeon);
 	pEngine->Register("level.populate", "darkening.monsters", (void *)&PlaceMonsters);
 	pEngine->Register("monster.drop", "darkening.drop", (void *)&Drop);
+	if (pEngine->nSize >= (int)(offsetof(IblisEngine, ObjectSpawnMonster) + sizeof(void *)))
+		for (const char *szRow : kObjectRow)   /* Diablo's barrels, chests and sarcophagi; the others fall back */
+			if (szRow && (strstr(szRow, ":barrel") || strstr(szRow, "chest") || strstr(szRow, ":sarc")) && !strstr(szRow, "signchest"))
+				pEngine->Register("object.operate", szRow + 7, (void *)&UseObject);
 	for (const char *szAi : kAiNames)
 		pEngine->Register("monster.ai", szAi, (void *)&Chase);
 #ifdef HELLFIRE
