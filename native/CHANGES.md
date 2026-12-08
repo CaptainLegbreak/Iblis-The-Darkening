@@ -57,7 +57,8 @@ reconstruction of Diablo 1.09 and Hellfire 1.01), Copyright its authors, under t
   `OperateArmorStand`, `OperateWeaponRack` and `CreateTypeItem` (`RndTypeItems`). In `darkening_diablo.dll` an item's
   index is turned into Hellfire's (darkening.dll's `DarkeningHellfireItem`) before `item_rows.txt` is read. Doors: `OperateL1LDoor` ... `OperateL3RDoor` are called unchanged on the level's kept `dPiece`, with a blank
   `pLevelPieces` (the micros `ObjSetMicro` copies for drawing) and empty `dMonster`, `dItem`, `dDead` (the engine is
-  asked instead); each changed square goes to the engine. Changed: a door square's SOL loses its walking bit
+  asked instead); each changed square goes to the engine. The same blank `pLevelPieces` is set before `InitObjects`
+  when a level is made, as `AddL2Door` and `AddL3Door` call `ObjSetMicro` there (2026-12-08). Changed: a door square's SOL loses its walking bit
   (`IsDoorPiece`, by `AddL1Objs`, `AddL2Objs`, `AddL3Objs`' pieces): the door object blocks it in Diablo II.
   `DarkeningInitItems` is `items.cpp`'s `InitItems` and `AddInitItems` (with its `ItemPlace`) as far as their random
   numbers and squares: the potions go to the engine by their code; the quest items and Hellfire's notes left out.
