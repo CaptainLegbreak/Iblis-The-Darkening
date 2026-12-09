@@ -30,7 +30,9 @@ from mpq import MPQ  # noqa: E402
 import d1gfx  # noqa: E402
 
 TILESETS = {
-    'town': ('d', 'levels\\towndata\\', 'town', 16),
+    # Hellfire's town tiles (nlevels\\towndata): Diablo's every pillar unchanged, and the Hive's and the Crypt's added;
+    # the sectors and palettes stay Diablo's (levels\\towndata), as Hellfire reads them
+    'town': ('h', 'nlevels\\towndata\\', 'town', 16),
     'l1': ('d', 'levels\\l1data\\', 'l1', 10),
     'l2': ('d', 'levels\\l2data\\', 'l2', 10),
     'l3': ('d', 'levels\\l3data\\', 'l3', 10),
@@ -105,6 +107,12 @@ def main():
                 fn = n.rsplit('\\', 1)[1].lower()
                 open(os.path.join(odir, fn), 'wb').write(a.read(n))
                 copied.append(fn)
+        if key == 'town':   # Diablo's own town files that Hellfire doesn't replace (its palettes, towns.cel)
+            for n in [n for n in names if n.lower().startswith('levels\\towndata\\') and arch['d'].has(n)]:
+                fn = n.rsplit('\\', 1)[1].lower()
+                if fn.rsplit('.', 1)[-1] in ('cel', 'pal') and fn not in copied:
+                    open(os.path.join(odir, fn), 'wb').write(arch['d'].read(n))
+                    copied.append(fn)
         til = d1gfx.megatiles(a.read(folder + base + '.til'))
         sol = list(a.read(folder + base + '.sol'))
         mn = a.read(folder + base + '.min')
@@ -115,7 +123,7 @@ def main():
         json.dump(tj, open(os.path.join(odir, 'tileset.json'), 'w'))
         levels = []
         for n in inside:
-            if not n.lower().endswith('.dun') or (key == 'town' and n.lower().split('\\')[-1].startswith('sector')):
+            if not n.lower().endswith('.dun') or key == 'town':
                 continue
             data = a.read(n)
             w, h, rows = d1gfx.dun(data)
@@ -123,13 +131,36 @@ def main():
             json.dump(lj, open(os.path.join(odir, lj['name'] + '.json'), 'w'))
             levels.append(lj['name'])
         if key == 'town':
-            lj = town(a, til, sol)
+            lj = town(arch['d'], til, sol)
             json.dump(lj, open(os.path.join(odir, 'old_tristram.json'), 'w'))
             levels.append('old_tristram')
         summary.append('%-5s %4d pillars, %3d megatiles, %d files copied, levels: %s'
                        % (key, tj['pillars'], len(til), len(copied), ', '.join(levels) or '-'))
     print('\n'.join(summary))
     print('wrote', args.out)
+
+
+# Hellfire's town.cpp: the Hive's and the Crypt's squares, closed and open (x, y, dPiece)
+HIVE_CLOSED = [(78, 60, 0x48a), (79, 60, 0x4eb), (78, 61, 0x4ec), (79, 61, 0x4ed), (78, 62, 0x4ee), (79, 62, 0x4ef),
+               (78, 63, 0x4f0), (79, 63, 0x4f1), (78, 64, 0x4f2), (79, 64, 0x4f3), (78, 65, 0x4f4), (80, 60, 0x4f5),
+               (81, 60, 0x4f6), (80, 61, 0x4f7), (81, 61, 0x4f8), (82, 60, 0x4f9), (83, 60, 0x4fa), (82, 61, 0x4fb),
+               (83, 61, 0x4fc), (80, 62, 0x4fd), (81, 62, 0x4fe), (80, 63, 0x4ff), (81, 63, 0x500), (80, 64, 0x501),
+               (81, 64, 0x502), (80, 65, 0x503), (81, 65, 0x504), (82, 64, 0x509), (83, 64, 0x50a), (82, 65, 0x50b),
+               (83, 65, 0x50c), (82, 62, 0x505), (83, 62, 0x506), (82, 63, 0x507), (83, 63, 0x508), (84, 61, 0x118),
+               (84, 62, 0x118), (84, 63, 0x118), (85, 60, 0x118), (85, 61, 0x118), (85, 63, 8), (85, 64, 8),
+               (86, 60, 0xd9), (86, 61, 0x18), (85, 62, 0x13), (84, 64, 0x118)]
+HIVE_OPEN = [(78, 60, 0x48a), (79, 60, 0x48b), (78, 61, 0x48c), (79, 61, 0x50e), (78, 62, 0x4ee), (78, 63, 0x4f0),
+             (79, 62, 0x510), (79, 63, 0x511), (79, 64, 0x512), (78, 64, 0x11a), (78, 65, 0x11c), (79, 65, 0x11d),
+             (80, 60, 0x513), (80, 61, 0x515), (81, 61, 0x516), (82, 60, 0x517), (83, 60, 0x518), (82, 61, 0x519),
+             (83, 61, 0x51a), (80, 62, 0x51b), (81, 62, 0x51c), (80, 63, 0x51d), (81, 63, 0x51e), (80, 64, 0x51f),
+             (81, 64, 0x520), (80, 65, 0x521), (81, 65, 0x522), (82, 64, 0x527), (83, 64, 0x528), (82, 65, 0x529),
+             (83, 65, 0x52a), (82, 62, 0x523), (83, 62, 0x524), (82, 63, 0x525), (83, 63, 0x526), (84, 61, 0x118),
+             (84, 62, 0x118), (84, 63, 0x118), (85, 60, 0x118), (85, 61, 0x118), (85, 63, 8), (85, 64, 8),
+             (86, 60, 0xd9), (86, 61, 0x18), (85, 62, 0x13), (84, 64, 0x118)]
+GRAVE_CLOSED = [(36, 21, 0x52b), (37, 21, 0x52c), (36, 22, 0x52d), (37, 22, 0x52e), (36, 23, 0x52f), (37, 23, 0x530),
+                (36, 24, 0x531), (37, 24, 0x532), (35, 21, 0x53b), (34, 21, 0x53c)]
+GRAVE_OPEN = [(36, 21, 0x533), (37, 21, 0x534), (36, 22, 0x535), (37, 22, 0x536), (36, 23, 0x537), (37, 23, 0x538),
+              (36, 24, 0x539), (37, 24, 0x53a), (35, 21, 0x53b), (34, 21, 0x53c)]
 
 
 def town(a, til, sol):
@@ -154,9 +185,22 @@ def town(a, til, sol):
         for x in range(2 * G):
             if P[y][x] < 0:
                 P[y][x] = 426
+    # the squares the warps' closed tiles cover, as the sectors have them: each warp's open look (T_Pass3 leaves its
+    # tile out once the player's pTownWarps has its bit)
+    covered = {'catacombs': [(48, 20)], 'caves': [(16, 68), (16, 70)], 'hell': [(x, 78) for x in range(36, 46)]}
+    opened = {}
+    for name, tiles in covered.items():
+        squares = sorted({(x + dx, y + dy) for x, y in tiles for dx in (0, 1) for dy in (0, 1)})
+        opened[name] = [[x, y, P[y][x]] for x, y in squares]
     for x, y, t in [(48, 20, 320), (16, 68, 332), (16, 70, 331), (60, 70, 71)] + [(x, 78, 1 + x % 4) for x in range(36, 46)]:
         p = til[t - 1]
         P[y][x], P[y][x + 1], P[y + 1][x], P[y + 1][x + 1] = p
+    # Hellfire's Hive and Crypt (town.cpp TownCloseHive, TownCloseGrave: dPiece, one more than the pillar), closed as
+    # a new game shows them; TownOpenHive and TownOpenGrave are their open look
+    for x, y, d in HIVE_CLOSED + GRAVE_CLOSED:
+        P[y][x] = d - 1
+    opened['hive'] = [[x, y, d - 1] for x, y, d in HIVE_OPEN]
+    opened['crypt'] = [[x, y, d - 1] for x, y, d in GRAVE_OPEN]
     for name, xi, yi in [('sector1s', 46, 46), ('sector2s', 46, 0), ('sector3s', 0, 46), ('sector4s', 0, 0)]:
         w, h, rows = d1gfx.dun(a.read('levels\\towndata\\%s.dun' % name))
         for j in range(h):
@@ -166,7 +210,10 @@ def town(a, til, sol):
                         for dx in (0, 1):
                             P[yi + 2 * j + dy][xi + 2 * i + dx] = 218
     lj['squares']['sol'] = [[sol[p] for p in row] for row in P]
-    lj['note'] = 'Assembled from sector1s-4s.dun; entrances to the Catacombs, Caves and Hell closed, the well clean.'
+    lj['note'] = ('Assembled from sector1s-4s.dun on Hellfire\'s town tiles; entrances to the Catacombs, Caves and Hell, '
+                  'the Hive and the Crypt closed, the well clean; square_sets: their open looks.')
+    lj['square_sets'] = {name: [[x, y, p, sol[p] if 0 <= p < len(sol) else 0] for x, y, p in sq]
+                         for name, sq in opened.items()}
     return lj
 
 

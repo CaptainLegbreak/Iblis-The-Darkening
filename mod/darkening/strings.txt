@@ -2287,6 +2287,7 @@ darkening:ui:trigs.ForceL4Trig.3	Down to Diablo	arrays/ui_strings.tsv
 darkening:ui:trigs.ForcePWaterTrig.0	Back to Level %i	arrays/ui_strings.tsv
 darkening:ui:trigs.ForceSChambTrig.0	Back to Level %i	arrays/ui_strings.tsv
 darkening:ui:trigs.ForceSKingTrig.0	Back to Level %i	arrays/ui_strings.tsv
+darkening:ui:trigs.ForceTownTrig.0	Down to Crypt	devilution trigs.cpp ForceTownTrig (Hellfire)
 darkening:ui:trigs.ForceTownTrig.1	Down to Hive	arrays/ui_strings.tsv
 darkening:ui:trigs.ForceTownTrig.2	Down to dungeon	arrays/ui_strings.tsv
 darkening:ui:trigs.ForceTownTrig.3	Down to catacombs	arrays/ui_strings.tsv

@@ -19,6 +19,7 @@
  *   them one way, so they open with the level);
  * - each time he comes into one of the Darkening's places, the pairs of his bits are opened in the game (ExitSet), as
  *   InitTownTriggers does on each visit to town.
+ * - the town looks it, as T_Pass3 draws it: a warp's entrance open once its bit is set, else closed (TownLook).
  * Differences from Diablo: in a game with several players, one player's warps open for all (the engine's exits are the
  * game's); Diablo's multiplayer opens all three for everyone. Hellfire's character-level rule (10, 15, 20) waits for
  * the Hellfire switch (D10).
@@ -143,6 +144,7 @@ bool IsMonster(const char *szId, const char *szName)
 }
 
 void TownWarps(const IblisQuestEvent *pEvent);
+void TownLook(const QuestState &tState);
 
 /* Diablo's quest log (Iblis-Engine 0139): the player's lines, as StartQuestlog lists the quests: each shows while it is
  * QUEST_ACTIVE and in the log (_qlog), by its name (questlist's _qlstr: the "quests.global" strings, by quest number),
@@ -255,6 +257,26 @@ void TownWarps(const IblisQuestEvent *pEvent)
 		gpEngine->ExitSet(nTown, kWarps[i].nTownExit, aLevels[i]);
 		gpEngine->ExitSet(aLevels[i], 2, nTown);
 	}
+	TownLook(tState);
+}
+
+/* T_Pass3: the town's look as the player's progress has it (Iblis-Engine 0147's square sets, tools/convert_levels.py):
+ * each warp open once its pTownWarps bit is set, else its closed tile; Hellfire's Hive and Crypt open (TownOpenHive,
+ * TownOpenGrave). Difference from Hellfire: the Hive and the Crypt are open from the start, as their ways in were
+ * before; their conditions (the Farmer's or Jersey's quest done; the grave's quest done or level 21 visited) come
+ * with those quests. */
+void TownLook(const QuestState &tState)
+{
+	if (gpEngine->nSize < (int)(offsetof(IblisEngine, QuestSquares) + sizeof(void *)) || !gpEngine->QuestSquares)
+		return;
+	const int nTown = gpEngine->LevelIdByName("Darkening - Old Tristram");
+	if (nTown <= 0)
+		return;
+	static const char *const kSets[3] = { "catacombs", "caves", "hell" };
+	for (int i = 0; i < 3; i++)
+		gpEngine->QuestSquares(nTown, kSets[i], (tState.nTownWarps & (1u << i)) ? 1 : 0);
+	gpEngine->QuestSquares(nTown, "hive", 1);
+	gpEngine->QuestSquares(nTown, "crypt", 1);
 }
 
 /* level.populate for Old Tristram: its people on their squares (Devilution towners.cpp InitTowners; so far the
