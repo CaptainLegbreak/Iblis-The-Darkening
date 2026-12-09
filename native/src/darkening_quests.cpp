@@ -548,6 +548,28 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 	}
 	const bool bTalk = pEvent->nEvent == IBLIS_QUEST_TALK && pEvent->nPlayerId && (IsMonster(pEvent->szMonster, "darkening:town_deadguy")
 	    || IsMonster(pEvent->szMonster, "darkening:town_deadguy_slain"));
+	if (pEvent->nEvent == IBLIS_QUEST_KILL && pEvent->nPlayerId && IsMonster(pEvent->szMonster, "The Dark Lord")) {
+		/* monster.cpp M_DiabloDeath and DoEnding, single player: Diablo's quest done (and so Diablo killed in this
+		 * difficulty, pDiabloKillLevel), then the class's victory movie, Diabend, and the menu (Iblis-Engine 0166) */
+		QuestState tState;
+		if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+			return;
+		tState.aQuests[Q_DIABLO].nActive = QUEST_DONE;
+		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+		SendLog(tState);
+		const char *szClass = pEvent->szPlayerClass;
+		const char *szEnding = "diablo-warrior";   /* DiabVic2; a Diablo II class as the Warrior */
+		if (szClass && (strstr(szClass, "rog") || strstr(szClass, "Rog")))
+			szEnding = "diablo-rogue";   /* DiabVic3 */
+		else if (szClass && (strstr(szClass, "sor") || strstr(szClass, "Sor") || strstr(szClass, "mon") || strstr(szClass, "Mon")))
+			szEnding = "diablo-sorcerer";   /* DiabVic1, the Monk's too */
+		char szLine[160];
+		snprintf(szLine, sizeof(szLine), "quests: %s killed Diablo: Diablo done; the ending %s", pEvent->szPlayerName, szEnding);
+		gpEngine->Log(szLine);
+		if (gpEngine->nSize >= (int)(offsetof(IblisEngine, QuestCinematic) + sizeof(void *)) && gpEngine->QuestCinematic)
+			gpEngine->QuestCinematic(szEnding, 1);
+		return;
+	}
 	if (pEvent->nEvent == IBLIS_QUEST_KILL && pEvent->nPlayerId && IsMonster(pEvent->szMonster, "Arch-Bishop Lazarus")) {
 		/* quests.cpp CheckQuestKill, single player: the quest done, var1 7 (its var2, the lair's state, isn't kept), Diablo's quest active, the
 		 * player's line 83 */
