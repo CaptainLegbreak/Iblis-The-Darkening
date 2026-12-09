@@ -48,7 +48,7 @@ struct Quest {
 	unsigned char bLog;      /* _qlog: in the quest log */
 	unsigned char nPad;
 };
-enum { Q_BUTCHER = 6 };   /* Diablo's quest ids (Devilution enums.h quest_id) */
+enum { Q_DIABLO = 5, Q_BUTCHER = 6, Q_BETRAYER = 15 };   /* Diablo's quest ids (Devilution enums.h quest_id) */
 struct QuestState {
 	unsigned int nVersion;   /* 2 (1: the town warps alone) */
 	unsigned int nTownWarps; /* Diablo's pTownWarps: 1 Catacombs, 2 Caves, 4 Hell */
@@ -169,6 +169,8 @@ struct LogLine {
 };
 const LogLine kLog[] = {
 	{ Q_BUTCHER, "darkening:ui:quests.global.6", "darkening:text:63", "darkening:wound01", 5 },   /* TEXT_BUTCH9 */
+	{ Q_DIABLO, "darkening:ui:quests.global.5", "darkening:text:25", "darkening:storyt38", 5 },    /* TEXT_VILE3 */
+	{ Q_BETRAYER, "darkening:ui:quests.global.15", "darkening:text:23", "darkening:storyt36", 3 }, /* TEXT_VILE1 */
 };
 
 /* TownDead: the townsman is the Slain Townsman for the rest of the game once the Butcher's quest has begun */
@@ -311,7 +313,8 @@ struct QuestTalk {
 	int nQuest;            /* Diablo's quest id */
 	const char *szName;    /* questlist's _qlstr, as the log has it */
 };
-const QuestTalk kQuestTalk[] = { { "darkening:q_butcher", Q_BUTCHER, "darkening:ui:quests.global.6" } };
+const QuestTalk kQuestTalk[] = { { "darkening:q_butcher", Q_BUTCHER, "darkening:ui:quests.global.6" },
+	{ "darkening:q_betrayer", Q_BETRAYER, "darkening:ui:quests.global.15" } };
 int QuestTalkText(const char *szType, const char *szQuest)
 {
 	unsigned int nSize = 0;
@@ -422,6 +425,42 @@ bool HasStoreBox()
 	return gpEngine->nSize >= (int)(offsetof(IblisEngine, QuestMenuClose) + sizeof(void *)) && gpEngine->QuestMenuShow;
 }
 
+/* TalkToTowner's quest messages before the greeting (single player's; a game with several players has them per
+ * player here, as each keeps his own quests): true when one was shown, as qtextflag then keeps the store shut */
+bool TownerQuestTalk(const IblisQuestEvent *pEvent, const Store &st)
+{
+	if (strcmp(st.szType, "TOWN_STORY"))
+		return false;
+	QuestState tState;
+	if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+		return false;
+	Quest &qb = tState.aQuests[Q_BETRAYER];
+	bool bShown = false;
+	if (qb.nActive == QUEST_INIT && gpEngine->nSize >= (int)(offsetof(IblisEngine, QuestPlayerItem) + sizeof(void *))
+	    && gpEngine->QuestPlayerItem && gpEngine->QuestPlayerItem("d21", 0) > 0) {   /* PlrHasItem(IDI_LAZSTAFF) */
+		gpEngine->QuestPlayerItem("d21", 1);   /* RemoveInvItem */
+		qb.nVar1 = 2;
+		TextMessage(23);   /* TEXT_VILE1 */
+		qb.nActive = QUEST_ACTIVE;
+		qb.bLog = 1;
+		bShown = true;
+	} else if (qb.nActive == QUEST_DONE && qb.nVar1 == 7) {
+		qb.nVar1 = 8;
+		TextMessage(25);   /* TEXT_VILE3 */
+		tState.aQuests[Q_DIABLO].bLog = 1;
+		bShown = true;
+	}
+	if (bShown) {
+		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+		SendLog(tState);
+		char szLine[160];
+		snprintf(szLine, sizeof(szLine), "quests: %s: Archbishop Lazarus now active %d, var1 %d, log %d", pEvent->szPlayerName,
+		    qb.nActive, qb.nVar1, qb.bLog);
+		gpEngine->Log(szLine);
+	}
+	return bShown;
+}
+
 /* TalkToTowner: the greeting and the store */
 bool StoreTalk(const IblisQuestEvent *pEvent)
 {
@@ -429,6 +468,8 @@ bool StoreTalk(const IblisQuestEvent *pEvent)
 		if (!IsMonster(pEvent->szMonster, kStores[i].szTowner))
 			continue;
 		gpEngine->QuestTalkTaken();
+		if (TownerQuestTalk(pEvent, kStores[i]))
+			return true;
 		if (!HasStoreBox())
 			return true;
 		Talk &t = TalkOf(pEvent->nPlayerId);

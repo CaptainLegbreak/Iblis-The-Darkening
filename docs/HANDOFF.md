@@ -58,6 +58,12 @@ rulings) and this file. Earlier handoffs are in this file's git history.
   Hellfire, until their quests are built: both are open from the start, as their ways in were (Hellfire: the Farmer's
   or Jersey's quest done; the grave's quest done or level 21 visited). Diablo's one-square ways (the Hive's bridge,
   the gravestones' gaps) are walkable since Iblis-Engine 0149.
+- **Archbishop Lazarus, begun** (2026-12-08): level 15's Vile Stand (OperateLazStand) gives the Staff of Lazarus,
+  and Cain takes it as TalkToTowner does (PlrHasItem, RemoveInvItem; Iblis-Engine 0155): TEXT_VILE1, the quest
+  active with var1 2 and in the log, the store not opened that time. With the quest done (var1 7) his next talk gives
+  TEXT_VILE3 and puts Diablo's quest in the log. Next: the red portal on level 15 to Lazarus's lair (set level
+  SL_VILEBETRAYER, QUESTS.md Q5), the lair, and the stairs to 16 once he is dead. The townsfolk's Lazarus lines
+  (TEXT_VILE2 and the rest) show under "Talk to" while it is active.
 - **Townsfolk** (2026-12-08; the owner's order: townsfolk before Lazarus, as Cain starts his quest): Old Tristram's
   people stand where InitTowners puts them (`darkening.town`): Griswold, Pepin, Ogden, Cain, Farnham, Adria,
   Gillian, Wirt, the three cows facing TownCowDir's ways, and Hellfire's Lester; Diablo's AnimOrder sequences are laid

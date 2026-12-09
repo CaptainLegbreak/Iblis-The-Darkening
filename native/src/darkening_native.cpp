@@ -614,6 +614,11 @@ static int PlaceMonsters(IblisPopulateRequest *pRequest)
 			tSpawn.szMonster = szRow;
 			tSpawn.nX = tObject._ox;
 			tSpawn.nY = tObject._oy;
+			if (ot == OBJ_LAZSTAND) {   /* a quest's piece, for -modlog */
+				char szObject[120];
+				snprintf(szObject, sizeof(szObject), "  quest object %s at %d,%d", szRow + 7, tSpawn.nX, tSpawn.nY);
+				gpEngine->Log(szObject);
+			}
 		}
 		/* the floor's items (DarkeningInitItems), each as "item:<code>:<item level>" (Iblis-Engine 0109) */
 		static std::vector<std::string> aItemEntries;   // the plan's texts outlive the call
@@ -1940,6 +1945,15 @@ static int UseObject(const IblisObjectOperate *pOperate)
 			ObjectTypeItem(nLevel, pOperate->nDifficulty, TRUE, ITYPE_HARMOR, IMISC_NONE);
 		break;
 	}
+	case OBJ_LAZSTAND: {   /* OperateLazStand: the Staff of Lazarus beside it (SpawnQuestItem IDI_LAZSTAFF) */
+		IblisMonsterDrop tDrop = {};
+		tDrop.nSize = sizeof(tDrop);
+		tDrop.nDifficulty = pOperate->nDifficulty;
+		tDrop.szItem = ItemCode(IDI_LAZSTAFF);
+		tDrop.nItemLevel = nLevel;
+		DropAtObject(tDrop, IDI_LAZSTAFF);
+		break;
+	}
 	case OBJ_WEAPONRACK: {   /* OperateWeaponRack: a sword, axe, bow or mace; only good below the cathedral */
 		SetRndSeed(o._oRndSeed);
 		const int nType = random_(0, 4) + ITYPE_SWORD;
@@ -1972,7 +1986,8 @@ extern "C" IBLIS_MOD_EXPORT int IblisModInit(const IblisEngine *pEngine)
 		for (const char *szRow : kObjectRow)   /* Diablo's barrels, chests and sarcophagi; the others fall back */
 			if (szRow && (strstr(szRow, "door") || strstr(szRow, ":shrine") || strstr(szRow, ":barrel") || strstr(szRow, "chest") || strstr(szRow, ":sarc") || !strcmp(szRow + 17, "skelbook")
 			    || !strcmp(szRow + 17, "bookstand") || !strcmp(szRow + 17, "bookcasel") || !strcmp(szRow + 17, "bookcaser")
-			    || !strcmp(szRow + 17, "decap") || !strcmp(szRow + 17, "armorstand") || !strcmp(szRow + 17, "weaponrack"))
+			    || !strcmp(szRow + 17, "decap") || !strcmp(szRow + 17, "armorstand") || !strcmp(szRow + 17, "weaponrack")
+			    || !strcmp(szRow + 17, "lazstand"))
 			    && !strstr(szRow, "signchest"))
 				pEngine->Register("object.operate", szRow + 7, (void *)&UseObject);
 	for (const char *szAi : kAiNames)
