@@ -142,12 +142,42 @@ bool IsMonster(const char *szId, const char *szName)
 
 void TownWarps(const IblisQuestEvent *pEvent);
 
+/* Diablo's quest log (Iblis-Engine 0139): the player's lines, as StartQuestlog lists the quests: each shows while it is
+ * QUEST_ACTIVE and in the log (_qlog), by its name (questlist's _qlstr: the "quests.global" strings, by quest number),
+ * and a click on it replays its _qmsg. Sent when he joins a game and after a quest of his changes. */
+struct LogLine {
+	int nQuest;            /* Q_... */
+	const char *szName;    /* the name's string key */
+	const char *szText;    /* _qmsg's text, speech and speed (textdat.inc) */
+	const char *szSound;
+	int nSpeed;
+};
+const LogLine kLog[] = {
+	{ Q_BUTCHER, "darkening:ui:quests.global.6", "darkening:text:63", "darkening:wound01", 5 },   /* TEXT_BUTCH9 */
+};
+
+void SendLog(const QuestState &tState)
+{
+	if (gpEngine->nSize < (int)(offsetof(IblisEngine, QuestLogSet) + sizeof(void *)) || !gpEngine->QuestLogSet)
+		return;
+	for (const LogLine &l : kLog) {
+		const Quest &q = tState.aQuests[l.nQuest];
+		gpEngine->QuestLogSet(l.szName, l.nQuest, q.nActive == QUEST_ACTIVE && q.bLog, l.szText, l.szSound, l.nSpeed);
+	}
+}
+
 void QuestEvent(const IblisQuestEvent *pEvent)
 {
 	if (pEvent->nSize < (int)(offsetof(IblisQuestEvent, nPlayerLevel) + sizeof(int)))
 		return;
 	if (pEvent->nEvent == IBLIS_QUEST_ENTER && pEvent->nPlayerId) {
 		TownWarps(pEvent);
+		return;
+	}
+	if (pEvent->nEvent == IBLIS_QUEST_JOIN && pEvent->nPlayerId) {
+		QuestState tJoined;
+		if (ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tJoined))
+			SendLog(tJoined);
 		return;
 	}
 	const bool bTalk = pEvent->nEvent == IBLIS_QUEST_TALK && pEvent->nPlayerId && IsMonster(pEvent->szMonster, "darkening:town_deadguy");
@@ -170,6 +200,7 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		ButcherKill(pEvent, q);
 	if (memcmp(&q, &tWas, sizeof(q))) {
 		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+		SendLog(tState);
 		char szLine[160];
 		snprintf(szLine, sizeof(szLine), "quests: %s (%s, level %d): the Butcher's quest now active %d, var1 %d, log %d", pEvent->szPlayerName,
 		    pEvent->szPlayerClass, pEvent->nPlayerLevel, q.nActive, q.nVar1, q.bLog);
