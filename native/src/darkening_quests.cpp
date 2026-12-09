@@ -52,11 +52,15 @@ struct Quest {
 };
 enum { Q_DIABLO = 5, Q_BUTCHER = 6, Q_BETRAYER = 15 };   /* Diablo's quest ids (Devilution enums.h quest_id) */
 struct QuestState {
-	unsigned int nVersion;   /* 2 (1: the town warps alone) */
+	unsigned int nVersion;   /* 3 (2: no nVisited; 1: the town warps alone) */
 	unsigned int nTownWarps; /* Diablo's pTownWarps: 1 Catacombs, 2 Caves, 4 Hell */
 	Quest aQuests[24];       /* by Diablo's quest id */
+	unsigned int nVisited;   /* Diablo's _pLvlVisited: bit n for dungeon level n (1 to 24) */
 };
 void OpenPentagram(const IblisQuestEvent *pEvent, const QuestState &tState);
+extern "C" int DarkeningDungeonLevelOf(int nLevelId);   /* darkening_native.cpp */
+extern "C" void StoresSetupTown(const IblisQuestEvent *pEvent, int nDeepest);   /* darkening_stores.cpp */
+extern "C" bool StoresMenu(const IblisQuestEvent *pEvent, bool bSmith, int nMenu, int nRow, void (*pfnBack)(int nSelected));
 
 /* the warps: the dungeon level's levels.txt Name (its exit 2 leads up to town) and the town's exit */
 struct TownWarp {
@@ -75,11 +79,13 @@ bool ReadState(unsigned int nPlayerId, int nDifficulty, QuestState &tState)
 	const int nSize = gpEngine->StateRead(kModId, nPlayerId, nDifficulty, &tState, sizeof(tState));
 	if (nSize < 0)
 		return false;   // no such player
-	if (nSize < (int)(2 * sizeof(unsigned int)) || (tState.nVersion != 1 && tState.nVersion != 2))
+	if (nSize < (int)(2 * sizeof(unsigned int)) || tState.nVersion < 1 || tState.nVersion > 3)
 		memset(&tState, 0, sizeof(tState));
 	else if (tState.nVersion == 1)   /* the town warps alone: no quests yet */
 		memset(tState.aQuests, 0, sizeof(tState.aQuests));
-	tState.nVersion = 2;
+	if (tState.nVersion < 3)   /* no levels kept as visited yet */
+		tState.nVisited = 0;
+	tState.nVersion = 3;
 	return true;
 }
 
@@ -562,6 +568,14 @@ bool StoreTalk(const IblisQuestEvent *pEvent)
 	return false;
 }
 
+/* the townsperson's menu again with a row chosen (the stores' lists going back, STextESC) */
+int gnBackStore = -1;
+void BackToStore(int nSelected)
+{
+	if (gnBackStore >= 0)
+		ShowStore(gnBackStore, nSelected);
+}
+
 /* STextEnter, STextESC */
 void StoreMenu(const IblisQuestEvent *pEvent)
 {
@@ -578,11 +592,17 @@ void StoreMenu(const IblisQuestEvent *pEvent)
 			ShowTalk(t, tState);
 			return;
 		}
+		gnBackStore = t.nStore;
+		if (StoresMenu(pEvent, st.nMenu == MENU_SMITH, nMenu, nRow, &BackToStore))   /* the stores' lists (darkening_stores.cpp) */
+			return;
 		/* the goodbye row, Esc, and the stores not built yet */
 		gpEngine->QuestMenuClose();
 		t.nStore = -1;
 		return;
 	}
+	gnBackStore = t.nStore;
+	if (StoresMenu(pEvent, false, nMenu, nRow, &BackToStore))
+		return;
 	if (nMenu == MENU_GOSSIP + t.nStore) {
 		if (nRow < 0 || nRow == 22) {   /* "Back", Esc: the store again, its talk row chosen (stextlhold) */
 			ShowStore(t.nStore, st.nTalkRow);
@@ -606,8 +626,22 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 	if (pEvent->nSize < (int)(offsetof(IblisQuestEvent, nPlayerLevel) + sizeof(int)))
 		return;
 	if (pEvent->nEvent == IBLIS_QUEST_ENTER && pEvent->nPlayerId) {
-		if (pEvent->nLevelId == gpEngine->LevelIdByName("Darkening - Old Tristram"))
-			TalkSeeds(pEvent->nPlayerId);
+		QuestState tVisit;
+		const int nDungeon = DarkeningDungeonLevelOf(pEvent->nLevelId);
+		if (ReadState(pEvent->nPlayerId, 0, tVisit)) {
+			if (nDungeon > 0 && !(tVisit.nVisited & (1u << nDungeon))) {   /* _pLvlVisited, the character's */
+				tVisit.nVisited |= 1u << nDungeon;
+				WriteState(pEvent->nPlayerId, 0, tVisit);
+			}
+			if (pEvent->nLevelId == gpEngine->LevelIdByName("Darkening - Old Tristram")) {
+				TalkSeeds(pEvent->nPlayerId);
+				int nDeepest = 0;   /* SetupTownStores, single player: the last level visited, counting down from the deepest */
+				for (int i = 1; i < 25; i++)
+					if (tVisit.nVisited & (1u << i))
+						nDeepest = i;
+				StoresSetupTown(pEvent, nDeepest);
+			}
+		}
 		TownWarps(pEvent);
 		return;
 	}

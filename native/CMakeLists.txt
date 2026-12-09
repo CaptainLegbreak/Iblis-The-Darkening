@@ -12,10 +12,14 @@ set(IBLIS_ENGINE_INCLUDE "${CMAKE_SOURCE_DIR}/../../iblis-engine/engine/include"
 file(GLOB DEVILUTION_SOURCES ${CMAKE_SOURCE_DIR}/devilution/Source/*.cpp)
 foreach(target darkening darkening_diablo)
   add_library(${target} SHARED ${DEVILUTION_SOURCES} ${CMAKE_SOURCE_DIR}/src/darkening_native.cpp ${CMAKE_SOURCE_DIR}/src/devilution_stubs.cpp
-    ${CMAKE_SOURCE_DIR}/src/darkening_spells.cpp ${CMAKE_SOURCE_DIR}/src/darkening_quests.cpp)
+    ${CMAKE_SOURCE_DIR}/src/darkening_spells.cpp ${CMAKE_SOURCE_DIR}/src/darkening_quests.cpp
+    ${CMAKE_SOURCE_DIR}/src/items_glue.cpp ${CMAKE_SOURCE_DIR}/src/darkening_stores.cpp)
   target_include_directories(${target} PRIVATE ${CMAKE_SOURCE_DIR}/src ${IBLIS_ENGINE_INCLUDE})
   # /EHs, not /EHsc: app_fatal throws through Devilution's extern "C" functions
   target_compile_options(${target} PRIVATE /O2 /EHs /W1)
   target_link_options(${target} PRIVATE /MAP)   # for crash reports (the engine logs library offsets)
 endforeach()
+# Devilution's items.cpp, whole: its names the rest has as stand-ins take a prefix (src/items_names.h)
+set_source_files_properties(${CMAKE_SOURCE_DIR}/devilution/Source/items.cpp PROPERTIES
+  COMPILE_OPTIONS "/FI${CMAKE_SOURCE_DIR}/src/items_names.h")
 target_compile_definitions(darkening PRIVATE HELLFIRE)

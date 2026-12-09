@@ -2253,6 +2253,23 @@ static int UseObject(const IblisObjectOperate *pOperate)
 	return 1;
 }
 
+/* for the stores (darkening_stores.cpp): Diablo's item index as the Darkening's base code, and a level's Diablo dungeon
+ * level (0 for one this library didn't make) */
+extern "C" const char *DarkeningItemCode(int nIndex)
+{
+	return ItemCode(nIndex);
+}
+extern "C" int DarkeningDungeonLevelOf(int nLevelId)
+{
+	const auto it = gaLevelParams.find(nLevelId);
+	if (it == gaLevelParams.end())
+		return 0;
+	const int nLevel = ParamLevel(it->second.c_str());
+	if (IsSetLevel(nLevel))
+		return DungeonLevel(nLevel);
+	return nLevel >= 1 && nLevel <= 24 ? nLevel : 0;
+}
+
 void RegisterSpells(const IblisEngine *pEngine);
 void RegisterQuests(const IblisEngine *pEngine);   // darkening_quests.cpp
 

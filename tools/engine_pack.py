@@ -306,13 +306,14 @@ def spell_icons(a, excel, art_root, mtable, skh, skr, sdh, sdr, report):
     # Diablo's quest log (manifest "uiArt" "questLog", "questLogPent", "questLogFont", "questLogFontGold",
     # "questLogFontTable"; Iblis-Engine 0139): Quest.CEL, PentSpn2.CEL and SmalText.CEL, white and in Diablo's gold
     # (control.cpp PrintChar's gold: its greys, from PAL16_GRAY, made PAL16_YELLOW's), and the small font's table
-    # Diablo's store box (manifest "uiArt" "storeBox", "storeFontBlue", "storeFontRed"; Iblis-Engine 0153): TextBox2.CEL,
+    # Diablo's store box (manifest "uiArt" "storeBox", "storeFontBlue", "storeFontRed"; Iblis-Engine 0153), TextBox2.CEL,
+    # with its lists' slider ("storeSlider", TextSlid.CEL; Iblis-Engine 0180),
     # and SmalText.CEL in PrintChar's blue (its greys made PAL16_BLUE's, the brightest PAL16_BLUE + 15) and red (made
     # PAL16_RED's)
     for src, name, gold in (("data/quest", "QuestLog", False), ("data/pentspn2", "QuestPent", False),
                             ("ctrlpan/smaltext", "SmallFont", False), ("ctrlpan/smaltext", "SmallFontGold", True),
                             ("ctrlpan/smaltext", "SmallFontBlue", "blue"), ("ctrlpan/smaltext", "SmallFontRed", "red"),
-                            ("data/textbox2", "StoreBox", False)):
+                            ("data/textbox2", "StoreBox", False), ("data/textslid", "StoreSlider", False)):
         def colour(v):
             if gold is True and v >= 240:
                 v = 207 if v >= 254 else v - 240 + 194
@@ -852,7 +853,7 @@ def main():
                                  "questLog": "Darkening\\QuestLog", "questLogPent": "Darkening\\QuestPent",
                                  "questLogFont": "Darkening\\SmallFont", "questLogFontGold": "Darkening\\SmallFontGold",
                                  "storeBox": "Darkening\\StoreBox", "storeFontBlue": "Darkening\\SmallFontBlue",
-                                 "storeFontRed": "Darkening\\SmallFontRed",
+                                 "storeFontRed": "Darkening\\SmallFontRed", "storeSlider": "Darkening\\StoreSlider",
                                  "questLogFontTable": "data\\darkening\\tables\\quest_log_font.txt",
                                  "questLogTitle": "darkening:ui:quests.DrawQuestLog.0",
                                  "questLogClose": "darkening:ui:quests.DrawQuestLog.1"}
