@@ -50,7 +50,10 @@ MODES = [("NU", 0, "n", None), ("WL", 1, "w", None), ("RN", 1, "w", None), ("A1"
 INIT_SOUNDS = {"The Butcher": "darkening:butcher"}
 MONSOUND_HEAD = ["Id", "Init"]
 
-TOWNERS = [("TOWN_DEADGUY", "butch", "deadguy", 6, "Wounded Townsman")]
+TOWNERS = [("TOWN_DEADGUY", "butch", "deadguy", 6, "Wounded Townsman", 0),
+           # TownDead, once the Butcher's quest has begun: lying still on his first frame (_tAnimDelay 1000,
+           # _tAnimFrame 1), named "Slain Townsman" (darkening.quests swaps him in, Iblis-Engine 0140)
+           ("TOWN_DEADGUY_SLAIN", "butch", "deadguy", 6, "darkening:ui:towners.TownDead.0", 1)]
 TOWNER_MODES = ("NU", "WL", "RN", "SC", "S1", "GH")
 TOKEN_FIRST = "QXJZVKWYU"   # two-character tokens (Q0.., X0.., J0.., then Z, V, K, W, Y, U), skipping any Diablo II monster or object uses
 FIELDS = ["width", "mImage", "GraphicType", "has_special", "sndfile", "snd_special", "has_trans", "TransFile",
@@ -324,7 +327,7 @@ def main(art, out, d2_tables, table, report, avoid=()):
     # Old Tristram's people (Devilution towners.cpp; so far the Wounded Townsman, the Butcher's quest): a token each,
     # its one animation as NU in all eight directions (Diablo draws a towner the same whichever way), a monstats2 row
     # and an NPC row that stands still; darkening.town places them and darkening.quests answers their talk
-    for tid, folder, cel, delay, name_str in TOWNERS:
+    for tid, folder, cel, delay, name_str, keep in TOWNERS:
         path = os.path.join(art, "towners", folder, cel + ".dc6")
         if not os.path.exists(path):
             report.append("towners: no converted art for %s (%s)" % (tid, path))
@@ -338,6 +341,9 @@ def main(art, out, d2_tables, table, report, avoid=()):
                 if table:
                     ps.remap_block(blk, table)
         frames = (frames * 8)[:8] if nd == 1 else frames
+        if keep:   # only its first frames
+            frames = [fr[:keep] for fr in frames]
+            nf = keep
         tk = tokens.pop(0)
         m2id = "darkening_%s" % tid.lower()
         # the same animation in each mode Diablo II may put a townsperson in (standing, walking, the NPC's own S1/SC)

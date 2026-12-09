@@ -39,8 +39,8 @@ rulings) and this file. Earlier handoffs are in this file's git history.
   Tristram's `level.populate`). The first talk shows TEXT_BUTCH9 with its speech in Diablo's quest box, at its
   speed (`QuestMessage`, with Devilution's `txtspd`), and makes the quest active; later
   talks give the player's own line; the Butcher's death ends it, and the state is kept with the character. His "fresh
-  meat" is his monsounds row's Init, played as he comes into view. It shows in Diablo's quest log while active. Not yet: the
-  "Slain Townsman" (it needs a way to change a monster in the engine).
+  meat" is his monsounds row's Init, played as he comes into view. It shows in Diablo's quest log while active. Once it has
+  begun, the townsman is the "Slain Townsman", lying still (Iblis-Engine 0140's QuestMonsterSwap, for the game).
 - **Weather** (owner, 2026-12-08): Diablo II's rain stays in Old Tristram; the dungeons have none.
 - **Diablo's stairs** (owner, 2026-12-08: the Cathedral's opening is Diablo's entrance, not a portal): every place has
   `"exitsAs": "stairs"` (Iblis-Engine 0134). Its exits' portals are not drawn, and walking into the doorway or onto
