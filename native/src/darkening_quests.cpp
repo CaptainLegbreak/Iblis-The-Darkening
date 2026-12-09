@@ -566,6 +566,12 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		char szLine[160];
 		snprintf(szLine, sizeof(szLine), "quests: %s killed Diablo: Diablo done; the ending %s", pEvent->szPlayerName, szEnding);
 		gpEngine->Log(szLine);
+		/* M_DiabloDeath: every other monster of the level dies; M_DoDeath: the view goes to Diablo one square a tick
+		 * while his death plays; PrepDoEnding at its 140th tick: the movies (Iblis-Engine 0174). An older engine plays
+		 * the movies at once. */
+		if (gpEngine->nSize >= (int)(offsetof(IblisEngine, QuestEnding) + sizeof(void *)) && gpEngine->QuestEnding
+		    && gpEngine->QuestEnding((pEvent->nX - pEvent->nOriginX) / 2, (pEvent->nY - pEvent->nOriginY) / 2, 140, szEnding))
+			return;
 		if (gpEngine->nSize >= (int)(offsetof(IblisEngine, QuestCinematic) + sizeof(void *)) && gpEngine->QuestCinematic)
 			gpEngine->QuestCinematic(szEnding, 1);
 		return;

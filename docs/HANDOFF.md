@@ -91,7 +91,10 @@ rulings) and this file. Earlier handoffs are in this file's git history.
   pDiabloKillLevel is the difficulty's block), then plays DoEnding's movies for the class (Warrior DiabVic2, Rogue
   DiabVic3, Sorcerer and Monk DiabVic1, then Diabend; manifest "cinematics", Iblis-Engine 0169) and the player leaves
   the game for the menu. The movies play since Iblis-64 #81 (merged into Iblis-Engine by #381): its x64/video reads
-  Smacker, frame- and sample-exact with FFmpeg.
+  Smacker, frame- and sample-exact with FFmpeg. Since 2026-12-09 the movies wait for Diablo's death as Diablo plays it
+  (Iblis-Engine 0174, `QuestEnding`): every other monster of Hell 4 dies, the player's keys and clicks stop, his view
+  goes to Diablo one square a tick, and after 140 ticks (seven seconds) the movies play. Not as Diablo: only monsters
+  in rooms in play die, the player isn't made invulnerable meanwhile, and Diablo's light at his body isn't added.
 - **The Cinematics screen's Diablo tab** (2026-12-09, the owner's request): the main menu's Cinematics screen has a
   second tab, "Diablo" (manifest "cinematicsTab", Iblis-Engine 0171), with Diablo's intro (diablo1.smk), Hellfire's
   (hellfire.smk) and the three victories (DiabVic2, DiabVic3, DiabVic1, each then Diabend), all open from the start.
