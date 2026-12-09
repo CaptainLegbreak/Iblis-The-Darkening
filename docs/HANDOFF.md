@@ -81,7 +81,11 @@ rulings) and this file. Earlier handoffs are in this file's git history.
    - Fixed 2026-12-08: the square floor tiles the owner saw (the light stepping at the squares' edges). Iblis-Engine
      0137 blends each square's light from its corners (the owner's choice: keep Diablo II's lighting).
    - Catacombs 1 to 4 show flat blue-grey bands outside the walled rooms, where Diablo has solid rock.
-   - Hive 1 (2026-12-08), entered from town: two screenshots showed floor only, no walls, and the player wasn't seen.
+   - Hive 1 (2026-12-08): two screenshots seemed to show floor only and no player. Looked into the same day: Hive 1's
+     grid (dumped by a test-only build) drawn the way Diablo draws it, whole pillars back to front, gives the same
+     picture. The honeycomb is the Hive's walls (blocking pillars 4 to 6 blocks high) and the player stood just
+     behind one, hidden from the waist down. L6's SOL has no see-through bits, so Hellfire doesn't fade these walls
+     either. Not a fault.
    - Catacombs 3's grid differs when entered directly and when made beside Catacombs 4 ("quests here: Blind" only
      one way).
 3. **Diablo's objects** (docs/AUDIT.md 2.1): steps 1 to 3 done, and step 4's barrels, chests and sarcophagi (Diablo's
