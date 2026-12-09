@@ -86,6 +86,10 @@ TOWN_DOWN = [716, 715, 719, 720, 721, 723, 724, 725, 726, 727]
 TOWN_WARP_PIECES = [[1171, 1172, 1173, 1174, 1175, 1176, 1177, 1178, 1179, 1181, 1183, 1185],
                     list(range(1199, 1221)), list(range(1240, 1256))]
 TOWN_WARP_LABELS = ["ForceTownTrig.3", "ForceTownTrig.4", "ForceTownTrig.5"]   # catacombs, caves, hell
+# Hellfire's ways down to the Hive and the Crypt (ForceTownTrig: their squares 80,62 and 36,24, TownHiveList and
+# TownCryptList): the town's exits 4 and 5, leading to the first level's exit 2 (its way up to town)
+TOWN_HELLFIRE = [("Darkening - Hive 1", [80, 62], "ForceTownTrig.1", [1307, 1308, 1309, 1310]),
+                 ("Darkening - Crypt 1", [36, 24], "ForceTownTrig.0", list(range(1331, 1339)))]
 # per tileset: (up, down, up to town) pieces, and the levels whose way up to town is open in Diablo
 STAIR_PIECES = {
     "l1": ([127, 129, 130, 131, 132, 133, 135, 137, 138, 139, 140], [106, 107, 108, 109, 110, 112, 114, 115, 118], []),
@@ -245,12 +249,16 @@ def main(levels, out, d2_pal, leave_out=()):
                             "AutoMap": 0, "Scan": 0, "Pops": 0, "PopPad": 0, "Files": 1,
                             "File1": "Darkening\\%s.ds1" % name, "File2": 0, "File3": 0, "File4": 0,
                             "File5": 0, "File6": 0, "Dt1Mask": 63, "Expansion": 0})   # the level type's tiles, as Tristram's
-        places.append({"level": row_name, "from": way_from, "way": "portal", "town": town,
+        place = {"level": row_name, "from": way_from, "way": "portal", "town": town,
                        "d1": {"map": "data\\global\\darkening\\levels\\%s.d1lvl" % name,
                               "palette": "data\\global\\darkening\\levels\\%s.d1pal" % name,
                               "cycle": cycle,
                               "floors": "data\\global\\darkening\\tiles\\%s_floor" % tileset,
-                              "pillars": "data\\global\\darkening\\tiles\\%s_upper" % tileset}})
+                              "pillars": "data\\global\\darkening\\tiles\\%s_upper" % tileset}}
+        # the squares a quest swaps in (Iblis-Engine 0147): the town's warps, Hive and Crypt open (tools/convert_levels.py)
+        if level.get("square_sets"):
+            place["squareSets"] = level["square_sets"]
+        places.append(place)
         print("%s: %d x %d squares (%d x %d tiles), tileset %s with %d pillars" % (name, w, h, tiles_w, tiles_h,
                                                                                    tileset, done[tileset]))
     dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places)
@@ -277,7 +285,9 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places):
     town["exits"] = ([{"to": names[0][0], "at": TOWN_STAIRS, "label": TRIG + "ForceTownTrig.2",
                        "pieces": pieces(TOWN_DOWN)}]
                      + [{"to": None, "at": at, "label": TRIG + label, "pieces": pieces(lst)}
-                        for at, label, lst in zip(TOWN_WARPS, TOWN_WARP_LABELS, TOWN_WARP_PIECES)])
+                        for at, label, lst in zip(TOWN_WARPS, TOWN_WARP_LABELS, TOWN_WARP_PIECES)]
+                     + [{"to": to, "at": at, "label": TRIG + label, "pieces": pieces(lst)}
+                        for to, at, label, lst in TOWN_HELLFIRE])
     town["populate"] = "darkening.town"   # its people (native/src/darkening_quests.cpp PlaceTown)
     for n, (row_name, shown, (name, tileset, pal, cycle, param)) in enumerate(names):
         if tileset not in done:
@@ -298,14 +308,14 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places):
                             "File1": "Darkening\\dungeon.ds1", "File2": 0, "File3": 0, "File4": 0,
                             "File5": 0, "File6": 0, "Dt1Mask": 63, "Expansion": 0})
         # exit 0 up, 1 down, 2 up to town (darkening.dungeon's order); "to": null is a closed exit; the first of each four: up to Tristram from the
-        # Cathedral, the others' first up to the set before; Hellfire's two are entered from Old Tristram by a way
-        # in until the Darkening has Hellfire's Tristram
+        # Cathedral, the others' first up to the set before; Hellfire's two are entered by Old Tristram's exits 4
+        # and 5, their way up to town (exit 2) the other end (2026-12-08: no longer red portals)
         level = n + 1
         up = ("Darkening - Old Tristram" if level == 1 else names[n - 1][0]) if level not in (17, 21) else None
         down = names[n + 1][0] if level not in (16, 20, 24) else None
         # exit 2, the way up to town of levels 5, 9 and 13 (and the Hive's and Crypt's first): closed here;
         # darkening.quests opens 5's, 9's and 13's with the town's warp (native/src/darkening_quests.cpp)
-        exits = [{"to": up}, {"to": down}, {"to": None}]
+        exits = [{"to": up}, {"to": down}, {"to": "Darkening - Old Tristram" if level in (17, 21) else None}]
         stair_labels(tileset, level, exits)
         place = {"level": row_name, "town": False, "populate": "darkening.monsters",
                  "d1": {"generate": "darkening.dungeon", "param": param,
@@ -313,8 +323,6 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places):
                         "floors": "data\\global\\darkening\\tiles\\%s_floor" % tileset,
                         "pillars": "data\\global\\darkening\\tiles\\%s_upper" % tileset},
                  "exits": exits}
-        if level in (17, 21):
-            place.update({"from": "Darkening - Old Tristram", "way": "portal"})
         places.append(place)
     print("dungeons: %d generated levels (Diablo I 1 to 16, Hellfire 17 to 24) on %d x %d tiles"
           % (len(names), tiles, tiles))

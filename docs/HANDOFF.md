@@ -48,6 +48,16 @@ rulings) and this file. Earlier handoffs are in this file's git history.
   info box names it ("Down to dungeon", "Up to level %i"...) and a click walks there, from devilution trigs.cpp's piece
   lists, texts and checks, as `tools/d1_levels.py` `stair_labels` writes them into each exit. As Hellfire has it, the
   Hive's stairs down read "Down to level" with its level less 15. Not yet seen in a game: any level past Cathedral 1.
+- **Hellfire's town, the Hive's and the Crypt's ways in** (2026-12-08): Old Tristram is built from Hellfire's town
+  tiles (`nlevels\towndata`: Diablo's every pillar and frame unchanged, the Hive's and the Crypt's added;
+  `tools/convert_levels.py`, so the art pack needs `tools/build.py` again), with the Hive and the Crypt closed in the
+  map as Hellfire starts them (TownCloseHive, TownCloseGrave). Their open looks and the three town warps' are square
+  sets (Iblis-Engine 0148) that `darkening.quests` puts in (TownLook): a warp's once its pTownWarps bit is set, as
+  T_Pass3. The Hive and the Crypt are entered by Diablo's stairs, the town's exits 4 (80,62, "Down to Hive") and 5
+  (36,24, "Down to Crypt"), linked to their first level's way up to town; the red portals are gone. Difference from
+  Hellfire, until their quests are built: both are open from the start, as their ways in were (Hellfire: the Farmer's
+  or Jersey's quest done; the grave's quest done or level 21 visited). Diablo's one-square ways (the Hive's bridge,
+  the gravestones' gaps) are walkable since Iblis-Engine 0149.
 - **Sprite tokens** (2026-12-08): Diablo II's sprite cache keys a sprite by its tokens and not its unit type, so a
   monster's token is never an object's (Diablo II's or the Darkening's). The townsman first had XN, also Diablo II's
   RockPIle object's token, and was drawn only now and then; with his own art under another token (V7, or for the
@@ -57,7 +67,7 @@ rulings) and this file. Earlier handoffs are in this file's git history.
 
 **Not playable yet:** the quests, talking and shops (D8, D9). Because of that, these don't work yet:
 - the stairs from 15 to 16;
-- the conditions for the Hive's and the Crypt's ways in;
+- the conditions for the Hive's and the Crypt's ways in (both open from the start until then);
 - the four set levels.
 
 ## What's next, in order
@@ -71,6 +81,7 @@ rulings) and this file. Earlier handoffs are in this file's git history.
    - Fixed 2026-12-08: the square floor tiles the owner saw (the light stepping at the squares' edges). Iblis-Engine
      0137 blends each square's light from its corners (the owner's choice: keep Diablo II's lighting).
    - Catacombs 1 to 4 show flat blue-grey bands outside the walled rooms, where Diablo has solid rock.
+   - Hive 1 (2026-12-08), entered from town: two screenshots showed floor only, no walls, and the player wasn't seen.
    - Catacombs 3's grid differs when entered directly and when made beside Catacombs 4 ("quests here: Blind" only
      one way).
 3. **Diablo's objects** (docs/AUDIT.md 2.1): steps 1 to 3 done, and step 4's barrels, chests and sarcophagi (Diablo's
