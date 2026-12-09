@@ -50,10 +50,39 @@ MODES = [("NU", 0, "n", None), ("WL", 1, "w", None), ("RN", 1, "w", None), ("A1"
 INIT_SOUNDS = {"The Butcher": "darkening:butcher"}
 MONSOUND_HEAD = ["Id", "Init"]
 
-TOWNERS = [("TOWN_DEADGUY", "butch", "deadguy", 6, "Wounded Townsman", 0),
+# (towner id, folder, file, delay, name's string key, frames kept (0 all), AnimOrder row (-1 none), direction for an
+# eight-direction file (-1 one direction))
+TOWNERS = [("TOWN_DEADGUY", "butch", "deadguy", 6, "Wounded Townsman", 0, -1, -1),
            # TownDead, once the Butcher's quest has begun: lying still on his first frame (_tAnimDelay 1000,
            # _tAnimFrame 1), named "Slain Townsman" (darkening.quests swaps him in, Iblis-Engine 0140)
-           ("TOWN_DEADGUY_SLAIN", "butch", "deadguy", 6, "darkening:ui:towners.TownDead.0", 1)]
+           ("TOWN_DEADGUY_SLAIN", "butch", "deadguy", 6, "darkening:ui:towners.TownDead.0", 1, -1, -1),
+           # InitSmith ... InitBoy, InitCows, Hellfire's InitFarmer: file, NewTownerAnim's delay, InitTownerInfo's
+           # AnimOrder row; the cows face TownCowDir's way each (DIR_SW, DIR_NW, DIR_N)
+           ("TOWN_SMITH", "smith", "smithn", 3, "Griswold the Blacksmith", 0, 0, -1),
+           ("TOWN_HEALER", "healer", "healer", 6, "Pepin the Healer", 0, 1, -1),
+           ("TOWN_TAVERN", "twnf", "twnfn", 3, "Ogden the Tavern owner", 0, 3, -1),
+           ("TOWN_STORY", "strytell", "strytell", 3, "Cain the Elder", 0, 2, -1),
+           ("TOWN_DRUNK", "drunk", "twndrunk", 3, "Farnham the Drunk", 0, 4, -1),
+           ("TOWN_WITCH", "townwmn1", "witch", 6, "Adria the Witch", 0, 5, -1),
+           ("TOWN_BMAID", "townwmn1", "wmnn", 6, "Gillian the Barmaid", 0, -1, -1),
+           ("TOWN_PEGBOY", "townboy", "pegkid1", 6, "Wirt the Peg-legged boy", 0, -1, -1),
+           ("TOWN_COW_SW", "animals", "cow", 3, "darkening:ui:towners.InitCows.0", 0, -1, 1),
+           ("TOWN_COW_NW", "animals", "cow", 3, "darkening:ui:towners.InitCows.0", 0, -1, 3),
+           ("TOWN_COW_N", "animals", "cow", 3, "darkening:ui:towners.InitCows.0", 0, -1, 4),
+           ("TOWN_FARMER", "farmer", "farmrn2", 3, "Lester the farmer", 0, -1, -1)]
+# Diablo's AnimOrder (towners.cpp TownCtrlMsg steps a towner through its row's frames, from 1, up to its -1), as the
+# exe has it (tools/exearrays.py; Griswold's row keeps the exe's 15, 5, 1, which devilution notes as a bug)
+TOWNER_ANIM = os.path.join(HERE, "..", "mod", "darkening", "towner_anim.txt")
+
+
+def anim_orders():
+    """-> per AnimOrder row, the frames (from 1) it steps through."""
+    rows = {}
+    for line in open(TOWNER_ANIM, encoding="latin-1").read().splitlines()[1:]:
+        if line.strip():
+            r, frames = line.split("\t")
+            rows[int(r)] = [int(f) for f in frames.split(",")]
+    return rows
 TOWNER_MODES = ("NU", "WL", "RN", "SC", "S1", "GH")
 TOKEN_FIRST = "QXJZVKWYU"   # two-character tokens (Q0.., X0.., J0.., then Z, V, K, W, Y, U), skipping any Diablo II monster or object uses
 FIELDS = ["width", "mImage", "GraphicType", "has_special", "sndfile", "snd_special", "has_trans", "TransFile",
@@ -327,7 +356,8 @@ def main(art, out, d2_tables, table, report, avoid=()):
     # Old Tristram's people (Devilution towners.cpp; so far the Wounded Townsman, the Butcher's quest): a token each,
     # its one animation as NU in all eight directions (Diablo draws a towner the same whichever way), a monstats2 row
     # and an NPC row that stands still; darkening.town places them and darkening.quests answers their talk
-    for tid, folder, cel, delay, name_str, keep in TOWNERS:
+    orders = anim_orders()
+    for tid, folder, cel, delay, name_str, keep, order, direction in TOWNERS:
         path = os.path.join(art, "towners", folder, cel + ".dc6")
         if not os.path.exists(path):
             report.append("towners: no converted art for %s (%s)" % (tid, path))
@@ -340,10 +370,16 @@ def main(art, out, d2_tables, table, report, avoid=()):
                 struct.pack_into("<i", blk, 16, oy + 16)
                 if table:
                     ps.remap_block(blk, table)
-        frames = (frames * 8)[:8] if nd == 1 else frames
+        if direction >= 0:   # one way of an eight-direction file, in every direction
+            frames = [frames[direction]] * 8
+        frames = (frames * 8)[:8] if len(frames) == 1 else frames
         if keep:   # only its first frames
             frames = [fr[:keep] for fr in frames]
             nf = keep
+        if order >= 0:   # Diablo steps through AnimOrder's frames: the sequence, laid out as frames (TownCtrlMsg)
+            seq = [f - 1 for f in orders[order] if 0 < f <= nf]
+            frames = [[fr[i] for i in seq] for fr in frames]
+            nf = len(seq)
         tk = tokens.pop(0)
         m2id = "darkening_%s" % tid.lower()
         # the same animation in each mode Diablo II may put a townsperson in (standing, walking, the NPC's own S1/SC)

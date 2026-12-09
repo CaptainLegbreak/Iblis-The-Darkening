@@ -58,6 +58,12 @@ rulings) and this file. Earlier handoffs are in this file's git history.
   Hellfire, until their quests are built: both are open from the start, as their ways in were (Hellfire: the Farmer's
   or Jersey's quest done; the grave's quest done or level 21 visited). Diablo's one-square ways (the Hive's bridge,
   the gravestones' gaps) are walkable since Iblis-Engine 0149.
+- **Townsfolk** (2026-12-08; the owner's order: townsfolk before Lazarus, as Cain starts his quest): Old Tristram's
+  people stand where InitTowners puts them (`darkening.town`): Griswold, Pepin, Ogden, Cain, Farnham, Adria,
+  Gillian, Wirt, the three cows facing TownCowDir's ways, and Hellfire's Lester; Diablo's AnimOrder sequences are laid
+  out as their frames (`mod/darkening/towner_anim.txt`, the exe's array, Griswold's 15, 5, 1 kept). A click walks to
+  them and Diablo II's talk is kept from starting; Diablo's talk and store menus (D9) are next. Not placed: the
+  Complete Nut and Celia (Hellfire places them only with its UseCowFarmer and UseTheoQuest settings, off by default).
 - **Sprite tokens** (2026-12-08): Diablo II's sprite cache keys a sprite by its tokens and not its unit type, so a
   monster's token is never an object's (Diablo II's or the Darkening's). The townsman first had XN, also Diablo II's
   RockPIle object's token, and was drawn only now and then; with his own art under another token (V7, or for the

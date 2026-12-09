@@ -144,6 +144,16 @@ bool IsMonster(const char *szId, const char *szName)
 }
 
 void TownWarps(const IblisQuestEvent *pEvent);
+
+/* one of Old Tristram's people (a "darkening:town_" monstats Id, as the talk event names it, case aside) */
+bool IsTowner(const char *szId)
+{
+	static const char kPrefix[] = "darkening:town_";
+	for (int i = 0; kPrefix[i]; i++)
+		if (!szId || tolower((unsigned char)szId[i]) != kPrefix[i])
+			return false;
+	return true;
+}
 void TownLook(const QuestState &tState);
 
 /* Diablo's quest log (Iblis-Engine 0139): the player's lines, as StartQuestlog lists the quests: each shows while it is
@@ -202,8 +212,12 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 	const bool bTalk = pEvent->nEvent == IBLIS_QUEST_TALK && pEvent->nPlayerId && (IsMonster(pEvent->szMonster, "darkening:town_deadguy")
 	    || IsMonster(pEvent->szMonster, "darkening:town_deadguy_slain"));
 	const bool bKill = pEvent->nEvent == IBLIS_QUEST_KILL && IsMonster(pEvent->szMonster, "The Butcher");
-	if (!bTalk && !bKill)
+	if (!bTalk && !bKill) {
+		/* the other townsfolk: Diablo's own talk and stores (D9) are not built yet; Diablo II's talk never starts */
+		if (pEvent->nEvent == IBLIS_QUEST_TALK && IsTowner(pEvent->szMonster))
+			gpEngine->QuestTalkTaken();
 		return;
+	}
 	if (bTalk)
 		gpEngine->QuestTalkTaken();   /* Diablo's talk, not Diablo II's */
 	/* the quest is each player's: a kill counts for the player who made it (Diablo's single player), a talk for the talker */
@@ -279,11 +293,30 @@ void TownLook(const QuestState &tState)
 	gpEngine->QuestSquares(nTown, "crypt", 1);
 }
 
-/* level.populate for Old Tristram: its people on their squares (Devilution towners.cpp InitTowners; so far the
- * Wounded Townsman, InitTownDead at 24,32, by the Cathedral's stairs) */
+/* level.populate for Old Tristram: its people on their squares, as Devilution's towners.cpp InitTowners places them
+ * (InitSmith 62,63; InitHealer 55,79; InitTownDead 24,32; InitBarOwner 55,62; InitTeller 62,71; InitDrunk 71,84;
+ * InitWitch 80,20; InitBarmaid 43,66; InitBoy 11,53; InitCows at TownCowX/Y facing TownCowDir; Hellfire's InitFarmer
+ * 62,16). Differences from Diablo: the Wounded Townsman stays once his quest is done (InitTowners leaves him out), as
+ * the town is made per game and not per player; Lester stays whatever the Farmer's quest (Hellfire leaves him out at
+ * its state 10); the Complete Nut and Celia, which Hellfire places only with its UseCowFarmer and UseTheoQuest
+ * settings, are not placed (as Hellfire's default) */
 int PlaceTown(IblisPopulateRequest *pRequest)
 {
-	static const IblisSpawn kTowners[] = { { "darkening:town_deadguy", 24, 32 } };
+	static const IblisSpawn kTowners[] = {
+		{ "darkening:town_smith", 62, 63 },
+		{ "darkening:town_healer", 55, 79 },
+		{ "darkening:town_deadguy", 24, 32 },
+		{ "darkening:town_tavern", 55, 62 },
+		{ "darkening:town_story", 62, 71 },
+		{ "darkening:town_drunk", 71, 84 },
+		{ "darkening:town_witch", 80, 20 },
+		{ "darkening:town_bmaid", 43, 66 },
+		{ "darkening:town_pegboy", 11, 53 },
+		{ "darkening:town_cow_sw", 58, 16 },
+		{ "darkening:town_cow_nw", 56, 14 },
+		{ "darkening:town_cow_n", 59, 20 },
+		{ "darkening:town_farmer", 62, 16 },
+	};
 	pRequest->nSpawns = 0;
 	for (const IblisSpawn &t : kTowners)
 		pRequest->pSpawns[pRequest->nSpawns++] = t;
