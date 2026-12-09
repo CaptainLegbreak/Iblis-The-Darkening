@@ -86,6 +86,28 @@ int random_(BYTE idx, int v)
 	return GetRndSeed() % v;
 }
 
+/* Diablo's set levels as the places' "set:N" (setlvlnum N; so far SL_VILEBETRAYER, Lazarus's lair): level
+ * SET_LEVEL + N here, made as LoadSetMap makes it, its dungeon level the quest's (currlevel stays the level the way
+ * in stands in, as StartNewLvl's WM_DIABSETLVL leaves it) */
+enum { SET_LEVEL = 100 };
+static int ParamLevel(const char *szParam)
+{
+	if (strncmp(szParam, "diablo:", 7) == 0)
+		szParam += 7;
+	if (strncmp(szParam, "set:", 4) == 0)
+		return atoi(szParam + 4) == SL_VILEBETRAYER ? SET_LEVEL + SL_VILEBETRAYER : 0;
+	return atoi(szParam);
+}
+static bool IsSetLevel(int nLevel)
+{
+	return nLevel == SET_LEVEL + SL_VILEBETRAYER;
+}
+/* the dungeon level a level's monsters, items and drops are of */
+static int DungeonLevel(int nLevel)
+{
+	return IsSetLevel(nLevel) ? 15 : nLevel;   /* questlist's Q_BETRAYER _qlevel */
+}
+
 /* multi.cpp InitLevelType, as it is */
 static int InitLevelType(int l)
 {
@@ -183,7 +205,7 @@ static const char *TilesetFile(int nLevel, const char *szExtension, char *szBuff
 	const char *szSet;
 	switch (InitLevelType(nLevel)) {
 	case DTYPE_CATHEDRAL:
-		szSet = nLevel < 21 ? "Levels\\L1Data\\L1" : "NLevels\\L5Data\\L5";
+		szSet = nLevel < 21 || IsSetLevel(nLevel) ? "Levels\\L1Data\\L1" : "NLevels\\L5Data\\L5";
 		break;
 	case DTYPE_CATACOMBS:
 		szSet = "Levels\\L2Data\\L2";
@@ -199,9 +221,52 @@ static const char *TilesetFile(int nLevel, const char *szExtension, char *szBuff
 	return szBuffer;
 }
 
+/* setmaps.cpp ObjIndex and AddVileObjs: the lair's magic circles' map ranges */
+static int ObjIndex(int x, int y)
+{
+	for (int i = 0; i < nobjects; i++) {
+		const int oi = objectactive[i];
+		if (object[oi]._ox == x && object[oi]._oy == y)
+			return oi;
+	}
+	app_fatal("ObjIndex: Active object not found at (%d,%d)", x, y);
+	return -1;
+}
+static void AddVileObjs()
+{
+	SetObjMapRange(ObjIndex(26, 45), 1, 1, 9, 10, 1);
+	SetObjMapRange(ObjIndex(45, 46), 11, 1, 20, 10, 2);
+	SetObjMapRange(ObjIndex(35, 36), 7, 11, 13, 18, 3);
+}
+
+/* setmaps.cpp LoadSetMap for SL_VILEBETRAYER (the quest's state is the player's: its _qvar2 waits for the quests),
+ * after InitLevelMonsters as LoadGameLevel has it: Vile2.DUN's monsters and objects come with it (LoadL1Dungeon's
+ * SetMapMonsters, SetMapObjects: Lazarus, Red Vex, Black Jade) */
+static void CreateSetLevel(int nLevel)
+{
+	char szName[64];
+	setlevel = TRUE;
+	setlvlnum = nLevel - SET_LEVEL;
+	currlevel = DungeonLevel(nLevel);
+	leveltype = DTYPE_CATHEDRAL;
+	if (pMegaTiles)
+		mem_free_dbg(pMegaTiles);
+	pMegaTiles = LoadFileInMem(TilesetFile(nLevel, "TIL", szName, sizeof(szName)), NULL);
+	InitLevelMonsters();
+	LoadPreL1Dungeon("Levels\\L1Data\\Vile1.DUN", 35, 36);
+	LoadL1Dungeon("Levels\\L1Data\\Vile2.DUN", 35, 36);
+	AddL1Objs(0, 0, MAXDUNX, MAXDUNY);
+	AddVileObjs();
+	numtrigs = 0;   /* InitNoTriggers */
+}
+
 /* diablo.cpp LoadLvlGFX (the megatiles) and CreateLevel for currlevel, with glSeedTbl and the quests set */
 extern "C" void DarkeningCreateLevel(int nLevel)
 {
+	if (IsSetLevel(nLevel)) {
+		CreateSetLevel(nLevel);
+		return;
+	}
 	char szName[64];
 	setlevel = FALSE;
 	currlevel = nLevel;
@@ -316,13 +381,13 @@ static int Dungeon(IblisLevelRequest *pRequest)
 		szParam += 7;
 #endif
 	}
-	const int nLevel = atoi(szParam);
+	const int nLevel = ParamLevel(szParam);
 #ifdef HELLFIRE
 	const int nLast = 24;
 #else
 	const int nLast = 16;
 #endif
-	if (nLevel < 1 || nLevel > nLast) {
+	if ((nLevel < 1 || nLevel > nLast) && !IsSetLevel(nLevel)) {
 		gpEngine->Log("darkening.dungeon: the place's param is the Diablo I dungeon level, 1 to 24 (\"diablo:\" 1 to 16)");
 		return 0;
 	}
@@ -368,6 +433,20 @@ static int Dungeon(IblisLevelRequest *pRequest)
 					break;
 				}
 			}
+		}
+		/* the red portals of Lazarus's quest (quests.cpp CheckQuests): on level 15 to the lair, at the quest's square
+		 * (2 * _qtx + 16, from DRLG_L4's pentagram); in the lair, back at 35,32 (M_StartKill's AddMissile) */
+		if (!setlevel && currlevel == 15 && pRequest->nExits < IBLIS_LEVEL_EXITS) {
+			IblisLevelExit &tExit = pRequest->aExits[pRequest->nExits++];
+			tExit.nExit = 3;
+			tExit.nX = 2 * quests[Q_BETRAYER]._qtx + 16;
+			tExit.nY = 2 * quests[Q_BETRAYER]._qty + 16;
+		}
+		if (setlevel && setlvlnum == SL_VILEBETRAYER && pRequest->nExits < IBLIS_LEVEL_EXITS) {
+			IblisLevelExit &tExit = pRequest->aExits[pRequest->nExits++];
+			tExit.nExit = 0;
+			tExit.nX = 35;
+			tExit.nY = 32;
 		}
 		char szLine[256];
 		snprintf(szLine, sizeof(szLine), "dungeon level %d for game seed %u (its seed %u): dPiece hash %08X, %d stairs, quests here:%s%s%s%s%s%s%s",
@@ -529,6 +608,19 @@ static void MakeLevel(int nLevel, unsigned int nGameSeed, int nDifficulty, int *
 	for (int i = 0; i < NUMLEVELS; i++)
 		glSeedTbl[i] = GetRndSeed();
 	InitQuests();
+	if (IsSetLevel(nLevel)) {   /* LoadGameLevel's set level: LoadSetMap, GetLevelMTypes, InitMonsters, InitItems */
+		SetRndSeed(glSeedTbl[DungeonLevel(nLevel)]);
+		DarkeningCreateLevel(nLevel);
+		GetLevelMTypes();
+		FillSolidBlockTbls();
+		InitObjectGFX();
+		InitMonsters();
+		*pnAfterMonsters = nummonsters;
+		pLevelPieces = (BYTE *)gaLevelPieces;
+		DarkeningInitItems();
+		*pnBeforeThemes = nummonsters;
+		return;
+	}
 	currlevel = nLevel;
 	leveltype = InitLevelType(nLevel);
 	InitLevelMonsters();
@@ -563,8 +655,8 @@ static int PlaceMonsters(IblisPopulateRequest *pRequest)
 		szParam += 7;
 #endif
 	}
-	const int nLevel = atoi(szParam);
-	if (nLevel < 1 || nLevel > 24)
+	const int nLevel = ParamLevel(szParam);
+	if ((nLevel < 1 || nLevel > 24) && !IsSetLevel(nLevel))
 		return 0;
 	try {
 		int nAfterMonsters, nBeforeThemes;
@@ -626,7 +718,7 @@ static int PlaceMonsters(IblisPopulateRequest *pRequest)
 		for (const FloorItem &t : FloorItems()) {
 			const char *szCode = ItemCode(t.nIndex);
 			if (szCode)
-				aItemEntries.push_back(std::string("item:") + szCode + ":" + std::to_string(ItemLevel(nLevel)));
+				aItemEntries.push_back(std::string("item:") + szCode + ":" + std::to_string(ItemLevel(DungeonLevel(nLevel))));
 		}
 		const int nObjectSpawns = pRequest->nSpawns - nMonsterSpawns;
 		int nItemSpawns = 0;
@@ -726,10 +818,8 @@ static int LoadAiLevel(int nLevelId, unsigned int nSeed)
 	if (it == gaLevelParams.end())
 		return 0;
 	const char *szParam = it->second.c_str();
-	if (strncmp(szParam, "diablo:", 7) == 0)
-		szParam += 7;
-	const int nLevel = atoi(szParam);
-	if (nLevel < 1 || nLevel > 24)
+	const int nLevel = ParamLevel(szParam);
+	if ((nLevel < 1 || nLevel > 24) && !IsSetLevel(nLevel))
 		return 0;
 	try {
 		gbMaxPlayers = 1;
@@ -737,7 +827,7 @@ static int LoadAiLevel(int nLevelId, unsigned int nSeed)
 		for (int i = 0; i < NUMLEVELS; i++)
 			glSeedTbl[i] = GetRndSeed();
 		InitQuests();
-		currlevel = nLevel;
+		currlevel = DungeonLevel(nLevel);
 		leveltype = InitLevelType(nLevel);
 		InitLevelMonsters();
 		DarkeningCreateLevel(nLevel);
@@ -1101,7 +1191,7 @@ static int Drop(IblisMonsterDrop *pDrop)
 	const MonsterData &tData = monsterdata[nType];
 	const int nLevel = pDrop->nLevel;
 	const auto itParam = gaLevelParams.find(pDrop->nLevelId);
-	int nDlvl = itParam == gaLevelParams.end() ? 1 : atoi(itParam->second.c_str() + (strncmp(itParam->second.c_str(), "diablo:", 7) == 0 ? 7 : 0));
+	int nDlvl = itParam == gaLevelParams.end() ? 1 : DungeonLevel(ParamLevel(itParam->second.c_str()));
 	if (nDlvl < 1)
 		nDlvl = 1;
 	gbMaxPlayers = 1;
@@ -1786,7 +1876,7 @@ static int UseDoor(UsedLevel &tLevel, UsedObject &tUsed, int nLevel)
 		return 0;   // something in the doorway: it stays open
 	pLevelPieces = (BYTE *)gaLevelPieces;
 	gtAi.nLevelId = -1;   // Diablo's squares are this level's for the door
-	currlevel = nLevel;
+	currlevel = DungeonLevel(nLevel);
 	leveltype = InitLevelType(nLevel);
 	memcpy(&dPiece[0][0], tLevel.aPieces.data(), sizeof(dPiece));
 	memset(dMonster, 0, sizeof(dMonster));
@@ -1837,8 +1927,8 @@ static int UseObject(const IblisObjectOperate *pOperate)
 		szParam += 7;
 #endif
 	}
-	const int nLevel = atoi(szParam);
-	if (nLevel < 1 || nLevel > 24)
+	const int nLevel = ParamLevel(szParam);
+	if ((nLevel < 1 || nLevel > 24) && !IsSetLevel(nLevel))
 		return 0;
 	UsedLevel *pLevel = ObjectsOf(pOperate->nLevelId, nLevel, pOperate->nGameSeed, pOperate->nDifficulty);
 	if (!pLevel)
@@ -1874,16 +1964,17 @@ static int UseObject(const IblisObjectOperate *pOperate)
 		return 1;
 	pUsed->bUsed = true;
 	gbMaxPlayers = 1;
-	currlevel = nLevel;
+	currlevel = DungeonLevel(nLevel);
+	const int nDlvl = DungeonLevel(nLevel);   /* items and shrines are of the dungeon level (a set level's, its quest's) */
 	switch (o._otype) {
 	case OBJ_BARREL:
 	case OBJ_BARRELEX:   /* BreakBarrel, broken at the first blow */
 		SetRndSeed(o._oRndSeed);
 		if (o._otype == OBJ_BARREL && o._oVar2 <= 1) {
 			if (o._oVar3 == 0)
-				ObjectUseful(nLevel);
+				ObjectUseful(nDlvl);
 			else
-				ObjectItem(nLevel, pOperate->nDifficulty, FALSE);
+				ObjectItem(nDlvl, pOperate->nDifficulty, FALSE);
 		}
 		if (o._otype == OBJ_BARREL && o._oVar2 >= 8 && pUsed->szSkeleton)
 			gpEngine->ObjectSpawnMonster(pUsed->szSkeleton);
@@ -1893,21 +1984,21 @@ static int UseObject(const IblisObjectOperate *pOperate)
 		SetRndSeed(o._oRndSeed);
 		for (int j = 0; j < o._oVar1; j++) {
 			if (o._oVar2 != 0)
-				ObjectItem(nLevel, pOperate->nDifficulty, FALSE);
+				ObjectItem(nDlvl, pOperate->nDifficulty, FALSE);
 			else
-				ObjectUseful(nLevel);
+				ObjectUseful(nDlvl);
 		}
 		break;
 	case OBJ_SARC:   /* OperateSarc */
 		SetRndSeed(o._oRndSeed);
 		if (o._oVar1 <= 2)
-			ObjectItem(nLevel, pOperate->nDifficulty, FALSE);
+			ObjectItem(nDlvl, pOperate->nDifficulty, FALSE);
 		if (o._oVar1 >= 8 && pUsed->szSkeleton)
 			gpEngine->ObjectSpawnMonster(pUsed->szSkeleton);
 		break;
 	case OBJ_SHRINEL:
 	case OBJ_SHRINER: {
-		if (!UseShrine(o, nLevel, pOperate->nDifficulty, pLevel->aPieces, pLevel->aObjects)) {
+		if (!UseShrine(o, nDlvl, pOperate->nDifficulty, pLevel->aPieces, pLevel->aObjects)) {
 			pUsed->bUsed = false;
 			snprintf(szLine, sizeof(szLine), "%s at %d,%d: shrine %d waits (AUDIT 2.1)", pOperate->szObject, nX, nY, o._oVar1);
 			gpEngine->Log(szLine);
@@ -1919,30 +2010,30 @@ static int UseObject(const IblisObjectOperate *pOperate)
 	case OBJ_BOOKSTAND:   /* OperateSkelBook */
 		SetRndSeed(o._oRndSeed);
 		if (random_(161, 5) != 0)
-			ObjectTypeItem(nLevel, pOperate->nDifficulty, FALSE, ITYPE_MISC, IMISC_SCROLL);
+			ObjectTypeItem(nDlvl, pOperate->nDifficulty, FALSE, ITYPE_MISC, IMISC_SCROLL);
 		else
-			ObjectTypeItem(nLevel, pOperate->nDifficulty, FALSE, ITYPE_MISC, IMISC_BOOK);
+			ObjectTypeItem(nDlvl, pOperate->nDifficulty, FALSE, ITYPE_MISC, IMISC_BOOK);
 		break;
 	case OBJ_BOOKCASEL:
 	case OBJ_BOOKCASER:   /* OperateBookCase (Zhar's words when his bookcase is taken wait on the quests) */
 		SetRndSeed(o._oRndSeed);
-		ObjectTypeItem(nLevel, pOperate->nDifficulty, FALSE, ITYPE_MISC, IMISC_BOOK);
+		ObjectTypeItem(nDlvl, pOperate->nDifficulty, FALSE, ITYPE_MISC, IMISC_BOOK);
 		break;
 	case OBJ_DECAP:   /* OperateDecap */
 		SetRndSeed(o._oRndSeed);
-		ObjectItem(nLevel, pOperate->nDifficulty, FALSE);
+		ObjectItem(nDlvl, pOperate->nDifficulty, FALSE);
 		break;
 	case OBJ_ARMORSTAND: {   /* OperateArmorStand */
 		SetRndSeed(o._oRndSeed);
 		const BOOL bUniqueRnd = random_(0, 2);
-		if (nLevel <= 5)
-			ObjectTypeItem(nLevel, pOperate->nDifficulty, TRUE, ITYPE_LARMOR, IMISC_NONE);
-		else if (nLevel <= 9)
-			ObjectTypeItem(nLevel, pOperate->nDifficulty, bUniqueRnd, ITYPE_MARMOR, IMISC_NONE);
-		else if (nLevel <= 12)
-			ObjectTypeItem(nLevel, pOperate->nDifficulty, FALSE, ITYPE_HARMOR, IMISC_NONE);
+		if (nDlvl <= 5)
+			ObjectTypeItem(nDlvl, pOperate->nDifficulty, TRUE, ITYPE_LARMOR, IMISC_NONE);
+		else if (nDlvl <= 9)
+			ObjectTypeItem(nDlvl, pOperate->nDifficulty, bUniqueRnd, ITYPE_MARMOR, IMISC_NONE);
+		else if (nDlvl <= 12)
+			ObjectTypeItem(nDlvl, pOperate->nDifficulty, FALSE, ITYPE_HARMOR, IMISC_NONE);
 		else
-			ObjectTypeItem(nLevel, pOperate->nDifficulty, TRUE, ITYPE_HARMOR, IMISC_NONE);
+			ObjectTypeItem(nDlvl, pOperate->nDifficulty, TRUE, ITYPE_HARMOR, IMISC_NONE);
 		break;
 	}
 	case OBJ_LAZSTAND: {   /* OperateLazStand: the Staff of Lazarus beside it (SpawnQuestItem IDI_LAZSTAFF) */
@@ -1950,14 +2041,14 @@ static int UseObject(const IblisObjectOperate *pOperate)
 		tDrop.nSize = sizeof(tDrop);
 		tDrop.nDifficulty = pOperate->nDifficulty;
 		tDrop.szItem = ItemCode(IDI_LAZSTAFF);
-		tDrop.nItemLevel = nLevel;
+		tDrop.nItemLevel = nDlvl;
 		DropAtObject(tDrop, IDI_LAZSTAFF);
 		break;
 	}
 	case OBJ_WEAPONRACK: {   /* OperateWeaponRack: a sword, axe, bow or mace; only good below the cathedral */
 		SetRndSeed(o._oRndSeed);
 		const int nType = random_(0, 4) + ITYPE_SWORD;
-		ObjectTypeItem(nLevel, pOperate->nDifficulty, InitLevelType(nLevel) > 1, nType, IMISC_NONE);
+		ObjectTypeItem(nDlvl, pOperate->nDifficulty, InitLevelType(nDlvl) > 1, nType, IMISC_NONE);
 		break;
 	}
 	default:

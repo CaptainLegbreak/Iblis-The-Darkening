@@ -68,7 +68,7 @@ Diablo's stairs from 15 to 16 and the stairs up to town wait on D8 as well.
 | Warlord of Blood | 13 |  | Not checked |
 | Lachdanan | 14 |  | Not checked |
 | Diablo | 15 |  | Not checked |
-| Archbishop Lazarus | 15 |  | Not checked |
+| Archbishop Lazarus | 15 |  | 2026-12-09 (game seed 638883476, profile questtest): Cain took the staff ("quests: dktest: Archbishop Lazarus now active 1, var1 2, log 1"; TEXT_VILE1 shown). After Save and Exit, Hell 3 (`-testlevel 152 -testsquare 42,62`) had its red portal on the pentagram ("level 152 exit 3 leads to level 162"), "Portal to / The Unholy Altar" under the cursor as Diablo's CheckRportal. A click took the player into the lair (`-testlevel 162` for it alone): Vile1 and Vile2 on the Cathedral's tiles in L1_2's colours, the portal back named "Portal to / Hell Level 3" (Diablo: "level 15"). Lazarus, Red Vex, BlackJade, Advocates and Hell Spawn were there, thinking with Diablo's AI (ModLog). In the lair's open courtyard the player was hidden by the raised rock in front of him, which Diablo's see-through walls would show through (HANDOFF, problems). Not checked: Lazarus's talk and the fight, his death opening the way to 16, the return to level 15 |
 | Farmer's Orchard | 9 | yes | Not checked |
 | The Jersey's Jersey | 9 | yes | Not checked |
 | Grave Matters | 17 | yes | Not checked |

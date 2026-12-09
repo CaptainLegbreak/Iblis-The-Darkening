@@ -275,6 +275,12 @@ def dungeon_names():
     return out
 
 
+# Diablo's set level SL_VILEBETRAYER (setmaps.cpp LoadSetMap: Vile2.DUN on the Cathedral's tiles, L1_2.pal), made by
+# darkening.dungeon from the param "set:5" (native/src/darkening_native.cpp CreateSetLevel). Its shown name is the
+# one Diablo gives its red portal on level 15 (cursor.cpp CheckRportal: "Portal to" "The Unholy Altar")
+LAIR = ("Darkening - Lazarus' Lair", "The Unholy Altar", ("lazarus", "l1", "l1/l1_2.pal", [], "set:5"))
+
+
 def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places):
     """The generated levels: one preset map of Diablo I's 112 x 112 squares for them all, a row and a place each,
     and their exits (up, down) to the levels beside them; Old Tristram's stairs lead to the first."""
@@ -289,7 +295,7 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places):
                      + [{"to": to, "at": at, "label": TRIG + label, "pieces": pieces(lst)}
                         for to, at, label, lst in TOWN_HELLFIRE])
     town["populate"] = "darkening.town"   # its people (native/src/darkening_quests.cpp PlaceTown)
-    for n, (row_name, shown, (name, tileset, pal, cycle, param)) in enumerate(names):
+    for n, (row_name, shown, (name, tileset, pal, cycle, param)) in enumerate(names + [LAIR]):
         if tileset not in done:
             done[tileset] = tileset_dc6(levels, tileset, out)
         pal_name = "%s.d1pal" % name
@@ -311,12 +317,20 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places):
         # Cathedral, the others' first up to the set before; Hellfire's two are entered by Old Tristram's exits 4
         # and 5, their way up to town (exit 2) the other end (2026-12-08: no longer red portals)
         level = n + 1
-        up = ("Darkening - Old Tristram" if level == 1 else names[n - 1][0]) if level not in (17, 21) else None
-        down = names[n + 1][0] if level not in (16, 20, 24) else None
-        # exit 2, the way up to town of levels 5, 9 and 13 (and the Hive's and Crypt's first): closed here;
-        # darkening.quests opens 5's, 9's and 13's with the town's warp (native/src/darkening_quests.cpp)
-        exits = [{"to": up}, {"to": down}, {"to": "Darkening - Old Tristram" if level in (17, 21) else None}]
-        stair_labels(tileset, level, exits)
+        if param.startswith("set:"):
+            # Lazarus's lair: its one way out, the red portal back to level 15 (exit 0)
+            exits = [{"to": names[14][0], "as": "portal"}]
+        else:
+            up = ("Darkening - Old Tristram" if level == 1 else names[n - 1][0]) if level not in (17, 21) else None
+            down = names[n + 1][0] if level not in (16, 20, 24) else None
+            # exit 2, the way up to town of levels 5, 9 and 13 (and the Hive's and Crypt's first): closed here;
+            # darkening.quests opens 5's, 9's and 13's with the town's warp (native/src/darkening_quests.cpp)
+            exits = [{"to": up}, {"to": down}, {"to": "Darkening - Old Tristram" if level in (17, 21) else None}]
+            stair_labels(tileset, level, exits)
+            if level == 15:
+                # exit 3: the red portal to Lazarus's lair, at the quest's square (CheckQuests), opened by
+                # darkening.quests once Cain has the staff
+                exits.append({"to": None, "as": "portal"})
         place = {"level": row_name, "town": False, "populate": "darkening.monsters",
                  "d1": {"generate": "darkening.dungeon", "param": param,
                         "palette": "data\\global\\darkening\\levels\\%s" % pal_name, "cycle": cycle,
@@ -324,7 +338,7 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places):
                         "pillars": "data\\global\\darkening\\tiles\\%s_upper" % tileset},
                  "exits": exits}
         places.append(place)
-    print("dungeons: %d generated levels (Diablo I 1 to 16, Hellfire 17 to 24) on %d x %d tiles"
+    print("dungeons: %d generated levels (Diablo I 1 to 16, Hellfire 17 to 24) and Lazarus's lair on %d x %d tiles"
           % (len(names), tiles, tiles))
 
 

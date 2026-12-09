@@ -61,9 +61,18 @@ rulings) and this file. Earlier handoffs are in this file's git history.
 - **Archbishop Lazarus, begun** (2026-12-08): level 15's Vile Stand (OperateLazStand) gives the Staff of Lazarus,
   and Cain takes it as TalkToTowner does (PlrHasItem, RemoveInvItem; Iblis-Engine 0155): TEXT_VILE1, the quest
   active with var1 2 and in the log, the store not opened that time. With the quest done (var1 7) his next talk gives
-  TEXT_VILE3 and puts Diablo's quest in the log. Next: the red portal on level 15 to Lazarus's lair (set level
-  SL_VILEBETRAYER, QUESTS.md Q5), the lair, and the stairs to 16 once he is dead. The townsfolk's Lazarus lines
+  TEXT_VILE3 and puts Diablo's quest in the log. The townsfolk's Lazarus lines
   (TEXT_VILE2 and the rest) show under "Talk to" while it is active.
+- **Lazarus's lair** (2026-12-09): once Cain has the staff (var1 2 or more), level 15's exit 3 opens at Diablo's red
+  portal square (2 * `_qtx` + 16, from DRLG_L4's pentagram) as a red portal among the level's stairs (Iblis-Engine
+  0158, `"as": "portal"`), named "The Unholy Altar" as Diablo's CheckRportal names it. It leads to "Lazarus' Lair",
+  Diablo's set level SL_VILEBETRAYER made by `darkening.dungeon` from the param "set:5" as LoadSetMap makes it (Vile1
+  and Vile2 at 35,36, AddL1Objs, AddVileObjs; its items and shrines of dungeon level 15). Lazarus, Red Vex and BlackJade
+  stand where Diablo's SetMapMonsters puts them. Killing Lazarus marks the quest done (var1 7) and Diablo's active. Differences from
+  Diablo: the way back is a red portal at 35,32 from the start (Diablo opens it when Lazarus dies, M_StartKill), the
+  player comes in on it (Diablo: 35,36) and goes back onto the portal on level 15 (Diablo: one square off it,
+  `ReturnLvlX/Y`), and the portal back is named "Hell Level 3" (Diablo: "level 15"). Next: level 15's stairs to 16
+  opening once Lazarus is dead (Diablo's pentagram, DRLG_L4's), then Diablo's quest.
 - **Townsfolk** (2026-12-08; the owner's order: townsfolk before Lazarus, as Cain starts his quest): Old Tristram's
   people stand where InitTowners puts them (`darkening.town`): Griswold, Pepin, Ogden, Cain, Farnham, Adria,
   Gillian, Wirt, the three cows facing TownCowDir's ways, and Hellfire's Lester; Diablo's AnimOrder sequences are laid
@@ -103,6 +112,11 @@ rulings) and this file. Earlier handoffs are in this file's git history.
      picture. The honeycomb is the Hive's walls (blocking pillars 4 to 6 blocks high) and the player stood just
      behind one, hidden from the waist down. L6's SOL has no see-through bits, so Hellfire doesn't fade these walls
      either. Not a fault.
+   - Lazarus's lair (2026-12-09): the player is hidden wherever raised rock stands in front of him, as in the lair's
+     courtyard where he comes in (35,32 and 35,36). The dumped grid drawn the way Diablo draws it gives the same
+     picture. Diablo shows him through those pillars: their SOL has the see-through bit (8), and in the lair every
+     square is transparency region 0, so all of them fade. Iblis-Engine doesn't fade Diablo I's walls yet ("Still to
+     come on the layer: Diablo I's see-through walls", its docs/DARKENING.md D4).
    - Catacombs 3's grid differs when entered directly and when made beside Catacombs 4 ("quests here: Blind" only
      one way).
 3. **Diablo's objects** (docs/AUDIT.md 2.1): steps 1 to 3 done, and step 4's barrels, chests and sarcophagi (Diablo's
