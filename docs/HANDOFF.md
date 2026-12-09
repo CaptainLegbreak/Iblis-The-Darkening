@@ -27,6 +27,8 @@ rulings) and this file. Earlier handoffs are in this file's git history.
   - Q3, exits and ways in (0118) and quest things: drops, monsters, sounds (0121);
   - Q6's talk: a talk event, `QuestTalkTaken`, `QuestText` in the talk box (0130), and Diablo's own quest box in
     the Darkening's places (0131; manifest `"uiArt"` `"questTextBox"`, `"questTextFont"`, `"questTextFontTable"`).
+  - Q4, Diablo's quest log in the Darkening's places (0139): the QUESTS button opens it; the native code sends its
+    lines on joining a game and after each change (`SendLog`, the quests it knows so far: the Butcher).
 - **The Darkening's quest code** is `native/src/darkening_quests.cpp` (`darkening.quests`). So far it opens Diablo's
   town warps (2026-12-08):
   - Coming into dungeon level 5, 9 or 13 sets the character's `pTownWarps` bit, kept in his state.
@@ -37,8 +39,8 @@ rulings) and this file. Earlier handoffs are in this file's git history.
   Tristram's `level.populate`). The first talk shows TEXT_BUTCH9 with its speech in Diablo's quest box, at its
   speed (`QuestMessage`, with Devilution's `txtspd`), and makes the quest active; later
   talks give the player's own line; the Butcher's death ends it, and the state is kept with the character. His "fresh
-  meat" is his monsounds row's Init, played as he comes into view. Not yet: the "Slain Townsman" (it needs a way to
-  change a monster in the engine), the quest log page (Q4).
+  meat" is his monsounds row's Init, played as he comes into view. It shows in Diablo's quest log while active. Not yet: the
+  "Slain Townsman" (it needs a way to change a monster in the engine).
 - **Weather** (owner, 2026-12-08): Diablo II's rain stays in Old Tristram; the dungeons have none.
 - **Diablo's stairs** (owner, 2026-12-08: the Cathedral's opening is Diablo's entrance, not a portal): every place has
   `"exitsAs": "stairs"` (Iblis-Engine 0134). Its exits' portals are not drawn, and walking into the doorway or onto

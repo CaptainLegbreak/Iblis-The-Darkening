@@ -303,6 +303,21 @@ def spell_icons(a, excel, art_root, mtable, skh, skr, sdh, sdr, report):
     os.makedirs(os.path.join(a.out, "data", "darkening", "tables"), exist_ok=True)
     with open(os.path.join(a.out, "data", "darkening", "tables", "quest_font.txt"), "w", encoding="latin-1", newline="") as fh:
         fh.write(quest_font_table())
+    # Diablo's quest log (manifest "uiArt" "questLog", "questLogPent", "questLogFont", "questLogFontGold",
+    # "questLogFontTable"; Iblis-Engine 0139): Quest.CEL, PentSpn2.CEL and SmalText.CEL, white and in Diablo's gold
+    # (control.cpp PrintChar's gold: its greys, from PAL16_GRAY, made PAL16_YELLOW's), and the small font's table
+    for src, name, gold in (("data/quest", "QuestLog", False), ("data/pentspn2", "QuestPent", False),
+                            ("ctrlpan/smaltext", "SmallFont", False), ("ctrlpan/smaltext", "SmallFontGold", True)):
+        def colour(v):
+            if gold and v >= 240:
+                v = 207 if v >= 254 else v - 240 + 194
+            return mtable[v]
+        fr = [(f[0], f[1], [[None if v is None else colour(v) for v in row] for row in f[2]])
+              for f in dc6.read(open(os.path.join(art_root, *src.split("/")) + ".dc6", "rb").read())[0]]
+        with open(os.path.join(book, name + ".dc6"), "wb") as fh:
+            fh.write(dc6.write([fr], offset=lambda w, h: (0, 0)))
+    with open(os.path.join(a.out, "data", "darkening", "tables", "quest_log_font.txt"), "w", encoding="latin-1", newline="") as fh:
+        fh.write(quest_log_font_table())
     # Diablo's inventory panels, as tools/classic_inventory.py cut them, and the classic layout with each row's panel
     # pointed at them (manifest "uiArt" "inventoryTable"; Iblis-Engine 0087)
     panels = {"inv": "Inventory", "inv_rog": "InventoryRogue", "inv_sor": "InventorySorcerer"}
@@ -409,6 +424,26 @@ MFONTFRAME = [0] * 33 + [37, 49, 38, 0, 39, 40, 47, 42, 43, 41, 45, 52, 44, 53, 
     + [48, 0, 49, 0, 0]
 MFONTKERN = [5, 15, 10, 13, 14, 10, 9, 13, 11, 5, 5, 11, 10, 16, 13, 16, 10, 15, 12, 10, 14, 17, 17, 22, 17, 16, 11, 5, 11,
              11, 11, 10, 11, 11, 11, 11, 15, 5, 10, 18, 15, 8, 6, 6, 7, 10, 9, 6, 10, 10, 5, 5, 5, 5, 11, 12]
+
+
+# Diablo's small font (SmalText.CEL; Iblis-Engine 0139 "questLogFontTable"), from Devilution's control.cpp fontframe and
+# fontkern, with PrintQLString's 1 pixel between characters, through the same gbFontTransTbl
+FONTFRAME = [0] * 33 + [54, 44, 57, 58, 56, 55, 47, 40, 41, 59, 39, 50, 37, 51, 52, 36, 27, 28, 29, 30, 31, 32, 33, 34, 35,
+                        48, 49, 60, 38, 61, 53, 62] + list(range(1, 27)) + [42, 63, 43, 64, 65, 0] + list(range(1, 27)) \
+    + [40, 66, 41, 67, 0]
+FONTKERN = [8, 10, 7, 9, 8, 7, 6, 8, 8, 3, 3, 8, 6, 11, 9, 10, 6, 9, 9, 6, 9, 11, 10, 13, 10, 11, 7, 5, 7, 7, 8, 7, 7, 7, 7,
+            7, 10, 4, 5, 6, 3, 3, 4, 3, 6, 6, 3, 3, 3, 3, 3, 2, 7, 6, 3, 10, 10, 6, 6, 7, 4, 4, 9, 6, 6, 12, 3, 7]
+
+
+def quest_log_font_table():
+    assert len(FONTFRAME) == 128 and len(FONTKERN) == 68
+    rows = ["code\tframe\tadvance"]
+    for code in range(256):
+        c = FONT_TRANS[code]
+        if c:
+            frame = FONTFRAME[c]
+            rows.append("%d\t%d\t%d" % (code, frame, FONTKERN[frame] + 1))
+    return "\r\n".join(rows) + "\r\n"
 
 
 def quest_font_table():
@@ -804,7 +839,12 @@ def main():
                                  "controlButtons": "Darkening\\ControlButtons",
                                  "inventoryTable": "data\\darkening\\tables\\inventory_ui.txt",
                                  "questTextBox": "Darkening\\QuestTextBox", "questTextFont": "Darkening\\QuestFont",
-                                 "questTextFontTable": "data\\darkening\\tables\\quest_font.txt"}
+                                 "questTextFontTable": "data\\darkening\\tables\\quest_font.txt",
+                                 "questLog": "Darkening\\QuestLog", "questLogPent": "Darkening\\QuestPent",
+                                 "questLogFont": "Darkening\\SmallFont", "questLogFontGold": "Darkening\\SmallFontGold",
+                                 "questLogFontTable": "data\\darkening\\tables\\quest_log_font.txt",
+                                 "questLogTitle": "darkening:ui:quests.DrawQuestLog.0",
+                                 "questLogClose": "darkening:ui:quests.DrawQuestLog.1"}
     if a.native:
         # Diablo I's dungeon generators (native/README.md): the places above name darkening.dungeon
         os.makedirs(os.path.join(a.out, "native"), exist_ok=True)
