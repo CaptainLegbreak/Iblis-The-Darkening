@@ -306,11 +306,20 @@ def spell_icons(a, excel, art_root, mtable, skh, skr, sdh, sdr, report):
     # Diablo's quest log (manifest "uiArt" "questLog", "questLogPent", "questLogFont", "questLogFontGold",
     # "questLogFontTable"; Iblis-Engine 0139): Quest.CEL, PentSpn2.CEL and SmalText.CEL, white and in Diablo's gold
     # (control.cpp PrintChar's gold: its greys, from PAL16_GRAY, made PAL16_YELLOW's), and the small font's table
+    # Diablo's store box (manifest "uiArt" "storeBox", "storeFontBlue", "storeFontRed"; Iblis-Engine 0153): TextBox2.CEL,
+    # and SmalText.CEL in PrintChar's blue (its greys made PAL16_BLUE's, the brightest PAL16_BLUE + 15) and red (made
+    # PAL16_RED's)
     for src, name, gold in (("data/quest", "QuestLog", False), ("data/pentspn2", "QuestPent", False),
-                            ("ctrlpan/smaltext", "SmallFont", False), ("ctrlpan/smaltext", "SmallFontGold", True)):
+                            ("ctrlpan/smaltext", "SmallFont", False), ("ctrlpan/smaltext", "SmallFontGold", True),
+                            ("ctrlpan/smaltext", "SmallFontBlue", "blue"), ("ctrlpan/smaltext", "SmallFontRed", "red"),
+                            ("data/textbox2", "StoreBox", False)):
         def colour(v):
-            if gold and v >= 240:
+            if gold is True and v >= 240:
                 v = 207 if v >= 254 else v - 240 + 194
+            elif gold == "blue" and v >= 240:
+                v = 191 if v > 253 else v - 240 + 178
+            elif gold == "red" and v >= 240:
+                v = v - 240 + 224
             return mtable[v]
         fr = [(f[0], f[1], [[None if v is None else colour(v) for v in row] for row in f[2]])
               for f in dc6.read(open(os.path.join(art_root, *src.split("/")) + ".dc6", "rb").read())[0]]
@@ -842,6 +851,8 @@ def main():
                                  "questTextFontTable": "data\\darkening\\tables\\quest_font.txt",
                                  "questLog": "Darkening\\QuestLog", "questLogPent": "Darkening\\QuestPent",
                                  "questLogFont": "Darkening\\SmallFont", "questLogFontGold": "Darkening\\SmallFontGold",
+                                 "storeBox": "Darkening\\StoreBox", "storeFontBlue": "Darkening\\SmallFontBlue",
+                                 "storeFontRed": "Darkening\\SmallFontRed",
                                  "questLogFontTable": "data\\darkening\\tables\\quest_log_font.txt",
                                  "questLogTitle": "darkening:ui:quests.DrawQuestLog.0",
                                  "questLogClose": "darkening:ui:quests.DrawQuestLog.1"}
