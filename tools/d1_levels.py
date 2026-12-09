@@ -50,8 +50,11 @@ LEVEL_FIELDS = {
     "SubType": -1, "SubTheme": -1, "SubWaypoint": -1, "SubShrine": -1, "Intensity": 0, "Red": 0, "Green": 0,
     "Blue": 0, "Portal": 0, "Position": 0, "SaveMonsters": 1, "Quest": 0, "WarpDist": 2025, "MonLvl1": 1,
     "MonLvl2": 1, "MonLvl3": 1, "MonLvl1Ex": 1, "MonLvl2Ex": 1, "MonLvl3Ex": 1, "NumMon": 0, "Themes": 0,
-    "SoundEnv": 3, "Waypoint": 255, "EntryFile": "A1L39",
+    "SoundEnv": 3, "Waypoint": 255,
 }
+# No EntryFile: Diablo shows no "Entering ..." picture when the player comes into a level, so these rows name none and
+# the engine draws none (Iblis-Engine 0015: a level whose title picture can't be read shows nothing). They named
+# Diablo II's Tristram's (A1L39) until 2026-12-09, so every level read "Entering Tristram".
 # Diablo I's 16 dungeon levels and Hellfire's 8, made by the Darkening's native code (native/README.md): the
 # behaviour darkening.dungeon, param the Diablo I level ("diablo:N": as Diablo 1.09 makes it; plain N: as Hellfire
 # 1.01 does). (name, levels.txt Name, shown name, tileset, palette, colours cycled, param)
