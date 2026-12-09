@@ -79,7 +79,15 @@ rulings) and this file. Earlier handoffs are in this file's git history.
   `QuestLevelSquare`), and with Lazarus's quest done opens exit 1 to level 16 ("Down to Diablo" under the cursor, as
   trigs.cpp). Differences from Diablo: Diablo makes level 15 again with the open pentagram when the player next comes
   in; here the pentagram opens where the level stands, at once. A remote client would not see it (it draws the
-  engine's copy of the level). Next: Diablo's quest on level 16.
+  engine's copy of the level).
+- **Level 16's skull levers** (2026-12-09): the levers (OBJ_LEVER) and level 16's skull switches (OBJ_SWITCHSKL) run
+  Diablo's OperateLever on the level's objects as the players left them: once every switch of a group (_oVar8) is
+  thrown, ObjChangeMap puts pdungeon's megatiles (DRLG_LoadDiabQuads' "b" quads) over its range, and each changed
+  square goes to the engine (ObjectSetSquare, Iblis-Engine 0107), opening the way into that quarter of Diablo's
+  level. The native `ObjIndex` was a stub returning 0, so AddDiabObjs' `SetObjMapRange` wrote every switch's group
+  and range on object 0; it is setmaps.cpp's now. Differences from Diablo: the thrown switch doesn't play its frames
+  (its row has no operating frames yet); its sound (IS_LEVER) isn't played. Next: Diablo himself (the Dark Lord at
+  the level's centre) and the game's end when he dies.
 - **Townsfolk** (2026-12-08; the owner's order: townsfolk before Lazarus, as Cain starts his quest): Old Tristram's
   people stand where InitTowners puts them (`darkening.town`): Griswold, Pepin, Ogden, Cain, Farnham, Adria,
   Gillian, Wirt, the three cows facing TownCowDir's ways, and Hellfire's Lester; Diablo's AnimOrder sequences are laid
