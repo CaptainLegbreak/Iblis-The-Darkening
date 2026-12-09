@@ -41,6 +41,8 @@ reconstruction of Diablo 1.09 and Hellfire 1.01), Copyright its authors, under t
 - `src/darkening_native.cpp`: what Diablo's game does around the generators for one level (multi.cpp's seeds,
   diablo.cpp's `LoadLvlGFX`, `CreateLevel` and `LoadGameLevel`'s monster steps, engine.cpp's random numbers and `InitLevelType`, copied where they are
   Devilution's), the files read from the Darkening's converted ones, and the Iblis Engine behaviour.
+  The level's transparency regions (`dTransVal`) go to the engine with its grid (2026-12-09, Iblis-Engine 0173); for
+  the lair, `setmaps.cpp`'s `DRLG_SetMapTrans` is copied unchanged as `SetMapTrans` and called as `LoadSetMap` does.
   Its `darkening.drop` (2026-12-07) is `Source/items.cpp`'s drop, rewritten to answer the engine's request instead
   of making Diablo's item: `RndItem` and `RndUItem` (the base, or nothing, or gold), `SetupAllItems`'s magic and
   unique rolls, `CheckUnique` (its bug kept: the last unique of the base is chosen), `GetItemPower`'s affix choice

@@ -229,6 +229,27 @@ static void AddVileObjs()
 	SetObjMapRange(ObjIndex(35, 36), 7, 11, 13, 18, 3);
 }
 
+/* setmaps.cpp DRLG_SetMapTrans: the set level's transparency regions (dTransVal), from the .DUN's fourth layer */
+static void SetMapTrans(const char *sFileName)
+{
+	BYTE *pLevelMap = LoadFileInMem(sFileName, NULL);
+	BYTE *d = pLevelMap + 2;
+	int x = pLevelMap[0];
+	int y = *d;
+	DWORD dwOffset = (x * y + 1) * 2;
+	x <<= 1;
+	y <<= 1;
+	dwOffset += 3 * x * y * 2;
+	d += dwOffset;
+	for (int j = 0; j < y; j++) {
+		for (int i = 0; i < x; i++) {
+			dTransVal[16 + i][16 + j] = *d;
+			d += 2;
+		}
+	}
+	mem_free_dbg(pLevelMap);
+}
+
 /* setmaps.cpp LoadSetMap for SL_VILEBETRAYER (the quest's state is the player's: its _qvar2 waits for the quests),
  * after InitLevelMonsters as LoadGameLevel has it: Vile2.DUN's monsters and objects come with it (LoadL1Dungeon's
  * SetMapMonsters, SetMapObjects: Lazarus, Red Vex, Black Jade) */
@@ -247,6 +268,7 @@ static void CreateSetLevel(int nLevel)
 	LoadL1Dungeon("Levels\\L1Data\\Vile2.DUN", 35, 36);
 	AddL1Objs(0, 0, MAXDUNX, MAXDUNY);
 	AddVileObjs();
+	SetMapTrans("Levels\\L1Data\\Vile1.DUN");
 	numtrigs = 0;   /* InitNoTriggers */
 }
 
@@ -462,6 +484,8 @@ static int Dungeon(IblisLevelRequest *pRequest)
 		pRequest->nWidth = MAXDUNX;
 		pRequest->nHeight = MAXDUNY;
 		unsigned int nHash = 2166136261u;
+		/* an engine older than 0173 has no pTrans in its request */
+		const bool bTrans = pRequest->nSize >= (int)(offsetof(IblisLevelRequest, pTrans) + sizeof(pRequest->pTrans)) && pRequest->pTrans;
 		for (int y = 0; y < MAXDUNY; y++) {
 			for (int x = 0; x < MAXDUNX; x++) {
 				const int nPiece = dPiece[x][y];
@@ -469,6 +493,8 @@ static int Dungeon(IblisLevelRequest *pRequest)
 				pRequest->pSol[x + MAXDUNX * y] = nPiece > 0 && (DWORD)nPiece <= nSol ? pSol[nPiece - 1] : 0;
 				if (IsDoorPiece(leveltype, nPiece))
 					pRequest->pSol[x + MAXDUNX * y] &= ~1;
+				if (bTrans)	/* the square's see-through region (engine 0173) */
+					pRequest->pTrans[x + MAXDUNX * y] = (unsigned char)dTransVal[x][y];
 				nHash = (nHash ^ (unsigned)nPiece) * 16777619u;
 			}
 		}

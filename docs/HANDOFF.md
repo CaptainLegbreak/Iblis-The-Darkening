@@ -139,9 +139,12 @@ rulings) and this file. Earlier handoffs are in this file's git history.
      either. Not a fault.
    - Lazarus's lair (2026-12-09): the player is hidden wherever raised rock stands in front of him, as in the lair's
      courtyard where he comes in (35,32 and 35,36). The dumped grid drawn the way Diablo draws it gives the same
-     picture. Diablo shows him through those pillars: their SOL has the see-through bit (8), and in the lair every
-     square is transparency region 0, so all of them fade. Iblis-Engine doesn't fade Diablo I's walls yet ("Still to
-     come on the layer: Diablo I's see-through walls", its docs/DARKENING.md D4).
+     picture. Diablo shows him through those pillars: their SOL has the see-through bit (8), and the lair's
+     transparency regions come from Vile1.DUN (`DRLG_SetMapTrans`; an earlier note here said every square was region
+     0, which was wrong: region 0 never fades). Fixed 2026-12-09: Iblis-Engine 0173 draws Diablo I's see-through
+     walls, and the Darkening gives it every level's regions, the lair's from Vile1.DUN as Diablo does. Seen in the
+     lair's courtyard and in Cathedral 1: the rock and walls in front of the player are checkered, and he shows
+     through.
    - Every Darkening level shows Diablo II's "Entering Tristram" when the player comes in (seen 2026-12-09 on Hell 3
      and Hell 4): the levels' rows have `EntryFile` A1L39, Diablo II's Tristram's. Diablo shows no such line.
    - Catacombs 3's grid differs when entered directly and when made beside Catacombs 4 ("quests here: Blind" only
