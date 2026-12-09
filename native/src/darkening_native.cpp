@@ -2136,6 +2136,25 @@ static int UseObject(const IblisObjectOperate *pOperate)
 	switch (o._otype) {
 	case OBJ_BARREL:
 	case OBJ_BARRELEX:   /* BreakBarrel, broken at the first blow */
+		if (o._otype == OBJ_BARRELEX) {
+#ifdef HELLFIRE
+			if (currlevel >= 21 && currlevel <= 24)
+				PlaySfxLoc(IS_POPPOP3, o._ox, o._oy);
+			else if (currlevel >= 17 && currlevel <= 20)
+				PlaySfxLoc(IS_POPPOP8, o._ox, o._oy);
+			else
+#endif
+				PlaySfxLoc(IS_BARLFIRE, o._ox, o._oy);
+		} else {
+#ifdef HELLFIRE
+			if (currlevel >= 21 && currlevel <= 24)
+				PlaySfxLoc(IS_POPPOP2, o._ox, o._oy);
+			else if (currlevel >= 17 && currlevel <= 20)
+				PlaySfxLoc(IS_POPPOP5, o._ox, o._oy);
+			else
+#endif
+				PlaySfxLoc(IS_BARREL, o._ox, o._oy);
+		}
 		SetRndSeed(o._oRndSeed);
 		if (o._otype == OBJ_BARREL && o._oVar2 <= 1) {
 			if (o._oVar3 == 0)
@@ -2148,6 +2167,7 @@ static int UseObject(const IblisObjectOperate *pOperate)
 		break;
 	case OBJ_CHEST1: case OBJ_CHEST2: case OBJ_CHEST3:
 	case OBJ_TCHEST1: case OBJ_TCHEST2: case OBJ_TCHEST3:   /* OperateChest, not a set level */
+		PlaySfxLoc(IS_CHEST, o._ox, o._oy);
 		SetRndSeed(o._oRndSeed);
 		for (int j = 0; j < o._oVar1; j++) {
 			if (o._oVar2 != 0)
@@ -2157,6 +2177,7 @@ static int UseObject(const IblisObjectOperate *pOperate)
 		}
 		break;
 	case OBJ_SARC:   /* OperateSarc */
+		PlaySfxLoc(IS_SARC, o._ox, o._oy);
 		SetRndSeed(o._oRndSeed);
 		if (o._oVar1 <= 2)
 			ObjectItem(nDlvl, pOperate->nDifficulty, FALSE);
@@ -2171,10 +2192,12 @@ static int UseObject(const IblisObjectOperate *pOperate)
 			gpEngine->Log(szLine);
 			return 0;
 		}
+		PlaySfxLoc(IS_MAGIC, o._ox, o._oy);   /* OperateShrine, as OperateObject calls it */
 		break;
 	}
 	case OBJ_SKELBOOK:
 	case OBJ_BOOKSTAND:   /* OperateSkelBook */
+		PlaySfxLoc(IS_ISCROL, o._ox, o._oy);
 		SetRndSeed(o._oRndSeed);
 		if (random_(161, 5) != 0)
 			ObjectTypeItem(nDlvl, pOperate->nDifficulty, FALSE, ITYPE_MISC, IMISC_SCROLL);
@@ -2183,6 +2206,7 @@ static int UseObject(const IblisObjectOperate *pOperate)
 		break;
 	case OBJ_BOOKCASEL:
 	case OBJ_BOOKCASER:   /* OperateBookCase (Zhar's words when his bookcase is taken wait on the quests) */
+		PlaySfxLoc(IS_ISCROL, o._ox, o._oy);
 		SetRndSeed(o._oRndSeed);
 		ObjectTypeItem(nDlvl, pOperate->nDifficulty, FALSE, ITYPE_MISC, IMISC_BOOK);
 		break;
