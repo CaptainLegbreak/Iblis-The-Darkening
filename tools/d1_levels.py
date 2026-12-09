@@ -171,7 +171,9 @@ def main(levels, out, d2_pal, leave_out=()):
         row = dict(LEVEL_FIELDS)
         row.update({"Name": row_name, "Id": "", **place_offset(len(level_rows)), "SizeX": tiles_w,
                     "SizeY": tiles_h, "SizeX(N)": tiles_w, "SizeY(N)": tiles_h, "SizeX(H)": tiles_w,
-                    "SizeY(H)": tiles_h, "LevelName": shown, "LevelWarp": shown, "IsInside": int(inside)})
+                    "SizeY(H)": tiles_h, "LevelName": shown, "LevelWarp": shown, "IsInside": int(inside),
+                    # no rain under a roof: Diablo has no weather, and Diablo II rains only outdoors (owner, 2026-12-08)
+                    "Rain": 0 if inside else 1})
         level_rows.append(row)
         preset_rows.append({"Name": row_name, "Def": "", "LevelId": row_name, "Populate": 0, "Logicals": 0,
                             "Outdoors": 1, "Animate": 0, "KillEdge": 0, "FillBlanks": 0, "SizeX": 0, "SizeY": 0,
@@ -220,7 +222,7 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places):
         row = dict(LEVEL_FIELDS)
         row.update({"Name": row_name, "Id": "", **place_offset(len(level_rows)), "SizeX": tiles,
                     "SizeY": tiles, "SizeX(N)": tiles, "SizeY(N)": tiles, "SizeX(H)": tiles, "SizeY(H)": tiles,
-                    "LevelName": shown, "LevelWarp": shown, "IsInside": 1})
+                    "LevelName": shown, "LevelWarp": shown, "IsInside": 1, "Rain": 0})
         level_rows.append(row)
         preset_rows.append({"Name": row_name, "Def": "", "LevelId": row_name, "Populate": 0, "Logicals": 0,
                             "Outdoors": 1, "Animate": 0, "KillEdge": 0, "FillBlanks": 0, "SizeX": 0, "SizeY": 0,
