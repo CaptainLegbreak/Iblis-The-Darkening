@@ -257,7 +257,7 @@ Each needs its stat in the mod's native code (rules/stats.json says what each mu
 | See-through walls | Not built (DARKENING.md: "still to come on the layer") |
 | Diablo's automap | Not built |
 | Each area's music (`d1Music` in levels.darkening.txt) | Not wired into the pack |
-| The cinematics: Diablo's intro and ending, Hellfire's intro and ending | Diablo's ending wired (2026-12-09): Diablo's death plays the class's DiabVic movie and Diabend through Iblis-Engine 0169, then the menu. They don't show yet: Diablo's movies are Smacker, and the x64 build reads Bink only (Iblis-64's video step: a Smacker decoder). The intros and Hellfire's ending: not wired |
+| The cinematics: Diablo's intro and ending, Hellfire's intro and ending | Diablo's ending wired (2026-12-09): Diablo's death plays the class's DiabVic movie and Diabend through Iblis-Engine 0169, then the menu; Smacker plays since Iblis-64 #81. The main menu's Cinematics screen has a Diablo tab with both intros and the three victories (Iblis-Engine 0171). Not wired: the intros at start, Hellfire's ending |
 | Diablo's and Lazarus's own spells, the acid puddles | Not built (the D7 remainder) |
 | The quest log page, the spell list (S), and Diablo's talk, shop, gold and item boxes | Planned: QUESTS.md Q4, docs/SPELL_LIST.md, D9 |
 

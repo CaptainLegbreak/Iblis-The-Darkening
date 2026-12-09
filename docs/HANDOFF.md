@@ -90,8 +90,11 @@ rulings) and this file. Earlier handoffs are in this file's git history.
 - **Diablo's death** (2026-12-09): killing the Dark Lord marks Diablo's quest done in the character's state (Diablo's
   pDiabloKillLevel is the difficulty's block), then plays DoEnding's movies for the class (Warrior DiabVic2, Rogue
   DiabVic3, Sorcerer and Monk DiabVic1, then Diabend; manifest "cinematics", Iblis-Engine 0169) and the player leaves
-  the game for the menu. The movies are skipped for now: they are Smacker, and the x64 build reads only Bink (the
-  next step: a Smacker decoder in Iblis-64's x64/video, checked frame by frame against FFmpeg as its Bink one was).
+  the game for the menu. The movies play since Iblis-64 #81 (merged into Iblis-Engine by #381): its x64/video reads
+  Smacker, frame- and sample-exact with FFmpeg.
+- **The Cinematics screen's Diablo tab** (2026-12-09, the owner's request): the main menu's Cinematics screen has a
+  second tab, "Diablo" (manifest "cinematicsTab", Iblis-Engine 0171), with Diablo's intro (diablo1.smk), Hellfire's
+  (hellfire.smk) and the three victories (DiabVic2, DiabVic3, DiabVic1, each then Diabend), all open from the start.
   Differences from Diablo: M_DiabloDeath's slow fall and the other monsters on the level dying with him are not
   done (the movies start when he dies); loopdend.smk, which DoEnding loops under the music until a key, is left
   out. Not looked at yet: whether it opens the next difficulty, as Diablo's pDiabloKillLevel does.
