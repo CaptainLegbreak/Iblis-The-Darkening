@@ -20,6 +20,8 @@ reconstruction of Diablo 1.09 and Hellfire 1.01), Copyright its authors, under t
   quest set pieces (`DrawButcher` ... `DrawBlood`) and `DRLG_CheckQuests`, as they are, with one change (below).
 - `devilution/Source/lighting_vision.cpp`: from `Source/lighting.cpp`, `vCrawlTable`, `RadiusAdj`, `DoUnVision` and
   `DoVision`, as they are (placing monsters avoids what is seen from the stairs).
+- `devilution/Source/effects_sfx.cpp`: from `Source/effects.cpp`, the sound table `sgSFX`, as it is (2026-12-09), with its
+  count added at the end; `src/devilution_stubs.cpp`'s `PlaySfxLoc` names an object's sound by its file.
 - `devilution/Source/trigs_levels.cpp`: from `Source/trigs.cpp`, the piece lists, the trigger table and
   `InitL1Triggers` to `InitL4Triggers`, as they are.
 

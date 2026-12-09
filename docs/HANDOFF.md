@@ -85,8 +85,13 @@ rulings) and this file. Earlier handoffs are in this file's git history.
   thrown, ObjChangeMap puts pdungeon's megatiles (DRLG_LoadDiabQuads' "b" quads) over its range, and each changed
   square goes to the engine (ObjectSetSquare, Iblis-Engine 0107), opening the way into that quarter of Diablo's
   level. The native `ObjIndex` was a stub returning 0, so AddDiabObjs' `SetObjMapRange` wrote every switch's group
-  and range on object 0; it is setmaps.cpp's now. Differences from Diablo: the thrown switch doesn't play its frames
-  (its row has no operating frames yet); its sound (IS_LEVER) isn't played.
+  and range on object 0; it is setmaps.cpp's now. Since 2026-12-09 a thrown switch shows its next frame, as
+  OperateLever's `_oAnimFrame++` (tools/object_pack.py gives the skull switch the step its name hid), and plays IS_LEVER.
+- **Objects' sounds** (2026-12-09): devilution's `PlaySfxLoc` asks Iblis-Engine's `ObjectSound` (0175) for the sound's
+  row, named by its file (sgSFX, `native/devilution/Source/effects_sfx.cpp`). Doors and levers get theirs from
+  Devilution's own code. Barrels (Hellfire's pods and urns in the Hive and Crypt), chests, sarcophagi, skeleton books,
+  bookcases and shrines get theirs from the Darkening's rewrites, placed as Diablo places them. A shrine uses IS_MAGIC,
+  as OperateObject passes it. Checked: the skull lever's (ModLog, with a sound device). The others not yet heard.
 - **Diablo's death** (2026-12-09): killing the Dark Lord marks Diablo's quest done in the character's state (Diablo's
   pDiabloKillLevel is the difficulty's block), then plays DoEnding's movies for the class (Warrior DiabVic2, Rogue
   DiabVic3, Sorcerer and Monk DiabVic1, then Diabend; manifest "cinematics", Iblis-Engine 0169) and the player leaves

@@ -5,6 +5,11 @@
  * of them draws a random number in Diablo while monsters are placed or think. */
 #include "all.h"
 #include "../devilution/3rdParty/Storm/Source/storm.h"
+#include "IblisModApi.h"
+#include <cstddef>
+#include <cstdio>
+#include <cstring>
+#include <cctype>
 
 int gnLevelTypeTbl[NUMLEVELS];
 int DebugMonsters[10];
@@ -238,7 +243,40 @@ int ObjIndex(int x, int y)   /* setmaps.cpp's, as LoadMapObjects (level 16's swi
 	app_fatal("ObjIndex: Active object not found at (%d,%d)", x, y);
 	return -1;
 }
-void PlaySfxLoc(int psfx, int x, int y) { }
+/* An object's sound where it stands, as effects.cpp's PlaySfxLoc plays it: the sound's row in the Darkening's
+ * sounds.txt is darkening:<its file, lower case, without the folder and .wav> (tools/translate_sounds.py sound_name;
+ * rules/sounds.json keeps the folder for a few), played by the engine at the object being used (Iblis-Engine 0175's
+ * ObjectSound; outside an object's use, or with an older engine, nothing). */
+extern TSFX sgSFX[];
+extern const int gnDarkeningSfx;   // effects_sfx.cpp
+extern const IblisEngine *gpEngine;
+void PlaySfxLoc(int psfx, int x, int y)
+{
+	if (psfx < 0 || psfx >= gnDarkeningSfx || !gpEngine || gpEngine->nSize < (int)(offsetof(IblisEngine, ObjectSound) + sizeof(void *))
+	    || !gpEngine->ObjectSound)
+		return;
+	const char *szPath = sgSFX[psfx].pszName;
+	const char *szBase = strrchr(szPath, '\\') ? strrchr(szPath, '\\') + 1 : szPath;
+	char szFile[64], szName[96];
+	size_t n = 0;
+	for (; szBase[n] && szBase[n] != '.' && n < sizeof(szFile) - 1; n++)
+		szFile[n] = (char)tolower((unsigned char)szBase[n]);
+	szFile[n] = 0;
+	if (!strcmp(szFile, "invpot") || !strcmp(szFile, "blank") || !strcmp(szFile, "acids1") || !strcmp(szFile, "acids2")) {
+		/* the folder too: Sfx\Items\Invpot.wav is darkening:items/invpot */
+		const char *szEnd = szBase - 1, *szFolder = szEnd;
+		while (szFolder > szPath && szFolder[-1] != '\\')
+			szFolder--;
+		char szDir[32];
+		size_t k = 0;
+		for (; szFolder + k < szEnd && k < sizeof(szDir) - 1; k++)
+			szDir[k] = (char)tolower((unsigned char)szFolder[k]);
+		szDir[k] = 0;
+		snprintf(szName, sizeof(szName), "darkening:%s/%s", szDir, szFile);
+	} else
+		snprintf(szName, sizeof(szName), "darkening:%s", szFile);
+	gpEngine->ObjectSound(szName);
+}
 BOOL PlayerMHit(int pnum, int m, int dist, int mind, int maxd, int mtype, BOOLEAN shift, int earflag
 #ifdef HELLFIRE
     , BOOLEAN *blocked

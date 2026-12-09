@@ -41,7 +41,7 @@ def kind(op, art):
         return "step 2"
     if op == "8":   # Diablo II's door: Diablo's doors show their open frame two on (OperateL1LDoor ... L3RDoor)
         return "step 2"
-    if op in ("19", "20") or "lever" in op or "book" in op or "quest" in op:
+    if op in ("19", "20") or "lever" in op or "switch" in op or "book" in op or "quest" in op:   # OperateLever: its frame + 1
         return "step 1"
     return "none"
 
