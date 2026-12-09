@@ -546,6 +546,24 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 	}
 	const bool bTalk = pEvent->nEvent == IBLIS_QUEST_TALK && pEvent->nPlayerId && (IsMonster(pEvent->szMonster, "darkening:town_deadguy")
 	    || IsMonster(pEvent->szMonster, "darkening:town_deadguy_slain"));
+	if (pEvent->nEvent == IBLIS_QUEST_KILL && pEvent->nPlayerId && IsMonster(pEvent->szMonster, "Arch-Bishop Lazarus")) {
+		/* quests.cpp CheckQuestKill, single player: the quest done, var1 7 (its var2, the lair's state, isn't kept), Diablo's quest active, the
+		 * player's line 83 */
+		QuestState tState;
+		if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+			return;
+		Quest &qb = tState.aQuests[Q_BETRAYER];
+		qb.nActive = QUEST_DONE;
+		qb.nVar1 = 7;
+		tState.aQuests[Q_DIABLO].nActive = QUEST_ACTIVE;
+		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+		SendLog(tState);
+		gpEngine->QuestSound(ClassSound(pEvent->szPlayerClass, 83));   /* PS_WARR83 */
+		char szLine[160];
+		snprintf(szLine, sizeof(szLine), "quests: %s killed Lazarus: Archbishop Lazarus done, var1 7; Diablo active", pEvent->szPlayerName);
+		gpEngine->Log(szLine);
+		return;
+	}
 	const bool bKill = pEvent->nEvent == IBLIS_QUEST_KILL && IsMonster(pEvent->szMonster, "The Butcher");
 	if (!bTalk && !bKill) {
 		/* the other townsfolk: Diablo's own talk and stores (D9) are not built yet; Diablo II's talk never starts */
@@ -578,10 +596,24 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 	}
 }
 
+/* quests.cpp CheckQuests, single player: on level 15, with Lazarus's quest active or done and its var1 2 or more
+ * (Cain has had the staff), the red portal to his lair (level 15's exit 3, the lair's exit 0) */
+void BetrayerPortal(const IblisQuestEvent *pEvent)
+{
+	QuestState tState;
+	if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+		return;
+	const Quest &q = tState.aQuests[Q_BETRAYER];
+	const int nHell3 = gpEngine->LevelIdByName("Darkening - Hell 3");
+	const int nLair = gpEngine->LevelIdByName("Darkening - Lazarus' Lair");
+	if (nHell3 > 0 && nLair > 0 && q.nVar1 >= 2 && (q.nActive == QUEST_ACTIVE || q.nActive == QUEST_DONE))
+		gpEngine->ExitSet(nHell3, 3, nLair);
+}
+
 void TownWarps(const IblisQuestEvent *pEvent)
 {
 	const int nTown = gpEngine->LevelIdByName("Darkening - Old Tristram");
-	const int nLast = gpEngine->LevelIdByName("Darkening - Crypt 4");   /* the 24 levels follow the town, in order */
+	const int nLast = gpEngine->LevelIdByName("Darkening - Lazarus' Lair");   /* the 24 levels and the lair follow the town */
 	if (nTown <= 0 || pEvent->nLevelId < nTown || pEvent->nLevelId > nLast)
 		return;
 	int aLevels[3];
@@ -607,6 +639,7 @@ void TownWarps(const IblisQuestEvent *pEvent)
 		gpEngine->ExitSet(aLevels[i], 2, nTown);
 	}
 	TownLook(tState);
+	BetrayerPortal(pEvent);
 }
 
 /* T_Pass3: the town's look as the player's progress has it (Iblis-Engine 0147's square sets, tools/convert_levels.py):
