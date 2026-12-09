@@ -114,8 +114,12 @@ rulings) and this file. Earlier handoffs are in this file's git history.
   his greeting and opens his menu as TalkToTowner and StartStore do; "Talk to ..." lists his lines for the active
   quests in the log, "Gossip" and "Back", and Gossip scrolls one of his gossip texts, the same one until the player
   next comes into town (his _tSeed). Not yet: buying, selling, repairing, recharging, identifying, Wirt's offer (they
-  close the box); Diablo's first-talk quest messages (Ogden's TEXT_INTRO and the rest). Difference from Hellfire: its
-  healer heals the player as his menu opens; not here yet. Pepin's menu is Hellfire's (no "Receive healing"). Not placed: the
+  close the box); Diablo's first-talk quest messages, which come with each quest (Ogden's TEXT_INTRO can't show in
+  Diablo: the player has always been in town, `_pLvlVisited[0]`). Pepin heals the player as his menu opens, as
+  Hellfire's S_StartHealer does, with IS_CAST8 when he was hurt (2026-12-09, through Iblis-Engine 0176). A click on a
+  cow plays CowSFX's moos and, from the eighth click, the player's own lines; a click while the last one still plays
+  does nothing (its length read from the .wav), and talking to a townsperson starts the count again, as TownerTalk
+  does. Pepin's menu is Hellfire's (no "Receive healing"). Not placed: the
   Complete Nut and Celia (Hellfire places them only with its UseCowFarmer and UseTheoQuest settings, off by default).
 - **Sprite tokens** (2026-12-08): Diablo II's sprite cache keys a sprite by its tokens and not its unit type, so a
   monster's token is never an object's (Diablo II's or the Darkening's). The townsman first had XN, also Diablo II's
