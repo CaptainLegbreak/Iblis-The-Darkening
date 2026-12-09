@@ -221,17 +221,7 @@ static const char *TilesetFile(int nLevel, const char *szExtension, char *szBuff
 	return szBuffer;
 }
 
-/* setmaps.cpp ObjIndex and AddVileObjs: the lair's magic circles' map ranges */
-static int ObjIndex(int x, int y)
-{
-	for (int i = 0; i < nobjects; i++) {
-		const int oi = objectactive[i];
-		if (object[oi]._ox == x && object[oi]._oy == y)
-			return oi;
-	}
-	app_fatal("ObjIndex: Active object not found at (%d,%d)", x, y);
-	return -1;
-}
+/* setmaps.cpp AddVileObjs: the lair's magic circles' map ranges (ObjIndex: devilution_stubs.cpp) */
 static void AddVileObjs()
 {
 	SetObjMapRange(ObjIndex(26, 45), 1, 1, 9, 10, 1);
@@ -785,9 +775,10 @@ static int PlaceMonsters(IblisPopulateRequest *pRequest)
 			tSpawn.szMonster = szRow;
 			tSpawn.nX = tObject._ox;
 			tSpawn.nY = tObject._oy;
-			if (ot == OBJ_LAZSTAND) {   /* a quest's piece, for -modlog */
+			if (ot == OBJ_LAZSTAND || ot == OBJ_SWITCHSKL) {   /* a quest's piece, for -modlog (a switch with its group) */
 				char szObject[120];
-				snprintf(szObject, sizeof(szObject), "  quest object %s at %d,%d", szRow + 7, tSpawn.nX, tSpawn.nY);
+				snprintf(szObject, sizeof(szObject), ot == OBJ_SWITCHSKL ? "  quest object %s at %d,%d, group %d" : "  quest object %s at %d,%d",
+				    szRow + 7, tSpawn.nX, tSpawn.nY, tObject._oVar8);
 				gpEngine->Log(szObject);
 			}
 		}
@@ -1502,6 +1493,7 @@ struct UsedLevel {
 	std::vector<UsedObject> aObjects;
 	std::vector<int> aPieces;   // dPiece as the level's doors and levers leave it
 	std::vector<BYTE> aSol;     // the tileset's SOL, by piece
+	std::vector<BYTE> aDungeon, aPreDungeon;   // dungeon and pdungeon, the megatiles a lever's ObjChangeMap reads
 };
 static std::map<unsigned long long, UsedLevel> &LevelObjects()
 {
@@ -1652,6 +1644,8 @@ static UsedLevel *ObjectsOf(int nLevelId, int nLevel, unsigned int nGameSeed, in
 		aObjects.push_back(tUsed);
 	}
 	tLevel.aPieces.assign(&dPiece[0][0], &dPiece[0][0] + MAXDUNX * MAXDUNY);
+	tLevel.aDungeon.assign(&dungeon[0][0], &dungeon[0][0] + DMAXX * DMAXY);
+	tLevel.aPreDungeon.assign(&pdungeon[0][0], &pdungeon[0][0] + DMAXX * DMAXY);
 	char szName[64];
 	DWORD nSol = 0;
 	BYTE *pSol = LoadFileInMem(TilesetFile(nLevel, "SOL", szName, sizeof(szName)), &nSol);
@@ -1993,6 +1987,65 @@ static int UseDoor(UsedLevel &tLevel, UsedObject &tUsed, int nLevel)
 	return nChanged;
 }
 
+/* a lever (OperateLever: OBJ_LEVER, and level 16's skull switches OBJ_SWITCHSKL), run with the level's objects and
+ * squares as the players left them: the lever is thrown, and once every switch of its group (_oVar8) is, ObjChangeMap
+ * puts pdungeon's megatiles over its range (_oVar1 to _oVar4: on level 16 the "b" quads DRLG_LoadDiabQuads kept, the
+ * ways into Diablo's quarters). Each changed square goes to the engine with its SOL. Returns the squares changed. */
+void OperateLever(int pnum, int i);   // objects.cpp (not in its header)
+static int UseLever(UsedLevel &tLevel, UsedObject &tUsed, int nLevel, int *pnFirstX, int *pnFirstY)
+{
+	*pnFirstX = *pnFirstY = -1;
+	char szName[64];
+	pLevelPieces = (BYTE *)gaLevelPieces;
+	gtAi.nLevelId = -1;   // Diablo's squares are this level's for the lever
+	setlevel = IsSetLevel(nLevel);
+	currlevel = DungeonLevel(nLevel);
+	leveltype = setlevel ? DTYPE_CATHEDRAL : InitLevelType(nLevel);
+	if (pMegaTiles)
+		mem_free_dbg(pMegaTiles);
+	pMegaTiles = LoadFileInMem(TilesetFile(nLevel, "TIL", szName, sizeof(szName)), NULL);
+	memcpy(&dPiece[0][0], tLevel.aPieces.data(), sizeof(dPiece));
+	if (tLevel.aDungeon.size() == sizeof(dungeon))
+		memcpy(&dungeon[0][0], tLevel.aDungeon.data(), sizeof(dungeon));
+	if (tLevel.aPreDungeon.size() == sizeof(pdungeon))
+		memcpy(&pdungeon[0][0], tLevel.aPreDungeon.data(), sizeof(pdungeon));
+	/* the level's objects, the used ones thrown (OperateLever reads the other switches of the group) */
+	int oi = -1;
+	nobjects = 0;
+	for (UsedObject &t : tLevel.aObjects) {
+		if (nobjects >= MAXOBJECTS)
+			break;
+		object[nobjects] = t.tObject;
+		if (t.bUsed && &t != &tUsed)
+			object[nobjects]._oSelFlag = 0;
+		objectactive[nobjects] = nobjects;
+		if (&t == &tUsed)
+			oi = nobjects;
+		nobjects++;
+	}
+	if (oi < 0)
+		return 0;
+	deltaload = FALSE;
+	OperateLever(myplr, oi);
+	tUsed.tObject = object[oi];
+	tLevel.aDungeon.assign(&dungeon[0][0], &dungeon[0][0] + DMAXX * DMAXY);
+	int nChanged = 0;
+	for (int x = 0; x < MAXDUNX; x++)
+		for (int y = 0; y < MAXDUNY; y++) {
+			int &nOld = tLevel.aPieces[x * MAXDUNY + y];
+			const int nPiece = dPiece[x][y];
+			if (nPiece == nOld)
+				continue;
+			nOld = nPiece;
+			const BYTE nSol = nPiece > 0 && (size_t)nPiece <= tLevel.aSol.size() ? tLevel.aSol[nPiece - 1] : 0;
+			gpEngine->ObjectSetSquare(x, y, nPiece > 0 ? nPiece - 1 : 0xFFFF, nSol);
+			if (!nChanged++)
+				*pnFirstX = x, *pnFirstY = y;
+		}
+	gpEngine->ObjectSetMode(2, 0);   // thrown, and it can't be used again
+	return nChanged;
+}
+
 static int UseObject(const IblisObjectOperate *pOperate)
 {
 	const auto itParam = gaLevelParams.find(pOperate->nLevelId);
@@ -2041,6 +2094,15 @@ static int UseObject(const IblisObjectOperate *pOperate)
 	}
 	if (pUsed->bUsed)
 		return 1;
+	if (o._otype == OBJ_LEVER || o._otype == OBJ_SWITCHSKL) {
+		int nFirstX, nFirstY;
+		const int nChanged = UseLever(*pLevel, *pUsed, nLevel, &nFirstX, &nFirstY);
+		pUsed->bUsed = true;
+		snprintf(szLine, sizeof(szLine), "%s at %d,%d (group %d): thrown, %d squares changed (the first at %d,%d)", pOperate->szObject, o._ox, o._oy,
+		    o._oVar8, nChanged, nFirstX, nFirstY);
+		gpEngine->Log(szLine);
+		return 1;
+	}
 	pUsed->bUsed = true;
 	gbMaxPlayers = 1;
 	currlevel = DungeonLevel(nLevel);
@@ -2157,7 +2219,7 @@ extern "C" IBLIS_MOD_EXPORT int IblisModInit(const IblisEngine *pEngine)
 			if (szRow && (strstr(szRow, "door") || strstr(szRow, ":shrine") || strstr(szRow, ":barrel") || strstr(szRow, "chest") || strstr(szRow, ":sarc") || !strcmp(szRow + 17, "skelbook")
 			    || !strcmp(szRow + 17, "bookstand") || !strcmp(szRow + 17, "bookcasel") || !strcmp(szRow + 17, "bookcaser")
 			    || !strcmp(szRow + 17, "decap") || !strcmp(szRow + 17, "armorstand") || !strcmp(szRow + 17, "weaponrack")
-			    || !strcmp(szRow + 17, "lazstand"))
+			    || !strcmp(szRow + 17, "lazstand") || !strcmp(szRow + 17, "lever") || !strcmp(szRow + 17, "switchskl"))
 			    && !strstr(szRow, "signchest"))
 				pEngine->Register("object.operate", szRow + 7, (void *)&UseObject);
 	for (const char *szAi : kAiNames)

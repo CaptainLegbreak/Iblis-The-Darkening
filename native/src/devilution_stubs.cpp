@@ -228,7 +228,16 @@ void ModifyPlrVit(int p, int l) { }
 BOOL MonsterTrapHit(int m, int mindam, int maxdam, int dist, int t, BOOLEAN shift) { return FALSE; }
 void NetSendCmdParam1(BOOL bHiPri, BYTE bCmd, WORD wParam1) { }
 void NewCursor(int i) { }
-int ObjIndex(int x, int y) { return 0; }
+int ObjIndex(int x, int y)   /* setmaps.cpp's, as LoadMapObjects (level 16's switches) and AddVileObjs need it */
+{
+	for (int i = 0; i < nobjects; i++) {
+		const int oi = objectactive[i];
+		if (object[oi]._ox == x && object[oi]._oy == y)
+			return oi;
+	}
+	app_fatal("ObjIndex: Active object not found at (%d,%d)", x, y);
+	return -1;
+}
 void PlaySfxLoc(int psfx, int x, int y) { }
 BOOL PlayerMHit(int pnum, int m, int dist, int mind, int maxd, int mtype, BOOLEAN shift, int earflag
 #ifdef HELLFIRE
