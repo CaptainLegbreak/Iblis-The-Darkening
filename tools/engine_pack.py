@@ -27,6 +27,7 @@ quests; --layer full builds everything, for version 2.0.
 import argparse
 import csv
 import json
+import re
 import os
 import shutil
 import sys
@@ -759,6 +760,13 @@ def main():
         for t, (h, rr) in (("monstats", (msh, msr)), ("monstats2", (m2h, m2r)), ("monai", (aih, air))):
             write(os.path.join(a.out, "patches", "base", "%s.patch.txt" % t), h, rr)
             report.append("%s\t%d rows (Diablo I's monsters)" % (t, len(rr)))
+        # the monsounds rows the monsters above name: so far only the sound a monster makes when first seen
+        # (monster_pack.INIT_SOUNDS, the Butcher's "fresh meat"); Diablo's other monster sounds wait (HELD)
+        msound = sorted({r[msh.index("MonSound")] for r in msr if r[msh.index("MonSound")]})
+        inits = {"darkening_" + re.sub(r"[^a-z0-9]+", "_", n.lower()).strip("_"): v for n, v in monster_pack.INIT_SOUNDS.items()}
+        write(os.path.join(a.out, "patches", "base", "monsounds.patch.txt"), monster_pack.MONSOUND_HEAD,
+              [[m, inits[m]] for m in msound if m in inits])
+        report.append("monsounds\t%d rows (a monster's sound when first seen)" % len(msound))
         with open(os.path.join(a.out, "animdata", "darkening_monsters.txt"), "w", newline="") as f:
             f.write("CofName\tFramesPerDirection\tAnimationSpeed\t" + "\t".join("FrameData%03d" % i for i in range(144)) + "\r\n")
             for r in arecs:
