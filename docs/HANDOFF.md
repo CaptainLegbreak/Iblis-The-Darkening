@@ -113,8 +113,11 @@ rulings) and this file. Earlier handoffs are in this file's git history.
   them and Diablo II's talk is kept from starting. Talking (2026-12-08, Iblis-Engine 0154's store box): each plays
   his greeting and opens his menu as TalkToTowner and StartStore do; "Talk to ..." lists his lines for the active
   quests in the log, "Gossip" and "Back", and Gossip scrolls one of his gossip texts, the same one until the player
-  next comes into town (his _tSeed). Not yet: buying, selling, repairing, recharging, identifying, Wirt's offer (they
-  close the box); Diablo's first-talk quest messages, which come with each quest (Ogden's TEXT_INTRO can't show in
+  next comes into town (his _tSeed). Buying Griswold's basic items (2026-12-09, Iblis-Engine 0180 and 0181): each
+  player's stock is made by Devilution's own `items.cpp` when he comes into town (SetupTownStores), and the list,
+  its slider, the confirmation and the no-money screen are stores.cpp's; Yes gives the item identified and takes its
+  price (native/CHANGES.md says what differs). Not yet: Griswold's premium items, Adria's, Wirt's offer, selling,
+  repairing, recharging, identifying (they close the box); Diablo's first-talk quest messages, which come with each quest (Ogden's TEXT_INTRO can't show in
   Diablo: the player has always been in town, `_pLvlVisited[0]`). Pepin heals the player as his menu opens, as
   Hellfire's S_StartHealer does, with IS_CAST8 when he was hurt (2026-12-09, through Iblis-Engine 0176). A click on a
   cow plays CowSFX's moos and, from the eighth click, the player's own lines; a click while the last one still plays

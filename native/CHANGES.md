@@ -12,7 +12,8 @@ reconstruction of Diablo 1.09 and Hellfire 1.01), Copyright its authors, under t
   `tools/d1_item_numbers.py`, and built since the drop below uses its tables), `spelldat.cpp` (2026-12-07, SHA-256
   e0fad1ef…, for the staves' spells), `objects.cpp` and `objdat.cpp` (2026-12-07, SHA-256 69f39d8a… and 81af3044…, placing
   the levels' objects), and every header of Devilution's `Source/` but `all.h` (declarations
-  only). The `.cpp` files are byte for byte Devilution's (SHA-256 checked when they were taken).
+  only). `devilution/Source/items.cpp` and `asm_trans_rect.inc` (2026-12-09, SHA-256 2b52295a… and 632d6bdb…, built
+  for the stores' stock). The `.cpp` files are byte for byte Devilution's (SHA-256 checked when they were taken).
 
 ## Cut from a Devilution file
 
@@ -22,6 +23,10 @@ reconstruction of Diablo 1.09 and Hellfire 1.01), Copyright its authors, under t
   `DoVision`, as they are (placing monsters avoids what is seen from the stairs).
 - `devilution/Source/effects_sfx.cpp`: from `Source/effects.cpp`, the sound table `sgSFX`, as it is (2026-12-09), with its
   count added at the end; `src/devilution_stubs.cpp`'s `PlaySfxLoc` names an object's sound by its file.
+- `devilution/Source/control_text.cpp`: from `Source/control.cpp`, `fontframe`, `fontkern`, `gbFontTransTbl`,
+  `control_WriteStringToBuffer` and `get_pieces_str`, as they are (2026-12-09, the stores' text widths).
+- `devilution/Source/player_stats.cpp`: from `Source/player.cpp`, `MaxStats` and `get_max_strength` ... `get_max_dexterity`,
+  as they are (2026-12-09, read by `items.cpp`).
 - `devilution/Source/trigs_levels.cpp`: from `Source/trigs.cpp`, the piece lists, the trigger table and
   `InitL1Triggers` to `InitL4Triggers`, as they are.
 
@@ -73,4 +78,21 @@ reconstruction of Diablo 1.09 and Hellfire 1.01), Copyright its authors, under t
   last cut picks among the worn items. Then Magical, Cryptic, Holy, Spiritual and Glimmering the same way (casts, a teleport, gold, identifying);
   Spiritual's gold goes to the player's gold, not as piles in his inventory. Thaumaturgic too: its chests reopen through the engine,
   where their rooms are filled.
+- `devilution/types.h`: stands in for Devilution's `types.h` (it includes `src/all.h`), for `items.cpp`.
+- `src/items_names.h` (2026-12-09): included before `items.cpp` alone; it renames the functions of `items.cpp` that
+  `darkening.dll` already has as its own rewrites (`CreateItem`, `SpawnUnique`, `item`, `golditem` and the like get a
+  `dki_` name), so both are built and neither is changed.
+- `src/items_glue.cpp` (2026-12-09): the store arrays `items.cpp` fills (`smithitem`, `premiumitem`, `witchitem`,
+  `healitem`, `boyitem` ...), and stand-ins for what it reaches outside the stores' stock (drawing, the inventory's
+  placing, Storm's registry), doing nothing.
+- `src/darkening_stores.cpp` (2026-12-09): Diablo's stores, from `Source/stores.cpp`, on Iblis-Engine's store box
+  (0154, its lists 0180) and `QuestGiveItem` (0181). Each player has his own stores. The stock is made by `items.cpp`'s
+  own `SpawnStoreGold`, `SpawnSmith`, `SpawnPremium`, `SpawnWitch`, `SpawnHealer` and `SpawnBoy`, as `SetupTownStores`
+  calls them when the player comes into town, from the player's class, level and base stats (the engine's) and the
+  deepest level he has visited. Griswold's basic items: `S_StartSBuy`, `S_ScrollSBuy`, `PrintStoreItem`,
+  `S_StartConfirm`, `S_StartNoMoney` and `SmithBuyItem` rewritten on the engine's store box: the bought item is given
+  by its Diablo II code, identified, and the gold taken from the player's. Changed: an item is red by the player's base
+  stats, not his stats with items; "no room" shows after Yes, not before the confirmation (the engine places the item,
+  Diablo II's way, in the first free space); not yet the premium items, Adria, Wirt, selling, repairing, recharging or
+  identifying.
 - `test/`: the check against DevilutionX's level fixtures (README.md).
