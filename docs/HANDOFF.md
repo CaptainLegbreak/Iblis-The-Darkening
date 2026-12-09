@@ -94,7 +94,7 @@ rulings) and this file. Earlier handoffs are in this file's git history.
   next step: a Smacker decoder in Iblis-64's x64/video, checked frame by frame against FFmpeg as its Bink one was).
   Differences from Diablo: M_DiabloDeath's slow fall and the other monsters on the level dying with him are not
   done (the movies start when he dies); loopdend.smk, which DoEnding loops under the music until a key, is left
-  out; Diablo's next difficulty isn't opened by it (Diablo II's own rules decide).
+  out. Not looked at yet: whether it opens the next difficulty, as Diablo's pDiabloKillLevel does.
 - **Townsfolk** (2026-12-08; the owner's order: townsfolk before Lazarus, as Cain starts his quest): Old Tristram's
   people stand where InitTowners puts them (`darkening.town`): Griswold, Pepin, Ogden, Cain, Farnham, Adria,
   Gillian, Wirt, the three cows facing TownCowDir's ways, and Hellfire's Lester; Diablo's AnimOrder sequences are laid
