@@ -856,6 +856,12 @@ def main():
                                  "questLogFontTable": "data\\darkening\\tables\\quest_log_font.txt",
                                  "questLogTitle": "darkening:ui:quests.DrawQuestLog.0",
                                  "questLogClose": "darkening:ui:quests.DrawQuestLog.1"}
+            # Diablo's ending (monster.cpp DoEnding): the class's victory movie, then Diabend (Iblis-Engine 0166);
+            # loopdend.smk, which Diablo loops under the Catacombs' music until a key, is left out
+            gendata = "data\\global\\darkening\\media\\gendata\\"
+            manifest["cinematics"] = {"diablo-warrior": [gendata + "diabvic2.smk", gendata + "diabend.smk"],
+                                      "diablo-rogue": [gendata + "diabvic3.smk", gendata + "diabend.smk"],
+                                      "diablo-sorcerer": [gendata + "diabvic1.smk", gendata + "diabend.smk"]}
     if a.native:
         # Diablo I's dungeon generators (native/README.md): the places above name darkening.dungeon
         os.makedirs(os.path.join(a.out, "native"), exist_ok=True)
