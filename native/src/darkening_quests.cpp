@@ -3,9 +3,10 @@
  * So far:
  * - The Butcher (Q_BUTCHER): the Wounded Townsman by the Cathedral's stairs (placed by darkening.town, PlaceTown) tells of
  *   him when first talked to (TEXT_BUTCH9, Wound01), which puts the quest in the log; talked to again, the player says
- *   his own line (PS_WARR8 and the others' 8); the Butcher's death ends the quest with the player's line 80. Not yet:
- *   the townsman lying still as the "Slain Townsman" once he has spoken (TownDead), and the Butcher's "fresh meat" when
- *   he first sees a player (USFX_CLEAVER, monster.cpp). The Cleaver is his own drop (darkening.drop).
+ *   his own line (PS_WARR8 and the others' 8); the Butcher's death ends the quest with the player's line 80 (CheckQuestKill:
+ *   done, whatever it was before; Diablo plays the line 30 ticks later, here at once). His "fresh meat" (USFX_CLEAVER) is
+ *   his monsounds row's Init (tools/monster_pack.py). The Cleaver is his own drop (darkening.drop). Not yet: the
+ *   townsman lying still as the "Slain Townsman" once he has spoken (TownDead).
  *   Differences from Diablo: the townsman stays in town once the quest is done (Diablo leaves him out when town is
  *   made again: InitTowners), as the town's people are placed when the game makes the town, not per player.
  * - Diablo's town warps (not a quest in Diablo, but the same kind of per-character progress): Diablo's stairs up
@@ -24,6 +25,7 @@
 #include "IblisModApi.h"
 #include <stdio.h>
 #include <string.h>
+#include <ctype.h>
 #include <stddef.h>
 
 extern const IblisEngine *gpEngine;
@@ -127,10 +129,15 @@ void ButcherKill(const IblisQuestEvent *pEvent, Quest &q)
 		gpEngine->QuestSound(ClassSound(pEvent->szPlayerClass, 80));   /* PS_WARR80 */
 }
 
-bool IsMonster(const char *szId, const char *szName)   /* "The Butcher" and its unique "The Butcher (2)" */
+/* "The Butcher" and its unique "The Butcher (2)"; case-blind: the game keeps a monstats Id in lower case, and the
+ * kill event gives it so ("the butcher") */
+bool IsMonster(const char *szId, const char *szName)
 {
 	const size_t n = strlen(szName);
-	return strncmp(szId, szName, n) == 0 && (szId[n] == 0 || szId[n] == ' ');
+	for (size_t i = 0; i < n; i++)
+		if (tolower((unsigned char)szId[i]) != tolower((unsigned char)szName[i]))
+			return false;
+	return szId[n] == 0 || szId[n] == ' ';
 }
 
 void TownWarps(const IblisQuestEvent *pEvent);
@@ -143,7 +150,7 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		TownWarps(pEvent);
 		return;
 	}
-	const bool bTalk = pEvent->nEvent == IBLIS_QUEST_TALK && pEvent->nPlayerId && !strcmp(pEvent->szMonster, "darkening:town_deadguy");
+	const bool bTalk = pEvent->nEvent == IBLIS_QUEST_TALK && pEvent->nPlayerId && IsMonster(pEvent->szMonster, "darkening:town_deadguy");
 	const bool bKill = pEvent->nEvent == IBLIS_QUEST_KILL && IsMonster(pEvent->szMonster, "The Butcher");
 	if (!bTalk && !bKill)
 		return;

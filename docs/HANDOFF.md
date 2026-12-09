@@ -36,8 +36,10 @@ rulings) and this file. Earlier handoffs are in this file's git history.
 - **The Butcher** (2026-12-08): the Wounded Townsman lies by the Cathedral's stairs (24,32; `darkening.town`, Old
   Tristram's `level.populate`). The first talk shows TEXT_BUTCH9 with its speech in Diablo's quest box, at its
   speed (`QuestMessage`, with Devilution's `txtspd`), and makes the quest active; later
-  talks give the player's own line; the Butcher's death ends it. Not yet: the "Slain Townsman", the Butcher's "fresh
-  meat", the quest log page (Q4). The kill was not checked in play.
+  talks give the player's own line; the Butcher's death ends it, and the state is kept with the character. His "fresh
+  meat" is his monsounds row's Init, played as he comes into view. Not yet: the "Slain Townsman" (it needs a way to
+  change a monster in the engine), the quest log page (Q4).
+- **Weather** (owner, 2026-12-08): Diablo II's rain stays in Old Tristram; the dungeons have none.
 - **Diablo's stairs** (owner, 2026-12-08: the Cathedral's opening is Diablo's entrance, not a portal): every place has
   `"exitsAs": "stairs"` (Iblis-Engine 0134). Its exits' portals are not drawn, and walking into the doorway or onto
   the stairs takes the player through, as in Diablo.
@@ -61,6 +63,7 @@ rulings) and this file. Earlier handoffs are in this file's git history.
    - the Hive's and the Crypt's ways in;
    - then the remaining quests, each checked against devilution and recorded in `docs/PLAYTHROUGH.md`.
 2. **Problems found** (docs/PLAYTHROUGH.md):
+   - The owner, 2026-12-08: square floor tiles show where classic Diablo shows none (which ones is being confirmed).
    - Catacombs 1 to 4 show flat blue-grey bands outside the walled rooms, where Diablo has solid rock.
    - Catacombs 3's grid differs when entered directly and when made beside Catacombs 4 ("quests here: Blind" only
      one way).

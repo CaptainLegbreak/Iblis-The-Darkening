@@ -44,6 +44,12 @@ MODES = [("NU", 0, "n", None), ("WL", 1, "w", None), ("RN", 1, "w", None), ("A1"
          ("GH", 3, "h", None), ("DT", 4, "d", None), ("DD", 4, "d", None), ("S1", 5, "s", "mAFNum2")]
 # Old Tristram's people drawn as monsters: Devilution's towner id, its art folder and file (the pack's
 # data/global/darkening/art/towners), its animation delay (towners.cpp NewTownerAnim) and its name's string key
+# the sound a monster makes when a player first sees it (Devilution monster.cpp ProcessMonsters:
+# PlaySFX(USFX_CLEAVER) for MT_CLEAVER while the monster is unaware and in sight), as the monsounds.txt row's Init,
+# which Diablo II plays when the monster comes into a client's view: by Diablo's monster name, the sounds.txt row
+INIT_SOUNDS = {"The Butcher": "darkening:butcher"}
+MONSOUND_HEAD = ["Id", "Init"]
+
 TOWNERS = [("TOWN_DEADGUY", "butch", "deadguy", 6, "Wounded Townsman")]
 TOWNER_MODES = ("NU", "WL", "RN", "SC", "S1", "GH")
 TOKEN_FIRST = "QXJZVKWYU"   # two-character tokens (Q0.., X0.., J0.., then Z, V, K, W, Y, U), skipping any Diablo II monster or object uses
@@ -294,6 +300,8 @@ def main(art, out, d2_tables, table, report, avoid=()):
                     "aip1": "", "aip1(N)": "", "aip1(H)": "", "aip2": "", "aip2(N)": "", "aip2(H)": "", "aip4": "",
                     "aip4(N)": "", "aip4(H)": "", "Velocity": "1" if ai == "d1zombie" else "3", "Run": "5",
                     "DescStr": ""})
+        if base in INIT_SOUNDS:   # "fresh meat": its own monsounds row (monsounds, below)
+            row["MonSound"] = row["UMonSound"] = "darkening_" + re.sub(r"[^a-z0-9]+", "_", base.lower()).strip("_")
         # its missile (missile_pack.py): the mode it fires in, the missile, its damage there
         if name in hf_by_name or base in hf_by_name or mi is not None:
             dd = hf_by_name.get(name) or hf_by_name.get(base) or md[mi]
