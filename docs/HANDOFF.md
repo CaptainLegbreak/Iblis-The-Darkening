@@ -44,7 +44,10 @@ rulings) and this file. Earlier handoffs are in this file's git history.
 - **Weather** (owner, 2026-12-08): Diablo II's rain stays in Old Tristram; the dungeons have none.
 - **Diablo's stairs** (owner, 2026-12-08: the Cathedral's opening is Diablo's entrance, not a portal): every place has
   `"exitsAs": "stairs"` (Iblis-Engine 0134). Its exits' portals are not drawn, and walking into the doorway or onto
-  the stairs takes the player through, as in Diablo.
+  the stairs takes the player through, as in Diablo. With the cursor on a stair (2026-12-08, Iblis-Engine 0144), Diablo's
+  info box names it ("Down to dungeon", "Up to level %i"...) and a click walks there, from devilution trigs.cpp's piece
+  lists, texts and checks, as `tools/d1_levels.py` `stair_labels` writes them into each exit. As Hellfire has it, the
+  Hive's stairs down read "Down to level" with its level less 15. Not yet seen in a game: any level past Cathedral 1.
 - **Sprite tokens** (2026-12-08): Diablo II's sprite cache keys a sprite by its tokens and not its unit type, so a
   monster's token is never an object's (Diablo II's or the Darkening's). The townsman first had XN, also Diablo II's
   RockPIle object's token, and was drawn only now and then; with his own art under another token (V7, or for the
