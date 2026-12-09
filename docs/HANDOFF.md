@@ -62,7 +62,12 @@ rulings) and this file. Earlier handoffs are in this file's git history.
   people stand where InitTowners puts them (`darkening.town`): Griswold, Pepin, Ogden, Cain, Farnham, Adria,
   Gillian, Wirt, the three cows facing TownCowDir's ways, and Hellfire's Lester; Diablo's AnimOrder sequences are laid
   out as their frames (`mod/darkening/towner_anim.txt`, the exe's array, Griswold's 15, 5, 1 kept). A click walks to
-  them and Diablo II's talk is kept from starting; Diablo's talk and store menus (D9) are next. Not placed: the
+  them and Diablo II's talk is kept from starting. Talking (2026-12-08, Iblis-Engine 0154's store box): each plays
+  his greeting and opens his menu as TalkToTowner and StartStore do; "Talk to ..." lists his lines for the active
+  quests in the log, "Gossip" and "Back", and Gossip scrolls one of his gossip texts, the same one until the player
+  next comes into town (his _tSeed). Not yet: buying, selling, repairing, recharging, identifying, Wirt's offer (they
+  close the box); Diablo's first-talk quest messages (Ogden's TEXT_INTRO and the rest). Difference from Hellfire: its
+  healer heals the player as his menu opens; not here yet. Pepin's menu is Hellfire's (no "Receive healing"). Not placed: the
   Complete Nut and Celia (Hellfire places them only with its UseCowFarmer and UseTheoQuest settings, off by default).
 - **Sprite tokens** (2026-12-08): Diablo II's sprite cache keys a sprite by its tokens and not its unit type, so a
   monster's token is never an object's (Diablo II's or the Darkening's). The townsman first had XN, also Diablo II's

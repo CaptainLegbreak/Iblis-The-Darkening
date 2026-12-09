@@ -30,6 +30,7 @@
 #include <string.h>
 #include <ctype.h>
 #include <stddef.h>
+#include <stdlib.h>
 
 extern const IblisEngine *gpEngine;
 
@@ -193,14 +194,307 @@ void SendLog(const QuestState &tState)
 	}
 }
 
+/* Diablo's stores (Devilution stores.cpp, towners.cpp TalkToTowner, TownerTalk), on Iblis-Engine 0153's store box: a
+ * talk with a townsperson plays his greeting (InitQTextMsg of his first text: its speech, scrolled when the text table
+ * says) and opens his menu (StartStore); "Talk to ..." opens S_StartTalk's (the active quests in the log that he has a
+ * line for, "Gossip", "Back"), and Gossip shows one of his gossip texts, chosen as S_TalkEnter does from his _tSeed
+ * (drawn when the player comes into town, as InitTownerInfo's GetRndSeed each time Diablo makes the town). So far
+ * only talk: the buying, selling, repairing, recharging, identifying and Wirt's offer close the box (D9 next).
+ * Differences from Diablo (Hellfire's healer heals as his menu opens; Diablo II's life is the engine's) are kept in
+ * docs/HANDOFF.md. */
+enum { MENU_SMITH = 1, MENU_HEALER, MENU_TAVERN, MENU_STORY, MENU_DRUNK, MENU_WITCH, MENU_BARMAID, MENU_BOY, MENU_GOSSIP = 100 };
+struct MenuRow {
+	int nRow;
+	const char *szKey;   /* null: a line across the box (AddSLine) */
+	int nFlags;
+};
+struct Store {
+	const char *szTowner;   /* its monstats Id */
+	const char *szType;     /* quest_talk.txt's townsperson */
+	int nMenu;
+	int nGreet, nGossipFrom, nGossipTo;   /* TEXT_GRISWOLD1 ... (towners.txt greetText, gossipFrom, gossipTo) */
+	int nTalkRow;           /* its "Talk to ..." row */
+	int nGoodbyeRow;        /* the row that closes it */
+	const char *szTalkKey;  /* "Talk to Griswold": S_StartTalk's title */
+	MenuRow aRows[10];
+};
+const int C = IBLIS_MENU_CENTRED, S = IBLIS_MENU_CHOOSABLE, GOLD = IBLIS_MENU_GOLD, BLUE = IBLIS_MENU_BLUE;
+#define K(f, n) "darkening:ui:stores." f "." #n
+const Store kStores[] = {
+	{ "darkening:town_smith", "TOWN_SMITH", MENU_SMITH, 188, 189, 199, 10, 20, K("S_StartSmith", 3),
+	  { { 1, K("S_StartSmith", 0), C | GOLD }, { 3, K("S_StartSmith", 1), C | GOLD }, { 7, K("S_StartSmith", 2), C | GOLD },
+	    { 10, K("S_StartSmith", 3), C | BLUE | S }, { 12, K("S_StartSmith", 4), C | S }, { 14, K("S_StartSmith", 5), C | S },
+	    { 16, K("S_StartSmith", 6), C | S }, { 18, K("S_StartSmith", 7), C | S }, { 20, K("S_StartSmith", 8), C | S }, { 5, 0, 0 } } },
+	/* Hellfire's S_StartHealer: no "Receive healing" row */
+	{ "darkening:town_healer", "TOWN_HEALER", MENU_HEALER, 169, 170, 178, 12, 16, K("S_StartHealer", 3),
+	  { { 1, K("S_StartHealer", 0), C | GOLD }, { 3, K("S_StartHealer", 1), C | GOLD }, { 9, K("S_StartHealer", 2), C | GOLD },
+	    { 12, K("S_StartHealer", 3), C | BLUE | S }, { 14, K("S_StartHealer", 4), C | S }, { 16, K("S_StartHealer", 5), C | S }, { 5, 0, 0 } } },
+	{ "darkening:town_tavern", "TOWN_TAVERN", MENU_TAVERN, 160, 161, 168, 12, 18, K("S_StartTavern", 3),
+	  { { 1, K("S_StartTavern", 0), C | GOLD }, { 3, K("S_StartTavern", 1), C | GOLD }, { 9, K("S_StartTavern", 2), C | GOLD },
+	    { 12, K("S_StartTavern", 3), C | BLUE | S }, { 18, K("S_StartTavern", 4), C | S }, { 5, 0, 0 } } },
+	{ "darkening:town_story", "TOWN_STORY", MENU_STORY, 150, 151, 159, 12, 18, K("S_StartStory", 2),
+	  { { 2, K("S_StartStory", 0), C | GOLD }, { 9, K("S_StartStory", 1), C | GOLD }, { 12, K("S_StartStory", 2), C | BLUE | S },
+	    { 14, K("S_StartStory", 3), C | S }, { 18, K("S_StartStory", 4), C | S }, { 5, 0, 0 } } },
+	{ "darkening:town_drunk", "TOWN_DRUNK", MENU_DRUNK, 200, 201, 211, 12, 18, K("S_StartDrunk", 2),
+	  { { 2, K("S_StartDrunk", 0), C | GOLD }, { 9, K("S_StartDrunk", 1), C | GOLD }, { 12, K("S_StartDrunk", 2), C | BLUE | S },
+	    { 18, K("S_StartDrunk", 3), C | S }, { 5, 0, 0 } } },
+	{ "darkening:town_witch", "TOWN_WITCH", MENU_WITCH, 212, 213, 223, 12, 20, K("S_StartWitch", 2),
+	  { { 2, K("S_StartWitch", 0), C | GOLD }, { 9, K("S_StartWitch", 1), C | GOLD }, { 12, K("S_StartWitch", 2), C | BLUE | S },
+	    { 14, K("S_StartWitch", 3), C | S }, { 16, K("S_StartWitch", 4), C | S }, { 18, K("S_StartWitch", 5), C | S },
+	    { 20, K("S_StartWitch", 6), C | S }, { 5, 0, 0 } } },
+	{ "darkening:town_bmaid", "TOWN_BMAID", MENU_BARMAID, 179, 180, 187, 12, 18, K("S_StartBarMaid", 2),
+	  { { 2, K("S_StartBarMaid", 0), C | GOLD }, { 9, K("S_StartBarMaid", 1), C | GOLD }, { 12, K("S_StartBarMaid", 2), C | BLUE | S },
+	    { 18, K("S_StartBarMaid", 3), C | S }, { 5, 0, 0 } } },
+	/* S_StartBoy with an item for sale (boyitem), as Wirt has one */
+	{ "darkening:town_pegboy", "TOWN_PEGBOY", MENU_BOY, 224, 225, 234, 8, 20, K("S_StartBoy", 1),
+	  { { 2, K("S_StartBoy", 0), C | GOLD }, { 5, 0, 0 }, { 8, K("S_StartBoy", 1), C | BLUE | S }, { 12, K("S_StartBoy", 2), C | GOLD },
+	    { 14, K("S_StartBoy", 3), C | GOLD }, { 16, K("S_StartBoy", 4), C | GOLD }, { 18, K("S_StartBoy", 5), C | S },
+	    { 20, K("S_StartBoy", 6), C | S } } },
+};
+#undef K
+
+/* Diablo's text table's speech, scrolling and speed (data/darkening/tables/text_sounds.txt: text, sound, scrolls, speed) */
+struct TextInfo {
+	char szSound[48];
+	bool bScrolls;
+	int nSpeed;
+};
+TextInfo gaTexts[400];
+bool gbTexts;
+void LoadTexts()
+{
+	if (gbTexts)
+		return;
+	gbTexts = true;
+	unsigned int nSize = 0;
+	const char *p = (const char *)gpEngine->ReadFile("data\\darkening\\tables\\text_sounds.txt", &nSize);
+	if (!p)
+		return;
+	const char *pEnd = p + nSize;
+	while (p < pEnd && *p != '\n')   /* the header */
+		p++;
+	while (p < pEnd) {
+		p++;
+		char szLine[160];
+		int n = 0;
+		while (p < pEnd && *p != '\n' && n < 159)
+			szLine[n++] = *p++;
+		szLine[n] = 0;
+		int nText = -1, nSpeed = 0;
+		char szSound[48] = "", szScrolls[16] = "";
+		if (sscanf(szLine, "%d\t%47[^\t]\t%15[^\t]\t%d", &nText, szSound, szScrolls, &nSpeed) >= 3 && nText >= 0 && nText < 400) {
+			snprintf(gaTexts[nText].szSound, sizeof(gaTexts[nText].szSound), "%s", szSound);
+			gaTexts[nText].bScrolls = !strcmp(szScrolls, "true");
+			gaTexts[nText].nSpeed = nSpeed;
+		}
+	}
+}
+
+/* InitQTextMsg(n): the text scrolled in Diablo's quest box when it scrolls, and its speech */
+void TextMessage(int nText)
+{
+	LoadTexts();
+	if (nText < 0 || nText >= 400)
+		return;
+	const TextInfo &t = gaTexts[nText];
+	char szKey[32];
+	snprintf(szKey, sizeof(szKey), "darkening:text:%d", nText);
+	if (t.bScrolls)
+		QuestMessage(szKey, t.szSound[0] ? t.szSound : 0, t.nSpeed);
+	else if (t.szSound[0])
+		gpEngine->QuestSound(t.szSound);
+}
+
+/* the quest lines a townsperson has (Qtalklist, data/darkening/tables/quest_talk.txt: quest, townsperson, textId, text) */
+struct QuestTalk {
+	const char *szQuest;
+	int nQuest;            /* Diablo's quest id */
+	const char *szName;    /* questlist's _qlstr, as the log has it */
+};
+const QuestTalk kQuestTalk[] = { { "darkening:q_butcher", Q_BUTCHER, "darkening:ui:quests.global.6" } };
+int QuestTalkText(const char *szType, const char *szQuest)
+{
+	unsigned int nSize = 0;
+	const char *p = (const char *)gpEngine->ReadFile("data\\darkening\\tables\\quest_talk.txt", &nSize);
+	if (!p)
+		return -1;
+	char szWant[96];
+	const int nWant = snprintf(szWant, sizeof(szWant), "%s\t%s\t", szQuest, szType);
+	for (const char *q = p, *pEnd = p + nSize; q < pEnd; ) {
+		const char *pLine = q;
+		while (q < pEnd && *q != '\n')
+			q++;
+		if (q - pLine > nWant && !strncmp(pLine, szWant, nWant)) {
+			const char *pId = pLine + nWant;
+			while (pId < q && *pId != '\t')   /* TEXT_BUTCH5 */
+				pId++;
+			return pId < q ? atoi(pId + 1) : -1;
+		}
+		q++;
+	}
+	return -1;
+}
+
+/* the talk a player is in: whose store, and the gossip menu's rows (S_StartTalk) */
+struct Talk {
+	unsigned int nPlayerId;
+	int nStore;            /* in kStores, -1 none */
+	int aQuestRow[24];     /* the gossip menu's quest rows: the quest's text, -1 none */
+	int nGossipRow;
+	unsigned int aSeed[16];   /* each townsperson's _tSeed for this visit to town */
+};
+Talk gaTalks[16];
+Talk &TalkOf(unsigned int nPlayerId)
+{
+	for (Talk &t : gaTalks)
+		if (t.nPlayerId == nPlayerId)
+			return t;
+	static int nNext;
+	Talk &t = gaTalks[nNext++ % 16];
+	memset(&t, 0, sizeof(t));
+	t.nPlayerId = nPlayerId;
+	t.nStore = -1;
+	return t;
+}
+unsigned int gnSeedMix = 0x2545F491u;
+/* InitTownerInfo's _tSeed: a new one per townsperson each time the player comes into town */
+void TalkSeeds(unsigned int nPlayerId)
+{
+	Talk &t = TalkOf(nPlayerId);
+	for (unsigned int &n : t.aSeed) {
+		gnSeedMix = gnSeedMix * 1103515245u + 12345u + nPlayerId;
+		n = gnSeedMix;
+	}
+}
+/* SetRndSeed(seed); random_(0, v): Diablo's engine.cpp AdvanceRndSeed and random_ */
+int SeededRandom(unsigned int nSeed, int v)
+{
+	if (v <= 0)
+		return 0;
+	int nNext = (int)(nSeed * 0x015A4E35u + 1u);
+	nNext = nNext < 0 ? -nNext : nNext;
+	return v < 0xFFFF ? (nNext >> 16) % v : nNext % v;
+}
+
+void ShowStore(int nStore, int nSelected)
+{
+	const Store &st = kStores[nStore];
+	for (const MenuRow &r : st.aRows) {
+		if (!r.nFlags && !r.szKey && !r.nRow)
+			continue;
+		gpEngine->QuestMenuLine(r.nRow, r.szKey, 0, r.szKey ? r.nFlags : IBLIS_MENU_LINE, -1);
+	}
+	gpEngine->QuestMenuShow(st.nMenu, 0, nSelected);
+}
+
+/* S_StartTalk */
+void ShowTalk(Talk &t, const QuestState &tState)
+{
+	const Store &st = kStores[t.nStore];
+	for (int &n : t.aQuestRow)
+		n = -1;
+	int aTexts[8], nQuests = 0;
+	const char *aszNames[8];
+	for (const QuestTalk &qt : kQuestTalk) {
+		const Quest &q = tState.aQuests[qt.nQuest];
+		const int nText = QuestTalkText(st.szType, qt.szQuest);
+		if (q.nActive == QUEST_ACTIVE && q.bLog && nText >= 0 && nQuests < 8) {
+			aTexts[nQuests] = nText;
+			aszNames[nQuests++] = qt.szName;
+		}
+	}
+	int sn = nQuests > 6 ? 14 - (nQuests >> 1) : 15 - nQuests;
+	const int la = nQuests > 6 ? 1 : 2;
+	gpEngine->QuestMenuLine(2, st.szTalkKey, 0, C | GOLD, -1);
+	gpEngine->QuestMenuLine(5, 0, 0, IBLIS_MENU_LINE, -1);
+	t.nGossipRow = sn - 2;
+	gpEngine->QuestMenuLine(t.nGossipRow, "darkening:ui:stores.S_StartTalk.5", 0, C | BLUE | S, -1);
+	for (int i = 0; i < nQuests; i++, sn += la) {
+		gpEngine->QuestMenuLine(sn, aszNames[i], 0, C | S, -1);
+		t.aQuestRow[sn] = aTexts[i];
+	}
+	gpEngine->QuestMenuLine(22, "darkening:ui:stores.S_StartTalk.6", 0, C | S, -1);
+	gpEngine->QuestMenuShow(MENU_GOSSIP + t.nStore, 0, -1);
+}
+
+bool HasStoreBox()
+{
+	return gpEngine->nSize >= (int)(offsetof(IblisEngine, QuestMenuClose) + sizeof(void *)) && gpEngine->QuestMenuShow;
+}
+
+/* TalkToTowner: the greeting and the store */
+bool StoreTalk(const IblisQuestEvent *pEvent)
+{
+	for (int i = 0; i < (int)(sizeof(kStores) / sizeof(kStores[0])); i++) {
+		if (!IsMonster(pEvent->szMonster, kStores[i].szTowner))
+			continue;
+		gpEngine->QuestTalkTaken();
+		if (!HasStoreBox())
+			return true;
+		Talk &t = TalkOf(pEvent->nPlayerId);
+		t.nStore = i;
+		TextMessage(kStores[i].nGreet);   /* TownerTalk */
+		ShowStore(i, -1);
+		return true;
+	}
+	return false;
+}
+
+/* STextEnter, STextESC */
+void StoreMenu(const IblisQuestEvent *pEvent)
+{
+	Talk &t = TalkOf(pEvent->nPlayerId);
+	if (t.nStore < 0 || !HasStoreBox())
+		return;
+	const Store &st = kStores[t.nStore];
+	const int nMenu = (int)pEvent->nUnitId, nRow = pEvent->nExit;
+	if (nMenu == st.nMenu) {
+		if (nRow == st.nTalkRow) {   /* S_SmithEnter's "Talk to Griswold": talker, stextshold, gossipstart ... */
+			QuestState tState;
+			if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+				memset(&tState, 0, sizeof(tState));
+			ShowTalk(t, tState);
+			return;
+		}
+		/* the goodbye row, Esc, and the stores not built yet */
+		gpEngine->QuestMenuClose();
+		t.nStore = -1;
+		return;
+	}
+	if (nMenu == MENU_GOSSIP + t.nStore) {
+		if (nRow < 0 || nRow == 22) {   /* "Back", Esc: the store again, its talk row chosen (stextlhold) */
+			ShowStore(t.nStore, st.nTalkRow);
+			return;
+		}
+		if (nRow == t.nGossipRow) {   /* S_TalkEnter's gossip: the same one while the seed holds */
+			TextMessage(st.nGossipFrom + SeededRandom(t.aSeed[t.nStore], st.nGossipTo - st.nGossipFrom + 1));
+			gpEngine->QuestMenuShow(nMenu, 0, nRow);   /* the menu stays under the text */
+			return;
+		}
+		if (nRow > 0 && nRow < 24 && t.aQuestRow[nRow] >= 0) {
+			TextMessage(t.aQuestRow[nRow]);
+			gpEngine->QuestMenuShow(nMenu, 0, nRow);
+			return;
+		}
+	}
+}
+
 void QuestEvent(const IblisQuestEvent *pEvent)
 {
 	if (pEvent->nSize < (int)(offsetof(IblisQuestEvent, nPlayerLevel) + sizeof(int)))
 		return;
 	if (pEvent->nEvent == IBLIS_QUEST_ENTER && pEvent->nPlayerId) {
+		if (pEvent->nLevelId == gpEngine->LevelIdByName("Darkening - Old Tristram"))
+			TalkSeeds(pEvent->nPlayerId);
 		TownWarps(pEvent);
 		return;
 	}
+	if (pEvent->nEvent == IBLIS_QUEST_MENU && pEvent->nPlayerId) {
+		StoreMenu(pEvent);
+		return;
+	}
+	if (pEvent->nEvent == IBLIS_QUEST_TALK && pEvent->nPlayerId && StoreTalk(pEvent))
+		return;
 	if (pEvent->nEvent == IBLIS_QUEST_JOIN && pEvent->nPlayerId) {
 		QuestState tJoined;
 		if (ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tJoined)) {
