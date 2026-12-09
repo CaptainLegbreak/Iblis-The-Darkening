@@ -550,7 +550,7 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 	    || IsMonster(pEvent->szMonster, "darkening:town_deadguy_slain"));
 	if (pEvent->nEvent == IBLIS_QUEST_KILL && pEvent->nPlayerId && IsMonster(pEvent->szMonster, "The Dark Lord")) {
 		/* monster.cpp M_DiabloDeath and DoEnding, single player: Diablo's quest done (and so Diablo killed in this
-		 * difficulty, pDiabloKillLevel), then the class's victory movie, Diabend, and the menu (Iblis-Engine 0166) */
+		 * difficulty, pDiabloKillLevel), then the class's victory movie, Diabend, and the menu (Iblis-Engine 0169) */
 		QuestState tState;
 		if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
 			return;

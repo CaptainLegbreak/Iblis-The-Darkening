@@ -856,12 +856,19 @@ def main():
                                  "questLogFontTable": "data\\darkening\\tables\\quest_log_font.txt",
                                  "questLogTitle": "darkening:ui:quests.DrawQuestLog.0",
                                  "questLogClose": "darkening:ui:quests.DrawQuestLog.1"}
-            # Diablo's ending (monster.cpp DoEnding): the class's victory movie, then Diabend (Iblis-Engine 0166);
-            # loopdend.smk, which Diablo loops under the Catacombs' music until a key, is left out
+            # Diablo's ending (monster.cpp DoEnding): the class's victory movie, then Diabend (Iblis-Engine 0169);
+            # loopdend.smk, which Diablo loops under the Catacombs' music until a key, is left out. With a "title",
+            # each is on the main menu's cinematics tab of the Darkening's own (Iblis-Engine's cinematicsTab), as are
+            # Diablo's and Hellfire's intros (the owner, 2026-12-09)
             gendata = "data\\global\\darkening\\media\\gendata\\"
-            manifest["cinematics"] = {"diablo-warrior": [gendata + "diabvic2.smk", gendata + "diabend.smk"],
-                                      "diablo-rogue": [gendata + "diabvic3.smk", gendata + "diabend.smk"],
-                                      "diablo-sorcerer": [gendata + "diabvic1.smk", gendata + "diabend.smk"]}
+            ui = "darkening:ui:cinematics."
+            manifest["cinematicsTab"] = ui + "tab"
+            manifest["cinematics"] = {
+                "diablo-intro": {"title": ui + "diablo", "movies": [gendata + "diablo1.smk"]},
+                "hellfire-intro": {"title": ui + "hellfire", "movies": [gendata + "hellfire.smk"]},
+                "diablo-warrior": {"title": ui + "warrior", "movies": [gendata + "diabvic2.smk", gendata + "diabend.smk"]},
+                "diablo-rogue": {"title": ui + "rogue", "movies": [gendata + "diabvic3.smk", gendata + "diabend.smk"]},
+                "diablo-sorcerer": {"title": ui + "sorcerer", "movies": [gendata + "diabvic1.smk", gendata + "diabend.smk"]}}
     if a.native:
         # Diablo I's dungeon generators (native/README.md): the places above name darkening.dungeon
         os.makedirs(os.path.join(a.out, "native"), exist_ok=True)

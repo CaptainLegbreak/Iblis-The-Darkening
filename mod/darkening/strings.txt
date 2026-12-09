@@ -1595,6 +1595,12 @@ darkening:ui:automap.DrawAutomapText.2	Level: %i	arrays/ui_strings.tsv
 darkening:ui:automap.DrawAutomapText.3	Level: Crypt %i	arrays/ui_strings.tsv
 darkening:ui:automap.DrawAutomapText.4	Level: Nest %i	arrays/ui_strings.tsv
 darkening:ui:automap.DrawAutomapText.5	Level: %i	arrays/ui_strings.tsv
+darkening:ui:cinematics.diablo	Diablo	the Darkening: the main menu's cinematics tab (2026-12-09)
+darkening:ui:cinematics.hellfire	Hellfire	the Darkening: the main menu's cinematics tab (2026-12-09)
+darkening:ui:cinematics.rogue	The Rogue's Victory	the Darkening: the main menu's cinematics tab (2026-12-09)
+darkening:ui:cinematics.sorcerer	The Sorcerer's Victory	the Darkening: the main menu's cinematics tab (2026-12-09)
+darkening:ui:cinematics.tab	Diablo	the Darkening: the main menu's cinematics tab (2026-12-09)
+darkening:ui:cinematics.warrior	The Warrior's Victory	the Darkening: the main menu's cinematics tab (2026-12-09)
 darkening:ui:control.CheckPanelInfo.0	Player friendly	arrays/ui_strings.tsv
 darkening:ui:control.CheckPanelInfo.1	Player attack	arrays/ui_strings.tsv
 darkening:ui:control.CheckPanelInfo.10	1 Scroll	arrays/ui_strings.tsv
