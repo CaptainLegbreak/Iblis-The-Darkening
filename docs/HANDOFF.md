@@ -71,8 +71,15 @@ rulings) and this file. Earlier handoffs are in this file's git history.
   stand where Diablo's SetMapMonsters puts them. Killing Lazarus marks the quest done (var1 7) and Diablo's active. Differences from
   Diablo: the way back is a red portal at 35,32 from the start (Diablo opens it when Lazarus dies, M_StartKill), the
   player comes in on it (Diablo: 35,36) and goes back onto the portal on level 15 (Diablo: one square off it,
-  `ReturnLvlX/Y`), and the portal back is named "Hell Level 3" (Diablo: "level 15"). Next: level 15's stairs to 16
-  opening once Lazarus is dead (Diablo's pentagram, DRLG_L4's), then Diablo's quest.
+  `ReturnLvlX/Y`), and the portal back is named "Hell Level 3" (Diablo: "level 15").
+- **Level 15's way down** (2026-12-09): level 15 is made with the pentagram closed (L4PENTA, Diablo's quest not active)
+  and its exit 1 on the open pentagram's piece 370 (InitL4Triggers), closed in the manifest. When Lazarus dies, and
+  whenever the player comes into level 15 or the lair after that, `darkening.quests` makes level 15 again for the
+  game's seed (`DarkeningOpenPentagram`), puts L4PENTA2's pieces on the pentagram's 32 squares (Iblis-Engine 0161,
+  `QuestLevelSquare`), and with Lazarus's quest done opens exit 1 to level 16 ("Down to Diablo" under the cursor, as
+  trigs.cpp). Differences from Diablo: Diablo makes level 15 again with the open pentagram when the player next comes
+  in; here the pentagram opens where the level stands, at once. A remote client would not see it (it draws the
+  engine's copy of the level). Next: Diablo's quest on level 16.
 - **Townsfolk** (2026-12-08; the owner's order: townsfolk before Lazarus, as Cain starts his quest): Old Tristram's
   people stand where InitTowners puts them (`darkening.town`): Griswold, Pepin, Ogden, Cain, Farnham, Adria,
   Gillian, Wirt, the three cows facing TownCowDir's ways, and Hellfire's Lester; Diablo's AnimOrder sequences are laid
@@ -117,6 +124,8 @@ rulings) and this file. Earlier handoffs are in this file's git history.
      picture. Diablo shows him through those pillars: their SOL has the see-through bit (8), and in the lair every
      square is transparency region 0, so all of them fade. Iblis-Engine doesn't fade Diablo I's walls yet ("Still to
      come on the layer: Diablo I's see-through walls", its docs/DARKENING.md D4).
+   - Every Darkening level shows Diablo II's "Entering Tristram" when the player comes in (seen 2026-12-09 on Hell 3
+     and Hell 4): the levels' rows have `EntryFile` A1L39, Diablo II's Tristram's. Diablo shows no such line.
    - Catacombs 3's grid differs when entered directly and when made beside Catacombs 4 ("quests here: Blind" only
      one way).
 3. **Diablo's objects** (docs/AUDIT.md 2.1): steps 1 to 3 done, and step 4's barrels, chests and sarcophagi (Diablo's
