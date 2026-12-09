@@ -5,8 +5,10 @@
  *   him when first talked to (TEXT_BUTCH9, Wound01), which puts the quest in the log; talked to again, the player says
  *   his own line (PS_WARR8 and the others' 8); the Butcher's death ends the quest with the player's line 80 (CheckQuestKill:
  *   done, whatever it was before; Diablo plays the line 30 ticks later, here at once). His "fresh meat" (USFX_CLEAVER) is
- *   his monsounds row's Init (tools/monster_pack.py). The Cleaver is his own drop (darkening.drop). Not yet: the
- *   townsman lying still as the "Slain Townsman" once he has spoken (TownDead).
+ *   his monsounds row's Init (tools/monster_pack.py). The Cleaver is his own drop (darkening.drop). Once the quest has
+ *   begun (TownDead: not QUEST_INIT, and in the log if active) the townsman lies still as the "Slain Townsman"
+ *   (darkening:town_deadguy_slain, swapped in for the game when the player joins it or the quest changes: Iblis-Engine
+ *   0140; in a game with several players, the first one's quest decides).
  *   Differences from Diablo: the townsman stays in town once the quest is done (Diablo leaves him out when town is
  *   made again: InitTowners), as the town's people are placed when the game makes the town, not per player.
  * - Diablo's town warps (not a quest in Diablo, but the same kind of per-character progress): Diablo's stairs up
@@ -156,6 +158,19 @@ const LogLine kLog[] = {
 	{ Q_BUTCHER, "darkening:ui:quests.global.6", "darkening:text:63", "darkening:wound01", 5 },   /* TEXT_BUTCH9 */
 };
 
+/* TownDead: the townsman is the Slain Townsman for the rest of the game once the Butcher's quest has begun */
+void TownDead(const QuestState &tState)
+{
+	const Quest &q = tState.aQuests[Q_BUTCHER];
+	if (q.nActive == QUEST_INIT || (q.nActive == QUEST_ACTIVE && !q.bLog))
+		return;
+	if (gpEngine->nSize < (int)(offsetof(IblisEngine, QuestMonsterSwap) + sizeof(void *)) || !gpEngine->QuestMonsterSwap)
+		return;
+	const int nTown = gpEngine->LevelIdByName("Darkening - Old Tristram");
+	if (nTown > 0)
+		gpEngine->QuestMonsterSwap(nTown, "darkening:town_deadguy", "darkening:town_deadguy_slain");
+}
+
 void SendLog(const QuestState &tState)
 {
 	if (gpEngine->nSize < (int)(offsetof(IblisEngine, QuestLogSet) + sizeof(void *)) || !gpEngine->QuestLogSet)
@@ -176,11 +191,14 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 	}
 	if (pEvent->nEvent == IBLIS_QUEST_JOIN && pEvent->nPlayerId) {
 		QuestState tJoined;
-		if (ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tJoined))
+		if (ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tJoined)) {
 			SendLog(tJoined);
+			TownDead(tJoined);
+		}
 		return;
 	}
-	const bool bTalk = pEvent->nEvent == IBLIS_QUEST_TALK && pEvent->nPlayerId && IsMonster(pEvent->szMonster, "darkening:town_deadguy");
+	const bool bTalk = pEvent->nEvent == IBLIS_QUEST_TALK && pEvent->nPlayerId && (IsMonster(pEvent->szMonster, "darkening:town_deadguy")
+	    || IsMonster(pEvent->szMonster, "darkening:town_deadguy_slain"));
 	const bool bKill = pEvent->nEvent == IBLIS_QUEST_KILL && IsMonster(pEvent->szMonster, "The Butcher");
 	if (!bTalk && !bKill)
 		return;
@@ -201,6 +219,7 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 	if (memcmp(&q, &tWas, sizeof(q))) {
 		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
 		SendLog(tState);
+		TownDead(tState);
 		char szLine[160];
 		snprintf(szLine, sizeof(szLine), "quests: %s (%s, level %d): the Butcher's quest now active %d, var1 %d, log %d", pEvent->szPlayerName,
 		    pEvent->szPlayerClass, pEvent->nPlayerLevel, q.nActive, q.nVar1, q.bLog);
