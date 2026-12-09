@@ -63,7 +63,8 @@ rulings) and this file. Earlier handoffs are in this file's git history.
    - the Hive's and the Crypt's ways in;
    - then the remaining quests, each checked against devilution and recorded in `docs/PLAYTHROUGH.md`.
 2. **Problems found** (docs/PLAYTHROUGH.md):
-   - The owner, 2026-12-08: square floor tiles show where classic Diablo shows none (which ones is being confirmed).
+   - Fixed 2026-12-08: the square floor tiles the owner saw (the light stepping at the squares' edges). Iblis-Engine
+     0137 blends each square's light from its corners (the owner's choice: keep Diablo II's lighting).
    - Catacombs 1 to 4 show flat blue-grey bands outside the walled rooms, where Diablo has solid rock.
    - Catacombs 3's grid differs when entered directly and when made beside Catacombs 4 ("quests here: Blind" only
      one way).
