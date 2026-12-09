@@ -31,6 +31,7 @@
 #include <ctype.h>
 #include <stddef.h>
 #include <stdlib.h>
+extern "C" __declspec(dllimport) unsigned long __stdcall GetTickCount(void);
 
 extern const IblisEngine *gpEngine;
 int DarkeningOpenPentagram(unsigned int nSeed, int aSquares[][4], int nMax);   // darkening_native.cpp
@@ -204,8 +205,7 @@ void SendLog(const QuestState &tState)
  * line for, "Gossip", "Back"), and Gossip shows one of his gossip texts, chosen as S_TalkEnter does from his _tSeed
  * (drawn when the player comes into town, as InitTownerInfo's GetRndSeed each time Diablo makes the town). So far
  * only talk: the buying, selling, repairing, recharging, identifying and Wirt's offer close the box (D9 next).
- * Differences from Diablo (Hellfire's healer heals as his menu opens; Diablo II's life is the engine's) are kept in
- * docs/HANDOFF.md. */
+ * Hellfire's healer heals as his menu opens (HealerHeals). Differences from Diablo are kept in docs/HANDOFF.md. */
 enum { MENU_SMITH = 1, MENU_HEALER, MENU_TAVERN, MENU_STORY, MENU_DRUNK, MENU_WITCH, MENU_BARMAID, MENU_BOY, MENU_GOSSIP = 100 };
 struct MenuRow {
 	int nRow;
@@ -347,6 +347,9 @@ struct Talk {
 	int aQuestRow[24];     /* the gossip menu's quest rows: the quest's text, -1 none */
 	int nGossipRow;
 	unsigned int aSeed[16];   /* each townsperson's _tSeed for this visit to town */
+	unsigned int nCowClicks;  /* CowSFX's sgdwCowClicks and sgnCowMsg, the player's */
+	int nCowMsg;
+	unsigned int dwCowUntil;  /* when the cow sound playing ends (effect_is_playing) */
 };
 Talk gaTalks[16];
 Talk &TalkOf(unsigned int nPlayerId)
@@ -422,6 +425,78 @@ void ShowTalk(Talk &t, const QuestState &tState)
 	gpEngine->QuestMenuShow(MENU_GOSSIP + t.nStore, 0, -1);
 }
 
+/* Hellfire's S_StartHealer: Pepin heals the player as his menu opens (IS_CAST8 when he was hurt); the life is the
+ * engine's ItemUser commands' (in a quest event since Iblis-Engine 0176; before it ItemUserLife answers 0) */
+void HealerHeals()
+{
+	if (!gpEngine->ItemUserLife || !gpEngine->ItemUserHeal)
+		return;
+	int nLife = 0, nMaxLife = 0, nMana = 0, nMaxMana = 0;
+	if (!gpEngine->ItemUserLife(&nLife, &nMaxLife, &nMana, &nMaxMana))
+		return;
+	if (nLife != nMaxLife)
+		gpEngine->QuestSound("darkening:cast8");
+	gpEngine->ItemUserHeal(nMaxLife, 0);
+	int nNow = nLife;
+	gpEngine->ItemUserLife(&nNow, &nMaxLife, &nMana, &nMaxMana);
+	char szLine[96];
+	snprintf(szLine, sizeof(szLine), "town: Pepin heals: life %d of %d, now %d", nLife, nMaxLife, nNow);
+	gpEngine->Log(szLine);
+}
+
+/* the length of one of the Darkening's sounds, from its .wav's header (bytes of data over bytes a second), in ms */
+unsigned int WavMillis(const char *szPath)
+{
+	unsigned int nSize = 0;
+	const unsigned char *p = (const unsigned char *)gpEngine->ReadFile(szPath, &nSize);
+	if (!p || nSize < 44 || memcmp(p, "RIFF", 4) || memcmp(p + 8, "WAVE", 4))
+		return 0;
+	unsigned int nRate = 0;
+	for (unsigned int q = 12; q + 8 <= nSize; ) {
+		const unsigned int nLen = p[q + 4] | (p[q + 5] << 8) | (p[q + 6] << 16) | ((unsigned int)p[q + 7] << 24);
+		if (!memcmp(p + q, "fmt ", 4) && q + 16 <= nSize)
+			nRate = p[q + 16] | (p[q + 17] << 8) | (p[q + 18] << 16) | ((unsigned int)p[q + 19] << 24);   /* bytes a second */
+		else if (!memcmp(p + q, "data", 4))
+			return nRate ? (unsigned int)((unsigned long long)nLen * 1000 / nRate) : 0;
+		q += 8 + nLen + (nLen & 1);
+	}
+	return 0;
+}
+
+/* towners.cpp CowSFX: a click on a cow plays its moo (TSFX_COW1, every fourth TSFX_COW2), but not while the last one
+ * plays; from the eighth click on, the player's own lines (snSFX: PS_WARR52, 49, 50 in turn) after a moo. Diablo plays
+ * them at the player; here to him. */
+void CowSFX(const IblisQuestEvent *pEvent)
+{
+	Talk &t = TalkOf(pEvent->nPlayerId);
+	const unsigned int dwNow = GetTickCount();
+	if (t.dwCowUntil && (int)(dwNow - t.dwCowUntil) < 0)
+		return;   /* effect_is_playing(CowPlaying) */
+	t.nCowClicks++;
+	char szFile[96];
+	const char *szSound;
+	if (t.nCowClicks >= 8) {
+		gpEngine->QuestSound("darkening:cow1");
+		t.nCowClicks = 4;
+		static const int kLines[3] = { 52, 49, 50 };
+		szSound = ClassSound(pEvent->szPlayerClass, kLines[t.nCowMsg]);
+		if (++t.nCowMsg >= 3)
+			t.nCowMsg = 0;
+		const char *szName = szSound + 10;   /* after "darkening:" */
+		const char *szDir = !strncmp(szName, "rogue", 5) ? "rogue" : !strncmp(szName, "mage", 4) ? "sorceror" : !strncmp(szName, "monk", 4) ? "monk" : "warrior";
+		snprintf(szFile, sizeof(szFile), "data\\global\\sfx\\darkening\\sfx\\%s\\%s.wav", szDir, szName);
+	} else {
+		szSound = t.nCowClicks == 4 ? "darkening:cow2" : "darkening:cow1";
+		snprintf(szFile, sizeof(szFile), "data\\global\\sfx\\darkening\\sfx\\towners\\%s.wav", szSound + 10);
+	}
+	gpEngine->QuestSound(szSound);
+	const unsigned int nMillis = WavMillis(szFile);
+	t.dwCowUntil = dwNow + (nMillis ? nMillis : 1);
+	char szLine[160];
+	snprintf(szLine, sizeof(szLine), "town: %s clicked a cow (%u clicks): %s, %u ms", pEvent->szPlayerName, t.nCowClicks, szSound, nMillis);
+	gpEngine->Log(szLine);
+}
+
 bool HasStoreBox()
 {
 	return gpEngine->nSize >= (int)(offsetof(IblisEngine, QuestMenuClose) + sizeof(void *)) && gpEngine->QuestMenuShow;
@@ -476,7 +551,11 @@ bool StoreTalk(const IblisQuestEvent *pEvent)
 			return true;
 		Talk &t = TalkOf(pEvent->nPlayerId);
 		t.nStore = i;
+		t.nCowClicks = 0;   /* TownerTalk: sgdwCowClicks, sgnCowMsg */
+		t.nCowMsg = 0;
 		TextMessage(kStores[i].nGreet);   /* TownerTalk */
+		if (kStores[i].nMenu == MENU_HEALER)
+			HealerHeals();
 		ShowStore(i, -1);
 		return true;
 	}
@@ -538,6 +617,11 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 	}
 	if (pEvent->nEvent == IBLIS_QUEST_TALK && pEvent->nPlayerId && StoreTalk(pEvent))
 		return;
+	if (pEvent->nEvent == IBLIS_QUEST_TALK && pEvent->nPlayerId && !strncmp(pEvent->szMonster, "darkening:town_cow", 18)) {
+		gpEngine->QuestTalkTaken();
+		CowSFX(pEvent);
+		return;
+	}
 	if (pEvent->nEvent == IBLIS_QUEST_JOIN && pEvent->nPlayerId) {
 		QuestState tJoined;
 		if (ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tJoined)) {
