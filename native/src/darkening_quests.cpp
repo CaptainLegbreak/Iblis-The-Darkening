@@ -33,6 +33,7 @@
 #include <stdlib.h>
 
 extern const IblisEngine *gpEngine;
+int DarkeningOpenPentagram(unsigned int nSeed, int aSquares[][4], int nMax);   // darkening_native.cpp
 
 namespace {
 
@@ -54,6 +55,7 @@ struct QuestState {
 	unsigned int nTownWarps; /* Diablo's pTownWarps: 1 Catacombs, 2 Caves, 4 Hell */
 	Quest aQuests[24];       /* by Diablo's quest id */
 };
+void OpenPentagram(const IblisQuestEvent *pEvent, const QuestState &tState);
 
 /* the warps: the dungeon level's levels.txt Name (its exit 2 leads up to town) and the town's exit */
 struct TownWarp {
@@ -558,6 +560,7 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		tState.aQuests[Q_DIABLO].nActive = QUEST_ACTIVE;
 		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
 		SendLog(tState);
+		OpenPentagram(pEvent, tState);
 		gpEngine->QuestSound(ClassSound(pEvent->szPlayerClass, 83));   /* PS_WARR83 */
 		char szLine[160];
 		snprintf(szLine, sizeof(szLine), "quests: %s killed Lazarus: Archbishop Lazarus done, var1 7; Diablo active", pEvent->szPlayerName);
@@ -596,6 +599,27 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 	}
 }
 
+/* level 15's pentagram (DRLG_L4: L4PENTA2 instead of L4PENTA once Diablo's quest is active) and its way down to 16
+ * (InitL4Triggers: the open pentagram's piece 370, once Lazarus's quest is done). Diablo makes level 15 again with it
+ * when the player next comes in; here the level is the game's, so its squares change where it stands (Iblis-Engine
+ * 0159), when Lazarus dies and whenever the player comes into level 15 or the lair (a game made later has it closed). */
+void OpenPentagram(const IblisQuestEvent *pEvent, const QuestState &tState)
+{
+	if (tState.aQuests[Q_DIABLO].nActive == QUEST_INIT)
+		return;
+	if (pEvent->nSize < (int)(offsetof(IblisQuestEvent, nGameSeed) + sizeof(unsigned int))
+	    || gpEngine->nSize < (int)(offsetof(IblisEngine, QuestLevelSquare) + sizeof(void *)))
+		return;
+	const int nHell3 = gpEngine->LevelIdByName("Darkening - Hell 3");
+	const int nHell4 = gpEngine->LevelIdByName("Darkening - Hell 4");
+	int aSquares[64][4];
+	const int nSquares = nHell3 > 0 ? DarkeningOpenPentagram(pEvent->nGameSeed, aSquares, 64) : 0;
+	for (int i = 0; i < nSquares; i++)
+		gpEngine->QuestLevelSquare(nHell3, aSquares[i][0], aSquares[i][1], aSquares[i][2], aSquares[i][3]);
+	if (nHell4 > 0 && tState.aQuests[Q_BETRAYER].nActive == QUEST_DONE)
+		gpEngine->ExitSet(nHell3, 1, nHell4);
+}
+
 /* quests.cpp CheckQuests, single player: on level 15, with Lazarus's quest active or done and its var1 2 or more
  * (Cain has had the staff), the red portal to his lair (level 15's exit 3, the lair's exit 0) */
 void BetrayerPortal(const IblisQuestEvent *pEvent)
@@ -608,6 +632,8 @@ void BetrayerPortal(const IblisQuestEvent *pEvent)
 	const int nLair = gpEngine->LevelIdByName("Darkening - Lazarus' Lair");
 	if (nHell3 > 0 && nLair > 0 && q.nVar1 >= 2 && (q.nActive == QUEST_ACTIVE || q.nActive == QUEST_DONE))
 		gpEngine->ExitSet(nHell3, 3, nLair);
+	if (pEvent->nLevelId == nHell3 || pEvent->nLevelId == nLair)
+		OpenPentagram(pEvent, tState);
 }
 
 void TownWarps(const IblisQuestEvent *pEvent)

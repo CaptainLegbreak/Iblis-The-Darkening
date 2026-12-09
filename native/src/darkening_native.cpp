@@ -369,6 +369,70 @@ static bool IsDoorPiece(int nLevelType, int nPiece)
 	return false;
 }
 
+/* level 15's pentagram as DRLG_L4 makes it with Diablo's quest active, from the level just made with it closed: L4PENTA2
+ * goes where L4PENTA went (the same squares and draws, other megatiles), each megatile's four pieces as DRLG_L4Pass3
+ * lays them. The squares whose pieces change (x, y, pillar, SOL), and the square of piece 370, Diablo's way down
+ * (InitL4Triggers, once Lazarus's quest is done). Returns the count. */
+static int PentagramSquares(int aSquares[][4], int nMax, int *pnDownX, int *pnDownY)
+{
+	static const BYTE kClosed[9] = { 98, 100, 103, 99, 102, 105, 101, 104, 106 };   /* L4PENTA's inner 3 x 3 */
+	static const BYTE kOpen[9] = { 107, 109, 112, 108, 111, 114, 110, 113, 115 };  /* L4PENTA2's */
+	*pnDownX = *pnDownY = -1;
+	if (setlevel || currlevel != 15 || !pMegaTiles)
+		return 0;
+	char szName[64];
+	DWORD nSol = 0;
+	BYTE *pSol = LoadFileInMem(TilesetFile(15, "SOL", szName, sizeof(szName)), &nSol);
+	int n = 0;
+	for (int j = 0; j < DMAXY; j++) {
+		for (int i = 0; i < DMAXX; i++) {
+			int k = 0;
+			while (k < 9 && dungeon[i][j] != kClosed[k])
+				k++;
+			if (k == 9)
+				continue;
+			const int lv = kOpen[k] - 1;
+			for (int q = 0; q < 4; q++) {
+				const int nPiece = *((WORD *)&pMegaTiles[lv * 8] + q) + 1;
+				const int x = 2 * i + 16 + (q & 1), y = 2 * j + 16 + (q >> 1);
+				if (nPiece == 370 && *pnDownX < 0) {
+					*pnDownX = x;
+					*pnDownY = y;
+				}
+				if (nPiece == dPiece[x][y] || n >= nMax)
+					continue;
+				aSquares[n][0] = x;
+				aSquares[n][1] = y;
+				aSquares[n][2] = nPiece - 1;
+				aSquares[n][3] = pSol && (DWORD)nPiece <= nSol ? pSol[nPiece - 1] : 0;
+				n++;
+			}
+		}
+	}
+	if (pSol)
+		mem_free_dbg(pSol);
+	return n;
+}
+
+/* For darkening.quests (darkening_quests.cpp): dungeon level 15's open pentagram for the game seed nSeed, the level
+ * made again here (Diablo's globals are this level's afterwards, not the AI's). Returns the count of squares. */
+int DarkeningOpenPentagram(unsigned int nSeed, int aSquares[][4], int nMax)
+{
+	gtAi.nLevelId = -1;
+	int nDownX, nDownY;
+	try {
+		gbMaxPlayers = 1;
+		SetRndSeed((int)nSeed);
+		for (int i = 0; i < NUMLEVELS; i++)
+			glSeedTbl[i] = GetRndSeed();
+		InitQuests();
+		DarkeningCreateLevel(15);
+	} catch (const Fatal &) {
+		return 0;
+	}
+	return PentagramSquares(aSquares, nMax, &nDownX, &nDownY);
+}
+
 static int Dungeon(IblisLevelRequest *pRequest)
 {
 	gtAi.nLevelId = -1;
@@ -441,6 +505,21 @@ static int Dungeon(IblisLevelRequest *pRequest)
 			tExit.nExit = 3;
 			tExit.nX = 2 * quests[Q_BETRAYER]._qtx + 16;
 			tExit.nY = 2 * quests[Q_BETRAYER]._qty + 16;
+		}
+		/* level 15's way down, the open pentagram's piece 370 (InitL4Triggers): its exit 1, closed until
+		 * darkening.quests opens the pentagram when Lazarus is dead */
+		if (!setlevel && currlevel == 15 && pRequest->nExits < IBLIS_LEVEL_EXITS) {
+			int aSquares[64][4], nDownX, nDownY;
+			const int nSquares = PentagramSquares(aSquares, 64, &nDownX, &nDownY);
+			if (nDownX >= 0) {
+				IblisLevelExit &tExit = pRequest->aExits[pRequest->nExits++];
+				tExit.nExit = 1;
+				tExit.nX = nDownX;
+				tExit.nY = nDownY;
+			}
+			char szLine[128];
+			snprintf(szLine, sizeof(szLine), "  the pentagram: %d squares to open, the way down at %d,%d", nSquares, nDownX, nDownY);
+			gpEngine->Log(szLine);
 		}
 		if (setlevel && setlvlnum == SL_VILEBETRAYER && pRequest->nExits < IBLIS_LEVEL_EXITS) {
 			IblisLevelExit &tExit = pRequest->aExits[pRequest->nExits++];

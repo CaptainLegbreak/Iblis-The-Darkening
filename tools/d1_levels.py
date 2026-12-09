@@ -328,6 +328,9 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places):
             exits = [{"to": up}, {"to": down}, {"to": "Darkening - Old Tristram" if level in (17, 21) else None}]
             stair_labels(tileset, level, exits)
             if level == 15:
+                # exit 1, the way down to Diablo on the open pentagram: closed until darkening.quests opens the
+                # pentagram, once Lazarus is dead (native/src/darkening_quests.cpp OpenPentagram)
+                exits[1]["to"] = None
                 # exit 3: the red portal to Lazarus's lair, at the quest's square (CheckQuests), opened by
                 # darkening.quests once Cain has the staff
                 exits.append({"to": None, "as": "portal"})
