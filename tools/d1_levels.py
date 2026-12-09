@@ -71,6 +71,71 @@ TOWN_STAIRS = [25, 29]
 # Old Tristram's town warps to dungeon levels 5, 9 and 13 (InitTownTriggers: 49,21; 17,69; 41,80), the town's exits 1
 # to 3: closed here, opened by darkening.quests (native/src/darkening_quests.cpp) as Diablo's pTownWarps opens them
 TOWN_WARPS = [[49, 21], [17, 69], [41, 80]]
+# Each exit's name under the cursor (engine/patches/0142), as Devilution's trigs.cpp ForceTownTrig and ForceL1Trig to
+# ForceL4Trig give it: the dPiece numbers its lists name (the engine counts pillars from 0, one less), its text's key
+# and %i, how far east it looks (ForceL3Trig's caves and nest stairs down: two more squares) and how near the exit's
+# square (Diablo's dx < 4 && dy < 4, for the ways up that look alike).
+TRIG = "darkening:ui:trigs."
+
+
+def pieces(*lists):
+    return sorted({p - 1 for l in lists for p in l})
+
+
+TOWN_DOWN = [716, 715, 719, 720, 721, 723, 724, 725, 726, 727]
+TOWN_WARP_PIECES = [[1171, 1172, 1173, 1174, 1175, 1176, 1177, 1178, 1179, 1181, 1183, 1185],
+                    list(range(1199, 1221)), list(range(1240, 1256))]
+TOWN_WARP_LABELS = ["ForceTownTrig.3", "ForceTownTrig.4", "ForceTownTrig.5"]   # catacombs, caves, hell
+# per tileset: (up, down, up to town) pieces, and the levels whose way up to town is open in Diablo
+STAIR_PIECES = {
+    "l1": ([127, 129, 130, 131, 132, 133, 135, 137, 138, 139, 140], [106, 107, 108, 109, 110, 112, 114, 115, 118], []),
+    "l2": ([266, 267], [269, 270, 271, 272], [558, 559]),
+    "l3": (list(range(170, 184)), list(range(162, 170)), list(range(548, 561))),
+    "l4": ([82, 83, 90], [120, 130, 131, 132, 133], [421, 422, 429]),
+    "l6": (list(range(65, 79)), list(range(57, 65)), list(range(79, 93))),   # Hellfire's Hive (the "Nest")
+    "l5": ([149, 150, 151, 152, 153, 154, 155, 157, 158, 159], [125, 126, 129, 131, 132, 135, 136, 140, 142],
+           [172, 173, 174, 175, 176, 177, 178, 179, 184]),   # Hellfire's Crypt
+}
+L4_PENTA = list(range(353, 385))   # level 15's way down to Diablo
+
+
+def stair_labels(tileset, level, exits):
+    """Fills a dungeon level's exits (up, down, up to town) with their names and pieces, as Diablo's trigs.cpp."""
+    up, down, town = STAIR_PIECES[tileset]
+    if tileset == "l1":
+        exits[0].update(label=TRIG + ("ForceL1Trig.1" if level == 1 else "ForceL1Trig.0"), labelValue=level - 1)
+        exits[1].update(label=TRIG + "ForceL1Trig.2", labelValue=level + 1)
+    elif tileset == "l2":
+        exits[0].update(label=TRIG + "ForceL2Trig.0", labelValue=level - 1, near=4)
+        exits[1].update(label=TRIG + "ForceL2Trig.1", labelValue=level + 1)
+        exits[2].update(label=TRIG + "ForceL2Trig.2", near=4)
+    elif tileset == "l3":
+        exits[0].update(label=TRIG + "ForceL3Trig.0", labelValue=level - 1)
+        exits[1].update(label=TRIG + "ForceL3Trig.1", labelValue=level + 1, reach=2)
+        exits[2].update(label=TRIG + "ForceL3Trig.4", near=4)
+    elif tileset == "l4":
+        exits[0].update(label=TRIG + "ForceL4Trig.0", labelValue=level - 1)
+        if level == 15:
+            exits[1].update(label=TRIG + "ForceL4Trig.3")
+            down = L4_PENTA
+        else:
+            exits[1].update(label=TRIG + "ForceL4Trig.1", labelValue=level + 1)
+        exits[2].update(label=TRIG + "ForceL4Trig.2", near=4)
+    elif tileset == "l6":
+        exits[0].update(label=TRIG + "ForceL3Trig.2", labelValue=level - 17)
+        exits[1].update(label=TRIG + "ForceL3Trig.3", labelValue=level - 15, reach=2)
+        exits[2].update(label=TRIG + "ForceL3Trig.5", near=4)
+    elif tileset == "l5":
+        exits[0].update(label=TRIG + "ForceL1Trig.3", labelValue=level - 21)
+        exits[1].update(label=TRIG + "ForceL1Trig.5", labelValue=level - 19)
+        exits[2].update(label=TRIG + "ForceL1Trig.6", near=4)
+    for exit_, lst in zip(exits, (up, down, town)):
+        if "label" in exit_:
+            exit_["pieces"] = pieces(lst)
+    if not town:
+        exits[2].pop("label", None)
+
+
 LEVEL_FIELDS.update({"Vis%d" % i: 0 for i in range(8)})
 LEVEL_FIELDS.update({"Warp%d" % i: -1 for i in range(8)})
 LEVEL_FIELDS.update({"ObjGrp%d" % i: 0 for i in range(8)})
@@ -209,7 +274,10 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places):
     write_ds1(os.path.join(out, "data", "global", "tiles", "darkening", "dungeon.ds1"), tiles, tiles)
     names = dungeon_names()
     town = next(p for p in places if p["level"] == "Darkening - Old Tristram")
-    town["exits"] = [{"to": names[0][0], "at": TOWN_STAIRS}] + [{"to": None, "at": at} for at in TOWN_WARPS]
+    town["exits"] = ([{"to": names[0][0], "at": TOWN_STAIRS, "label": TRIG + "ForceTownTrig.2",
+                       "pieces": pieces(TOWN_DOWN)}]
+                     + [{"to": None, "at": at, "label": TRIG + label, "pieces": pieces(lst)}
+                        for at, label, lst in zip(TOWN_WARPS, TOWN_WARP_LABELS, TOWN_WARP_PIECES)])
     town["populate"] = "darkening.town"   # its people (native/src/darkening_quests.cpp PlaceTown)
     for n, (row_name, shown, (name, tileset, pal, cycle, param)) in enumerate(names):
         if tileset not in done:
@@ -238,6 +306,7 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places):
         # exit 2, the way up to town of levels 5, 9 and 13 (and the Hive's and Crypt's first): closed here;
         # darkening.quests opens 5's, 9's and 13's with the town's warp (native/src/darkening_quests.cpp)
         exits = [{"to": up}, {"to": down}, {"to": None}]
+        stair_labels(tileset, level, exits)
         place = {"level": row_name, "town": False, "populate": "darkening.monsters",
                  "d1": {"generate": "darkening.dungeon", "param": param,
                         "palette": "data\\global\\darkening\\levels\\%s" % pal_name, "cycle": cycle,
