@@ -147,6 +147,8 @@ rulings) and this file. Earlier handoffs are in this file's git history.
      through.
    - Every Darkening level shows Diablo II's "Entering Tristram" when the player comes in (seen 2026-12-09 on Hell 3
      and Hell 4): the levels' rows have `EntryFile` A1L39, Diablo II's Tristram's. Diablo shows no such line.
+     Fixed 2026-12-09: the rows name no `EntryFile` (`tools/d1_levels.py`), so the engine draws none. Seen on the
+     stairs from Cathedral 1 to 2: no picture, where the old rows put "Entering Tristram" up for two seconds.
    - Catacombs 3's grid differs when entered directly and when made beside Catacombs 4 ("quests here: Blind" only
      one way).
 3. **Diablo's objects** (docs/AUDIT.md 2.1): steps 1 to 3 done, and step 4's barrels, chests and sarcophagi (Diablo's
