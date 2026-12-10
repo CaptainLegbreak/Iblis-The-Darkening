@@ -194,6 +194,11 @@ rulings) and this file. Earlier handoffs are in this file's git history.
    - Running in Old Tristram showed Diablo's dungeon walk (the owner, 2026-12-09: in a town the player uses his town
      walk). Diablo has no run; Diablo II's RN is drawn with the dungeon walk. Since 2026-12-10 the classes say
      `"townWalk": true` (`tools/engine_pack.py`; Iblis-Engine 0308): in a town a run is the town walk (TW).
+   - The player didn't show his weapon (the owner, 2026-12-09): every Darkening weapon row had no `component`, and
+     Diablo II takes the weapon class only from an item drawn in a hand (5 or 6; D2Common
+     COMPOSIT_GetWeaponClassCode), so a Warrior with a short sword and buckler was drawn with empty hands (`lis...hth`).
+     Fixed 2026-12-10: `tools/engine_pack.py` gives weapons 5, bows 6, as Diablo II's own rows. Seen in Cathedral 1:
+     the Warrior's files are now `lis...1hs`, his sword drawn.
    - Found buying Griswold's premium items (2026-12-09), not fixed yet:
      - Diablo II gives the bases things Diablo's don't have: every staff a staff skill (a Garnet War Staff had "+2 to
        Inferno (Sorceress Only)") and the staves' and maces' +50% damage to undead; the Short Bow shows "Two-Hand

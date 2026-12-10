@@ -560,6 +560,11 @@ def main():
             for r in rows:
                 wc = irules["weapon_class"].get(r[head.index("type")], "")
                 r[head.index("wclass")] = r[head.index("2handedwclass")] = wc
+                # the hand it is drawn in, as Diablo II's own weapons give it (bows the left, 6; the rest the right,
+                # 5): the weapon class comes only from an item with one (D2Common COMPOSIT_GetWeaponClassCode), so
+                # without it every weapon was drawn as empty hands (the owner, 2026-12-09)
+                if "component" in head and not r[head.index("component")]:
+                    r[head.index("component")] = "6" if wc == "bow" else "5"
         if sprites and table == "armor":
             # the body armour's weight picks the light, medium or heavy set
             dh, drows = read(os.path.join(excel, "armor.darkening.txt"))
