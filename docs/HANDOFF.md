@@ -179,6 +179,11 @@ rulings) and this file. Earlier handoffs are in this file's git history.
      invheight) and the pack gives them Diablo II's nearest colours (`tools/engine_pack.py`). Thirteen uniques' own
      pictures are bigger than their base's squares (Spinecutter's is 2 squares wide on a 1-wide Long Sword) and spill
      over the next square, as Diablo II's slot is the base's.
+   - The Cathedral wasn't dark (the owner, 2026-12-09): the dungeon levels' rows gave no colour (Red, Green, Blue 0),
+     so Diablo II lit them with the act's outdoor light (D2Client SCMD_GetRoomLight). Fixed the same day: they give
+     white at intensity 0, as Diablo II's own inside levels do (`tools/d1_levels.py`), so only the lights show (the
+     player's radius, torches, missiles). Seen in Cathedral 1 at 1920 x 1080: black beyond the player's light. Not
+     compared yet: the light's radius against Diablo's 10 squares.
    - Found buying Griswold's premium items (2026-12-09), not fixed yet:
      - Diablo II gives the bases things Diablo's don't have: every staff a staff skill (a Garnet War Staff had "+2 to
        Inferno (Sorceress Only)") and the staves' and maces' +50% damage to undead; the Short Bow shows "Two-Hand

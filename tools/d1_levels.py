@@ -52,6 +52,11 @@ LEVEL_FIELDS = {
     "MonLvl2": 1, "MonLvl3": 1, "MonLvl1Ex": 1, "MonLvl2Ex": 1, "MonLvl3Ex": 1, "NumMon": 0, "Themes": 0,
     "SoundEnv": 3, "Waypoint": 255,
 }
+# Diablo's dungeons are dark but for the lights in them (the player's radius, torches, missiles). A level row with
+# no colour (Red, Green and Blue 0) takes the act's outdoor light (D2Client SCMD_GetRoomLight), which lit them like
+# Old Tristram's day (the owner, 2026-12-09); Diablo II's own inside levels give white at intensity 0, which leaves
+# only the lights, so these rows do the same.
+DARK = {"Intensity": 0, "Red": 255, "Green": 255, "Blue": 255}
 # No EntryFile: Diablo shows no "Entering ..." picture when the player comes into a level, so these rows name none and
 # the engine draws none (Iblis-Engine 0015: a level whose title picture can't be read shows nothing). They named
 # Diablo II's Tristram's (A1L39) until 2026-12-09, so every level read "Entering Tristram".
@@ -245,7 +250,7 @@ def main(levels, out, d2_pal, leave_out=()):
                     "SizeY": tiles_h, "SizeX(N)": tiles_w, "SizeY(N)": tiles_h, "SizeX(H)": tiles_w,
                     "SizeY(H)": tiles_h, "LevelName": shown, "LevelWarp": shown, "IsInside": int(inside),
                     # no rain under a roof: Diablo has no weather, and Diablo II rains only outdoors (owner, 2026-12-08)
-                    "Rain": 0 if inside else 1})
+                    "Rain": 0 if inside else 1, **(DARK if inside else {})})
         level_rows.append(row)
         preset_rows.append({"Name": row_name, "Def": "", "LevelId": row_name, "Populate": 0, "Logicals": 0,
                             "Outdoors": 1, "Animate": 0, "KillEdge": 0, "FillBlanks": 0, "SizeX": 0, "SizeY": 0,
@@ -309,7 +314,7 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places):
         row = dict(LEVEL_FIELDS)
         row.update({"Name": row_name, "Id": "", **place_offset(len(level_rows)), "SizeX": tiles,
                     "SizeY": tiles, "SizeX(N)": tiles, "SizeY(N)": tiles, "SizeX(H)": tiles, "SizeY(H)": tiles,
-                    "LevelName": shown, "LevelWarp": shown, "IsInside": 1, "Rain": 0})
+                    "LevelName": shown, "LevelWarp": shown, "IsInside": 1, "Rain": 0, **DARK})
         level_rows.append(row)
         preset_rows.append({"Name": row_name, "Def": "", "LevelId": row_name, "Populate": 0, "Logicals": 0,
                             "Outdoors": 1, "Animate": 0, "KillEdge": 0, "FillBlanks": 0, "SizeX": 0, "SizeY": 0,
