@@ -719,6 +719,56 @@ static int Grow(int x, int sl)   /* Diablo's eighth more for each spell level, r
 	return x;
 }
 
+/* Diablo's random number generator (devilution engine.cpp GetRndSeed and random_): the seed's next step, its absolute
+ * value, the top half for a small range. */
+static int D1Random(unsigned int &nSeed, int v)
+{
+	if (v <= 0)
+		return 0;
+	nSeed = 0x015A4E35u * nSeed + 1;
+	int s = (int)nSeed;
+	if (s < 0 && s != (int)0x80000000)
+		s = -s;
+	if (v < 0xFFFF)
+		return (s >> 16) % v;
+	return s % v;
+}
+
+/* one missile's damage, rolled as Diablo rolls it (Iblis-Engine 0314: the server asks once a missile); -1 for a spell
+ * with no roll here */
+static int SpellRoll(const std::string &sName, int clvl, int sl, int mag, unsigned int nSeed)
+{
+	if (sName == "firebolt")
+		return D1Random(nSeed, 10) + (mag >> 3) + sl + 1;
+	if (sName == "fireball" || sName == "elemental" || sName == "immolation") {
+		int d = D1Random(nSeed, 10);
+		d = 2 * (clvl + d + D1Random(nSeed, 10)) + 4;
+		return Grow(d, sl);
+	}
+	if (sName == "holy bolt")
+		return D1Random(nSeed, 10) + clvl + 9;
+	if (sName == "charged bolt")
+		return D1Random(nSeed, mag >> 2) + 1;
+	if (sName == "lightning" || sName == "chain lightning") {
+		int d = D1Random(nSeed, 2);
+		return d + D1Random(nSeed, clvl) + 2;
+	}
+	if (sName == "nova") {
+		int d = 0;
+		for (int k = 0; k < 5; ++k)
+			d += D1Random(nSeed, 6);
+		return Grow((d + clvl + 5) >> 1, sl);
+	}
+	if (sName == "flash") {
+		int d = 0;
+		for (int k = 0; k <= clvl; ++k)
+			d += D1Random(nSeed, 20) + 1;
+		d = Grow(d, sl);
+		return d + (d >> 1);
+	}
+	return -1;
+}
+
 static int SpellDamage(IblisSkillDamage *pDamage)
 {
 	std::string sName = pDamage->szSkill ? pDamage->szSkill : "";
@@ -765,6 +815,13 @@ static int SpellDamage(IblisSkillDamage *pDamage)
 	}
 	pDamage->nMin = (lo > 0 ? lo : 0) << 8;
 	pDamage->nMax = (hi > lo ? hi : lo) << 8;
+	/* one missile's damage, Diablo's dice from Diablo's generator (Iblis-Engine 0314) */
+	if (pDamage->nSize >= (int)sizeof(IblisSkillDamage) && pDamage->bRoll) {
+		/* Nova and Flash roll once a cast (AddNova, AddFlash), each spark, bolt or ball of the others its own */
+		const int d = SpellRoll(sName, clvl, sl, mag, sName == "nova" || sName == "flash" ? pDamage->nCastSeed : pDamage->nRollSeed);
+		if (d >= 0)
+			pDamage->nMin = pDamage->nMax = d << 8;
+	}
 	return 1;
 }
 
