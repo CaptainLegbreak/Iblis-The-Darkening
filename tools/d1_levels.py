@@ -346,7 +346,9 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places):
                 # darkening.quests once Cain has the staff
                 exits.append({"to": None, "as": "portal"})
         place = {"level": row_name, "town": False, "populate": "darkening.monsters",
-                 "d1": {"generate": "darkening.dungeon", "param": param,
+                 # Diablo's own map in place of Diablo II's automap (native/src/darkening_native.cpp Automap;
+                 # Iblis-Engine 0309)
+                 "d1": {"generate": "darkening.dungeon", "param": param, "automap": "darkening.automap",
                         "palette": "data\\global\\darkening\\levels\\%s" % pal_name, "cycle": cycle,
                         "floors": "data\\global\\darkening\\tiles\\%s_floor" % tileset,
                         "pillars": "data\\global\\darkening\\tiles\\%s_upper" % tileset},

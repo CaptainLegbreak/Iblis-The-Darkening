@@ -161,7 +161,7 @@ void mem_free_dbg(void *p)
 	free(p);
 }
 
-/* Diablo I's file names, read from the Darkening's converted files: a tileset's TIL and SOL as converted
+/* Diablo I's file names, read from the Darkening's converted files: a tileset's TIL, SOL and AMP as converted
  * (data/global/darkening/art/levels/<tileset>/), its DUN layouts as tools/d1_duns.py rebuilds them from the level
  * JSON (data/global/darkening/levels/dun/<tileset>/<name>.dun). */
 BYTE *LoadFileInMem(const char *pszName, DWORD *pdwFileLen)
@@ -176,7 +176,7 @@ BYTE *LoadFileInMem(const char *pszName, DWORD *pdwFileLen)
 		sFolder.resize(sFolder.size() - 4);   // l1data -> l1, towndata -> town
 	const bool bDun = sFile.size() > 4 && sFile.compare(sFile.size() - 4, 4, ".dun") == 0;
 	const std::string sExt = sFile.size() > 4 ? sFile.substr(sFile.size() - 4) : std::string();
-	if (sExt != ".dun" && sExt != ".til" && sExt != ".sol") {
+	if (sExt != ".dun" && sExt != ".til" && sExt != ".sol" && sExt != ".amp") {
 		/* a monster's graphics or colours (InitMonsterGFX, InitMonsterTRN): drawn by the engine, not here; the monster
 		 * code only takes pointers into them, so an empty buffer stands in */
 		const DWORD nEmpty = 0x10000;
@@ -323,6 +323,7 @@ static int RegisterDiablo(const char *szKind, const char *szName, void *pfn)
 		gpfnDiabloThink = (IblisMonsterAiFn)pfn;
 	else if (strcmp(szKind, "object.operate") == 0)
 		gpfnDiabloUseObject = (IblisObjectOperateFn)pfn;
+
 	return 1;
 }
 static int LoadDiablo()
@@ -500,6 +501,14 @@ static int Dungeon(IblisLevelRequest *pRequest)
 		}
 		mem_free_dbg(pSol);
 		pSol = NULL;
+		/* the megatiles, for the automap (engine 0309; an older engine's request has none) */
+		if (pRequest->nSize >= (int)(offsetof(IblisLevelRequest, nMegaHeight) + sizeof(pRequest->nMegaHeight)) && pRequest->pMegatiles) {
+			for (int x = 0; x < DMAXX; x++)
+				for (int y = 0; y < DMAXY; y++)
+					pRequest->pMegatiles[x * DMAXY + y] = dungeon[x][y];
+			pRequest->nMegaWidth = DMAXX;
+			pRequest->nMegaHeight = DMAXY;
+		}
 		/* the stairs, the first of each kind */
 		pRequest->nExits = 0;
 		static const int kExitMessages[3] = { WM_DIABPREVLVL, WM_DIABNEXTLVL, WM_DIABTWARPUP };
@@ -2330,6 +2339,341 @@ static int UseObject(const IblisObjectOperate *pOperate)
 	return 1;
 }
 
+/* ---- the automap (Iblis-Engine 0309, "automap.draw"): Diablo's map in place of Diablo II's ----
+ * Devilution's automap.cpp (DrawAutomapTile, DrawAutomapPlr, GetAutomapType, SetAutomapView, the drawing loop's
+ * placement) and lighting.cpp's DoVision, run on the level as the engine keeps it (its pieces and SOL, and the
+ * megatiles Dungeon gave it). It runs on the client's thread, so it reads nothing this library's level code keeps,
+ * which the server's thread may be changing. Each level keeps its own explored squares for the game; Diablo saves them
+ * with the level, which the Darkening doesn't yet. See ../CHANGES.md. */
+#define MAPFLAG_TYPE 0x000F
+#define MAPFLAG_VERTDOOR 0x01
+#define MAPFLAG_HORZDOOR 0x02
+#define MAPFLAG_VERTARCH 0x04
+#define MAPFLAG_HORZARCH 0x08
+#define MAPFLAG_VERTGRATE 0x10
+#define MAPFLAG_HORZGRATE 0x20
+#define MAPFLAG_DIRT 0x40
+#define MAPFLAG_STAIRS 0x80
+#define AM_COLOR_PLAYER (PAL8_ORANGE + 1)
+#define AM_COLOR_BRIGHT PAL8_YELLOW
+#define AM_COLOR_DIM (PAL16_YELLOW + 8)
+extern BYTE RadiusAdj[23];   // lighting_vision.cpp
+
+struct AutomapLevel {
+	WORD aType[512];               // automaptype, from the tileset's AMP
+	BYTE aView[DMAXX][DMAXY];      // automapview
+};
+static std::map<unsigned long long, AutomapLevel> &AutomapLevels()
+{
+	static std::map<unsigned long long, AutomapLevel> aLevels;
+	return aLevels;
+}
+struct AutomapDraw {
+	const IblisAutomap *pMap;
+	AutomapLevel *pAm;
+	int nLine64, nLine32, nLine16, nLine8, nLine4;
+};
+
+static WORD AmType(const AutomapDraw &d, int x, int y, BOOL view)
+{
+	WORD rv, flags;
+	if (view && x == -1 && y >= 0 && y < DMAXY && d.pAm->aView[0][y])
+		return (AmType(d, 0, y, FALSE) & (MAPFLAG_DIRT << 8)) ? 0 : MAPFLAG_DIRT << 8;
+	if (view && y == -1 && x >= 0 && x < DMAXY && d.pAm->aView[x][0])
+		return (AmType(d, x, 0, FALSE) & (MAPFLAG_DIRT << 8)) ? 0 : MAPFLAG_DIRT << 8;
+	if (x < 0 || x >= DMAXX || y < 0 || y >= DMAXX)
+		return 0;
+	if (!d.pAm->aView[x][y] && view)
+		return 0;
+	if (x >= d.pMap->nMegaWidth || y >= d.pMap->nMegaHeight)
+		return 0;
+	rv = d.pAm->aType[d.pMap->pMegatiles[x * d.pMap->nMegaHeight + y]];
+	if (rv == 7) {
+		flags = AmType(d, x - 1, y, FALSE) >> 8;
+		if (flags & MAPFLAG_HORZARCH) {
+			flags = AmType(d, x, y - 1, FALSE) >> 8;
+			if (flags & MAPFLAG_VERTARCH)
+				rv = 1;
+		}
+	}
+	return rv;
+}
+
+static void AmSetView(const AutomapDraw &d, int x, int y)
+{
+	BYTE (*view)[DMAXY] = d.pAm->aView;
+	const int xx = (x - 16) >> 1, yy = (y - 16) >> 1;
+	if (xx < 0 || xx >= DMAXX || yy < 0 || yy >= DMAXY)
+		return;
+	view[xx][yy] = TRUE;
+	const WORD maptype = AmType(d, xx, yy, FALSE), solid = maptype & 0x4000;
+	/* devilution's SetAutomapView; a neighbour past the map's edge is skipped */
+	const auto Mark = [&](int ax, int ay) { if (ax >= 0 && ay >= 0 && ax < DMAXX && ay < DMAXY) view[ax][ay] = TRUE; };
+	switch (maptype & MAPFLAG_TYPE) {
+	case 2:
+		if (solid) { if (AmType(d, xx, yy + 1, FALSE) == 0x4007) Mark(xx, yy + 1); }
+		else if (AmType(d, xx - 1, yy, FALSE) & 0x4000) Mark(xx - 1, yy);
+		break;
+	case 3:
+		if (solid) { if (AmType(d, xx + 1, yy, FALSE) == 0x4007) Mark(xx + 1, yy); }
+		else if (AmType(d, xx, yy - 1, FALSE) & 0x4000) Mark(xx, yy - 1);
+		break;
+	case 4:
+		if (solid) {
+			if (AmType(d, xx, yy + 1, FALSE) == 0x4007) Mark(xx, yy + 1);
+			if (AmType(d, xx + 1, yy, FALSE) == 0x4007) Mark(xx + 1, yy);
+		} else {
+			if (AmType(d, xx - 1, yy, FALSE) & 0x4000) Mark(xx - 1, yy);
+			if (AmType(d, xx, yy - 1, FALSE) & 0x4000) Mark(xx, yy - 1);
+			if (AmType(d, xx - 1, yy - 1, FALSE) & 0x4000) Mark(xx - 1, yy - 1);
+		}
+		break;
+	case 5:
+		if (solid) {
+			if (AmType(d, xx, yy - 1, FALSE) & 0x4000) Mark(xx, yy - 1);
+			if (AmType(d, xx, yy + 1, FALSE) == 0x4007) Mark(xx, yy + 1);
+		} else if (AmType(d, xx - 1, yy, FALSE) & 0x4000) Mark(xx - 1, yy);
+		break;
+	case 6:
+		if (solid) {
+			if (AmType(d, xx - 1, yy, FALSE) & 0x4000) Mark(xx - 1, yy);
+			if (AmType(d, xx + 1, yy, FALSE) == 0x4007) Mark(xx + 1, yy);
+		} else if (AmType(d, xx, yy - 1, FALSE) & 0x4000) Mark(xx, yy - 1);
+		break;
+	}
+}
+
+/* lighting.cpp's DoVision for the automap only (doautomap), on the level's pieces and SOL */
+static void AmVision(const AutomapDraw &d, int nXPos, int nYPos, int nRadius)
+{
+	const IblisAutomap *m = d.pMap;
+	const auto Block = [&](int x, int y) -> bool {   /* nBlockTable[dPiece[x][y]]: the square's SOL, bit 2 */
+		if (x < 0 || y < 0 || x >= m->nWidth || y >= m->nHeight)
+			return true;
+		return m->pPillars[x + m->nWidth * y] != 0xFFFF && (m->pSol[x + m->nWidth * y] & 2);
+	};
+	if (nXPos >= 0 && nXPos < m->nWidth && nYPos >= 0 && nYPos < m->nHeight)
+		AmSetView(d, nXPos, nYPos);
+	for (int v = 0; v < 4; v++) {
+		for (int j = 0; j < 23; j++) {
+			bool bBlocker = false;
+			const int nLineLen = 2 * (nRadius - RadiusAdj[j]);
+			for (int k = 0; k < nLineLen && !bBlocker; k += 2) {
+				int x1adj = 0, x2adj = 0, y1adj = 0, y2adj = 0, nCrawlX = 0, nCrawlY = 0;
+				const bool bBoth = vCrawlTable[j][k] > 0 && vCrawlTable[j][k + 1] > 0;
+				switch (v) {
+				case 0: nCrawlX = nXPos + vCrawlTable[j][k]; nCrawlY = nYPos + vCrawlTable[j][k + 1]; if (bBoth) { x1adj = -1; y2adj = -1; } break;
+				case 1: nCrawlX = nXPos - vCrawlTable[j][k]; nCrawlY = nYPos - vCrawlTable[j][k + 1]; if (bBoth) { y1adj = 1; x2adj = 1; } break;
+				case 2: nCrawlX = nXPos + vCrawlTable[j][k]; nCrawlY = nYPos - vCrawlTable[j][k + 1]; if (bBoth) { x1adj = -1; y2adj = 1; } break;
+				case 3: nCrawlX = nXPos - vCrawlTable[j][k]; nCrawlY = nYPos + vCrawlTable[j][k + 1]; if (bBoth) { y1adj = -1; x2adj = 1; } break;
+				}
+				if (nCrawlX >= 0 && nCrawlX < m->nWidth && nCrawlY >= 0 && nCrawlY < m->nHeight) {
+					bBlocker = Block(nCrawlX, nCrawlY);
+					if (!Block(x1adj + nCrawlX, y1adj + nCrawlY) || !Block(x2adj + nCrawlX, y2adj + nCrawlY))
+						AmSetView(d, nCrawlX, nCrawlY);
+				}
+			}
+		}
+	}
+}
+
+static void AmTile(const AutomapDraw &d, int sx, int sy, WORD automap_type)
+{
+	const IblisAutomap *m = d.pMap;
+	const int AmLine32 = d.nLine32, AmLine16 = d.nLine16, AmLine8 = d.nLine8, AmLine4 = d.nLine4;
+	const auto DrawLine = [&](int a, int b, int c, int e, int col) { m->DrawLine(a, b, c, e, col); };
+	const auto Pixel = [&](int a, int b, int col) { m->SetPixel(a, b, col); };
+	BOOL do_vert = FALSE, do_horz = FALSE, do_cave_horz = FALSE, do_cave_vert = FALSE;
+	int x1, y1, x2, y2;
+	BYTE flags = automap_type >> 8;
+	if (flags & MAPFLAG_DIRT) {
+		Pixel(sx, sy, AM_COLOR_DIM);
+		Pixel(sx - AmLine8, sy - AmLine4, AM_COLOR_DIM);
+		Pixel(sx - AmLine8, sy + AmLine4, AM_COLOR_DIM);
+		Pixel(sx + AmLine8, sy - AmLine4, AM_COLOR_DIM);
+		Pixel(sx + AmLine8, sy + AmLine4, AM_COLOR_DIM);
+		Pixel(sx - AmLine16, sy, AM_COLOR_DIM);
+		Pixel(sx + AmLine16, sy, AM_COLOR_DIM);
+		Pixel(sx, sy - AmLine8, AM_COLOR_DIM);
+		Pixel(sx, sy + AmLine8, AM_COLOR_DIM);
+		Pixel(sx + AmLine8 - AmLine32, sy + AmLine4, AM_COLOR_DIM);
+		Pixel(sx - AmLine8 + AmLine32, sy + AmLine4, AM_COLOR_DIM);
+		Pixel(sx - AmLine16, sy + AmLine8, AM_COLOR_DIM);
+		Pixel(sx + AmLine16, sy + AmLine8, AM_COLOR_DIM);
+		Pixel(sx - AmLine8, sy + AmLine16 - AmLine4, AM_COLOR_DIM);
+		Pixel(sx + AmLine8, sy + AmLine16 - AmLine4, AM_COLOR_DIM);
+		Pixel(sx, sy + AmLine16, AM_COLOR_DIM);
+	}
+	if (flags & MAPFLAG_STAIRS) {
+		DrawLine(sx - AmLine8, sy - AmLine8 - AmLine4, sx + AmLine8 + AmLine16, sy + AmLine4, AM_COLOR_BRIGHT);
+		DrawLine(sx - AmLine16, sy - AmLine8, sx + AmLine16, sy + AmLine8, AM_COLOR_BRIGHT);
+		DrawLine(sx - AmLine16 - AmLine8, sy - AmLine4, sx + AmLine8, sy + AmLine8 + AmLine4, AM_COLOR_BRIGHT);
+		DrawLine(sx - AmLine32, sy, sx, sy + AmLine16, AM_COLOR_BRIGHT);
+	}
+	switch (automap_type & MAPFLAG_TYPE) {
+	case 1:
+		x1 = sx - AmLine16; y1 = sy - AmLine16; x2 = x1 + AmLine32; y2 = sy - AmLine8;
+		DrawLine(sx, y1, x1, y2, AM_COLOR_DIM);
+		DrawLine(sx, y1, x2, y2, AM_COLOR_DIM);
+		DrawLine(sx, sy, x1, y2, AM_COLOR_DIM);
+		DrawLine(sx, sy, x2, y2, AM_COLOR_DIM);
+		break;
+	case 2: case 5: do_vert = TRUE; break;
+	case 3: case 6: do_horz = TRUE; break;
+	case 4: do_vert = TRUE; do_horz = TRUE; break;
+	case 8: do_vert = TRUE; do_cave_horz = TRUE; break;
+	case 9: do_horz = TRUE; do_cave_vert = TRUE; break;
+	case 10: do_cave_horz = TRUE; break;
+	case 11: do_cave_vert = TRUE; break;
+	case 12: do_cave_horz = TRUE; do_cave_vert = TRUE; break;
+	}
+	if (do_vert) {
+		if (flags & MAPFLAG_VERTDOOR) {
+			x1 = sx - AmLine32; x2 = sx - AmLine16; y1 = sy - AmLine16; y2 = sy - AmLine8;
+			DrawLine(sx, y1, sx - AmLine8, y1 + AmLine4, AM_COLOR_DIM);
+			DrawLine(x1, sy, x1 + AmLine8, sy - AmLine4, AM_COLOR_DIM);
+			DrawLine(x2, y1, x1, y2, AM_COLOR_BRIGHT);
+			DrawLine(x2, y1, sx, y2, AM_COLOR_BRIGHT);
+			DrawLine(x2, sy, x1, y2, AM_COLOR_BRIGHT);
+			DrawLine(x2, sy, sx, y2, AM_COLOR_BRIGHT);
+		}
+		if (flags & MAPFLAG_VERTGRATE) {
+			DrawLine(sx - AmLine16, sy - AmLine8, sx - AmLine32, sy, AM_COLOR_DIM);
+			flags |= MAPFLAG_VERTARCH;
+		}
+		if (flags & MAPFLAG_VERTARCH) {
+			x1 = sx - AmLine16; y1 = sy - AmLine16; x2 = x1 + AmLine32; y2 = sy - AmLine8;
+			DrawLine(sx, y1, x1, y2, AM_COLOR_DIM);
+			DrawLine(sx, y1, x2, y2, AM_COLOR_DIM);
+			DrawLine(sx, sy, x1, y2, AM_COLOR_DIM);
+			DrawLine(sx, sy, x2, y2, AM_COLOR_DIM);
+		}
+		if ((flags & (MAPFLAG_VERTDOOR | MAPFLAG_VERTGRATE | MAPFLAG_VERTARCH)) == 0)
+			DrawLine(sx, sy - AmLine16, sx - AmLine32, sy, AM_COLOR_DIM);
+	}
+	if (do_horz) {
+		if (flags & MAPFLAG_HORZDOOR) {
+			x1 = sx + AmLine16; x2 = sx + AmLine32; y1 = sy - AmLine16; y2 = sy - AmLine8;
+			DrawLine(sx, y1, sx + AmLine8, y1 + AmLine4, AM_COLOR_DIM);
+			DrawLine(x2, sy, x2 - AmLine8, sy - AmLine4, AM_COLOR_DIM);
+			DrawLine(x1, y1, sx, y2, AM_COLOR_BRIGHT);
+			DrawLine(x1, y1, x2, y2, AM_COLOR_BRIGHT);
+			DrawLine(x1, sy, sx, y2, AM_COLOR_BRIGHT);
+			DrawLine(x1, sy, x2, y2, AM_COLOR_BRIGHT);
+		}
+		if (flags & MAPFLAG_HORZGRATE) {
+			DrawLine(sx + AmLine16, sy - AmLine8, sx + AmLine32, sy, AM_COLOR_DIM);
+			flags |= MAPFLAG_HORZARCH;
+		}
+		if (flags & MAPFLAG_HORZARCH) {
+			x1 = sx - AmLine16; y1 = sy - AmLine16; x2 = x1 + AmLine32; y2 = sy - AmLine8;
+			DrawLine(sx, y1, x1, y2, AM_COLOR_DIM);
+			DrawLine(sx, y1, x2, y2, AM_COLOR_DIM);
+			DrawLine(sx, sy, x1, y2, AM_COLOR_DIM);
+			DrawLine(sx, sy, x2, y2, AM_COLOR_DIM);
+		}
+		if ((flags & (MAPFLAG_HORZDOOR | MAPFLAG_HORZGRATE | MAPFLAG_HORZARCH)) == 0)
+			DrawLine(sx, sy - AmLine16, sx + AmLine32, sy, AM_COLOR_DIM);
+	}
+	if (do_cave_horz) {
+		if (flags & MAPFLAG_VERTDOOR) {
+			x1 = sx - AmLine32; x2 = sx - AmLine16; y1 = sy + AmLine16; y2 = sy + AmLine8;
+			DrawLine(sx, y1, sx - AmLine8, y1 - AmLine4, AM_COLOR_DIM);
+			DrawLine(x1, sy, x1 + AmLine8, sy + AmLine4, AM_COLOR_DIM);
+			DrawLine(x2, y1, x1, y2, AM_COLOR_BRIGHT);
+			DrawLine(x2, y1, sx, y2, AM_COLOR_BRIGHT);
+			DrawLine(x2, sy, x1, y2, AM_COLOR_BRIGHT);
+			DrawLine(x2, sy, sx, y2, AM_COLOR_BRIGHT);
+		} else
+			DrawLine(sx, sy + AmLine16, sx - AmLine32, sy, AM_COLOR_DIM);
+	}
+	if (do_cave_vert) {
+		if (flags & MAPFLAG_HORZDOOR) {
+			x1 = sx + AmLine16; x2 = sx + AmLine32; y1 = sy + AmLine16; y2 = sy + AmLine8;
+			DrawLine(sx, y1, sx + AmLine8, y1 - AmLine4, AM_COLOR_DIM);
+			DrawLine(x2, sy, x2 - AmLine8, sy + AmLine4, AM_COLOR_DIM);
+			DrawLine(x1, y1, sx, y2, AM_COLOR_BRIGHT);
+			DrawLine(x1, y1, x2, y2, AM_COLOR_BRIGHT);
+			DrawLine(x1, sy, sx, y2, AM_COLOR_BRIGHT);
+			DrawLine(x1, sy, x2, y2, AM_COLOR_BRIGHT);
+		} else
+			DrawLine(sx, sy + AmLine16, sx + AmLine32, sy, AM_COLOR_DIM);
+	}
+}
+
+/* DrawAutomapPlr's arrow, at the player's place on the map */
+static void AmPlayer(const AutomapDraw &d, int x, int y)
+{
+	const IblisAutomap *m = d.pMap;
+	const int AmLine16 = d.nLine16, AmLine8 = d.nLine8, AmLine4 = d.nLine4;
+	const auto L = [&](int a, int b, int c, int e) { m->DrawLine(a, b, c, e, AM_COLOR_PLAYER); };
+	y -= AmLine8;
+	switch (m->nDir) {
+	case DIR_N: L(x, y, x, y - AmLine16); L(x, y - AmLine16, x - AmLine4, y - AmLine8); L(x, y - AmLine16, x + AmLine4, y - AmLine8); break;
+	case DIR_NE: L(x, y, x + AmLine16, y - AmLine8); L(x + AmLine16, y - AmLine8, x + AmLine8, y - AmLine8); L(x + AmLine16, y - AmLine8, x + AmLine8 + AmLine4, y); break;
+	case DIR_E: L(x, y, x + AmLine16, y); L(x + AmLine16, y, x + AmLine8, y - AmLine4); L(x + AmLine16, y, x + AmLine8, y + AmLine4); break;
+	case DIR_SE: L(x, y, x + AmLine16, y + AmLine8); L(x + AmLine16, y + AmLine8, x + AmLine8 + AmLine4, y); L(x + AmLine16, y + AmLine8, x + AmLine8, y + AmLine8); break;
+	case DIR_S: L(x, y, x, y + AmLine16); L(x, y + AmLine16, x + AmLine4, y + AmLine8); L(x, y + AmLine16, x - AmLine4, y + AmLine8); break;
+	case DIR_SW: L(x, y, x - AmLine16, y + AmLine8); L(x - AmLine16, y + AmLine8, x - AmLine4 - AmLine8, y); L(x - AmLine16, y + AmLine8, x - AmLine8, y + AmLine8); break;
+	case DIR_W: L(x, y, x - AmLine16, y); L(x - AmLine16, y, x - AmLine8, y - AmLine4); L(x - AmLine16, y, x - AmLine8, y + AmLine4); break;
+	case DIR_NW: L(x, y, x - AmLine16, y - AmLine8); L(x - AmLine16, y - AmLine8, x - AmLine8, y - AmLine8); L(x - AmLine16, y - AmLine8, x - AmLine4 - AmLine8, y); break;
+	}
+}
+
+static void Automap(const IblisAutomap *pMap)
+{
+	if (pMap->nSize < (int)sizeof(IblisAutomap) || !pMap->pMegatiles || pMap->nMegaWidth <= 0 || !pMap->pPillars || !pMap->pSol
+	    || !pMap->szParam)
+		return;
+	const char *szParam = pMap->szParam;
+	if (strncmp(szParam, "diablo:", 7) == 0)
+		szParam += 7;
+	const int nLevel = ParamLevel(szParam);
+	if ((nLevel < 1 || nLevel > 24) && !IsSetLevel(nLevel))
+		return;
+	const unsigned long long nKey = ((unsigned long long)(unsigned)pMap->nLevelId << 32) | pMap->nGameSeed;
+	auto it = AutomapLevels().find(nKey);
+	if (it == AutomapLevels().end()) {   /* InitAutomap: the tileset's AMP, by megatile */
+		AutomapLevel tAm = {};
+		char szName[64];
+		DWORD dwTiles = 0;
+		try {
+			BYTE *pAFile = LoadFileInMem(TilesetFile(nLevel, "AMP", szName, sizeof(szName)), &dwTiles);
+			dwTiles /= 2;
+			for (DWORD i = 1; i <= dwTiles && i < 512; i++)
+				tAm.aType[i] = pAFile[2 * (i - 1)] + (pAFile[2 * (i - 1) + 1] << 8);
+			mem_free_dbg(pAFile);
+		} catch (const Fatal &tFatal) {
+			gpEngine->Log(tFatal.szText);
+		}
+		it = AutomapLevels().emplace(nKey, tAm).first;
+	}
+	AutomapDraw d = { pMap, &it->second, 32, 16, 8, 4, 2 };   /* AutoMapScale 50 */
+	/* the player's square (Diablo's dungeon squares, as the engine's) */
+	const int nPX = pMap->nX256 >> 8, nPY = pMap->nY256 >> 8;
+	if (!pMap->bDraw) {   /* his sight: ProcessVisionList's DoVision for him, radius _pLightRad 10 */
+		AmVision(d, nPX, nPY, 10);
+		return;
+	}
+	/* DrawAutomap: each megatile at its place, the player's position at the area's centre; a megatile is two squares
+	 * across, its diamond AmLine64 x AmLine32 */
+	const int cx = (pMap->nLeft + pMap->nRight) / 2, cy = (pMap->nTop + pMap->nBottom) / 2;
+	const int nTX256 = (pMap->nX256 - 16 * 256 - 256) / 2, nTY256 = (pMap->nY256 - 16 * 256 - 256) / 2;   /* megatiles, centre 0 */
+	for (int mx = 0; mx < DMAXX; mx++) {
+		for (int my = 0; my < DMAXY; my++) {
+			const WORD maptype = AmType(d, mx, my, TRUE);
+			if (!maptype)
+				continue;
+			const int dx256 = mx * 256 - nTX256, dy256 = my * 256 - nTY256;
+			const int sx = cx + (dx256 - dy256) * d.nLine32 / 256, sy = cy + (dx256 + dy256) * d.nLine16 / 256;
+			if (sx < pMap->nLeft - 64 || sx > pMap->nRight + 64 || sy < pMap->nTop - 64 || sy > pMap->nBottom + 64)
+				continue;
+			AmTile(d, sx, sy, maptype);
+		}
+	}
+	AmPlayer(d, cx, cy);
+}
+
 /* for the stores (darkening_stores.cpp): Diablo's item index as the Darkening's base code, and a level's Diablo dungeon
  * level (0 for one this library didn't make) */
 extern "C" const char *DarkeningItemCode(int nIndex)
@@ -2358,6 +2702,7 @@ extern "C" IBLIS_MOD_EXPORT int IblisModInit(const IblisEngine *pEngine)
 	pEngine->Register("level.generate", "darkening.dungeon", (void *)&Dungeon);
 	pEngine->Register("level.populate", "darkening.monsters", (void *)&PlaceMonsters);
 	pEngine->Register("monster.drop", "darkening.drop", (void *)&Drop);
+	pEngine->Register("automap.draw", "darkening.automap", (void *)&Automap);
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, ObjectSpawnMonster) + sizeof(void *)))
 		for (const char *szRow : kObjectRow)   /* Diablo's barrels, chests and sarcophagi; the others fall back */
 			if (szRow && (strstr(szRow, "door") || strstr(szRow, ":shrine") || strstr(szRow, ":barrel") || strstr(szRow, "chest") || strstr(szRow, ":sarc") || !strcmp(szRow + 17, "skelbook")
