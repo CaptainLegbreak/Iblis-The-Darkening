@@ -141,6 +141,9 @@ rulings) and this file. Earlier handoffs are in this file's git history.
 
 ## What's next, in order
 
+The audit of 2026-12-10 (docs/AUDIT.md) lists every difference from Diablo found so far, and what the owner has to
+decide (its section 4); its suggested order comes first.
+
 1. **Q2 to Q6 of docs/QUESTS.md** (Iblis-Engine), one PR each. The Darkening's order on them:
    - the Butcher (D8's own check);
    - level 15 to 16 with Lazarus's lair;
@@ -149,7 +152,9 @@ rulings) and this file. Earlier handoffs are in this file's git history.
 2. **Problems found** (docs/PLAYTHROUGH.md):
    - Fixed 2026-12-08: the square floor tiles the owner saw (the light stepping at the squares' edges). Iblis-Engine
      0137 blends each square's light from its corners (the owner's choice: keep Diablo II's lighting).
-   - Catacombs 1 to 4 show flat blue-grey bands outside the walled rooms, where Diablo has solid rock.
+   - Catacombs 1 to 4 show flat blue-grey bands outside the walled rooms, where Diablo has solid rock (2026-12-07).
+     Since the levels went dark (2026-12-09) the space outside is black; seen 2026-12-10 in Catacombs 1 only a
+     checkered grey area outside a wall, likely the see-through walls (Iblis-Engine 0173), to compare with Diablo.
    - Hive 1 (2026-12-08): two screenshots seemed to show floor only and no player. Looked into the same day: Hive 1's
      grid (dumped by a test-only build) drawn the way Diablo draws it, whole pillars back to front, gives the same
      picture. The honeycomb is the Hive's walls (blocking pillars 4 to 6 blocks high) and the player stood just
@@ -220,7 +225,9 @@ rulings) and this file. Earlier handoffs are in this file's git history.
        chance), the hit and death sounds, the special one in S1, and the Butcher's "fresh meat" as before. A set whose
        monsters strike on different frames gets a row each (57 rows for 242 monsters).
      - Seen and heard (2026-12-10, Cathedral 1, recorded): the Fallen's attack sounds, 14 times as they struck, each
-       matching Diablo's falla1/falla2.wav at 0.95 to 1.00. Not heard yet: the hit, death and special sounds.
+       matching Diablo's falla1/falla2.wav at 0.95 to 1.00. Since heard (2026-12-10): the Fallen's death (falld1.wav
+       at 1.00, falld2.wav at 0.85) and Pepin's greeting (healer37.wav, streamed). Not heard yet: the hit and special
+       sounds.
      - Diablo's music (2026-12-10): the places had Diablo II's Tristram environment (`SoundEnv` 3: Act I's Tristram
        song, birds, rain and wind) everywhere. Each place now names a sound environment of the Darkening's whose song is
        Diablo's track for it (`tools/d1_levels.py` MUSIC, as Devilution's LoadGameLevel picks it: DTowne in Old
