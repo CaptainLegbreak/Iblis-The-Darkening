@@ -191,6 +191,9 @@ rulings) and this file. Earlier handoffs are in this file's git history.
      start at 583; `tools/install_pack.sh` installs `data/global/excel` (objtype.txt) too, which must match. Seen in
      Cathedral 1: the stands show their flames, logged as row 583. Not fixed: each flame floats about two squares
      above its stand's bowl (Diablo puts it in the bowl).
+   - Running in Old Tristram showed Diablo's dungeon walk (the owner, 2026-12-09: in a town the player uses his town
+     walk). Diablo has no run; Diablo II's RN is drawn with the dungeon walk. Since 2026-12-10 the classes say
+     `"townWalk": true` (`tools/engine_pack.py`; Iblis-Engine 0308): in a town a run is the town walk (TW).
    - Found buying Griswold's premium items (2026-12-09), not fixed yet:
      - Diablo II gives the bases things Diablo's don't have: every staff a staff skill (a Garnet War Staff had "+2 to
        Inferno (Sorceress Only)") and the staves' and maces' +50% damage to undead; the Short Bow shows "Two-Hand
