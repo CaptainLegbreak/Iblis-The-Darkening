@@ -299,11 +299,15 @@ def spell_icons(a, excel, art_root, mtable, skh, skr, sdh, sdr, report):
             fh.write(dc6.write([fr], offset=lambda w, h: (0, 0)))
     # Diablo's quest box (manifest "uiArt" "questTextBox", "questTextFont", "questTextFontTable"; Iblis-Engine 0131):
     # TextBox.CEL and MedTextS.CEL, and the font's table
+    # A font's frames keep their own height above the line (the art's y offset: the CEL's empty rows were cut off, so
+    # without it each letter sat on its own bottom row and the line went up and down); x stays 0, as the engine
+    # places each letter by its advance
     for src, name in (("textbox", "QuestTextBox"), ("medtexts", "QuestFont")):
-        fr = [(f[0], f[1], [[None if v is None else mtable[v] for v in row] for row in f[2]])
+        font = name == "QuestFont"
+        fr = [(f[0], f[1], [[None if v is None else mtable[v] for v in row] for row in f[2]]) + ((0, f[4]) if font else (0, 0))
               for f in dc6.read(open(os.path.join(art_root, "data", src + ".dc6"), "rb").read())[0]]
         with open(os.path.join(book, name + ".dc6"), "wb") as fh:
-            fh.write(dc6.write([fr], offset=lambda w, h: (0, 0)))
+            fh.write(dc6.write([fr]))
     os.makedirs(os.path.join(a.out, "data", "darkening", "tables"), exist_ok=True)
     with open(os.path.join(a.out, "data", "darkening", "tables", "quest_font.txt"), "w", encoding="latin-1", newline="") as fh:
         fh.write(quest_font_table())
@@ -326,10 +330,11 @@ def spell_icons(a, excel, art_root, mtable, skh, skr, sdh, sdr, report):
             elif gold == "red" and v >= 240:
                 v = v - 240 + 224
             return mtable[v]
-        fr = [(f[0], f[1], [[None if v is None else colour(v) for v in row] for row in f[2]])
+        font = src == "ctrlpan/smaltext"   # a font keeps its letters' height above the line (as QuestFont above)
+        fr = [(f[0], f[1], [[None if v is None else colour(v) for v in row] for row in f[2]]) + ((0, f[4]) if font else (0, 0))
               for f in dc6.read(open(os.path.join(art_root, *src.split("/")) + ".dc6", "rb").read())[0]]
         with open(os.path.join(book, name + ".dc6"), "wb") as fh:
-            fh.write(dc6.write([fr], offset=lambda w, h: (0, 0)))
+            fh.write(dc6.write([fr]))
     with open(os.path.join(a.out, "data", "darkening", "tables", "quest_log_font.txt"), "w", encoding="latin-1", newline="") as fh:
         fh.write(quest_log_font_table())
     # Diablo's inventory panels, as tools/classic_inventory.py cut them, and the classic layout with each row's panel
