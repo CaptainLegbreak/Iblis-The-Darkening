@@ -304,7 +304,7 @@
       },
       {
         "from": "media/music",
-        "to": "data/global/darkening/media/music"
+        "to": "data/global/sfx/darkening/music"
       },
       {
         "from": "media/gendata",

@@ -221,9 +221,14 @@ rulings) and this file. Earlier handoffs are in this file's git history.
        monsters strike on different frames gets a row each (57 rows for 242 monsters).
      - Seen and heard (2026-12-10, Cathedral 1, recorded): the Fallen's attack sounds, 14 times as they struck, each
        matching Diablo's falla1/falla2.wav at 0.95 to 1.00. Not heard yet: the hit, death and special sounds.
-     - Still Diablo II's, not Diablo's (2026-12-10): the Warrior's get-hit voice (the Barbarian's), his footsteps
-       (HeavyDirt), and the act's outdoor ambience in the Cathedral (birds, rain, wind). The Cathedral also kept
-       Diablo's town music after a `-testlevel` warp.
+     - Diablo's music (2026-12-10): the places had Diablo II's Tristram environment (`SoundEnv` 3: Act I's Tristram
+       song, birds, rain and wind) everywhere. Each place now names a sound environment of the Darkening's whose song is
+       Diablo's track for it (`tools/d1_levels.py` MUSIC, as Devilution's LoadGameLevel picks it: DTowne in Old
+       Tristram, DLvlA to DLvlD, Hellfire's hive DLvlF and crypt DLvlE, Lazarus's lair DLvlA), with no ambience
+       (Iblis-Engine 0310; `tools/engine_pack.py` music_environs). The tracks moved to `data/global/sfx/darkening/music`,
+       where Diablo II reads a sounds.txt row's file. Heard (recorded): DTowne in Old Tristram, DLvlA in Cathedral 1.
+     - Still Diablo II's, not Diablo's (2026-12-10): the Warrior's get-hit voice (the Barbarian's) and his footsteps
+       (HeavyDirt).
    - Found buying Griswold's premium items (2026-12-09), not fixed yet:
      - Diablo II gives the bases things Diablo's don't have: every staff a staff skill (a Garnet War Staff had "+2 to
        Inferno (Sorceress Only)") and the staves' and maces' +50% damage to undead; the Short Bow shows "Two-Hand

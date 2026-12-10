@@ -406,6 +406,46 @@ def write(path, head, rows):
         w.writerows(rows)
 
 
+# Diablo's music as Diablo II songs (Iblis-Engine 0310): a sounds.txt row for each track a place plays, streamed and
+# looped at the music volume as 1.14d's songs are (music_tristram's flags), and a soundenviron.txt row whose Song it is,
+# with no ambience or events (Diablo has none), named by the places' "soundEnviron" (tools/d1_levels.py MUSIC)
+MUSIC_SOUND = {"Volume": 110, "Group Size": 0, "Loop": 1, "Fade In": 125, "Fade Out": 125, "Defer Inst": 1,
+               "Stop Inst": 0, "Duration": 0, "Compound": 0, "Reverb": 0, "Falloff": 0, "Cache": 0, "Async Only": 0,
+               "Priority": 255, "Stream": 1, "Stereo": 1, "Tracking": 0, "Solo": 0, "Music Vol": 1, "Block 1": -1,
+               "Block 2": -1, "Block 3": -1}
+ENVIRON_HEAD = ["Handle", "Song", "Day Ambience", "Night Ambience", "Day Event", "Night Event", "Event Delay", "Indoors",
+                "Material 1", "Material 2"]
+
+
+def music_environs(out, art, places, report):
+    environs = sorted({p["soundEnviron"] for p in places if p.get("soundEnviron")})
+    if not environs:
+        return
+    path = os.path.join(out, "patches", "base", "sounds.patch.txt")
+    with open(path, encoding="utf-8") as f:
+        head = f.readline().rstrip("\r\n").split("\t")
+    rows, env_rows = [], []
+    for env in environs:
+        track = env[len("darkening:music_"):]
+        r = dict(MUSIC_SOUND, Sound="darkening:music_" + track, FileName="darkening\\music\\%s.wav" % track)
+        # Stereo as the file is: Diablo's cathedral to hell tracks are mono, the others stereo, and a stream plays its
+        # samples into a buffer of the row's channels
+        for d in (("sfx", "darkening", "music"), ("darkening", "media", "music")):
+            f = os.path.join(art or "", "data", "global", *d, track + ".wav")
+            if art and os.path.exists(f):
+                import wave
+                with wave.open(f) as w:
+                    r["Stereo"] = 1 if w.getnchannels() == 2 else 0
+                break
+        rows.append([str(r.get(c, "")) for c in head])
+        town = track == "dtowne"
+        env_rows.append([env, r["Sound"], 0, 0, 0, 0, 250, 0 if town else 1, 1 if town else 2, 0])
+    with open(path, "a", encoding="utf-8", newline="") as f:
+        csv.writer(f, delimiter="\t", lineterminator="\r\n").writerows(rows)
+    write(os.path.join(out, "patches", "base", "soundenviron.patch.txt"), ENVIRON_HEAD, env_rows)
+    report.append("music\t%d of Diablo's tracks as songs, each a sound environment the places name" % len(rows))
+
+
 def item_rows():
     """d1Index -> code, from mod/excel/weapons, armor and misc and their .darkening.txt side tables (row for row), as
     "d1Index\tcode" lines under a header. A base's first row is Diablo's own (its exceptional and elite tiers follow
@@ -888,6 +928,7 @@ def main():
             # Diablo took nothing off resistances in Nightmare and Hell (docs/AUDIT.md 3.4; Iblis-Engine 0096)
             p["resistPenalty"] = False
         manifest["places"] = places
+        music_environs(a.out, a.art, places, report)
         if a.layer == "base":
             manifest["uiArt"] = {"charSheet": "Darkening\\CharSheet", "charButtons": "Darkening\\CharButtons",
                                  "controlPanel": "Darkening\\ControlPanel", "controlBulbs": "Darkening\\ControlBulbs",
@@ -933,6 +974,15 @@ def main():
             src = os.path.join(a.art, sub)
             if os.path.isdir(src):
                 shutil.copytree(src, os.path.join(a.out, sub), dirs_exist_ok=True)
+        # Diablo's music under data\global\sfx, where Diablo II reads a mod's sounds.txt rows' files (rules/pack.json put
+        # it under data\global\darkening\media until 2026-12-10)
+        old_music = os.path.join(a.out, "data", "global", "darkening", "media", "music")
+        if os.path.isdir(old_music):
+            new_music = os.path.join(a.out, "data", "global", "sfx", "darkening", "music")
+            os.makedirs(new_music, exist_ok=True)
+            for fn in os.listdir(old_music):
+                shutil.move(os.path.join(old_music, fn), os.path.join(new_music, fn))
+            os.rmdir(old_music)
         # Diablo's sounds, most of them 8-bit, in the one format Diablo II plays (tools/d2_wav.py)
         import d2_wav
         n = sum(d2_wav.convert_tree(os.path.join(a.out, "data", "global", d)) for d in ("sfx", os.path.join("darkening", "media")))
