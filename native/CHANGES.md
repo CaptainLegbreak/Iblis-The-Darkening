@@ -112,4 +112,14 @@ reconstruction of Diablo 1.09 and Hellfire 1.01), Copyright its authors, under t
   whose skill waits on the engine) isn't listed, as Diablo II would make it a book of another spell; a potion goes
   where Diablo II puts a bought item, not first in the belt (`SpecialAutoPlace`). The books' suffixes are in
   `affix_keys.txt` too (`DarkeningAffixByName`), and the drop gives a plain book where it had asked for one of these.
+  Selling to Griswold and Adria (2026-12-09): `S_StartSSell`, `S_StartWSell`, `SmithSellOk`, `WitchSellOk`,
+  `S_SSellEnter`, `S_WSellEnter` and `StoreSellItem` rewritten on the store box. Each of the player's items (the
+  inventory's, then the belt's) is made again as Diablo's ItemStruct from what Iblis-Engine 0198 tells of it: its base
+  by its code (`GetItemAttrs`), a book's spell by its suffix, a staff's spell and charges by its charged skill
+  (`GetStaffSpell`'s value), a unique by its name (`UniqueItemList`'s value), and a magic item's affixes with the number
+  Diablo drew worked back from the row's value (`SaveItemPower` given that number, `PLVal`, `CalcItemValue`, the short
+  name when the name is too wide); so its name, lines and price (its value / 4) are Diablo's. Changed: whether the gold
+  fits is Diablo II's limit for the player's level (Diablo counts the inventory's free squares); an item with no Diablo
+  base (Diablo II's own) isn't listed; a power whose row the tables don't hold yet (deferred.txt) adds nothing to the
+  price; the armour shown is the item's own, which Diablo II rolled when it was made (a bought item's too).
 - `test/`: the check against DevilutionX's level fixtures (README.md).

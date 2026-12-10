@@ -1,8 +1,8 @@
 /* Diablo's stores (Devilution stores.cpp), on Iblis-Engine's store box (0154, its lists 0180) and its QuestGiveItem
  * (0181; the item whole since 0187): what each townsperson has for sale is made by Devilution's own items.cpp (SpawnSmith ... SpawnPremium, from
  * SetupTownStores each time the player comes into town), kept per player, shown as stores.cpp shows it, and bought as
- * stores.cpp sells it (the gold taken, the item put in his inventory). So far Griswold's basic and premium items and
- * Adria's items; the rest of the stores follow (docs/HANDOFF.md, "Townsfolk").
+ * stores.cpp sells it (the gold taken, the item put in his inventory), and his items bought back as Griswold and Adria
+ * buy them (Iblis-Engine 0198). So far buying from Griswold and Adria and selling to them; the rest of the stores follow (docs/HANDOFF.md, "Townsfolk").
  *
  * Differences from Diablo: the player's strength, magic and dexterity that make an item red are his base ones (Diablo's
  * count his items); whether the item fits his inventory is known when it is put there, so "no room" shows after "Yes"
@@ -21,6 +21,8 @@ extern const IblisEngine *gpEngine;
 extern "C" const char *DarkeningItemCode(int nIndex);   // darkening_native.cpp: Diablo's item index as the base's code
 extern "C" const char *DarkeningAffixKey(int bPrefix, int nIndex);   // darkening_native.cpp: Diablo's affix as its row's key
 extern "C" const char *DarkeningAffixByName(int bPrefix, const char *szKey);   // darkening_native.cpp: NULL when no row
+int PLVal(int pv, int p1, int p2, int minv, int maxv);   // items.cpp (no header declares it)
+extern "C" ItemStruct dki_item[];   // items.cpp's item[] (src/items_names.h renames it; GetItemAttrs and SaveItemPower fill it)
 
 namespace {
 
@@ -39,6 +41,10 @@ struct PlayerStores {
 	int nBoyLevel;
 	/* the list shown: stextshold's list, stextsval, and the item asked about (stextlhold, stextvhold) */
 	int nList, nPos, nHoldRow, nHoldPos, nHoldIdx;
+	/* the sell list (storehold, storehidx): the items made again as Diablo's, and the engine's ids */
+	ItemStruct aSell[49];
+	unsigned int aSellId[48];
+	int nSell;
 };
 std::vector<PlayerStores> &Stores()
 {
@@ -198,6 +204,9 @@ int ListItems(PlayerStores &s, int nList, ItemStruct **ppItems, int *aIdx)
 	} else if (nList == STORE_WBUY) {
 		p = s.aWitch;
 		nMax = WITCH_ITEMS;
+	} else if (nList == STORE_SSELL || nList == STORE_WSELL) {
+		p = s.aSell;
+		nMax = 48;
 	}
 	int n = 0;
 	for (int i = 0; p && i < nMax; i++) {
@@ -206,7 +215,7 @@ int ListItems(PlayerStores &s, int nList, ItemStruct **ppItems, int *aIdx)
 				break;
 			continue;
 		}
-		if (!Sellable(p[i]))
+		if ((nList == STORE_SBUY || nList == STORE_SPBUY || nList == STORE_WBUY) && !Sellable(p[i]))
 			continue;
 		if (aIdx)
 			aIdx[n] = i;
@@ -221,9 +230,24 @@ int ListItems(PlayerStores &s, int nList, ItemStruct **ppItems, int *aIdx)
 ItemStruct *ListItem(PlayerStores &s, int nPos)
 {
 	ItemStruct *p = NULL;
-	int aIdx[32];
+	int aIdx[64];
 	const int n = ListItems(s, s.nList, &p, aIdx);
 	return nPos >= 0 && nPos < n ? &p[aIdx[nPos]] : NULL;
+}
+
+bool IsSell(const PlayerStores &s)
+{
+	return s.nList == STORE_SSELL || s.nList == STORE_WSELL;
+}
+
+/* an item's name in a list (S_ScrollSBuy's, S_ScrollSPBuy's, S_ScrollSSell's) and in the question (S_StartConfirm's) */
+const char *ListName(const PlayerStores &s, const ItemStruct &it, bool bConfirm)
+{
+	if (IsSell(s))
+		return it._iMagical != ITEM_QUALITY_NORMAL && it._iIdentified ? it._iIName : it._iName;
+	if (bConfirm)
+		return it._iMagical != ITEM_QUALITY_NORMAL ? it._iIName : it._iName;
+	return it._iMagical || s.nList == STORE_SPBUY ? it._iIName : it._iName;
 }
 
 /* the list's title (S_StartSBuy, S_StartSPBuy), as StartStore(stextshold) shows it again under the question */
@@ -232,6 +256,10 @@ void ShowTitle(PlayerStores &s)
 	char sz[128];
 	if (s.nList == STORE_SPBUY)
 		sprintf(sz, "I have these premium items for sale :   Your gold : %i", PlayerGold());
+	else if (IsSell(s) && s.nSell == 0)
+		sprintf(sz, "You have nothing I want.            Your gold : %i", PlayerGold());
+	else if (IsSell(s))
+		sprintf(sz, "Which item is for sale?            Your gold : %i", PlayerGold());
 	else
 		sprintf(sz, "I have these items for sale :           Your gold : %i", PlayerGold());
 	gpEngine->QuestMenuText(1, sz, 0, IBLIS_MENU_CENTRED | IBLIS_MENU_GOLD, -1);
@@ -243,7 +271,7 @@ void ShowTitle(PlayerStores &s)
  * 14) */
 int BackRow(const PlayerStores &s)
 {
-	return s.nList == STORE_SBUY ? 12 : 14;
+	return IsSell(s) ? 16 : s.nList == STORE_SBUY ? 12 : 14;
 }
 
 /* S_StartSBuy and S_ScrollSBuy, S_StartSPBuy and S_ScrollSPBuy: the title with the player's gold, the lines, four
@@ -251,7 +279,7 @@ int BackRow(const PlayerStores &s)
 void ShowList(PlayerStores &s, int nSelected)
 {
 	ItemStruct *pItems = NULL;
-	int aIdx[32];
+	int aIdx[64];
 	const int nCount = ListItems(s, s.nList, &pItems, aIdx);
 	ShowTitle(s);
 	int ls = s.nPos, nDown = 5;
@@ -259,15 +287,18 @@ void ShowList(PlayerStores &s, int nSelected)
 		if (ls < nCount) {
 			const ItemStruct &it = pItems[aIdx[ls]];
 			const int nColour = ItemColour(it);
-			gpEngine->QuestMenuText(l, it._iMagical || s.nList == STORE_SPBUY ? it._iIName : it._iName, 20,
+			gpEngine->QuestMenuText(l, ListName(s, it, false), 20,
 			    IBLIS_MENU_CHOOSABLE | nColour, it._iIvalue);
 			PrintStoreItem(&it, l + 1, nColour);
 			nDown = l;
 			ls++;
 		}
 	}
-	gpEngine->QuestMenuLine(22, "darkening:ui:stores.S_StartSBuy.1", 0, IBLIS_MENU_CENTRED | IBLIS_MENU_LOWER, -1);
-	gpEngine->QuestMenuScroll(5, nDown, s.nPos, nCount);
+	/* the sell lists' "Back" is choosable (S_StartSSell's AddSText(..., TRUE)); an empty one doesn't scroll */
+	gpEngine->QuestMenuLine(22, "darkening:ui:stores.S_StartSBuy.1", 0,
+	    IBLIS_MENU_CENTRED | IBLIS_MENU_LOWER | (IsSell(s) ? IBLIS_MENU_CHOOSABLE : 0), -1);
+	if (nCount > 0)
+		gpEngine->QuestMenuScroll(5, nDown, s.nPos, nCount);
 	gpEngine->QuestMenuShow(MENU_SBUY, 1, nSelected);
 }
 
@@ -284,9 +315,10 @@ void ShowConfirm(PlayerStores &s)
 		nColour = IBLIS_MENU_BLUE;
 	if (!it._iStatFlag)
 		nColour = IBLIS_MENU_RED;
-	gpEngine->QuestMenuText(8, it._iMagical != ITEM_QUALITY_NORMAL ? it._iIName : it._iName, 20, nColour, it._iIvalue);
+	gpEngine->QuestMenuText(8, ListName(s, it, true), 20, nColour, it._iIvalue);
 	PrintStoreItem(&it, 9, nColour);
-	gpEngine->QuestMenuLine(15, "darkening:ui:stores.S_StartConfirm.2", 0, IBLIS_MENU_CENTRED, -1);
+	gpEngine->QuestMenuLine(15, IsSell(s) ? "darkening:ui:stores.S_StartConfirm.4" : "darkening:ui:stores.S_StartConfirm.2", 0,
+	    IBLIS_MENU_CENTRED, -1);
 	gpEngine->QuestMenuLine(18, "darkening:ui:stores.S_StartConfirm.6", 0, IBLIS_MENU_CENTRED | IBLIS_MENU_CHOOSABLE, -1);
 	gpEngine->QuestMenuLine(20, "darkening:ui:stores.S_StartConfirm.7", 0, IBLIS_MENU_CENTRED | IBLIS_MENU_CHOOSABLE, -1);
 	gpEngine->QuestMenuShow(MENU_CONFIRM, 1, -1);
@@ -426,7 +458,7 @@ const char *FindAffix(const ItemStruct &it, bool bPrefix, int *aRoll, bool *pbMi
 bool BuyItem(PlayerStores &s, const IblisQuestEvent *pEvent)
 {
 	ItemStruct *pItems = NULL;
-	int aIdx[32];
+	int aIdx[64];
 	const int nCount = ListItems(s, s.nList, &pItems, aIdx);
 	if (s.nHoldIdx < 0 || s.nHoldIdx >= nCount)
 		return false;
@@ -512,6 +544,363 @@ bool BuyItem(PlayerStores &s, const IblisQuestEvent *pEvent)
 	return true;
 }
 
+/* ---- selling (stores.cpp S_StartSSell, S_StartWSell, StoreSellItem): the player's items, each made again as Diablo's
+ * ItemStruct from what the engine tells of it (UserItemInfo, Iblis-Engine 0192), so its name, price and lines are
+ * Diablo's ---- */
+
+bool HasSell()
+{
+	return gpEngine->nSize >= (int)(offsetof(IblisEngine, UserGoldRoom) + sizeof(void *)) && gpEngine->UserItemInfo
+	    && gpEngine->UserGoldRoom && gpEngine->UserItems && gpEngine->UserTargetItem && gpEngine->SkillDestroyItem
+	    && gpEngine->UserGold;
+}
+
+/* a base's code as Diablo's item index (DarkeningItemCode's reverse): of the indexes sharing the code, the first one
+ * that drops or is sold (not IDROP_NEVER, a starting item), else the first. The starting items have rows of their own
+ * (the starting Scroll of Identify, at 200 gold, is d1a; the one Adria sells, at 100, d5e) */
+int DiabloIndexOf(const char *szCode)
+{
+	int nFirst = -1;
+	for (int i = 0; szCode && AllItemsList[i].iLoc != ILOC_INVALID; i++) {
+		const char *c = DarkeningItemCode(i);
+		if (!c || _stricmp(c, szCode) != 0)
+			continue;
+		if (AllItemsList[i].iRnd != IDROP_NEVER)
+			return i;
+		if (nFirst < 0)
+			nFirst = i;
+	}
+	return nFirst;
+}
+
+/* an affix's row key back to Diablo's PL_Prefix or PL_Suffix index (DarkeningAffixKey's reverse), or -1 */
+int AffixIndexOf(bool bPrefix, const char *szKey)
+{
+	const PLStruct *pTable = bPrefix ? PL_Prefix : PL_Suffix;
+	for (int j = 0; szKey && *szKey && pTable[j].PLPower != IPL_INVALID; j++) {
+		const char *k = DarkeningAffixKey(bPrefix, j);
+		if (k && _stricmp(k, szKey) == 0)
+			return j;
+	}
+	return -1;
+}
+
+/* a Diablo spell by the Darkening's skill (its skills.txt row), or by a book suffix's key */
+int SpellOfSkill(int nSkillId)
+{
+	if (!gpEngine->SkillIdByName || nSkillId < 0)
+		return -1;
+	char sz[64];
+	for (int s = 1; s < MAX_SPELLS; s++) {
+		snprintf(sz, sizeof(sz), "darkening:%s", spelldata[s].sNameText);
+		if (gpEngine->SkillIdByName(sz) == nSkillId)
+			return s;
+	}
+	return -1;
+}
+int SpellOfBook(const char *szKey)
+{
+	char sz[64];
+	for (int s = 1; szKey && s < MAX_SPELLS; s++) {
+		snprintf(sz, sizeof(sz), "darkening:book:%s", strcmp(spelldata[s].sNameText, "Search") == 0 ? "Search Spell" : spelldata[s].sNameText);
+		if (_stricmp(sz, szKey) == 0)
+			return s;
+	}
+	return -1;
+}
+
+/* the number Diablo drew for an affix (RndPL), from the value the item has of the row's first mod that has a range:
+ * the engine scaled Diablo's range to the row's (0181), so this scales it back; a curse's rows run the other way */
+int AffixRoll(const PLStruct &pl, const IblisItemAffix &a)
+{
+	int r = pl.PLParam1;
+	for (int m = 0; m < 3; m++)
+		if (a.abHas[m] && a.anMax[m] != a.anMin[m]) {
+			const double f = (double)(a.anValue[m] - a.anMin[m]) / (double)(a.anMax[m] - a.anMin[m]);
+			r = pl.PLParam1 + (int)(f * (pl.PLParam2 - pl.PLParam1) + (f >= 0 ? 0.5 : -0.5));
+			break;
+		}
+	if (r < pl.PLParam1)
+		r = pl.PLParam1;
+	if (r > pl.PLParam2)
+		r = pl.PLParam2;
+	const char *n = NULL;
+	switch (pl.PLPower) {   /* the curses (PowerRoll's): their rows run from the worst */
+	case IPL_TOHIT_CURSE: case IPL_DAMP_CURSE: case IPL_TOHIT_DAMP_CURSE: case IPL_ACP_CURSE: case IPL_STR_CURSE:
+	case IPL_MAG_CURSE: case IPL_DEX_CURSE: case IPL_VIT_CURSE: case IPL_ATTRIBS_CURSE: case IPL_GETHIT_CURSE:
+	case IPL_LIFE_CURSE: case IPL_MANA_CURSE: case IPL_DUR_CURSE:
+		r = pl.PLParam1 + pl.PLParam2 - r;
+		break;
+	}
+	(void)n;
+	return r;
+}
+
+/* GetItemPower's SaveItemPower for an affix with the drawn number r (not a random one), and its value (PLVal) */
+void ApplyAffix(ItemStruct &it, const PLStruct &pl, int r, bool bPrefix)
+{
+	const bool bSecond = it._iVAdd1 || it._iVMult1;   /* SaveItemPower's slot */
+	dki_item[0] = it;
+	int nPower = pl.PLPower;
+	if (nPower == IPL_TOHIT_DAMP || nPower == IPL_TOHIT_DAMP_CURSE
+#ifdef HELLFIRE
+	    || nPower == IPL_DOPPELGANGER
+#endif
+	) {
+		/* the to-hit's own draw (r2) from its range for the row's param1, at the damage's place in its range */
+		static const int aRange[][3] = { { 20, 1, 5 }, { 36, 6, 10 }, { 51, 11, 15 }, { 66, 16, 20 }, { 81, 21, 30 },
+			{ 96, 31, 40 }, { 111, 41, 50 }, { 126, 51, 75 }, { 151, 76, 100 } };
+		static const int aCurse[][3] = { { 25, 1, 5 }, { 50, 6, 10 } };
+		const bool bCurse = nPower == IPL_TOHIT_DAMP_CURSE;
+		int lo = 0, hi = 0;
+		for (const auto &t : aRange)
+			if (!bCurse && t[0] == pl.PLParam1)
+				lo = t[1], hi = t[2];
+		for (const auto &t : aCurse)
+			if (bCurse && t[0] == pl.PLParam1)
+				lo = t[1], hi = t[2];
+		const int r2 = pl.PLParam2 > pl.PLParam1 ? lo + (r - pl.PLParam1) * (hi - lo) / (pl.PLParam2 - pl.PLParam1) : lo;
+		dki_item[0]._iPLDam += bCurse ? -r : r;
+		dki_item[0]._iPLToHit += bCurse ? -r2 : r2;
+#ifdef HELLFIRE
+		if (nPower == IPL_DOPPELGANGER)
+			dki_item[0]._iDamAcFlags |= ISPLHF_DOPPELGANGER;
+#endif
+	} else if (nPower == IPL_CHARGES || nPower == IPL_SPELL) {
+		/* the charges are the item's own (UserItemInfo) */
+	} else {
+		int dummy = 0;
+		if (PowerRoll(it, pl, &dummy) || nPower == IPL_DUR || nPower == IPL_DUR_CURSE)
+			SaveItemPower(0, nPower, r, r, pl.PLMinVal, pl.PLMaxVal, pl.PLMultVal);   /* RndPL(r, r) is r */
+		else
+			SaveItemPower(0, nPower, pl.PLParam1, pl.PLParam2, pl.PLMinVal, pl.PLMaxVal, pl.PLMultVal);
+	}
+	it = dki_item[0];
+	if (bSecond) {
+		it._iVAdd2 = PLVal(r, pl.PLParam1, pl.PLParam2, pl.PLMinVal, pl.PLMaxVal);
+		it._iVMult2 = pl.PLMultVal;
+	} else {
+		it._iVAdd1 = PLVal(r, pl.PLParam1, pl.PLParam2, pl.PLMinVal, pl.PLMaxVal);
+		it._iVMult1 = pl.PLMultVal;
+	}
+	char istr[128];
+	if (bPrefix) {
+		snprintf(istr, sizeof(istr), "%s %s", pl.PLName, it._iIName);
+		it._iPrePower = pl.PLPower;
+	} else {
+		snprintf(istr, sizeof(istr), "%s of %s", it._iIName, pl.PLName);
+		it._iSufPower = pl.PLPower;
+	}
+	strncpy(it._iIName, istr, sizeof(it._iIName) - 1);
+	it._iIName[sizeof(it._iIName) - 1] = '\0';
+	it._iMagical = ITEM_QUALITY_MAGIC;
+}
+
+/* one of the player's items as Diablo's: its base (GetItemAttrs), a book's or a staff's spell (GetBookSpell,
+ * GetStaffSpell), its affixes or its unique, its durability, armour and charges; false for an item Diablo has no base
+ * for */
+bool MakeItem(const IblisUserItem &u, ItemStruct &it, char *szWhy, size_t nWhy)
+{
+	const int idx = DiabloIndexOf(u.szCode);
+	if (idx < 0) {
+		snprintf(szWhy, nWhy, "%s has no Diablo base", u.szCode);
+		return false;
+	}
+	IblisUserItemInfo tInfo;
+	memset(&tInfo, 0, sizeof(tInfo));
+	tInfo.nSize = sizeof(tInfo);
+	if (!gpEngine->UserItemInfo(u.nItemId, &tInfo)) {
+		snprintf(szWhy, nWhy, "%s: the engine told nothing of it", u.szCode);
+		return false;
+	}
+	SetRndSeed(0);
+	GetItemAttrs(0, idx, tInfo.nItemLevel > 0 ? tInfo.nItemLevel : 1);
+	it = dki_item[0];
+	/* a book's spell (GetBookSpell): the Darkening's book suffix names it */
+	strcpy(it._iName, AllItemsList[idx].iName);
+	strcpy(it._iIName, AllItemsList[idx].iName);
+	it._ivalue = it._iIvalue = AllItemsList[idx].iValue;
+	it._iSpell = AllItemsList[idx].iSpell;
+	it._iMinMag = AllItemsList[idx].iMinMag;
+	const bool bBook = it._iMiscId == IMISC_BOOK;
+	if (bBook) {
+		const int s = SpellOfBook(tInfo.tSuffix.szName);
+		if (s > 0) {
+			strcat(it._iName, spelldata[s].sNameText);
+			strcat(it._iIName, spelldata[s].sNameText);
+			it._iSpell = s;
+			it._iMinMag = spelldata[s].sMinInt;
+			it._ivalue += spelldata[s].sBookCost;
+			it._iIvalue += spelldata[s].sBookCost;
+		}
+	}
+	/* a staff's spell (GetStaffSpell): its charged skill */
+	const int nStaffSpell = it._iMiscId == IMISC_STAFF ? SpellOfSkill(tInfo.nChargedSkill) : -1;
+	if (nStaffSpell > 0) {
+		char istr[128];
+		snprintf(istr, sizeof(istr), "%s of %s", it._iName, spelldata[nStaffSpell].sNameText);
+		strncpy(it._iName, istr, sizeof(it._iName) - 1);
+		strncpy(it._iIName, istr, sizeof(it._iIName) - 1);
+		it._iSpell = nStaffSpell;
+		it._iCharges = tInfo.nCharges;
+		it._iMaxCharges = tInfo.nMaxCharges;
+		it._iMinMag = spelldata[nStaffSpell].sMinInt;
+		const int v = tInfo.nMaxCharges * spelldata[nStaffSpell].sStaffCost / 5;
+		it._ivalue += v;
+		it._iIvalue += v;
+	}
+	if (tInfo.szUnique[0]) {   /* a unique: Diablo's of that name (UniqueItemList), its value */
+		for (int k = 0; UniqueItemList[k].UIItemId != UITYPE_INVALID; k++)
+			if (_stricmp(UniqueItemList[k].UIName, tInfo.szUnique) == 0) {
+				it._iMagical = ITEM_QUALITY_UNIQUE;
+				strncpy(it._iIName, UniqueItemList[k].UIName, sizeof(it._iIName) - 1);
+				it._iIvalue = UniqueItemList[k].UIValue;
+				it._iUid = k;
+				break;
+			}
+	} else if (!bBook) {
+		const PLStruct *apAffix[2] = { NULL, NULL };
+		for (int a = 0; a < 2; a++) {
+			const IblisItemAffix &tAffix = a == 0 ? tInfo.tPrefix : tInfo.tSuffix;
+			const int j = AffixIndexOf(a == 0, tAffix.szName);
+			if (j < 0)
+				continue;
+			apAffix[a] = &(a == 0 ? PL_Prefix : PL_Suffix)[j];
+			ApplyAffix(it, *apAffix[a], AffixRoll(*apAffix[a], tAffix), a == 0);
+		}
+		if ((apAffix[0] || apAffix[1]) && !control_WriteStringToBuffer((BYTE *)it._iIName)) {
+			/* GetItemPower, GetStaffPower: a name too wide for the box is made from the base's short name */
+			char istr[128];
+			snprintf(istr, sizeof(istr), "%s", AllItemsList[idx].iSName ? AllItemsList[idx].iSName : AllItemsList[idx].iName);
+			char tmp[128];
+			if (apAffix[0]) {
+				snprintf(tmp, sizeof(tmp), "%s %s", apAffix[0]->PLName, istr);
+				strcpy(istr, tmp);
+			}
+			if (nStaffSpell > 0) {
+				snprintf(tmp, sizeof(tmp), "%s of %s", istr, spelldata[nStaffSpell].sNameText);
+				strcpy(istr, tmp);
+			}
+			if (apAffix[1]) {
+				snprintf(tmp, sizeof(tmp), "%s of %s", istr, apAffix[1]->PLName);
+				strcpy(istr, tmp);
+			}
+			strncpy(it._iIName, istr, sizeof(it._iIName) - 1);
+		}
+		if (it._iMagical == ITEM_QUALITY_MAGIC) {   /* CalcItemValue */
+			int v = it._iVMult1 + it._iVMult2;
+			if (v > 0)
+				v *= it._ivalue;
+			if (v < 0)
+				v = it._ivalue / v;
+			v = it._iVAdd1 + it._iVAdd2 + v;
+			it._iIvalue = v <= 0 ? 1 : v;
+		}
+	}
+	if (tInfo.nMaxDurability > 0) {
+		it._iDurability = tInfo.nDurability;
+		it._iMaxDur = tInfo.nMaxDurability;
+	}
+	if (tInfo.nDefense > 0)
+		it._iAC = tInfo.nDefense;
+	it._iIdentified = u.bIdentified || u.nQuality <= IBLIS_QUALITY_NORMAL;
+	it._iStatFlag = StoreStatOk(&it);
+	return true;
+}
+
+/* SmithSellOk, WitchSellOk */
+bool SellOk(const ItemStruct &it, bool bWitch)
+{
+	if (it._itype == ITYPE_NONE || it._itype == ITYPE_GOLD || it.IDidx == IDI_LAZSTAFF)
+		return false;
+	if (bWitch) {
+		bool rv = it._itype == ITYPE_MISC;
+#ifdef HELLFIRE
+		if (it._iMiscId > 29 && it._iMiscId < 41)
+			rv = false;
+		if (it._iClass == ICLASS_QUEST)
+			rv = false;
+		if (it._itype == ITYPE_STAFF && it._iSpell != SPL_NULL)
+#else
+		if (it._itype == ITYPE_STAFF)
+#endif
+			rv = true;
+		if (it.IDidx >= IDI_FIRSTQUEST && it.IDidx <= IDI_LASTQUEST)
+			rv = false;
+		return rv;
+	}
+#ifdef HELLFIRE
+	if (it._iMiscId > IMISC_OILFIRST && it._iMiscId < IMISC_OILLAST)
+		return true;
+	if (it._itype == ITYPE_MISC || it._itype == ITYPE_FOOD || it._iClass == ICLASS_QUEST)
+		return false;
+	if (it._itype == ITYPE_STAFF && it._iSpell != SPL_NULL)
+		return false;
+#else
+	if (it._itype == ITYPE_MISC || it._itype == ITYPE_FOOD || it._itype == ITYPE_STAFF)
+		return false;
+#endif
+	return true;
+}
+
+/* S_StartSSell, S_StartWSell: the inventory's items (InvList), then the belt's (SpdList; Griswold's in Hellfire), each
+ * at a quarter of its value (its magic value when known), at least 1 */
+void MakeSellList(PlayerStores &s, const IblisQuestEvent *pEvent, bool bWitch)
+{
+	s.nSell = 0;
+	IblisUserItem aItems[128];
+	const int nItems = gpEngine->UserItems(aItems, 128);
+	char szWhy[96], szLine[192];
+	for (int nPlace = 1; nPlace <= 2; nPlace++) {
+#ifndef HELLFIRE
+		if (nPlace == 2 && !bWitch)
+			continue;
+#endif
+		for (int i = 0; i < nItems && i < 128 && s.nSell < 48; i++) {
+			if (aItems[i].nPlace != nPlace)
+				continue;
+			ItemStruct it;
+			if (!MakeItem(aItems[i], it, szWhy, sizeof(szWhy))) {
+				snprintf(szLine, sizeof(szLine), "stores: %s's item %u not for sale: %s", pEvent->szPlayerName, aItems[i].nItemId, szWhy);
+				gpEngine->Log(szLine);
+				continue;
+			}
+			if (!SellOk(it, bWitch))
+				continue;
+			if (it._iMagical != ITEM_QUALITY_NORMAL && it._iIdentified)
+				it._ivalue = it._iIvalue;
+			if ((it._ivalue >>= 2) == 0)
+				it._ivalue = 1;
+			it._iIvalue = it._ivalue;
+			s.aSell[s.nSell] = it;
+			s.aSellId[s.nSell] = aItems[i].nItemId;
+			s.nSell++;
+		}
+	}
+	s.aSell[s.nSell]._itype = ITYPE_NONE;
+}
+
+/* StoreSellItem: the item taken away, its price added to his gold, the list made again from its start */
+void SellItem(PlayerStores &s, const IblisQuestEvent *pEvent)
+{
+	if (s.nHoldIdx < 0 || s.nHoldIdx >= s.nSell)
+		return;
+	const ItemStruct &it = s.aSell[s.nHoldIdx];
+	const int nPrice = it._iIvalue;
+	char szLine[192];
+	if (!gpEngine->UserTargetItem(s.aSellId[s.nHoldIdx]) || !gpEngine->SkillDestroyItem()) {
+		snprintf(szLine, sizeof(szLine), "stores: %s's %s could not be taken", pEvent->szPlayerName, it._iName);
+		gpEngine->Log(szLine);
+	} else {
+		const int nGot = gpEngine->UserGold(nPrice);
+		snprintf(szLine, sizeof(szLine), "stores: %s sold %s for %d gold (%d added)", pEvent->szPlayerName,
+		    it._iMagical != ITEM_QUALITY_NORMAL && it._iIdentified ? it._iIName : it._iName, nPrice, nGot);
+		gpEngine->Log(szLine);
+	}
+	MakeSellList(s, pEvent, s.nList == STORE_WSELL);
+	s.nPos = 0;
+}
+
 } // namespace
 
 /* stores.cpp SetupTownStores, each time the player comes into town: Griswold's, Adria's, Pepin's and Wirt's items made
@@ -575,12 +964,19 @@ extern "C" bool StoresMenu(const IblisQuestEvent *pEvent, int nTownMenu, int nMe
 		nList = nRow == 12 ? STORE_SBUY : STORE_SPBUY;
 	else if (nTownMenu == 6 && nRow == 14)   /* S_WitchEnter: "Buy items" */
 		nList = STORE_WBUY;
+	else if ((nTownMenu == 1 || nTownMenu == 6) && nRow == 16 && HasSell())   /* S_SmithEnter's, S_WitchEnter's "Sell items" */
+		nList = nTownMenu == 1 ? STORE_SSELL : STORE_WSELL;
 	if (nList >= 0) {
 		if (!s.bMade)
 			StoresSetupTown(pEvent, 0);
 		SetPlayer(pEvent);
 		s.nList = nList;
 		s.nPos = 0;
+		if (IsSell(s)) {   /* S_StartSSell: shown even when he has nothing to sell */
+			MakeSellList(s, pEvent, nList == STORE_WSELL);
+			ShowList(s, -1);
+			return true;
+		}
 		if (ListItems(s, s.nList, NULL, NULL) <= 0) {   /* StartStore: an empty list isn't shown, the smith's menu is */
 			pfnBack(nRow);
 			return true;
@@ -624,13 +1020,23 @@ extern "C" bool StoresMenu(const IblisQuestEvent *pEvent, int nTownMenu, int nMe
 		const ItemStruct *pItem = ListItem(s, s.nHoldIdx);
 		if (!pItem)
 			return true;
-		if (PlayerGold() < pItem->_iIvalue)
+		if (IsSell(s)) {   /* S_SSellEnter, S_WSellEnter: StoreGoldFit (here Diablo II's gold limit) */
+			if (gpEngine->UserGoldRoom() < pItem->_iIvalue)
+				ShowNo(s, MENU_NOROOM);
+			else
+				ShowConfirm(s);
+		} else if (PlayerGold() < pItem->_iIvalue)
 			ShowNo(s, MENU_NOMONEY);
 		else
 			ShowConfirm(s);
 		return true;
 	}
 	if (nMenu == MENU_CONFIRM) {   /* S_ConfirmEnter, STextESC */
+		if (nRow == 18 && IsSell(s)) {   /* StoreSellItem, then StartStore(stextshold) */
+			SellItem(s, pEvent);
+			ShowList(s, -1);
+			return true;
+		}
 		if (nRow == 18 && BuyItem(s, pEvent))
 			return true;
 		BackToList(s);
