@@ -60,6 +60,7 @@ struct QuestState {
 void OpenPentagram(const IblisQuestEvent *pEvent, const QuestState &tState);
 extern "C" int DarkeningDungeonLevelOf(int nLevelId);   /* darkening_native.cpp */
 extern "C" void StoresSetupTown(const IblisQuestEvent *pEvent, int nDeepest);   /* darkening_stores.cpp */
+extern "C" bool StoresBoyHasItem(const IblisQuestEvent *pEvent);   // darkening_stores.cpp
 extern "C" bool StoresMenu(const IblisQuestEvent *pEvent, int nTownMenu, int nMenu, int nRow, void (*pfnBack)(int nSelected));
 
 /* the warps: the dungeon level's levels.txt Name (its exit 2 leads up to town) and the town's exit */
@@ -390,9 +391,30 @@ int SeededRandom(unsigned int nSeed, int v)
 	return v < 0xFFFF ? (nNext >> 16) % v : nNext % v;
 }
 
+/* the event whose player the store box is shown to (S_StartBoy's menu follows whether Wirt has an item for him) */
+const IblisQuestEvent *gpStoreEvent;
+
+/* S_StartBoy without boyitem: "Talk to Wirt" at 12, "Say goodbye" at 18 */
+bool BoyEmpty(int nStore)
+{
+	return kStores[nStore].nMenu == MENU_BOY && gpStoreEvent && !StoresBoyHasItem(gpStoreEvent);
+}
+int TalkRow(int nStore)
+{
+	return BoyEmpty(nStore) ? 12 : kStores[nStore].nTalkRow;
+}
+
 void ShowStore(int nStore, int nSelected)
 {
 	const Store &st = kStores[nStore];
+	if (BoyEmpty(nStore)) {
+		gpEngine->QuestMenuLine(2, "darkening:ui:stores.S_StartBoy.0", 0, C | GOLD, -1);
+		gpEngine->QuestMenuLine(5, 0, 0, IBLIS_MENU_LINE, -1);
+		gpEngine->QuestMenuLine(12, "darkening:ui:stores.S_StartBoy.7", 0, C | BLUE | S, -1);
+		gpEngine->QuestMenuLine(18, "darkening:ui:stores.S_StartBoy.8", 0, C | S, -1);
+		gpEngine->QuestMenuShow(st.nMenu, 0, nSelected);
+		return;
+	}
 	for (const MenuRow &r : st.aRows) {
 		if (!r.nFlags && !r.szKey && !r.nRow)
 			continue;
@@ -562,6 +584,7 @@ bool StoreTalk(const IblisQuestEvent *pEvent)
 		TextMessage(kStores[i].nGreet);   /* TownerTalk */
 		if (kStores[i].nMenu == MENU_HEALER)
 			HealerHeals();
+		gpStoreEvent = pEvent;
 		ShowStore(i, -1);
 		return true;
 	}
@@ -584,8 +607,9 @@ void StoreMenu(const IblisQuestEvent *pEvent)
 		return;
 	const Store &st = kStores[t.nStore];
 	const int nMenu = (int)pEvent->nUnitId, nRow = pEvent->nExit;
+	gpStoreEvent = pEvent;
 	if (nMenu == st.nMenu) {
-		if (nRow == st.nTalkRow) {   /* S_SmithEnter's "Talk to Griswold": talker, stextshold, gossipstart ... */
+		if (nRow == TalkRow(t.nStore)) {   /* S_SmithEnter's "Talk to Griswold": talker, stextshold, gossipstart ... */
 			QuestState tState;
 			if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
 				memset(&tState, 0, sizeof(tState));
@@ -605,7 +629,7 @@ void StoreMenu(const IblisQuestEvent *pEvent)
 		return;
 	if (nMenu == MENU_GOSSIP + t.nStore) {
 		if (nRow < 0 || nRow == 22) {   /* "Back", Esc: the store again, its talk row chosen (stextlhold) */
-			ShowStore(t.nStore, st.nTalkRow);
+			ShowStore(t.nStore, TalkRow(t.nStore));
 			return;
 		}
 		if (nRow == t.nGossipRow) {   /* S_TalkEnter's gossip: the same one while the seed holds */

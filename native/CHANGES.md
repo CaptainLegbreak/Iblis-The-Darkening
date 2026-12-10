@@ -129,4 +129,9 @@ reconstruction of Diablo 1.09 and Hellfire 1.01), Copyright its authors, under t
   weapon's hand, the other hand, the rings and the amulet), then his inventory. The item is repaired through its
   durability stat, recharged through Iblis-Engine 0301 (Diablo II's own recharge) and identified through the engine's
   identify. Changed: Diablo II's charged items are recharged whole (every charged skill), as Diablo's staves have one.
+  Pepin's and Wirt's (2026-12-09): Hellfire's `S_StartHBuy`, `S_ScrollHBuy`, `S_HBuyEnter` and `HealerBuyItem` (the
+  first two, the healing potions, stay; "Back" chooses the menu's row 16, as Hellfire's code does), and `S_StartBoy`'s
+  two menus (with and without `boyitem`), `S_BoyEnter` (50 gold to look), `S_StartBBoy`, `S_BBuyEnter` and
+  `BoyBuyItem` (Hellfire's price, a quarter less than the item's value; 1.09's, half more, in darkening_diablo.dll).
+  Changed: a potion goes where Diablo II puts a bought item, not first in the belt.
 - `test/`: the check against DevilutionX's level fixtures (README.md).

@@ -2,7 +2,7 @@
  * (0181; the item whole since 0187): what each townsperson has for sale is made by Devilution's own items.cpp (SpawnSmith ... SpawnPremium, from
  * SetupTownStores each time the player comes into town), kept per player, shown as stores.cpp shows it, and bought as
  * stores.cpp sells it (the gold taken, the item put in his inventory), and his items bought back as Griswold and Adria
- * buy them (Iblis-Engine 0198), repaired, recharged and identified (0301). Pepin's and Wirt's stores follow (docs/HANDOFF.md, "Townsfolk").
+ * buy them (Iblis-Engine 0198), repaired, recharged and identified (0301); Pepin's potions and Wirt's offer too.
  *
  * Differences from Diablo: the player's strength, magic and dexterity that make an item red are his base ones (Diablo's
  * count his items); whether the item fits his inventory is known when it is put there, so "no room" shows after "Yes"
@@ -27,7 +27,7 @@ extern "C" ItemStruct dki_item[];   // items.cpp's item[] (src/items_names.h ren
 namespace {
 
 /* stores.cpp's menus as the store box's: Diablo's talk_id for the lists the Darkening shows */
-enum { MENU_SBUY = 300, MENU_CONFIRM, MENU_NOMONEY, MENU_NOROOM, MENU_IDSHOW };
+enum { MENU_SBUY = 300, MENU_CONFIRM, MENU_NOMONEY, MENU_NOROOM, MENU_IDSHOW, MENU_BBOY };
 
 struct PlayerStores {
 	unsigned int nPlayerId;
@@ -45,6 +45,8 @@ struct PlayerStores {
 	ItemStruct aSell[49];
 	unsigned int aSellId[48];
 	int nSell;
+	/* Wirt's item as S_StartBBoy and the question show it, at his price */
+	ItemStruct tHold;
 };
 std::vector<PlayerStores> &Stores()
 {
@@ -220,6 +222,9 @@ int ListItems(PlayerStores &s, int nList, ItemStruct **ppItems, int *aIdx)
 	} else if (nList == STORE_WBUY) {
 		p = s.aWitch;
 		nMax = WITCH_ITEMS;
+	} else if (nList == STORE_HBUY) {
+		p = s.aHeal;
+		nMax = 20;
 	} else if (IsHold(nList)) {
 		p = s.aSell;
 		nMax = 48;
@@ -231,7 +236,7 @@ int ListItems(PlayerStores &s, int nList, ItemStruct **ppItems, int *aIdx)
 				break;
 			continue;
 		}
-		if ((nList == STORE_SBUY || nList == STORE_SPBUY || nList == STORE_WBUY) && !Sellable(p[i]))
+		if ((nList == STORE_SBUY || nList == STORE_SPBUY || nList == STORE_WBUY || nList == STORE_HBUY) && !Sellable(p[i]))
 			continue;
 		if (aIdx)
 			aIdx[n] = i;
@@ -245,6 +250,8 @@ int ListItems(PlayerStores &s, int nList, ItemStruct **ppItems, int *aIdx)
 /* the item at a place of the list shown, or NULL */
 ItemStruct *ListItem(PlayerStores &s, int nPos)
 {
+	if (s.nList == STORE_BBOY)
+		return s.tHold._itype != ITYPE_NONE ? &s.tHold : NULL;
 	ItemStruct *p = NULL;
 	int aIdx[64];
 	const int n = ListItems(s, s.nList, &p, aIdx);
@@ -276,6 +283,8 @@ void ShowTitle(PlayerStores &s)
 		sprintf(sz, "You have nothing I want.            Your gold : %i", PlayerGold());
 	else if (IsSell(s))
 		sprintf(sz, "Which item is for sale?            Your gold : %i", PlayerGold());
+	else if (s.nList == STORE_BBOY)   /* S_StartBBoy */
+		sprintf(sz, "I have this item for sale :           Your gold : %i", PlayerGold());
 	else if (s.nList == STORE_SREPAIR)   /* S_StartSRepair */
 		sprintf(sz, s.nSell ? "Repair which item?            Your gold : %i" : "You have nothing to repair.            Your gold : %i",
 		    PlayerGold());
@@ -300,6 +309,8 @@ int BackRow(const PlayerStores &s)
 		return 18;
 	if (s.nList == STORE_SIDENTIFY)   /* S_SIDEnter's 14 */
 		return 14;
+	if (s.nList == STORE_HBUY)   /* S_HBuyEnter's 16 (Hellfire's "Leave Healer's home"; 1.09's "Buy items") */
+		return 16;
 	return IsSell(s) ? 16 : s.nList == STORE_SBUY ? 12 : 14;
 }
 
@@ -347,7 +358,8 @@ void ShowConfirm(PlayerStores &s)
 	gpEngine->QuestMenuText(8, ListName(s, it, true), 20, nColour, it._iIvalue);
 	PrintStoreItem(&it, 9, nColour);
 	/* S_StartConfirm's question for the list */
-	const char *szQuestion = IsSell(s) ? "darkening:ui:stores.S_StartConfirm.4"
+	const char *szQuestion = s.nList == STORE_BBOY ? "darkening:ui:stores.S_StartConfirm.0"
+	    : IsSell(s) ? "darkening:ui:stores.S_StartConfirm.4"
 	    : s.nList == STORE_SREPAIR     ? "darkening:ui:stores.S_StartConfirm.5"
 	    : s.nList == STORE_WRECHARGE   ? "darkening:ui:stores.S_StartConfirm.3"
 	    : s.nList == STORE_SIDENTIFY   ? "darkening:ui:stores.S_StartConfirm.1"
@@ -367,9 +379,15 @@ void ShowNo(PlayerStores &s, int nMenu)
 	gpEngine->QuestMenuShow(nMenu, 1, 14);
 }
 
+void ShowBBoy(PlayerStores &s);
+
 /* the list again as it was before the question (stextsel = stextlhold, stextsval = stextvhold) */
 void BackToList(PlayerStores &s)
 {
+	if (s.nList == STORE_BBOY) {   /* StartStore(STORE_BBOY), stextsel 10 */
+		ShowBBoy(s);
+		return;
+	}
 	s.nPos = s.nHoldPos;
 	ShowList(s, s.nHoldRow);
 }
@@ -493,10 +511,16 @@ bool BuyItem(PlayerStores &s, const IblisQuestEvent *pEvent)
 {
 	ItemStruct *pItems = NULL;
 	int aIdx[64];
-	const int nCount = ListItems(s, s.nList, &pItems, aIdx);
+	int nCount = ListItems(s, s.nList, &pItems, aIdx);
+	int nPlace = 0;
+	if (s.nList == STORE_BBOY) {   /* BoyBuyItem: his item, at the price S_BBuyEnter set */
+		pItems = &s.tHold;
+		nCount = s.tHold._itype != ITYPE_NONE ? 1 : 0;
+		s.nHoldIdx = 0;
+	} else if (s.nHoldIdx >= 0 && s.nHoldIdx < nCount)
+		nPlace = aIdx[s.nHoldIdx];
 	if (s.nHoldIdx < 0 || s.nHoldIdx >= nCount)
 		return false;
-	const int nPlace = aIdx[s.nHoldIdx];
 	ItemStruct &it = pItems[nPlace];
 	IblisGiveItem tItem;
 	memset(&tItem, 0, sizeof(tItem));
@@ -564,10 +588,16 @@ bool BuyItem(PlayerStores &s, const IblisQuestEvent *pEvent)
 		memcpy(s.aPremium, premiumitem, sizeof(premiumitem));
 		s.nNumPremium = numpremium;
 		s.nPremiumLevel = premiumlevel;
+	} else if (s.nList == STORE_BBOY) {   /* BoyBuyItem: boyitem gone; StartStore(STORE_BOY) */
+		s.tBoy._itype = ITYPE_NONE;
+		s.tHold._itype = ITYPE_NONE;
+		return true;
 	} else if (s.nList == STORE_WBUY && nPlace < 3) {
 		/* WitchBuyItem: the first three (the mana potions and the town portal scroll) are always there */
+	} else if (s.nList == STORE_HBUY && nPlace < 2) {
+		/* HealerBuyItem, one player: the first two (the healing potions) are always there */
 	} else {   /* the store's array closed up (an item not shown, as a book Sellable leaves out, keeps its turn) */
-		const int nLen = s.nList == STORE_WBUY ? WITCH_ITEMS : SMITH_ITEMS;
+		const int nLen = s.nList == STORE_WBUY ? WITCH_ITEMS : s.nList == STORE_HBUY ? 20 : SMITH_ITEMS;
 		int i = nPlace;
 		for (; i + 1 < nLen && pItems[i + 1]._itype != ITYPE_NONE; i++)
 			pItems[i] = pItems[i + 1];
@@ -576,6 +606,38 @@ bool BuyItem(PlayerStores &s, const IblisQuestEvent *pEvent)
 	s.nPos = 0;   /* StartStore(stextshold): the list from its start */
 	ShowList(s, -1);
 	return true;
+}
+
+/* S_StartBBoy: Wirt's item, at his price (Hellfire's a quarter less than its value, 1.09's half more), and "Leave" */
+void ShowBBoy(PlayerStores &s)
+{
+	s.nList = STORE_BBOY;
+	s.tHold = s.tBoy;
+#ifdef HELLFIRE
+	s.tHold._iIvalue -= s.tHold._iIvalue >> 2;
+#else
+	s.tHold._iIvalue += s.tHold._iIvalue >> 1;
+#endif
+	const ItemStruct &it = s.tHold;
+	ShowTitle(s);
+	int nColour = 0;
+	if (it._iMagical != ITEM_QUALITY_NORMAL)
+		nColour = IBLIS_MENU_BLUE;
+	if (!it._iStatFlag)
+		nColour = IBLIS_MENU_RED;
+	gpEngine->QuestMenuText(10, it._iMagical != ITEM_QUALITY_NORMAL ? it._iIName : it._iName, 20, IBLIS_MENU_CHOOSABLE | nColour,
+	    it._iIvalue);
+	PrintStoreItem(&it, 11, nColour);
+	gpEngine->QuestMenuLine(22, "darkening:ui:stores.S_StartBBoy.1", 0, IBLIS_MENU_CENTRED | IBLIS_MENU_LOWER | IBLIS_MENU_CHOOSABLE, -1);
+	gpEngine->QuestMenuShow(MENU_BBOY, 1, 10);
+}
+
+/* S_StartNoMoney from Wirt's menu (StartStore(STORE_BOY), its title kept, ClearSText(5, 23)) */
+void ShowBoyNoMoney()
+{
+	gpEngine->QuestMenuLine(2, "darkening:ui:stores.S_StartBoy.0", 0, IBLIS_MENU_CENTRED | IBLIS_MENU_GOLD, -1);
+	gpEngine->QuestMenuLine(14, "darkening:ui:stores.S_StartNoMoney.0", 0, IBLIS_MENU_CENTRED | IBLIS_MENU_CHOOSABLE, -1);
+	gpEngine->QuestMenuShow(MENU_NOMONEY, 0, 14);
 }
 
 /* ---- selling (stores.cpp S_StartSSell, S_StartWSell, StoreSellItem): the player's items, each made again as Diablo's
@@ -1122,6 +1184,15 @@ extern "C" void StoresSetupTown(const IblisQuestEvent *pEvent, int nDeepest)
 	gpEngine->Log(szLine);
 }
 
+/* whether Wirt has an item for this player (boyitem), for S_StartBoy's two menus */
+extern "C" bool StoresBoyHasItem(const IblisQuestEvent *pEvent)
+{
+	PlayerStores &s = StoresOf(pEvent->nPlayerId);
+	if (!s.bMade)
+		StoresSetupTown(pEvent, 0);
+	return s.tBoy._itype != ITYPE_NONE;
+}
+
 /* a choice in a townsperson's menu (nTownMenu: Diablo's talk_id, 1 Griswold, 6 Adria; 0 in one of the stores' own
  * menus), or in one of the stores' own menus: true when the stores took it */
 extern "C" bool StoresMenu(const IblisQuestEvent *pEvent, int nTownMenu, int nMenu, int nRow, void (*pfnBack)(int nSelected))
@@ -1142,6 +1213,23 @@ extern "C" bool StoresMenu(const IblisQuestEvent *pEvent, int nTownMenu, int nMe
 		nList = STORE_WRECHARGE;
 	else if (nTownMenu == 4 && nRow == 14 && HasSell())   /* S_StoryEnter: "Identify an item" */
 		nList = STORE_SIDENTIFY;
+	else if (nTownMenu == 2 && nRow == 14)   /* S_HealerEnter (Hellfire's): "Buy items" */
+		nList = STORE_HBUY;
+	else if (nTownMenu == 8 && nRow == 18) {   /* S_BoyEnter: "What have you got?", 50 gold to look */
+		if (!s.bMade)
+			StoresSetupTown(pEvent, 0);
+		if (s.tBoy._itype == ITYPE_NONE)
+			return false;
+		SetPlayer(pEvent);
+		if (PlayerGold() < 50) {
+			s.nList = STORE_BOY;
+			ShowBoyNoMoney();
+			return true;
+		}
+		gpEngine->UserAddStat(14, -50);   /* TakePlrsMoney(50) */
+		ShowBBoy(s);
+		return true;
+	}
 	if (nList >= 0) {
 		if (!s.bMade)
 			StoresSetupTown(pEvent, 0);
@@ -1224,15 +1312,39 @@ extern "C" bool StoresMenu(const IblisQuestEvent *pEvent, int nTownMenu, int nMe
 			ShowList(s, -1);
 			return true;
 		}
+		if (nRow == 18 && s.nList == STORE_BBOY) {   /* BoyBuyItem; then Wirt's menu (stextshold = STORE_BOY) */
+			if (!BuyItem(s, pEvent))
+				BackToList(s);
+			else if (s.tBoy._itype == ITYPE_NONE)
+				pfnBack(-1);
+			return true;   /* else "no room", shown by BuyItem */
+		}
 		if (nRow == 18 && BuyItem(s, pEvent))
 			return true;
 		BackToList(s);
+		return true;
+	}
+	if (nMenu == MENU_BBOY) {   /* S_BBuyEnter, STextESC */
+		if (nRow != 10) {   /* "Leave", Esc: the store closes (stextflag = STORE_NONE) */
+			gpEngine->QuestMenuClose();
+			return true;
+		}
+		s.nHoldRow = 10;
+		s.nHoldIdx = 0;
+		if (PlayerGold() < s.tHold._iIvalue)
+			ShowNo(s, MENU_NOMONEY);
+		else
+			ShowConfirm(s);
 		return true;
 	}
 	if (nMenu == MENU_IDSHOW) {   /* "Done", STextESC: the identify list again (StartStore(STORE_SIDENTIFY)) */
 		MakeSellList(s, pEvent, false);
 		s.nPos = 0;
 		ShowList(s, -1);
+		return true;
+	}
+	if (nMenu == MENU_NOMONEY && s.nList == STORE_BOY) {   /* back to Wirt's menu, "What have you got?" chosen */
+		pfnBack(18);
 		return true;
 	}
 	if (nMenu == MENU_NOMONEY || nMenu == MENU_NOROOM) {   /* S_NoMoneyEnter, S_NoRoomEnter, STextESC */
