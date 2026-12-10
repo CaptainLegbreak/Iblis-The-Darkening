@@ -122,4 +122,11 @@ reconstruction of Diablo 1.09 and Hellfire 1.01), Copyright its authors, under t
   fits is Diablo II's limit for the player's level (Diablo counts the inventory's free squares); an item with no Diablo
   base (Diablo II's own) isn't listed; a power whose row the tables don't hold yet (deferred.txt) adds nothing to the
   price; the armour shown is the item's own, which Diablo II rolled when it was made (a bought item's too).
+  Repairing, recharging and identifying (2026-12-09): `S_StartSRepair` with `AddStoreHoldRepair` and `SmithRepairOk`,
+  `S_StartWRecharge` with `AddStoreHoldRecharge` and `WitchRechargeOk`, `S_StartSIdentify` with `AddStoreHoldId` and
+  `IdItemOk`, `S_StartIdShow`, and `SmithRepairItem`, `WitchRechargeItem`, `StoryIdItem`, on the store box and the same
+  remade items: what he wears first (Diablo's InvBody places as Diablo II's body locations: the head, the chest, the
+  weapon's hand, the other hand, the rings and the amulet), then his inventory. The item is repaired through its
+  durability stat, recharged through Iblis-Engine 0301 (Diablo II's own recharge) and identified through the engine's
+  identify. Changed: Diablo II's charged items are recharged whole (every charged skill), as Diablo's staves have one.
 - `test/`: the check against DevilutionX's level fixtures (README.md).
