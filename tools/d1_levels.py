@@ -283,6 +283,11 @@ def main(levels, out, d2_pal, leave_out=()):
         print("%s: %d x %d squares (%d x %d tiles), tileset %s with %d pillars" % (name, w, h, tiles_w, tiles_h,
                                                                                    tileset, done[tileset]))
     dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places)
+    # Diablo has no run: in its dungeons every player walks (owner, 2026-12-10; Iblis-Engine 0315 "walkOnly"); its town
+    # keeps running, a Diablo class's run there being its town walk (0308)
+    for place in places:
+        if not place.get("town"):
+            place["walkOnly"] = True
     return level_rows, preset_rows, places
 
 
