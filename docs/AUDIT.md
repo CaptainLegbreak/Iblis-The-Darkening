@@ -79,7 +79,8 @@ conversion:
   `SpellDamage` in native/src/darkening_spells.cpp, from devilution missiles.cpp): each hit's range from the caster's
   character level, Magic (Energy) and the spell level, for Firebolt, Fireball, Elemental, Immolation, Holy Bolt,
   Charged Bolt, Lightning, Chain Lightning (each bolt), Nova (each ball), Flash and Blood Star, and their scrolls.
-  The hit is picked evenly in the range, where Diablo adds dice. Still the converted rows: the walls and Inferno
+  Since Iblis-Engine 0314 each missile or hit rolls Diablo's dice with Diablo's generator (`SpellRoll`), Nova and
+  Flash once a cast for all their missiles, as Diablo does. Still the converted rows: the walls and Inferno
   (Fire Wall, Flame Wave, Lightning Wall, Ring of Fire, Inferno: Diablo's damage per tick against Diablo II's per
   frame), the runes (their own native code), Guardian and Apocalypse (held back), Bone Spirit (its own rule).
 
