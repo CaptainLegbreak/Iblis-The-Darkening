@@ -18,7 +18,7 @@
     "about": "Every line of Diablo I's text (text.tsv) names the speech it plays (sfxnr): the townspeople, the quests, the books, the narrator. text_sounds.tsv gives each text row its sound."
   },
   "voices": {
-    "about": "The Darkening classes keep Diablo I's voices: their lines for Diablo II's voice events, where Diablo I has a line for the same thing (devilution: 13 when an item cannot be used yet, 14-16 when there is no room, 27 when a spell cannot be cast in town, 35 when there is not enough mana, 69 and its second take 69B when hurt (RndSFX picks one), 71 on dying). Diablo II's events Diablo I has no line for (impossible, needkey, the chat lines) stay silent for them. Their quest and dungeon lines (entering the Cathedral, the quest items...) play from Diablo I's own code, by label. Other classes keep their Diablo II voices (owner, 2026-12-01: silent where nothing fits).",
+    "about": "The Darkening classes keep Diablo I's voices: their lines for Diablo II's voice events, where Diablo I has a line for the same thing (devilution: 13 when an item cannot be used yet, 14-16 when there is no room, 27 when a spell cannot be cast in town, 35 when there is not enough mana, 69 and its second take 69B when hurt (RndSFX picks one), 71 on dying). Diablo II's events Diablo I has no line for (impossible, needkey, the chat lines) stay silent for them. Their quest and dungeon lines (entering the Cathedral, the quest items...) play from Diablo I's own code, by label. Other classes keep their Diablo II voices (owner, 2026-12-01: silent where nothing fits). 'override' names a class's event Diablo plays another sound for: the Warrior dies with PS_DEAD, Sfx\\Misc\\Dead.wav (StartPlayerKill, a bug Devilution marks; kept, 2026-12-10).",
     "classes": {
       "warrior": "PS_WARR",
       "rogue": "PS_ROGUE",
@@ -47,6 +47,9 @@
       "death": [
         71
       ]
+    },
+    "override": {
+      "warrior death": "PS_DEAD"
     }
   },
   "absent": {

@@ -15,7 +15,8 @@ keeps the row's own level in Nightmare and Hell (D2Game MONSTER init).
   Diablo keeps to-hit and damage in a byte and experience in 16 bits, so they wrap as in the game.
 - A unique monster takes its base monster's numbers for its difficulty, then its own level (2 x its level, or
   its base's level for that difficulty + 5), life, damage and resistances, its base's experience doubled, then its own difficulty step for
-  life, level, experience and damage (PlaceUniqueMonst, which follows InitMonster's).
+  life, level, experience and damage (PlaceUniqueMonst, which follows InitMonster's), and last its own to-hit or
+  armour where it has one (mUnqAttr 4 and 8: mUnqVar1, the same in every difficulty; fifteen uniques, 2026-12-10).
 - Resistances: resistant takes a quarter of the damage (75 %), immune none (100 %); Hell reads the second set.
 - Diablo's life is fixed: 1666 in single player (3333, halved).
 
@@ -223,6 +224,11 @@ def unique_numbers(u, base):
             r["exp"] = b16(4 * (r["exp"] + 1000))
             for k in ("mind", "maxd", "mind2", "maxd2"):
                 r[k] = b8(4 * r[k] + 6)
+        # its own to-hit (mUnqAttr & 4) or armour (& 8), mUnqVar1, set after the difficulty's step, so the same in all
+        if u["mUnqAttr"] & 4:
+            r["hit"] = r["hit2"] = u["mUnqVar1"]
+        if u["mUnqAttr"] & 8:
+            r["ac"] = u["mUnqVar1"]
         out.append(r)
     return out
 

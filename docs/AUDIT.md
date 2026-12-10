@@ -61,7 +61,8 @@ difficulty. `tools/d1_monster_numbers.py` doesn't read `mUnqAttr`, so these keep
 | Goldblight of the Flame | armour 80 | 50 |
 | Blackstorm, Bluehorn | armour 90 | 55, 50 |
 
-Fix: data only (`d1_monster_numbers.py`).
+Fixed 2026-12-10: `tools/d1_monster_numbers.py` sets them last, as `PlaceUniqueMonst` does (45 values);
+`tools/audit_numbers.py` finds no unique monster differing.
 
 ### 2.2 The spells' mana and damage aren't Diablo's
 
@@ -117,7 +118,7 @@ Kept by Claude on 2026-12-07 "to be confirmed" by the owner (old audit 3.4), not
 ### 2.5 Smaller
 
 - **The Warrior's death sound:** Diablo plays `Sfx\Misc\Dead.wav` (`PS_DEAD`; Devilution marks it a bug); the pack
-  plays warior71.wav. Faithful would be Dead.wav.
+  played warior71.wav. Since 2026-12-10 it plays Dead.wav (rules/sounds.json `override`).
 - **Footsteps:** Diablo 1.09's Walk1.wav as a player walks; Hellfire plays none. The pack follows Diablo (best
   judgement, 2026-12-10); the owner may prefer Hellfire's.
 - **Monster hit sounds:** set up as Diablo's, but not heard in a test yet (every monster died in one blow).
@@ -208,17 +209,19 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
   - a flat checkered area outside the Catacombs' rooms to compare with Diablo's (the "blue-grey bands" of
     2026-12-07, seen 2026-12-10 as a checkered grey area outside a wall, likely the see-through walls).
 
-## 4. To decide (owner)
+## 4. Decided (owner, 2026-12-10)
 
-1. The spells' numbers (2.2): Diablo's mana and damage, as for the monsters?
-2. The combat formulas (2.3): Diablo's for the four classes in Diablo's places, or Diablo II's kept?
-3. Death (3.4): Diablo's or Diablo II's?
-4. The footsteps (2.5): Diablo's Walk1.wav or Hellfire's silence?
+1:1 behaviour before balance (README, "Diablo's systems for Diablo's classes"):
+1. The spells (2.2): Diablo's mana and damage.
+2. Combat (2.3): Diablo's rules for the four Diablo classes in Diablo's places; Diablo II's classes keep their own.
+3. Movement: walk only in the dungeons, for every class (for now).
+4. Death (3.4): Diablo II's.
+5. The footsteps (2.5): Diablo's Walk1.wav.
 
 ## 5. Suggested order
 
-1. The fifteen uniques' to-hit and armour (2.1): data only.
-2. The Warrior's death sound and Black Death's drain (2.4, 2.5).
-3. Once decided: the spells' numbers, then the combat rules.
+1. The fifteen uniques' to-hit and armour (2.1) and the Warrior's death sound (2.5): done 2026-12-10.
+2. Black Death's drain (2.4).
+3. The spells' numbers, then the combat rules with walking only in the dungeons.
 4. The quests (3.1), in docs/QUESTS.md's order.
 5. The rest of the shrines and the traps (3.2), the item extras (3.3), the screens (3.5).

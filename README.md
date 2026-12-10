@@ -85,6 +85,16 @@ enter Diablo I's world in 1.0 (they just can't read spellbooks). For 1.0:
   and the affixes' and uniques' (tools/d1_affix_numbers.py, 2026-12-07: Diablo's minimum levels, no level requirements).
   Monsters in the dungeons drop by Diablo's own rules (2026-12-07): nothing, gold or one item, magic and unique as
   Diablo rolls them (the native `darkening.drop`, docs/AUDIT.md 3.3).
+- **Diablo's systems for Diablo's classes (owner, 2026-12-10, after the audit, docs/AUDIT.md):** 1:1 behaviour comes
+  before balance.
+  - The four Diablo classes take Diablo's spells (mana and damage formulas) and Diablo's combat rules (to-hit,
+    monster hits, block, the Warrior's double damage, weapon kinds against undead and animals) in Diablo's places.
+  - Diablo II's classes keep their own combat in Diablo's places, even though Diablo's monsters don't challenge them.
+  - In the dungeons every class walks only, as in Diablo (for now). In Old Tristram running stays, and a Diablo
+    class's run is its town walk (Iblis-Engine 0308, since 2026-12-10).
+  - Death stays Diablo II's: Diablo's single-player death leaves only Load Game, which Diablo II's constant saving
+    can't give.
+  - The footsteps are Diablo 1.09's Walk1.wav.
 - **Kept:** the rules that only stop Diablo II's remade levels being farmed without end (a shrine's permanent bonus
   once per character, elixirs capped per difficulty), and everything Hellfire shipped (its quests, the Hive and the
   Crypt, the Monk, its spells, monsters, items and shrines), still behind the Hellfire switch above.

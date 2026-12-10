@@ -166,6 +166,8 @@ def main():
     for cid, prefix in V["classes"].items():
         for ev, nums in V["events"].items():
             names = [by_index.get(sfx_id.get("%s%s" % (prefix, n))) for n in nums]   # 69B: a second take
+            if "%s %s" % (cid, ev) in V.get("override", {}):   # the Warrior dies with PS_DEAD (StartPlayerKill)
+                names = [by_index.get(sfx_id.get(V["override"]["%s %s" % (cid, ev)]))]
             names = [n for n in names if n]
             if not names:
                 problems.append("%s %s: no %s line" % (cid, ev, prefix))
