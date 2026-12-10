@@ -216,7 +216,8 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
 1:1 behaviour before balance (README, "Diablo's systems for Diablo's classes"):
 1. The spells (2.2): Diablo's mana and damage.
 2. Combat (2.3): Diablo's rules for the four Diablo classes in Diablo's places; Diablo II's classes keep their own.
-3. Movement: walk only in the dungeons, for every class (for now).
+3. Movement: walk only in the dungeons, for every class (for now): done 2026-12-10 (Iblis-Engine 0315, the places'
+   `walkOnly`).
 4. Death (3.4): Diablo II's.
 5. The footsteps (2.5): Diablo's Walk1.wav.
 
