@@ -95,6 +95,8 @@ enter Diablo I's world in 1.0 (they just can't read spellbooks). For 1.0:
   - Death stays Diablo II's: Diablo's single-player death leaves only Load Game, which Diablo II's constant saving
     can't give.
   - The footsteps are Diablo 1.09's Walk1.wav.
+  - Hellfire 1.01's Fire Wall bug stays (owner, 2026-12-10): its damage is the caster's level alone, the dice lost to
+    a missing parenthesis in AddFirewall, and Ring of Fire's flames with it.
 - **Kept:** the rules that only stop Diablo II's remade levels being farmed without end (a shrine's permanent bonus
   once per character, elixirs capped per difficulty), and everything Hellfire shipped (its quests, the Hive and the
   Crypt, the Monk, its spells, monsters, items and shrines), still behind the Hellfire switch above.

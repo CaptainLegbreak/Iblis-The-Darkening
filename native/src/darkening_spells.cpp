@@ -810,8 +810,30 @@ static int SpellDamage(IblisSkillDamage *pDamage)
 		hi += hi >> 1;
 	} else if (sName == "blood star") {   /* Hellfire's MI_Flare: 3 x spell level - Magic / 8 + Magic / 2 */
 		lo = hi = 3 * sl - (mag >> 3) + (mag >> 1);
+	} else if (sName == "fire wall" || sName == "ring of fire" || sName == "lightning wall") {
+		/* walls: Diablo hurts whatever stands in a flame every tick (20 a second) by its _midam in 64ths, Diablo II's
+		 * flame every frame (25 a second): 256ths a frame = 64ths a tick x 16 / 5. Hellfire 1.01's AddFirewall loses
+		 * its dice to a missing parenthesis (devilution's BUGFIX note) and gives clvl x 8 a tick, which Ring of Fire's
+		 * flames (MIS_FIREWALL) take too: kept as Hellfire has it (owner, 2026-12-10). Lightning Wall
+		 * (mi_lightning_wall) rolls 16 x (2 rolls of 0-9 + clvl + 2) once a cast for every flame. */
+		int nLo, nHi;
+		if (sName == "lightning wall") {
+			nLo = 16 * (clvl + 2) * 16 / 5;
+			nHi = 16 * (clvl + 20) * 16 / 5;
+			if (pDamage->nSize >= (int)sizeof(IblisSkillDamage) && pDamage->bRoll) {
+				unsigned int nSeed = pDamage->nCastSeed;
+				int d = D1Random(nSeed, 10);
+				d += D1Random(nSeed, 10);
+				nLo = nHi = 16 * (d + clvl + 2) * 16 / 5;
+			}
+		} else {
+			nLo = nHi = clvl * 8 * 16 / 5;
+		}
+		pDamage->nMin = nLo;
+		pDamage->nMax = nHi;
+		return 1;
 	} else {
-		return 0;   /* the row's own: the walls, Inferno, the runes and the rest (docs/AUDIT.md 2.2) */
+		return 0;   /* the row's own: Inferno, Flame Wave, the runes and the rest (docs/AUDIT.md 2.2) */
 	}
 	pDamage->nMin = (lo > 0 ? lo : 0) << 8;
 	pDamage->nMax = (hi > lo ? hi : lo) << 8;
@@ -829,7 +851,7 @@ static int SpellDamage(IblisSkillDamage *pDamage)
 
 /* the spells whose hits take Diablo's damage from the caster (SpellDamage), under their names and their scrolls' */
 static const char *const kDamageSpells[] = { "Firebolt", "Fireball", "Elemental", "Immolation", "Holy Bolt", "Charged Bolt",
-	"Lightning", "Chain Lightning", "Nova", "Flash", "Blood Star" };
+	"Lightning", "Chain Lightning", "Nova", "Flash", "Blood Star", "Fire Wall", "Ring of Fire", "Lightning Wall" };
 
 /* a spell's skill.cast behaviour, under its name and its scroll's ("darkening:Scroll of <spell>", tools/engine_pack.py) */
 static void RegisterSpell(const IblisEngine *pEngine, const char *szName, void *pfnBehaviour)
