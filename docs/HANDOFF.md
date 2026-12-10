@@ -117,8 +117,8 @@ rulings) and this file. Earlier handoffs are in this file's git history.
   player's stock is made by Devilution's own `items.cpp` when he comes into town (SetupTownStores), and the list,
   its slider, the confirmation and the no-money screen are stores.cpp's; Yes gives the item identified and takes its
   price (native/CHANGES.md says what differs). Griswold's premium items too (2026-12-09, Iblis-Engine 0187: the item
-  whole), magic items with the numbers Diablo drew. Not yet: Adria's, Wirt's offer, selling, repairing, recharging,
-  identifying (they close the box); Diablo's first-talk quest messages, which come with each quest (Ogden's TEXT_INTRO can't show in
+  whole), magic items with the numbers Diablo drew, and Adria's items (2026-12-09; her staves' charges shown since
+  Iblis-Engine 0191). Not yet: Wirt's offer, selling, repairing, recharging, identifying (they close the box); Diablo's first-talk quest messages, which come with each quest (Ogden's TEXT_INTRO can't show in
   Diablo: the player has always been in town, `_pLvlVisited[0]`). Pepin heals the player as his menu opens, as
   Hellfire's S_StartHealer does, with IS_CAST8 when he was hurt (2026-12-09, through Iblis-Engine 0176). A click on a
   cow plays CowSFX's moos and, from the eighth click, the player's own lines; a click while the last one still plays
@@ -174,6 +174,7 @@ rulings) and this file. Earlier handoffs are in this file's git history.
      - The drop's items can still be made ethereal or socketed (Iblis-Engine 0187 does this only for a bought item).
      - With the inventory open, a square of scrambled colours shows at the bottom right of the screen, right of the
        control panel's spell button (seen with and without a bought item).
+     - A staff whose spell's skill waits on the engine would come without its charges (none seen in Adria's stock).
      - Eleven magic rows wait on the engine (deferred.txt: Angel's, Arch-Angel's, Plentiful, Bountiful, Jester's,
        Doppelganger's, corruption, thieves, devastation, decay, peril); an item with one of them comes without it.
 3. **Diablo's objects** (docs/AUDIT.md 2.1): steps 1 to 3 done, and step 4's barrels, chests and sarcophagi (Diablo's
