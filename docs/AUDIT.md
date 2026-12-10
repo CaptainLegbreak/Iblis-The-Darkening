@@ -75,15 +75,17 @@ conversion:
   about a third of Diablo's and rose with its level (Firebolt 2, Fireball 5, Apocalypse 17 at level 1).
   `tools/audit_numbers.py` now compares each spell's cost at spell levels 1 to 20 (0 differences). Not compared: a
   Sorcerer, Rogue or Monk in play (the class share was tried on the Warrior).
-- **Damage.** The spells are Diablo II skills with fixed ranges and a step per level. Diablo's grow with the
-  character:
-  - Fire Bolt: Magic / 8 + 1d10 + spell level + 1 in Diablo; pack 6-12, + 3 a level.
-  - Fireball: 2 x (character level + 2d10) + 4, an eighth more for each spell level, in Diablo; pack 12-28 at level 1.
-  - Charged Bolt, Lightning, Holy Bolt and the rest: likewise not compared one by one yet.
+- **Damage.** Diablo's for most of the spells since 2026-12-10 (Iblis-Engine 0313's `skill.damage`;
+  `SpellDamage` in native/src/darkening_spells.cpp, from devilution missiles.cpp): each hit's range from the caster's
+  character level, Magic (Energy) and the spell level, for Firebolt, Fireball, Elemental, Immolation, Holy Bolt,
+  Charged Bolt, Lightning, Chain Lightning (each bolt), Nova (each ball), Flash and Blood Star, and their scrolls.
+  The hit is picked evenly in the range, where Diablo adds dice. Still the converted rows: the walls and Inferno
+  (Fire Wall, Flame Wave, Lightning Wall, Ring of Fire, Inferno: Diablo's damage per tick against Diablo II's per
+  frame), the runes (their own native code), Guardian and Apocalypse (held back), Bone Spirit (its own rule).
 
 Healing, Stone Curse, Phasing, Teleport, Blood Boil and the runes are native code with Diablo's rules
 (`native/src/darkening_spells.cpp`); their mana is Diablo's too since 2026-12-10. Decided (owner, 2026-12-10): Diablo's mana
-and damage for 1.0's spells, as for the monsters; the damage is still to do.
+and damage for 1.0's spells, as for the monsters; the walls' and Inferno's damage is still to do.
 
 ### 2.3 Combat uses Diablo II's formulas
 
@@ -218,7 +220,7 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
 
 1. The fifteen uniques' to-hit and armour (2.1) and the Warrior's death sound (2.5): done 2026-12-10.
 2. Black Death's drain (2.4): done 2026-12-10 (Iblis-Engine 0311).
-3. The spells' numbers (mana done 2026-12-10, Iblis-Engine 0312; damage next), then the combat rules with walking
+3. The spells' numbers (mana done 2026-12-10, Iblis-Engine 0312; damage of the hitting spells 0313, the walls next), then the combat rules with walking
    only in the dungeons.
 4. The quests (3.1), in docs/QUESTS.md's order.
 5. The rest of the shrines and the traps (3.2), the item extras (3.3), the screens (3.5).
