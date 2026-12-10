@@ -502,6 +502,10 @@ def main():
     if os.path.isdir(a.out):
         shutil.rmtree(a.out)
     strings, deferred, report = {}, [], []
+    # each Diablo affix the tables hold, by its name and which of that name it is (Diablo's "Fine" twice), and the
+    # key its row has (a prefix whose name Diablo II uses gets a "darkening:" key): data/darkening/affix_keys.txt, for
+    # the native drop and the stores. A deferred row isn't listed (the tables don't hold it)
+    affix_keys = ["table\tname\tnth\tkey"]
     plrgfx = a.plrgfx or (a.art and os.path.join(a.art, "data", "global", "darkening", "art", "plrgfx"))
     sprites = bool(plrgfx and os.path.isdir(plrgfx))
     irules = json.load(open(os.path.join(ROOT, "rules", "items.json"), encoding="utf-8"))["bases"]
@@ -544,8 +548,12 @@ def main():
         key = KEYS[table]
         ki = head.index(key)
         out, seen = [], set()
+        nth = {}
         for row in rows:
             row = list(row)
+            if table in ("magicprefix", "magicsuffix"):
+                nth[row[ki].lower()] = nth.get(row[ki].lower(), 0) + 1
+                own = (row[ki], nth[row[ki].lower()])
             held = [head[i] for i, v in enumerate(row) if v in placeholders.get("%s.%s" % (table, head[i]), ())]
             if held:
                 deferred.append("%s\t%s\twaits on the engine's %s" % (
@@ -564,6 +572,8 @@ def main():
                 sys.exit("%s: key %r is not new; the engine would change Diablo II's row instead of adding one"
                          % (table, k))
             seen.add(k.lower())
+            if table in ("magicprefix", "magicsuffix"):
+                affix_keys.append("%s\t%s\t%d\t%s" % (table, own[0], own[1], k))
             out.append([row[ki]] + [v for i, v in enumerate(row) if i != ki])
         if not out:
             report.append("%s\t0 rows (all deferred)" % table)
@@ -578,6 +588,9 @@ def main():
         write(os.path.join(a.out, "patches", "base", "%s.patch.txt" % table),
               [ohead[j] for j in keep], [[r[j] for j in keep] for r in out])
         report.append("%s\t%d rows" % (table, len(out)))
+    os.makedirs(os.path.join(a.out, "data", "darkening"), exist_ok=True)
+    with open(os.path.join(a.out, "data", "darkening", "affix_keys.txt"), "w", encoding="latin-1", newline="") as fh:
+        fh.write("\n".join(affix_keys) + "\n")
 
     # the classes' animation tokens: their own whole-sprite folders, or the stock classes' without the art
     head, rows = read(os.path.join(excel, "playerclass.txt"))

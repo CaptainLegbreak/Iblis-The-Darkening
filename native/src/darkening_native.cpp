@@ -1231,6 +1231,61 @@ static int MonsterOfRow(const char *szId, int *pnUnique)
 	return -1;
 }
 
+/* Diablo's affix PL_Prefix[nIndex] or PL_Suffix[nIndex] as the key of its row in the Darkening's tables
+ * (data/darkening/affix_keys.txt, tools/engine_pack.py): a prefix whose name Diablo II's prefixes use has a
+ * "darkening:" key (Diablo's two "Fine" are "darkening:Fine" and "darkening:Fine#2"), and Diablo's two fire-arrow
+ * suffixes have the Darkening's names. NULL when the tables don't hold the row yet (deferred.txt: it waits on the
+ * engine); an older pack without the file: the name */
+extern "C" const char *DarkeningAffixKey(int bPrefix, int nIndex)
+{
+	const PLStruct *pTable = bPrefix ? PL_Prefix : PL_Suffix;
+	if (nIndex < 0)
+		return NULL;
+	for (int j = 0; j <= nIndex; j++)
+		if (pTable[j].PLPower == IPL_INVALID)
+			return NULL;
+	const PLStruct &pl = pTable[nIndex];
+	std::string sName = pl.PLName;
+	if (!bPrefix && pl.PLPower == IPL_FIRE_ARROWS)
+		sName = strcmp(pl.PLName, "flame") == 0 ? "darkening:flame" : "darkening:fire";
+	int nNth = 0;
+	for (int j = 0; j <= nIndex; j++)
+		if (_stricmp(pTable[j].PLName, pl.PLName) == 0 && (bPrefix || (pTable[j].PLPower == IPL_FIRE_ARROWS) == (pl.PLPower == IPL_FIRE_ARROWS)))
+			nNth++;
+	static std::map<std::string, std::string> *pKeys;
+	static bool bFile;
+	if (!pKeys) {
+		pKeys = new std::map<std::string, std::string>();
+		unsigned int nSize = 0;
+		const char *pText = (const char *)gpEngine->ReadFile("data\\darkening\\affix_keys.txt", &nSize);
+		bFile = pText && nSize;
+		for (unsigned int i = 0, nLine = 0; pText && i < nSize; ++nLine) {
+			unsigned int j = i;
+			while (j < nSize && pText[j] != '\n')
+				++j;
+			std::string sLine(pText + i, j - i);
+			if (!sLine.empty() && sLine.back() == '\r')
+				sLine.pop_back();
+			const size_t a = sLine.find('\t'), b = a == std::string::npos ? a : sLine.find('\t', a + 1),
+			             c = b == std::string::npos ? b : sLine.find('\t', b + 1);
+			if (nLine > 0 && c != std::string::npos) {
+				std::string sKey = sLine.substr(0, a) + "\t" + sLine.substr(a + 1, b - a - 1) + "\t" + sLine.substr(b + 1, c - b - 1);
+				for (char &ch : sKey)
+					ch = (char)tolower((unsigned char)ch);
+				(*pKeys)[sKey] = sLine.substr(c + 1);
+			}
+			i = j + 1;
+		}
+	}
+	if (!bFile)
+		return pl.PLPower == IPL_FIRE_ARROWS && !bPrefix ? (strcmp(pl.PLName, "flame") == 0 ? "darkening:flame" : "darkening:fire") : pl.PLName;
+	std::string sKey = std::string(bPrefix ? "magicprefix" : "magicsuffix") + "\t" + sName + "\t" + std::to_string(nNth);
+	for (char &ch : sKey)
+		ch = (char)tolower((unsigned char)ch);
+	const auto it = pKeys->find(sKey);
+	return it == pKeys->end() ? NULL : it->second.c_str();
+}
+
 static int DropPower(int nType, int nMinLevel, int nMaxLevel, BOOL bGood, const char **pszPrefix, const char **pszSuffix)
 {
 	int pre = random_(23, 4);
@@ -1256,7 +1311,7 @@ static int DropPower(int nType, int nMinLevel, int nMaxLevel, BOOL bGood, const 
 			}
 		if (nt != 0) {
 			const int i = l[random_(23, nt)];
-			*pszPrefix = PL_Prefix[i].PLName;
+			*pszPrefix = DarkeningAffixKey(TRUE, i);
 			goe = PL_Prefix[i].PLGOE;
 		}
 	}
@@ -1268,9 +1323,7 @@ static int DropPower(int nType, int nMinLevel, int nMaxLevel, BOOL bGood, const 
 				l[nl++] = j;
 		if (nl != 0) {
 			const int i = l[random_(23, nl)];
-			*pszSuffix = PL_Suffix[i].PLName;
-			if (PL_Suffix[i].PLPower == IPL_FIRE_ARROWS)   // the Darkening's names for Diablo's two fire-arrow suffixes
-				*pszSuffix = strcmp(PL_Suffix[i].PLName, "flame") == 0 ? "darkening:flame" : "darkening:fire";
+			*pszSuffix = DarkeningAffixKey(FALSE, i);
 		}
 	}
 	return *pszPrefix || *pszSuffix;
@@ -1488,7 +1541,7 @@ static int SetupDrop(IblisMonsterDrop *pDrop, int idx, int lvl, int uper, BOOL b
 						nlist[nl++] = j;
 				}
 			if (nl != 0)
-				pDrop->szPrefix = PL_Prefix[nlist[random_(16, nl)]].PLName;
+				pDrop->szPrefix = DarkeningAffixKey(TRUE, nlist[random_(16, nl)]);
 		}
 		return 1;
 	}

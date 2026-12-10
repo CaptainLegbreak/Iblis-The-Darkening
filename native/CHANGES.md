@@ -93,6 +93,16 @@ reconstruction of Diablo 1.09 and Hellfire 1.01), Copyright its authors, under t
   `S_StartConfirm`, `S_StartNoMoney` and `SmithBuyItem` rewritten on the engine's store box: the bought item is given
   by its Diablo II code, identified, and the gold taken from the player's. Changed: an item is red by the player's base
   stats, not his stats with items; "no room" shows after Yes, not before the confirmation (the engine places the item,
-  Diablo II's way, in the first free space); not yet the premium items, Adria, Wirt, selling, repairing, recharging or
-  identifying.
+  Diablo II's way, in the first free space); not yet Adria, Wirt, selling, repairing, recharging or identifying.
+  Griswold's premium items (2026-12-09): `S_StartSPBuy`, `S_ScrollSPBuy` (the list skips the empty places) and
+  `SmithBuyPItem` (the place made again by `SpawnPremium`) the same way, the stores starting as `InitStores` leaves them
+  (no premium items, their level 1, no item for Wirt). A magic item is given with its affixes' rows and the numbers
+  `SaveItemPower` drew for them, read back from the item's fields (`PowerRoll`); the engine scales each from Diablo's
+  range to the row's (Iblis-Engine 0181), and makes it whole (0187). Changed: where Diablo draws two numbers for one
+  power (TOHIT_DAMP's to-hit beside its damage), the row's to-hit follows the damage's draw; a power whose row the tables
+  don't hold yet (deferred.txt) is left out, and an item left with no power is given plain.
+  `DarkeningAffixKey` (2026-12-09): an affix as its row's key, by `data/darkening/affix_keys.txt` (tools/engine_pack.py),
+  for the stores and the drop: a prefix whose name Diablo II's prefixes use has a "darkening:" key ("darkening:Garnet",
+  Diablo's two "Fine" "darkening:Fine" and "darkening:Fine#2"), and the drop had named such a prefix by Diablo's name,
+  which found Diablo II's row of that name; a deferred row's affix is left out (it had given a random one).
 - `test/`: the check against DevilutionX's level fixtures (README.md).
