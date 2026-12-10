@@ -56,6 +56,9 @@ HELD = {
 # the classes' own sounds, as the rows named with these before their base's (Iblis-Engine soundPrefix): Diablo's voice
 # lines and footsteps (voice_rows)
 VOICE = {"Warrior": "d1war", "Rogue": "d1rog", "Sorcerer": "d1sor", "Monk": "d1mon"}
+# the share of a spell's mana each class pays (Hellfire 1.01's GetManaAmount: the Sorcerer half, the Rogue and the Monk
+# three quarters; Iblis-Engine 0312 "spellManaPercent"; tools/d1_spell_mana.py has the spells' own costs)
+SPELL_MANA_PERCENT = {"Sorcerer": 50, "Rogue": 75, "Monk": 75}
 BASE = {"Warrior": ("barbarian", "BA"), "Rogue": ("amazon", "AM"), "Sorcerer": ("sorceress", "SO"),
         "Monk": ("assassin", "AI")}
 
@@ -748,6 +751,8 @@ def main():
             c["skillPoints"] = False   # 1.0: spells come from books (Iblis-Engine docs/MODDING.md, "Classes")
             c["belt"] = 1   # Diablo has no belts: its eight slots always there (belts.txt row 1, the sash's 8; Iblis-Engine 0081)
             c["townWalk"] = True   # Diablo has no run: in Old Tristram the players walk, with their town walk (Iblis-Engine 0308)
+            if d["name"] in SPELL_MANA_PERCENT:
+                c["spellManaPercent"] = SPELL_MANA_PERCENT[d["name"]]   # Diablo's class share of a spell's mana (Iblis-Engine 0312)
             c["soundPrefix"] = VOICE[d["name"]]   # Diablo's voice and footsteps in place of the base's (voice_rows)
         if sprites:
             c["sprite"] = "whole"

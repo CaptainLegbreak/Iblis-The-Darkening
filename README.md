@@ -38,7 +38,7 @@ enter Diablo I's world in 1.0 (they just can't read spellbooks). For 1.0:
   level-1 book any of the four may read, in the spellbook's square of Resurrect, which 1.0 doesn't have; the Monk has
   it as his own, first, 2026-12-07; as in Hellfire they are two: the Monk's skill is free, the book's spell is its own
   row, "Search Spell" shown as "Search", copying Search's numbers the way Blood Boil copies Rage, and costs mana like
-  the other book spells, Hellfire's 15 converted the same way, to 5) shows the items on the ground on the automap for 2 x character level + 10 x spell level + 245 of
+  the other book spells: Hellfire's 15, 1 less a level, at least 1, since 2026-12-10, Diablo's mana for every spell) shows the items on the ground on the automap for 2 x character level + 10 x spell level + 245 of
   Diablo's frames. Every class also gets Diablo II's
   scrolls and books of Identify and Town Portal.
   The books are the four Diablo book items as magic items "of" a spell, each naming one of Diablo's and Hellfire's
