@@ -74,6 +74,14 @@ DUNGEON_SETS = [
     ("crypt", "Crypt", "l5", "l5/l5base.pal", [], "%d", 21),
 ]
 DUNGEON_SQUARES = 112   # Diablo I's MAXDUNX and MAXDUNY: every generated level
+# Diablo's music by tileset (Devilution diablo.cpp LoadGameLevel: music_start(leveltype), Hellfire's crypt TMUSIC_L5 and
+# hive TMUSIC_L6; a set level by its quest's _qlvltype, Lazarus's lair DTYPE_CATHEDRAL), as each place's sound
+# environment, a soundenviron.txt row whose Song is the track (tools/engine_pack.py; Iblis-Engine 0310)
+MUSIC = {"town": "dtowne", "l1": "dlvla", "l2": "dlvlb", "l3": "dlvlc", "l4": "dlvld", "l5": "dlvle", "l6": "dlvlf"}
+
+
+def sound_environ(tileset):
+    return "darkening:music_" + MUSIC[tileset]
 # Old Tristram's stairs down to the Cathedral (Devilution trigs.cpp InitTownTriggers)
 TOWN_STAIRS = [25, 29]
 # Old Tristram's town warps to dungeon levels 5, 9 and 13 (InitTownTriggers: 49,21; 17,69; 41,80), the town's exits 1
@@ -266,6 +274,8 @@ def main(levels, out, d2_pal, leave_out=()):
                               "cycle": cycle,
                               "floors": "data\\global\\darkening\\tiles\\%s_floor" % tileset,
                               "pillars": "data\\global\\darkening\\tiles\\%s_upper" % tileset}}
+        if tileset in MUSIC:
+            place["soundEnviron"] = sound_environ(tileset)
         # the squares a quest swaps in (Iblis-Engine 0147): the town's warps, Hive and Crypt open (tools/convert_levels.py)
         if level.get("square_sets"):
             place["squareSets"] = level["square_sets"]
@@ -352,7 +362,7 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places):
                         "palette": "data\\global\\darkening\\levels\\%s" % pal_name, "cycle": cycle,
                         "floors": "data\\global\\darkening\\tiles\\%s_floor" % tileset,
                         "pillars": "data\\global\\darkening\\tiles\\%s_upper" % tileset},
-                 "exits": exits}
+                 "exits": exits, "soundEnviron": sound_environ(tileset)}
         places.append(place)
     print("dungeons: %d generated levels (Diablo I 1 to 16, Hellfire 17 to 24) and Lazarus's lair on %d x %d tiles"
           % (len(names), tiles, tiles))
