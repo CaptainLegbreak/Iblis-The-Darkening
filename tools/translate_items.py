@@ -719,7 +719,29 @@ def cursor_frames(layout_path, game):
     return lambda name: None
 
 
-def write_pictures(objcurs_dir, frames, out_dir, rules):
+def full_picture(w, h, rows, ox, oy, cells=None):
+    """A cropped objcurs frame (tools/convert_sprites.py: ox from the full frame's centre, oy the cropped bottom row
+    from the full frame's bottom) back at Diablo I's full size, 28 pixels a square, the pixels where Diablo draws
+    them. Diablo II draws a grid item's picture from its cells' top left corner (D2Client GFX_DrawItemCel), so a
+    cropped picture sat off its cells. cells is the item's (width, height) in squares; without it the smallest
+    size that holds the pixels."""
+    if cells:
+        fw, fh = 28 * cells[0], 28 * cells[1]
+    else:
+        fh = 28 * max(1, -(-(h - oy) // 28))
+        fw = next((s for s in (28, 56, 84) if 0 <= s // 2 + ox and s // 2 + ox + w <= s), 56)
+    x0, y1 = fw // 2 + ox, fh + oy
+    x0, y0 = max(0, min(x0, fw - w)), max(0, min(y1 - h, fh - h))
+    fw, fh = max(fw, w), max(fh, h)
+    out = [[None] * fw for _ in range(fh)]
+    for y in range(h):
+        out[y0 + y][x0:x0 + w] = rows[y]
+    return fw, fh, out
+
+
+def write_pictures(objcurs_dir, frames, out_dir, rules, sizes=None):
+    """Each objcurs frame (1-based, cursors included) as its own picture, at Diablo I's full size (full_picture).
+    sizes: frame -> (width, height) in squares, as the rows' invwidth and invheight."""
     import dc6
     sheets = {}
     for fn in ("objcurs.dc6", "Objcurs2.dc6"):
@@ -732,7 +754,8 @@ def write_pictures(objcurs_dir, frames, out_dir, rules):
         frs = sheets.get(sheet)
         if not frs or idx >= len(frs):
             continue
-        w, h, rows, _, _ = frs[idx]
+        w, h, rows, ox, oy = frs[idx]
+        w, h, rows = full_picture(w, h, rows, ox, oy, (sizes or {}).get(frame))
         path = os.path.join(out_dir, inv_name(rules, frame).replace("\\", os.sep) + ".dc6")
         os.makedirs(os.path.dirname(path), exist_ok=True)
         open(path, "wb").write(dc6.write([[(w, h, rows)]], offset=lambda w, h: (0, 0)))
@@ -835,7 +858,7 @@ def main():
     if a.objcurs:
         frames = {r["d1InvFrame"] for r in uniques if r.get("d1InvFrame")}
         frames |= {frame_of(it["cursorGraphic"]) for it in items if frame_of(it["cursorGraphic"]) is not None}
-        pictures = write_pictures(a.objcurs, frames, a.pictures, rules)
+        pictures = write_pictures(a.objcurs, frames, a.pictures, rules, sizes)
         flips = copy_flips(os.path.join(os.path.dirname(os.path.dirname(a.objcurs.rstrip("/\\"))), "items"),
                            {r["d1DropAnim"] for r in tables["weapons"] + tables["armor"] + tables["misc"] if r["d1DropAnim"]}
                            | set(drop_anims.values()), a.pictures, rules)

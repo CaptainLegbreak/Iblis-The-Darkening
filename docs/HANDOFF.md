@@ -172,6 +172,13 @@ rulings) and this file. Earlier handoffs are in this file's git history.
    - Diablo's text in the store box, the quest box and the quest log went up and down letter by letter (the owner,
      2026-12-09, at 1920 x 1080). The fonts' letters had been cut to their own rows and packed with no height above
      the line. Fixed the same day: `tools/engine_pack.py` keeps each letter's offset (SmalText.CEL, MedTextS.CEL).
+   - Diablo's items showed in wrong colours in the inventory and sat off their squares (the owner, 2026-12-09, at 1920
+     x 1080 on his PC). The pictures and drop animations kept Diablo's colour numbers, drawn in Diablo II's palette, and
+     were cut to their pixels, where Diablo II draws a grid item's picture from its cells' top left corner. Fixed the
+     same day: the pictures are cut at Diablo's full size (`tools/translate_items.py`, from the rows' invwidth and
+     invheight) and the pack gives them Diablo II's nearest colours (`tools/engine_pack.py`). Thirteen uniques' own
+     pictures are bigger than their base's squares (Spinecutter's is 2 squares wide on a 1-wide Long Sword) and spill
+     over the next square, as Diablo II's slot is the base's.
    - Found buying Griswold's premium items (2026-12-09), not fixed yet:
      - Diablo II gives the bases things Diablo's don't have: every staff a staff skill (a Garnet War Staff had "+2 to
        Inferno (Sorceress Only)") and the staves' and maces' +50% damage to undead; the Short Bow shows "Two-Hand

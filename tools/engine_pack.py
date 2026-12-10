@@ -476,6 +476,20 @@ def quest_font_table():
     return "\r\n".join(rows) + "\r\n"
 
 
+def remap_dc6(path, table):
+    """A DC6's pixels through table (256 bytes), in place: only the runs' colour bytes change."""
+    import struct
+    import player_sprites as ps_mod
+    data = bytearray(open(path, "rb").read())
+    nd, nf = struct.unpack_from("<2i", data, 16)
+    for p in struct.unpack_from("<%dI" % (nd * nf), data, 24):
+        ln = struct.unpack_from("<i", data, p + 28)[0]
+        blk = bytearray(data[p:p + 32 + ln])
+        ps_mod.remap_block(blk, table)
+        data[p:p + 32 + ln] = blk
+    open(path, "wb").write(bytes(data))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--mod", default=os.path.join(ROOT, "mod"))
@@ -910,6 +924,21 @@ def main():
             src = os.path.join(a.art, sub)
             if os.path.isdir(src):
                 shutil.copytree(src, os.path.join(a.out, sub), dirs_exist_ok=True)
+        # the items' inventory pictures and drop animations keep Diablo's colour numbers in the art pack; Diablo II
+        # draws them in its own palette, so they go to their nearest Diablo II colours (Diablo's town palette, whose
+        # upper half every level shares, as the monsters' and the panels')
+        if a.d2_pal:
+            import player_sprites as ps_mod
+            table = ps_mod.remap_table(os.path.join(a.art, "data", "global", "darkening", "art", "pal",
+                                                    "levels_towndata_town.dat"), a.d2_pal)
+            n = 0
+            for d in ("inv", "flp"):
+                folder = os.path.join(a.out, "data", "global", "items", "darkening", d)
+                for fn in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+                    if fn.lower().endswith(".dc6"):
+                        remap_dc6(os.path.join(folder, fn), table)
+                        n += 1
+            report.append("item pictures and drop animations\t%d in Diablo II's colours" % n)
     print("\n".join(report))
     print("%d strings, %d classes, %d deferred lines (deferred.txt)" % (len(strings), len(classes), len(deferred)))
 

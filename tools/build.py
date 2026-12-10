@@ -76,18 +76,35 @@ def main():
     pres = irules["presentation"]
     inv_re = re.compile(r"^%s\\invd1_(\d+)$" % re.escape(pres["inv_dir"]), re.I)
     flp_pre = pres["flip_dir"].lower() + "\\"
-    frames, anims = set(), set()
+    # each picture's size in squares: its row's invwidth and invheight, or a unique's base's (Diablo II draws a grid
+    # item's picture from its cells' top left corner, so the pictures are cut at Diablo I's full size)
+    frames, anims, sizes, base_size, unique_frames, index_code = set(), set(), {}, {}, [], {}
     for fn in os.listdir(os.path.join(a.mod, "excel")):
         with open(os.path.join(a.mod, "excel", fn), encoding="utf-8", newline="") as f:
             for r in csv.DictReader(f, delimiter="\t"):
+                size = None
+                if (r.get("invwidth") or "").isdigit() and (r.get("invheight") or "").isdigit():
+                    size = (int(r["invwidth"]), int(r["invheight"]))
+                    if r.get("code"):
+                        base_size[r["code"]] = size
+                if r.get("index") and r.get("code"):
+                    index_code[r["index"]] = r["code"]   # a unique's base (uniqueitems.txt)
                 for k in ("invfile", "uniqueinvfile", "setinvfile"):
                     m = inv_re.match(r.get(k) or "")
                     if m:
                         frames.add(int(m.group(1)))
+                        if size:
+                            sizes[int(m.group(1))] = size
+                        else:   # a unique's own picture: its base's size
+                            unique_frames.append((int(m.group(1)), r.get("code"), r.get("index")))
                 v = (r.get("flippyfile") or "").lower()
                 if v.startswith(flp_pre):
                     anims.add(v[len(flp_pre):])
-    n_pic = ti.write_pictures(os.path.join(a.d2out, "data", "inv"), frames, a.d2out, irules)
+    for frame, code, index in unique_frames:
+        code = code if code in base_size else index_code.get(index)
+        if frame not in sizes and code in base_size:
+            sizes[frame] = base_size[code]
+    n_pic = ti.write_pictures(os.path.join(a.d2out, "data", "inv"), frames, a.d2out, irules, sizes)
     n_flp = ti.copy_flips(os.path.join(a.d2out, "items"), anims, a.d2out, irules)
     if n_pic < len(frames):
         problems.append("%d of %d item pictures could not be cut (convert the inventory art first)" % (

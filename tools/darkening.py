@@ -526,7 +526,7 @@ def cmd_keys(a):
                      "invfile": ti.inv_name(irules, frame), "d1Tooltip": 1, "d1Label": 1, "d1InvFrame": frame,
                      "darkeningQuest": k["quest"], "darkeningRule": k["routing"], "darkeningFrom": k["from"]})
         frames.add(frame)
-    n = ti.write_pictures(a.objcurs, frames, a.pictures, irules) if a.objcurs else 0
+    n = ti.write_pictures(a.objcurs, frames, a.pictures, irules, sizes) if a.objcurs else 0
     write(os.path.join(a.out, "misc.tsv"), misc)
     print("%d key and quest items -> %s (%d pictures)" % (len(rules["items"]), a.out, n))
 
