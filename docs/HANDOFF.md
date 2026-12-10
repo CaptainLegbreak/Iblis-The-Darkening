@@ -184,6 +184,13 @@ rulings) and this file. Earlier handoffs are in this file's git history.
      white at intensity 0, as Diablo II's own inside levels do (`tools/d1_levels.py`), so only the lights show (the
      player's radius, torches, missiles). Seen in Cathedral 1 at 1920 x 1080: black beyond the player's light. Not
      compared yet: the light's radius against Diablo's 10 squares.
+   - Blue sigils in the Cathedral (the owner, 2026-12-09): every floor brazier (Diablo's OBJ_L1LIGHT) came out as
+     Diablo II's "arcane thing" from the Arcane Sanctuary. 1.14d's objects.txt has an "Expansion" line that is no
+     row, so its rows end at 572 and the 9 placeholder rows put the Darkening's first row, the brazier, at 582: the
+     arcane symbol's spawner. Fixed the same day: 10 placeholders (`tools/object_pack.py`), so the Darkening's rows
+     start at 583; `tools/install_pack.sh` installs `data/global/excel` (objtype.txt) too, which must match. Seen in
+     Cathedral 1: the stands show their flames, logged as row 583. Not fixed: each flame floats about two squares
+     above its stand's bowl (Diablo puts it in the bowl).
    - Found buying Griswold's premium items (2026-12-09), not fixed yet:
      - Diablo II gives the bases things Diablo's don't have: every staff a staff skill (a Garnet War Staff had "+2 to
        Inferno (Sorceress Only)") and the staves' and maces' +50% damage to undead; the Short Bow shows "Two-Hand
