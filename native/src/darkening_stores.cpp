@@ -2,7 +2,7 @@
  * (0181; the item whole since 0187): what each townsperson has for sale is made by Devilution's own items.cpp (SpawnSmith ... SpawnPremium, from
  * SetupTownStores each time the player comes into town), kept per player, shown as stores.cpp shows it, and bought as
  * stores.cpp sells it (the gold taken, the item put in his inventory), and his items bought back as Griswold and Adria
- * buy them (Iblis-Engine 0198), repaired, recharged and identified (0300). Pepin's and Wirt's stores follow (docs/HANDOFF.md, "Townsfolk").
+ * buy them (Iblis-Engine 0198), repaired, recharged and identified (0301). Pepin's and Wirt's stores follow (docs/HANDOFF.md, "Townsfolk").
  *
  * Differences from Diablo: the player's strength, magic and dexterity that make an item red are his base ones (Diablo's
  * count his items); whether the item fits his inventory is known when it is put there, so "no room" shows after "Yes"

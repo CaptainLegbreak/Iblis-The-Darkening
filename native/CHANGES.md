@@ -127,6 +127,6 @@ reconstruction of Diablo 1.09 and Hellfire 1.01), Copyright its authors, under t
   `IdItemOk`, `S_StartIdShow`, and `SmithRepairItem`, `WitchRechargeItem`, `StoryIdItem`, on the store box and the same
   remade items: what he wears first (Diablo's InvBody places as Diablo II's body locations: the head, the chest, the
   weapon's hand, the other hand, the rings and the amulet), then his inventory. The item is repaired through its
-  durability stat, recharged through Iblis-Engine 0300 (Diablo II's own recharge) and identified through the engine's
+  durability stat, recharged through Iblis-Engine 0301 (Diablo II's own recharge) and identified through the engine's
   identify. Changed: Diablo II's charged items are recharged whole (every charged skill), as Diablo's staves have one.
 - `test/`: the check against DevilutionX's level fixtures (README.md).
