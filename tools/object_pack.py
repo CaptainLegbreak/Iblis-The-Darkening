@@ -21,7 +21,11 @@ sys.path.insert(0, HERE)
 import player_sprites as ps  # noqa: E402
 
 TOKEN_FIRST = "QXJZVKWYUOGHPTLMNDFRSEIBCA"   # two-character tokens, least used letters first, skipping any Diablo II object uses
-SPAWNERS = 9           # objects.txt rows 574 to 582: the preset spawners' places, not objects (Iblis-Engine 0081)
+# objects.txt's places up to the end of the preset spawners' (582; Iblis-Engine 0081), not objects. 1.14d's table has
+# 574 lines, but its "Expansion" line is no row, so its rows end at 572 and a mod's first line is row 573: with 9
+# places the first Darkening row (the cathedral's floor brazier) was 582, the arcane symbol's spawner, and each
+# brazier came out as Diablo II's "arcane thing" from the Arcane Sanctuary (the owner's blue sigils, 2026-12-09)
+SPAWNERS = 10
 PALETTE = {"DTYPE_TOWN": "levels_towndata_town.dat", "DTYPE_CATHEDRAL": "levels_l1data_l1.dat",
            "DTYPE_CATACOMBS": "levels_l2data_l2.dat", "DTYPE_CAVES": "levels_l3data_l3.dat",
            "DTYPE_HELL": "levels_l4data_l4_1.dat"}
@@ -72,7 +76,7 @@ def main(art, out, d2_objects, d2_objtype, rows_head, rows, extra_head, extra, d
     out_rows, types, written, missing = [], [], 0, []
     for i in range(SPAWNERS):   # the spawners' places: never spawned (the engine makes the spawners in code)
         ph = dict.fromkeys(rows_head, "")
-        ph.update({"Name": "dummy", "description - not loaded": "darkening spawner place %d" % (574 + i), "Token": "NU0"})
+        ph.update({"Name": "dummy", "description - not loaded": "darkening spawner place %d" % (573 + i), "Token": "NU0"})
         out_rows.append([ph[c] for c in rows_head])
         types.append(["dummy", "NU0"])
     by_art = {}
@@ -135,7 +139,7 @@ def main(art, out, d2_objects, d2_objtype, rows_head, rows, extra_head, extra, d
             f.write("\t".join(r) + "\r\n")
         for n, tk in types:
             f.write("\t".join([n, tk] + ["0"] * (len(th) - 2)) + "\r\n")
-    report.append("objects\t%d rows from 583 (after %d spawner places), %d art tokens, %d sprite files%s" % (
+    report.append("objects\t%d rows from 583 (after %d places to 582), %d art tokens, %d sprite files%s" % (
         len(rows), SPAWNERS, len(by_art), written, "; no art: " + ", ".join(missing) if missing else ""))
     return out_rows
 
