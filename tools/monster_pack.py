@@ -24,7 +24,7 @@ monstats2.txt row zombie1), with the Darkening's numbers over them:
 - for monsters that fire a missile (tools/missile_pack.py): the attack graphic again as A2, MissA2 or MissS1, the
   mode's damage and element, and missiles.txt rows with the missiles' art.
 
-Not yet: Diablo I's colour variants (TRN; each variant shows the base colours), the monsters' sounds (monsounds).
+Not yet: Diablo I's colour variants (TRN; each variant shows the base colours).
 """
 import csv
 import io
@@ -48,7 +48,60 @@ MODES = [("NU", 0, "n", None), ("WL", 1, "w", None), ("RN", 1, "w", None), ("A1"
 # PlaySFX(USFX_CLEAVER) for MT_CLEAVER while the monster is unaware and in sight), as the monsounds.txt row's Init,
 # which Diablo II plays when the monster comes into a client's view: by Diablo's monster name, the sounds.txt row
 INIT_SOUNDS = {"The Butcher": "darkening:butcher"}
-MONSOUND_HEAD = ["Id", "Init"]
+
+
+def sound_rows(set_head, set_rows, sounds, report):
+    """Diablo's monster sounds as monsounds.txt rows. set_head/set_rows: Diablo's sound sets (mod/excel/monsounds.txt:
+    attack, hit, death and special, two takes each by the sounds rows' Group Size); sounds: main's (monstats Id, set,
+    A1 hit frame, A2 hit frame, Init). -> (header, rows, {monstats Id: monsounds Id}).
+
+    Diablo plays a monster's attack sound on its hit frame (Devilution monster.cpp M_DoAttack, M_DoRAttack:
+    PlayEffect(i, 0) when _mAnimFrame == mAFNum), every time (PlayEffect has no chance), its hit sound as it is hit
+    (M_StartHit), its death sound as it dies (M_StartKill) and its special one in its special animation. Diablo II's
+    attack sound (Attack1) plays at the mode's start after a delay in game frames, and only on Att1Prb's chance; its
+    weapon sound (Weapon1) plays every time, after Wea1Del animation frames (D2Client UNITSND_PlayAttackSound scales it
+    by the unit's animation speed). So the attack sound is the weapon sound, Wea1Del the frames before the hit frame:
+    on the hit frame at any speed. Monsters of one set whose hit frames differ get a row each (set, set_2, ...)."""
+    sets = {r[0]: dict(zip(set_head, r + [""] * (len(set_head) - len(r)))) for r in set_rows}
+    combos = {}   # set -> [(a1, a2)] in first-seen order
+    for mid, s, a1, a2, init in sounds:
+        if s in sets:
+            c = combos.setdefault(s, [])
+            if (a1, a2) not in c:
+                c.append((a1, a2))
+        elif s:
+            report.append("monsounds: %s names the set %s, which Diablo's table hasn't" % (mid, s))
+    rows, names, made = [], {}, set()
+
+    def row(rid, s, a1, a2, init):
+        r = dict.fromkeys(set_head, "")
+        src = sets[s]
+        for c in ("HitSound", "DeathSound", "Skill1", "Skill2", "Skill3", "Skill4"):
+            r[c] = src.get(c, "")
+        r.update({"Id": rid, "Weapon1": src["Attack1"], "Wea1Del": str(max(0, (a1 or 1) - 1)), "Wea1Vol": "255",
+                  "Weapon2": src["Attack1"], "Wea2Del": str(max(0, (a2 or a1 or 1) - 1)), "Wea2Vol": "255",
+                  "HitDelay": "0", "DeaDelay": "0", "Init": init or ""})
+        rows.append([r[c] for c in set_head])
+
+    for mid, s, a1, a2, init in sounds:
+        if s not in sets:
+            if init:   # no set of its own kind: only the sound when first seen
+                r = dict.fromkeys(set_head, "")
+                r.update({"Id": "darkening_" + re.sub(r"[^a-z0-9]+", "_", mid.lower()).strip("_"), "Init": init})
+                rows.append([r[c] for c in set_head])
+                names[mid] = r["Id"]
+            continue
+        n = combos[s].index((a1, a2))
+        rid = s if n == 0 else "%s_%d" % (s, n + 1)
+        if init:   # its own row: its set's sounds and the one when first seen ("fresh meat")
+            rid = "darkening_" + re.sub(r"[^a-z0-9]+", "_", mid.lower()).strip("_")
+            row(rid, s, a1, a2, init)
+        elif rid not in made:
+            made.add(rid)
+            row(rid, s, a1, a2, None)
+        names[mid] = rid
+    return set_head, rows, names
+
 
 # (towner id, folder, file, delay, name's string key, frames kept (0 all), AnimOrder row (-1 none), direction for an
 # eight-direction file (-1 one direction))
@@ -228,6 +281,7 @@ def main(art, out, d2_tables, table, report, avoid=()):
     uniq = uniques()
 
     graphics = {}   # GraphicType -> (token, monstats2 Id, monsterdata row)
+    hits = {}       # GraphicType -> {mode: the hit frame, 1-based}, for the attack sound's delay (sound_rows)
     records, written = [], 0
     m2_out = []
     m2_modes = {}
@@ -268,6 +322,7 @@ def main(art, out, d2_tables, table, report, avoid=()):
             events = [0] * nframes
             if hit:
                 events[hit - 1] = 1
+                hits.setdefault(g, {})[mode] = hit
             spd = ps.RUN_SPEED * speed(d["Rate"][ix]) // 205 if mode == "RN" else speed(d["Rate"][ix])
             if mode == "DD":
                 spd = 256
@@ -306,6 +361,7 @@ def main(art, out, d2_tables, table, report, avoid=()):
                                          encoding="latin-1").read())
     ext = {r[0]: dict(zip(ext_head, r)) for r in ext_rows}
     ms_out, ais, ids, missiles_used = [], {}, [], set()
+    sounds = []   # (monstats Id, its Diablo sound set, A1's hit frame, A2's, Init sound): for sound_rows
     for r in dk_rows:
         dk = dict(zip(dk_head, r + [""] * (len(dk_head) - len(r))))
         name = dk["Id"][len("darkening:"):] if dk["Id"].startswith("darkening:") else dk["Id"]
@@ -332,8 +388,11 @@ def main(art, out, d2_tables, table, report, avoid=()):
                     "aip1": "", "aip1(N)": "", "aip1(H)": "", "aip2": "", "aip2(N)": "", "aip2(H)": "", "aip4": "",
                     "aip4(N)": "", "aip4(H)": "", "Velocity": "1" if ai == "d1zombie" else "3", "Run": "5",
                     "DescStr": ""})
-        if base in INIT_SOUNDS:   # "fresh meat": its own monsounds row (monsounds, below)
-            row["MonSound"] = row["UMonSound"] = "darkening_" + re.sub(r"[^a-z0-9]+", "_", base.lower()).strip("_")
+        # its sounds: Diablo's set for its kind (tools/translate_sounds.py, mod/excel/monstats.txt), as a monsounds row
+        # that sound_rows makes for its attack's timing; named in the row by tools/engine_pack.py
+        h = hits.get(g, {})
+        sounds.append((dk["Id"], dk.get("MonSound", ""), h.get("A1"), h.get("A2", h.get("A1")), INIT_SOUNDS.get(base)))
+        row["MonSound"] = row["UMonSound"] = ""
         # its missile (missile_pack.py): the mode it fires in, the missile, its damage there
         if name in hf_by_name or base in hf_by_name or mi is not None:
             dd = hf_by_name.get(name) or hf_by_name.get(base) or md[mi]
@@ -424,4 +483,4 @@ def main(art, out, d2_tables, table, report, avoid=()):
     mis = missile_pack.main(ps, art, out, d2_tables["missiles"], table, report) if "missiles" in d2_tables else None
     if mis:
         report.append("missiles: %d monster missiles used (%s)" % (len(missiles_used), ", ".join(sorted(missiles_used))))
-    return (ms_head, ms_out), (m2_head, m2_out), (["AI"], monai), records, mis
+    return (ms_head, ms_out), (m2_head, m2_out), (["AI"], monai), records, mis, sounds

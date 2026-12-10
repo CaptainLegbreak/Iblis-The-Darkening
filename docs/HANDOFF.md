@@ -207,6 +207,23 @@ rulings) and this file. Earlier handoffs are in this file's git history.
      2026-12-10): Diablo II's light keeps positions signed 16-bit, and the places lay past 32768 subtiles (6553 tiles).
      Fixed the same day: `tools/d1_levels.py` lays them 100 tiles apart from X 5300, 12 to a row, all below it. Seen:
      Cathedral 2, Catacombs 1 and two later levels lit around the player.
+   - No Diablo sounds (the owner, 2026-12-09; 2026-12-10: "no d1 noises", object breaking heard). Two causes, found
+     2026-12-10 with a test-only log of D2Client's SOUNDINST_PlaySound and a recording of the game's output:
+     - 1,125 of Diablo's sounds are 8-bit and a few are at 11,025 or 44,100 Hz; Diablo II plays only 16-bit 22,050 Hz
+       WAVs (D2Client SOUNDINST_ReadWaveFormat marks any other failed, so it never plays). Fixed: `tools/d2_wav.py`
+       rewrites them, same waveform and length (`tools/engine_pack.py` runs it on the pack's sounds and Diablo's
+       media; `tools/install_pack.sh` installs `data/global/sfx`). 1,133 rewritten; all 1,408 are now 16-bit 22,050 Hz.
+     - The monsters had no sounds: their rows named no monsounds set (held until now). Since 2026-12-10 each names its
+       kind's set (`tools/translate_sounds.py`'s, `mod/excel/monsounds.txt`) through `monster_pack.sound_rows`: the
+       attack sound on the hit frame, every time (Devilution M_DoAttack, M_DoRAttack), as Diablo II's weapon sound
+       (Weapon1/2, delayed by Wea1Del animation frames, so on the hit frame at any speed; Attack1 would play only on a
+       chance), the hit and death sounds, the special one in S1, and the Butcher's "fresh meat" as before. A set whose
+       monsters strike on different frames gets a row each (57 rows for 242 monsters).
+     - Seen and heard (2026-12-10, Cathedral 1, recorded): the Fallen's attack sounds, 14 times as they struck, each
+       matching Diablo's falla1/falla2.wav at 0.95 to 1.00. Not heard yet: the hit, death and special sounds.
+     - Still Diablo II's, not Diablo's (2026-12-10): the Warrior's get-hit voice (the Barbarian's), his footsteps
+       (HeavyDirt), and the act's outdoor ambience in the Cathedral (birds, rain, wind). The Cathedral also kept
+       Diablo's town music after a `-testlevel` warp.
    - Found buying Griswold's premium items (2026-12-09), not fixed yet:
      - Diablo II gives the bases things Diablo's don't have: every staff a staff skill (a Garnet War Staff had "+2 to
        Inferno (Sorceress Only)") and the staves' and maces' +50% damage to undead; the Short Bow shows "Two-Hand

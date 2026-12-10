@@ -547,10 +547,11 @@ def main():
         table, ext = fn.split(".", 1)
         if ext != "txt":
             continue
-        if table in HELD and not (table in ("monstats", "skills", "skilldesc", "objects") and a.d2_data and a.art and a.d2_pal):
+        if table in HELD and not (table in ("monstats", "monsounds", "skills", "skilldesc", "objects") and a.d2_data
+                                  and a.art and a.d2_pal):
             deferred.append("%s\t(all rows)\t%s" % (table, HELD[table]))
             continue
-        if table in ("monstats", "skills", "skilldesc", "objects"):
+        if table in ("monstats", "monsounds", "skills", "skilldesc", "objects"):
             continue   # tools/monster_pack.py, tools/spell_pack.py and tools/object_pack.py, below
         if table not in KEYS:
             continue
@@ -729,7 +730,7 @@ def main():
                              "data\\global\\excel\\%s.txt" % t).decode("latin-1") for t in ("objects", "objtype")}
         oh_, orows_ = read_text(d2o["objects"])
         d2_object_tokens = {r[oh_.index("Token")].strip() for r in orows_ if len(r) > oh_.index("Token") and r[oh_.index("Token")].strip()}
-        (msh, msr), (m2h, m2r), (aih, air), arecs, mis = monster_pack.main(art_root, a.out, d2t, mtable, mreport, d2_object_tokens)
+        (msh, msr), (m2h, m2r), (aih, air), arecs, mis, msounds = monster_pack.main(art_root, a.out, d2t, mtable, mreport, d2_object_tokens)
         # Diablo I's objects (tools/object_pack.py; docs/AUDIT.md 2.1 step 2): rows from 583, their art, objtype.txt.
         # Keyed by the unread description column, as Name repeats (the spawners' places are all "dummy").
         import object_pack
@@ -844,16 +845,18 @@ def main():
             mis = (mis[0], mis[1] + smis)
             write(os.path.join(a.out, "patches", "base", "missiles.patch.txt"), mis[0], mis[1])
             report.append("missiles\t%d rows (Diablo I's monster missiles)" % len(mis[1]))
+        # the monsounds rows the monsters above name: Diablo's sound sets for their kinds, timed to their attacks
+        # (monster_pack.sound_rows), with the Butcher's "fresh meat" when first seen (monster_pack.INIT_SOUNDS)
+        snh, snr = monster_pack.read_table(open(os.path.join(HERE, "..", "mod", "excel", "monsounds.txt"),
+                                                encoding="latin-1").read())
+        snh, snr, snames = monster_pack.sound_rows(snh, snr, msounds, mreport)
+        for r in msr:
+            r[msh.index("MonSound")] = r[msh.index("UMonSound")] = snames.get(r[msh.index("Id")], "")
+        write(os.path.join(a.out, "patches", "base", "monsounds.patch.txt"), snh, snr)
+        report.append("monsounds\t%d rows (Diablo's monster sounds, %d monsters)" % (len(snr), len(snames)))
         for t, (h, rr) in (("monstats", (msh, msr)), ("monstats2", (m2h, m2r)), ("monai", (aih, air))):
             write(os.path.join(a.out, "patches", "base", "%s.patch.txt" % t), h, rr)
             report.append("%s\t%d rows (Diablo I's monsters)" % (t, len(rr)))
-        # the monsounds rows the monsters above name: so far only the sound a monster makes when first seen
-        # (monster_pack.INIT_SOUNDS, the Butcher's "fresh meat"); Diablo's other monster sounds wait (HELD)
-        msound = sorted({r[msh.index("MonSound")] for r in msr if r[msh.index("MonSound")]})
-        inits = {"darkening_" + re.sub(r"[^a-z0-9]+", "_", n.lower()).strip("_"): v for n, v in monster_pack.INIT_SOUNDS.items()}
-        write(os.path.join(a.out, "patches", "base", "monsounds.patch.txt"), monster_pack.MONSOUND_HEAD,
-              [[m, inits[m]] for m in msound if m in inits])
-        report.append("monsounds\t%d rows (a monster's sound when first seen)" % len(msound))
         with open(os.path.join(a.out, "animdata", "darkening_monsters.txt"), "w", newline="") as f:
             f.write("CofName\tFramesPerDirection\tAnimationSpeed\t" + "\t".join("FrameData%03d" % i for i in range(144)) + "\r\n")
             for r in arecs:
@@ -930,6 +933,10 @@ def main():
             src = os.path.join(a.art, sub)
             if os.path.isdir(src):
                 shutil.copytree(src, os.path.join(a.out, sub), dirs_exist_ok=True)
+        # Diablo's sounds, most of them 8-bit, in the one format Diablo II plays (tools/d2_wav.py)
+        import d2_wav
+        n = sum(d2_wav.convert_tree(os.path.join(a.out, "data", "global", d)) for d in ("sfx", os.path.join("darkening", "media")))
+        report.append("sounds\t%d rewritten as 16-bit 22,050 Hz, the format Diablo II plays" % n)
         # the items' inventory pictures and drop animations keep Diablo's colour numbers in the art pack; Diablo II
         # draws them in its own palette, so they go to their nearest Diablo II colours (Diablo's town palette, whose
         # upper half every level shares, as the monsters' and the panels')

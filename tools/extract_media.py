@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Step 4, sound and video: the WAV sounds, music and speech and the SMK cinematics, unchanged, into out/d2/media/.
-Diablo II plays both formats (Iblis Engine keeps the Smacker player), so they need no conversion, only extraction
-from the archives. Resumable like convert_sprites.py: --seconds stops early, the next run continues.
+The movies play as they are (Iblis Engine keeps the Smacker player); the sounds are rewritten as 16-bit 22,050 Hz,
+the only format Diablo II plays, when the pack is made (tools/d2_wav.py, run by tools/engine_pack.py). Resumable like convert_sprites.py: --seconds
+stops early, the next run continues.
 
     python tools/extract_media.py --listfile LISTFILE ARCHIVE [ARCHIVE ...] [--out out/d2/media] [--seconds 160]
 """

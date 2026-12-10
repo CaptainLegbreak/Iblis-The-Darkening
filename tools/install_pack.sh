@@ -25,7 +25,7 @@ if [ -n "$FULL" ]; then
     mkdir -p "$M"
     cp -a "$OUT/." "$M/"
 fi
-for d in animdata patches strings data/darkening data/global/excel data/global/items data/global/missiles data/global/monsters data/global/ui; do
+for d in animdata patches strings data/darkening data/global/excel data/global/items data/global/missiles data/global/monsters data/global/sfx data/global/ui; do
     mkdir -p "$M/$d"
     cp -a "$OUT/$d/." "$M/$d/"
 done
