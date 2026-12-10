@@ -93,17 +93,17 @@ and damage for 1.0's spells, as for the monsters; the walls' and Inferno's damag
 
 ### 2.3 Combat uses Diablo II's formulas
 
-Kept by Claude on 2026-12-07 "to be confirmed" by the owner (old audit 3.4), not confirmed since. Diablo's rules
-(Devilution), for comparison:
+Decided by the owner on 2026-12-10: Diablo's rules for the four Diablo classes in Diablo's places, Diablo II's for
+Diablo II's classes. Diablo's rules (Devilution), and where each stands:
 
 | Rule | Diablo | The Darkening |
 |---|---|---|
-| A player's melee hit | 50 + Dexterity / 2 + level - the monster's armour + the items' to-hit, + 20 for the Warrior, held to 5 to 95 % (`PlrHitMonst`) | Diablo II's attack rating against defence |
-| A monster's hit | 30 + its to-hit + 2 x (its level - the player's) - the player's armour - Dexterity / 5, at least 15 % (20, 25, 30 % on levels 14 to 16) (`M_TryH2HHit`) | Diablo II's |
+| A player's melee hit | 50 + Dexterity / 2 + level - the monster's armour + the items' to-hit, + 20 for the Warrior, held to 5 to 95 % (`PlrHitMonst`) | Diablo's for the four Diablo classes since 2026-12-10 (Iblis-Engine 0316; `HitChance` in native/src/darkening_spells.cpp), arrows too (`MonsterMHit`); Diablo II's for Diablo II's classes |
+| A monster's hit | 30 + its to-hit + 2 x (its level - the player's) - the player's armour - Dexterity / 5, at least 15 % (20, 25, 30 % on levels 14 to 16) (`M_TryH2HHit`) | Diablo's on the four Diablo classes since 2026-12-10, arrows too (`PlayerMHit`, at least 10 %); Diablo II's on Diablo II's classes. A monster's spell missiles don't roll (Diablo II's) |
 | Blocking | Only standing or attacking, with a shield: Dexterity + the class's bonus (Warrior 30, Rogue 20, Sorcerer 10, Monk 25) + 2 x (the player's level - the monster's) | Diablo II's (Dexterity and level, while not moving) |
 | The Warrior's double damage | His level in % of hits deal double (the Barbarian too in Hellfire) | None |
 | Weapon kinds | Swords half damage against undead and +50 % against animals; maces the reverse (Hellfire: a mace's undead bonus and a sword's animal bonus are each "else") | Diablo II's: staves and maces +50 % against undead from the bases' rows; no sword penalty, no animal bonuses |
-| Items' to-hit | A chance in %, added to the formula | Attack rating, scaled to fit (rules/items.json `fit`) |
+| Items' to-hit | A chance in %, added to the formula | Diablo's percent since 2026-12-10 (att%, tools/d1_tohit.py): a chance for the Diablo classes; for Diablo II's classes a percent more attack rating |
 | Hit recovery (monsters) | A monster is hit back when the damage is at least its level + 3 (the Hidden, Stalker, Unseen and Illusion Weaver always) (`M_StartHit`) | Diablo II's (by a share of its life). Not compared in play |
 | Hit recovery (players) | When the damage is at least the player's level | Diablo II's. Not compared |
 

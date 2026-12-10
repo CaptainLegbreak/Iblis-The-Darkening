@@ -1,16 +1,16 @@
 Name	version	spawnable	rare	level	maxlevel	levelreq	classspecific	class	classlevelreq	frequency	group	mod1code	mod1param	mod1min	mod1max	mod2code	mod2param	mod2min	mod2max	mod3code	mod3param	mod3min	mod3max	transform	transformcolor	itype1	itype2	itype3	itype4	itype5	itype6	itype7	etype1	etype2	etype3	etype4	etype5	divide	multiply	add
-Tin	100	1	0	3		0				1	1000	att		-40	-24											ring	amul	miss	mele				staf							
-Brass	100	1	0	1		0				1	1000	att		-20	-4											ring	amul	miss	mele				staf							
-Bronze	100	1	1	1		0				8	1001	att		28	42											ring	amul	miss	mele				staf							
-Iron	100	1	1	4		0				7	1001	att		73	87											ring	amul	miss	mele				staf							
-Steel	100	1	1	6		0				6	1001	att		118	132											ring	amul	miss	mele				staf							
-Silver	100	1	1	9		0				7	1001	att		61	80											ring	amul	miss	mele				staf							
-Gold	100	1	1	12		0				6	1001	att		81	100											ring	amul	miss	mele				staf							
-Platinum	100	1	1	16		0				6	1001	att		101	120											miss	mele						staf							
-Mithril	100	1	1	20		0				5	1001	att		164	240											miss	mele						staf							
-Meteoric	100	1	1	23		0				5	1001	att		121	150											miss	mele						staf							
-Weird	100	1	1	35		0				4	1001	att		301	450											miss	mele						staf							
-Strange	100	1	1	60		0				5	1001	att		151	300											miss	mele						staf							
+Tin	100	1	0	3		0				1	1000	att%		-10	-6											ring	amul	miss	mele				staf							
+Brass	100	1	0	1		0				1	1000	att%		-5	-1											ring	amul	miss	mele				staf							
+Bronze	100	1	1	1		0				8	1001	att%		1	5											ring	amul	miss	mele				staf							
+Iron	100	1	1	4		0				7	1001	att%		6	10											ring	amul	miss	mele				staf							
+Steel	100	1	1	6		0				6	1001	att%		11	15											ring	amul	miss	mele				staf							
+Silver	100	1	1	9		0				7	1001	att%		16	20											ring	amul	miss	mele				staf							
+Gold	100	1	1	12		0				6	1001	att%		21	30											ring	amul	miss	mele				staf							
+Platinum	100	1	1	16		0				6	1001	att%		31	40											miss	mele						staf							
+Mithril	100	1	1	20		0				5	1001	att%		41	60											miss	mele						staf							
+Meteoric	100	1	1	23		0				5	1001	att%		61	80											miss	mele						staf							
+Weird	100	1	1	35		0				4	1001	att%		81	100											miss	mele						staf							
+Strange	100	1	1	60		0				5	1001	att%		101	150											miss	mele						staf							
 Useless	100	1	0	5		0				1	1002	dmg%		-100	-100											miss	staf	mele												
 Bent	100	1	0	3		0				1	1002	dmg%		-75	-50											miss	staf	mele												
 Weak	100	1	0	1		0				1	1002	dmg%		-45	-25											miss	staf	mele												
@@ -23,17 +23,17 @@ Massive	100	1	1	20		0				6	1003	dmg%		96	110											miss	staf	mele
 Savage	100	1	1	23		0				6	1003	dmg%		111	125											miss	mele						staf							
 Ruthless	100	1	1	35		0				6	1003	dmg%		126	150											miss	mele						staf							
 Merciless	100	1	1	60		0				6	1003	dmg%		151	175											miss	mele						staf							
-Clumsy	100	1	0	5		0				1	1004	dmg%		-75	-50	att		-40	-24							miss	staf	mele												
-Dull	100	1	0	1		0				1	1004	dmg%		-45	-25	att		-20	-4							miss	staf	mele												
-Sharp	100	1	0	1		0				1	1005	dmg%		20	35	att		49	76							miss	staf	mele												
-Fine	100	1	1	6		0				8	1005	dmg%		36	50	att		21	48							miss	staf	mele												
-Warrior's	100	1	1	10		0				7	1005	dmg%		51	65	att		41	60							miss	staf	mele												
-Soldier's	100	1	1	15		0				7	1005	dmg%		66	80	att		61	80							staf	mele													
-Lord's	100	1	1	19		0				6	1005	dmg%		81	95	att		101	120							staf	mele													
-Knight's	100	1	1	23		0				6	1005	dmg%		96	110	att		81	100							staf	mele													
-Master's	100	1	1	28		0				6	1005	dmg%		111	125	att		151	250							staf	mele													
-Champion's	100	1	1	40		0				6	1005	dmg%		126	150	att		204	300							staf	mele													
-King's	100	1	1	28		0				6	1005	dmg%		151	175	att		121	150							staf	mele													
+Clumsy	100	1	0	5		0				1	1004	dmg%		-75	-50	att%		-10	-6							miss	staf	mele												
+Dull	100	1	0	1		0				1	1004	dmg%		-45	-25	att%		-5	-1							miss	staf	mele												
+Sharp	100	1	0	1		0				1	1005	dmg%		20	35	att%		1	5							miss	staf	mele												
+Fine	100	1	1	6		0				8	1005	dmg%		36	50	att%		6	10							miss	staf	mele												
+Warrior's	100	1	1	10		0				7	1005	dmg%		51	65	att%		11	15							miss	staf	mele												
+Soldier's	100	1	1	15		0				7	1005	dmg%		66	80	att%		16	20							staf	mele													
+Lord's	100	1	1	19		0				6	1005	dmg%		81	95	att%		21	30							staf	mele													
+Knight's	100	1	1	23		0				6	1005	dmg%		96	110	att%		31	40							staf	mele													
+Master's	100	1	1	28		0				6	1005	dmg%		111	125	att%		41	50							staf	mele													
+Champion's	100	1	1	40		0				6	1005	dmg%		126	150	att%		51	75							staf	mele													
+King's	100	1	1	28		0				6	1005	dmg%		151	175	att%		76	100							staf	mele													
 Vulnerable	100	1	0	3		0				1	1006	ac%		-100	-51											shld	tors	helm												
 Rusted	100	1	0	1		0				1	1006	ac%		-50	-25											shld	tors	helm												
 Fine	100	1	1	1		0				0	1007	ac%		20	30											shld	tors	helm												

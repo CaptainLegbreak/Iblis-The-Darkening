@@ -288,6 +288,8 @@ def main(levels, out, d2_pal, leave_out=()):
     for place in places:
         if not place.get("town"):
             place["walkOnly"] = True
+        # Diablo's chance to hit for its four classes (owner, 2026-12-10; Iblis-Engine 0316, native/src/darkening_spells.cpp)
+        place["hitRule"] = "darkening.hit"
     return level_rows, preset_rows, places
 
 

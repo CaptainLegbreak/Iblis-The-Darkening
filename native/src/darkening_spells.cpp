@@ -849,6 +849,74 @@ static int SpellDamage(IblisSkillDamage *pDamage)
 
 } // namespace
 
+/* Diablo's chance to hit, for its four classes in its places (Iblis-Engine 0316 "combat.hit", the places' "hitRule";
+ * owner, 2026-12-10: Diablo's combat for Diablo's classes, Diablo II's classes keep their own). Hellfire 1.01's
+ * (devilution): a Diablo class's blow (PlrHitMonst) and arrow (MonsterMHit), and a monster's blow (M_TryH2HHit) and
+ * arrow (PlayerMHit) on a Diablo class. Item to-hit is Diablo's percent (item_tohit_percent); armour is the
+ * armorclass stat (items, and a monster's own armour); a missile's distance is the squares between the two units,
+ * where Diablo counts the missile's steps. Spells are not rolled here (Diablo II's spells don't roll). */
+static int DiabloClass(const char *szClass)
+{
+	static const char *const k[] = { "Warrior", "Rogue", "Sorcerer", "Monk" };
+	for (int i = 0; i < 4; ++i)
+		if (szClass && strcmp(szClass, k[i]) == 0)
+			return i + 1;   /* 1 Warrior, 2 Rogue, 3 Sorcerer, 4 Monk */
+	return 0;
+}
+
+static int HitChance(IblisHitChance *pHit)
+{
+	if (pHit->nAttackerType == IBLIS_UNIT_PLAYER && pHit->nDefenderType == IBLIS_UNIT_MONSTER) {
+		const int nClass = DiabloClass(pHit->szAttackerClass);
+		if (!nClass)
+			return 0;   /* Diablo II's classes keep Diablo II's combat */
+		int hper;
+		if (!pHit->bMissile) {   /* PlrHitMonst */
+			hper = (pHit->nAttackerDexterity >> 1) + pHit->nAttackerLevel + 50 - pHit->nDefenderArmorClass;
+			if (nClass == 1)
+				hper += 20;
+		} else {   /* MonsterMHit, an arrow (Hellfire: the Warrior's +10) */
+			hper = pHit->nAttackerDexterity + pHit->nAttackerLevel - pHit->nDefenderArmorClass
+			    - ((pHit->nDistance * pHit->nDistance) >> 1) + 50;
+			if (nClass == 2)
+				hper += 20;
+			if (nClass == 1)
+				hper += 10;
+		}
+		hper += pHit->nAttackerToHitPercent;
+		pHit->nChance = hper < 5 ? 5 : hper > 95 ? 95 : hper;
+		return 1;
+	}
+	if (pHit->nAttackerType == IBLIS_UNIT_MONSTER && pHit->nDefenderType == IBLIS_UNIT_PLAYER) {
+		if (!DiabloClass(pHit->szDefenderClass))
+			return 0;
+		const int nAc = pHit->nDefenderArmorClass;
+		int hper, nFloor;
+		if (!pHit->bMissile) {   /* M_TryH2HHit */
+			hper = pHit->nAttackerAttackRating + 2 * (pHit->nAttackerLevel - pHit->nDefenderLevel) + 30 - nAc
+			    - pHit->nDefenderDexterity / 5;
+			nFloor = 15;
+		} else {   /* PlayerMHit, an arrow */
+			hper = pHit->nAttackerAttackRating + ((pHit->nAttackerLevel - pHit->nDefenderLevel) << 1) + 30
+			    - (pHit->nDistance << 1) - (nAc + pHit->nDefenderDexterity / 5);
+			nFloor = 10;
+		}
+		/* Hell's last three levels (14 to 16) raise the floor */
+		static int anHell[3] = { -2, -2, -2 };
+		if (anHell[0] == -2 && gpSpells) {
+			anHell[0] = gpSpells->LevelIdByName("Darkening - Hell 2");
+			anHell[1] = gpSpells->LevelIdByName("Darkening - Hell 3");
+			anHell[2] = gpSpells->LevelIdByName("Darkening - Hell 4");
+		}
+		for (int i = 0; i < 3; ++i)
+			if (pHit->nLevelId == anHell[i] && nFloor < 20 + 5 * i)
+				nFloor = 20 + 5 * i;
+		pHit->nChance = hper < nFloor ? nFloor : hper > 100 ? 100 : hper;
+		return 1;
+	}
+	return 0;
+}
+
 /* the spells whose hits take Diablo's damage from the caster (SpellDamage), under their names and their scrolls' */
 static const char *const kDamageSpells[] = { "Firebolt", "Fireball", "Elemental", "Immolation", "Holy Bolt", "Charged Bolt",
 	"Lightning", "Chain Lightning", "Nova", "Flash", "Blood Star", "Fire Wall", "Ring of Fire", "Lightning Wall" };
@@ -865,6 +933,7 @@ static void RegisterSpell(const IblisEngine *pEngine, const char *szName, void *
 void RegisterSpells(const IblisEngine *pEngine)
 {
 	gpSpells = pEngine;
+	pEngine->Register("combat.hit", "darkening.hit", (void *)&HitChance);
 	for (const char *szSpell : kDamageSpells) {
 		pEngine->Register("skill.damage", (std::string("damage:darkening:") + szSpell).c_str(), (void *)&SpellDamage);
 		pEngine->Register("skill.damage", (std::string("damage:darkening:Scroll of ") + szSpell).c_str(), (void *)&SpellDamage);
