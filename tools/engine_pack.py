@@ -53,6 +53,9 @@ HELD = {
     "skilldesc": "D7: with the skills",
 }
 # Diablo II's stock classes the four are voiced as, and drawn as when the pack has no art
+# the classes' own sounds, as the rows named with these before their base's (Iblis-Engine soundPrefix): Diablo's voice
+# lines and footsteps (voice_rows)
+VOICE = {"Warrior": "d1war", "Rogue": "d1rog", "Sorcerer": "d1sor", "Monk": "d1mon"}
 BASE = {"Warrior": ("barbarian", "BA"), "Rogue": ("amazon", "AM"), "Sorcerer": ("sorceress", "SO"),
         "Monk": ("assassin", "AI")}
 
@@ -446,6 +449,57 @@ def music_environs(out, art, places, report):
     report.append("music\t%d of Diablo's tracks as songs, each a sound environment the places name" % len(rows))
 
 
+def voice_rows(out, d2_sounds, report):
+    """The classes' own sounds (Iblis-Engine soundPrefix): for each of a class's base's sounds.txt rows (<base>_x, its
+    voice: hurt, dying, its lines) and every footstep row (light, medium and heavy, walk and run, by floor), a row named
+    with the class's prefix, in 1.14d's order (a group's takes and the footsteps' floors are the rows after the first).
+
+    Diablo's lines go where Diablo has one for the event (mod/darkening/class_sounds.txt: rules/sounds.json "voices",
+    devilution PlaySFX: 13 can't use yet, 14-16 no room, 27 not in town, 35 no mana, 69/69B hurt, 71 dying), its
+    takes in turn over the row's takes; the rest are silent (Volume 0: Diablo II plays no row of no volume), as the
+    owner chose (2026-12-01). The footsteps are Diablo's Walk1.wav, which Diablo 1.09 plays as a player walks
+    (devilution player.cpp PM_DoWalk); Hellfire plays none (best judgement, 2026-12-10: Diablo's, as the voices)."""
+    path = os.path.join(out, "patches", "base", "sounds.patch.txt")
+    with open(path, encoding="utf-8") as f:
+        head = f.readline().rstrip("\r\n").split("\t")
+        own = {l.split("\t")[0]: l.rstrip("\r\n").split("\t") for l in f if l.strip()}
+    dh, drows = read_text(d2_sounds)
+    lines = {}
+    for r in read(os.path.join(HERE, "..", "mod", "darkening", "class_sounds.txt"))[1]:
+        lines[(r[0], r[1])] = [n for n in r[2].split(",") if n in own]
+    walk = own.get("darkening:walk1")
+    silent = own.get("darkening:blank") or walk
+    rows, longest = [], 0
+    for name, prefix in VOICE.items():
+        base = BASE[name][0] + "_"
+        cls = "darkening:" + name.lower()
+        for r in drows:
+            d = dict(zip(dh, r + [""] * (len(dh) - len(r))))
+            sname = d["Sound"]
+            if sname.startswith(base):
+                x = sname[len(base):]
+                event, take = (x.rsplit("_", 1) + ["1"])[:2] if x.rsplit("_", 1)[-1].isdigit() else (x, "1")
+                takes = lines.get((cls, event), [])
+                src = own[takes[(int(take) - 1) % len(takes)]] if takes else None
+                new = prefix + "_" + x
+            elif re.match(r"(light|medium|heavy)_(walk|run)_", sname):
+                src, new = walk, prefix + "_" + sname
+            else:
+                continue
+            row = {c: d.get(c, "") for c in head}
+            row["Sound"] = new
+            row["FileName"] = (src or silent)[head.index("FileName")]
+            row["Volume"] = (src[head.index("Volume")] if src else "0")
+            rows.append([row[c] for c in head])
+            longest = max(longest, len(new))
+    if longest > 31:
+        sys.exit("a class sound's name is longer than Diablo II's 31 characters (%d)" % longest)
+    with open(path, "a", encoding="utf-8", newline="") as f:
+        csv.writer(f, delimiter="\t", lineterminator="\r\n").writerows(rows)
+    heard = sum(1 for r in rows if r[head.index("Volume")] != "0")
+    report.append("voices\t%d class sound rows (%d with Diablo's lines or footsteps, the rest silent)" % (len(rows), heard))
+
+
 def item_rows():
     """d1Index -> code, from mod/excel/weapons, armor and misc and their .darkening.txt side tables (row for row), as
     "d1Index\tcode" lines under a header. A base's first row is Diablo's own (its exceptional and elite tiers follow
@@ -694,6 +748,7 @@ def main():
             c["skillPoints"] = False   # 1.0: spells come from books (Iblis-Engine docs/MODDING.md, "Classes")
             c["belt"] = 1   # Diablo has no belts: its eight slots always there (belts.txt row 1, the sash's 8; Iblis-Engine 0081)
             c["townWalk"] = True   # Diablo has no run: in Old Tristram the players walk, with their town walk (Iblis-Engine 0308)
+            c["soundPrefix"] = VOICE[d["name"]]   # Diablo's voice and footsteps in place of the base's (voice_rows)
         if sprites:
             c["sprite"] = "whole"
             c["art"] = {"token": tokens[d["name"]]}
@@ -763,6 +818,9 @@ def main():
         arch = MPQ(os.path.join(a.d2_data, "Patch_D2.mpq"))
         d2t = {t: arch.read("data\\global\\excel\\%s.txt" % t).decode("latin-1") for t in ("monstats", "monstats2", "missiles", "skills", "states", "itemtypes")}
         d2_itemtypes = d2t["itemtypes"]
+        if a.layer == "base":
+            voice_rows(a.out, read_first([MPQ(os.path.join(a.d2_data, n)) for n in ("Patch_D2.mpq", "d2exp.mpq", "d2data.mpq")],
+                                         "data\\global\\excel\\sounds.txt").decode("latin-1"), report)
         art_root = os.path.join(a.art, "data", "global", "darkening", "art")
         mtable = ps_mod.remap_table(os.path.join(art_root, "pal", "levels_towndata_town.dat"), a.d2_pal)
         mreport = []
