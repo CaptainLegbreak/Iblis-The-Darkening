@@ -199,6 +199,10 @@ rulings) and this file. Earlier handoffs are in this file's git history.
      COMPOSIT_GetWeaponClassCode), so a Warrior with a short sword and buckler was drawn with empty hands (`lis...hth`).
      Fixed 2026-12-10: `tools/engine_pack.py` gives weapons 5, bows 6, as Diablo II's own rows. Seen in Cathedral 1:
      the Warrior's files are now `lis...1hs`, his sword drawn.
+   - Diablo's automap in its levels (the owner, 2026-12-09). Since 2026-12-10 the dungeon levels name
+     `"automap": "darkening.automap"` (`tools/d1_levels.py`; Iblis-Engine 0309): Tab shows Diablo's map (its AMP's
+     wall shapes, doors, stairs, dirt; the orange arrow), learned as the player sees, kept per level for the game.
+     Not yet: kept in the save; scrolling and zoom; Old Tristram (Diablo shows no town map, only its text).
    - Found buying Griswold's premium items (2026-12-09), not fixed yet:
      - Diablo II gives the bases things Diablo's don't have: every staff a staff skill (a Garnet War Staff had "+2 to
        Inferno (Sorceress Only)") and the staves' and maces' +50% damage to undead; the Short Bow shows "Two-Hand

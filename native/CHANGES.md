@@ -57,6 +57,14 @@ reconstruction of Diablo 1.09 and Hellfire 1.01), Copyright its authors, under t
   `items_get_currlevel`, and `GetStaffSpell` and `GetStaffPower` for staves (the spell as the Darkening's skill at
   level 1, with Diablo's charges). Changed: the RNG's seed is the engine's for the drop; the single-player
   unique-once flags (`UniqueItemFlag`) are not kept.
+  Its `darkening.automap` (2026-12-10, `automap.draw`, Iblis-Engine 0309) is `Source/automap.cpp` (Devilution's
+  master, fetched 2026-12-10): `DrawAutomapTile`, `DrawAutomapPlr`, `GetAutomapType`, `SetAutomapView` and the
+  AMP loading of `InitAutomap`, their logic unchanged, drawing through the engine's line and pixel calls; and
+  `lighting_vision.cpp`'s `DoVision`, only its automap part, on the level as the engine keeps it. Changed: the
+  drawing loop places each megatile from the player's exact position instead of `DrawAutomap`'s cell walk with
+  `ScrollInfo`; the map isn't scrolled, zoomed or shifted by open panels (scale 50, Diablo's default); a neighbour
+  `SetAutomapView` marks past the map's edge is skipped; each level keeps its explored squares only for the game.
+  `Dungeon` gives the engine the level's megatiles (`dungeon`) for it.
   Its objects' use (2026-12-07, `object.operate`): `objects.cpp`'s `BreakBarrel` (broken at the first blow),
   `OperateChest` (not a set level) and `OperateSarc`, with `items.cpp`'s `CreateRndItem` (`RndAllItems`, `RndUItem`,
   `SetupAllItems` at twice Hellfire's `items_get_currlevel`) and `CreateRndUseful` (`SetupAllUseful`), rewritten to
