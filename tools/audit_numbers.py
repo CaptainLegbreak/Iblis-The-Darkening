@@ -13,6 +13,7 @@ Nightmare), their resistances in each difficulty, the unique monsters (level, li
 armour), the item bases by Diablo's index (level, price, requirements, damage, armour, durability), the affixes'
 levels, the experience table and the book spells' mana."""
 import csv
+import math
 import collections
 import os
 import sys
@@ -148,13 +149,27 @@ def main():
     spells = {d["name"]: d for d in tsv(os.path.join(dx, "spells", "spelldat.tsv"))}
     for r in tsv(os.path.join(base, "skills.patch.txt")):
         n = r["skill"][len("darkening:"):] if r["skill"].startswith("darkening:") else None
-        if n in spells and num(spells[n]["manaCost"]):
+        if n in spells and num(spells[n]["manaCost"]) and num(spells[n]["manaCost"]) != 255:
+            # each spell level's cost at character level 1, as Iblis-Engine 0312 works it out (ManaWhole,
+            # ManaCharLevel, minmana) and as Diablo's GetManaAmount does (Fire Bolt's fall halved, Healing's 2 a
+            # character level); the classes' share is the manifest's and the same on both sides
             shift = 2 ** ((num(r["manashift"]) or 8) - 8)
-            cost, per = (num(r["mana"]) or 0) * shift, (num(r["lvlmana"]) or 0) * shift
             d = spells[n]
-            if cost != num(d["manaCost"]) or per != -num(d["manaMultiplier"]):
-                out["spell mana"].append("%s: Diablo %s, %s less a level, at least %s; pack %g, %+g a level" % (
-                    n, d["manaCost"], d["manaMultiplier"], d["minMana"], cost, per))
+            heal = n in ("Healing", "Heal Other")
+            pack, diablo = [], []
+            for sl in range(20):
+                c = ((num(r["mana"]) or 0) + (num(r["lvlmana"]) or 0) * sl) * shift
+                if num(r.get("ManaWhole")):
+                    c = math.floor(c)
+                c += (num(r.get("ManaCharLevel")) or 0) * 1   # character level 1
+                pack.append(max(c, num(r["minmana"]) or 0))
+                adj = sl * num(d["manaMultiplier"])
+                if n == "Firebolt":
+                    adj >>= 1
+                diablo.append(max(num(d["manaCost"]) + (2 if heal else 0) - adj, num(d["minMana"])))
+            if pack != diablo:
+                out["spell mana"].append("%s: Diablo %s; pack %s (spell levels 1 to 6)" % (
+                    n, ", ".join("%g" % v for v in diablo[:6]), ", ".join("%g" % v for v in pack[:6])))
 
     for k in ("monsters", "resistances", "unique monsters", "items", "affixes", "experience", "spell mana"):
         print("%s: %d difference%s" % (k, len(out[k]), "" if len(out[k]) == 1 else "s"))

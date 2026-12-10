@@ -68,19 +68,13 @@ Fixed 2026-12-10: `tools/d1_monster_numbers.py` sets them last, as `PlaceUniqueM
 
 The 2026-12-07 ruling put Diablo's numbers on the monsters, items and characters. The spells kept the design layer's
 conversion:
-- **Mana.** Every book spell costs about a third of Diablo's, and the cost rises with the spell's level, where
-  Diablo's falls to a floor (`GetManaAmount`: the cost less `sManaAdj` a level, at least `sMinMana`; Fire Bolt's
-  fall is halved). Examples (Diablo / pack at level 1):
-  - Firebolt 6 / 2;
-  - Fireball 16 / 5;
-  - Chain Lightning 30 / 9;
-  - Mana Shield 33 / 10;
-  - Teleport 35 / 11;
-  - Apocalypse 150 / 17;
-  - Healing 5 + 2 a character level / 2.
-
-  `tools/audit_numbers.py` lists all 22. With Diablo's mana pools (since 2026-12-07) the spells are far cheaper
-  than in Diablo. Search's 15 converted to 5 (README) is the same conversion.
+- **Mana.** Diablo's since 2026-12-10 (Iblis-Engine 0312; tools/d1_spell_mana.py): each spell's sManaCost less
+  sManaAdj a spell level past the first, at least sMinMana; Fire Bolt's fall halved in whole points (6, 6, 5, 5...);
+  Healing and Heal Other 2 more a character level; Resurrect an eighth of its cost less a level; then the class's
+  share (Sorcerer half, Rogue and Monk three quarters, Hellfire 1.01) before the floor. Before, every book spell cost
+  about a third of Diablo's and rose with its level (Firebolt 2, Fireball 5, Apocalypse 17 at level 1).
+  `tools/audit_numbers.py` now compares each spell's cost at spell levels 1 to 20 (0 differences). Not compared: a
+  Sorcerer, Rogue or Monk in play (the class share was tried on the Warrior).
 - **Damage.** The spells are Diablo II skills with fixed ranges and a step per level. Diablo's grow with the
   character:
   - Fire Bolt: Magic / 8 + 1d10 + spell level + 1 in Diablo; pack 6-12, + 3 a level.
@@ -88,8 +82,8 @@ conversion:
   - Charged Bolt, Lightning, Holy Bolt and the rest: likewise not compared one by one yet.
 
 Healing, Stone Curse, Phasing, Teleport, Blood Boil and the runes are native code with Diablo's rules
-(`native/src/darkening_spells.cpp`); their mana is still the converted one. To decide (owner): Diablo's mana and
-damage for 1.0's spells, as for the monsters.
+(`native/src/darkening_spells.cpp`); their mana is Diablo's too since 2026-12-10. Decided (owner, 2026-12-10): Diablo's mana
+and damage for 1.0's spells, as for the monsters; the damage is still to do.
 
 ### 2.3 Combat uses Diablo II's formulas
 
@@ -224,6 +218,7 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
 
 1. The fifteen uniques' to-hit and armour (2.1) and the Warrior's death sound (2.5): done 2026-12-10.
 2. Black Death's drain (2.4): done 2026-12-10 (Iblis-Engine 0311).
-3. The spells' numbers, then the combat rules with walking only in the dungeons.
+3. The spells' numbers (mana done 2026-12-10, Iblis-Engine 0312; damage next), then the combat rules with walking
+   only in the dungeons.
 4. The quests (3.1), in docs/QUESTS.md's order.
 5. The rest of the shrines and the traps (3.2), the item extras (3.3), the screens (3.5).

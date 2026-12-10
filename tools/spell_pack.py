@@ -158,8 +158,10 @@ DAMAGE = ["MinDam", "MaxDam", "DmgSymPerCalc", "EType", "EMin", "EMax", "EDmgSym
     ["MaxLevDam%d" % i for i in range(1, 6)] + ["EMinLev%d" % i for i in range(1, 6)] + \
     ["EMaxLev%d" % i for i in range(1, 6)]
 # the model's own tree, class and prerequisites are not the Darkening's
+# the engine's own skills columns, which Diablo II's table lacks (Iblis-Engine 0312: Diablo's mana, tools/d1_spell_mana.py)
+ENGINE_COLS = ["ManaWhole", "ManaCharLevel"]
 NOT_MODEL = ["skill", "Id", "charclass", "skilldesc", "reqlevel", "reqskill1", "reqskill2", "reqskill3",
-             "reqstr", "reqdex", "reqint", "reqvit", "manashift", "mana", "lvlmana", "minmana", "HitShift"]
+             "reqstr", "reqdex", "reqint", "reqvit", "manashift", "mana", "lvlmana", "minmana", "HitShift"] + ENGINE_COLS
 
 
 def read(text):
@@ -336,6 +338,7 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
     states = [[dict({"state": st[0], "id": st[1]}, **(st[2] if len(st) > 2 else {})).get(c, "") for c in st_head]
               for st in STATES] if st_head else []
     print("spells: %d castable, %d held, %d missiles, %d art files" % (len(skills), len(deferred), len(missiles), len(made_art)))
+    sh = sh + [c for c in ENGINE_COLS if c not in sh]
     return (sh, [[r.get(c, "") for c in sh] for r in skills]), \
         (sd_head, [[r.get(c, "") for c in sd_head] for r in descs]), \
         [[r.get(c, "") for c in mh] for r in missiles], deferred, (st_head, states)
