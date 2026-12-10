@@ -709,7 +709,70 @@ int RuneRequirement(IblisItemRequirement *pReq)
 	return 0;
 }
 
+/* Diablo's damage for a spell's hit, from the caster (Iblis-Engine 0313 skill.damage; devilution missiles.cpp, the
+ * Add and MI functions of each spell's missile, Hellfire 1.01): whole points, as a range, the game picking the hit's
+ * damage between them. sl is the spell level with items' bonuses (_mispllvl), mag the Magic (Diablo II's Energy). */
+static int Grow(int x, int sl)   /* Diablo's eighth more for each spell level, rounded down each time */
+{
+	for (int k = 0; k < sl; ++k)
+		x += x >> 3;
+	return x;
+}
+
+static int SpellDamage(IblisSkillDamage *pDamage)
+{
+	std::string sName = pDamage->szSkill ? pDamage->szSkill : "";
+	for (char &c : sName)
+		c = (char)tolower((unsigned char)c);
+	if (sName.compare(0, 10, "darkening:") == 0)
+		sName = sName.substr(10);
+	if (sName.compare(0, 10, "scroll of ") == 0)
+		sName = sName.substr(10);
+	const int clvl = pDamage->nCharLevel > 0 ? pDamage->nCharLevel : 1;
+	const int sl = pDamage->nSkillLevel > 0 ? pDamage->nSkillLevel : 0;
+	const int mag = pDamage->nEnergy > 0 ? pDamage->nEnergy : 0;
+	int lo, hi;
+	if (sName == "firebolt") {   /* MI_Firebolt: random(10) + Magic / 8 + spell level + 1 */
+		lo = (mag >> 3) + sl + 1;
+		hi = lo + 9;
+	} else if (sName == "fireball" || sName == "elemental" || sName == "immolation") {
+		/* AddFireball, AddElement, Hellfire's fire nova balls: 2 x (clvl + 2 rolls of 0-9) + 4, an eighth more a level */
+		lo = Grow(2 * clvl + 4, sl);
+		hi = Grow(2 * clvl + 40, sl);
+	} else if (sName == "holy bolt") {   /* AddHbolt: random(10) + clvl + 9 */
+		lo = clvl + 9;
+		hi = clvl + 18;
+	} else if (sName == "charged bolt") {   /* AddCbolt: random(Magic / 4) + 1 each spark */
+		lo = 1;
+		hi = (mag >> 2) > 1 ? (mag >> 2) : 1;
+	} else if (sName == "lightning" || sName == "chain lightning") {
+		/* MI_Lightctrl, each bolt of either: random(2) + random(clvl) + 2 */
+		lo = 2;
+		hi = clvl + 2;
+	} else if (sName == "nova") {   /* AddNova: (5 rolls of 0-5 + clvl + 5) / 2, an eighth more a level, each ball */
+		lo = Grow((clvl + 5) >> 1, sl);
+		hi = Grow((clvl + 30) >> 1, sl);
+	} else if (sName == "flash") {
+		/* AddFlash: clvl + 1 rolls of 1-20, an eighth more a level, then half again */
+		lo = Grow(clvl + 1, sl);
+		lo += lo >> 1;
+		hi = Grow(20 * (clvl + 1), sl);
+		hi += hi >> 1;
+	} else if (sName == "blood star") {   /* Hellfire's MI_Flare: 3 x spell level - Magic / 8 + Magic / 2 */
+		lo = hi = 3 * sl - (mag >> 3) + (mag >> 1);
+	} else {
+		return 0;   /* the row's own: the walls, Inferno, the runes and the rest (docs/AUDIT.md 2.2) */
+	}
+	pDamage->nMin = (lo > 0 ? lo : 0) << 8;
+	pDamage->nMax = (hi > lo ? hi : lo) << 8;
+	return 1;
+}
+
 } // namespace
+
+/* the spells whose hits take Diablo's damage from the caster (SpellDamage), under their names and their scrolls' */
+static const char *const kDamageSpells[] = { "Firebolt", "Fireball", "Elemental", "Immolation", "Holy Bolt", "Charged Bolt",
+	"Lightning", "Chain Lightning", "Nova", "Flash", "Blood Star" };
 
 /* a spell's skill.cast behaviour, under its name and its scroll's ("darkening:Scroll of <spell>", tools/engine_pack.py) */
 static void RegisterSpell(const IblisEngine *pEngine, const char *szName, void *pfnBehaviour)
@@ -723,6 +786,10 @@ static void RegisterSpell(const IblisEngine *pEngine, const char *szName, void *
 void RegisterSpells(const IblisEngine *pEngine)
 {
 	gpSpells = pEngine;
+	for (const char *szSpell : kDamageSpells) {
+		pEngine->Register("skill.damage", (std::string("damage:darkening:") + szSpell).c_str(), (void *)&SpellDamage);
+		pEngine->Register("skill.damage", (std::string("damage:darkening:Scroll of ") + szSpell).c_str(), (void *)&SpellDamage);
+	}
 	RegisterSpell(pEngine, "darkening:Healing", (void *)&Healing);
 	RegisterSpell(pEngine, "darkening:Item Repair", (void *)&ItemRepair);
 	RegisterSpell(pEngine, "darkening:Staff Recharge", (void *)&StaffRecharge);
