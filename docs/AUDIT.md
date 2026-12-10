@@ -80,9 +80,12 @@ conversion:
   character level, Magic (Energy) and the spell level, for Firebolt, Fireball, Elemental, Immolation, Holy Bolt,
   Charged Bolt, Lightning, Chain Lightning (each bolt), Nova (each ball), Flash and Blood Star, and their scrolls.
   Since Iblis-Engine 0314 each missile or hit rolls Diablo's dice with Diablo's generator (`SpellRoll`), Nova and
-  Flash once a cast for all their missiles, as Diablo does. Still the converted rows: the walls and Inferno
-  (Fire Wall, Flame Wave, Lightning Wall, Ring of Fire, Inferno: Diablo's damage per tick against Diablo II's per
-  frame), the runes (their own native code), Guardian and Apocalypse (held back), Bone Spirit (its own rule).
+  Flash once a cast for all their missiles, as Diablo does. Fire Wall, Ring of Fire and Lightning Wall too since
+  2026-12-10: Diablo's damage a tick (20 a second) made Diablo II's a frame (25 a second); Fire Wall's and Ring of
+  Fire's as Hellfire 1.01 has them, the dice lost to AddFirewall's missing parenthesis, character level x 8 / 64 a
+  tick (the owner kept the bug, 2026-12-10). Their walls still last Diablo II's model's time. Still the converted
+  rows: Inferno and Flame Wave (Diablo's jet and rolling wave are not the Diablo II spells they sit on), the runes
+  (their own native code), Guardian and Apocalypse (held back), Bone Spirit (its own rule).
 
 Healing, Stone Curse, Phasing, Teleport, Blood Boil and the runes are native code with Diablo's rules
 (`native/src/darkening_spells.cpp`); their mana is Diablo's too since 2026-12-10. Decided (owner, 2026-12-10): Diablo's mana
