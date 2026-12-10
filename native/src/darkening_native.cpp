@@ -1231,27 +1231,9 @@ static int MonsterOfRow(const char *szId, int *pnUnique)
 	return -1;
 }
 
-/* Diablo's affix PL_Prefix[nIndex] or PL_Suffix[nIndex] as the key of its row in the Darkening's tables
- * (data/darkening/affix_keys.txt, tools/engine_pack.py): a prefix whose name Diablo II's prefixes use has a
- * "darkening:" key (Diablo's two "Fine" are "darkening:Fine" and "darkening:Fine#2"), and Diablo's two fire-arrow
- * suffixes have the Darkening's names. NULL when the tables don't hold the row yet (deferred.txt: it waits on the
- * engine); an older pack without the file: the name */
-extern "C" const char *DarkeningAffixKey(int bPrefix, int nIndex)
+/* data/darkening/affix_keys.txt (tools/engine_pack.py): "table, name, which of that name" (lower case) -> the row's key */
+static const std::map<std::string, std::string> *AffixKeys(bool *pbFile)
 {
-	const PLStruct *pTable = bPrefix ? PL_Prefix : PL_Suffix;
-	if (nIndex < 0)
-		return NULL;
-	for (int j = 0; j <= nIndex; j++)
-		if (pTable[j].PLPower == IPL_INVALID)
-			return NULL;
-	const PLStruct &pl = pTable[nIndex];
-	std::string sName = pl.PLName;
-	if (!bPrefix && pl.PLPower == IPL_FIRE_ARROWS)
-		sName = strcmp(pl.PLName, "flame") == 0 ? "darkening:flame" : "darkening:fire";
-	int nNth = 0;
-	for (int j = 0; j <= nIndex; j++)
-		if (_stricmp(pTable[j].PLName, pl.PLName) == 0 && (bPrefix || (pTable[j].PLPower == IPL_FIRE_ARROWS) == (pl.PLPower == IPL_FIRE_ARROWS)))
-			nNth++;
 	static std::map<std::string, std::string> *pKeys;
 	static bool bFile;
 	if (!pKeys) {
@@ -1277,6 +1259,48 @@ extern "C" const char *DarkeningAffixKey(int bPrefix, int nIndex)
 			i = j + 1;
 		}
 	}
+	*pbFile = bFile;
+	return pKeys;
+}
+
+/* an affix by its row's key, as the books' suffixes ("darkening:book:Healing"): the key, or NULL when the tables don't
+ * hold the row (a book whose spell has no book in 1.0); an older pack without the file: the key */
+extern "C" const char *DarkeningAffixByName(int bPrefix, const char *szKey)
+{
+	bool bFile = false;
+	const std::map<std::string, std::string> *pKeys = AffixKeys(&bFile);
+	if (!bFile || !szKey)
+		return szKey;
+	std::string sKey = std::string(bPrefix ? "magicprefix" : "magicsuffix") + "\t" + szKey + "\t1";
+	for (char &ch : sKey)
+		ch = (char)tolower((unsigned char)ch);
+	const auto it = pKeys->find(sKey);
+	return it == pKeys->end() ? NULL : it->second.c_str();
+}
+
+/* Diablo's affix PL_Prefix[nIndex] or PL_Suffix[nIndex] as the key of its row in the Darkening's tables
+ * (data/darkening/affix_keys.txt, tools/engine_pack.py): a prefix whose name Diablo II's prefixes use has a
+ * "darkening:" key (Diablo's two "Fine" are "darkening:Fine" and "darkening:Fine#2"), and Diablo's two fire-arrow
+ * suffixes have the Darkening's names. NULL when the tables don't hold the row yet (deferred.txt: it waits on the
+ * engine); an older pack without the file: the name */
+extern "C" const char *DarkeningAffixKey(int bPrefix, int nIndex)
+{
+	const PLStruct *pTable = bPrefix ? PL_Prefix : PL_Suffix;
+	if (nIndex < 0)
+		return NULL;
+	for (int j = 0; j <= nIndex; j++)
+		if (pTable[j].PLPower == IPL_INVALID)
+			return NULL;
+	const PLStruct &pl = pTable[nIndex];
+	std::string sName = pl.PLName;
+	if (!bPrefix && pl.PLPower == IPL_FIRE_ARROWS)
+		sName = strcmp(pl.PLName, "flame") == 0 ? "darkening:flame" : "darkening:fire";
+	int nNth = 0;
+	for (int j = 0; j <= nIndex; j++)
+		if (_stricmp(pTable[j].PLName, pl.PLName) == 0 && (bPrefix || (pTable[j].PLPower == IPL_FIRE_ARROWS) == (pl.PLPower == IPL_FIRE_ARROWS)))
+			nNth++;
+	bool bFile = false;
+	const std::map<std::string, std::string> *pKeys = AffixKeys(&bFile);
 	if (!bFile)
 		return pl.PLPower == IPL_FIRE_ARROWS && !bPrefix ? (strcmp(pl.PLName, "flame") == 0 ? "darkening:flame" : "darkening:fire") : pl.PLName;
 	std::string sKey = std::string(bPrefix ? "magicprefix" : "magicsuffix") + "\t" + sName + "\t" + std::to_string(nNth);
@@ -1461,8 +1485,8 @@ static int SetupDrop(IblisMonsterDrop *pDrop, int idx, int lvl, int uper, BOOL b
 		static char szBook[64];
 		snprintf(szBook, sizeof(szBook), "darkening:book:%s", strcmp(spelldata[bs].sNameText, "Search") == 0 ? "Search Spell"
 		                                                                                                    : spelldata[bs].sNameText);
-		pDrop->szSuffix = szBook;
-		pDrop->nQuality = IBLIS_QUALITY_MAGIC;
+		pDrop->szSuffix = DarkeningAffixByName(FALSE, szBook);   // NULL: no book of that spell in 1.0's tables
+		pDrop->nQuality = pDrop->szSuffix ? IBLIS_QUALITY_MAGIC : IBLIS_QUALITY_NORMAL;
 		return 1;
 	}
 	/* SetupAllItems */

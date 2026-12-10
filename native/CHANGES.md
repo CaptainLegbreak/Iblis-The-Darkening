@@ -105,4 +105,11 @@ reconstruction of Diablo 1.09 and Hellfire 1.01), Copyright its authors, under t
   for the stores and the drop: a prefix whose name Diablo II's prefixes use has a "darkening:" key ("darkening:Garnet",
   Diablo's two "Fine" "darkening:Fine" and "darkening:Fine#2"), and the drop had named such a prefix by Diablo's name,
   which found Diablo II's row of that name; a deferred row's affix is left out (it had given a random one).
+  Adria's items (2026-12-09): `S_StartWBuy`, `S_ScrollWBuy` and `WitchBuyItem` the same way (the first three, the mana
+  potions and the scroll of town portal, stay). A staff's spell (`GetStaffSpell`) is given as the Darkening's skill in
+  charges, at level 1, with Diablo's charges (as the drop's staves; shown since Iblis-Engine 0191), and a book as the
+  Darkening's book of its spell (its suffix). Changed: a book whose spell 1.0's tables have no book of (Telekinesis,
+  whose skill waits on the engine) isn't listed, as Diablo II would make it a book of another spell; a potion goes
+  where Diablo II puts a bought item, not first in the belt (`SpecialAutoPlace`). The books' suffixes are in
+  `affix_keys.txt` too (`DarkeningAffixByName`), and the drop gives a plain book where it had asked for one of these.
 - `test/`: the check against DevilutionX's level fixtures (README.md).

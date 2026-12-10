@@ -60,7 +60,7 @@ struct QuestState {
 void OpenPentagram(const IblisQuestEvent *pEvent, const QuestState &tState);
 extern "C" int DarkeningDungeonLevelOf(int nLevelId);   /* darkening_native.cpp */
 extern "C" void StoresSetupTown(const IblisQuestEvent *pEvent, int nDeepest);   /* darkening_stores.cpp */
-extern "C" bool StoresMenu(const IblisQuestEvent *pEvent, bool bSmith, int nMenu, int nRow, void (*pfnBack)(int nSelected));
+extern "C" bool StoresMenu(const IblisQuestEvent *pEvent, int nTownMenu, int nMenu, int nRow, void (*pfnBack)(int nSelected));
 
 /* the warps: the dungeon level's levels.txt Name (its exit 2 leads up to town) and the town's exit */
 struct TownWarp {
@@ -593,7 +593,7 @@ void StoreMenu(const IblisQuestEvent *pEvent)
 			return;
 		}
 		gnBackStore = t.nStore;
-		if (StoresMenu(pEvent, st.nMenu == MENU_SMITH, nMenu, nRow, &BackToStore))   /* the stores' lists (darkening_stores.cpp) */
+		if (StoresMenu(pEvent, st.nMenu, nMenu, nRow, &BackToStore))   /* the stores' lists (darkening_stores.cpp) */
 			return;
 		/* the goodbye row, Esc, and the stores not built yet */
 		gpEngine->QuestMenuClose();
@@ -601,7 +601,7 @@ void StoreMenu(const IblisQuestEvent *pEvent)
 		return;
 	}
 	gnBackStore = t.nStore;
-	if (StoresMenu(pEvent, false, nMenu, nRow, &BackToStore))
+	if (StoresMenu(pEvent, 0, nMenu, nRow, &BackToStore))
 		return;
 	if (nMenu == MENU_GOSSIP + t.nStore) {
 		if (nRow < 0 || nRow == 22) {   /* "Back", Esc: the store again, its talk row chosen (stextlhold) */

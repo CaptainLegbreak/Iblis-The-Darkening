@@ -130,7 +130,7 @@ def book_suffixes(a, excel, strings, report, packed, d2_itemtypes):
             sh = sh + [c]
             srows = [r + [""] for r in srows]
     bh, brows = read(os.path.join(a.mod, "darkening", "books.txt"))
-    n = 0
+    n, books = 0, []
     for b in brows:
         spell = b[bh.index("spell")]
         if "darkening:" + spell not in packed or not b[bh.index("fromLevel")]:
@@ -144,7 +144,11 @@ def book_suffixes(a, excel, strings, report, packed, d2_itemtypes):
                   "mod1min": "1", "mod1max": "1", "itype1": BOOK_TYPE})
         srows.append([r.get(c, "") for c in sh])
         n += 1
+        books.append(key)
     write(os.path.join(a.out, "patches", "base", "magicsuffix.patch.txt"), sh, srows)
+    # the books' suffixes too, in data/darkening/affix_keys.txt (a book whose spell has none is given without one)
+    with open(os.path.join(a.out, "data", "darkening", "affix_keys.txt"), "a", encoding="latin-1", newline="") as fh:
+        fh.write("".join("magicsuffix\t%s\t1\t%s\n" % (k, k) for k in books))
     report.append("books\t%d spells on Diablo's books (magicsuffix), item type %s" % (n, BOOK_TYPE))
 
 # Diablo's spell icon colours (DevilutionX panels/spell_icons.cpp, SetSpellTrans): the icons are drawn through a table

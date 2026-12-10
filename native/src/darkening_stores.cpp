@@ -1,8 +1,8 @@
 /* Diablo's stores (Devilution stores.cpp), on Iblis-Engine's store box (0154, its lists 0180) and its QuestGiveItem
  * (0181; the item whole since 0187): what each townsperson has for sale is made by Devilution's own items.cpp (SpawnSmith ... SpawnPremium, from
  * SetupTownStores each time the player comes into town), kept per player, shown as stores.cpp shows it, and bought as
- * stores.cpp sells it (the gold taken, the item put in his inventory). So far Griswold's basic and premium items; the
- * rest of the stores follow (docs/HANDOFF.md, "Townsfolk").
+ * stores.cpp sells it (the gold taken, the item put in his inventory). So far Griswold's basic and premium items and
+ * Adria's items; the rest of the stores follow (docs/HANDOFF.md, "Townsfolk").
  *
  * Differences from Diablo: the player's strength, magic and dexterity that make an item red are his base ones (Diablo's
  * count his items); whether the item fits his inventory is known when it is put there, so "no room" shows after "Yes"
@@ -20,6 +20,7 @@
 extern const IblisEngine *gpEngine;
 extern "C" const char *DarkeningItemCode(int nIndex);   // darkening_native.cpp: Diablo's item index as the base's code
 extern "C" const char *DarkeningAffixKey(int bPrefix, int nIndex);   // darkening_native.cpp: Diablo's affix as its row's key
+extern "C" const char *DarkeningAffixByName(int bPrefix, const char *szKey);   // darkening_native.cpp: NULL when no row
 
 namespace {
 
@@ -167,6 +168,19 @@ int ItemColour(const ItemStruct &it)
 	return nColour;
 }
 
+/* whether the Darkening can give the item as Diablo's: not a book whose spell 1.0's tables have no book of (its skill
+ * waits on the engine, deferred.txt: Telekinesis); Diablo II would make it a book of another spell */
+bool Sellable(const ItemStruct &it)
+{
+	if (it._iMiscId == IMISC_BOOK && it._iSpell > 0) {
+		char sz[64];
+		snprintf(sz, sizeof(sz), "darkening:book:%s",
+		    strcmp(spelldata[it._iSpell].sNameText, "Search") == 0 ? "Search Spell" : spelldata[it._iSpell].sNameText);
+		return DarkeningAffixByName(FALSE, sz) != NULL;
+	}
+	return true;
+}
+
 /* the list shown: the places of its items in the store's array, in order (S_ScrollSPBuy skips the premium items'
  * empty places) */
 int ListItems(PlayerStores &s, int nList, ItemStruct **ppItems, int *aIdx)
@@ -181,6 +195,9 @@ int ListItems(PlayerStores &s, int nList, ItemStruct **ppItems, int *aIdx)
 		p = s.aPremium;
 		nMax = SMITH_PREMIUM_ITEMS;
 		bHoles = true;
+	} else if (nList == STORE_WBUY) {
+		p = s.aWitch;
+		nMax = WITCH_ITEMS;
 	}
 	int n = 0;
 	for (int i = 0; p && i < nMax; i++) {
@@ -189,6 +206,8 @@ int ListItems(PlayerStores &s, int nList, ItemStruct **ppItems, int *aIdx)
 				break;
 			continue;
 		}
+		if (!Sellable(p[i]))
+			continue;
 		if (aIdx)
 			aIdx[n] = i;
 		n++;
@@ -220,10 +239,11 @@ void ShowTitle(PlayerStores &s)
 	gpEngine->QuestMenuLine(21, 0, 0, IBLIS_MENU_LINE, -1);
 }
 
-/* the menu row each list goes back to in the townsperson's menu (S_SBuyEnter's 12, S_SPBuyEnter's 14) */
+/* the menu row each list goes back to in the townsperson's menu (S_SBuyEnter's 12, S_SPBuyEnter's and S_WBuyEnter's
+ * 14) */
 int BackRow(const PlayerStores &s)
 {
-	return s.nList == STORE_SPBUY ? 14 : 12;
+	return s.nList == STORE_SBUY ? 12 : 14;
 }
 
 /* S_StartSBuy and S_ScrollSBuy, S_StartSPBuy and S_ScrollSPBuy: the title with the player's gold, the lines, four
@@ -425,7 +445,25 @@ bool BuyItem(PlayerStores &s, const IblisQuestEvent *pEvent)
 		if (!tItem.szPrefix && !tItem.szSuffix)
 			tItem.nQuality = IBLIS_QUALITY_NORMAL;   /* its powers' rows wait on the engine (deferred.txt): the base alone */
 	}
-	tItem.bIdentified = TRUE;   /* a store's items are known (SpawnSmith's _iIdentified) */
+	static char szSpell[64];
+	if (it._iMiscId == IMISC_STAFF && it._iSpell > 0 && it._iMaxCharges > 0) {
+		/* GetStaffSpell's spell and charges: the Darkening's skill, at level 1 (as the drop's staves) */
+		snprintf(szSpell, sizeof(szSpell), "darkening:%s", spelldata[it._iSpell].sNameText);
+		tItem.szChargedSkill = szSpell;
+		tItem.nChargedLevel = 1;
+		tItem.nCharges = it._iCharges;
+		tItem.nMaxCharges = it._iMaxCharges;
+	} else if (it._iMiscId == IMISC_BOOK && it._iSpell > 0) {
+		/* the Darkening's books are magic, their suffix the spell (tools/engine_pack.py book_suffixes, as the drop's) */
+		snprintf(szSpell, sizeof(szSpell), "darkening:book:%s",
+		    strcmp(spelldata[it._iSpell].sNameText, "Search") == 0 ? "Search Spell" : spelldata[it._iSpell].sNameText);
+		tItem.szPrefix = NULL;
+		tItem.szSuffix = DarkeningAffixByName(FALSE, szSpell);   /* NULL: no book of that spell in 1.0's tables */
+		tItem.nQuality = tItem.szSuffix ? IBLIS_QUALITY_MAGIC : IBLIS_QUALITY_NORMAL;
+		if (!tItem.szSuffix)
+			bMissing = true;
+	}
+	tItem.bIdentified = TRUE;   /* a store's items are known (SpawnSmith's, SpawnWitch's _iIdentified) */
 	char szLine[256];
 	if (!tItem.szItem) {
 		snprintf(szLine, sizeof(szLine), "stores: %s: %s (index %d) has no base here", pEvent->szPlayerName, it._iName, it.IDidx);
@@ -438,11 +476,12 @@ bool BuyItem(PlayerStores &s, const IblisQuestEvent *pEvent)
 	}
 	const int nPrice = it._iIvalue;
 	gpEngine->UserAddStat(14, -nPrice);   /* TakePlrsMoney */
-	snprintf(szLine, sizeof(szLine), "stores: %s bought %s (%s, level %d, prefix %s %d of %d-%d, suffix %s %d of %d-%d%s) for %d gold",
+	snprintf(szLine, sizeof(szLine), "stores: %s bought %s (%s, level %d, prefix %s %d of %d-%d, suffix %s %d of %d-%d%s%s%s) for %d gold",
 	    pEvent->szPlayerName, it._iMagical || s.nList == STORE_SPBUY ? it._iIName : it._iName, tItem.szItem, tItem.nItemLevel,
 	    tItem.szPrefix ? tItem.szPrefix : "-", tItem.aPrefixRoll[0], tItem.aPrefixRoll[1], tItem.aPrefixRoll[2],
 	    tItem.szSuffix ? tItem.szSuffix : "-", tItem.aSuffixRoll[0], tItem.aSuffixRoll[1], tItem.aSuffixRoll[2],
-	    bMissing ? ", a power left out: its row waits on the engine" : "", nPrice);
+	    bMissing ? ", a power left out: its row waits on the engine" : "", tItem.szChargedSkill ? ", charges of " : "",
+	    tItem.szChargedSkill ? tItem.szChargedSkill : "", nPrice);
 	gpEngine->Log(szLine);
 	if (s.nList == STORE_SPBUY) {
 		s.aPremium[nPlace]._itype = ITYPE_NONE;
@@ -459,10 +498,14 @@ bool BuyItem(PlayerStores &s, const IblisQuestEvent *pEvent)
 		memcpy(s.aPremium, premiumitem, sizeof(premiumitem));
 		s.nNumPremium = numpremium;
 		s.nPremiumLevel = premiumlevel;
-	} else {
-		for (int i = nPlace; i + 1 < nCount; i++)
+	} else if (s.nList == STORE_WBUY && nPlace < 3) {
+		/* WitchBuyItem: the first three (the mana potions and the town portal scroll) are always there */
+	} else {   /* the store's array closed up (an item not shown, as a book Sellable leaves out, keeps its turn) */
+		const int nLen = s.nList == STORE_WBUY ? WITCH_ITEMS : SMITH_ITEMS;
+		int i = nPlace;
+		for (; i + 1 < nLen && pItems[i + 1]._itype != ITYPE_NONE; i++)
 			pItems[i] = pItems[i + 1];
-		pItems[nCount - 1]._itype = ITYPE_NONE;
+		pItems[i]._itype = ITYPE_NONE;
 	}
 	s.nPos = 0;   /* StartStore(stextshold): the list from its start */
 	ShowList(s, -1);
@@ -520,18 +563,23 @@ extern "C" void StoresSetupTown(const IblisQuestEvent *pEvent, int nDeepest)
 	gpEngine->Log(szLine);
 }
 
-/* a choice in Griswold's menu, or in one of the stores' own menus: true when the stores took it. nStoreRow is the
- * townsperson's menu's row (S_SmithEnter's 12 "Buy basic items") */
-extern "C" bool StoresMenu(const IblisQuestEvent *pEvent, bool bSmith, int nMenu, int nRow, void (*pfnBack)(int nSelected))
+/* a choice in a townsperson's menu (nTownMenu: Diablo's talk_id, 1 Griswold, 6 Adria; 0 in one of the stores' own
+ * menus), or in one of the stores' own menus: true when the stores took it */
+extern "C" bool StoresMenu(const IblisQuestEvent *pEvent, int nTownMenu, int nMenu, int nRow, void (*pfnBack)(int nSelected))
 {
 	if (!HasLists())
 		return false;
 	PlayerStores &s = StoresOf(pEvent->nPlayerId);
-	if (bSmith && (nRow == 12 || nRow == 14)) {   /* S_SmithEnter: "Buy basic items", "Buy premium items" */
+	int nList = -1;
+	if (nTownMenu == 1 && (nRow == 12 || nRow == 14))   /* S_SmithEnter: "Buy basic items", "Buy premium items" */
+		nList = nRow == 12 ? STORE_SBUY : STORE_SPBUY;
+	else if (nTownMenu == 6 && nRow == 14)   /* S_WitchEnter: "Buy items" */
+		nList = STORE_WBUY;
+	if (nList >= 0) {
 		if (!s.bMade)
 			StoresSetupTown(pEvent, 0);
 		SetPlayer(pEvent);
-		s.nList = nRow == 12 ? STORE_SBUY : STORE_SPBUY;
+		s.nList = nList;
 		s.nPos = 0;
 		if (ListItems(s, s.nList, NULL, NULL) <= 0) {   /* StartStore: an empty list isn't shown, the smith's menu is */
 			pfnBack(nRow);
