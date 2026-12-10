@@ -1,12 +1,15 @@
 /* Diablo's stores (Devilution stores.cpp), on Iblis-Engine's store box (0154, its lists 0180) and its QuestGiveItem
- * (0181): what each townsperson has for sale is made by Devilution's own items.cpp (SpawnSmith ... SpawnPremium, from
+ * (0181; the item whole since 0187): what each townsperson has for sale is made by Devilution's own items.cpp (SpawnSmith ... SpawnPremium, from
  * SetupTownStores each time the player comes into town), kept per player, shown as stores.cpp shows it, and bought as
- * stores.cpp sells it (the gold taken, the item put in his inventory). So far Griswold's basic items; the rest of the
- * stores follow (docs/HANDOFF.md, "Townsfolk").
+ * stores.cpp sells it (the gold taken, the item put in his inventory). So far Griswold's basic and premium items; the
+ * rest of the stores follow (docs/HANDOFF.md, "Townsfolk").
  *
  * Differences from Diablo: the player's strength, magic and dexterity that make an item red are his base ones (Diablo's
  * count his items); whether the item fits his inventory is known when it is put there, so "no room" shows after "Yes"
- * rather than before the question; the item goes where Diablo II puts a bought item, not where StoreAutoPlace would. */
+ * rather than before the question; the item goes where Diablo II puts a bought item, not where StoreAutoPlace would. A
+ * magic item is the Darkening's affix rows with the numbers Diablo drew for it, each scaled from Diablo's range to the
+ * row's; where Diablo draws two numbers for one power (TOHIT_DAMP's to-hit beside its damage), the row's to-hit follows
+ * the damage's draw. */
 #include "all.h"
 #include "IblisModApi.h"
 #include <cstddef>
@@ -16,6 +19,7 @@
 
 extern const IblisEngine *gpEngine;
 extern "C" const char *DarkeningItemCode(int nIndex);   // darkening_native.cpp: Diablo's item index as the base's code
+extern "C" const char *DarkeningAffixKey(int bPrefix, int nIndex);   // darkening_native.cpp: Diablo's affix as its row's key
 
 namespace {
 
@@ -49,6 +53,13 @@ PlayerStores &StoresOf(unsigned int nPlayerId)
 	PlayerStores &s = Stores().back();
 	memset(&s, 0, sizeof(s));
 	s.nPlayerId = nPlayerId;
+	/* InitStores: no premium items yet, their level 1, no item for Wirt */
+	s.nNumPremium = 0;
+	s.nPremiumLevel = 1;
+	for (int i = 0; i < SMITH_PREMIUM_ITEMS; i++)
+		s.aPremium[i]._itype = ITYPE_NONE;
+	s.tBoy._itype = ITYPE_NONE;
+	s.nBoyLevel = 0;
 	return s;
 }
 
@@ -156,37 +167,80 @@ int ItemColour(const ItemStruct &it)
 	return nColour;
 }
 
-ItemStruct *ListItems(PlayerStores &s, int nList, int *pnCount)
+/* the list shown: the places of its items in the store's array, in order (S_ScrollSPBuy skips the premium items'
+ * empty places) */
+int ListItems(PlayerStores &s, int nList, ItemStruct **ppItems, int *aIdx)
 {
 	ItemStruct *p = NULL;
 	int nMax = 0;
+	bool bHoles = false;
 	if (nList == STORE_SBUY) {
 		p = s.aSmith;
 		nMax = SMITH_ITEMS;
+	} else if (nList == STORE_SPBUY) {
+		p = s.aPremium;
+		nMax = SMITH_PREMIUM_ITEMS;
+		bHoles = true;
 	}
 	int n = 0;
-	while (p && n < nMax && p[n]._itype != ITYPE_NONE)
+	for (int i = 0; p && i < nMax; i++) {
+		if (p[i]._itype == ITYPE_NONE) {
+			if (!bHoles)
+				break;
+			continue;
+		}
+		if (aIdx)
+			aIdx[n] = i;
 		n++;
-	*pnCount = n;
-	return p;
+	}
+	if (ppItems)
+		*ppItems = p;
+	return n;
 }
 
-/* S_StartSBuy and S_ScrollSBuy: the title with the player's gold, the lines, four items from stextsval, "Back" */
-void ShowList(PlayerStores &s, int nSelected)
+/* the item at a place of the list shown, or NULL */
+ItemStruct *ListItem(PlayerStores &s, int nPos)
 {
-	int nCount = 0;
-	ItemStruct *pItems = ListItems(s, s.nList, &nCount);
+	ItemStruct *p = NULL;
+	int aIdx[32];
+	const int n = ListItems(s, s.nList, &p, aIdx);
+	return nPos >= 0 && nPos < n ? &p[aIdx[nPos]] : NULL;
+}
+
+/* the list's title (S_StartSBuy, S_StartSPBuy), as StartStore(stextshold) shows it again under the question */
+void ShowTitle(PlayerStores &s)
+{
 	char sz[128];
-	sprintf(sz, "I have these items for sale :           Your gold : %i", PlayerGold());
+	if (s.nList == STORE_SPBUY)
+		sprintf(sz, "I have these premium items for sale :   Your gold : %i", PlayerGold());
+	else
+		sprintf(sz, "I have these items for sale :           Your gold : %i", PlayerGold());
 	gpEngine->QuestMenuText(1, sz, 0, IBLIS_MENU_CENTRED | IBLIS_MENU_GOLD, -1);
 	gpEngine->QuestMenuLine(3, 0, 0, IBLIS_MENU_LINE, -1);
 	gpEngine->QuestMenuLine(21, 0, 0, IBLIS_MENU_LINE, -1);
+}
+
+/* the menu row each list goes back to in the townsperson's menu (S_SBuyEnter's 12, S_SPBuyEnter's 14) */
+int BackRow(const PlayerStores &s)
+{
+	return s.nList == STORE_SPBUY ? 14 : 12;
+}
+
+/* S_StartSBuy and S_ScrollSBuy, S_StartSPBuy and S_ScrollSPBuy: the title with the player's gold, the lines, four
+ * items from stextsval, "Back" (the premium items by their _iIName, magic or not) */
+void ShowList(PlayerStores &s, int nSelected)
+{
+	ItemStruct *pItems = NULL;
+	int aIdx[32];
+	const int nCount = ListItems(s, s.nList, &pItems, aIdx);
+	ShowTitle(s);
 	int ls = s.nPos, nDown = 5;
 	for (int l = 5; l < 20; l += 4) {
 		if (ls < nCount) {
-			const ItemStruct &it = pItems[ls];
+			const ItemStruct &it = pItems[aIdx[ls]];
 			const int nColour = ItemColour(it);
-			gpEngine->QuestMenuText(l, it._iMagical ? it._iIName : it._iName, 20, IBLIS_MENU_CHOOSABLE | nColour, it._iIvalue);
+			gpEngine->QuestMenuText(l, it._iMagical || s.nList == STORE_SPBUY ? it._iIName : it._iName, 20,
+			    IBLIS_MENU_CHOOSABLE | nColour, it._iIvalue);
 			PrintStoreItem(&it, l + 1, nColour);
 			nDown = l;
 			ls++;
@@ -200,16 +254,11 @@ void ShowList(PlayerStores &s, int nSelected)
 /* S_StartConfirm: the list's title and lines, the item, the question, Yes and No */
 void ShowConfirm(PlayerStores &s)
 {
-	int nCount = 0;
-	ItemStruct *pItems = ListItems(s, s.nList, &nCount);
-	if (s.nHoldIdx < 0 || s.nHoldIdx >= nCount)
+	const ItemStruct *pItem = ListItem(s, s.nHoldIdx);
+	if (!pItem)
 		return;
-	const ItemStruct &it = pItems[s.nHoldIdx];
-	char sz[128];
-	sprintf(sz, "I have these items for sale :           Your gold : %i", PlayerGold());
-	gpEngine->QuestMenuText(1, sz, 0, IBLIS_MENU_CENTRED | IBLIS_MENU_GOLD, -1);
-	gpEngine->QuestMenuLine(3, 0, 0, IBLIS_MENU_LINE, -1);
-	gpEngine->QuestMenuLine(21, 0, 0, IBLIS_MENU_LINE, -1);
+	const ItemStruct &it = *pItem;
+	ShowTitle(s);
 	int nColour = 0;
 	if (it._iMagical != ITEM_QUALITY_NORMAL)
 		nColour = IBLIS_MENU_BLUE;
@@ -226,11 +275,7 @@ void ShowConfirm(PlayerStores &s)
 /* S_StartNoMoney, S_StartNoRoom */
 void ShowNo(PlayerStores &s, int nMenu)
 {
-	char sz[128];
-	sprintf(sz, "I have these items for sale :           Your gold : %i", PlayerGold());
-	gpEngine->QuestMenuText(1, sz, 0, IBLIS_MENU_CENTRED | IBLIS_MENU_GOLD, -1);
-	gpEngine->QuestMenuLine(3, 0, 0, IBLIS_MENU_LINE, -1);
-	gpEngine->QuestMenuLine(21, 0, 0, IBLIS_MENU_LINE, -1);
+	ShowTitle(s);
 	gpEngine->QuestMenuLine(14, nMenu == MENU_NOMONEY ? "darkening:ui:stores.S_StartNoMoney.0" : "darkening:ui:stores.S_StartNoRoom.0", 0,
 	    IBLIS_MENU_CENTRED | IBLIS_MENU_CHOOSABLE, -1);
 	gpEngine->QuestMenuShow(nMenu, 1, 14);
@@ -243,22 +288,145 @@ void BackToList(PlayerStores &s)
 	ShowList(s, s.nHoldRow);
 }
 
-/* SmithBuyItem: the gold taken, the item put in his inventory, the list closed up */
+/* the number SaveItemPower drew (RndPL(param1, param2)) for an affix's power, read back from the item's fields; for a
+ * curse turned round (param1 + param2 - r), as the Darkening's curse rows run from the worst to the least. False for
+ * a power with no draw (its row's values are fixed) */
+bool PowerRoll(const ItemStruct &it, const PLStruct &pl, int *pnValue)
+{
+	int r = 0;
+	bool bCurse = false;
+	switch (pl.PLPower) {
+	case IPL_TOHIT: r = it._iPLToHit; break;
+	case IPL_TOHIT_CURSE: r = -it._iPLToHit; bCurse = true; break;
+	case IPL_DAMP: r = it._iPLDam; break;
+	case IPL_DAMP_CURSE: r = -it._iPLDam; bCurse = true; break;
+#ifdef HELLFIRE
+	case IPL_DOPPELGANGER:
+#endif
+	case IPL_TOHIT_DAMP: r = it._iPLDam; break;   /* the to-hit's own draw (r2) isn't sent: the row's to-hit follows the damage */
+	case IPL_TOHIT_DAMP_CURSE: r = -it._iPLDam; bCurse = true; break;
+	case IPL_ACP: r = it._iPLAC; break;
+	case IPL_ACP_CURSE: r = -it._iPLAC; bCurse = true; break;
+	case IPL_FIRERES: r = it._iPLFR; break;
+	case IPL_LIGHTRES: r = it._iPLLR; break;
+	case IPL_MAGICRES: r = it._iPLMR; break;
+	case IPL_ALLRES: r = it._iPLFR; break;
+	case IPL_SPLLVLADD: r = it._iSplLvlAdd; break;
+	case IPL_STR: r = it._iPLStr; break;
+	case IPL_STR_CURSE: r = -it._iPLStr; bCurse = true; break;
+	case IPL_MAG: r = it._iPLMag; break;
+	case IPL_MAG_CURSE: r = -it._iPLMag; bCurse = true; break;
+	case IPL_DEX: r = it._iPLDex; break;
+	case IPL_DEX_CURSE: r = -it._iPLDex; bCurse = true; break;
+	case IPL_VIT: r = it._iPLVit; break;
+	case IPL_VIT_CURSE: r = -it._iPLVit; bCurse = true; break;
+	case IPL_ATTRIBS: r = it._iPLStr; break;
+	case IPL_ATTRIBS_CURSE: r = -it._iPLStr; bCurse = true; break;
+	case IPL_GETHIT: r = -it._iPLGetHit; break;
+	case IPL_GETHIT_CURSE: r = it._iPLGetHit; bCurse = true; break;
+	case IPL_LIFE: r = it._iPLHP / 64; break;
+	case IPL_LIFE_CURSE: r = -it._iPLHP / 64; bCurse = true; break;
+	case IPL_MANA: r = it._iPLMana / 64; break;
+	case IPL_MANA_CURSE: r = -it._iPLMana / 64; bCurse = true; break;
+	case IPL_DAMMOD: r = it._iPLDamMod; break;
+#ifndef HELLFIRE
+	case IPL_TARGAC: r = it._iPLEnAc; break;
+#endif
+	case IPL_DUR:
+	case IPL_DUR_CURSE: {   /* r2 = r * the base's durability / 100: the smallest r that gives the item's */
+		const int nBase = AllItemsList[it.IDidx].iDurability;
+		const int nDiff = pl.PLPower == IPL_DUR ? it._iMaxDur - nBase : nBase - it._iMaxDur;
+		r = pl.PLParam2;
+		for (int k = pl.PLParam1; k <= pl.PLParam2; k++)
+			if (nBase > 0 && k * nBase / 100 >= nDiff) {
+				r = k;
+				break;
+			}
+		bCurse = pl.PLPower == IPL_DUR_CURSE;
+		break;
+	}
+	default:
+		return false;
+	}
+	if (pl.PLParam1 == pl.PLParam2)
+		return false;
+	if (r < pl.PLParam1)
+		r = pl.PLParam1;
+	if (r > pl.PLParam2)
+		r = pl.PLParam2;
+	*pnValue = bCurse ? pl.PLParam1 + pl.PLParam2 - r : r;
+	return true;
+}
+
+/* the item's prefix or suffix (GetItemPower's: its power, and its name in _iIName, "<prefix> <name>" or "<name> of
+ * <suffix>"), as its row's key in the Darkening's tables and the draw; NULL when it has none, or when the tables don't
+ * hold its row yet (*pbMissing then) */
+const char *FindAffix(const ItemStruct &it, bool bPrefix, int *aRoll, bool *pbMissing)
+{
+	const int nPower = bPrefix ? it._iPrePower : it._iSufPower;
+	if (nPower == IPL_INVALID)
+		return NULL;
+	const PLStruct *pTable = bPrefix ? PL_Prefix : PL_Suffix;
+	int nFound = -1;
+	for (int j = 0; pTable[j].PLPower != IPL_INVALID; j++) {
+		const PLStruct &pl = pTable[j];
+		if (pl.PLPower != nPower)
+			continue;
+		const size_t n = strlen(pl.PLName);
+		bool bName;
+		if (bPrefix) {
+			bName = strncmp(it._iIName, pl.PLName, n) == 0 && it._iIName[n] == ' ';
+		} else {
+			const size_t m = strlen(it._iIName);
+			bName = m > n + 4 && strcmp(it._iIName + m - n, pl.PLName) == 0 && strncmp(it._iIName + m - n - 4, " of ", 4) == 0;
+		}
+		if (bName) {
+			nFound = j;
+			break;
+		}
+	}
+	if (nFound < 0) {
+		*pbMissing = true;
+		return NULL;
+	}
+	int v = 0;
+	if (PowerRoll(it, pTable[nFound], &v)) {
+		aRoll[0] = v;
+		aRoll[1] = pTable[nFound].PLParam1;
+		aRoll[2] = pTable[nFound].PLParam2;
+	}
+	const char *szKey = DarkeningAffixKey(bPrefix, nFound);
+	if (!szKey)
+		*pbMissing = true;
+	return szKey;
+}
+
+/* SmithBuyItem, SmithBuyPItem: the gold taken, the item put in his inventory; the basic list closed up, a premium
+ * item's place made again (SpawnPremium) */
 bool BuyItem(PlayerStores &s, const IblisQuestEvent *pEvent)
 {
-	int nCount = 0;
-	ItemStruct *pItems = ListItems(s, s.nList, &nCount);
+	ItemStruct *pItems = NULL;
+	int aIdx[32];
+	const int nCount = ListItems(s, s.nList, &pItems, aIdx);
 	if (s.nHoldIdx < 0 || s.nHoldIdx >= nCount)
 		return false;
-	ItemStruct &it = pItems[s.nHoldIdx];
+	const int nPlace = aIdx[s.nHoldIdx];
+	ItemStruct &it = pItems[nPlace];
 	IblisGiveItem tItem;
 	memset(&tItem, 0, sizeof(tItem));
 	tItem.nSize = sizeof(tItem);
 	tItem.szItem = DarkeningItemCode(it.IDidx);
 	tItem.nItemLevel = it._iCreateInfo & CF_LEVEL;
 	tItem.nQuality = it._iMagical == ITEM_QUALITY_MAGIC ? IBLIS_QUALITY_MAGIC : IBLIS_QUALITY_NORMAL;
+	bool bMissing = false;
+	if (tItem.nQuality == IBLIS_QUALITY_MAGIC) {
+		tItem.szPrefix = FindAffix(it, true, tItem.aPrefixRoll, &bMissing);
+		tItem.szSuffix = FindAffix(it, false, tItem.aSuffixRoll, &bMissing);
+		if (!tItem.szPrefix && !tItem.szSuffix)
+			tItem.nQuality = IBLIS_QUALITY_NORMAL;   /* its powers' rows wait on the engine (deferred.txt): the base alone */
+	}
 	tItem.bIdentified = TRUE;   /* a store's items are known (SpawnSmith's _iIdentified) */
-	char szLine[192];
+	char szLine[256];
 	if (!tItem.szItem) {
 		snprintf(szLine, sizeof(szLine), "stores: %s: %s (index %d) has no base here", pEvent->szPlayerName, it._iName, it.IDidx);
 		gpEngine->Log(szLine);
@@ -270,12 +438,32 @@ bool BuyItem(PlayerStores &s, const IblisQuestEvent *pEvent)
 	}
 	const int nPrice = it._iIvalue;
 	gpEngine->UserAddStat(14, -nPrice);   /* TakePlrsMoney */
-	snprintf(szLine, sizeof(szLine), "stores: %s bought %s (%s, level %d) for %d gold", pEvent->szPlayerName,
-	    it._iMagical ? it._iIName : it._iName, tItem.szItem, tItem.nItemLevel, nPrice);
+	snprintf(szLine, sizeof(szLine), "stores: %s bought %s (%s, level %d, prefix %s %d of %d-%d, suffix %s %d of %d-%d%s) for %d gold",
+	    pEvent->szPlayerName, it._iMagical || s.nList == STORE_SPBUY ? it._iIName : it._iName, tItem.szItem, tItem.nItemLevel,
+	    tItem.szPrefix ? tItem.szPrefix : "-", tItem.aPrefixRoll[0], tItem.aPrefixRoll[1], tItem.aPrefixRoll[2],
+	    tItem.szSuffix ? tItem.szSuffix : "-", tItem.aSuffixRoll[0], tItem.aSuffixRoll[1], tItem.aSuffixRoll[2],
+	    bMissing ? ", a power left out: its row waits on the engine" : "", nPrice);
 	gpEngine->Log(szLine);
-	for (int i = s.nHoldIdx; i + 1 < nCount; i++)
-		pItems[i] = pItems[i + 1];
-	pItems[nCount - 1]._itype = ITYPE_NONE;
+	if (s.nList == STORE_SPBUY) {
+		s.aPremium[nPlace]._itype = ITYPE_NONE;
+		s.nNumPremium--;
+		SetPlayer(pEvent);
+		memcpy(premiumitem, s.aPremium, sizeof(premiumitem));
+		numpremium = s.nNumPremium;
+		premiumlevel = s.nPremiumLevel;
+#ifdef HELLFIRE
+		SpawnPremium(myplr);
+#else
+		SpawnPremium(plr[myplr]._pLevel);
+#endif
+		memcpy(s.aPremium, premiumitem, sizeof(premiumitem));
+		s.nNumPremium = numpremium;
+		s.nPremiumLevel = premiumlevel;
+	} else {
+		for (int i = nPlace; i + 1 < nCount; i++)
+			pItems[i] = pItems[i + 1];
+		pItems[nCount - 1]._itype = ITYPE_NONE;
+	}
 	s.nPos = 0;   /* StartStore(stextshold): the list from its start */
 	ShowList(s, -1);
 	return true;
@@ -339,24 +527,21 @@ extern "C" bool StoresMenu(const IblisQuestEvent *pEvent, bool bSmith, int nMenu
 	if (!HasLists())
 		return false;
 	PlayerStores &s = StoresOf(pEvent->nPlayerId);
-	if (bSmith && nRow == 12) {   /* S_SmithEnter: "Buy basic items" */
+	if (bSmith && (nRow == 12 || nRow == 14)) {   /* S_SmithEnter: "Buy basic items", "Buy premium items" */
 		if (!s.bMade)
 			StoresSetupTown(pEvent, 0);
 		SetPlayer(pEvent);
-		s.nList = STORE_SBUY;
+		s.nList = nRow == 12 ? STORE_SBUY : STORE_SPBUY;
 		s.nPos = 0;
-		int nCount = 0;
-		ListItems(s, s.nList, &nCount);
-		if (nCount <= 0) {   /* StartStore: an empty list isn't shown, the smith's menu is */
-			pfnBack(12);
+		if (ListItems(s, s.nList, NULL, NULL) <= 0) {   /* StartStore: an empty list isn't shown, the smith's menu is */
+			pfnBack(nRow);
 			return true;
 		}
 		ShowList(s, -1);
 		return true;
 	}
 	if (nMenu == MENU_SBUY) {
-		int nCount = 0;
-		ListItems(s, s.nList, &nCount);
+		const int nCount = ListItems(s, s.nList, NULL, NULL);
 		const int nMax = nCount - 4 > 0 ? nCount - 4 : 0;   /* stextsmax */
 		switch (nRow) {
 		case IBLIS_MENU_SCROLL_UP:
@@ -378,20 +563,20 @@ extern "C" bool StoresMenu(const IblisQuestEvent *pEvent, bool bSmith, int nMenu
 			ShowList(s, -2);
 			return true;
 		case 22:
-		case -1:   /* S_SBuyEnter's "Back", STextESC: Griswold's menu, "Buy basic items" chosen */
-			pfnBack(12);
+		case -1:   /* S_SBuyEnter's and S_SPBuyEnter's "Back", STextESC: Griswold's menu, the list's row chosen */
+			pfnBack(BackRow(s));
 			return true;
 		}
 		if (nRow < 5 || nRow > 20)
 			return true;
-		/* S_SBuyEnter */
+		/* S_SBuyEnter, S_SPBuyEnter */
 		s.nHoldRow = nRow;
 		s.nHoldPos = s.nPos;
 		s.nHoldIdx = s.nPos + ((nRow - 5) >> 2);
-		ItemStruct *pItems = ListItems(s, s.nList, &nCount);
-		if (s.nHoldIdx >= nCount)
+		const ItemStruct *pItem = ListItem(s, s.nHoldIdx);
+		if (!pItem)
 			return true;
-		if (PlayerGold() < pItems[s.nHoldIdx]._iIvalue)
+		if (PlayerGold() < pItem->_iIvalue)
 			ShowNo(s, MENU_NOMONEY);
 		else
 			ShowConfirm(s);

@@ -116,8 +116,9 @@ rulings) and this file. Earlier handoffs are in this file's git history.
   next comes into town (his _tSeed). Buying Griswold's basic items (2026-12-09, Iblis-Engine 0180 and 0181): each
   player's stock is made by Devilution's own `items.cpp` when he comes into town (SetupTownStores), and the list,
   its slider, the confirmation and the no-money screen are stores.cpp's; Yes gives the item identified and takes its
-  price (native/CHANGES.md says what differs). Not yet: Griswold's premium items, Adria's, Wirt's offer, selling,
-  repairing, recharging, identifying (they close the box); Diablo's first-talk quest messages, which come with each quest (Ogden's TEXT_INTRO can't show in
+  price (native/CHANGES.md says what differs). Griswold's premium items too (2026-12-09, Iblis-Engine 0187: the item
+  whole), magic items with the numbers Diablo drew. Not yet: Adria's, Wirt's offer, selling, repairing, recharging,
+  identifying (they close the box); Diablo's first-talk quest messages, which come with each quest (Ogden's TEXT_INTRO can't show in
   Diablo: the player has always been in town, `_pLvlVisited[0]`). Pepin heals the player as his menu opens, as
   Hellfire's S_StartHealer does, with IS_CAST8 when he was hurt (2026-12-09, through Iblis-Engine 0176). A click on a
   cow plays CowSFX's moos and, from the eighth click, the player's own lines; a click while the last one still plays
@@ -166,6 +167,15 @@ rulings) and this file. Earlier handoffs are in this file's git history.
      stairs from Cathedral 1 to 2: no picture, where the old rows put "Entering Tristram" up for two seconds.
    - Catacombs 3's grid differs when entered directly and when made beside Catacombs 4 ("quests here: Blind" only
      one way).
+   - Found buying Griswold's premium items (2026-12-09), not fixed yet:
+     - Diablo II gives the bases things Diablo's don't have: every staff a staff skill (a Garnet War Staff had "+2 to
+       Inferno (Sorceress Only)") and the staves' and maces' +50% damage to undead; the Short Bow shows "Two-Hand
+       Damage: 0 to 1" (its row has one-hand damage only). These come from the bases' rows, so the drop has them too.
+     - The drop's items can still be made ethereal or socketed (Iblis-Engine 0187 does this only for a bought item).
+     - With the inventory open, a square of scrambled colours shows at the bottom right of the screen, right of the
+       control panel's spell button (seen with and without a bought item).
+     - Eleven magic rows wait on the engine (deferred.txt: Angel's, Arch-Angel's, Plentiful, Bountiful, Jester's,
+       Doppelganger's, corruption, thieves, devastation, decay, peril); an item with one of them comes without it.
 3. **Diablo's objects** (docs/AUDIT.md 2.1): steps 1 to 3 done, and step 4's barrels, chests and sarcophagi (Diablo's
    own code through Iblis-Engine's `object.operate`, 0103). Books, racks, doors and step 5 (`InitItems`) done too. Shrines: twenty-one done (three steps) (AUDIT 2.1, the shrines' plan). Next: the rest of the shrines; the traps and levers wait.
 4. **Diablo's spell list** as the right-hand picker: its plan is `docs/SPELL_LIST.md`.
