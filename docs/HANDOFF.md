@@ -203,6 +203,10 @@ rulings) and this file. Earlier handoffs are in this file's git history.
      `"automap": "darkening.automap"` (`tools/d1_levels.py`; Iblis-Engine 0309): Tab shows Diablo's map (its AMP's
      wall shapes, doors, stairs, dirt; the orange arrow), learned as the player sees, kept per level for the game.
      Not yet: kept in the save; scrolling and zoom; Old Tristram (Diablo shows no town map, only its text).
+   - With the levels dark, every level but Cathedral 1 was black, the player's light lighting nothing (found
+     2026-12-10): Diablo II's light keeps positions signed 16-bit, and the places lay past 32768 subtiles (6553 tiles).
+     Fixed the same day: `tools/d1_levels.py` lays them 100 tiles apart from X 5300, 12 to a row, all below it. Seen:
+     Cathedral 2, Catacombs 1 and two later levels lit around the player.
    - Found buying Griswold's premium items (2026-12-09), not fixed yet:
      - Diablo II gives the bases things Diablo's don't have: every staff a staff skill (a Garnet War Staff had "+2 to
        Inferno (Sorceress Only)") and the staves' and maces' +50% damage to undead; the Short Bow shows "Two-Hand
