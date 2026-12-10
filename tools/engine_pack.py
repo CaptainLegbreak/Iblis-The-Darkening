@@ -647,6 +647,7 @@ def main():
         if a.layer == "base":
             c["skillPoints"] = False   # 1.0: spells come from books (Iblis-Engine docs/MODDING.md, "Classes")
             c["belt"] = 1   # Diablo has no belts: its eight slots always there (belts.txt row 1, the sash's 8; Iblis-Engine 0081)
+            c["townWalk"] = True   # Diablo has no run: in Old Tristram the players walk, with their town walk (Iblis-Engine 0308)
         if sprites:
             c["sprite"] = "whole"
             c["art"] = {"token": tokens[d["name"]]}
