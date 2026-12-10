@@ -110,7 +110,9 @@ Kept by Claude on 2026-12-07 "to be confirmed" by the owner (old audit 3.4), not
 ### 2.4 Monster abilities and AI
 
 - **Black Death:** takes one point of the player's maximum life for good with every hit (`MT_YZOMBIE`,
-  `M_TryH2HHit`). Not built.
+  `M_TryH2HHit`). Built 2026-12-10: Iblis-Engine 0311's monstats column `HitMaxLifeDrain`, 1 on Black Death's row
+  (tools/d1_monster_numbers.py). Seen working in a test on other monsters' rows; Black Death itself not yet met in
+  play.
 - **Packs:** Diablo's routines run per monster, and each sees itself alone (native comment, `darkening_native.cpp`).
   So the Fallen don't flee when one of them dies, and the goat clans' and the uniques' packs don't act as packs.
 - **A monster's attack** is Diablo II's hit, once Diablo's routine starts it (2.3).
@@ -221,7 +223,7 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
 ## 5. Suggested order
 
 1. The fifteen uniques' to-hit and armour (2.1) and the Warrior's death sound (2.5): done 2026-12-10.
-2. Black Death's drain (2.4).
+2. Black Death's drain (2.4): done 2026-12-10 (Iblis-Engine 0311).
 3. The spells' numbers, then the combat rules with walking only in the dungeons.
 4. The quests (3.1), in docs/QUESTS.md's order.
 5. The rest of the shrines and the traps (3.2), the item extras (3.3), the screens (3.5).
