@@ -159,13 +159,16 @@ for _k in ("MonDen", "MonUMin", "MonUMax"):
 
 
 # Where each place lies in the act's world, in tiles (levels.txt OffsetX, OffsetY): past Diablo II's own levels (they end
-# at X 5200), 300 apart, 20 to a row. A unit's position is kept in 16 bits (a path's wPosX), so every square must stay
-# below 65536 subtiles, 13107 tiles: in one row the Crypt's last levels went past it and the game stopped (2026-12-07)
-PLACES_PER_ROW = 20
+# at X 5200), 100 apart (a level is 112 squares, 45 tiles), 12 to a row, so that every square stays below 32768
+# subtiles, 6553 tiles. A unit's position is kept in 16 bits (a path's wPosX): past 65536 subtiles the game stopped
+# (2026-12-07). Diablo II's light keeps positions signed: past 32768 the player's light lit nothing, so with the
+# levels dark (2026-12-09) every level but Cathedral 1 was black (2026-12-10).
+PLACES_PER_ROW = 12
+PLACE_SPACING = 100
 
 
 def place_offset(n):
-    return {"OffsetX": 6000 + 300 * (n % PLACES_PER_ROW), "OffsetY": 1000 + 300 * (n // PLACES_PER_ROW)}
+    return {"OffsetX": 5300 + PLACE_SPACING * (n % PLACES_PER_ROW), "OffsetY": 1000 + PLACE_SPACING * (n // PLACES_PER_ROW)}
 
 def remap_table(d1_pal, d2_pal):
     a, b = open(d1_pal, "rb").read(768), open(d2_pal, "rb").read(768)
