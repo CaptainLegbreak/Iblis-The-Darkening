@@ -227,8 +227,14 @@ rulings) and this file. Earlier handoffs are in this file's git history.
        Tristram, DLvlA to DLvlD, Hellfire's hive DLvlF and crypt DLvlE, Lazarus's lair DLvlA), with no ambience
        (Iblis-Engine 0310; `tools/engine_pack.py` music_environs). The tracks moved to `data/global/sfx/darkening/music`,
        where Diablo II reads a sounds.txt row's file. Heard (recorded): DTowne in Old Tristram, DLvlA in Cathedral 1.
-     - Still Diablo II's, not Diablo's (2026-12-10): the Warrior's get-hit voice (the Barbarian's) and his footsteps
-       (HeavyDirt).
+     - The classes spoke and stepped as their Diablo II bases (the Warrior grunted as the Barbarian, HeavyDirt
+       footsteps). Since 2026-12-10 each class has a `soundPrefix` (d1war, d1rog, d1sor, d1mon; Iblis-Engine 0009 and
+       #461) and `tools/engine_pack.py` voice_rows gives a row for every one of its base's sounds and every footstep:
+       Diablo's line where Diablo has one for the event (mod/darkening/class_sounds.txt; hurt now has both takes,
+       69 and 69B, as RndSFX picks), the rest silent (Volume 0), and Diablo's Walk1.wav for the footsteps, which Diablo
+       1.09 plays as a player walks (Hellfire plays none; best judgement, Claude, 2026-12-10, as the voices are
+       Diablo's). Heard (recorded, Cathedral 1): the Warrior's warior69/wario69b as the Fallen struck him, Walk1 as he
+       walked.
    - Found buying Griswold's premium items (2026-12-09), not fixed yet:
      - Diablo II gives the bases things Diablo's don't have: every staff a staff skill (a Garnet War Staff had "+2 to
        Inferno (Sorceress Only)") and the staves' and maces' +50% damage to undead; the Short Bow shows "Two-Hand

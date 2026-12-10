@@ -165,7 +165,7 @@ def main():
     voice_rows = []
     for cid, prefix in V["classes"].items():
         for ev, nums in V["events"].items():
-            names = [by_index.get(sfx_id.get("%s%d" % (prefix, n))) for n in nums]
+            names = [by_index.get(sfx_id.get("%s%s" % (prefix, n))) for n in nums]   # 69B: a second take
             names = [n for n in names if n]
             if not names:
                 problems.append("%s %s: no %s line" % (cid, ev, prefix))
