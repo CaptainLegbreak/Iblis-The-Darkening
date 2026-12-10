@@ -2,7 +2,7 @@
  * (0181; the item whole since 0187): what each townsperson has for sale is made by Devilution's own items.cpp (SpawnSmith ... SpawnPremium, from
  * SetupTownStores each time the player comes into town), kept per player, shown as stores.cpp shows it, and bought as
  * stores.cpp sells it (the gold taken, the item put in his inventory), and his items bought back as Griswold and Adria
- * buy them (Iblis-Engine 0198). So far buying from Griswold and Adria and selling to them; the rest of the stores follow (docs/HANDOFF.md, "Townsfolk").
+ * buy them (Iblis-Engine 0198), repaired, recharged and identified (0300). Pepin's and Wirt's stores follow (docs/HANDOFF.md, "Townsfolk").
  *
  * Differences from Diablo: the player's strength, magic and dexterity that make an item red are his base ones (Diablo's
  * count his items); whether the item fits his inventory is known when it is put there, so "no room" shows after "Yes"
@@ -27,7 +27,7 @@ extern "C" ItemStruct dki_item[];   // items.cpp's item[] (src/items_names.h ren
 namespace {
 
 /* stores.cpp's menus as the store box's: Diablo's talk_id for the lists the Darkening shows */
-enum { MENU_SBUY = 300, MENU_CONFIRM, MENU_NOMONEY, MENU_NOROOM };
+enum { MENU_SBUY = 300, MENU_CONFIRM, MENU_NOMONEY, MENU_NOROOM, MENU_IDSHOW };
 
 struct PlayerStores {
 	unsigned int nPlayerId;
@@ -68,6 +68,22 @@ PlayerStores &StoresOf(unsigned int nPlayerId)
 	s.tBoy._itype = ITYPE_NONE;
 	s.nBoyLevel = 0;
 	return s;
+}
+
+/* a list of the player's own items (storehold): to sell, repair, recharge or identify */
+bool IsHold(int nList)
+{
+	return nList == STORE_SSELL || nList == STORE_WSELL || nList == STORE_SREPAIR || nList == STORE_WRECHARGE
+	    || nList == STORE_SIDENTIFY;
+}
+bool IsHold(const PlayerStores &s)
+{
+	return IsHold(s.nList);
+}
+
+bool HasRecharge()
+{
+	return gpEngine->nSize >= (int)(offsetof(IblisEngine, UserRechargeItem) + sizeof(void *)) && gpEngine->UserRechargeItem;
 }
 
 bool HasLists()
@@ -204,7 +220,7 @@ int ListItems(PlayerStores &s, int nList, ItemStruct **ppItems, int *aIdx)
 	} else if (nList == STORE_WBUY) {
 		p = s.aWitch;
 		nMax = WITCH_ITEMS;
-	} else if (nList == STORE_SSELL || nList == STORE_WSELL) {
+	} else if (IsHold(nList)) {
 		p = s.aSell;
 		nMax = 48;
 	}
@@ -243,7 +259,7 @@ bool IsSell(const PlayerStores &s)
 /* an item's name in a list (S_ScrollSBuy's, S_ScrollSPBuy's, S_ScrollSSell's) and in the question (S_StartConfirm's) */
 const char *ListName(const PlayerStores &s, const ItemStruct &it, bool bConfirm)
 {
-	if (IsSell(s))
+	if (IsHold(s))   /* S_ScrollSSell; S_StartConfirm's idprint (an unidentified magic item by its base's name) */
 		return it._iMagical != ITEM_QUALITY_NORMAL && it._iIdentified ? it._iIName : it._iName;
 	if (bConfirm)
 		return it._iMagical != ITEM_QUALITY_NORMAL ? it._iIName : it._iName;
@@ -260,6 +276,15 @@ void ShowTitle(PlayerStores &s)
 		sprintf(sz, "You have nothing I want.            Your gold : %i", PlayerGold());
 	else if (IsSell(s))
 		sprintf(sz, "Which item is for sale?            Your gold : %i", PlayerGold());
+	else if (s.nList == STORE_SREPAIR)   /* S_StartSRepair */
+		sprintf(sz, s.nSell ? "Repair which item?            Your gold : %i" : "You have nothing to repair.            Your gold : %i",
+		    PlayerGold());
+	else if (s.nList == STORE_WRECHARGE)   /* S_StartWRecharge */
+		sprintf(sz, s.nSell ? "Recharge which item?            Your gold : %i" : "You have nothing to recharge.            Your gold : %i",
+		    PlayerGold());
+	else if (s.nList == STORE_SIDENTIFY)   /* S_StartSIdentify */
+		sprintf(sz, s.nSell ? "Identify which item?            Your gold : %i" : "You have nothing to identify.            Your gold : %i",
+		    PlayerGold());
 	else
 		sprintf(sz, "I have these items for sale :           Your gold : %i", PlayerGold());
 	gpEngine->QuestMenuText(1, sz, 0, IBLIS_MENU_CENTRED | IBLIS_MENU_GOLD, -1);
@@ -271,6 +296,10 @@ void ShowTitle(PlayerStores &s)
  * 14) */
 int BackRow(const PlayerStores &s)
 {
+	if (s.nList == STORE_SREPAIR || s.nList == STORE_WRECHARGE)   /* S_SRepairEnter's, S_WRechargeEnter's 18 */
+		return 18;
+	if (s.nList == STORE_SIDENTIFY)   /* S_SIDEnter's 14 */
+		return 14;
 	return IsSell(s) ? 16 : s.nList == STORE_SBUY ? 12 : 14;
 }
 
@@ -296,7 +325,7 @@ void ShowList(PlayerStores &s, int nSelected)
 	}
 	/* the sell lists' "Back" is choosable (S_StartSSell's AddSText(..., TRUE)); an empty one doesn't scroll */
 	gpEngine->QuestMenuLine(22, "darkening:ui:stores.S_StartSBuy.1", 0,
-	    IBLIS_MENU_CENTRED | IBLIS_MENU_LOWER | (IsSell(s) ? IBLIS_MENU_CHOOSABLE : 0), -1);
+	    IBLIS_MENU_CENTRED | IBLIS_MENU_LOWER | (IsHold(s) ? IBLIS_MENU_CHOOSABLE : 0), -1);
 	if (nCount > 0)
 		gpEngine->QuestMenuScroll(5, nDown, s.nPos, nCount);
 	gpEngine->QuestMenuShow(MENU_SBUY, 1, nSelected);
@@ -317,8 +346,13 @@ void ShowConfirm(PlayerStores &s)
 		nColour = IBLIS_MENU_RED;
 	gpEngine->QuestMenuText(8, ListName(s, it, true), 20, nColour, it._iIvalue);
 	PrintStoreItem(&it, 9, nColour);
-	gpEngine->QuestMenuLine(15, IsSell(s) ? "darkening:ui:stores.S_StartConfirm.4" : "darkening:ui:stores.S_StartConfirm.2", 0,
-	    IBLIS_MENU_CENTRED, -1);
+	/* S_StartConfirm's question for the list */
+	const char *szQuestion = IsSell(s) ? "darkening:ui:stores.S_StartConfirm.4"
+	    : s.nList == STORE_SREPAIR     ? "darkening:ui:stores.S_StartConfirm.5"
+	    : s.nList == STORE_WRECHARGE   ? "darkening:ui:stores.S_StartConfirm.3"
+	    : s.nList == STORE_SIDENTIFY   ? "darkening:ui:stores.S_StartConfirm.1"
+	                                   : "darkening:ui:stores.S_StartConfirm.2";
+	gpEngine->QuestMenuLine(15, szQuestion, 0, IBLIS_MENU_CENTRED, -1);
 	gpEngine->QuestMenuLine(18, "darkening:ui:stores.S_StartConfirm.6", 0, IBLIS_MENU_CENTRED | IBLIS_MENU_CHOOSABLE, -1);
 	gpEngine->QuestMenuLine(20, "darkening:ui:stores.S_StartConfirm.7", 0, IBLIS_MENU_CENTRED | IBLIS_MENU_CHOOSABLE, -1);
 	gpEngine->QuestMenuShow(MENU_CONFIRM, 1, -1);
@@ -843,14 +877,150 @@ bool SellOk(const ItemStruct &it, bool bWitch)
 	return true;
 }
 
+/* S_StartSRepair, S_StartWRecharge, S_StartSIdentify: what he wears (Diablo's InvBody places, as Diablo II's body
+ * locations: the head 1, the chest 3, the left hand (the weapon's) 4, the right 5, the rings 7 and 6, the amulet 2),
+ * then his inventory, each priced as AddStoreHoldRepair, AddStoreHoldRecharge and AddStoreHoldId price it */
+void AddHold(PlayerStores &s, const ItemStruct &tItem, unsigned int nId)
+{
+	ItemStruct it = tItem;
+	if (s.nList == STORE_SREPAIR) {   /* AddStoreHoldRepair */
+		if (it._iMagical != ITEM_QUALITY_NORMAL && it._iIdentified)
+			it._ivalue = 30 * it._iIvalue / 100;
+		int v = it._iMaxDur > 0 ? it._ivalue * (100 * (it._iMaxDur - it._iDurability) / it._iMaxDur) / 100 : 0;
+		if (!v) {
+			if (it._iMagical != ITEM_QUALITY_NORMAL && it._iIdentified)
+				return;
+			v = 1;
+		}
+		if (v > 1)
+			v >>= 1;
+		it._iIvalue = it._ivalue = v;
+	} else if (s.nList == STORE_WRECHARGE) {   /* AddStoreHoldRecharge */
+		it._ivalue += spelldata[it._iSpell].sStaffCost;
+		it._ivalue = it._iMaxCharges > 0 ? it._ivalue * (100 * (it._iMaxCharges - it._iCharges) / it._iMaxCharges) / 100 >> 1 : 0;
+		it._iIvalue = it._ivalue;
+	} else {   /* AddStoreHoldId */
+		it._ivalue = it._iIvalue = 100;
+	}
+	if (s.nSell >= 48)
+		return;
+	s.aSell[s.nSell] = it;
+	s.aSellId[s.nSell] = nId;
+	s.nSell++;
+}
+
+bool ServiceOk(const PlayerStores &s, const ItemStruct &it, bool bWorn)
+{
+	if (it._itype == ITYPE_NONE)
+		return false;
+	if (s.nList == STORE_SREPAIR) {   /* the body's: _iDurability != _iMaxDur; SmithRepairOk */
+		if (!bWorn && (it._itype == ITYPE_MISC || it._itype == ITYPE_GOLD || it._itype == ITYPE_FOOD))
+			return false;
+		return it._iDurability != it._iMaxDur;
+	}
+	if (s.nList == STORE_WRECHARGE) {   /* the weapon hand's; WitchRechargeOk */
+		bool rv = it._itype == ITYPE_STAFF && it._iCharges != it._iMaxCharges;
+#ifdef HELLFIRE
+		if ((it._iMiscId == IMISC_UNIQUE || it._iMiscId == IMISC_STAFF) && it._iCharges < it._iMaxCharges)
+			rv = true;
+#endif
+		return rv && it._iMaxCharges > 0;
+	}
+	return it._iMagical != ITEM_QUALITY_NORMAL && !it._iIdentified;   /* IdItemOk */
+}
+
+void MakeServiceList(PlayerStores &s, const IblisQuestEvent *pEvent, const IblisUserItem *aItems, int nItems)
+{
+	static const int aRepair[] = { 1, 3, 4, 5 }, aRecharge[] = { 4 }, aIdentify[] = { 1, 3, 4, 5, 7, 6, 2 };
+	const int *pBody = s.nList == STORE_SREPAIR ? aRepair : s.nList == STORE_WRECHARGE ? aRecharge : aIdentify;
+	const int nBody = s.nList == STORE_SREPAIR ? 4 : s.nList == STORE_WRECHARGE ? 1 : 7;
+	char szWhy[96];
+	for (int b = 0; b < nBody; b++)
+		for (int i = 0; i < nItems; i++)
+			if (aItems[i].nPlace == 0 && aItems[i].nBodyLocation == pBody[b]) {
+				ItemStruct it;
+				if (MakeItem(aItems[i], it, szWhy, sizeof(szWhy)) && ServiceOk(s, it, true))
+					AddHold(s, it, aItems[i].nItemId);
+			}
+	for (int i = 0; i < nItems; i++)
+		if (aItems[i].nPlace == 1) {
+			ItemStruct it;
+			if (MakeItem(aItems[i], it, szWhy, sizeof(szWhy)) && ServiceOk(s, it, false))
+				AddHold(s, it, aItems[i].nItemId);
+		}
+	s.aSell[s.nSell]._itype = ITYPE_NONE;
+	(void)pEvent;
+}
+
+/* SmithRepairItem, WitchRechargeItem, StoryIdItem: the gold taken, the item made whole, full or known; true for an
+ * identified item (S_StartIdShow follows) */
+bool ServeItem(PlayerStores &s, const IblisQuestEvent *pEvent)
+{
+	if (s.nHoldIdx < 0 || s.nHoldIdx >= s.nSell)
+		return false;
+	const ItemStruct &it = s.aSell[s.nHoldIdx];
+	const unsigned int nId = s.aSellId[s.nHoldIdx];
+	const int nPrice = it._iIvalue;
+	bool bDone = false;
+	if (s.nList == STORE_SREPAIR)
+		bDone = gpEngine->UserTargetItem(nId) && gpEngine->SkillSetItemStat(72, 0, it._iMaxDur);   /* durability */
+	else if (s.nList == STORE_WRECHARGE)
+		bDone = gpEngine->UserRechargeItem && gpEngine->UserRechargeItem(nId);
+	else
+		bDone = gpEngine->UserIdentifyItem(nId) != 0;
+	char szLine[192];
+	snprintf(szLine, sizeof(szLine), "stores: %s %s %s for %d gold%s", pEvent->szPlayerName,
+	    s.nList == STORE_SREPAIR ? "repaired" : s.nList == STORE_WRECHARGE ? "recharged" : "identified", ListName(s, it, true),
+	    nPrice, bDone ? "" : " (not done)");
+	gpEngine->Log(szLine);
+	if (bDone)
+		gpEngine->UserAddStat(14, -nPrice);   /* TakePlrsMoney */
+	return bDone && s.nList == STORE_SIDENTIFY;
+}
+
+/* S_StartIdShow: the item known now, its name and lines, "Done" */
+void ShowIdentified(PlayerStores &s, const IblisQuestEvent *pEvent, unsigned int nId)
+{
+	ShowTitle(s);
+	IblisUserItem aItems[128];
+	int nItems = gpEngine->UserItems(aItems, 128);
+	if (nItems > 128)
+		nItems = 128;
+	char szWhy[96];
+	for (int i = 0; i < nItems; i++) {
+		ItemStruct it;
+		if (aItems[i].nItemId != nId || !MakeItem(aItems[i], it, szWhy, sizeof(szWhy)))
+			continue;
+		it._iIdentified = TRUE;
+		int nColour = 0;
+		if (it._iMagical != ITEM_QUALITY_NORMAL)
+			nColour = IBLIS_MENU_BLUE;
+		if (!it._iStatFlag)
+			nColour = IBLIS_MENU_RED;
+		gpEngine->QuestMenuLine(7, "darkening:ui:stores.S_StartIdShow.0", 0, IBLIS_MENU_CENTRED, -1);
+		gpEngine->QuestMenuText(11, it._iIName, 20, nColour, -1);
+		PrintStoreItem(&it, 12, nColour);
+		break;
+	}
+	gpEngine->QuestMenuLine(18, "darkening:ui:stores.S_StartIdShow.1", 0, IBLIS_MENU_CENTRED | IBLIS_MENU_CHOOSABLE, -1);
+	gpEngine->QuestMenuShow(MENU_IDSHOW, 1, 18);
+	(void)pEvent;
+}
+
 /* S_StartSSell, S_StartWSell: the inventory's items (InvList), then the belt's (SpdList; Griswold's in Hellfire), each
  * at a quarter of its value (its magic value when known), at least 1 */
 void MakeSellList(PlayerStores &s, const IblisQuestEvent *pEvent, bool bWitch)
 {
 	s.nSell = 0;
 	IblisUserItem aItems[128];
-	const int nItems = gpEngine->UserItems(aItems, 128);
+	int nItems = gpEngine->UserItems(aItems, 128);
+	if (nItems > 128)
+		nItems = 128;
 	char szWhy[96], szLine[192];
+	if (s.nList == STORE_SREPAIR || s.nList == STORE_WRECHARGE || s.nList == STORE_SIDENTIFY) {
+		MakeServiceList(s, pEvent, aItems, nItems);
+		return;
+	}
 	for (int nPlace = 1; nPlace <= 2; nPlace++) {
 #ifndef HELLFIRE
 		if (nPlace == 2 && !bWitch)
@@ -966,13 +1136,19 @@ extern "C" bool StoresMenu(const IblisQuestEvent *pEvent, int nTownMenu, int nMe
 		nList = STORE_WBUY;
 	else if ((nTownMenu == 1 || nTownMenu == 6) && nRow == 16 && HasSell())   /* S_SmithEnter's, S_WitchEnter's "Sell items" */
 		nList = nTownMenu == 1 ? STORE_SSELL : STORE_WSELL;
+	else if (nTownMenu == 1 && nRow == 18 && HasSell())   /* S_SmithEnter: "Repair items" */
+		nList = STORE_SREPAIR;
+	else if (nTownMenu == 6 && nRow == 18 && HasSell() && HasRecharge())   /* S_WitchEnter: "Recharge staves" */
+		nList = STORE_WRECHARGE;
+	else if (nTownMenu == 4 && nRow == 14 && HasSell())   /* S_StoryEnter: "Identify an item" */
+		nList = STORE_SIDENTIFY;
 	if (nList >= 0) {
 		if (!s.bMade)
 			StoresSetupTown(pEvent, 0);
 		SetPlayer(pEvent);
 		s.nList = nList;
 		s.nPos = 0;
-		if (IsSell(s)) {   /* S_StartSSell: shown even when he has nothing to sell */
+		if (IsHold(s)) {   /* S_StartSSell, S_StartSRepair ...: shown even when he has nothing for it */
 			MakeSellList(s, pEvent, nList == STORE_WSELL);
 			ShowList(s, -1);
 			return true;
@@ -1025,7 +1201,7 @@ extern "C" bool StoresMenu(const IblisQuestEvent *pEvent, int nTownMenu, int nMe
 				ShowNo(s, MENU_NOROOM);
 			else
 				ShowConfirm(s);
-		} else if (PlayerGold() < pItem->_iIvalue)
+		} else if (PlayerGold() < pItem->_iIvalue)   /* S_SBuyEnter ... S_SRepairEnter, S_WRechargeEnter, S_SIDEnter */
 			ShowNo(s, MENU_NOMONEY);
 		else
 			ShowConfirm(s);
@@ -1037,9 +1213,26 @@ extern "C" bool StoresMenu(const IblisQuestEvent *pEvent, int nTownMenu, int nMe
 			ShowList(s, -1);
 			return true;
 		}
+		if (nRow == 18 && IsHold(s)) {   /* SmithRepairItem, WitchRechargeItem, StoryIdItem; then StartStore(stextshold) */
+			const unsigned int nId = s.nHoldIdx >= 0 && s.nHoldIdx < s.nSell ? s.aSellId[s.nHoldIdx] : 0;
+			if (ServeItem(s, pEvent)) {
+				ShowIdentified(s, pEvent, nId);   /* StartStore(STORE_IDSHOW) */
+				return true;
+			}
+			MakeSellList(s, pEvent, false);
+			s.nPos = 0;
+			ShowList(s, -1);
+			return true;
+		}
 		if (nRow == 18 && BuyItem(s, pEvent))
 			return true;
 		BackToList(s);
+		return true;
+	}
+	if (nMenu == MENU_IDSHOW) {   /* "Done", STextESC: the identify list again (StartStore(STORE_SIDENTIFY)) */
+		MakeSellList(s, pEvent, false);
+		s.nPos = 0;
+		ShowList(s, -1);
 		return true;
 	}
 	if (nMenu == MENU_NOMONEY || nMenu == MENU_NOROOM) {   /* S_NoMoneyEnter, S_NoRoomEnter, STextESC */
