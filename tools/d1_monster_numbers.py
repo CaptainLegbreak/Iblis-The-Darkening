@@ -19,6 +19,8 @@ keeps the row's own level in Nightmare and Hell (D2Game MONSTER init).
   armour where it has one (mUnqAttr 4 and 8: mUnqVar1, the same in every difficulty; fifteen uniques, 2026-12-10).
 - Resistances: resistant takes a quarter of the damage (75 %), immune none (100 %); Hell reads the second set.
 - Diablo's life is fixed: 1666 in single player (3333, halved).
+- Black Death (MT_YZOMBIE) takes a point of the player's maximum life for good with each hit that lands
+  (M_TryH2HHit): the engine's HitMaxLifeDrain column, 1 on its row (Iblis-Engine 0311; 2026-12-10).
 
 Rows Diablo doesn't have (the cut quests' and the Uber bosses', 2.0) are left as they are and listed.
 
@@ -252,6 +254,7 @@ def main():
     for i, m in enumerate(md):
         m["_id"] = i
     diablo_id = ev["MT_DIABLO"]
+    drain = {m["mName"]: 1 for m in md if m["_id"] == ev["MT_YZOMBIE"]}
 
     seen, rows = {}, {}
     for m in md:
@@ -269,6 +272,14 @@ def main():
     h = rr[0]
     ix = {k: i for i, k in enumerate(h)}
     hp_cols = [("minHP", "maxHP"), ("MinHP(N)", "MaxHP(N)"), ("MinHP(H)", "MaxHP(H)")]
+    if "HitMaxLifeDrain" not in ix:   # the engine's own column (Iblis-Engine 0311), after the table's
+        h.append("HitMaxLifeDrain")
+        ix["HitMaxLifeDrain"] = len(h) - 1
+    for row in rr[1:]:
+        if row and row[0]:
+            row.extend([""] * (len(h) - len(row)))
+            want = str(drain.get(row[0].replace("darkening:", "", 1), ""))
+            row[ix["HitMaxLifeDrain"]] = want
     changed, kept = 0, []
     for row in rr[1:]:
         if not row or not row[0]:

@@ -361,6 +361,9 @@ def main(art, out, d2_tables, table, report, avoid=()):
                                          encoding="latin-1").read())
     ext = {r[0]: dict(zip(ext_head, r)) for r in ext_rows}
     ms_out, ais, ids, missiles_used = [], {}, [], set()
+    # the engine's own monstats columns, which Diablo II's table lacks (Iblis-Engine 0311: Black Death's drain)
+    ENGINE_COLS = ["HitMaxLifeDrain"]
+    out_head = ms_head + ENGINE_COLS
     sounds = []   # (monstats Id, its Diablo sound set, A1's hit frame, A2's, Init sound): for sound_rows
     for r in dk_rows:
         dk = dict(zip(dk_head, r + [""] * (len(dk_head) - len(r))))
@@ -379,6 +382,7 @@ def main(art, out, d2_tables, table, report, avoid=()):
         ai = ("d1" + md[mi]["mAi"][3:].lower()) if mi is not None and isinstance(md[mi]["mAi"], str) else "d1zombie"
         ais[ai] = True
         row = dict(zip(ms_head, ms_template + [""] * (len(ms_head) - len(ms_template))))
+        row.update({c: dk.get(c, "") for c in ENGINE_COLS})
         for c, v in dk.items():
             if c in row and v != "":
                 row[c] = v
@@ -411,7 +415,7 @@ def main(art, out, d2_tables, table, report, avoid=()):
             for k, v in missile_pack.monster_columns(spec, dk, ratio).items():
                 row[k.replace("El%d", "El%d" % slot)] = v
             missiles_used.add(spec[1])
-        ms_out.append([row.get(c, "") for c in ms_head])
+        ms_out.append([row.get(c, "") for c in out_head])
     # Old Tristram's people (Devilution towners.cpp; so far the Wounded Townsman, the Butcher's quest): a token each,
     # its one animation as NU in all eight directions (Diablo draws a towner the same whichever way), a monstats2 row
     # and an NPC row that stands still; darkening.town places them and darkening.quests answers their talk
@@ -472,7 +476,7 @@ def main(art, out, d2_tables, table, report, avoid=()):
                     "killable": "", "MinGrp": "1", "MaxGrp": "1", "Rarity": "0", "MonSound": "", "UMonSound": "",
                     "Velocity": "0", "Run": "0", "isSpawn": "1", "DescStr": "", "zoo": "0", "switchai": "0",
                     "lUndead": "", "hUndead": "", "demon": "", "threat": ""})
-        ms_out.append([row.get(c, "") for c in ms_head])
+        ms_out.append([row.get(c, "") for c in out_head])
     monai = [[a] for a in sorted(ais)]
     # for the native code's placement (darkening.monsters): each Darkening row's name, in Diablo's order, and its
     # monstats Id (a few are "darkening:" names, where Diablo II has the name)
@@ -483,4 +487,4 @@ def main(art, out, d2_tables, table, report, avoid=()):
     mis = missile_pack.main(ps, art, out, d2_tables["missiles"], table, report) if "missiles" in d2_tables else None
     if mis:
         report.append("missiles: %d monster missiles used (%s)" % (len(missiles_used), ", ".join(sorted(missiles_used))))
-    return (ms_head, ms_out), (m2_head, m2_out), (["AI"], monai), records, mis, sounds
+    return (out_head, ms_out), (m2_head, m2_out), (["AI"], monai), records, mis, sounds
