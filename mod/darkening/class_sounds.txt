@@ -4,7 +4,7 @@ darkening:warrior	cantcarry	darkening:warior14,darkening:warior15,darkening:wari
 darkening:warrior	not_in_town	darkening:warior27
 darkening:warrior	needmana	darkening:warior35
 darkening:warrior	hit	darkening:warior69,darkening:wario69b
-darkening:warrior	death	darkening:warior71
+darkening:warrior	death	darkening:dead
 darkening:rogue	cantuseyet	darkening:rogue13
 darkening:rogue	cantcarry	darkening:rogue14,darkening:rogue15,darkening:rogue16
 darkening:rogue	not_in_town	darkening:rogue27
