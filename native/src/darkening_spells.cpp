@@ -83,6 +83,19 @@ int Magi(const IblisSkillCast *pCast)
 	return nDone;
 }
 
+/* Warp (Hellfire's AddWarp): to the stairs nearest the caster, beside them (darkening_native.cpp keeps each level's) */
+extern "C" int DarkeningWarpTarget(int nLevelId, int nX, int nY, int *pnX, int *pnY);
+int Warp(const IblisSkillCast *pCast)
+{
+	int nX, nY;
+	int nDone = DarkeningWarpTarget(pCast->nLevelId, pCast->nX, pCast->nY, &nX, &nY);
+	/* already there: stay (a move onto his own spot would set him on the nearest free one, perhaps the stairs) */
+	if (nDone && (abs(nX - pCast->nX) > 1 || abs(nY - pCast->nY) > 1))
+		nDone = gpSpells->SkillMove(nX, nY);
+	Note(pCast, "warps the caster to the nearest stairs", 0, nDone);
+	return nDone;
+}
+
 /* Town Portal (AddTown): a portal to town where the caster stands, as the scroll's; the engine's (0327) refuses it in
  * town, as Diablo's spell can't be cast there */
 int TownPortal(const IblisSkillCast *pCast)
@@ -1241,6 +1254,7 @@ void RegisterSpells(const IblisEngine *pEngine)
 	RegisterSpell(pEngine, "darkening:Mana", (void *)&ManaSpell);
 	RegisterSpell(pEngine, "darkening:the Magi", (void *)&Magi);
 	RegisterSpell(pEngine, "darkening:Town Portal", (void *)&TownPortal);
+	RegisterSpell(pEngine, "darkening:Warp", (void *)&Warp);
 	RegisterSpell(pEngine, "darkening:Item Repair", (void *)&ItemRepair);
 	RegisterSpell(pEngine, "darkening:Staff Recharge", (void *)&StaffRecharge);
 	RegisterSpell(pEngine, "darkening:Trap Disarm", (void *)&TrapDisarm);
