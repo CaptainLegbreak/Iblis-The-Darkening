@@ -173,7 +173,8 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
 
 - **Shrines:** 21 of Diablo's 26 are done. Secluded (the map) and Eldritch (potions to Rejuvenation) remain, as do
   Hellfire's eight (Oily, Glowing, Mendicant, Sparkling, Town, Shimmering, Solar, Murphy's). A shrine's message ("You
-  feel more agile...") isn't shown.
+  feel more agile...") shows over the player's head since 2026-12-11 (Iblis-Engine 0329's `UserMessage`, `ShrineMessage`
+  in native/src/darkening_native.cpp); Diablo shows it in the middle of the screen.
 - **Shrine differences:**
   - Enchanted can't take a spell to 0.
   - Hidden picks among worn items rather than Diablo's body places.
