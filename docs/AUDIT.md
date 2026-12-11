@@ -176,8 +176,13 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
   and mana potions made again as Rejuvenation, the full ones as Full Rejuvenation, where they lie: Iblis-Engine 0332's
   `UserItemSetBase`). Hellfire's Shimmering (full mana), Solar (a stat by the hour, of the server's clock), Town (a
   town portal: the Town Portal spell cast for the player) and Murphy's (1 in 3 for each worn item in Diablo II's order,
-  the first with durability loses half; else a third of the gold) since 2026-12-11. Remaining: Hellfire's Oily,
-  Glowing, Mendicant and Sparkling (experience and their missiles). A shrine's message ("You
+  the first with durability loses half; else a third of the gold) since 2026-12-11, and the other four the same day
+  (Iblis-Engine 0333's `UserExperience`): Oily (+2 to the class's stat, then a fire wall on the player at his level;
+  Diablo II's classes as the Diablo class nearest them, the Barbarian as Hellfire's own: this session's call, under
+  the owner's "keep what makes the other classes work"), Glowing (above 5000 experience Magic +5 and a twentieth
+  lost; below, Magic + experience / 1000 and all of it lost, as Hellfire has it), Mendicant (half the gold to
+  experience) and Sparkling (1000 x the dungeon level in experience, then a Flash from the shrine). The shrines'
+  missiles come from an unseen trap monster at the shrine (Iblis-Engine 0330) and hurt players only, as Diablo's. A shrine's message ("You
   feel more agile...") shows over the player's head since 2026-12-11 (Iblis-Engine 0329's `UserMessage`, `ShrineMessage`
   in native/src/darkening_native.cpp); Diablo shows it in the middle of the screen.
 - **Shrine differences:**
