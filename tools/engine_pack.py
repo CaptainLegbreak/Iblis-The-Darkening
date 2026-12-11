@@ -972,6 +972,8 @@ def main():
         if a.layer == "base":
             spell_icons(a, excel, art_root, mtable, skh, skr, sdh, sdr, report)
             spellbook_places(a, skh, skr, sdh, sdr, report)
+        # skills packed after characters were played go last (tools/spell_pack.py LATE), so the others keep their rows
+        skr.sort(key=lambda r: spell_pack.LATE.index(r[skh.index("skill")]) + 1 if r[skh.index("skill")] in spell_pack.LATE else 0)
         write(os.path.join(a.out, "patches", "base", "skills.patch.txt"), skh, skr)
         write(os.path.join(a.out, "patches", "base", "skilldesc.patch.txt"), sdh, sdr)
         report.append("skills\t%d rows (Diablo I's spells with a model)" % len(skr))
