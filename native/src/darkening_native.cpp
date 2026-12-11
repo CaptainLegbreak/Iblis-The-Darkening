@@ -1698,8 +1698,12 @@ static int SetupDrop(IblisMonsterDrop *pDrop, int idx, int lvl, int uper, BOOL b
 					if (PL_Prefix[j].PLDouble && nl < 256)
 						nlist[nl++] = j;
 				}
-			if (nl != 0)
-				pDrop->szPrefix = DarkeningAffixKey(TRUE, nlist[random_(16, nl)]);
+			if (nl != 0) {
+				const int pi = nlist[random_(16, nl)];
+				pDrop->szPrefix = DarkeningAffixKey(TRUE, pi);
+				if (PL_Prefix[pi].PLPower == IPL_CHARGES)   /* Plentiful, Bountiful (SaveItemPower): the charges times 2 or 3 */
+					pDrop->nCharges *= PL_Prefix[pi].PLParam1;
+			}
 		}
 		return 1;
 	}
