@@ -83,6 +83,15 @@ int Magi(const IblisSkillCast *pCast)
 	return nDone;
 }
 
+/* Town Portal (AddTown): a portal to town where the caster stands, as the scroll's; the engine's (0327) refuses it in
+ * town, as Diablo's spell can't be cast there */
+int TownPortal(const IblisSkillCast *pCast)
+{
+	const int nDone = gpSpells->SkillTownPortal ? gpSpells->SkillTownPortal() : 0;
+	Note(pCast, "opens a town portal", 0, nDone);
+	return nDone;
+}
+
 /* Heal Other: the same amount on the player cast at (Diablo heals the player under the cursor) */
 int HealOther(const IblisSkillCast *pCast)
 {
@@ -1231,6 +1240,7 @@ void RegisterSpells(const IblisEngine *pEngine)
 	RegisterSpell(pEngine, "darkening:Healing", (void *)&Healing);
 	RegisterSpell(pEngine, "darkening:Mana", (void *)&ManaSpell);
 	RegisterSpell(pEngine, "darkening:the Magi", (void *)&Magi);
+	RegisterSpell(pEngine, "darkening:Town Portal", (void *)&TownPortal);
 	RegisterSpell(pEngine, "darkening:Item Repair", (void *)&ItemRepair);
 	RegisterSpell(pEngine, "darkening:Staff Recharge", (void *)&StaffRecharge);
 	RegisterSpell(pEngine, "darkening:Trap Disarm", (void *)&TrapDisarm);
