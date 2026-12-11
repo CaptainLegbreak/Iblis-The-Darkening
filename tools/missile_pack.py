@@ -37,7 +37,7 @@ D2_ORDER = {16: [4, 8, 0, 9, 5, 10, 1, 11, 6, 12, 2, 13, 7, 14, 3, 15], 8: [4, 0
 # art: (file stem in the pack, Diablo directions (files stem1..stemN), frames, Diablo's frame delay); "arrows" has a
 # frame per direction (Diablo's MFILE_ARROWS draws the direction's frame, not an animation)
 ART = {
-    "arrows": ("arrows", 16, 1, 0), "fireba": ("fireba", 16, 14, 0), "magball": ("magball", 8, 16, 1),
+    "arrows": ("arrows", 16, 1, 0), "farrow": ("farrow", 16, 4, 0), "fireba": ("fireba", 16, 14, 0), "magball": ("magball", 8, 16, 1),
     "flare": ("flare", 1, 16, 0), "scubmisb": ("scubmisb", 1, 16, 0), "scubmisc": ("scubmisc", 1, 16, 0),
     "scubmisd": ("scubmisd", 1, 16, 0), "acidbf": ("acidbf", 16, 8, 0), "ms_ora": ("ms_ora", 16, 15, 0),
     "ms_yeb": ("ms_yeb", 16, 15, 0), "ms_reb": ("ms_reb", 16, 15, 0), "ms_blb": ("ms_blb", 16, 15, 0),

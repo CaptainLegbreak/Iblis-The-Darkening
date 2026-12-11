@@ -2411,6 +2411,80 @@ static int UseLever(UsedLevel &tLevel, UsedObject &tUsed, int nLevel, int *pnFir
 	return nChanged;
 }
 
+/* Diablo's traps, fired by Iblis-Engine 0330's ObjectTrap: an unseen trap monster at the trap's square, at the dungeon
+ * level, casts the Darkening's skill for Diablo's missile at the player (darkening_spells.cpp's SpellDamage gives a
+ * trap's damage from that level; the arrows' rows grow with it). Devilution objects.cpp: OperateChest's trap (a
+ * trapped chest's _oVar4: arrow, fire arrow, Nova; Hellfire's Ring of Fire, potion and mana thieves) and Obj_Trap
+ * (a wall trap, OBJ_TRAPL or OBJ_TRAPR, whose _oVar1/_oVar2 is the door, lever, chest or sarcophagus it watches, fires
+ * its _oVar3, Diablo's arrow, Fire Bolt or lightning, once that is opened or used). Differences: a wall trap's missile
+ * starts one square out of the wall, toward what it watches (Diablo II's missiles end on a wall they start in), and
+ * is aimed at the player who set it off (Diablo: at a player beside the trigger, else the trigger). */
+static int FireTrap(int nMissile, int nDlvl, int nSquareX, int nSquareY)
+{
+	const char *szSkill = NULL;
+	int nSkillLevel = 1;
+	switch (nMissile) {
+	case MIS_ARROW: szSkill = "darkening:Trap Arrow"; nSkillLevel = nDlvl; break;
+	case MIS_FARROW: szSkill = "darkening:Trap Fire Arrow"; nSkillLevel = nDlvl; break;
+	case MIS_FIREBOLT: szSkill = "darkening:Firebolt"; nSkillLevel = 5; break;   /* 16 + 2 x 5 = Diablo's 26 a tick for a trap's */
+	case MIS_LIGHTCTRL: szSkill = "darkening:Lightning"; nSkillLevel = 4; break;   /* its segments' 8 ticks (AddLightning) */
+	case MIS_NOVA: szSkill = "darkening:Nova"; break;
+#ifdef HELLFIRE
+	case MIS_FIRERING: szSkill = "darkening:Ring of Fire"; break;
+#endif
+	default: break;
+	}
+	char szLine[160];
+	if (!szSkill || gpEngine->nSize < (int)(offsetof(IblisEngine, ObjectTrap) + sizeof(void *)) || !gpEngine->ObjectTrap) {
+		snprintf(szLine, sizeof(szLine), "trap at %d,%d: missile %d waits (AUDIT 3.2)", nSquareX, nSquareY, nMissile);
+		gpEngine->Log(szLine);
+		return 0;
+	}
+	const int bFired = gpEngine->ObjectTrap(szSkill, nSkillLevel, nDlvl, nSquareX, nSquareY, 100);
+	snprintf(szLine, sizeof(szLine), "trap at %d,%d: %s, level %d%s", nSquareX, nSquareY, szSkill, nDlvl, bFired ? "" : ": not fired");
+	gpEngine->Log(szLine);
+	return bFired;
+}
+
+/* after an object is opened or used: its own trap (a trapped chest's), then the wall traps watching it */
+static void SetOffTraps(UsedLevel &tLevel, UsedObject &tUsed, int nDlvl)
+{
+	ObjectStruct &o = tUsed.tObject;
+	if (o._oTrapFlag && o._otype >= OBJ_TCHEST1 && o._otype <= OBJ_TCHEST3) {
+		static const int kChest[] = { MIS_ARROW, MIS_FARROW, MIS_NOVA,
+#ifdef HELLFIRE
+			MIS_FIRERING, MIS_STEALPOTS, MIS_MANATRAP,
+#endif
+		};
+		const int nKind = o._oVar4 >= 0 && o._oVar4 < (int)(sizeof(kChest) / sizeof(kChest[0])) ? kChest[o._oVar4] : MIS_ARROW;
+		FireTrap(nKind, nDlvl, o._ox, o._oy);
+		o._oTrapFlag = FALSE;
+	}
+	bool bSetOff;
+	switch (o._otype) {
+	case OBJ_L1LDOOR: case OBJ_L1RDOOR: case OBJ_L2LDOOR: case OBJ_L2RDOOR: case OBJ_L3LDOOR: case OBJ_L3RDOOR:
+		bSetOff = o._oVar4 != 0;   /* open or blocked */
+		break;
+	case OBJ_LEVER: case OBJ_CHEST1: case OBJ_CHEST2: case OBJ_CHEST3: case OBJ_SWITCHSKL: case OBJ_SARC:
+		bSetOff = tUsed.bUsed;
+		break;
+	default:
+		bSetOff = false;
+		break;
+	}
+	if (!bSetOff)
+		return;
+	for (UsedObject &t : tLevel.aObjects) {
+		ObjectStruct &w = t.tObject;
+		if ((w._otype != OBJ_TRAPL && w._otype != OBJ_TRAPR) || w._oVar4 != 0 || w._oVar1 != o._ox || w._oVar2 != o._oy)
+			continue;
+		w._oVar4 = 1;
+		const int dx = w._oVar1 > w._ox ? 1 : w._oVar1 < w._ox ? -1 : 0, dy = w._oVar2 > w._oy ? 1 : w._oVar2 < w._oy ? -1 : 0;
+		FireTrap(w._oVar3, nDlvl, w._ox + dx, w._oy + dy);
+		PlaySfxLoc(IS_TRAP, o._ox, o._oy);
+	}
+}
+
 static int UseObject(const IblisObjectOperate *pOperate)
 {
 	const auto itParam = gaLevelParams.find(pOperate->nLevelId);
@@ -2454,6 +2528,7 @@ static int UseObject(const IblisObjectOperate *pOperate)
 		snprintf(szLine, sizeof(szLine), "%s at %d,%d: %s (%d squares changed)", pOperate->szObject, o._ox, o._oy,
 		    o._oVar4 == 1 ? "opened" : o._oVar4 == 2 ? "blocked" : "closed", nChanged);
 		gpEngine->Log(szLine);
+		SetOffTraps(*pLevel, *pUsed, DungeonLevel(nLevel));
 		return 1;
 	}
 	}
@@ -2466,6 +2541,7 @@ static int UseObject(const IblisObjectOperate *pOperate)
 		snprintf(szLine, sizeof(szLine), "%s at %d,%d (group %d): thrown, %d squares changed (the first at %d,%d)", pOperate->szObject, o._ox, o._oy,
 		    o._oVar8, nChanged, nFirstX, nFirstY);
 		gpEngine->Log(szLine);
+		SetOffTraps(*pLevel, *pUsed, DungeonLevel(nLevel));
 		return 1;
 	}
 	pUsed->bUsed = true;
@@ -2587,6 +2663,7 @@ static int UseObject(const IblisObjectOperate *pOperate)
 		return 0;   // its own use waits (doors, levers, shrines, books, quests: AUDIT 2.1 step 4)
 	}
 	gpEngine->ObjectSetMode(1, 0);
+	SetOffTraps(*pLevel, *pUsed, nDlvl);
 	snprintf(szLine, sizeof(szLine), "%s at %d,%d used as Diablo's (var1 %d, var2 %d, var3 %d)%s", pOperate->szObject, nX, nY,
 	    o._oVar1, o._oVar2, o._oVar3, pUsed->szSkeleton ? ", a skeleton kept" : "");
 	gpEngine->Log(szLine);

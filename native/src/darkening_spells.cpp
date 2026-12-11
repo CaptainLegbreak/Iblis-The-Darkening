@@ -934,6 +934,38 @@ static int SpellDamage(IblisSkillDamage *pDamage)
 	const int sl = pDamage->nSkillLevel > 0 ? pDamage->nSkillLevel : 0;
 	const int mag = pDamage->nEnergy > 0 ? pDamage->nEnergy : 0;
 	int lo, hi;
+	if (pDamage->nCasterType == IBLIS_UNIT_MONSTER && (sName == "firebolt" || sName == "lightning" || sName == "nova")) {
+		/* a trap's (darkening_native.cpp FireTrap: Iblis-Engine 0330's trap monster, its level Diablo's dungeon
+		 * level; no Darkening monster casts these), devilution missiles.cpp's trap branches: AddFirebolt
+		 * currlevel + random(2 x currlevel) whole points; MI_Lightctrl random(currlevel) + 2 x currlevel in 64ths (not
+		 * shifted, as a player's is: a trap's lightning barely hurts); AddNova currlevel / 2 + three rolls of 0-2 */
+		int nLo, nHi, nRoll = -1;
+		const bool bRoll = pDamage->nSize >= (int)sizeof(IblisSkillDamage) && pDamage->bRoll;
+		unsigned int nSeed = sName == "nova" ? (bRoll ? pDamage->nCastSeed : 0) : (bRoll ? pDamage->nRollSeed : 0);
+		if (sName == "firebolt") {
+			nLo = clvl << 8;
+			nHi = (3 * clvl - 1) << 8;
+			if (bRoll)
+				nRoll = (clvl + D1Random(nSeed, 2 * clvl)) << 8;
+		} else if (sName == "lightning") {
+			nLo = 2 * clvl * 4;
+			nHi = (3 * clvl - 1) * 4;
+			if (bRoll)
+				nRoll = (D1Random(nSeed, clvl) + 2 * clvl) * 4;
+		} else {
+			nLo = (clvl >> 1) << 8;
+			nHi = ((clvl >> 1) + 6) << 8;
+			if (bRoll) {
+				int d = clvl >> 1;
+				for (int k = 0; k < 3; ++k)
+					d += D1Random(nSeed, 3);
+				nRoll = d << 8;
+			}
+		}
+		pDamage->nMin = nRoll >= 0 ? nRoll : nLo;
+		pDamage->nMax = nRoll >= 0 ? nRoll : (nHi > nLo ? nHi : nLo);
+		return 1;
+	}
 	if (sName == "guardian")   /* its bolts are Fire Bolt's (Sentfire, MI_Firebolt), at the Guardian's level here */
 		sName = "firebolt";
 	if (sName == "firebolt") {   /* MI_Firebolt: random(10) + Magic / 8 + spell level + 1 */

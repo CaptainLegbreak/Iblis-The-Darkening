@@ -101,3 +101,5 @@ Blood Star	book	1	35	25	2	14	14	13	70	70	false	false	BloodStar	Flare	a bolt of t
 Immolation	book	1	41	60	3	35	14	10	87	87	false	false	Immolation	Fireba	a ring of fireballs outward from the caster	Fire Ball	1.0	1.875	tomes			spell					46	data\spelicon.cel				24		
 Nova	book	1	18	60	3	35	14	10	87	87	false	false	Nova	Lghning	a ring of lightning outward from the caster	Nova	1.0	1.0	tomes			spell					10	data\spelicon.cel				24		
 Apocalypse	book	1	24	150	6	90	19	15	149	149	false	false	Apocalypse	Newexp	explosions on every monster in sight	Meteor	1	0.5	tomes			spell					24	data\spelicon.cel				30		
+Trap Arrow													Arrow			Fire Bolt						trap				A wall trap's or a trapped chest's arrow (MIS_ARROW from no one): dungeon level to twice it.								
+Trap Fire Arrow													Farrow			Fire Bolt						trap				A trapped chest's fire arrow (MIS_FARROW from no one): random(10) + 1 + dungeon level to random(10) + 1 + twice it, as a blow and as fire.								
