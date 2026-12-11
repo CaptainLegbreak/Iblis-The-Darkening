@@ -1077,7 +1077,8 @@ static int BlowDamage(IblisHitChance *pHit)
 		int dam = D1Random(nSeed, maxd - mind + 1) + mind;
 		dam += dam * pHit->nDamagePercent / 100;
 		dam += flat;
-		dam += dmod;
+		/* An arrow (Iblis-Engine 0324, bMissile; MonsterMHit): the Rogue's whole class bonus, the others' half */
+		dam += (pHit->bMissile && nClass != 2) ? dmod / 2 : dmod;
 		pHit->nPhysDamage = (dam > 0 ? dam : 0) << 8;
 		pHit->nChance = 1;
 		return 1;
