@@ -204,10 +204,14 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
     since 2026-12-10, so the Diablo I sword and mace automagic rows, which waited on the engine, are gone);
   - dropped items can be ethereal or socketed.
 - **Staves:**
-  - the name isn't Diablo's ("Short Staff of Firebolt");
   - there is no Magic requirement;
   - the charges' price isn't Diablo's;
-  - the spell is level 1 (Diablo casts it at the player's own level).
+  - a staff with a spell but no prefix is blue (magic in Diablo II); Diablo shows it white;
+  - the Sorcerer's starting Short Staff of Mana has no charges (Hellfire: 18 charges of Mana, `CreatePlrItems` and
+    `InitializeItem`);
+  - fixed 2026-12-11 (Iblis-Engine 0325): a staff is named after its spell ("Plentiful Long Staff of Firebolt"), and
+    the four Diablo classes cast its spell at their own level in it with their items' bonus (at least 1, where Diablo
+    casts at level 0 a spell the player hasn't learned).
 - **Books** drop unidentified (Diablo always shows a book's spell).
 - **The unique-once flags** of single player aren't kept: a unique can drop again.
 

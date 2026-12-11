@@ -769,6 +769,7 @@ def main():
             strings[k] = d["tree%dStr" % t]
             tabs.append(k)
         c = {"name": d["name"], "base": BASE[d["name"]][0], "skillTabs": tabs}
+        c["chargesAtOwnLevel"] = True   # Diablo casts a staff's spell at the player's own level in it (Iblis-Engine 0325)
         c["bowsNeedNoArrows"] = True   # Diablo's bows need no arrows: none to buy, none spent (Iblis-Engine 0324)
         if a.layer == "base":
             c["skillPoints"] = False   # 1.0: spells come from books (Iblis-Engine docs/MODDING.md, "Classes")
