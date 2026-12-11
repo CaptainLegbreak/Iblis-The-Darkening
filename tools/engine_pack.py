@@ -412,13 +412,20 @@ ITEM_STATS = [
     {"Stat": "item_halfmissiledamage", "ID": "361", "Send Bits": "2", "1.09-Save Bits": "1", "1.09-Save Add": "0",
      "Save Bits": "1", "Save Add": "0", "descpriority": "19", "descfunc": "3", "descval": "0",
      "descstrpos": "darkening_halftrap", "descstrneg": "darkening_halftrap", "*eol": "0"},
+    # item_classlessskillsdown (Iblis-Engine 0328): that many levels fewer, for the uniques with "-n to all spell
+    # levels" (item_classlessskills saves no sign, and its save layout stays as Angel's items were saved with it)
+    {"Stat": "item_classlessskillsdown", "ID": "362", "Send Bits": "8", "fCallback": "1",
+     "1.09-Save Bits": "3", "1.09-Save Add": "0", "Save Bits": "3", "Save Add": "0", "descpriority": "157",
+     "descfunc": "19", "descval": "1", "descstrpos": "darkening_spelllevelsdown",
+     "descstrneg": "darkening_spelllevelsdown", "*eol": "0"},
 ]
 PROPERTIES = [
     {"code": "darkening:spell-levels", "*done": "1", "func1": "1", "stat1": "item_classlessskills", "*eol": "0"},
     {"code": "darkening:half-trap-damage", "*done": "1", "func1": "1", "stat1": "item_halfmissiledamage", "*eol": "0"},
+    {"code": "darkening:spell-levels-down", "*done": "1", "func1": "1", "stat1": "item_classlessskillsdown", "*eol": "0"},
 ]
 # Diablo's words for them (Hellfire's item text: "spells are increased N levels", "absorbs half of trap damage")
-STAT_STRINGS = {"darkening_spelllevels": "to Spell Levels", "darkening_halftrap": "Absorbs Half of Trap Damage"}
+STAT_STRINGS = {"darkening_spelllevels": "to Spell Levels", "darkening_spelllevelsdown": "-%d to Spell Levels", "darkening_halftrap": "Absorbs Half of Trap Damage"}
 
 # Diablo II's tables whose keys the Darkening's rows must not reuse, and their key column
 D2_KEY_COLUMNS = {"playerclass": "Player Class", "charstats": "class", "weapons": "code", "armor": "code",
@@ -629,6 +636,7 @@ def main():
     a = ap.parse_args()
     old = json.load(open(os.path.join(a.mod, "manifest.json"), encoding="utf-8"))
     placeholders = {k: set(v) for k, v in old.get("engine_functions", {}).items()}
+    charged_uniques = {}   # uniqueitems key -> the Darkening skills its charges name
     d2keys = {}
     if a.d2_keys:
         for t, (col, keys) in json.load(open(a.d2_keys, encoding="utf-8")).items():
@@ -702,7 +710,29 @@ def main():
             if table in ("magicprefix", "magicsuffix"):
                 nth[row[ki].lower()] = nth.get(row[ki].lower(), 0) + 1
                 own = (row[ki], nth[row[ki].lower()])
+            if table == "uniqueitems":
+                # Diablo's "+n to all spell levels" is the Darkening's spell-levels property (Iblis-Engine 0321), and a
+                # charged skill named by its Darkening skill resolves through Diablo II's skills linker once that
+                # skill is packed: the rows naming a skill that isn't are taken out after the spells (below)
+                for n in range(1, 13):
+                    pc, qc = "prop%d" % n, "par%d" % n
+                    if pc not in head or qc not in head:
+                        continue
+                    if row[head.index(qc)] == "darkening:spellbook" and row[head.index(pc)] == "skilltab":
+                        lo, hi = int(row[head.index("min%d" % n)]), int(row[head.index("max%d" % n)])
+                        row[head.index(pc)] = "darkening:spell-levels" if lo >= 0 else "darkening:spell-levels-down"
+                        if lo < 0:   # Iblis-Engine 0328's own stat, as a count of levels
+                            row[head.index("min%d" % n)], row[head.index("max%d" % n)] = str(-hi), str(-lo)
+                        row[head.index(qc)] = ""
+                    elif row[head.index(pc)] == "charged" and row[head.index(qc)].startswith("darkening:"):
+                        charged_uniques.setdefault(row[ki], []).append(row[head.index(qc)])
+                        row[head.index(qc)] = "\x00" + row[head.index(qc)]   # not a placeholder: checked below
             held = [head[i] for i, v in enumerate(row) if v in placeholders.get("%s.%s" % (table, head[i]), ())]
+            if table == "uniqueitems":
+                for n in range(1, 13):
+                    qc = "par%d" % n
+                    if qc in head and row[head.index(qc)].startswith("\x00"):
+                        row[head.index(qc)] = row[head.index(qc)][1:]
             if held:
                 deferred.append("%s\t%s\twaits on the engine's %s" % (
                     table, row[ki], ", ".join("%s (%s)" % (c, row[head.index(c)]) for c in held)))
@@ -879,6 +909,21 @@ def main():
             ps_mod, monster_pack.missile_pack, art_root, a.out, d2t["skills"], d2t["missiles"], mtable, mreport, d2t["states"])
         if sth:
             write(os.path.join(a.out, "patches", "base", "states.patch.txt"), sth, str_)
+        # the uniques with a charged Darkening skill (above): out when the skill isn't packed in this layer
+        packed = {r[skh.index("skill")] for r in skr}
+        up = os.path.join(a.out, "patches", "base", "uniqueitems.patch.txt")
+        if charged_uniques and os.path.exists(up):
+            uh, urows = read(up)
+            kept = []
+            for r in urows:
+                missing = [sk for sk in charged_uniques.get(r[0], []) if sk not in packed]
+                if missing:
+                    deferred.append("uniqueitems\t%s\tits charges' skill isn't packed: %s" % (r[0], ", ".join(missing)))
+                else:
+                    kept.append(r)
+            write(up, uh, kept)
+            report.append("uniqueitems\t%d with charges of a Darkening spell, %d of them out (spell not packed)" % (
+                len(charged_uniques), len(urows) - len(kept)))
         # the Darkening's own item stats, which Iblis-Engine 0321 reads by name, and the properties that give them
         ish = read_text(d2t["itemstatcost"])[0]
         write(os.path.join(a.out, "patches", "base", "itemstatcost.patch.txt"), ish,
