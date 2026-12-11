@@ -451,7 +451,91 @@ int DarkeningOpenPentagram(unsigned int nSeed, int aSquares[][4], int nMax)
 	return PentagramSquares(aSquares, nMax, &nDownX, &nDownY);
 }
 
+/* Warp (Hellfire's AddWarp) needs each level's stairs and where the level lies: kept per engine level id as each is
+ * made (its exits, the first of each kind) and as the player's events name its corner. Function statics, as above. */
+struct WarpExit {
+	int nExit, nX, nY;
+};
+static std::map<int, std::vector<WarpExit> > &WarpExits()
+{
+	static std::map<int, std::vector<WarpExit> > tExits;
+	return tExits;
+}
+static std::map<int, std::pair<int, int> > &LevelOrigins()
+{
+	static std::map<int, std::pair<int, int> > tOrigins;
+	return tOrigins;
+}
+static std::map<int, int> &WarpLevels()
+{
+	static std::map<int, int> tLevels;
+	return tLevels;
+}
+extern "C" void DarkeningNoteOrigin(int nLevelId, int nOriginX, int nOriginY)
+{
+	LevelOrigins()[nLevelId] = std::make_pair(nOriginX, nOriginY);
+}
+/* AddWarp: the stairs nearest the caster (in squares), and the square beside them the spell lands on, by the level's
+ * type and the stairs' kind; 0 when the level's stairs or corner aren't known */
+extern "C" int DarkeningWarpTarget(int nLevelId, int nX, int nY, int *pnX, int *pnY)
+{
+	std::map<int, std::vector<WarpExit> >::iterator it = WarpExits().find(nLevelId);
+	std::map<int, std::pair<int, int> >::iterator o = LevelOrigins().find(nLevelId);
+	if (it == WarpExits().end() || o == LevelOrigins().end() || it->second.empty())
+		return 0;
+	const int nLevel = WarpLevels()[nLevelId];
+	const int sx = (nX - o->second.first) / 2, sy = (nY - o->second.second) / 2;
+	int nBest = -1, nBestX = 0, nBestY = 0;
+	for (size_t i = 0; i < it->second.size(); i++) {
+		const WarpExit &e = it->second[i];
+		const bool bUp = e.nExit != 1;   /* WM_DIABPREVLVL, WM_DIABTWARPUP; 1 is WM_DIABNEXTLVL */
+		int dx, dy;
+		if (IsSetLevel(nLevel)) {
+			dx = 1; dy = 1;   /* the portal */
+		} else if (nLevel <= 4) {
+			dx = bUp ? 1 : 0; dy = bUp ? 2 : 1;
+		} else if (nLevel <= 8) {
+			dx = bUp ? 1 : 0; dy = 1;
+		} else if (nLevel <= 12) {
+			dx = bUp ? 0 : 1; dy = bUp ? 1 : 0;
+		} else if (nLevel <= 16) {
+			dx = 1; dy = 0;
+		} else if (nLevel <= 20) {
+			dx = bUp ? 0 : 1; dy = bUp ? 1 : 0;
+		} else {
+			dx = bUp ? 1 : 0; dy = 1;
+		}
+		const int tx = e.nX + dx, ty = e.nY + dy;
+		const int d = (sx - tx) * (sx - tx) + (sy - ty) * (sy - ty);
+		if (nBest < 0 || d < nBest) {
+			nBest = d;
+			nBestX = tx;
+			nBestY = ty;
+		}
+	}
+	/* the square's middle sub-tile: the stairs take a player one sub-tile from their own (Iblis-Engine 0134), so the
+	 * square's first could be in their reach */
+	*pnX = o->second.first + 2 * nBestX + 1;
+	*pnY = o->second.second + 2 * nBestY + 1;
+	return 1;
+}
+static int DungeonMake(IblisLevelRequest *pRequest);
 static int Dungeon(IblisLevelRequest *pRequest)
+{
+	const int nResult = DungeonMake(pRequest);
+	if (nResult) {
+		std::vector<WarpExit> &tExits = WarpExits()[pRequest->nLevelId];
+		tExits.clear();
+		for (int i = 0; i < pRequest->nExits && i < IBLIS_LEVEL_EXITS; i++) {
+			WarpExit e = { pRequest->aExits[i].nExit, pRequest->aExits[i].nX, pRequest->aExits[i].nY };
+			if (e.nExit <= 2)
+				tExits.push_back(e);
+		}
+		WarpLevels()[pRequest->nLevelId] = ParamLevel(pRequest->szParam);
+	}
+	return nResult;
+}
+static int DungeonMake(IblisLevelRequest *pRequest)
 {
 	gtAi.nLevelId = -1;
 	const char *szParam = pRequest->szParam;

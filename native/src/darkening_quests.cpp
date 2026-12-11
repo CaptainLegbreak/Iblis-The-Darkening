@@ -645,8 +645,11 @@ void StoreMenu(const IblisQuestEvent *pEvent)
 	}
 }
 
+extern "C" void DarkeningNoteOrigin(int nLevelId, int nOriginX, int nOriginY);   /* darkening_native.cpp: for Warp */
 void QuestEvent(const IblisQuestEvent *pEvent)
 {
+	if (pEvent->nLevelId > 0)
+		DarkeningNoteOrigin(pEvent->nLevelId, pEvent->nOriginX, pEvent->nOriginY);
 	if (pEvent->nSize < (int)(offsetof(IblisQuestEvent, nPlayerLevel) + sizeof(int)))
 		return;
 	if (pEvent->nEvent == IBLIS_QUEST_ENTER && pEvent->nPlayerId) {
