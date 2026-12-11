@@ -1689,7 +1689,7 @@ static int SetupDrop(IblisMonsterDrop *pDrop, int idx, int lvl, int uper, BOOL b
 		static char szSkill[64];   // the drop is read before the next one is asked
 		snprintf(szSkill, sizeof(szSkill), "darkening:%s", spelldata[bs].sNameText);
 		pDrop->szChargedSkill = szSkill;
-		pDrop->nChargedLevel = 1;   // Diablo casts a staff's spell at the player's own level in it; Diablo II's charges need one
+		pDrop->nChargedLevel = 1;   // Diablo II's charges need one; the Diablo classes cast it at their own level (Iblis-Engine 0325)
 		pDrop->nCharges = minc + random_(19, maxc);
 		pDrop->nQuality = IBLIS_QUALITY_MAGIC;
 		if (random_(15, 10) == 0 || bGood) {   /* GetStaffPower: a prefix now and then */

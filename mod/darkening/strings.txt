@@ -335,6 +335,7 @@ Howlingire the Shade	Howlingire the Shade	tables/monstats.tsv NameStr
 Hydra's	Hydra's	tables/magicprefix.tsv Name
 Hyena's	Hyena's	tables/magicprefix.tsv Name
 I have something for sale,	I have something for sale,	tables/towners.tsv menu
+IblisChargedNameJoin	 of 	Iblis-Engine 0325: a staff named after its spell, as Diablo's ("Short Staff of Firebolt")
 Ice Shank	Ice Shank	tables/uniqueitems.tsv index
 Identify an item	Identify an item	tables/towners.tsv menu
 Illusion Weaver	Illusion Weaver	tables/monstats.tsv NameStr
