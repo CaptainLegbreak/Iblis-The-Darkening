@@ -1041,6 +1041,47 @@ static int BlowDamage(IblisHitChance *pHit)
 		pHit->nChance = 0;
 		return 1;
 	}
+	if (pHit->nDamagePhase == 2) {
+		/* Diablo's own base damage (CalcPlrItemVals, PlrHitMonst): his weapons' damage rolled, the items' percent on
+		 * it, their flat damage, then his class's bonus from level and attributes, whole points. With no weapon, 1
+		 * (to 3 with a shield; the Monk at least level / 2 to level). Diablo II's flat damage is its own min and max
+		 * stats: the middle of what they add to the weapons is Diablo's one number. */
+		if (pHit->nSize < (int)(offsetof(IblisHitChance, nDamagePercent) + sizeof(int)))
+			return 0;
+		const int nKinds = pHit->nWeaponKinds;
+		int mind = pHit->nWeaponMin, maxd = pHit->nWeaponMax, flat = 0;
+		if (mind == 0 && maxd == 0) {
+			mind = maxd = 1;
+			if (nKinds & 16)
+				maxd = 3;
+			if (nClass == 4) {
+				if (mind < pHit->nAttackerLevel >> 1)
+					mind = pHit->nAttackerLevel >> 1;
+				if (maxd < pHit->nAttackerLevel)
+					maxd = pHit->nAttackerLevel;
+			}
+		} else {
+			flat = (pHit->nDamageMin - pHit->nWeaponMin + pHit->nDamageMax - pHit->nWeaponMax) / 2;
+			if (flat < 0)
+				flat = 0;
+		}
+		const int lvl = pHit->nAttackerLevel, str = pHit->nAttackerStrength, dex = pHit->nAttackerDexterity;
+		int dmod;
+		if (nClass == 2)   /* the Rogue */
+			dmod = lvl * (str + dex) / 200;
+		else if (nClass == 4)   /* the Monk: a staff or bare hands, or another weapon */
+			dmod = lvl * (str + dex) / ((nKinds & 8) && !(nKinds & 4) ? 300 : 150);
+		else
+			dmod = lvl * str / 100;
+		unsigned int nSeed = pHit->nRollSeed;
+		int dam = D1Random(nSeed, maxd - mind + 1) + mind;
+		dam += dam * pHit->nDamagePercent / 100;
+		dam += flat;
+		dam += dmod;
+		pHit->nPhysDamage = (dam > 0 ? dam : 0) << 8;
+		pHit->nChance = 1;
+		return 1;
+	}
 	unsigned int nSeed = pHit->nRollSeed;
 	int dam = pHit->nPhysDamage;
 	if (nClass == 1 && D1Random(nSeed, 100) < pHit->nAttackerLevel)
