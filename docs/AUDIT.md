@@ -184,12 +184,15 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
 
 ### 3.3 Items
 
-- **Unique items:** 18 of Diablo's 90 aren't in the pack; their powers wait on the engine (`deferred.txt`). The
-  Empyrean Band is in since 2026-12-10 (half missile damage, below):
-  - the Rift Bow, Gryphon's Claw, the Grandfather, Bloodslayer, Aguinara's Hatchet, Crackrust, Dreamflange,
-    Gleamsong;
-  - Thundercall, the Protector, Naj's Puzzler, Mindcry, Rod of Onan, Helm of Spirits, Thinking Cap,
-    Gotterdamerung, Naj's Light Plate, Constricting Ring.
+- **Unique items:** 12 of devilution's 111 (Diablo's and Hellfire's) aren't in the pack; their powers wait on the
+  engine (`deferred.txt`): the Rift Bow, the Grandfather, Rod of Onan (Golem's charges: the spell isn't packed),
+  Gotterdamerung, the Constricting Ring; Hellfire's Gnat Sting, Armor of Gloom, Shirotachi, Bone Chain Armor, Demon
+  Plate Armor, Acolyte's Amulet, Gladiator's Ring. In since 2026-12-11 (`tools/engine_pack.py`): the ones with "+n to all spell
+  levels" (Aguinara's Hatchet, Dreamflange, Mindcry, Thinking Cap, Naj's Light Plate: the Darkening's spell-levels
+  property, Iblis-Engine 0321) or "-n" (Bloodslayer, Crackrust, Bovine Plate: `item_classlessskillsdown`, 0328), and
+  the ones with charges of a packed spell (Gleamsong, Thundercall, the Protector, Naj's Puzzler, Mindcry), named in
+  uniqueitems.txt by the skill, which Diablo II's linker resolves. The Empyrean Band is in since 2026-12-10 (half
+  missile damage, below).
 - **Affixes:** all of Diablo's are in the pack since 2026-12-10. Angel's and Arch-Angel's give the Darkening's
   `item_classlessskills` (Iblis-Engine 0321): one or two levels more to every Diablo spell, which no class owns.
   "Of thieves" (and the Empyrean Band) give `item_halfmissiledamage` (0321): half of every missile's damage, as
