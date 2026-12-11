@@ -210,10 +210,11 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
   - the Sorcerer's starting Short Staff of Mana has no charges (Hellfire: 18 charges of Mana, `CreatePlrItems` and
     `InitializeItem`). Giving them on her first game was tried (2026-12-11) and dropped: Diablo II keeps no stats on a
     normal item in the save, so the charges were gone at the next game; it needs the engine;
-  - a staff whose spell has no skill row yet drops with no charges: Town Portal, Golem, Telekinesis, Warp, Reflect and
+  - a staff whose spell has no skill row yet drops with no charges: Golem, Telekinesis, Warp, Reflect and
     Berserk (held for their native behaviours, deferred.txt). Mana and the Magi have rows
     since 2026-12-11 (`ManaSpell` and `Magi` in native/src/darkening_spells.cpp, Hellfire's `AddMana` and `AddMagi`),
-    packed last so every other skill keeps its row number;
+    packed last so every other skill keeps its row number; Town Portal too (`TownPortal`, Iblis-Engine 0327's
+    `SkillTownPortal`: Diablo II's scroll portal and its art, not Diablo's);
   - fixed 2026-12-11 (Iblis-Engine 0325): a staff is named after its spell ("Plentiful Long Staff of Firebolt"), and
     the four Diablo classes cast its spell at their own level in it with their items' bonus (at least 1, where Diablo
     casts at level 0 a spell the player hasn't learned).

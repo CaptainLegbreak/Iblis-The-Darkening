@@ -148,11 +148,13 @@ NATIVE = {"Healing": "Frozen Armor", "Heal Other": "Teleport", "Teleport": "Tele
           "Search": "Frozen Armor", "Search Spell": "Frozen Armor",
           # Hellfire's staff spells on the caster: mana back (the Sorcerer's starting staff), all of it
           "Mana": "Frozen Armor", "the Magi": "Frozen Armor",
+          # Town Portal: the scroll's portal, opened by the caster (Iblis-Engine 0327)
+          "Town Portal": "Frozen Armor",
           # Diablo's jet and rolling wave of fire (not Diablo II's channelled Inferno or standing Fire Wall): cast at a
           # point as Fire Bolt is, laying their flames (EXTRA_MISSILES)
           "Inferno": "Fire Bolt", "Flame Wave": "Fire Bolt"}
 # skills added after characters were played, kept last in this order (below)
-LATE = ["darkening:Mana", "darkening:the Magi"]
+LATE = ["darkening:Mana", "darkening:the Magi", "darkening:Town Portal"]
 # native spells Diablo lets the player cast in town (d1TownSpell)
 NATIVE_IN_TOWN = {"Item Repair", "Staff Recharge"}
 # the Darkening's own states (states.txt rows after 1.14d's 185): Blood Boil's strength and its fatigue, drawn with
