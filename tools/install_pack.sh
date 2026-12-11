@@ -2,7 +2,7 @@
 # Rebuild the Darkening's pack for Iblis Engine (tools/engine_pack.py) and install it into a game folder's
 # Mods/iblis-darkening. FULL=1 installs the whole pack (the first time, or after the art changed); otherwise the art
 # already there is kept. Each run replaces the tables, strings, manifest, the converted
-# art the pack makes (missiles, monsters, UI) and the native libraries. Nothing here is committed: the inputs are the
+# art the pack makes (missiles, monsters, objects, UI) and the native libraries. Nothing here is committed: the inputs are the
 # player's own files (docs/HANDOFF.md, "What you need from the owner's PC").
 #
 #   ART=out/pack/darkening D2PAL=<act1 pal.dat> GAME=<Diablo II folder> tools/install_pack.sh
@@ -25,7 +25,7 @@ if [ -n "$FULL" ]; then
     mkdir -p "$M"
     cp -a "$OUT/." "$M/"
 fi
-for d in animdata patches strings data/darkening data/global/excel data/global/items data/global/missiles data/global/monsters data/global/sfx data/global/ui; do
+for d in animdata patches strings data/darkening data/global/excel data/global/items data/global/missiles data/global/monsters data/global/objects data/global/sfx data/global/ui; do
     mkdir -p "$M/$d"
     cp -a "$OUT/$d/." "$M/$d/"
 done

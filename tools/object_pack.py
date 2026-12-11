@@ -80,6 +80,7 @@ def main(art, out, d2_objects, d2_objtype, rows_head, rows, extra_head, extra, d
         out_rows.append([ph[c] for c in rows_head])
         types.append(["dummy", "NU0"])
     by_art = {}
+    variants = []
     for r in rows:
         row = dict(zip(rows_head, r))
         e = by_name.get(row["Name"], {})
@@ -131,6 +132,39 @@ def main(art, out, d2_objects, d2_objtype, rows_head, rows, extra_head, extra, d
             row["OperateFn"] = "0"
         out_rows.append([row[c] for c in rows_head])
         types.append([row["description - not loaded"] or row["Name"], tk])
+        # Hellfire's Crypt and Hive draw some objects with their own art: rows of their own, made after every other row
+        # (below) so the others keep their places and art tokens
+        if tk != "NU0" and (e.get("d1ArtCrypt") or e.get("d1ArtHive")):
+            variants.append((dict(row), e))
+    # Hellfire's Crypt and Hive draw some objects with their own art (objects.cpp InitObjectGFX: ObjCryptLoadList,
+    # ObjHiveLoadList; a crypt's door, lever, sarcophagus and candles, the Hive's pods, the Crypt's urns): a row of its
+    # own each, "<Name>_crypt" and "<Name>_hive", in the level's palette, after all the others;
+    # native/src/darkening_native.cpp ObjectRowAt picks it by the dungeon level
+    for row, e in variants:
+        for suffix, col, pal_path in (("_crypt", "d1ArtCrypt", os.path.join(art, "levels", "l5", "l5base.pal")),
+                                      ("_hive", "d1ArtHive", os.path.join(art, "levels", "l6", "l6base.pal"))):
+            name = (e.get(col) or "").lower()
+            vsrc = os.path.join(art, "objects", name + ".dc6")
+            if not name or not os.path.exists(vsrc):
+                continue
+            key = (name, e.get("d1Frame", ""), row.get("OperateFn", ""), suffix)
+            if key not in by_art:
+                vtk = tokens.pop(0)
+                if pal_path not in tables:
+                    tables[pal_path] = ps.remap_table(pal_path, d2_pal) if d2_pal and os.path.exists(pal_path) else None
+                counts = write_art(vsrc, out, vtk, dict(e, d1Art=e.get(col)), row, tables[pal_path])
+                by_art[key] = (vtk, counts)
+                written += len(counts)
+            vtk, counts = by_art[key]
+            v = dict(row)
+            v["Name"] = row["Name"] + suffix
+            # the patch's key is the row's description: its own, so it doesn't replace the row it copies
+            v["description - not loaded"] = (row["description - not loaded"] or row["Name"]) + suffix
+            v["Token"] = vtk
+            for n, mode in enumerate(("NU", "OP", "ON")):
+                v["FrameCnt%d" % n] = str(counts[mode])
+            out_rows.append([v[c] for c in rows_head])
+            types.append([v["description - not loaded"], vtk])
     dst = os.path.join(out, "data", "global", "excel")
     os.makedirs(dst, exist_ok=True)
     with open(os.path.join(dst, "objtype.txt"), "w", encoding="latin-1", newline="") as f:
