@@ -25,6 +25,8 @@
 #include <map>
 #include <vector>
 #include <algorithm>
+#include <mutex>
+#include <set>
 #include <cstddef>
 
 /* ---- what the generators use from the rest of Devilution's game ---- */
@@ -2132,6 +2134,44 @@ static void ShrineMessage(int nShrine)
 	gpEngine->UserMessage(szKey);
 }
 
+/* the Secluded shrine's map (OperateShrine: every automapview square seen), from the server's thread to the automap's on
+ * the client's: the levels whose whole map is to show, taken by Automap the next time it runs for one. In one process
+ * (a game of one's own) the player who used it sees it; a player of another process in the game would not, nor would
+ * Diablo show it to anyone else. */
+struct RevealLevels {   /* kept inside a function: this library's globals aren't constructed (as AutomapLevels) */
+	std::mutex tLock;
+	std::set<int> aLevels;
+};
+static RevealLevels &Reveal()
+{
+	static RevealLevels t;
+	return t;
+}
+static int gnShrineLevelId;   /* the level of the shrine being used (UseObject) */
+/* darkening.dll draws every level's map, darkening_diablo.dll runs Diablo's levels' objects: a request goes to
+ * darkening.dll's list */
+extern "C" __declspec(dllexport) void DarkeningRevealLevel(int nLevelId)
+{
+	std::lock_guard<std::mutex> tGuard(Reveal().tLock);
+	Reveal().aLevels.insert(nLevelId);
+}
+static void RevealLevel(int nLevelId)
+{
+#ifndef HELLFIRE
+	typedef void (*RevealFn)(int);
+	static RevealFn pfnReveal;
+	if (!pfnReveal) {
+		HMODULE hDarkening = GetModuleHandleA("darkening.dll");
+		pfnReveal = hDarkening ? (RevealFn)GetProcAddress(hDarkening, "DarkeningRevealLevel") : NULL;
+	}
+	if (pfnReveal) {
+		pfnReveal(nLevelId);
+		return;
+	}
+#endif
+	DarkeningRevealLevel(nLevelId);
+}
+
 static int UseShrine(ObjectStruct &o, int nLevel, int nDifficulty, const std::vector<int> &aPieces, std::vector<UsedObject> &aObjects)
 {
 	SetRndSeed(o._oRndSeed);
@@ -2282,6 +2322,10 @@ static int UseShrine(ObjectStruct &o, int nLevel, int nDifficulty, const std::ve
 		const int nMax = ItemStat(t, STAT_D2_MAXDUR) - 20, nDur = ItemStat(t, STAT_D2_DUR) - 20;
 		ItemSetStat(t, STAT_D2_MAXDUR, nMax <= 0 ? 1 : nMax);
 		ItemSetStat(t, STAT_D2_DUR, nDur <= 0 ? 1 : nDur);
+		return 1;
+	}
+	case SHRINE_SECLUDED: {   /* the whole level's map */
+		RevealLevel(gnShrineLevelId);
 		return 1;
 	}
 	case SHRINE_GLOOMY:   /* armor +2 defense, weapons -1 most damage */
@@ -2601,6 +2645,7 @@ static int UseObject(const IblisObjectOperate *pOperate)
 		break;
 	case OBJ_SHRINEL:
 	case OBJ_SHRINER: {
+		gnShrineLevelId = pOperate->nLevelId;
 		if (!UseShrine(o, nDlvl, pOperate->nDifficulty, pLevel->aPieces, pLevel->aObjects)) {
 			pUsed->bUsed = false;
 			snprintf(szLine, sizeof(szLine), "%s at %d,%d: shrine %d waits (AUDIT 2.1)", pOperate->szObject, nX, nY, o._oVar1);
@@ -2664,6 +2709,11 @@ static int UseObject(const IblisObjectOperate *pOperate)
 	}
 	gpEngine->ObjectSetMode(1, 0);
 	SetOffTraps(*pLevel, *pUsed, nDlvl);
+	/* BreakBarrel's exploding barrel: fire, 8 to 16 to each player and 1 to 4 to each monster on the squares around it
+	 * (PlayerMHit, MonsterTrapHit with Fire Bolt's element), and every exploding barrel there breaks too (Iblis-Engine
+	 * 0331's ObjectBurst, within 3 sub-tiles; each runs this again). Diablo rolls to hit, ObjectBurst doesn't. */
+	if (o._otype == OBJ_BARRELEX && gpEngine->nSize >= (int)(offsetof(IblisEngine, ObjectBurst) + sizeof(void *)) && gpEngine->ObjectBurst)
+		gpEngine->ObjectBurst(3, 8, 16, 1, 4, "fire");
 	snprintf(szLine, sizeof(szLine), "%s at %d,%d used as Diablo's (var1 %d, var2 %d, var3 %d)%s", pOperate->szObject, nX, nY,
 	    o._oVar1, o._oVar2, o._oVar3, pUsed->szSkeleton ? ", a skeleton kept" : "");
 	gpEngine->Log(szLine);
@@ -2978,6 +3028,11 @@ static void Automap(const IblisAutomap *pMap)
 			gpEngine->Log(tFatal.szText);
 		}
 		it = AutomapLevels().emplace(nKey, tAm).first;
+	}
+	{   /* a Secluded shrine used in this level: all of it seen (UseShrine) */
+		std::lock_guard<std::mutex> tGuard(Reveal().tLock);
+		if (Reveal().aLevels.erase(pMap->nLevelId))
+			memset(it->second.aView, 1, sizeof(it->second.aView));
 	}
 	AutomapDraw d = { pMap, &it->second, 32, 16, 8, 4, 2 };   /* AutoMapScale 50 */
 	/* the player's square (Diablo's dungeon squares, as the engine's) */
