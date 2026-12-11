@@ -247,7 +247,9 @@ decide (its section 4); its suggested order comes first.
        Inferno (Sorceress Only)") and the staves' and maces' +50% damage to undead. These come from the bases' rows, so
        the drop has them too. (The Short Bow's "Two-Hand Damage: 0 to 1" was fixed 2026-12-11: the bows' damage is in
        the two-hand columns, and the Diablo classes' bows need no arrows, Iblis-Engine 0324.)
-     - The drop's items can still be made ethereal or socketed (Iblis-Engine 0187 does this only for a bought item).
+     - The drop's items could still be made ethereal or socketed (Iblis-Engine 0187 did this only for a bought item).
+       Fixed 2026-12-11: Iblis-Engine 0326 makes a mod's drop as named, and neither it nor a bought item gets a Diablo
+       II staff skill.
      - With the inventory open, a square of scrambled colours shows at the bottom right of the screen, right of the
        control panel's spell button (seen with and without a bought item).
      - A staff whose spell's skill waits on the engine would come without its charges (none seen in Adria's stock).

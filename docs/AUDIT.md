@@ -199,10 +199,10 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
   Diablo II's -100 % maximum mana (Diablo: no mana at all). Five more have rows but no power yet (Jester's,
   Doppelganger's, "of devastation", "of decay", "of peril").
 - **Diablo II extras on Diablo's bases** (seen 2026-12-09):
-  - every staff gets a Diablo II staff skill;
+  - every staff got a Diablo II staff skill (gone 2026-12-11 for the drop's and the stores' items, Iblis-Engine 0326);
   - staves and maces get +50 % against undead (for Diablo II's classes; the Diablo classes get Diablo's weapon kinds
     since 2026-12-10, so the Diablo I sword and mace automagic rows, which waited on the engine, are gone);
-  - dropped items can be ethereal or socketed.
+  - dropped items could be ethereal or socketed (gone 2026-12-11, Iblis-Engine 0326; bought ones since 0187).
 - **Staves:**
   - there is no Magic requirement;
   - the charges' price isn't Diablo's;
