@@ -171,7 +171,8 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
 
 ### 3.2 Objects
 
-- **Shrines:** 21 of Diablo's 26 are done. Secluded (the map) and Eldritch (potions to Rejuvenation) remain, as do
+- **Shrines:** 22 of Diablo's 26 are done; Secluded since 2026-12-11 (the level's whole map, drawn by darkening.dll's
+  automap; a player of another process in the game wouldn't see it). Eldritch (potions to Rejuvenation) remains, as do
   Hellfire's eight (Oily, Glowing, Mendicant, Sparkling, Town, Shimmering, Solar, Murphy's). A shrine's message ("You
   feel more agile...") shows over the player's head since 2026-12-11 (Iblis-Engine 0329's `UserMessage`, `ShrineMessage`
   in native/src/darkening_native.cpp); Diablo shows it in the middle of the screen.
@@ -191,7 +192,10 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
   - the traps' missiles hurt players only (Diablo's hurt monsters in their way too), and always hit (no armour roll);
   - Hellfire's potion and mana thieves (a trapped chest's _oVar4 4 and 5) don't fire yet;
   - Trap Disarm and the Rogue's sight of traps don't know Diablo's traps yet (they read Diablo II's).
-- **Not built:** the exploding barrel's fire, the crypt's doors, and a door closing again.
+- **The exploding barrel** (2026-12-11, Iblis-Engine 0331's `ObjectBurst`): fire, 8 to 16 to each player and 1 to 4 to
+  each monster within 3 sub-tiles (BreakBarrel's squares around it), and the exploding barrels there break too. Diablo
+  rolls each hit (PlayerMHit, MonsterTrapHit); here every one lands.
+- **Not built:** the crypt's doors, and a door closing again.
 - **The floor braziers' flames** float about two squares above the bowl.
 
 ### 3.3 Items
