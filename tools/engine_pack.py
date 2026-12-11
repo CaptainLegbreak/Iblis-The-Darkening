@@ -398,6 +398,28 @@ def read_first(archs, name):
     raise KeyError(name)
 
 
+# the Darkening's item stats (itemstatcost.txt rows after 1.14d's 358), each read by the engine by its name:
+# item_classlessskills (Iblis-Engine 0321), levels more to every skill of no class: Diablo's spells (Angel's and
+# Arch-Angel's, SPLLVLADD); item_halfmissiledamage (0321), half a missile's damage (Diablo's "of thieves" and the
+# Empyrean Band, ABSHALFTRAP, as Hellfire has it: every missile, not only a trap's). Row 360 is D2R's
+# skill_missile_damage_scale, which the engine reads by number (0196): it is kept here, unused, so 361 is free.
+ITEM_STATS = [
+    {"Stat": "item_classlessskills", "ID": "359", "Signed": "1", "Send Bits": "8", "fCallback": "1",
+     "1.09-Save Bits": "3", "1.09-Save Add": "0", "Save Bits": "3", "Save Add": "0", "descpriority": "157",
+     "descfunc": "1", "descval": "1", "descstrpos": "darkening_spelllevels", "descstrneg": "darkening_spelllevels",
+     "*eol": "0"},
+    {"Stat": "skill_missile_damage_scale", "ID": "360", "Signed": "1", "Send Bits": "16", "*eol": "0"},
+    {"Stat": "item_halfmissiledamage", "ID": "361", "Send Bits": "2", "1.09-Save Bits": "1", "1.09-Save Add": "0",
+     "Save Bits": "1", "Save Add": "0", "descpriority": "19", "descfunc": "3", "descval": "0",
+     "descstrpos": "darkening_halftrap", "descstrneg": "darkening_halftrap", "*eol": "0"},
+]
+PROPERTIES = [
+    {"code": "darkening:spell-levels", "*done": "1", "func1": "1", "stat1": "item_classlessskills", "*eol": "0"},
+    {"code": "darkening:half-trap-damage", "*done": "1", "func1": "1", "stat1": "item_halfmissiledamage", "*eol": "0"},
+]
+# Diablo's words for them (Hellfire's item text: "spells are increased N levels", "absorbs half of trap damage")
+STAT_STRINGS = {"darkening_spelllevels": "to Spell Levels", "darkening_halftrap": "Absorbs Half of Trap Damage"}
+
 # Diablo II's tables whose keys the Darkening's rows must not reuse, and their key column
 D2_KEY_COLUMNS = {"playerclass": "Player Class", "charstats": "class", "weapons": "code", "armor": "code",
                   "misc": "code", "magicprefix": "Name", "magicsuffix": "Name", "automagic": "Name",
@@ -821,7 +843,7 @@ def main():
         import player_sprites as ps_mod
         from mpq import MPQ
         arch = MPQ(os.path.join(a.d2_data, "Patch_D2.mpq"))
-        d2t = {t: arch.read("data\\global\\excel\\%s.txt" % t).decode("latin-1") for t in ("monstats", "monstats2", "missiles", "skills", "states", "itemtypes")}
+        d2t = {t: arch.read("data\\global\\excel\\%s.txt" % t).decode("latin-1") for t in ("monstats", "monstats2", "missiles", "skills", "states", "itemtypes", "itemstatcost", "properties")}
         d2_itemtypes = d2t["itemtypes"]
         if a.layer == "base":
             voice_rows(a.out, read_first([MPQ(os.path.join(a.d2_data, n)) for n in ("Patch_D2.mpq", "d2exp.mpq", "d2data.mpq")],
@@ -855,6 +877,14 @@ def main():
             ps_mod, monster_pack.missile_pack, art_root, a.out, d2t["skills"], d2t["missiles"], mtable, mreport, d2t["states"])
         if sth:
             write(os.path.join(a.out, "patches", "base", "states.patch.txt"), sth, str_)
+        # the Darkening's own item stats, which Iblis-Engine 0321 reads by name, and the properties that give them
+        ish = read_text(d2t["itemstatcost"])[0]
+        write(os.path.join(a.out, "patches", "base", "itemstatcost.patch.txt"), ish,
+              [[st.get(c, "") for c in ish] for st in ITEM_STATS])
+        prh = read_text(d2t["properties"])[0]
+        write(os.path.join(a.out, "patches", "base", "properties.patch.txt"), prh,
+              [[pr.get(c, "") for c in prh] for pr in PROPERTIES])
+        strings.update(STAT_STRINGS)
         if a.layer == "base":
             # Diablo's way: a spell is no class's own and sits on no skill page; any of the four learns it from a
             # book (the book.use behaviour, native/src/darkening_items.cpp)

@@ -76,8 +76,8 @@ Drake's	100	1	1	21		0				2	1013	mana		41	50											ring	amul	staf
 Dragon's	100	1	1	27		0				2	1013	mana		51	60											ring	amul	staf												
 Wyrm's	100	1	1	35		0				2	1013	mana		61	80											staf														
 Hydra's	100	1	1	60		0				2	1013	mana		81	100											staf														
-Angel's	100	1	1	15		0				1	1014	skilltab	darkening:spellbook	1	1											staf														
-Arch-Angel's	100	1	1	25		0				1	1014	skilltab	darkening:spellbook	2	2											staf														
+Angel's	100	1	1	15		0				1	1014	darkening:spell-levels		1	1											staf														
+Arch-Angel's	100	1	1	25		0				1	1014	darkening:spell-levels		2	2											staf														
 Plentiful	100	1	1	4		0				1	1015															staf														
 Bountiful	100	1	1	9		0				1	1015															staf														
 Flaming	100	1	1	7		0				4	1016	dmg-fire		1	10											staf	mele													

@@ -176,13 +176,17 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
 
 ### 3.3 Items
 
-- **Unique items:** 19 of Diablo's 90 aren't in the pack; their powers wait on the engine (`deferred.txt`):
-  - Empyrean Band, the Rift Bow, Gryphon's Claw, the Grandfather, Bloodslayer, Aguinara's Hatchet, Crackrust,
-    Dreamflange, Gleamsong;
+- **Unique items:** 18 of Diablo's 90 aren't in the pack; their powers wait on the engine (`deferred.txt`). The
+  Empyrean Band is in since 2026-12-10 (half missile damage, below):
+  - the Rift Bow, Gryphon's Claw, the Grandfather, Bloodslayer, Aguinara's Hatchet, Crackrust, Dreamflange,
+    Gleamsong;
   - Thundercall, the Protector, Naj's Puzzler, Mindcry, Rod of Onan, Helm of Spirits, Thinking Cap,
     Gotterdamerung, Naj's Light Plate, Constricting Ring.
-- **Affixes:** three of Diablo's aren't in the pack (Angel's, Arch-Angel's: spell levels; "of thieves": half damage
-  from traps). Since 2026-12-10 Plentiful and Bountiful are (no power of their own: the staff's charges are doubled
+- **Affixes:** all of Diablo's are in the pack since 2026-12-10. Angel's and Arch-Angel's give the Darkening's
+  `item_classlessskills` (Iblis-Engine 0321): one or two levels more to every Diablo spell, which no class owns.
+  "Of thieves" (and the Empyrean Band) give `item_halfmissiledamage` (0321): half of every missile's damage, as
+  Hellfire has it (Diablo 1.09 halves only a trap's; Hellfire 1.01 dropped that check, so every missile: best
+  judgement, 2026-12-10, as the pack follows Hellfire). Plentiful and Bountiful are (no power of their own: the staff's charges are doubled
   or tripled when it is made, `Drop` and Diablo's own store code, as `SaveItemPower` does), and "of corruption" is
   Diablo II's -100 % maximum mana (Diablo: no mana at all). Five more have rows but no power yet (Jester's,
   Doppelganger's, "of devastation", "of decay", "of peril").

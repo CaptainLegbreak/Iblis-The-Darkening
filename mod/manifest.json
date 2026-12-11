@@ -127,15 +127,11 @@
   "magicprefix.mod1code": [
    "darkening:jesters"
   ],
-  "magicprefix.mod1param": [
-   "darkening:spellbook"
-  ],
   "magicprefix.mod3code": [
    "darkening:doppelganger"
   ],
   "magicsuffix.mod1code": [
    "darkening:devastation",
-   "darkening:half-trap-damage",
    "darkening:peril"
   ],
   "magicsuffix.mod2code": [
@@ -746,7 +742,6 @@
    "darkening:zero-resistances"
   ],
   "uniqueitems.prop4": [
-   "darkening:half-trap-damage",
    "darkening:zero-resistances"
   ]
  },
