@@ -953,8 +953,11 @@ static int PlaceMonsters(IblisPopulateRequest *pRequest)
 			tSpawn.szMonster = szRow;
 			tSpawn.nX = tObject._ox;
 			tSpawn.nY = tObject._oy;
-			if (ot == OBJ_LAZSTAND || ot == OBJ_SWITCHSKL) {   /* a quest's piece, for -modlog (a switch with its group) */
+			if (ot == OBJ_LAZSTAND || ot == OBJ_SWITCHSKL || ot == OBJ_BLINDBOOK) {   /* a quest's piece, for -modlog (a switch with its group) */
 				char szObject[120];
+				if (ot == OBJ_BLINDBOOK)
+					snprintf(szObject, sizeof(szObject), "  quest object %s at %d,%d, the piece at %d,%d", szRow + 7, tSpawn.nX, tSpawn.nY, setpc_x, setpc_y);
+				else
 				snprintf(szObject, sizeof(szObject), ot == OBJ_SWITCHSKL ? "  quest object %s at %d,%d, group %d" : "  quest object %s at %d,%d",
 				    szRow + 7, tSpawn.nX, tSpawn.nY, tObject._oVar8);
 				gpEngine->Log(szObject);
@@ -1873,6 +1876,7 @@ struct UsedLevel {
 	std::vector<int> aPieces;   // dPiece as the level's doors and levers leave it
 	std::vector<BYTE> aSol;     // the tileset's SOL, by piece
 	std::vector<BYTE> aDungeon, aPreDungeon;   // dungeon and pdungeon, the megatiles a lever's ObjChangeMap reads
+	int nSetX, nSetY;   // setpc_x, setpc_y: the level's quest piece (a book's drop counts from it)
 };
 static std::map<unsigned long long, UsedLevel> &LevelObjects()
 {
@@ -2025,6 +2029,8 @@ static UsedLevel *ObjectsOf(int nLevelId, int nLevel, unsigned int nGameSeed, in
 	tLevel.aPieces.assign(&dPiece[0][0], &dPiece[0][0] + MAXDUNX * MAXDUNY);
 	tLevel.aDungeon.assign(&dungeon[0][0], &dungeon[0][0] + DMAXX * DMAXY);
 	tLevel.aPreDungeon.assign(&pdungeon[0][0], &pdungeon[0][0] + DMAXX * DMAXY);
+	tLevel.nSetX = setpc_x;
+	tLevel.nSetY = setpc_y;
 	char szName[64];
 	DWORD nSol = 0;
 	BYTE *pSol = LoadFileInMem(TilesetFile(nLevel, "SOL", szName, sizeof(szName)), &nSol);
@@ -2585,7 +2591,9 @@ static int UseDoor(UsedLevel &tLevel, UsedObject &tUsed, int nLevel)
  * puts pdungeon's megatiles over its range (_oVar1 to _oVar4: on level 16 the "b" quads DRLG_LoadDiabQuads kept, the
  * ways into Diablo's quarters). Each changed square goes to the engine with its SOL. Returns the squares changed. */
 void OperateLever(int pnum, int i);   // objects.cpp (not in its header)
-static int UseLever(UsedLevel &tLevel, UsedObject &tUsed, int nLevel, int *pnFirstX, int *pnFirstY)
+void OperateBookLever(int pnum, int i);
+static int UseLever(UsedLevel &tLevel, UsedObject &tUsed, int nLevel, int *pnFirstX, int *pnFirstY, void (*pfnOperate)(int, int) = OperateLever,
+    int bSelectable = 0)
 {
 	*pnFirstX = *pnFirstY = -1;
 	char szName[64];
@@ -2619,7 +2627,9 @@ static int UseLever(UsedLevel &tLevel, UsedObject &tUsed, int nLevel, int *pnFir
 	if (oi < 0)
 		return 0;
 	deltaload = FALSE;
-	OperateLever(myplr, oi);
+	setpc_x = tLevel.nSetX;
+	setpc_y = tLevel.nSetY;
+	pfnOperate(myplr, oi);
 	tUsed.tObject = object[oi];
 	tLevel.aDungeon.assign(&dungeon[0][0], &dungeon[0][0] + DMAXX * DMAXY);
 	int nChanged = 0;
@@ -2635,7 +2645,7 @@ static int UseLever(UsedLevel &tLevel, UsedObject &tUsed, int nLevel, int *pnFir
 			if (!nChanged++)
 				*pnFirstX = x, *pnFirstY = y;
 		}
-	gpEngine->ObjectSetMode(2, 0);   // thrown, and it can't be used again
+	gpEngine->ObjectSetMode(2, bSelectable);   // thrown; a book can still be read
 	return nChanged;
 }
 
@@ -2830,6 +2840,18 @@ static int UseObject(const IblisObjectOperate *pOperate)
 	}
 	if (pUsed->bUsed)
 		return 1;
+	if (o._otype == OBJ_BLINDBOOK) {
+		/* OperateBookLever: the halls open (ObjChangeMap over the book's range, pdungeon's Blind1 over Blind2); the quest,
+		 * its text and the Optic Amulet are darkening_quests.cpp's (the object event before this). Once a game: the book
+		 * stays to be read again (its text each time). */
+		int nFirstX, nFirstY;
+		const int nChanged = UseLever(*pLevel, *pUsed, nLevel, &nFirstX, &nFirstY, OperateBookLever, 1);
+		pUsed->bUsed = true;
+		snprintf(szLine, sizeof(szLine), "%s at %d,%d: read, %d squares changed (the first at %d,%d)", pOperate->szObject, o._ox, o._oy,
+		    nChanged, nFirstX, nFirstY);
+		gpEngine->Log(szLine);
+		return 1;
+	}
 	if (o._otype == OBJ_LEVER || o._otype == OBJ_SWITCHSKL) {
 		int nFirstX, nFirstY;
 		const int nChanged = UseLever(*pLevel, *pUsed, nLevel, &nFirstX, &nFirstY);
@@ -3317,6 +3339,33 @@ static void Automap(const IblisAutomap *pMap)
 
 /* for the stores (darkening_stores.cpp): Diablo's item index as the Darkening's base code, and a level's Diablo dungeon
  * level (0 for one this library didn't make) */
+/* the quest piece of a level of the game (setpc_x, setpc_y), for darkening_quests.cpp's drops that count from it; a
+ * "diablo:" level's from darkening_diablo.dll. 0 when the level isn't the Darkening's. */
+extern "C" __declspec(dllexport) int DarkeningSetPiece(int nLevelId, unsigned int nGameSeed, int nDifficulty, int *pnX, int *pnY)
+{
+	const auto itParam = gaLevelParams.find(nLevelId);
+	if (itParam == gaLevelParams.end())
+		return 0;
+	const char *szParam = itParam->second.c_str();
+	if (strncmp(szParam, "diablo:", 7) == 0) {
+#ifdef HELLFIRE
+		typedef int (*SetPieceFn)(int, unsigned int, int, int *, int *);
+		HMODULE hDiablo = GetModuleHandleA("darkening_diablo.dll");
+		SetPieceFn pfn = hDiablo ? (SetPieceFn)GetProcAddress(hDiablo, "DarkeningSetPiece") : NULL;
+		return pfn ? pfn(nLevelId, nGameSeed, nDifficulty, pnX, pnY) : 0;
+#else
+		szParam += 7;
+#endif
+	}
+	const int nLevel = ParamLevel(szParam);
+	UsedLevel *pLevel = ObjectsOf(nLevelId, nLevel, nGameSeed, nDifficulty);
+	if (!pLevel)
+		return 0;
+	*pnX = pLevel->nSetX;
+	*pnY = pLevel->nSetY;
+	return 1;
+}
+
 extern "C" const char *DarkeningItemCode(int nIndex)
 {
 	return ItemCode(nIndex);
@@ -3350,7 +3399,8 @@ extern "C" IBLIS_MOD_EXPORT int IblisModInit(const IblisEngine *pEngine)
 			if (szRow && (strstr(szRow, "door") || strstr(szRow, ":shrine") || strstr(szRow, ":barrel") || strstr(szRow, "chest") || strstr(szRow, ":sarc") || !strcmp(szRow + 17, "skelbook")
 			    || !strcmp(szRow + 17, "bookstand") || !strcmp(szRow + 17, "bookcasel") || !strcmp(szRow + 17, "bookcaser")
 			    || !strcmp(szRow + 17, "decap") || !strcmp(szRow + 17, "armorstand") || !strcmp(szRow + 17, "weaponrack")
-			    || !strcmp(szRow + 17, "lazstand") || !strcmp(szRow + 17, "lever") || !strcmp(szRow + 17, "switchskl"))
+			    || !strcmp(szRow + 17, "lazstand") || !strcmp(szRow + 17, "lever") || !strcmp(szRow + 17, "switchskl")
+			    || !strcmp(szRow + 17, "blindbook"))
 			    && !strstr(szRow, "signchest"))
 			{
 				pEngine->Register("object.operate", szRow + 7, (void *)&UseObject);
