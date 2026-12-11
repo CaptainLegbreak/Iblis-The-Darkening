@@ -158,11 +158,14 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
   - the Magic Rock (2026-12-11): the rock on dungeon level 5's stand (SpawnRock), Griswold asking for it once level 4
     has been seen (TEXT_INFRA5, the quest in the log), taking it in a later talk and leaving the Empyrean Band
     (TEXT_INFRA7), the pickup making the quest active with the player's line once he has been asked.
+  - the Anvil of Fury (2026-12-11): the anvil on dungeon level 10's set piece (SpawnQuestItem at 2 * setpc + 27),
+    Griswold asking for it once level 9 has been seen and the rock's quest asked or done (TEXT_ANVIL5), taking it in a
+    later talk and leaving Griswold's Edge (TEXT_ANVIL7), the pickup as the rock's (PS_WARR89).
   - Every quest is in every game (the owner, 2026-12-02): `InitQuests` no longer leaves out single player's random
     quests (native/CHANGES.md).
-- **Not built (the 15 others):**
+- **Not built (the 14 others):**
   - Poisoned Water, Leoric, Gharbad, Ogden's Sign, Valor, the Chamber of Bone, the Halls of the
-    Blind, Zhar, the Black Mushroom, the Anvil of Fury, the Warlord, Lachdanan;
+    Blind, Zhar, the Black Mushroom, the Warlord, Lachdanan;
   - Hellfire's eight: Farmer, Jersey, Grave Matters, Little Girl, Defiler, Trader, Na-Krul, Cornerstone.
 - **Set levels:** Leoric's tomb, the Chamber of Bone and the Poisoned Water's cave are not places yet.
 - **Differences in what is built:**

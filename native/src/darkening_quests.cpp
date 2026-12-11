@@ -50,7 +50,7 @@ struct Quest {
 	unsigned char bLog;      /* _qlog: in the quest log */
 	unsigned char nVar2;     /* _qvar2 (0 in states written before 2026-12-11, as Diablo starts it) */
 };
-enum { Q_ROCK = 0, Q_DIABLO = 5, Q_BUTCHER = 6, Q_BETRAYER = 15 };   /* Diablo's quest ids (Devilution enums.h quest_id) */
+enum { Q_ROCK = 0, Q_ANVIL = 10, Q_DIABLO = 5, Q_BUTCHER = 6, Q_BETRAYER = 15 };   /* Diablo's quest ids (Devilution enums.h quest_id) */
 struct QuestState {
 	unsigned int nVersion;   /* 3 (2: no nVisited; 1: the town warps alone) */
 	unsigned int nTownWarps; /* Diablo's pTownWarps: 1 Catacombs, 2 Caves, 4 Hell */
@@ -60,7 +60,7 @@ struct QuestState {
 void OpenPentagram(const IblisQuestEvent *pEvent, const QuestState &tState);
 extern "C" int DarkeningDungeonLevelOf(int nLevelId);   /* darkening_native.cpp */
 extern "C" const char *DarkeningItemCode(int nIndex);   /* darkening_native.cpp: Diablo's item index as the base code */
-enum { IDI_INFRARING = 8, IDI_ROCK = 9 };   /* Diablo's _item_indexes (enums.h) */
+enum { IDI_INFRARING = 8, IDI_ROCK = 9, IDI_ANVIL = 16 };   /* Diablo's _item_indexes (enums.h) */
 extern "C" void StoresSetupTown(const IblisQuestEvent *pEvent, int nDeepest);   /* darkening_stores.cpp */
 extern "C" bool StoresBoyHasItem(const IblisQuestEvent *pEvent);   // darkening_stores.cpp
 extern "C" bool StoresMenu(const IblisQuestEvent *pEvent, int nTownMenu, int nMenu, int nRow, void (*pfnBack)(int nSelected));
@@ -181,6 +181,7 @@ struct LogLine {
 };
 const LogLine kLog[] = {
 	{ Q_ROCK, "darkening:ui:quests.global.0", "darkening:text:115", "darkening:bsmith24", 5 },     /* TEXT_INFRA5 */
+	{ Q_ANVIL, "darkening:ui:quests.global.10", "darkening:text:88", "darkening:bsmith21", 5 },   /* TEXT_ANVIL5 */
 	{ Q_BUTCHER, "darkening:ui:quests.global.6", "darkening:text:63", "darkening:wound01", 5 },   /* TEXT_BUTCH9 */
 	{ Q_DIABLO, "darkening:ui:quests.global.5", "darkening:text:25", "darkening:storyt38", 5 },    /* TEXT_VILE3 */
 	{ Q_BETRAYER, "darkening:ui:quests.global.15", "darkening:text:23", "darkening:storyt36", 3 }, /* TEXT_VILE1 */
@@ -326,6 +327,7 @@ struct QuestTalk {
 	const char *szName;    /* questlist's _qlstr, as the log has it */
 };
 const QuestTalk kQuestTalk[] = { { "darkening:q_rock", Q_ROCK, "darkening:ui:quests.global.0" },
+	{ "darkening:q_anvil", Q_ANVIL, "darkening:ui:quests.global.10" },
 	{ "darkening:q_butcher", Q_BUTCHER, "darkening:ui:quests.global.6" },
 	{ "darkening:q_betrayer", Q_BETRAYER, "darkening:ui:quests.global.15" } };
 int QuestTalkText(const char *szType, const char *szQuest)
@@ -573,82 +575,129 @@ bool TownerQuestTalk(const IblisQuestEvent *pEvent, const Store &st)
 	return bShown;
 }
 
-/* TalkToTowner's Griswold, single player (Hellfire 1.01's towners.cpp): once the player has seen dungeon level 4 (his
- * _pLvlVisited, kept in difficulty 0's state) Griswold asks for the Magic Rock (TEXT_INFRA5, the quest active and in the
- * log, var2 1); with the quest asked and the rock in the player's inventory, he takes it, the quest is done and the
- * Empyrean Band lies below him (CreateItem(UITEM_INFRARING, _tx, _ty + 1)), TEXT_INFRA7, in a later talk (_tMsgSaid).
- * Diablo 1.09 checks level 4 alone; DevilutionX also level 5. */
+/* TalkToTowner's Griswold, single player (Diablo 1.09's towners.cpp), at most one message a talk (_tMsgSaid):
+ * - the Magic Rock: once the player has seen dungeon level 4 (his _pLvlVisited, kept in difficulty 0's state) Griswold
+ *   asks for it (TEXT_INFRA5, the quest active and in the log, var2 1); in a later talk, the rock carried, he takes it,
+ *   the quest is done and the Empyrean Band lies below him (CreateItem(UITEM_INFRARING, _tx, _ty + 1)), TEXT_INFRA7.
+ *   DevilutionX also takes level 5 as seen.
+ * - the Anvil of Fury: once level 9 has been seen and the rock's quest is done or asked (rock var2 2, or active with
+ *   var2 1), he asks for the anvil (TEXT_ANVIL5); later, the anvil carried, he takes it and Griswold's Edge lies below
+ *   him (UITEM_GRISWOLD), TEXT_ANVIL7. DevilutionX also takes level 10 as seen. */
+static bool QuestHasItem(const char *szCode)
+{
+	return szCode && gpEngine->nSize >= (int)(offsetof(IblisEngine, QuestPlayerItem) + sizeof(void *)) && gpEngine->QuestPlayerItem
+	    && gpEngine->QuestPlayerItem(szCode, 0) > 0;
+}
+static void SmithReward(const IblisQuestEvent *pEvent, const char *szItem, int nItemLevel, const char *szUnique)
+{
+	IblisMonsterDrop tDrop = {};
+	tDrop.nSize = sizeof(tDrop);
+	tDrop.nDifficulty = pEvent->nDifficulty;
+	tDrop.szItem = szItem;
+	tDrop.nItemLevel = nItemLevel;   /* the quest's level (questlist _qdlvl) */
+	tDrop.nQuality = IBLIS_QUALITY_UNIQUE;
+	tDrop.szUnique = szUnique;
+	const int nX = (pEvent->nX - pEvent->nOriginX) >> 1, nY = (pEvent->nY - pEvent->nOriginY) >> 1;
+	if (!gpEngine->QuestDrop(&tDrop, nX, nY + 1)) {
+		char szLine[120];
+		snprintf(szLine, sizeof(szLine), "quests: %s could not be made", szUnique);
+		gpEngine->Log(szLine);
+	}
+}
 bool SmithQuestTalk(const IblisQuestEvent *pEvent)
 {
 	QuestState tVisit, tState;
 	if (!ReadState(pEvent->nPlayerId, 0, tVisit) || !ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
 		return false;
 	Quest &q = tState.aQuests[Q_ROCK];
-	if (!(tVisit.nVisited & (1u << 4)))
-		return false;
-	bool bShown = false;
-	if (q.nVar2 == 0) {
-		q.nVar2 = 1;
-		q.bLog = 1;
-		if (q.nActive == QUEST_INIT) {
-			q.nActive = QUEST_ACTIVE;
-			q.nVar1 = 1;
+	Quest &qa = tState.aQuests[Q_ANVIL];
+	bool bShown = false;   /* _tMsgSaid */
+	if (tVisit.nVisited & (1u << 4)) {
+		if (q.nVar2 == 0) {
+			q.nVar2 = 1;
+			q.bLog = 1;
+			if (q.nActive == QUEST_INIT) {
+				q.nActive = QUEST_ACTIVE;
+				q.nVar1 = 1;
+			}
+			TextMessage(115);   /* TEXT_INFRA5 */
+			bShown = true;
 		}
-		TextMessage(115);   /* TEXT_INFRA5 */
-		bShown = true;
+		const char *szRock = DarkeningItemCode(IDI_ROCK);
+		if (!bShown && q.nVar2 == 1 && QuestHasItem(szRock)) {
+			q.nActive = QUEST_DONE;
+			q.nVar2 = 2;
+			q.nVar1 = 2;
+			gpEngine->QuestPlayerItem(szRock, 1);   /* RemoveInvItem */
+			SmithReward(pEvent, DarkeningItemCode(IDI_INFRARING), 5, "Empyrean Band");
+			TextMessage(117);   /* TEXT_INFRA7 */
+			bShown = true;
+		}
 	}
-	const char *szRock = DarkeningItemCode(IDI_ROCK);
-	if (!bShown && q.nVar2 == 1 && szRock && gpEngine->nSize >= (int)(offsetof(IblisEngine, QuestPlayerItem) + sizeof(void *)) && gpEngine->QuestPlayerItem
-	    && gpEngine->QuestPlayerItem(szRock, 0) > 0) {
-		q.nActive = QUEST_DONE;
-		q.nVar2 = 2;
-		q.nVar1 = 2;
-		gpEngine->QuestPlayerItem(szRock, 1);   /* RemoveInvItem */
-		IblisMonsterDrop tDrop = {};
-		tDrop.nSize = sizeof(tDrop);
-		tDrop.nDifficulty = pEvent->nDifficulty;
-		tDrop.szItem = DarkeningItemCode(IDI_INFRARING);
-		tDrop.nItemLevel = 5;   /* the quest's level (questlist _qdlvl) */
-		tDrop.nQuality = IBLIS_QUALITY_UNIQUE;
-		tDrop.szUnique = "Empyrean Band";
-		const int nX = (pEvent->nX - pEvent->nOriginX) >> 1, nY = (pEvent->nY - pEvent->nOriginY) >> 1;
-		const int bDropped = gpEngine->QuestDrop(&tDrop, nX, nY + 1);
-		if (!bDropped)
-			gpEngine->Log("quests: the Empyrean Band could not be made");
-		TextMessage(117);   /* TEXT_INFRA7 */
-		bShown = true;
+	if (tVisit.nVisited & (1u << 9)) {
+		if (qa.nActive != QUEST_DONE && qa.nVar2 == 0 && !bShown
+		    && (q.nVar2 == 2 || (q.nActive == QUEST_ACTIVE && q.nVar2 == 1))) {
+			qa.nVar2 = 1;
+			qa.bLog = 1;
+			if (qa.nActive == QUEST_INIT) {
+				qa.nActive = QUEST_ACTIVE;
+				qa.nVar1 = 1;
+			}
+			TextMessage(88);   /* TEXT_ANVIL5 */
+			bShown = true;
+		}
+		const char *szAnvil = DarkeningItemCode(IDI_ANVIL);
+		if (!bShown && qa.nVar2 == 1 && QuestHasItem(szAnvil)) {
+			qa.nActive = QUEST_DONE;
+			qa.nVar2 = 2;
+			qa.nVar1 = 2;
+			gpEngine->QuestPlayerItem(szAnvil, 1);   /* RemoveInvItem */
+			/* the base uniqueitems.txt gives Griswold's Edge (its Elite tier, the Darkening's tiers by Diablo's price) */
+			SmithReward(pEvent, "f1f", 10, "Griswold's Edge");
+			TextMessage(90);   /* TEXT_ANVIL7 */
+			bShown = true;
+		}
 	}
 	if (bShown) {
 		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
 		SendLog(tState);
-		char szLine[160];
-		snprintf(szLine, sizeof(szLine), "quests: %s: the Magic Rock now active %d, var1 %d, var2 %d, log %d", pEvent->szPlayerName, q.nActive,
-		    q.nVar1, q.nVar2, q.bLog);
+		char szLine[200];
+		snprintf(szLine, sizeof(szLine), "quests: %s: the Magic Rock active %d, var1 %d, var2 %d, log %d; the Anvil active %d, var1 %d, var2 %d, log %d",
+		    pEvent->szPlayerName, q.nActive, q.nVar1, q.nVar2, q.bLog, qa.nActive, qa.nVar1, qa.nVar2, qa.bLog);
 		gpEngine->Log(szLine);
 	}
 	return bShown;
 }
 
-/* inv.cpp InvGetItem's quest items, single player: picking up the Magic Rock makes its quest active (not yet in the log)
- * and, once Griswold has asked for it, the player says so (PS_WARR87) */
+/* inv.cpp InvGetItem's quest items, single player: picking up the Magic Rock or the Anvil of Fury makes its quest active
+ * (not yet in the log) and, once Griswold has asked for it, the player says so (PS_WARR87, PS_WARR89) */
 void QuestPickup(const IblisQuestEvent *pEvent)
 {
-	const char *szRock = DarkeningItemCode(IDI_ROCK);
-	if (!szRock || !pEvent->szItem || _stricmp(pEvent->szItem, szRock))
+	const char *szRock = DarkeningItemCode(IDI_ROCK), *szAnvil = DarkeningItemCode(IDI_ANVIL);
+	int nQuest, nLine;
+	if (!pEvent->szItem)
+		return;
+	if (szRock && !_stricmp(pEvent->szItem, szRock)) {
+		nQuest = Q_ROCK;
+		nLine = 87;
+	} else if (szAnvil && !_stricmp(pEvent->szItem, szAnvil)) {
+		nQuest = Q_ANVIL;
+		nLine = 89;
+	} else
 		return;
 	QuestState tState;
 	if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
 		return;
-	Quest &q = tState.aQuests[Q_ROCK];
+	Quest &q = tState.aQuests[nQuest];
 	if (q.nActive == QUEST_INIT) {
 		q.nActive = QUEST_ACTIVE;
 		q.nVar1 = 1;
 		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
 	}
 	if (q.bLog)
-		gpEngine->QuestSound(ClassSound(pEvent->szPlayerClass, 87));   /* PS_WARR87 */
+		gpEngine->QuestSound(ClassSound(pEvent->szPlayerClass, nLine));
 	char szLine[160];
-	snprintf(szLine, sizeof(szLine), "quests: %s picked up the Magic Rock: active %d, log %d", pEvent->szPlayerName, q.nActive, q.bLog);
+	snprintf(szLine, sizeof(szLine), "quests: %s picked up %s: active %d, log %d", pEvent->szPlayerName, pEvent->szItem, q.nActive, q.bLog);
 	gpEngine->Log(szLine);
 }
 

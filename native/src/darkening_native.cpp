@@ -798,7 +798,7 @@ static BOOL FloorItemPlace(int xp, int yp)
 /* items.cpp's InitItems for a level that isn't a set level: its random numbers in Diablo's order (one drawn and not
  * used, the quest items, then AddInitItems' three to five healing or mana potions, each from its own seed), so the
  * theme rooms that follow draw what Diablo's do. The Magic Rock lies on its stand (SpawnRock: GetItemAttrs's draw for
- * its armour, none); the anvil waits on its quest, the crypt's notes (Hellfire, 21 to 23) on the crypt. */
+ * its armour, none), the Anvil of Fury on its set piece; the crypt's notes (Hellfire, 21 to 23) on the crypt. */
 static void DarkeningInitItems()
 {
 	FloorItems().clear();
@@ -814,6 +814,12 @@ static void DarkeningInitItems()
 			FloorItems().push_back({ IDI_ROCK, o._ox, o._oy });
 			break;
 		}
+	}
+	if (QuestStatus(Q_ANVIL)) {   /* SpawnQuestItem(IDI_ANVIL, 2 * setpc_x + 27, 2 * setpc_y + 27, 0, 1) */
+		const int x = 2 * setpc_x + 27, y = 2 * setpc_y + 27;
+		dItem[x][y] = (char)(FloorItems().size() + 1);
+		random_(20, 1);   /* GetItemAttrs */
+		FloorItems().push_back({ IDI_ANVIL, x, y });
 	}
 	if (currlevel > 0 && currlevel < 16) {
 		const int rnd = random_(11, 3) + 3;
