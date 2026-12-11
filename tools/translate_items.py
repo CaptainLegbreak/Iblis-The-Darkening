@@ -286,8 +286,12 @@ def base_rows(items, rules, mrules, factors, bases, cursor_frame, drop_anims):
                 row.update(type=typ, reqdex=scaled(d1["dex"], factors["dex"] * ratios["dex"]),
                            d1ReqMag=it["minMagic"], d1Spell=it["spell"])
                 row["2handed"] = 1 if two else 0
-                if two and t != "Bow":
+                if two:
+                    # a two-handed weapon's damage is its two-hand damage in Diablo II, bows' too (Diablo II's own bows
+                    # leave mindam and maxdam empty); a bow shoots Diablo II's arrow missile, row 0 (2026-12-11)
                     row.update({"2handmindam": lo, "2handmaxdam": hi})
+                    if t == "Bow":
+                        row["missiletype"] = 0
                 else:
                     row.update(mindam=lo, maxdam=hi)
                 out["weapons"].append(row)

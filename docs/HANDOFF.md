@@ -244,8 +244,9 @@ decide (its section 4); its suggested order comes first.
        walked.
    - Found buying Griswold's premium items (2026-12-09), not fixed yet:
      - Diablo II gives the bases things Diablo's don't have: every staff a staff skill (a Garnet War Staff had "+2 to
-       Inferno (Sorceress Only)") and the staves' and maces' +50% damage to undead; the Short Bow shows "Two-Hand
-       Damage: 0 to 1" (its row has one-hand damage only). These come from the bases' rows, so the drop has them too.
+       Inferno (Sorceress Only)") and the staves' and maces' +50% damage to undead. These come from the bases' rows, so
+       the drop has them too. (The Short Bow's "Two-Hand Damage: 0 to 1" was fixed 2026-12-11: the bows' damage is in
+       the two-hand columns, and the Diablo classes' bows need no arrows, Iblis-Engine 0324.)
      - The drop's items can still be made ethereal or socketed (Iblis-Engine 0187 does this only for a bought item).
      - With the inventory open, a square of scrambled colours shows at the bottom right of the screen, right of the
        control panel's spell button (seen with and without a bought item).
