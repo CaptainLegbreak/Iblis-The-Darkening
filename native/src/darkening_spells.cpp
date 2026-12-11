@@ -57,6 +57,32 @@ int Healing(const IblisSkillCast *pCast)
 	return nDone;
 }
 
+/* Mana (Hellfire's, AddMana): 1-10, then 1-4 a character level and 1-6 a spell level, times the class's splRestoreMana
+ * (the Sorcerer and the Monk twice, the Rogue half again); the Magi (AddMagi): all of it */
+int ManaSpell(const IblisSkillCast *pCast)
+{
+	int nMana = gpSpells->SkillRandom(10) + 1;
+	for (int i = 0; i < pCast->nCharLevel; i++)
+		nMana += gpSpells->SkillRandom(4) + 1;
+	for (int i = 0; i < pCast->nSkillLevel; i++)
+		nMana += gpSpells->SkillRandom(6) + 1;
+	const char *c = pCast->szCasterClass ? pCast->szCasterClass : "";
+	if ((c[0] == 'd' && c[1] == 's' && c[2] == 'r') || (c[0] == 'd' && c[1] == 'm' && c[2] == 'k'))
+		nMana *= 2;
+	else if (c[0] == 'd' && c[1] == 'r' && c[2] == 'g')
+		nMana += nMana / 2;
+	const int nDone = gpSpells->SkillHeal(pCast->nCasterType, pCast->nCasterId, 0, nMana);
+	Note(pCast, "gives the caster mana", nMana, nDone);
+	return nDone;
+}
+
+int Magi(const IblisSkillCast *pCast)
+{
+	const int nDone = gpSpells->SkillHeal(pCast->nCasterType, pCast->nCasterId, 0, pCast->nMaxMana > 0 ? pCast->nMaxMana : 1);
+	Note(pCast, "fills the caster's mana", pCast->nMaxMana, nDone);
+	return nDone;
+}
+
 /* Heal Other: the same amount on the player cast at (Diablo heals the player under the cursor) */
 int HealOther(const IblisSkillCast *pCast)
 {
@@ -1203,6 +1229,8 @@ void RegisterSpells(const IblisEngine *pEngine)
 		pEngine->Register("skill.damage", (std::string("damage:darkening:Scroll of ") + szSpell).c_str(), (void *)&SpellDamage);
 	}
 	RegisterSpell(pEngine, "darkening:Healing", (void *)&Healing);
+	RegisterSpell(pEngine, "darkening:Mana", (void *)&ManaSpell);
+	RegisterSpell(pEngine, "darkening:the Magi", (void *)&Magi);
 	RegisterSpell(pEngine, "darkening:Item Repair", (void *)&ItemRepair);
 	RegisterSpell(pEngine, "darkening:Staff Recharge", (void *)&StaffRecharge);
 	RegisterSpell(pEngine, "darkening:Trap Disarm", (void *)&TrapDisarm);
