@@ -915,6 +915,14 @@ static int MonsterType(const char *szClass, int *pUnique)
 	return -1;
 }
 
+/* a monstats row's kind in Diablo (MC_UNDEAD 0, MC_DEMON 1, MC_ANIMAL 2; -1 for none), for darkening_spells.cpp */
+int DarkeningMonsterKind(const char *szClass)
+{
+	int nUnique = 0;
+	const int nType = szClass ? MonsterType(szClass, &nUnique) : -1;
+	return nType >= 0 && nType < NUM_MTYPES ? monsterdata[nType].mMonstClass : -1;
+}
+
 static int LoadAiLevel(int nLevelId, unsigned int nSeed)
 {
 	if (gtAi.nLevelId == nLevelId && gtAi.nSeed == nSeed)
