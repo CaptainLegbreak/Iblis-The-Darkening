@@ -2094,6 +2094,44 @@ static void ItemMaxDamage(const ShrineItem &tItem, int nDelta)
 }
 
 /* a shrine's use: 1 when its kind is ported (the others wait, AUDIT 2.1) */
+/* OperateShrine's InitDiabloMsg: the shrine's message (Diablo's MsgStrings, the Darkening's strings darkening:msg:<n>)
+ * over the player's head (Iblis-Engine 0329; Diablo shows it in the middle of the screen). Single player's: Spooky's
+ * and Tainted's own words to the one who used it; Solar's by the hour, as Hellfire's (the computer's clock). */
+static void ShrineMessage(int nShrine)
+{
+	if (gpEngine->nSize < (int)(offsetof(IblisEngine, UserMessage) + sizeof(void *)) || !gpEngine->UserMessage)
+		return;
+	int nMsg = -1;
+	if (nShrine >= SHRINE_MYSTERIOUS && nShrine <= SHRINE_CRYPTIC)
+		nMsg = EMSG_SHRINE_MYSTERIOUS + nShrine;
+	else if (nShrine == SHRINE_MAGICAL2)
+		nMsg = EMSG_SHRINE_MAGICAL;
+	else if (nShrine >= SHRINE_ELDRITCH && nShrine <= SHRINE_SPIRITUAL)
+		nMsg = EMSG_SHRINE_ELDRITCH + nShrine - SHRINE_ELDRITCH;
+	else if (nShrine == SHRINE_SPOOKY)
+		nMsg = EMSG_SHRINE_SPOOKY1;
+	else if (nShrine >= SHRINE_ABANDONED && nShrine <= SHRINE_GLIMMERING)
+		nMsg = EMSG_SHRINE_ABANDONED + nShrine - SHRINE_ABANDONED;
+	else if (nShrine == SHRINE_TAINTED)
+		nMsg = EMSG_SHRINE_TAINTED1;
+#ifdef HELLFIRE
+	else if (nShrine >= SHRINE_OILY && nShrine <= SHRINE_SHIMMERING)
+		nMsg = EMSG_SHRINE_OILY + nShrine - SHRINE_OILY;
+	else if (nShrine == SHRINE_SOLAR) {
+		time_t tNow = time(NULL);
+		const int nHour = localtime(&tNow)->tm_hour;
+		nMsg = nHour > 20 || nHour < 4 ? EMSG_SHRINE_SOLAR4 : nHour > 18 ? EMSG_SHRINE_SOLAR3 : nHour > 12 ? EMSG_SHRINE_SOLAR2
+		    : nHour > 4 ? EMSG_SHRINE_SOLAR1 : -1;
+	} else if (nShrine == SHRINE_MURPHYS)
+		nMsg = EMSG_SHRINE_MURPHYS;
+#endif
+	if (nMsg < 0)
+		return;
+	char szKey[32];
+	snprintf(szKey, sizeof(szKey), "darkening:msg:%d", nMsg);
+	gpEngine->UserMessage(szKey);
+}
+
 static int UseShrine(ObjectStruct &o, int nLevel, int nDifficulty, const std::vector<int> &aPieces, std::vector<UsedObject> &aObjects)
 {
 	SetRndSeed(o._oRndSeed);
@@ -2494,6 +2532,7 @@ static int UseObject(const IblisObjectOperate *pOperate)
 			return 0;
 		}
 		PlaySfxLoc(IS_MAGIC, o._ox, o._oy);   /* OperateShrine, as OperateObject calls it */
+		ShrineMessage(o._oVar1);
 		break;
 	}
 	case OBJ_SKELBOOK:
