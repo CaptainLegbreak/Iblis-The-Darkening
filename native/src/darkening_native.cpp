@@ -2324,6 +2324,24 @@ static int UseShrine(ObjectStruct &o, int nLevel, int nDifficulty, const std::ve
 		ItemSetStat(t, STAT_D2_DUR, nDur <= 0 ? 1 : nDur);
 		return 1;
 	}
+	case SHRINE_ELDRITCH: {   /* inventory and belt: healing and mana potions to Rejuvenation, the full ones to Full */
+		if (gpEngine->nSize < (int)(offsetof(IblisEngine, UserItemSetBase) + sizeof(void *)) || !gpEngine->UserItemSetBase)
+			return 0;
+		const char *szRejuv = ItemCode(ItemMiscIdIdx(IMISC_REJUV)), *szFull = ItemCode(ItemMiscIdIdx(IMISC_FULLREJUV));
+		for (const ShrineItem &t : ShrineItems()) {
+			if (t.t.nPlace != 1 && t.t.nPlace != 2)
+				continue;
+			int nMisc = -1;   /* the base's Diablo misc id, by its code */
+			for (int i = 0; AllItemsList[i].iLoc != ILOC_INVALID && nMisc < 0; i++)
+				if (AllItemsList[i].itype == ITYPE_MISC && ItemCode(i) && !strcmp(ItemCode(i), t.t.szCode))
+					nMisc = AllItemsList[i].iMiscId;
+			if ((nMisc == IMISC_HEAL || nMisc == IMISC_MANA) && szRejuv)
+				gpEngine->UserItemSetBase(t.t.nItemId, szRejuv);
+			else if ((nMisc == IMISC_FULLHEAL || nMisc == IMISC_FULLMANA) && szFull)
+				gpEngine->UserItemSetBase(t.t.nItemId, szFull);
+		}
+		return 1;
+	}
 	case SHRINE_SECLUDED: {   /* the whole level's map */
 		RevealLevel(gnShrineLevelId);
 		return 1;
