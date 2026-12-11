@@ -170,7 +170,8 @@ def read(text):
 
 
 def vel(v):
-    return 16 * 20 * 2 * v / (25 * 32 * math.sqrt(2))   # a Diablo square is two sub-tiles
+    # a Diablo square is two sub-tiles; Diablo II flies every missile at 75 % of its Vel (tools/missile_pack.py vel)
+    return 16 * 20 * 2 * v / (25 * 32 * math.sqrt(2) * 0.75)
 
 
 # skills left out of the pack being built (tools/engine_pack.py sets it for the 1.0 base)
