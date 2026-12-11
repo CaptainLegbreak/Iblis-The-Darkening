@@ -927,9 +927,31 @@ static int BlowDamage(IblisHitChance *pHit)
 	return 1;
 }
 
+int DarkeningMonsterAlwaysHitBack(const char *szClass);   /* darkening_native.cpp */
+
+/* Diablo's hit recovery (Iblis-Engine 0319, asked with bRecovery): a monster hit by a Diablo class is hit back when the
+ * hit takes at least its level + 3 life, the Hidden, Stalker, Unseen and Illusion Weaver always (M_StartHit); a Diablo
+ * class is hit back when a hit takes at least its level in life (StartPlrHit). Other pairs keep Diablo II's. */
+static int HitRecovery(IblisHitChance *pHit)
+{
+	const int nLife = pHit->nPhysDamage >> 8;
+	if (pHit->nDefenderType == IBLIS_UNIT_MONSTER && pHit->nAttackerType == IBLIS_UNIT_PLAYER
+	    && DiabloClass(pHit->szAttackerClass)) {
+		pHit->nChance = DarkeningMonsterAlwaysHitBack(pHit->szDefenderClass) || nLife >= pHit->nDefenderLevel + 3 ? 100 : 0;
+		return 1;
+	}
+	if (pHit->nDefenderType == IBLIS_UNIT_PLAYER && DiabloClass(pHit->szDefenderClass)) {
+		pHit->nChance = nLife >= pHit->nDefenderLevel ? 100 : 0;
+		return 1;
+	}
+	return 0;
+}
+
 static int HitChance(IblisHitChance *pHit)
 {
-	if (pHit->nSize >= (int)sizeof(IblisHitChance) && pHit->bDamage)
+	if (pHit->nSize >= (int)sizeof(IblisHitChance) && pHit->bRecovery)
+		return HitRecovery(pHit);
+	if (pHit->nSize >= (int)(offsetof(IblisHitChance, nRollSeed) + sizeof(unsigned int)) && pHit->bDamage)
 		return BlowDamage(pHit);
 	if (pHit->nSize >= (int)(offsetof(IblisHitChance, nDefenderHands) + sizeof(int)) && pHit->bBlock)
 		return BlockChance(pHit);
