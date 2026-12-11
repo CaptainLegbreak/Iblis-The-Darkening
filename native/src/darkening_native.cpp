@@ -923,6 +923,14 @@ int DarkeningMonsterKind(const char *szClass)
 	return nType >= 0 && nType < NUM_MTYPES ? monsterdata[nType].mMonstClass : -1;
 }
 
+/* whether Diablo always hits back a monstats row's monster (the Hidden, Stalker, Unseen and Illusion Weaver: M_StartHit) */
+int DarkeningMonsterAlwaysHitBack(const char *szClass)
+{
+	int nUnique = 0;
+	const int nType = szClass ? MonsterType(szClass, &nUnique) : -1;
+	return nType >= MT_SNEAK && nType <= MT_ILLWEAV;
+}
+
 static int LoadAiLevel(int nLevelId, unsigned int nSeed)
 {
 	if (gtAi.nLevelId == nLevelId && gtAi.nSeed == nSeed)
