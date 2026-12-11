@@ -864,8 +864,40 @@ static int DiabloClass(const char *szClass)
 	return 0;
 }
 
+/* Diablo's block (Iblis-Engine 0317, asked with bBlock): a Diablo class blocks a monster's blow or arrow only while
+ * standing or attacking, holding a shield (the Monk also a staff, one one-handed weapon alone, or nothing: Hellfire's
+ * CalcPlrItemVals), by Dexterity + its class's bonus (Warrior 30, Rogue 20, Sorcerer 10, Monk 25: ToBlkTbl) + 2 x
+ * (its level - the monster's), 0 to 100 (M_TryH2HHit, PlayerMHit). Diablo's monsters never block a Diablo class. */
+static int BlockChance(IblisHitChance *pHit)
+{
+	if (pHit->nAttackerType == IBLIS_UNIT_PLAYER && pHit->nDefenderType == IBLIS_UNIT_MONSTER) {
+		if (!DiabloClass(pHit->szAttackerClass))
+			return 0;
+		pHit->nChance = 0;
+		return 1;
+	}
+	if (pHit->nAttackerType != IBLIS_UNIT_MONSTER || pHit->nDefenderType != IBLIS_UNIT_PLAYER)
+		return 0;
+	const int nClass = DiabloClass(pHit->szDefenderClass);
+	if (!nClass)
+		return 0;
+	static const int kToBlk[5] = { 0, 30, 20, 10, 25 };
+	const int nMode = pHit->nDefenderMode;   /* standing (1, 5 in town) or attacking (7, 8) */
+	const int bStill = nMode == 1 || nMode == 5 || nMode == 7 || nMode == 8;
+	const int bFlag = (pHit->nDefenderHands & 1) || (nClass == 4 && (pHit->nDefenderHands & (2 | 4 | 8)));
+	if (!bStill || !bFlag) {
+		pHit->nChance = 0;
+		return 1;
+	}
+	int blk = pHit->nDefenderDexterity + kToBlk[nClass] + 2 * (pHit->nDefenderLevel - pHit->nAttackerLevel);
+	pHit->nChance = blk < 0 ? 0 : blk > 100 ? 100 : blk;
+	return 1;
+}
+
 static int HitChance(IblisHitChance *pHit)
 {
+	if (pHit->nSize >= (int)sizeof(IblisHitChance) && pHit->bBlock)
+		return BlockChance(pHit);
 	if (pHit->nAttackerType == IBLIS_UNIT_PLAYER && pHit->nDefenderType == IBLIS_UNIT_MONSTER) {
 		const int nClass = DiabloClass(pHit->szAttackerClass);
 		if (!nClass)
