@@ -902,7 +902,7 @@ def main():
         import spell_pack
         if a.layer == "base":
             sh_, srows = read(os.path.join(excel, "skills.darkening.txt"))
-            spell_pack.EXCLUDE = {r[sh_.index("skill")] for r in srows if r[sh_.index("kind")] != "spell"} | BASE_NEVER_LEARNED
+            spell_pack.EXCLUDE = {r[sh_.index("skill")] for r in srows if r[sh_.index("kind")] not in ("spell", "trap")} | BASE_NEVER_LEARNED
             report.append("layer base: %d skills and %d monsters left out (version 2.0's)" % (
                 len(spell_pack.EXCLUDE), len(monster_pack.EXCLUDE)))
         (skh, skr), (sdh, sdr), smis, sdef, (sth, str_) = spell_pack.main(

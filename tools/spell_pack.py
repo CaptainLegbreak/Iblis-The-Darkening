@@ -56,6 +56,7 @@ SPELL_ART = {
     ("Lightning Wall", "firewall"): "lghning", ("Lightning Wall", "firemedium"): "lghning",
     ("Lightning Wall", "firesmall"): "lghning",
     ("Blood Star", "bonespear"): "flare", ("Blood Star", "bonespearexplode"): "flareexp",
+    ("Trap Arrow", "firebolt"): "arrows", ("Trap Fire Arrow", "firebolt"): "farrow",
 }
 # Diablo's speeds (v in its screen pixels a tick, as in tools/missile_pack.py): base, per spell level, cap
 SPEED = {"firebolt": (16, 2, 63), "fireball": (16, 2, 50), "holybolt": (16, 2, 63), "chargedbolt": (8, 0, 8),
@@ -82,6 +83,11 @@ RUNE_ROW = {"pCltDoFunc": "1", "pSrvDoFunc": "1", "pCltHitFunc": "", "pSrvHitFun
             "TravelSound": "", "HitSound": "", "ProgOverlay": "", "ReturnFire": "", "GetHit": "", "CanSlow": "",
             "Pierce": ""}
 # per spell and model missile: columns changed from the model's row
+def vel(v):
+    # a Diablo square is two sub-tiles; Diablo II flies every missile at 75 % of its Vel (tools/missile_pack.py vel)
+    return 16 * 20 * 2 * v / (25 * 32 * math.sqrt(2) * 0.75)
+
+
 ROW_EDITS = {
     # Diablo's lightning (AddLightctrl, MI_Lightctrl): an unseen bolt that flies until a wall, 256 ticks at most,
     # leaving a segment on each square it crosses (native/src/darkening_spells.cpp); not Diablo II's drawn bolt
@@ -97,13 +103,18 @@ ROW_EDITS = {
     # the Guardian's bolts go at monsters only (Sentfire, TARGET_MONSTERS): through players, the caster too, who would
     # otherwise stop a bolt fired past him
     ("Guardian", "firebolt"): {"CollideType": "2"},
+    # the traps' arrows (kind "trap", cast by Iblis-Engine 0330's trap monster, native/src/darkening_native.cpp
+    # FireTrap): Diablo's arrow, 32 a tick for 256 ticks (AddArrow), no light; the plain one ends where it hits, the
+    # fire one bursts (MIS_FARROW's explosion, Diablo II's fire bolt's here)
+    ("Trap Arrow", "firebolt"): {"Vel": str(round(vel(32))), "VelLev": "", "MaxVel": str(round(vel(32))),
+                                 "Range": str(256 * 25 // 20), "Light": "0", "LoopAnim": "0", "ExplosionMissile": "",
+                                 "TravelSound": "", "HitSound": ""},
+    ("Trap Fire Arrow", "firebolt"): {"Vel": str(round(vel(32))), "VelLev": "", "MaxVel": str(round(vel(32))),
+                                      "Range": str(256 * 25 // 20), "TravelSound": ""},
     ("Bone Spirit", "bonespirit"): {"pCltDoFunc": "1", "pSrvDoFunc": "1", "Param1": "", "Param2": "",
                                     "CollideType": "0", "CollideKill": "", "pSrvHitFunc": "",
                                     "Range": str(256 * 25 // 20)},
 }
-def vel(v):
-    # a Diablo square is two sub-tiles; Diablo II flies every missile at 75 % of its Vel (tools/missile_pack.py vel)
-    return 16 * 20 * 2 * v / (25 * 32 * math.sqrt(2) * 0.75)
 
 
 # per spell: missiles of its own beside the model's, as (name after the spell's tag, the model missile it copies,
@@ -156,7 +167,8 @@ NATIVE = {"Healing": "Frozen Armor", "Heal Other": "Teleport", "Teleport": "Tele
           # point as Fire Bolt is, laying their flames (EXTRA_MISSILES)
           "Inferno": "Fire Bolt", "Flame Wave": "Fire Bolt"}
 # skills added after characters were played, kept last in this order (below)
-LATE = ["darkening:Mana", "darkening:the Magi", "darkening:Town Portal", "darkening:Warp"]
+LATE = ["darkening:Mana", "darkening:the Magi", "darkening:Town Portal", "darkening:Warp", "darkening:Trap Arrow",
+        "darkening:Trap Fire Arrow"]
 # native spells Diablo lets the player cast in town (d1TownSpell)
 NATIVE_IN_TOWN = {"Item Repair", "Staff Recharge"}
 # the Darkening's own states (states.txt rows after 1.14d's 185): Blood Boil's strength and its fatigue, drawn with

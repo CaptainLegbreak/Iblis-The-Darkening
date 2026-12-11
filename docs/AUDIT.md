@@ -179,8 +179,19 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
   - Enchanted can't take a spell to 0.
   - Hidden picks among worn items rather than Diablo's body places.
   - Weird's damage is a bonus.
-- **Not built:** traps (chests, doors, sarcophagi, walls), the exploding barrel's fire, the crypt's doors, and a door
-  closing again.
+- **Traps** (2026-12-11, `FireTrap` and `SetOffTraps` in native/src/darkening_native.cpp, Iblis-Engine 0330's
+  `ObjectTrap`): a trapped chest fires its _oVar4 missile at the player who opens it (an arrow, a fire arrow, a Nova;
+  Hellfire's Ring of Fire), and a wall trap fires its _oVar3 (an arrow, a Fire Bolt, lightning) once the door, lever,
+  chest, sarcophagus or skull switch it watches is opened or used, with Diablo's IS_TRAP sound. The missiles are the
+  Darkening's spells (Firebolt, Lightning, Nova, Ring of Fire), whose damage for a trap is Diablo's from the dungeon level
+  (`SpellDamage`), and two skills of their own, Trap Arrow (the level to twice it) and Trap Fire Arrow (random(10) + 1 +
+  the level to random(10) + 1 + twice it, as a blow and again as fire; `mod/excel/skills.txt`, kind "trap"). Differences:
+  - a wall trap's missile starts one square out of the wall, toward what it watches, and every trap aims at the player
+    who set it off (Diablo: at a player beside the trigger, else the trigger);
+  - the traps' missiles hurt players only (Diablo's hurt monsters in their way too), and always hit (no armour roll);
+  - Hellfire's potion and mana thieves (a trapped chest's _oVar4 4 and 5) don't fire yet;
+  - Trap Disarm and the Rogue's sight of traps don't know Diablo's traps yet (they read Diablo II's).
+- **Not built:** the exploding barrel's fire, the crypt's doors, and a door closing again.
 - **The floor braziers' flames** float about two squares above the bowl.
 
 ### 3.3 Items
