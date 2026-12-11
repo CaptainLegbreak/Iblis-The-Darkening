@@ -6,6 +6,7 @@
  * Diablo's squares are 2x2 of Diablo II's sub-tiles; its random draws become draws from the caster's seed.
  */
 #include <string.h>
+#include <math.h>
 #include <ctype.h>
 #include <stdlib.h>
 #include <vector>
@@ -191,6 +192,66 @@ void LightningBolt(const IblisMissile *pMissile)
 	m[0] = pMissile->nX;
 	m[1] = pMissile->nY;
 	gpSpells->MissileSpawn("d1s_lightning_segment", pMissile->nX, pMissile->nY, pMissile->nX, pMissile->nY);
+}
+
+/* a flame of Diablo's Flame Wave (MI_Firemove: CheckMissileCol every tick): on the server, every frame, each monster on
+ * its square takes the skill's damage, Diablo's a tick in a frame's share (SpellDamage), rolled within Diablo's range
+ * each frame where Diablo rolls once a flame */
+void FlameWaveFlame(const IblisMissile *pMissile)
+{
+	if (!pMissile->bServer)
+		return;
+	IblisFoundUnit aUnits[16];
+	const int nFound = gpSpells->MissileFindUnits(2, 2, 1, aUnits, 16);
+	for (int i = 0; i < nFound; i++)   /* on the flame's own square: two sub-tiles each way */
+		if (aUnits[i].nX >> 1 == pMissile->nX >> 1 && aUnits[i].nY >> 1 == pMissile->nY >> 1)
+			gpSpells->SkillHit(aUnits[i].nUnitType, aUnits[i].nUnitId, 100);
+}
+
+/* Diablo's Flame Wave (AddWave, MI_Wave): flames on the square ahead of the caster in the cast's direction (of eight)
+ * and, from it, (spell level / 2 + 2) more on each side across that direction, each rolling on in the cast direction
+ * (the row d1s_flamewave_flame: Diablo's speed and range); a Diablo square is two sub-tiles. Diablo stops a side at
+ * its first wall; here a flame laid in a wall ends there. */
+int FlameWaveCast(const IblisSkillCast *p)
+{
+	const int d = Direction8(p->nTargetX - p->nX, p->nTargetY - p->nY);
+	const int da = (d + 6) & 7, db = (d + 2) & 7;
+	const int nFar = 60;   /* a heading only: Diablo II makes no missile aimed 100 sub-tiles or more away */
+	const int x0 = p->nX + 2 * kDirX[d], y0 = p->nY + 2 * kDirY[d];
+	int nDone = gpSpells->SkillMissile("d1s_flamewave_flame", x0, y0, x0 + nFar * kDirX[d], y0 + nFar * kDirY[d]);
+	const int nSide = (p->nSkillLevel >> 1) + 2;
+	for (int j = 1; j <= nSide; j++) {
+		const int xa = x0 + 2 * j * kDirX[da], ya = y0 + 2 * j * kDirY[da];
+		const int xb = x0 + 2 * j * kDirX[db], yb = y0 + 2 * j * kDirY[db];
+		nDone += gpSpells->SkillMissile("d1s_flamewave_flame", xa, ya, xa + nFar * kDirX[d], ya + nFar * kDirY[d]);
+		nDone += gpSpells->SkillMissile("d1s_flamewave_flame", xb, yb, xb + nFar * kDirX[d], yb + nFar * kDirY[d]);
+	}
+	Note(p, "flame wave, flames", nDone, nDone > 0);
+	return nDone > 0;
+}
+
+/* Diablo's Inferno (AddFlamec, MI_Flamec): a jet that leaves a flame on each of the first three squares it enters on
+ * its way to the point cast at, the k-th (from 0) burning 5 k + 20 ticks (rows d1s_inferno_flame0 to 2) */
+int InfernoCast(const IblisSkillCast *p)
+{
+	double dx = p->nTargetX - p->nX, dy = p->nTargetY - p->nY;
+	double fLen = dx * dx + dy * dy;
+	if (fLen < 1.0) {
+		dx = kDirX[0];
+		dy = kDirY[0];
+		fLen = 2.0;
+	}
+	fLen = sqrt(fLen);
+	int nDone = 0;
+	for (int k = 0; k < 3; k++) {
+		const int x = p->nX + (int)floor(2.0 * (k + 1) * dx / fLen + 0.5);
+		const int y = p->nY + (int)floor(2.0 * (k + 1) * dy / fLen + 0.5);
+		char szRow[32];
+		snprintf(szRow, sizeof(szRow), "d1s_inferno_flame%d", k);
+		nDone += gpSpells->SkillMissile(szRow, x, y, x, y);
+	}
+	Note(p, "inferno, flames", nDone, nDone > 0);
+	return nDone > 0;
 }
 
 /* Hellfire's runes: the cast lays the rune at the point (missiles_*_rune; not Diablo's search for a free square near
@@ -832,8 +893,34 @@ static int SpellDamage(IblisSkillDamage *pDamage)
 		pDamage->nMin = nLo;
 		pDamage->nMax = nHi;
 		return 1;
+	} else if (sName == "inferno" || sName == "flame wave") {
+		/* still or rolling flames burning every tick, on Diablo II's per-frame fire (256ths a frame = 64ths a tick x
+		 * 16 / 5): Inferno's (AddFlame) i = random(clvl) + random(2), 8 i + 16 and half again, in 64ths; Flame Wave's
+		 * (AddFiremove) random(10) + clvl + 1 whole points. Each Inferno flame rolls its own (Iblis-Engine 0314); a
+		 * Flame Wave flame's hits (SkillHit) take the range */
+		int nLo, nHi;
+		if (sName == "inferno") {
+			nLo = 24 * 16 / 5;
+			nHi = (12 * clvl + 24) * 16 / 5;
+		} else {
+			nLo = (clvl + 1) * 64 * 16 / 5;
+			nHi = (clvl + 10) * 64 * 16 / 5;
+		}
+		if (pDamage->nSize >= (int)sizeof(IblisSkillDamage) && pDamage->bRoll) {
+			unsigned int nSeed = pDamage->nRollSeed;
+			if (sName == "inferno") {
+				int i = D1Random(nSeed, clvl);
+				i += D1Random(nSeed, 2);
+				nLo = nHi = (8 * i + 16 + ((8 * i + 16) >> 1)) * 16 / 5;
+			} else {
+				nLo = nHi = (D1Random(nSeed, 10) + clvl + 1) * 64 * 16 / 5;
+			}
+		}
+		pDamage->nMin = nLo;
+		pDamage->nMax = nHi;
+		return 1;
 	} else {
-		return 0;   /* the row's own: Inferno, Flame Wave, the runes and the rest (docs/AUDIT.md 2.2) */
+		return 0;   /* the row's own: the runes and the rest (docs/AUDIT.md 2.2) */
 	}
 	pDamage->nMin = (lo > 0 ? lo : 0) << 8;
 	pDamage->nMax = (hi > lo ? hi : lo) << 8;
@@ -1008,7 +1095,8 @@ static int HitChance(IblisHitChance *pHit)
 
 /* the spells whose hits take Diablo's damage from the caster (SpellDamage), under their names and their scrolls' */
 static const char *const kDamageSpells[] = { "Firebolt", "Fireball", "Elemental", "Immolation", "Holy Bolt", "Charged Bolt",
-	"Lightning", "Chain Lightning", "Nova", "Flash", "Blood Star", "Fire Wall", "Ring of Fire", "Lightning Wall" };
+	"Lightning", "Chain Lightning", "Nova", "Flash", "Blood Star", "Fire Wall", "Ring of Fire", "Lightning Wall", "Inferno",
+	"Flame Wave" };
 
 /* a spell's skill.cast behaviour, under its name and its scroll's ("darkening:Scroll of <spell>", tools/engine_pack.py) */
 static void RegisterSpell(const IblisEngine *pEngine, const char *szName, void *pfnBehaviour)
@@ -1051,6 +1139,9 @@ void RegisterSpells(const IblisEngine *pEngine)
 	RegisterSpell(pEngine, "darkening:Rage", (void *)&BloodBoil);
 	pEngine->Register("missile.move", "d1s_chargedbolt_chargedbolt", (void *)&ChargedBoltSpark);
 	pEngine->Register("missile.move", "d1s_lightning_lightningbolt", (void *)&LightningBolt);
+	RegisterSpell(pEngine, "darkening:Flame Wave", (void *)&FlameWaveCast);
+	pEngine->Register("missile.move", "d1s_flamewave_flame", (void *)&FlameWaveFlame);
+	RegisterSpell(pEngine, "darkening:Inferno", (void *)&InfernoCast);
 	RegisterSpell(pEngine, "darkening:Rune of Fire", (void *)&RuneOfFireCast);
 	RegisterSpell(pEngine, "darkening:Rune of Light", (void *)&RuneOfLightCast);
 	RegisterSpell(pEngine, "darkening:Rune of Nova", (void *)&RuneOfNovaCast);

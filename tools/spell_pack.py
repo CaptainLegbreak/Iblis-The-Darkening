@@ -97,6 +97,11 @@ ROW_EDITS = {
                                     "CollideType": "0", "CollideKill": "", "pSrvHitFunc": "",
                                     "Range": str(256 * 25 // 20)},
 }
+def vel(v):
+    # a Diablo square is two sub-tiles; Diablo II flies every missile at 75 % of its Vel (tools/missile_pack.py vel)
+    return 16 * 20 * 2 * v / (25 * 32 * math.sqrt(2) * 0.75)
+
+
 # per spell: missiles of its own beside the model's, as (name after the spell's tag, the model missile it copies,
 # columns changed, Diablo's art)
 EXTRA_MISSILES = {
@@ -108,6 +113,19 @@ EXTRA_MISSILES = {
                    "ClientSend": "", "TravelSound": "", "HitSound": "", "Light": "4", "pSrvHitFunc": "",
                    "pCltHitFunc": "", "HitSubMissile1": "", "CltSubMissile1": "", "CltParam1": "",
                    "*client param1 desc": ""}, "newexp")],
+    # Diablo's Flame Wave (AddWave, MI_Wave, AddFiremove, MI_Firemove): a line of flames across the cast direction,
+    # the middle one and (spell level / 2 + 2) each side, all rolling forward at 16 a tick for 255 ticks or until a
+    # wall, burning every monster on their square every tick (the native missile.move behaviour, every frame); laid
+    # by the native skill.cast behaviour (native/src/darkening_spells.cpp)
+    "Flame Wave": [("flame", "firewall", {"Vel": str(round(vel(16))), "MaxVel": str(round(vel(16))),
+                    "Range": str(255 * 25 // 20), "LevRange": "", "Light": "8", "pSrvDoFunc": "1", "pCltDoFunc": "1",
+                    # it stops at walls only; its burning is the native missile.move behaviour's, every frame
+                    "CollideType": "6", "CollideKill": "1", "LastCollide": "", "Collision": "", "pSrvDmgFunc": ""},
+                    "firewal2")],
+    # Diablo's Inferno (AddFlamec, MI_Flamec, AddFlame, MI_Flame): three still flames on the three squares ahead of the
+    # caster, the k-th (from 0) burning for 5 k + 20 ticks; laid by the native skill.cast behaviour
+    "Inferno": [("flame%d" % k, "firewall", {"Vel": "0", "MaxVel": "0", "Range": str((5 * k + 20) * 25 // 20),
+                 "LevRange": "", "Light": "8"}, "inferno") for k in range(3)],
     "Lightning": [("segment", "lightningbolt", {"pCltDoFunc": "1", "CltParam1": "", "*client param1 desc": "",
                    "Vel": "0", "MaxVel": "0", "Range": "7", "LevRange": "1", "CollideType": "0",
                    "LastCollide": "", "ClientCol": "", "TravelSound": "", "CltSubMissile1": "", "ReturnFire": "",
@@ -123,7 +141,10 @@ NATIVE = {"Healing": "Frozen Armor", "Heal Other": "Teleport", "Teleport": "Tele
           # the Rogue's own: cast at a chest or a door, as Telekinesis is (its TargetItem flag)
           "Trap Disarm": "Telekinesis",
           # the Monk's own (and a book's, Hellfire's level 1): a timed state on the caster
-          "Search": "Frozen Armor", "Search Spell": "Frozen Armor"}
+          "Search": "Frozen Armor", "Search Spell": "Frozen Armor",
+          # Diablo's jet and rolling wave of fire (not Diablo II's channelled Inferno or standing Fire Wall): cast at a
+          # point as Fire Bolt is, laying their flames (EXTRA_MISSILES)
+          "Inferno": "Fire Bolt", "Flame Wave": "Fire Bolt"}
 # native spells Diablo lets the player cast in town (d1TownSpell)
 NATIVE_IN_TOWN = {"Item Repair", "Staff Recharge"}
 # the Darkening's own states (states.txt rows after 1.14d's 185): Blood Boil's strength and its fatigue, drawn with
@@ -167,11 +188,6 @@ NOT_MODEL = ["skill", "Id", "charclass", "skilldesc", "reqlevel", "reqskill1", "
 def read(text):
     rows = list(csv.reader(io.StringIO(text), delimiter="\t"))
     return rows[0], [dict(zip(rows[0], r + [""] * (len(rows[0]) - len(r)))) for r in rows[1:] if r and r[0]]
-
-
-def vel(v):
-    # a Diablo square is two sub-tiles; Diablo II flies every missile at 75 % of its Vel (tools/missile_pack.py vel)
-    return 16 * 20 * 2 * v / (25 * 32 * math.sqrt(2) * 0.75)
 
 
 # skills left out of the pack being built (tools/engine_pack.py sets it for the 1.0 base)
