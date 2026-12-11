@@ -171,8 +171,10 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
 
 ### 3.2 Objects
 
-- **Shrines:** 22 of Diablo's 26 are done; Secluded since 2026-12-11 (the level's whole map, drawn by darkening.dll's
-  automap; a player of another process in the game wouldn't see it). Eldritch (potions to Rejuvenation) remains, as do
+- **Shrines:** 23 of Diablo's 26 are done; since 2026-12-11 Secluded (the level's whole map, drawn by darkening.dll's
+  automap; a player of another process in the game wouldn't see it) and Eldritch (the inventory's and belt's healing
+  and mana potions made again as Rejuvenation, the full ones as Full Rejuvenation, where they lie: Iblis-Engine 0332's
+  `UserItemSetBase`). Remaining:
   Hellfire's eight (Oily, Glowing, Mendicant, Sparkling, Town, Shimmering, Solar, Murphy's). A shrine's message ("You
   feel more agile...") shows over the player's head since 2026-12-11 (Iblis-Engine 0329's `UserMessage`, `ShrineMessage`
   in native/src/darkening_native.cpp); Diablo shows it in the middle of the screen.
