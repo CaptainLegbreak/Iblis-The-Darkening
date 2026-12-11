@@ -174,8 +174,10 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
 - **Shrines:** 23 of Diablo's 26 are done; since 2026-12-11 Secluded (the level's whole map, drawn by darkening.dll's
   automap; a player of another process in the game wouldn't see it) and Eldritch (the inventory's and belt's healing
   and mana potions made again as Rejuvenation, the full ones as Full Rejuvenation, where they lie: Iblis-Engine 0332's
-  `UserItemSetBase`). Remaining:
-  Hellfire's eight (Oily, Glowing, Mendicant, Sparkling, Town, Shimmering, Solar, Murphy's). A shrine's message ("You
+  `UserItemSetBase`). Hellfire's Shimmering (full mana), Solar (a stat by the hour, of the server's clock), Town (a
+  town portal: the Town Portal spell cast for the player) and Murphy's (1 in 3 for each worn item in Diablo II's order,
+  the first with durability loses half; else a third of the gold) since 2026-12-11. Remaining: Hellfire's Oily,
+  Glowing, Mendicant and Sparkling (experience and their missiles). A shrine's message ("You
   feel more agile...") shows over the player's head since 2026-12-11 (Iblis-Engine 0329's `UserMessage`, `ShrineMessage`
   in native/src/darkening_native.cpp); Diablo shows it in the middle of the screen.
 - **Shrine differences:**

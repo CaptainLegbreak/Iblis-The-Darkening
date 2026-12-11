@@ -1994,7 +1994,7 @@ static UsedLevel *ObjectsOf(int nLevelId, int nLevel, unsigned int nGameSeed, in
  * (Magic is energy), its spells the Darkening's skills ("darkening:<spell>"), its items' durability, armor, damage and
  * charges their base stats. */
 enum { STAT_D2_STR = 0, STAT_D2_ENERGY = 1, STAT_D2_DEX = 2, STAT_D2_VIT = 3, STAT_D2_MANA = 8, STAT_D2_MAXMANA = 9,
-	STAT_D2_ARMOR = 31, STAT_D2_MAXDAM = 22, STAT_D2_MAXDAM2 = 24, STAT_D2_DUR = 72, STAT_D2_MAXDUR = 73, STAT_D2_CHARGED = 204 };
+	STAT_D2_ARMOR = 31, STAT_D2_GOLD = 14, STAT_D2_MAXDAM = 22, STAT_D2_MAXDAM2 = 24, STAT_D2_DUR = 72, STAT_D2_MAXDUR = 73, STAT_D2_CHARGED = 204 };
 
 /* a base code's Diablo item type, by Hellfire's list (item_rows.txt counts it); darkening_diablo.dll asks darkening.dll */
 #ifdef HELLFIRE
@@ -2324,6 +2324,56 @@ static int UseShrine(ObjectStruct &o, int nLevel, int nDifficulty, const std::ve
 		ItemSetStat(t, STAT_D2_DUR, nDur <= 0 ? 1 : nDur);
 		return 1;
 	}
+#ifdef HELLFIRE
+	case SHRINE_SHIMMERING: {   /* full mana */
+		int nMaxMana = 0;
+		gpEngine->ItemUserLife(NULL, NULL, NULL, &nMaxMana);
+		gpEngine->ItemUserHeal(0, nMaxMana);
+		return 1;
+	}
+	case SHRINE_SOLAR: {   /* a stat by the hour (the server's clock; Diablo reads the player's): 21-3 Vitality, 19-20
+		                    * Magic, 13-18 Strength, 5-12 Dexterity, 4 nothing */
+		const time_t tNow = time(NULL);
+		const int nHour = localtime(&tNow)->tm_hour;
+		if (nHour > 20 || nHour < 4)
+			gpEngine->UserAddStat(STAT_D2_VIT, 2);
+		else if (nHour > 18)
+			gpEngine->UserAddStat(STAT_D2_ENERGY, 2);
+		else if (nHour > 12)
+			gpEngine->UserAddStat(STAT_D2_STR, 2);
+		else if (nHour > 4)
+			gpEngine->UserAddStat(STAT_D2_DEX, 2);
+		return 1;
+	}
+	case SHRINE_TOWN: {   /* a town portal (MIS_TOWN): the Town Portal spell cast for the player */
+		const int nSkill = SpellSkill(SPL_TOWN);
+		if (nSkill >= 0)
+			gpEngine->UserCastSkill(nSkill, 1);
+		return 1;
+	}
+	case SHRINE_MURPHYS: {   /* each worn item in turn, 1 in 3: the first that can lose durability loses half; if
+		                      * none did, a third of his gold. Diablo goes through its body places in their order; here
+		                      * the worn items in Diablo II's */
+		bool bBroke = false;
+		for (const ShrineItem &t : ShrineItems()) {
+			if (t.t.nPlace != 0 || random_(0, 3) != 0)
+				continue;
+			if (ItemStat(t, STAT_D2_MAXDUR) > 0) {   /* not indestructible */
+				const int nDur = ItemStat(t, STAT_D2_DUR);
+				if (nDur) {
+					ItemSetStat(t, STAT_D2_DUR, nDur / 2);
+					bBroke = true;
+					break;
+				}
+			}
+		}
+		if (!bBroke) {
+			const int nGold = gpEngine->ItemUserStat(STAT_D2_GOLD);
+			gpEngine->UserAddStat(STAT_D2_GOLD, -(nGold / 3));
+		}
+		return 1;
+	}
+#endif
 	case SHRINE_ELDRITCH: {   /* inventory and belt: healing and mana potions to Rejuvenation, the full ones to Full */
 		if (gpEngine->nSize < (int)(offsetof(IblisEngine, UserItemSetBase) + sizeof(void *)) || !gpEngine->UserItemSetBase)
 			return 0;
