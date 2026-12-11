@@ -742,6 +742,39 @@ static const char *const kObjectRow[] = {   /* Diablo's _object_id (enums.h) -> 
 	"object:darkening:slainhero", "object:darkening:signchest", NULL,
 };
 
+/* Hellfire's Crypt and Hive draw some objects with their own art (objects.cpp InitObjectGFX's ObjCryptLoadList and
+ * ObjHiveLoadList): their rows are "<row>_crypt" and "<row>_hive" (tools/object_pack.py), used on dungeon levels 21 to
+ * 24 and 17 to 20 */
+static bool HasCryptArt(int ot)
+{
+	return ot == OBJ_L1LDOOR || ot == OBJ_L1RDOOR || ot == OBJ_LEVER || ot == OBJ_CANDLE2 || ot == OBJ_SARC || ot == OBJ_FLAMELVR
+	    || ot == OBJ_BARREL || ot == OBJ_BARRELEX || ot == OBJ_BOOKCANDLE || ot == OBJ_STORYBOOK || ot == OBJ_STORYCANDLE;
+}
+static bool HasHiveArt(int ot)
+{
+	return ot == OBJ_BARREL || ot == OBJ_BARRELEX;
+}
+static const char *ObjectRowAt(int ot, int nDlvl)
+{
+	const char *szRow = ot >= 0 && ot < (int)(sizeof(kObjectRow) / sizeof(kObjectRow[0])) ? kObjectRow[ot] : NULL;
+	if (!szRow)
+		return NULL;
+	const char *szSuffix = nDlvl >= 21 && nDlvl <= 24 && HasCryptArt(ot) ? "_crypt" : nDlvl >= 17 && nDlvl <= 20 && HasHiveArt(ot) ? "_hive" : NULL;
+	if (!szSuffix)
+		return szRow;
+	static std::map<std::string, std::string> &aNames = *new std::map<std::string, std::string>();   /* kept: spawn plans point at them */
+	std::string &sName = aNames[std::string(szRow) + szSuffix];
+	if (sName.empty())
+		sName = std::string(szRow) + szSuffix;
+	return sName.c_str();
+}
+/* an objects.txt row Name as a kind's row, its _crypt or _hive one too */
+static bool IsRowOf(const char *szRowName, const char *szObject)
+{
+	const size_t n = strlen(szRowName);
+	return _strnicmp(szRowName, szObject, n) == 0 && (!szObject[n] || !_stricmp(szObject + n, "_crypt") || !_stricmp(szObject + n, "_hive"));
+}
+
 static const char *ItemCode(int nIndex);
 static int ItemLevel(int nDlvl);
 
@@ -894,7 +927,7 @@ static int PlaceMonsters(IblisPopulateRequest *pRequest)
 		for (int a = 0; a < nobjects && pRequest->nSpawns < IBLIS_POPULATE_MAX; a++) {
 			const ObjectStruct &tObject = object[objectactive[a]];
 			const int ot = tObject._otype;
-			const char *szRow = ot >= 0 && ot < (int)(sizeof(kObjectRow) / sizeof(kObjectRow[0])) ? kObjectRow[ot] : NULL;
+			const char *szRow = ObjectRowAt(ot, DungeonLevel(nLevel));
 			if (!szRow) {
 				nNoRow++;
 				continue;
@@ -2757,7 +2790,7 @@ static int UseObject(const IblisObjectOperate *pOperate)
 	for (UsedObject &t : *pObjects) {
 		const int ot = t.tObject._otype;
 		const char *szRow = ot >= 0 && ot < (int)(sizeof(kObjectRow) / sizeof(kObjectRow[0])) ? kObjectRow[ot] : NULL;
-		if (szRow && _stricmp(szRow + 7, pOperate->szObject) == 0 && abs(t.tObject._ox - nX) <= 1 && abs(t.tObject._oy - nY) <= 1
+		if (szRow && IsRowOf(szRow + 7, pOperate->szObject) && abs(t.tObject._ox - nX) <= 1 && abs(t.tObject._oy - nY) <= 1
 		    && (!pUsed || abs(t.tObject._ox - nX) + abs(t.tObject._oy - nY) < abs(pUsed->tObject._ox - nX) + abs(pUsed->tObject._oy - nY)))
 			pUsed = &t;
 	}
@@ -3295,13 +3328,20 @@ extern "C" IBLIS_MOD_EXPORT int IblisModInit(const IblisEngine *pEngine)
 	pEngine->Register("monster.drop", "darkening.drop", (void *)&Drop);
 	pEngine->Register("automap.draw", "darkening.automap", (void *)&Automap);
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, ObjectSpawnMonster) + sizeof(void *)))
-		for (const char *szRow : kObjectRow)   /* Diablo's barrels, chests and sarcophagi; the others fall back */
+		for (int ot = 0; ot < (int)(sizeof(kObjectRow) / sizeof(kObjectRow[0])); ot++)   /* Diablo's barrels, chests and sarcophagi; the others fall back */
+			if (const char *szRow = kObjectRow[ot])
 			if (szRow && (strstr(szRow, "door") || strstr(szRow, ":shrine") || strstr(szRow, ":barrel") || strstr(szRow, "chest") || strstr(szRow, ":sarc") || !strcmp(szRow + 17, "skelbook")
 			    || !strcmp(szRow + 17, "bookstand") || !strcmp(szRow + 17, "bookcasel") || !strcmp(szRow + 17, "bookcaser")
 			    || !strcmp(szRow + 17, "decap") || !strcmp(szRow + 17, "armorstand") || !strcmp(szRow + 17, "weaponrack")
 			    || !strcmp(szRow + 17, "lazstand") || !strcmp(szRow + 17, "lever") || !strcmp(szRow + 17, "switchskl"))
 			    && !strstr(szRow, "signchest"))
+			{
 				pEngine->Register("object.operate", szRow + 7, (void *)&UseObject);
+				if (HasCryptArt(ot))
+					pEngine->Register("object.operate", (std::string(szRow + 7) + "_crypt").c_str(), (void *)&UseObject);
+				if (HasHiveArt(ot))
+					pEngine->Register("object.operate", (std::string(szRow + 7) + "_hive").c_str(), (void *)&UseObject);
+			}
 	for (const char *szAi : kAiNames)
 		pEngine->Register("monster.ai", szAi, (void *)&Chase);
 	pEngine->Register("quest.event", "darkening.packs", (void *)&Died);

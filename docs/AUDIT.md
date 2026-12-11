@@ -206,7 +206,12 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
 - **The exploding barrel** (2026-12-11, Iblis-Engine 0331's `ObjectBurst`): fire, 8 to 16 to each player and 1 to 4 to
   each monster within 3 sub-tiles (BreakBarrel's squares around it), and the exploding barrels there break too. Diablo
   rolls each hit (PlayerMHit, MonsterTrapHit); here every one lands.
-- **Not built:** the crypt's doors, and a door closing again.
+- **Hellfire's Crypt and Hive art** (2026-12-11): their objects are drawn with Hellfire's own art, as InitObjectGFX
+  loads ObjCryptLoadList and ObjHiveLoadList: the Crypt's doors, levers, sarcophagi, candles, books and urns, the Hive's
+  pods (rows "<row>_crypt" and "<row>_hive", tools/object_pack.py, in the level's palette; picked by the dungeon level,
+  `ObjectRowAt`). A crypt's door opens and closes by Diablo's OperateL1LDoor and OperateL1RDoor, whose crypt pieces
+  (206 and the rest) are Hellfire's.
+- **Not checked yet:** a crypt door used in a game, and a door closed again.
 - **The floor braziers' flames** float about two squares above the bowl.
 
 ### 3.3 Items
