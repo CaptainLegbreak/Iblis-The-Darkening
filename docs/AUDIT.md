@@ -83,13 +83,18 @@ conversion:
   Flash once a cast for all their missiles, as Diablo does. Fire Wall, Ring of Fire and Lightning Wall too since
   2026-12-10: Diablo's damage a tick (20 a second) made Diablo II's a frame (25 a second); Fire Wall's and Ring of
   Fire's as Hellfire 1.01 has them, the dice lost to AddFirewall's missing parenthesis, character level x 8 / 64 a
-  tick (the owner kept the bug, 2026-12-10). Their walls still last Diablo II's model's time. Still the converted
-  rows: Inferno and Flame Wave (Diablo's jet and rolling wave are not the Diablo II spells they sit on), the runes
-  (their own native code), Guardian and Apocalypse (held back), Bone Spirit (its own rule).
+  tick (the owner kept the bug, 2026-12-10). Their walls still last Diablo II's model's time. Inferno and Flame Wave
+  since 2026-12-10 are Diablo's own, native casts (`InfernoCast`, `FlameWaveCast`) instead of Diablo II's channelled
+  Inferno and standing Fire Wall: Inferno's three still flames on the squares ahead, burning 20, 25 and 30 ticks at
+  Diablo's per-tick damage, each its own roll; Flame Wave's line of (spell level / 2 + 2) flames each side of the
+  middle one, rolling on at Diablo's speed until a wall, each burning every monster on its square every tick
+  (`FlameWaveFlame`, rolled within Diablo's range each frame where Diablo rolls once a flame). Not as Diablo: a flame
+  laid in a wall ends there rather than stopping its side; Inferno's jet is laid at once, not flown. Still the
+  converted rows: the runes (their own native code), Guardian and Apocalypse (held back), Bone Spirit (its own rule).
 
 Healing, Stone Curse, Phasing, Teleport, Blood Boil and the runes are native code with Diablo's rules
 (`native/src/darkening_spells.cpp`); their mana is Diablo's too since 2026-12-10. Decided (owner, 2026-12-10): Diablo's mana
-and damage for 1.0's spells, as for the monsters; the walls' and Inferno's damage is still to do.
+and damage for 1.0's spells, as for the monsters.
 
 ### 2.3 Combat uses Diablo II's formulas
 
