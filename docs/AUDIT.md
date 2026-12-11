@@ -181,19 +181,21 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
     Dreamflange, Gleamsong;
   - Thundercall, the Protector, Naj's Puzzler, Mindcry, Rod of Onan, Helm of Spirits, Thinking Cap,
     Gotterdamerung, Naj's Light Plate, Constricting Ring.
-- **Affixes:** six of Diablo's aren't in the pack (Angel's, Arch-Angel's, Plentiful, Bountiful, "of corruption", "of
-  thieves"). Five more have rows but no power yet (Jester's, Doppelganger's, "of devastation", "of decay", "of
-  peril").
+- **Affixes:** three of Diablo's aren't in the pack (Angel's, Arch-Angel's: spell levels; "of thieves": half damage
+  from traps). Since 2026-12-10 Plentiful and Bountiful are (no power of their own: the staff's charges are doubled
+  or tripled when it is made, `Drop` and Diablo's own store code, as `SaveItemPower` does), and "of corruption" is
+  Diablo II's -100 % maximum mana (Diablo: no mana at all). Five more have rows but no power yet (Jester's,
+  Doppelganger's, "of devastation", "of decay", "of peril").
 - **Diablo II extras on Diablo's bases** (seen 2026-12-09):
   - every staff gets a Diablo II staff skill;
-  - staves and maces get +50 % against undead;
+  - staves and maces get +50 % against undead (for Diablo II's classes; the Diablo classes get Diablo's weapon kinds
+    since 2026-12-10, so the Diablo I sword and mace automagic rows, which waited on the engine, are gone);
   - the Short Bow shows "Two-Hand Damage: 0 to 1";
   - dropped items can be ethereal or socketed.
 - **Staves:**
   - the name isn't Diablo's ("Short Staff of Firebolt");
   - there is no Magic requirement;
   - the charges' price isn't Diablo's;
-  - Plentiful and Bountiful are missing;
   - the spell is level 1 (Diablo casts it at the player's own level).
 - **Books** drop unidentified (Diablo always shows a book's spell).
 - **The unique-once flags** of single player aren't kept: a unique can drop again.
