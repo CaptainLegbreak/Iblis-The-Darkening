@@ -1994,7 +1994,7 @@ static UsedLevel *ObjectsOf(int nLevelId, int nLevel, unsigned int nGameSeed, in
  * (Magic is energy), its spells the Darkening's skills ("darkening:<spell>"), its items' durability, armor, damage and
  * charges their base stats. */
 enum { STAT_D2_STR = 0, STAT_D2_ENERGY = 1, STAT_D2_DEX = 2, STAT_D2_VIT = 3, STAT_D2_MANA = 8, STAT_D2_MAXMANA = 9,
-	STAT_D2_ARMOR = 31, STAT_D2_GOLD = 14, STAT_D2_MAXDAM = 22, STAT_D2_MAXDAM2 = 24, STAT_D2_DUR = 72, STAT_D2_MAXDUR = 73, STAT_D2_CHARGED = 204 };
+	STAT_D2_ARMOR = 31, STAT_D2_GOLD = 14, STAT_D2_LEVEL = 12, STAT_D2_EXP = 13, STAT_D2_MAXDAM = 22, STAT_D2_MAXDAM2 = 24, STAT_D2_DUR = 72, STAT_D2_MAXDUR = 73, STAT_D2_CHARGED = 204 };
 
 /* a base code's Diablo item type, by Hellfire's list (item_rows.txt counts it); darkening_diablo.dll asks darkening.dll */
 #ifdef HELLFIRE
@@ -2148,6 +2148,8 @@ static RevealLevels &Reveal()
 	return t;
 }
 static int gnShrineLevelId;   /* the level of the shrine being used (UseObject) */
+static const char *gszShrineClass = "";   /* and its user's playerclass.txt code */
+static int gnShrineX, gnShrineY;   /* and its square */
 /* darkening.dll draws every level's map, darkening_diablo.dll runs Diablo's levels' objects: a request goes to
  * darkening.dll's list */
 extern "C" __declspec(dllexport) void DarkeningRevealLevel(int nLevelId)
@@ -2171,6 +2173,27 @@ static void RevealLevel(int nLevelId)
 #endif
 	DarkeningRevealLevel(nLevelId);
 }
+
+#ifdef HELLFIRE
+/* Hellfire's shrines' experience (Iblis-Engine 0333) */
+static void UserExperience(int nDelta)
+{
+	if (nDelta && gpEngine->nSize >= (int)(offsetof(IblisEngine, UserExperience) + sizeof(void *)) && gpEngine->UserExperience)
+		gpEngine->UserExperience(nDelta);
+}
+/* a shrine's missile "from player 0" at the players: Iblis-Engine 0330's trap at the shrine's square (or the player's,
+ * -1), cast at the player's character level and no spell level (SpellDamage takes a trap's as spell level 0) */
+static void ShrineMissile(const char *szSkill, int nSquareX, int nSquareY)
+{
+	if (gpEngine->nSize < (int)(offsetof(IblisEngine, ObjectTrap) + sizeof(void *)) || !gpEngine->ObjectTrap)
+		return;
+	if (nSquareX < 0) {   /* the player's square: no API gives it here, so the shrine's, whose missile reaches him */
+		nSquareX = gnShrineX;
+		nSquareY = gnShrineY;
+	}
+	gpEngine->ObjectTrap(szSkill, 1, gpEngine->ItemUserStat(STAT_D2_LEVEL), nSquareX, nSquareY, 100);
+}
+#endif
 
 static int UseShrine(ObjectStruct &o, int nLevel, int nDifficulty, const std::vector<int> &aPieces, std::vector<UsedObject> &aObjects)
 {
@@ -2351,6 +2374,49 @@ static int UseShrine(ObjectStruct &o, int nLevel, int nDifficulty, const std::ve
 			gpEngine->UserCastSkill(nSkill, 1);
 		return 1;
 	}
+	case SHRINE_OILY: {   /* +2 to the class's stat, then a fire wall on the player (MIS_FIREWALL from player 0, so at his
+		                   * level; Hellfire's AddFirewall gives level x 8 a tick) */
+		static const struct { const char *szClass; int nStr, nMag, nDex, nVit; } kOily[] = {
+			{ "dwr", 2, 0, 0, 0 }, { "drg", 0, 0, 2, 0 }, { "dsr", 0, 2, 0, 0 }, { "dmk", 1, 0, 1, 0 },
+			/* Diablo II's classes (2026-12-11, this session's call, the owner's "keep what makes the other classes work"):
+			 * the Barbarian as Hellfire's own, the rest as the Diablo class nearest them, the Druid as the Bard */
+			{ "bar", 0, 0, 0, 2 }, { "ama", 0, 0, 2, 0 }, { "sor", 0, 2, 0, 0 }, { "nec", 0, 2, 0, 0 },
+			{ "pal", 2, 0, 0, 0 }, { "ass", 1, 0, 1, 0 }, { "dru", 0, 1, 1, 0 },
+		};
+		for (const auto &t : kOily)
+			if (!strcmp(t.szClass, gszShrineClass)) {
+				if (t.nStr) gpEngine->UserAddStat(STAT_D2_STR, t.nStr);
+				if (t.nMag) gpEngine->UserAddStat(STAT_D2_ENERGY, t.nMag);
+				if (t.nDex) gpEngine->UserAddStat(STAT_D2_DEX, t.nDex);
+				if (t.nVit) gpEngine->UserAddStat(STAT_D2_VIT, t.nVit);
+			}
+		ShrineMissile("darkening:Fire Wall", -1, -1);
+		return 1;
+	}
+	case SHRINE_GLOWING: {   /* above 5000 experience: Magic +5 and a twentieth of it lost; below, Magic + experience /
+		                      * 1000 and all of it lost (Hellfire's own: xpLoss stays 0) */
+		const int nExp = gpEngine->ItemUserStat(STAT_D2_EXP);
+		if (nExp > 5000) {
+			gpEngine->UserAddStat(STAT_D2_ENERGY, 5);
+			UserExperience(-(nExp - (int)((double)nExp * 0.95)));
+		} else {
+			if (nExp / 1000)
+				gpEngine->UserAddStat(STAT_D2_ENERGY, nExp / 1000);
+			UserExperience(-nExp);
+		}
+		return 1;
+	}
+	case SHRINE_MENDICANT: {   /* half his gold to experience */
+		const int nGold = gpEngine->ItemUserStat(STAT_D2_GOLD) / 2;
+		UserExperience(nGold);
+		gpEngine->UserAddStat(STAT_D2_GOLD, -nGold);
+		return 1;
+	}
+	case SHRINE_SPARKLING:   /* 1000 x the dungeon level in experience, then a Flash from the shrine (MIS_FLASH from
+		                      * player 0: his level's dice, no spell level) */
+		UserExperience(1000 * nLevel);
+		ShrineMissile("darkening:Flash", gnShrineX, gnShrineY);
+		return 1;
 	case SHRINE_MURPHYS: {   /* each worn item in turn, 1 in 3: the first that can lose durability loses half; if
 		                      * none did, a third of his gold. Diablo goes through its body places in their order; here
 		                      * the worn items in Diablo II's */
@@ -2714,6 +2780,9 @@ static int UseObject(const IblisObjectOperate *pOperate)
 	case OBJ_SHRINEL:
 	case OBJ_SHRINER: {
 		gnShrineLevelId = pOperate->nLevelId;
+		gszShrineClass = pOperate->szUserClass ? pOperate->szUserClass : "";
+		gnShrineX = o._ox;
+		gnShrineY = o._oy;
 		if (!UseShrine(o, nDlvl, pOperate->nDifficulty, pLevel->aPieces, pLevel->aObjects)) {
 			pUsed->bUsed = false;
 			snprintf(szLine, sizeof(szLine), "%s at %d,%d: shrine %d waits (AUDIT 2.1)", pOperate->szObject, nX, nY, o._oVar1);

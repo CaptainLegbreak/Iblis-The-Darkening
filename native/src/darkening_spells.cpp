@@ -931,7 +931,9 @@ static int SpellDamage(IblisSkillDamage *pDamage)
 	if (sName.compare(0, 10, "scroll of ") == 0)
 		sName = sName.substr(10);
 	const int clvl = pDamage->nCharLevel > 0 ? pDamage->nCharLevel : 1;
-	const int sl = pDamage->nSkillLevel > 0 ? pDamage->nSkillLevel : 0;
+	/* a trap's or a Hellfire shrine's missile (Iblis-Engine 0330's trap monster: no Darkening monster casts these)
+	 * has no spell level, as Diablo's AddMissile with spllvl 0 */
+	const int sl = pDamage->nCasterType == IBLIS_UNIT_MONSTER ? 0 : pDamage->nSkillLevel > 0 ? pDamage->nSkillLevel : 0;
 	const int mag = pDamage->nEnergy > 0 ? pDamage->nEnergy : 0;
 	int lo, hi;
 	if (pDamage->nCasterType == IBLIS_UNIT_MONSTER && (sName == "firebolt" || sName == "lightning" || sName == "nova")) {
