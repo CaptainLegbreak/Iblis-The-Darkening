@@ -118,8 +118,15 @@ Diablo II's classes. Diablo's rules (Devilution), and where each stands:
   `M_TryH2HHit`). Built 2026-12-10: Iblis-Engine 0311's monstats column `HitMaxLifeDrain`, 1 on Black Death's row
   (tools/d1_monster_numbers.py). Seen working in a test on other monsters' rows; Black Death itself not yet met in
   play.
-- **Packs:** Diablo's routines run per monster, and each sees itself alone (native comment, `darkening_native.cpp`).
-  So the Fallen don't flee when one of them dies, and the goat clans' and the uniques' packs don't act as packs.
+- **Packs:** since 2026-12-10 the level Diablo's routines think in is made again as the populate made it, monsters
+  and all (`LoadAiLevel`), and each unit takes the slot of the monster it was placed as (`AiSlot`, the nearest of its
+  kind within 4 squares), with that monster's pack (leader, packsize) and its square in `dMonster`, where the routines
+  look for the others; a monster's square is the one it had when it last thought. A death (the engine's quest event
+  KILL) clears its slot, its pack loses it (`M_UpdateLeader`) and the Fallen near it flee (`M_FallenFear`, Diablo's
+  bug included: the direction is taken from another monster of the table); `GroupUnity` runs as each monster thinks.
+  Seen in a test: a Fallen One retreating 7 steps after a death beside it (test-only). Not seen yet: the Fallen's
+  rally, a unique's pack keeping together, the gargoyles' leaders waking them. The goat clans have no pack rule in
+  Diablo (MAI_Round): their circling is their own.
 - **A monster's attack** is Diablo II's hit, once Diablo's routine starts it (2.3).
 
 ### 2.5 Smaller
