@@ -50,7 +50,7 @@ struct Quest {
 	unsigned char bLog;      /* _qlog: in the quest log */
 	unsigned char nVar2;     /* _qvar2 (0 in states written before 2026-12-11, as Diablo starts it) */
 };
-enum { Q_ROCK = 0, Q_ANVIL = 10, Q_DIABLO = 5, Q_BUTCHER = 6, Q_BETRAYER = 15 };   /* Diablo's quest ids (Devilution enums.h quest_id) */
+enum { Q_ROCK = 0, Q_BLIND = 8, Q_ANVIL = 10, Q_DIABLO = 5, Q_BUTCHER = 6, Q_BETRAYER = 15 };   /* Diablo's quest ids (Devilution enums.h quest_id) */
 struct QuestState {
 	unsigned int nVersion;   /* 3 (2: no nVisited; 1: the town warps alone) */
 	unsigned int nTownWarps; /* Diablo's pTownWarps: 1 Catacombs, 2 Caves, 4 Hell */
@@ -60,7 +60,8 @@ struct QuestState {
 void OpenPentagram(const IblisQuestEvent *pEvent, const QuestState &tState);
 extern "C" int DarkeningDungeonLevelOf(int nLevelId);   /* darkening_native.cpp */
 extern "C" const char *DarkeningItemCode(int nIndex);   /* darkening_native.cpp: Diablo's item index as the base code */
-enum { IDI_INFRARING = 8, IDI_ROCK = 9, IDI_ANVIL = 16 };   /* Diablo's _item_indexes (enums.h) */
+enum { IDI_INFRARING = 8, IDI_ROCK = 9, IDI_OPTAMULET = 10, IDI_ANVIL = 16 };
+extern "C" int DarkeningSetPiece(int nLevelId, unsigned int nGameSeed, int nDifficulty, int *pnX, int *pnY);   /* darkening_native.cpp */   /* Diablo's _item_indexes (enums.h) */
 extern "C" void StoresSetupTown(const IblisQuestEvent *pEvent, int nDeepest);   /* darkening_stores.cpp */
 extern "C" bool StoresBoyHasItem(const IblisQuestEvent *pEvent);   // darkening_stores.cpp
 extern "C" bool StoresMenu(const IblisQuestEvent *pEvent, int nTownMenu, int nMenu, int nRow, void (*pfnBack)(int nSelected));
@@ -181,6 +182,7 @@ struct LogLine {
 };
 const LogLine kLog[] = {
 	{ Q_ROCK, "darkening:ui:quests.global.0", "darkening:text:115", "darkening:bsmith24", 5 },     /* TEXT_INFRA5 */
+	{ Q_BLIND, "darkening:ui:quests.global.8", "darkening:text:237", "", 0 },   /* TEXT_BLINDING, by class (ClassBookText) */
 	{ Q_ANVIL, "darkening:ui:quests.global.10", "darkening:text:88", "darkening:bsmith21", 5 },   /* TEXT_ANVIL5 */
 	{ Q_BUTCHER, "darkening:ui:quests.global.6", "darkening:text:63", "darkening:wound01", 5 },   /* TEXT_BUTCH9 */
 	{ Q_DIABLO, "darkening:ui:quests.global.5", "darkening:text:25", "darkening:storyt38", 5 },    /* TEXT_VILE3 */
@@ -200,12 +202,36 @@ void TownDead(const QuestState &tState)
 		gpEngine->QuestMonsterSwap(nTown, "darkening:town_deadguy", "darkening:town_deadguy_slain");
 }
 
+/* the class's text of a quest book (InitObjects' sp_id, the quest's _qmsg): the Warrior's, the Rogue's (R), the
+ * Sorcerer's (M) or the Monk's (H); a Diablo II class reads the Warrior's */
+static const char *gszLogClass = "";   /* the class of the player whose log is sent (QuestEvent sets it) */
+int ClassBookText(const char *szClass, int nWarrior, int nRogue, int nSorcerer, int nMonk)
+{
+	if (szClass && (strstr(szClass, "rog") || strstr(szClass, "Rog")))
+		return nRogue;
+	if (szClass && (strstr(szClass, "sor") || strstr(szClass, "Sor")))
+		return nSorcerer;
+	if (szClass && (strstr(szClass, "mon") || strstr(szClass, "Mon")))
+		return nMonk;
+	return nWarrior;
+}
+void TextSoundOf(int nText, const char **pszSound, int *pnSpeed);   /* text_sounds.txt's, below */
 void SendLog(const QuestState &tState)
 {
 	if (gpEngine->nSize < (int)(offsetof(IblisEngine, QuestLogSet) + sizeof(void *)) || !gpEngine->QuestLogSet)
 		return;
 	for (const LogLine &l : kLog) {
 		const Quest &q = tState.aQuests[l.nQuest];
+		if (l.nQuest == Q_BLIND) {   /* TEXT_BLINDING, RBLINDING, MBLINDING, HBLINDING */
+			const int nText = ClassBookText(gszLogClass, 237, 245, 241, 261);
+			char szKey[32];
+			snprintf(szKey, sizeof(szKey), "darkening:text:%d", nText);
+			const char *szSound;
+			int nSpeed;
+			TextSoundOf(nText, &szSound, &nSpeed);
+			gpEngine->QuestLogSet(l.szName, l.nQuest, q.nActive == QUEST_ACTIVE && q.bLog, szKey, szSound, nSpeed);
+			continue;
+		}
 		gpEngine->QuestLogSet(l.szName, l.nQuest, q.nActive == QUEST_ACTIVE && q.bLog, l.szText, l.szSound, l.nSpeed);
 	}
 }
@@ -305,6 +331,14 @@ void LoadTexts()
 	}
 }
 
+void TextSoundOf(int nText, const char **pszSound, int *pnSpeed)
+{
+	LoadTexts();
+	const bool bIn = nText >= 0 && nText < 400;
+	*pszSound = bIn ? gaTexts[nText].szSound : "";
+	*pnSpeed = bIn ? gaTexts[nText].nSpeed : 0;
+}
+
 /* InitQTextMsg(n): the text scrolled in Diablo's quest box when it scrolls, and its speech */
 void TextMessage(int nText)
 {
@@ -327,6 +361,7 @@ struct QuestTalk {
 	const char *szName;    /* questlist's _qlstr, as the log has it */
 };
 const QuestTalk kQuestTalk[] = { { "darkening:q_rock", Q_ROCK, "darkening:ui:quests.global.0" },
+	{ "darkening:q_blind", Q_BLIND, "darkening:ui:quests.global.8" },
 	{ "darkening:q_anvil", Q_ANVIL, "darkening:ui:quests.global.10" },
 	{ "darkening:q_butcher", Q_BUTCHER, "darkening:ui:quests.global.6" },
 	{ "darkening:q_betrayer", Q_BETRAYER, "darkening:ui:quests.global.15" } };
@@ -673,10 +708,20 @@ bool SmithQuestTalk(const IblisQuestEvent *pEvent)
  * (not yet in the log) and, once Griswold has asked for it, the player says so (PS_WARR87, PS_WARR89) */
 void QuestPickup(const IblisQuestEvent *pEvent)
 {
-	const char *szRock = DarkeningItemCode(IDI_ROCK), *szAnvil = DarkeningItemCode(IDI_ANVIL);
+	const char *szRock = DarkeningItemCode(IDI_ROCK), *szAnvil = DarkeningItemCode(IDI_ANVIL), *szAmulet = DarkeningItemCode(IDI_OPTAMULET);
 	int nQuest, nLine;
 	if (!pEvent->szItem)
 		return;
+	if (szAmulet && !_stricmp(pEvent->szItem, szAmulet)) {   /* InvGetItem: IDI_OPTAMULET, the Halls of the Blind done */
+		QuestState tState;
+		if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState) || tState.aQuests[Q_BLIND].nActive == QUEST_DONE)
+			return;
+		tState.aQuests[Q_BLIND].nActive = QUEST_DONE;
+		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+		SendLog(tState);
+		gpEngine->Log("quests: the Optic Amulet picked up: the Halls of the Blind done");
+		return;
+	}
 	if (szRock && !_stricmp(pEvent->szItem, szRock)) {
 		nQuest = Q_ROCK;
 		nLine = 87;
@@ -698,6 +743,69 @@ void QuestPickup(const IblisQuestEvent *pEvent)
 		gpEngine->QuestSound(ClassSound(pEvent->szPlayerClass, nLine));
 	char szLine[160];
 	snprintf(szLine, sizeof(szLine), "quests: %s picked up %s: active %d, log %d", pEvent->szPlayerName, pEvent->szItem, q.nActive, q.bLog);
+	gpEngine->Log(szLine);
+}
+
+/* objects.cpp OperateBookLever's Book of the Blind (dungeon level 7), single player: the first read makes the quest
+ * active, in the log, var1 1, and leaves the Optic Amulet in the halls (CreateItem(UITEM_OPTAMULET, x + 5, y + 5), x the
+ * piece's 2 * setpc_x + 16); every read scrolls the class's TEXT_BLINDING. The halls' opening is darkening_native.cpp's
+ * (the book's object.operate, after this). Kept per character: in a later game the book opens the halls again, without
+ * a second amulet (Diablo keeps the level as the player left it).
+ * Difference: QuestDrop reaches only the room of what the event happened at and those beside it, so the amulet is made
+ * when an event of the player's (the read, a kill, an object used, an item picked up or dropped) happens near the halls:
+ * var2 1 while it is owed, 2 once made (Diablo's _qvar2 is unused for this quest). */
+static bool TryBlindAmulet(const IblisQuestEvent *pEvent, QuestState &tState)
+{
+	Quest &q = tState.aQuests[Q_BLIND];
+	if (q.nVar2 != 1 || DarkeningDungeonLevelOf(pEvent->nLevelId) != 7)
+		return false;
+	int nSetX = 0, nSetY = 0;
+	const unsigned int nSeed = pEvent->nSize >= (int)(offsetof(IblisQuestEvent, nGameSeed) + sizeof(int)) ? pEvent->nGameSeed : 0;
+	if (!DarkeningSetPiece(pEvent->nLevelId, nSeed, pEvent->nDifficulty, &nSetX, &nSetY))
+		return false;
+	IblisMonsterDrop tDrop = {};
+	tDrop.nSize = sizeof(tDrop);
+	tDrop.nDifficulty = pEvent->nDifficulty;
+	tDrop.szItem = DarkeningItemCode(IDI_OPTAMULET);
+	tDrop.nItemLevel = 7;
+	tDrop.nQuality = IBLIS_QUALITY_UNIQUE;
+	tDrop.szUnique = "Optic Amulet";
+	const int nX = 2 * nSetX + 21, nY = 2 * nSetY + 21;
+	if (!gpEngine->QuestDrop(&tDrop, nX, nY))
+		return false;
+	q.nVar2 = 2;
+	char szLine[120];
+	snprintf(szLine, sizeof(szLine), "quests: the Optic Amulet made at the halls' square %d,%d", nX, nY);
+	gpEngine->Log(szLine);
+	return true;
+}
+void BlindAmuletOwed(const IblisQuestEvent *pEvent)
+{
+	if (DarkeningDungeonLevelOf(pEvent->nLevelId) != 7)
+		return;
+	QuestState tState;
+	if (ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState) && TryBlindAmulet(pEvent, tState))
+		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+}
+void BlindBook(const IblisQuestEvent *pEvent)
+{
+	QuestState tState;
+	if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+		return;
+	Quest &q = tState.aQuests[Q_BLIND];
+	if (q.nVar1 == 0) {
+		q.nActive = QUEST_ACTIVE;
+		q.bLog = 1;
+		q.nVar1 = 1;
+		q.nVar2 = 1;   /* the amulet owed */
+	}
+	TryBlindAmulet(pEvent, tState);
+	WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+	SendLog(tState);
+	TextMessage(ClassBookText(pEvent->szPlayerClass, 237, 245, 241, 261));   /* _oVar7: TEXT_BLINDING ... */
+	char szLine[200];
+	snprintf(szLine, sizeof(szLine), "quests: %s read the Book of the Blind: active %d, var1 %d, amulet %d, log %d", pEvent->szPlayerName, q.nActive,
+	    q.nVar1, q.nVar2, q.bLog);
 	gpEngine->Log(szLine);
 }
 
@@ -783,6 +891,7 @@ void StoreMenu(const IblisQuestEvent *pEvent)
 extern "C" void DarkeningNoteOrigin(int nLevelId, int nOriginX, int nOriginY);   /* darkening_native.cpp: for Warp */
 void QuestEvent(const IblisQuestEvent *pEvent)
 {
+	gszLogClass = pEvent->nSize >= (int)(offsetof(IblisQuestEvent, szPlayerClass) + sizeof(void *)) && pEvent->szPlayerClass ? pEvent->szPlayerClass : "";
 	if (pEvent->nLevelId > 0)
 		DarkeningNoteOrigin(pEvent->nLevelId, pEvent->nOriginX, pEvent->nOriginY);
 	if (pEvent->nSize < (int)(offsetof(IblisQuestEvent, nPlayerLevel) + sizeof(int)))
@@ -805,6 +914,14 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 			}
 		}
 		TownWarps(pEvent);
+		return;
+	}
+	if ((pEvent->nEvent == IBLIS_QUEST_KILL || pEvent->nEvent == IBLIS_QUEST_PICKUP || pEvent->nEvent == IBLIS_QUEST_DROP
+	        || (pEvent->nEvent == IBLIS_QUEST_OBJECT && !(pEvent->szObject && strstr(pEvent->szObject, "blindbook"))))
+	    && pEvent->nPlayerId)
+		BlindAmuletOwed(pEvent);   /* the Optic Amulet, once its square is in reach */
+	if (pEvent->nEvent == IBLIS_QUEST_OBJECT && pEvent->nPlayerId && pEvent->szObject && strstr(pEvent->szObject, "blindbook")) {
+		BlindBook(pEvent);
 		return;
 	}
 	if (pEvent->nEvent == IBLIS_QUEST_PICKUP && pEvent->nPlayerId) {

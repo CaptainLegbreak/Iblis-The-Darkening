@@ -161,11 +161,16 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
   - the Anvil of Fury (2026-12-11): the anvil on dungeon level 10's set piece (SpawnQuestItem at 2 * setpc + 27),
     Griswold asking for it once level 9 has been seen and the rock's quest asked or done (TEXT_ANVIL5), taking it in a
     later talk and leaving Griswold's Edge (TEXT_ANVIL7), the pickup as the rock's (PS_WARR89).
+  - the Halls of the Blind (2026-12-11): the Book of the Blind on dungeon level 7 opens the halls (OperateBookLever's
+    ObjChangeMap), makes the quest active and in the log with the class's TEXT_BLINDING, scrolled at each read, and
+    leaves the Optic Amulet in the halls; picking it up ends the quest. Differences: the amulet is made once an event
+    of the player's (the read, a kill, an object used, an item picked up or dropped) happens near the halls, as
+    QuestDrop reaches only the rooms beside it; in a later game the book has to be read again to open the halls (no
+    second amulet); the halls' lighting (DRLG_MRectTrans) isn't changed.
   - Every quest is in every game (the owner, 2026-12-02): `InitQuests` no longer leaves out single player's random
     quests (native/CHANGES.md).
-- **Not built (the 14 others):**
-  - Poisoned Water, Leoric, Gharbad, Ogden's Sign, Valor, the Chamber of Bone, the Halls of the
-    Blind, Zhar, the Black Mushroom, the Warlord, Lachdanan;
+- **Not built (the 13 others):**
+  - Poisoned Water, Leoric, Gharbad, Ogden's Sign, Valor, the Chamber of Bone, Zhar, the Black Mushroom, the Warlord, Lachdanan;
   - Hellfire's eight: Farmer, Jersey, Grave Matters, Little Girl, Defiler, Trader, Na-Krul, Cornerstone.
 - **Set levels:** Leoric's tomb, the Chamber of Bone and the Poisoned Water's cave are not places yet.
 - **Differences in what is built:**
