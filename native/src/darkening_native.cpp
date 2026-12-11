@@ -2624,6 +2624,67 @@ static int FireTrap(int nMissile, int nDlvl, int nSquareX, int nSquareY)
 	return bFired;
 }
 
+#ifdef HELLFIRE
+/* the base's Diablo misc id, by its code (-1 for none) */
+static int MiscIdOf(const char *szCode)
+{
+	for (int i = 0; AllItemsList[i].iLoc != ILOC_INVALID; i++)
+		if (AllItemsList[i].itype == ITYPE_MISC && ItemCode(i) && !strcmp(ItemCode(i), szCode))
+			return AllItemsList[i].iMiscId;
+	return -1;
+}
+/* Hellfire's trapped chests' thieves, on the player who opened it (Diablo: a player within two squares of the chest).
+ * AddStealPotions: each belt potion, one in two: a full healing or full mana one becomes a plain one, a plain one is
+ * gone, a rejuvenation one becomes healing or mana, a full rejuvenation one full mana, full healing or rejuvenation;
+ * the pod's pop. Diablo goes through its belt's slots in order; here the belt's potions in Diablo II's order. */
+static void StealPotions(int nX, int nY)
+{
+	bool bSound = false;
+	for (const ShrineItem &t : ShrineItems()) {
+		if (t.t.nPlace != 2)
+			continue;
+		const int nMisc = MiscIdOf(t.t.szCode);
+		if (nMisc < 0)
+			continue;
+		if (random_(205, 2))
+			continue;
+		int nTo = -1;
+		switch (nMisc) {
+		case IMISC_FULLHEAL: nTo = IMISC_HEAL; break;
+		case IMISC_FULLMANA: nTo = IMISC_MANA; break;
+		case IMISC_HEAL:
+		case IMISC_MANA:
+			gpEngine->UserTargetItem(t.t.nItemId);
+			gpEngine->SkillDestroyItem();
+			break;
+		case IMISC_REJUV: nTo = random_(205, 2) ? IMISC_MANA : IMISC_HEAL; break;
+		case IMISC_FULLREJUV: {
+			const int r = random_(205, 3);
+			nTo = r == 0 ? IMISC_FULLMANA : r == 1 ? IMISC_FULLHEAL : IMISC_REJUV;
+			break;
+		}
+		default:
+			continue;
+		}
+		if (nTo >= 0 && gpEngine->nSize >= (int)(offsetof(IblisEngine, UserItemSetBase) + sizeof(void *)) && gpEngine->UserItemSetBase)
+			gpEngine->UserItemSetBase(t.t.nItemId, ItemCode(ItemMiscIdIdx(nTo)));
+		if (!bSound) {
+			PlaySfxLoc(IS_POPPOP5, nX, nY);
+			bSound = true;
+		}
+	}
+}
+/* AddManaTrap: his mana gone, and the pig's squeal (TSFX_COW7) */
+static void StealMana(int nX, int nY)
+{
+	int nMana = 0;
+	gpEngine->ItemUserLife(NULL, NULL, &nMana, NULL);
+	if (nMana > 0)
+		gpEngine->UserAddStat(STAT_D2_MANA, -nMana);
+	PlaySfxLoc(TSFX_COW7, nX, nY);
+}
+#endif
+
 /* after an object is opened or used: its own trap (a trapped chest's), then the wall traps watching it */
 static void SetOffTraps(UsedLevel &tLevel, UsedObject &tUsed, int nDlvl)
 {
@@ -2635,7 +2696,14 @@ static void SetOffTraps(UsedLevel &tLevel, UsedObject &tUsed, int nDlvl)
 #endif
 		};
 		const int nKind = o._oVar4 >= 0 && o._oVar4 < (int)(sizeof(kChest) / sizeof(kChest[0])) ? kChest[o._oVar4] : MIS_ARROW;
-		FireTrap(nKind, nDlvl, o._ox, o._oy);
+#ifdef HELLFIRE
+		if (nKind == MIS_STEALPOTS)
+			StealPotions(o._ox, o._oy);
+		else if (nKind == MIS_MANATRAP)
+			StealMana(o._ox, o._oy);
+		else
+#endif
+			FireTrap(nKind, nDlvl, o._ox, o._oy);
 		o._oTrapFlag = FALSE;
 	}
 	bool bSetOff;

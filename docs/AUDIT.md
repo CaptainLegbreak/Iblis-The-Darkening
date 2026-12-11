@@ -199,7 +199,9 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
   - a wall trap's missile starts one square out of the wall, toward what it watches, and every trap aims at the player
     who set it off (Diablo: at a player beside the trigger, else the trigger);
   - the traps' missiles hurt players only (Diablo's hurt monsters in their way too), and always hit (no armour roll);
-  - Hellfire's potion and mana thieves (a trapped chest's _oVar4 4 and 5) don't fire yet;
+  - Hellfire's potion and mana thieves (a trapped chest's _oVar4 4 and 5; since 2026-12-11, AddStealPotions and
+    AddManaTrap) take from the player who opened the chest; Diablo, from a player within two squares of it, and it goes
+    through its belt's slots in order where here the belt's potions go in Diablo II's;
   - Trap Disarm and the Rogue's sight of traps don't know Diablo's traps yet (they read Diablo II's).
 - **The exploding barrel** (2026-12-11, Iblis-Engine 0331's `ObjectBurst`): fire, 8 to 16 to each player and 1 to 4 to
   each monster within 3 sub-tiles (BreakBarrel's squares around it), and the exploding barrels there break too. Diablo
