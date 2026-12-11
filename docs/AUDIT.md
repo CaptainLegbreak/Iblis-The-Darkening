@@ -90,7 +90,13 @@ conversion:
   middle one, rolling on at Diablo's speed until a wall, each burning every monster on its square every tick
   (`FlameWaveFlame`, rolled within Diablo's range each frame where Diablo rolls once a flame). Not as Diablo: a flame
   laid in a wall ends there rather than stopping its side; Inferno's jet is laid at once, not flown. Still the
-  converted rows: the runes (their own native code), Guardian and Apocalypse (held back), Bone Spirit (its own rule).
+  converted rows: the runes (their own native code). Bone Spirit is Diablo's (a third of the monster's life, its native
+  behaviour). Since 2026-12-10 Guardian and Apocalypse are Diablo's too (Iblis-Engine 0322 gives their missiles the
+  caster's level): the Guardian stands (spell level + character level / 2) x 16 ticks, at most 480, at least 30, on
+  the square next to the monster cast at, and fires Fire Bolt's bolts every 16 ticks, at monsters only, each with Fire
+  Bolt's damage (MI_Firebolt; Diablo takes the caster's Fire Bolt level, here the Guardian's). Apocalypse rolls
+  character level x 1d6 once a cast and bursts on the monsters within 8 squares one at a time in Diablo's order, each
+  taking it whole, with no resistance (MIS_BOOM); Hellfire's clear-line check isn't made.
 
 Healing, Stone Curse, Phasing, Teleport, Blood Boil and the runes are native code with Diablo's rules
 (`native/src/darkening_spells.cpp`); their mana is Diablo's too since 2026-12-10. Decided (owner, 2026-12-10): Diablo's mana
