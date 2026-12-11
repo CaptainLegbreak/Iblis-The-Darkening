@@ -154,9 +154,14 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
 - **Built:**
   - the Butcher, whole;
   - Lazarus: the staff to Cain, the lair, his kill;
-  - Diablo: level 15's way down, the skull levers, the ending.
-- **Not built (the 16 others):**
-  - Poisoned Water, Leoric, Gharbad, Ogden's Sign, the Magic Rock, Valor, the Chamber of Bone, the Halls of the
+  - Diablo: level 15's way down, the skull levers, the ending;
+  - the Magic Rock (2026-12-11): the rock on dungeon level 5's stand (SpawnRock), Griswold asking for it once level 4
+    has been seen (TEXT_INFRA5, the quest in the log), taking it in a later talk and leaving the Empyrean Band
+    (TEXT_INFRA7), the pickup making the quest active with the player's line once he has been asked.
+  - Every quest is in every game (the owner, 2026-12-02): `InitQuests` no longer leaves out single player's random
+    quests (native/CHANGES.md).
+- **Not built (the 15 others):**
+  - Poisoned Water, Leoric, Gharbad, Ogden's Sign, Valor, the Chamber of Bone, the Halls of the
     Blind, Zhar, the Black Mushroom, the Anvil of Fury, the Warlord, Lachdanan;
   - Hellfire's eight: Farmer, Jersey, Grave Matters, Little Girl, Defiler, Trader, Na-Krul, Cornerstone.
 - **Set levels:** Leoric's tomb, the Chamber of Bone and the Poisoned Water's cave are not places yet.

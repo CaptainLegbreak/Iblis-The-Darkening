@@ -32,6 +32,9 @@ reconstruction of Diablo 1.09 and Hellfire 1.01), Copyright its authors, under t
 
 ## Changed
 
+- `quests_levels.cpp`, `InitQuests` (2026-12-11): single player's leaving-out of one quest of each group (Poisoned
+  Water or Leoric, and one of QuestGroup1 to 4) is skipped: every quest is in every game (the owner, 2026-12-02). The
+  draws it made were from glSeedTbl[15]'s own seed, which nothing after it reads.
 - `quests_levels.cpp`, `InitQuests`: for the one game seed whose level-15 seed is 988045466, Diablo indexes
   `QuestGroup1[-2]` and writes to read-only memory; the Darkening marks nothing there (as DevilutionX does), drawing
   the same random number.
