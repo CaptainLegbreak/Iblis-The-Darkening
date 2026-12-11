@@ -894,9 +894,44 @@ static int BlockChance(IblisHitChance *pHit)
 	return 1;
 }
 
+int DarkeningMonsterKind(const char *szClass);   /* darkening_native.cpp */
+
+/* Diablo's damage for a Diablo class's melee blow on a monster (Iblis-Engine 0318, asked with bDamage), from Hellfire's
+ * PlrHitMonst: Diablo II's +50 % for a blunt weapon on undead is dropped (phase 0); then (phase 1) the Warrior hits
+ * twice as hard one time in a hundred for each of his levels, and a sword (or dagger) does half on undead and half again
+ * on animals, a mace (or club, hammer) the other way round, the mace taking precedence when both are held. */
+static int BlowDamage(IblisHitChance *pHit)
+{
+	const int nClass = DiabloClass(pHit->szAttackerClass);
+	if (pHit->nAttackerType != IBLIS_UNIT_PLAYER || pHit->nDefenderType != IBLIS_UNIT_MONSTER || !nClass)
+		return 0;
+	if (pHit->nDamagePhase == 0) {
+		pHit->nChance = 0;
+		return 1;
+	}
+	unsigned int nSeed = pHit->nRollSeed;
+	int dam = pHit->nPhysDamage;
+	if (nClass == 1 && D1Random(nSeed, 100) < pHit->nAttackerLevel)
+		dam *= 2;
+	const int nKind = DarkeningMonsterKind(pHit->szDefenderClass);
+	const int nWeapon = (pHit->nWeaponKinds & 2) ? 2 : (pHit->nWeaponKinds & 1) ? 1 : 0;   /* 1 sword, 2 mace */
+	if (nKind == 0 && nWeapon == 1)
+		dam -= dam >> 1;
+	else if (nKind == 0 && nWeapon == 2)
+		dam += dam >> 1;
+	else if (nKind == 2 && nWeapon == 2)
+		dam -= dam >> 1;
+	else if (nKind == 2 && nWeapon == 1)
+		dam += dam >> 1;
+	pHit->nPhysDamage = dam;
+	return 1;
+}
+
 static int HitChance(IblisHitChance *pHit)
 {
-	if (pHit->nSize >= (int)sizeof(IblisHitChance) && pHit->bBlock)
+	if (pHit->nSize >= (int)sizeof(IblisHitChance) && pHit->bDamage)
+		return BlowDamage(pHit);
+	if (pHit->nSize >= (int)(offsetof(IblisHitChance, nDefenderHands) + sizeof(int)) && pHit->bBlock)
 		return BlockChance(pHit);
 	if (pHit->nAttackerType == IBLIS_UNIT_PLAYER && pHit->nDefenderType == IBLIS_UNIT_MONSTER) {
 		const int nClass = DiabloClass(pHit->szAttackerClass);
