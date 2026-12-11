@@ -722,6 +722,7 @@ static void MakeLevel(int nLevel, unsigned int nGameSeed, int nDifficulty, int *
 		DarkeningCreateLevel(nLevel);
 		GetLevelMTypes();
 		FillSolidBlockTbls();
+		FreeObjectGFX();   /* InitObjectGFX adds to Diablo's 40 object files each time: a level made again overran them */
 		InitObjectGFX();
 		InitMonsters();
 		*pnAfterMonsters = nummonsters;
@@ -738,6 +739,7 @@ static void MakeLevel(int nLevel, unsigned int nGameSeed, int nDifficulty, int *
 	SetRndSeed(glSeedTbl[currlevel]);
 	GetLevelMTypes();
 	InitThemes();
+	FreeObjectGFX();   /* as FreeGameMem does between levels: InitObjectGFX adds to Diablo's 40 object files */
 	InitObjectGFX();   /* LoadAllGFX's part the objects need: their file list (the graphics stand empty) */
 	SetRndSeed(glSeedTbl[currlevel]);
 	GetRndSeed();   // glMid1Seed
