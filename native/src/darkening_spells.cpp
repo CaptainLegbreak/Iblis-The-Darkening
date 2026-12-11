@@ -273,28 +273,58 @@ int RuneOfLightCast(const IblisSkillCast *p) { return LayRune(p, "d1s_runeofligh
 int RuneOfNovaCast(const IblisSkillCast *p) { return LayRune(p, "d1s_runeofnova_rune", 42); }
 int RuneOfImmolationCast(const IblisSkillCast *p) { return LayRune(p, "d1s_runeofimmolation_rune", 42); }
 int RuneOfStoneCast(const IblisSkillCast *p) { return LayRune(p, "d1s_runeofstone_rune", 25); }
-/* the Guardian stands on a free square near the point (AddGuardian); cast at a monster, here two squares back
- * towards the caster */
+/* the Guardian stands on a free square near the point (AddGuardian: the first free one of the rings around it); cast
+ * at a monster, here the square next to it towards the caster */
 /* Apocalypse: laid at the caster */
 int ApocalypseCast(const IblisSkillCast *p)
 {
-	const int nDone = gpSpells->SkillMissile("d1s_apocalypse_rune", p->nX, p->nY, p->nX, p->nY);
+	/* its aim, unused by a still missile, carries a draw of the cast, so each cast's missile seeds its own roll */
+	const int nDone = gpSpells->SkillMissile("d1s_apocalypse_rune", p->nX, p->nY, p->nX + 1 + (int)(p->nSeed % 61), p->nY);
 	Note(p, "apocalypse at x", p->nX, nDone);
 	return nDone;
 }
 
-/* MI_Apoca, MI_Boom: a burst on every monster within 8 squares of the caster (here all at once, not one a tick), each
- * hit with the skill's damage on the server; drawn on each side */
+/* MI_Apoca, MI_Boom: Apocalypse scans the squares within 8 of where it was cast (rows from the top, each from the
+ * left), one monster a tick (here a frame): each it comes to bursts (MIS_BOOM) and takes AddApoca's damage, rolled once a
+ * cast, character level x (1 to 6), whole points with no resistance (MISR_NONE: physical here), on the server. Memory
+ * 0, 1: the square (row, column) the scan goes on from; 2: the damage. Diablo's Hellfire also needs a clear line to
+ * the monster; here a wall doesn't stop it. */
+static int D1Random(unsigned int &nSeed, int v);   /* below, with the damage */
 void Apocalypse(const IblisMissile *pMissile)
 {
-	IblisFoundUnit aUnits[64];
-	const int nFound = gpSpells->MissileFindUnits(16, 2, 1, aUnits, 64);
-	for (int i = 0; i < nFound; i++) {
-		if (pMissile->bServer)
-			gpSpells->SkillHit(aUnits[i].nUnitType, aUnits[i].nUnitId, 100);
-		gpSpells->MissileSpawn("d1s_apocalypse_boom", aUnits[i].nX, aUnits[i].nY, aUnits[i].nX, aUnits[i].nY);
+	int *m = pMissile->pMemory;
+	if (pMissile->bFirst) {
+		m[0] = -8;
+		m[1] = -8;
+		unsigned int nSeed = pMissile->nSeed;
+		const int clvl = pMissile->nSize >= (int)(offsetof(IblisMissile, nOwnerLevel) + sizeof(int)) && pMissile->nOwnerLevel > 0
+		    ? pMissile->nOwnerLevel : 1;
+		m[2] = 0;
+		for (int i = 0; i < clvl; i++)
+			m[2] += D1Random(nSeed, 6) + 1;
 	}
-	gpSpells->MissileEnd();
+	IblisFoundUnit aUnits[64];
+	const int nFound = gpSpells->MissileFindUnits(17, 2, 1, aUnits, 64);
+	int nBest = -1, nBestRow = 0, nBestCol = 0;
+	for (int i = 0; i < nFound; i++) {
+		const int nRow = (aUnits[i].nY - pMissile->nStartY) >> 1, nCol = (aUnits[i].nX - pMissile->nStartX) >> 1;
+		if (nRow < -8 || nRow >= 8 || nCol < -8 || nCol >= 8 || nRow < m[0] || (nRow == m[0] && nCol < m[1]))
+			continue;
+		if (nBest < 0 || nRow < nBestRow || (nRow == nBestRow && nCol < nBestCol)) {
+			nBest = i;
+			nBestRow = nRow;
+			nBestCol = nCol;
+		}
+	}
+	if (nBest < 0) {
+		gpSpells->MissileEnd();
+		return;
+	}
+	if (pMissile->bServer)
+		gpSpells->SkillDamage(aUnits[nBest].nUnitType, aUnits[nBest].nUnitId, m[2], "phys");
+	gpSpells->MissileSpawn("d1s_apocalypse_boom", aUnits[nBest].nX, aUnits[nBest].nY, aUnits[nBest].nX, aUnits[nBest].nY);
+	m[0] = nBestRow;
+	m[1] = nBestCol + 1;
 }
 
 int GuardianCast(const IblisSkillCast *p)
@@ -302,8 +332,8 @@ int GuardianCast(const IblisSkillCast *p)
 	int x = p->nTargetX, y = p->nTargetY;
 	if (p->nTargetType >= 0) {
 		const int d = Direction8(p->nX - x, p->nY - y);
-		x += 4 * kDirX[d];
-		y += 4 * kDirY[d];
+		x += 2 * kDirX[d];
+		y += 2 * kDirY[d];
 	}
 	const int nDone = gpSpells->SkillMissile("d1s_guardian_rune", x, y, x, y);
 	Note(p, "guardian at x", x, nDone);
@@ -349,6 +379,19 @@ void BloodStar(const IblisMissile *pMissile)
  * squares (Diablo's also needs a clear line; here a wall takes the bolt), on each side */
 void Guardian(const IblisMissile *pMissile)
 {
+	/* AddGuardian: it stands (spell level + character level / 2) x 16 ticks, at most 30 x 16, at least 30 */
+	if (pMissile->nSize >= (int)(offsetof(IblisMissile, nOwnerLevel) + sizeof(int)) && pMissile->nOwnerLevel > 0) {
+		int nTicks = pMissile->nSkillLevel + (pMissile->nOwnerLevel >> 1);
+		if (nTicks > 30)
+			nTicks = 30;
+		nTicks <<= 4;
+		if (nTicks < 30)
+			nTicks = 30;
+		if (pMissile->nAge >= nTicks * 25 / 20) {
+			gpSpells->MissileEnd();
+			return;
+		}
+	}
 	if (pMissile->nAge % 20 != 10)   /* 16 ticks; the first a little after it stands */
 		return;
 	IblisFoundUnit tUnit;
@@ -843,6 +886,8 @@ static int SpellDamage(IblisSkillDamage *pDamage)
 	const int sl = pDamage->nSkillLevel > 0 ? pDamage->nSkillLevel : 0;
 	const int mag = pDamage->nEnergy > 0 ? pDamage->nEnergy : 0;
 	int lo, hi;
+	if (sName == "guardian")   /* its bolts are Fire Bolt's (Sentfire, MI_Firebolt), at the Guardian's level here */
+		sName = "firebolt";
 	if (sName == "firebolt") {   /* MI_Firebolt: random(10) + Magic / 8 + spell level + 1 */
 		lo = (mag >> 3) + sl + 1;
 		hi = lo + 9;
@@ -1096,7 +1141,7 @@ static int HitChance(IblisHitChance *pHit)
 /* the spells whose hits take Diablo's damage from the caster (SpellDamage), under their names and their scrolls' */
 static const char *const kDamageSpells[] = { "Firebolt", "Fireball", "Elemental", "Immolation", "Holy Bolt", "Charged Bolt",
 	"Lightning", "Chain Lightning", "Nova", "Flash", "Blood Star", "Fire Wall", "Ring of Fire", "Lightning Wall", "Inferno",
-	"Flame Wave" };
+	"Flame Wave", "Guardian" };
 
 /* a spell's skill.cast behaviour, under its name and its scroll's ("darkening:Scroll of <spell>", tools/engine_pack.py) */
 static void RegisterSpell(const IblisEngine *pEngine, const char *szName, void *pfnBehaviour)

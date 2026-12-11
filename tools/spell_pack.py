@@ -68,12 +68,13 @@ RUNES = {"Rune of Fire": "fireball", "Rune of Light": "lightningbolt", "Rune of 
          "Apocalypse": "meteorcenter"}
 # Diablo's Guardian (AddGuardian, MI_Guardian, Sentfire) is laid the same way and fires Fire Bolt's missile at the
 # nearest monster every 16 ticks: on Fire Bolt's row, with its own art (guard2, the standing guardian) and range,
-# (spell level + 2) x 16 ticks (Diablo adds half the character level, which a missile doesn't know; at least 30 ticks)
-# Apocalypse (AddApoca, MI_Apoca, MI_Boom): an unseen missile laid at the caster that bursts (Diablo's Newexp) on every
-# monster within 8 squares, each hit with the skill's damage, and is gone
+# (spell level + character level / 2) x 16 ticks, at most 480, at least 30, which the native behaviour ends it at
+# (Iblis-Engine 0322 gives a missile its owner's level); the row's range is the longest
+# Apocalypse (AddApoca, MI_Apoca, MI_Boom): an unseen missile laid at the caster that bursts (Diablo's Newexp) on the
+# monsters within 8 squares one a frame, each hit with its cast's damage (the native behaviour), and is gone
 RUNE_MODEL = {"Guardian": "Fire Bolt"}
 RUNE_ART = {"Guardian": "guard2", "Apocalypse": None}
-RUNE_EDITS = {"Guardian": {"Range": "40", "LevRange": "20", "Light": "1"}}
+RUNE_EDITS = {"Guardian": {"Range": str(30 * 16 * 25 // 20), "LevRange": "", "Light": "1"}}   # its own end comes first
 RUNE_ROW = {"pCltDoFunc": "1", "pSrvDoFunc": "1", "pCltHitFunc": "", "pSrvHitFunc": "", "pSrvDmgFunc": "",
             "CltParam1": "", "*client param1 desc": "", "Vel": "0", "MaxVel": "0", "VelLev": "", "Accel": "",
             "Range": "30000", "LevRange": "", "Light": "8", "Flicker": "", "Red": "255", "Green": "255", "Blue": "255",
@@ -93,6 +94,9 @@ ROW_EDITS = {
     # pierces), 256 ticks, light 8; the 5 life it costs is the native behaviour's
     ("Blood Star", "bonespear"): {"pCltDoFunc": "1", "CollideKill": "1", "Pierce": "", "CltHitSubMissile1": "",
                                   "Range": str(256 * 25 // 20), "Light": "8"},
+    # the Guardian's bolts go at monsters only (Sentfire, TARGET_MONSTERS): through players, the caster too, who would
+    # otherwise stop a bolt fired past him
+    ("Guardian", "firebolt"): {"CollideType": "2"},
     ("Bone Spirit", "bonespirit"): {"pCltDoFunc": "1", "pSrvDoFunc": "1", "Param1": "", "Param2": "",
                                     "CollideType": "0", "CollideKill": "", "pSrvHitFunc": "",
                                     "Range": str(256 * 25 // 20)},
