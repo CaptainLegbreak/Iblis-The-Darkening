@@ -148,7 +148,9 @@ void InitQuests()
 		quests[z]._qmsg = questlist[z]._qdmsg;
 	}
 
-	if (gbMaxPlayers == 1) {
+	/* Changed for the Darkening (see ../../CHANGES.md): every quest is in every game (the owner, 2026-12-02), so
+	 * single player's leaving-out below is skipped; Diablo draws it from glSeedTbl[15], which nothing else reads. */
+	if (gbMaxPlayers == 1 && FALSE) {
 		SetRndSeed(glSeedTbl[15]);
 		if (random_(0, 2) != 0)
 			quests[Q_PWATER]._qactive = QUEST_NOTAVAIL;

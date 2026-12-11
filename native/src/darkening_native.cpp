@@ -5,7 +5,7 @@
  * The generators are Devilution's own (native/devilution/Source, Sustainable Use License, see native/CHANGES.md), built
  * unchanged. This file is what Diablo I's game does around them for one level, in Devilution's order:
  *   multi.cpp NetInit:      SetRndSeed(game seed); glSeedTbl[i] = GetRndSeed() for every level
- *   quests.cpp InitQuests:  single player's quests, chosen from glSeedTbl[15]
+ *   quests.cpp InitQuests:  the quests (every one, the owner's ruling; Diablo left some out from glSeedTbl[15])
  *   diablo.cpp LoadLvlGFX:  the level type's megatiles (TIL)
  *   diablo.cpp CreateLevel: CreateL5Dungeon ... CreateL4Dungeon(glSeedTbl[currlevel]) and the level's triggers
  * and it hands the engine the squares (dPiece, as pillars from 0), their SOL and the stairs.
@@ -797,13 +797,24 @@ static BOOL FloorItemPlace(int xp, int yp)
 
 /* items.cpp's InitItems for a level that isn't a set level: its random numbers in Diablo's order (one drawn and not
  * used, the quest items, then AddInitItems' three to five healing or mana potions, each from its own seed), so the
- * theme rooms that follow draw what Diablo's do. The quests' rock and anvil wait on the quests (AUDIT 2.2), the
- * crypt's notes (Hellfire, 21 to 23) on the crypt. */
+ * theme rooms that follow draw what Diablo's do. The Magic Rock lies on its stand (SpawnRock: GetItemAttrs's draw for
+ * its armour, none); the anvil waits on its quest, the crypt's notes (Hellfire, 21 to 23) on the crypt. */
 static void DarkeningInitItems()
 {
 	FloorItems().clear();
 	memset(dItem, 0, sizeof(dItem));
 	GetRndSeed();   // InitItems' "s", unused
+	if (QuestStatus(Q_ROCK)) {   /* SpawnRock: on the level's stand, if it has one */
+		for (int i = 0; i < nobjects; i++) {
+			const ObjectStruct &o = object[objectactive[i]];
+			if (o._otype != OBJ_STAND)
+				continue;
+			dItem[o._ox][o._oy] = (char)(FloorItems().size() + 1);
+			random_(20, 1);   /* GetItemAttrs: iMinAC + random(iMaxAC - iMinAC + 1) */
+			FloorItems().push_back({ IDI_ROCK, o._ox, o._oy });
+			break;
+		}
+	}
 	if (currlevel > 0 && currlevel < 16) {
 		const int rnd = random_(11, 3) + 3;
 		for (int j = 0; j < rnd; j++) {
