@@ -50,7 +50,7 @@ struct Quest {
 	unsigned char bLog;      /* _qlog: in the quest log */
 	unsigned char nVar2;     /* _qvar2 (0 in states written before 2026-12-11, as Diablo starts it) */
 };
-enum { Q_ROCK = 0, Q_BLIND = 8, Q_ANVIL = 10, Q_DIABLO = 5, Q_BUTCHER = 6, Q_BETRAYER = 15 };   /* Diablo's quest ids (Devilution enums.h quest_id) */
+enum { Q_ROCK = 0, Q_BLIND = 8, Q_BLOOD = 9, Q_ANVIL = 10, Q_DIABLO = 5, Q_BUTCHER = 6, Q_BETRAYER = 15 };   /* Diablo's quest ids (Devilution enums.h quest_id) */
 struct QuestState {
 	unsigned int nVersion;   /* 3 (2: no nVisited; 1: the town warps alone) */
 	unsigned int nTownWarps; /* Diablo's pTownWarps: 1 Catacombs, 2 Caves, 4 Hell */
@@ -60,7 +60,7 @@ struct QuestState {
 void OpenPentagram(const IblisQuestEvent *pEvent, const QuestState &tState);
 extern "C" int DarkeningDungeonLevelOf(int nLevelId);   /* darkening_native.cpp */
 extern "C" const char *DarkeningItemCode(int nIndex);   /* darkening_native.cpp: Diablo's item index as the base code */
-enum { IDI_INFRARING = 8, IDI_ROCK = 9, IDI_OPTAMULET = 10, IDI_ANVIL = 16 };
+enum { IDI_INFRARING = 8, IDI_ROCK = 9, IDI_OPTAMULET = 10, IDI_ANVIL = 16, IDI_BLDSTONE = 21, IDI_ARMOFVAL = 28 };
 extern "C" int DarkeningSetPiece(int nLevelId, unsigned int nGameSeed, int nDifficulty, int *pnX, int *pnY);   /* darkening_native.cpp */   /* Diablo's _item_indexes (enums.h) */
 extern "C" void StoresSetupTown(const IblisQuestEvent *pEvent, int nDeepest);   /* darkening_stores.cpp */
 extern "C" bool StoresBoyHasItem(const IblisQuestEvent *pEvent);   // darkening_stores.cpp
@@ -183,6 +183,7 @@ struct LogLine {
 const LogLine kLog[] = {
 	{ Q_ROCK, "darkening:ui:quests.global.0", "darkening:text:115", "darkening:bsmith24", 5 },     /* TEXT_INFRA5 */
 	{ Q_BLIND, "darkening:ui:quests.global.8", "darkening:text:237", "", 0 },   /* TEXT_BLINDING, by class (ClassBookText) */
+	{ Q_BLOOD, "darkening:ui:quests.global.9", "darkening:text:236", "", 0 },   /* TEXT_BLOODY, by class (ClassBookText) */
 	{ Q_ANVIL, "darkening:ui:quests.global.10", "darkening:text:88", "darkening:bsmith21", 5 },   /* TEXT_ANVIL5 */
 	{ Q_BUTCHER, "darkening:ui:quests.global.6", "darkening:text:63", "darkening:wound01", 5 },   /* TEXT_BUTCH9 */
 	{ Q_DIABLO, "darkening:ui:quests.global.5", "darkening:text:25", "darkening:storyt38", 5 },    /* TEXT_VILE3 */
@@ -222,8 +223,8 @@ void SendLog(const QuestState &tState)
 		return;
 	for (const LogLine &l : kLog) {
 		const Quest &q = tState.aQuests[l.nQuest];
-		if (l.nQuest == Q_BLIND) {   /* TEXT_BLINDING, RBLINDING, MBLINDING, HBLINDING */
-			const int nText = ClassBookText(gszLogClass, 237, 245, 241, 261);
+		if (l.nQuest == Q_BLIND || l.nQuest == Q_BLOOD) {   /* TEXT_BLINDING ... HBLINDING; TEXT_BLOODY ... HBLOODY */
+			const int nText = l.nQuest == Q_BLIND ? ClassBookText(gszLogClass, 237, 245, 241, 261) : ClassBookText(gszLogClass, 236, 244, 240, 260);
 			char szKey[32];
 			snprintf(szKey, sizeof(szKey), "darkening:text:%d", nText);
 			const char *szSound;
@@ -362,6 +363,7 @@ struct QuestTalk {
 };
 const QuestTalk kQuestTalk[] = { { "darkening:q_rock", Q_ROCK, "darkening:ui:quests.global.0" },
 	{ "darkening:q_blind", Q_BLIND, "darkening:ui:quests.global.8" },
+	{ "darkening:q_blood", Q_BLOOD, "darkening:ui:quests.global.9" },
 	{ "darkening:q_anvil", Q_ANVIL, "darkening:ui:quests.global.10" },
 	{ "darkening:q_butcher", Q_BUTCHER, "darkening:ui:quests.global.6" },
 	{ "darkening:q_betrayer", Q_BETRAYER, "darkening:ui:quests.global.15" } };
@@ -712,6 +714,18 @@ void QuestPickup(const IblisQuestEvent *pEvent)
 	int nQuest, nLine;
 	if (!pEvent->szItem)
 		return;
+	if (!_stricmp(pEvent->szItem, "f1c")) {   /* InvGetItem: IDI_ARMOFVAL (its base here), Valor done, PS_WARR91 */
+		QuestState tState;
+		if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState) || tState.aQuests[Q_BLOOD].nActive == QUEST_DONE
+		    || !(tState.aQuests[Q_BLOOD].nVar2 & 0x40))
+			return;
+		tState.aQuests[Q_BLOOD].nActive = QUEST_DONE;
+		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+		SendLog(tState);
+		gpEngine->QuestSound(ClassSound(pEvent->szPlayerClass, 91));
+		gpEngine->Log("quests: Arkaine's Valor picked up: Valor done");
+		return;
+	}
 	if (szAmulet && !_stricmp(pEvent->szItem, szAmulet)) {   /* InvGetItem: IDI_OPTAMULET, the Halls of the Blind done */
 		QuestState tState;
 		if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState) || tState.aQuests[Q_BLIND].nActive == QUEST_DONE)
@@ -743,6 +757,120 @@ void QuestPickup(const IblisQuestEvent *pEvent)
 		gpEngine->QuestSound(ClassSound(pEvent->szPlayerClass, nLine));
 	char szLine[160];
 	snprintf(szLine, sizeof(szLine), "quests: %s picked up %s: active %d, log %d", pEvent->szPlayerName, pEvent->szItem, q.nActive, q.bLog);
+	gpEngine->Log(szLine);
+}
+
+/* a quest's var2 for darkening_native.cpp's objects (the Valor pedestal's stones), -1 when the player has no state */
+extern "C" __declspec(dllexport) int DarkeningQuestVar2(unsigned int nPlayerId, int nDifficulty, int nQuest)
+{
+	QuestState tState;
+	if (nQuest < 0 || nQuest >= 24 || !ReadState(nPlayerId, nDifficulty, tState))
+		return -1;
+	return tState.aQuests[nQuest].nVar2;
+}
+
+/* Valor (dungeon level 5), single player: objects.cpp OperateBookLever's Book of Blood and OperatePedistal, inv.cpp's
+ * Arkaine's Valor. The book's first read makes the quest active, in the log, var1 1, and leaves the three blood stones
+ * (SpawnQuestItem at the piece's 2 * setpc + (19, 26), (31, 26), (25, 33)); each read scrolls the class's TEXT_BLOODY.
+ * The pedestal takes a stone from the player each time he uses it carrying one (PlrHasItem, RemoveInvItem), up to three;
+ * darkening_native.cpp opens the piece's parts for them, and with the third Arkaine's Valor lies at 2 * setpc + (25, 19)
+ * (CreateItem). Picking it up ends the quest (PS_WARR91). Kept per character in var2 (Diablo's _qvar2 is unused here):
+ * bits 0 to 2 the stones made, bits 4 and 5 the stones laid, bit 6 the armour made. Difference: as the Optic Amulet,
+ * each is made once an event of the player's happens within QuestDrop's reach of its square (the read, a kill, an object
+ * used, an item picked up or dropped). */
+static bool TryValorItems(const IblisQuestEvent *pEvent, QuestState &tState)
+{
+	Quest &q = tState.aQuests[Q_BLOOD];
+	if (q.nVar1 == 0 || DarkeningDungeonLevelOf(pEvent->nLevelId) != 5)
+		return false;
+	const bool bArmour = ((q.nVar2 >> 4) & 3) == 3 && !(q.nVar2 & 0x40);
+	if ((q.nVar2 & 7) == 7 && !bArmour)
+		return false;
+	int nSetX = 0, nSetY = 0;
+	const unsigned int nSeed = pEvent->nSize >= (int)(offsetof(IblisQuestEvent, nGameSeed) + sizeof(int)) ? pEvent->nGameSeed : 0;
+	if (!DarkeningSetPiece(pEvent->nLevelId, nSeed, pEvent->nDifficulty, &nSetX, &nSetY))
+		return false;
+	static const int kStone[3][2] = { { 19, 26 }, { 31, 26 }, { 25, 33 } };
+	bool bChanged = false;
+	char szLine[120];
+	for (int k = 0; k < 3; k++) {
+		if (q.nVar2 & (1 << k))
+			continue;
+		IblisMonsterDrop tDrop = {};
+		tDrop.nSize = sizeof(tDrop);
+		tDrop.nDifficulty = pEvent->nDifficulty;
+		tDrop.szItem = DarkeningItemCode(IDI_BLDSTONE);
+		tDrop.nItemLevel = 5;
+		const int nX = 2 * nSetX + kStone[k][0], nY = 2 * nSetY + kStone[k][1];
+		if (!gpEngine->QuestDrop(&tDrop, nX, nY))
+			continue;
+		q.nVar2 |= 1 << k;
+		bChanged = true;
+		snprintf(szLine, sizeof(szLine), "quests: a blood stone made at %d,%d", nX, nY);
+		gpEngine->Log(szLine);
+	}
+	if (bArmour) {
+		IblisMonsterDrop tDrop = {};
+		tDrop.nSize = sizeof(tDrop);
+		tDrop.nDifficulty = pEvent->nDifficulty;
+		tDrop.szItem = "f1c";   /* the base uniqueitems.txt gives it (its Elite tier) */
+		tDrop.nItemLevel = 5;
+		tDrop.nQuality = IBLIS_QUALITY_UNIQUE;
+		tDrop.szUnique = "Heirloom Arkaine's Valor";
+		const int nX = 2 * nSetX + 25, nY = 2 * nSetY + 19;
+		if (gpEngine->QuestDrop(&tDrop, nX, nY)) {
+			q.nVar2 |= 0x40;
+			bChanged = true;
+			snprintf(szLine, sizeof(szLine), "quests: Arkaine's Valor made at %d,%d", nX, nY);
+			gpEngine->Log(szLine);
+		}
+	}
+	return bChanged;
+}
+void ValorItemsOwed(const IblisQuestEvent *pEvent)
+{
+	if (DarkeningDungeonLevelOf(pEvent->nLevelId) != 5)
+		return;
+	QuestState tState;
+	if (ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState) && TryValorItems(pEvent, tState))
+		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+}
+void BloodBook(const IblisQuestEvent *pEvent)
+{
+	QuestState tState;
+	if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+		return;
+	Quest &q = tState.aQuests[Q_BLOOD];
+	if (q.nVar1 == 0) {
+		q.nActive = QUEST_ACTIVE;
+		q.bLog = 1;
+		q.nVar1 = 1;
+	}
+	TryValorItems(pEvent, tState);
+	WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+	SendLog(tState);
+	TextMessage(ClassBookText(pEvent->szPlayerClass, 236, 244, 240, 260));   /* _oVar7: TEXT_BLOODY ... */
+	char szLine[160];
+	snprintf(szLine, sizeof(szLine), "quests: %s read the Book of Blood: active %d, var1 %d, var2 %d", pEvent->szPlayerName, q.nActive, q.nVar1, q.nVar2);
+	gpEngine->Log(szLine);
+}
+void Pedestal(const IblisQuestEvent *pEvent)
+{
+	QuestState tState;
+	if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+		return;
+	Quest &q = tState.aQuests[Q_BLOOD];
+	int nLaid = (q.nVar2 >> 4) & 3;
+	const char *szStone = DarkeningItemCode(IDI_BLDSTONE);
+	if (nLaid < 3 && QuestHasItem(szStone)) {
+		gpEngine->QuestPlayerItem(szStone, 1);   /* RemoveInvItem */
+		nLaid++;
+		q.nVar2 = (unsigned char)((q.nVar2 & ~0x30) | (nLaid << 4));
+	}
+	TryValorItems(pEvent, tState);
+	WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+	char szLine[160];
+	snprintf(szLine, sizeof(szLine), "quests: %s at the pedestal: %d stones laid, var2 %d", pEvent->szPlayerName, nLaid, q.nVar2);
 	gpEngine->Log(szLine);
 }
 
@@ -916,10 +1044,21 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		TownWarps(pEvent);
 		return;
 	}
+	const bool bValorObject = pEvent->szObject && (strstr(pEvent->szObject, "bloodbook") || strstr(pEvent->szObject, "pedistal"));
 	if ((pEvent->nEvent == IBLIS_QUEST_KILL || pEvent->nEvent == IBLIS_QUEST_PICKUP || pEvent->nEvent == IBLIS_QUEST_DROP
-	        || (pEvent->nEvent == IBLIS_QUEST_OBJECT && !(pEvent->szObject && strstr(pEvent->szObject, "blindbook"))))
-	    && pEvent->nPlayerId)
+	        || (pEvent->nEvent == IBLIS_QUEST_OBJECT && !(pEvent->szObject && strstr(pEvent->szObject, "blindbook")) && !bValorObject))
+	    && pEvent->nPlayerId) {
 		BlindAmuletOwed(pEvent);   /* the Optic Amulet, once its square is in reach */
+		ValorItemsOwed(pEvent);    /* the blood stones and Arkaine's Valor */
+	}
+	if (pEvent->nEvent == IBLIS_QUEST_OBJECT && pEvent->nPlayerId && pEvent->szObject && strstr(pEvent->szObject, "bloodbook")) {
+		BloodBook(pEvent);
+		return;
+	}
+	if (pEvent->nEvent == IBLIS_QUEST_OBJECT && pEvent->nPlayerId && pEvent->szObject && strstr(pEvent->szObject, "pedistal")) {
+		Pedestal(pEvent);
+		return;
+	}
 	if (pEvent->nEvent == IBLIS_QUEST_OBJECT && pEvent->nPlayerId && pEvent->szObject && strstr(pEvent->szObject, "blindbook")) {
 		BlindBook(pEvent);
 		return;
