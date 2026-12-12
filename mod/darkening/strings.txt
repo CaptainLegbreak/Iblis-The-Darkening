@@ -2291,6 +2291,7 @@ darkening:ui:trigs.ForceL4Trig.0	Up to level %i	arrays/ui_strings.tsv
 darkening:ui:trigs.ForceL4Trig.1	Down to level %i	arrays/ui_strings.tsv
 darkening:ui:trigs.ForceL4Trig.2	Up to town	arrays/ui_strings.tsv
 darkening:ui:trigs.ForceL4Trig.3	Down to Diablo	arrays/ui_strings.tsv
+darkening:ui:trigs.quest.0	To King Leoric's Tomb	quests.cpp ForceQuests ("To %s", questtrigstr[0])
 darkening:ui:trigs.quest.1	To The Chamber of Bone	quests.cpp ForceQuests ("To %s", questtrigstr[1])
 darkening:ui:trigs.quest.3	To A Dark Passage	quests.cpp ForceQuests ("To %s", questtrigstr[3])
 darkening:ui:trigs.back	Back to Level %i	trigs.cpp ForceSChambTrig
