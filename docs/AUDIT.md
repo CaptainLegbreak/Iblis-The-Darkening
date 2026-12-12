@@ -173,12 +173,18 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
     Differences: the stones and the armour are made once an event of the player's happens near their squares, as the
     Optic Amulet; the stones aren't shown on the pedestal and Blood2.DUN's objects aren't added; the laid stones are
     kept per character, so a later game's pedestal opens again at the first use.
+  - the Chamber of Bone (2026-12-11): level 6's Mythical Book opens the way (OperateSChambBk's ObjChangeMapResync),
+    makes the quest active and in the log with the class's TEXT_BONER; the stairs at the quest's square lead to the
+    set level SL_BONECHAMB ("Darkening - Chamber of Bone", Bonecha2 then Bonecha1 on the Catacombs' tiles, L2_2.pal,
+    its skeletons and its two levers), its way back at 70,39; the Ancient Tome there gives Guardian a level ("Arcane
+    knowledge gained!") once a character and ends the quest. Differences: the Guardian the tome casts and its frame
+    aren't done; in a later game the book has to be read again to open the way.
   - Every quest is in every game (the owner, 2026-12-02): `InitQuests` no longer leaves out single player's random
     quests (native/CHANGES.md).
-- **Not built (the 12 others):**
-  - Poisoned Water, Leoric, Gharbad, Ogden's Sign, the Chamber of Bone, Zhar, the Black Mushroom, the Warlord, Lachdanan;
+- **Not built (the 11 others):**
+  - Poisoned Water, Leoric, Gharbad, Ogden's Sign, Zhar, the Black Mushroom, the Warlord, Lachdanan;
   - Hellfire's eight: Farmer, Jersey, Grave Matters, Little Girl, Defiler, Trader, Na-Krul, Cornerstone.
-- **Set levels:** Leoric's tomb, the Chamber of Bone and the Poisoned Water's cave are not places yet.
+- **Set levels:** Leoric's tomb and the Poisoned Water's cave are not places yet (the Chamber of Bone is, 2026-12-11).
 - **Differences in what is built:**
   - The Hive and the Crypt are open from the start.
   - The lair's portal back stands from the start, the player arrives on it, and it is named "Hell Level 3" (Diablo:
