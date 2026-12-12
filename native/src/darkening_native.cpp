@@ -2592,6 +2592,33 @@ static int UseDoor(UsedLevel &tLevel, UsedObject &tUsed, int nLevel)
  * ways into Diablo's quarters). Each changed square goes to the engine with its SOL. Returns the squares changed. */
 void OperateLever(int pnum, int i);   // objects.cpp (not in its header)
 void OperateBookLever(int pnum, int i);
+/* objects.cpp OperatePedistal's squares, up to the stones the player has laid (gnPedestalStones, from his Valor quest's
+ * state: darkening_quests.cpp takes each stone, PlrHasItem and RemoveInvItem, in the object event before this): each
+ * stone opens its part of the piece (ObjChangeMap), the third the rest (_oVar1 to _oVar4). Not done: Blood2.DUN's
+ * objects (LoadMapObjs), the stones shown on the pedestal (its _oAnimFrame). */
+static int gnPedestalStones;
+static void OperatePedistalTo(int pnum, int i)
+{
+	ObjectStruct &o = object[i];
+	while (o._oVar6 < gnPedestalStones && o._oVar6 < 3) {
+		o._oVar6++;
+		o._oAnimFrame++;
+		if (o._oVar6 == 1) {
+			PlaySfxLoc(LS_PUDDLE, o._ox, o._oy);
+			ObjChangeMap(setpc_x, setpc_y + 3, setpc_x + 2, setpc_y + 7);
+		}
+		if (o._oVar6 == 2) {
+			PlaySfxLoc(LS_PUDDLE, o._ox, o._oy);
+			ObjChangeMap(setpc_x + 6, setpc_y + 3, setpc_x + setpc_w, setpc_y + 7);
+		}
+		if (o._oVar6 == 3) {
+			PlaySfxLoc(LS_BLODSTAR, o._ox, o._oy);
+			ObjChangeMap(o._oVar1, o._oVar2, o._oVar3, o._oVar4);
+			o._oSelFlag = 0;
+		}
+	}
+}
+extern "C" int DarkeningQuestVar2(unsigned int nPlayerId, int nDifficulty, int nQuest);   /* darkening_quests.cpp */
 static int UseLever(UsedLevel &tLevel, UsedObject &tUsed, int nLevel, int *pnFirstX, int *pnFirstY, void (*pfnOperate)(int, int) = OperateLever,
     int bSelectable = 0)
 {
@@ -2840,6 +2867,30 @@ static int UseObject(const IblisObjectOperate *pOperate)
 	}
 	if (pUsed->bUsed)
 		return 1;
+	if (o._otype == OBJ_BLOODBOOK) {   /* OperateBookLever: no squares for this book; darkening_quests.cpp's quest, text, stones */
+		gpEngine->ObjectSetMode(2, 1);
+		snprintf(szLine, sizeof(szLine), "%s at %d,%d: read", pOperate->szObject, o._ox, o._oy);
+		gpEngine->Log(szLine);
+		return 1;
+	}
+	if (o._otype == OBJ_PEDISTAL) {
+		const int nVar2 = DarkeningQuestVar2(pOperate->nUserId, pOperate->nDifficulty, Q_BLOOD);
+		gnPedestalStones = nVar2 > 0 ? (nVar2 >> 4) & 3 : 0;
+		const int nWas = o._oVar6;
+		int nFirstX = -1, nFirstY = -1, nChanged = 0;
+		if (gnPedestalStones > nWas)
+			nChanged = UseLever(*pLevel, *pUsed, nLevel, &nFirstX, &nFirstY, OperatePedistalTo, o._oVar6 < 3);
+		else
+			gpEngine->ObjectSetMode(0, 1);
+		if (o._oVar6 >= 3)
+			pUsed->bUsed = true;
+		else if (nChanged)
+			gpEngine->ObjectSetMode(0, 1);   /* it waits for the next stone */
+		snprintf(szLine, sizeof(szLine), "%s at %d,%d: stones %d (were %d), %d squares changed (the first at %d,%d)", pOperate->szObject, o._ox,
+		    o._oy, o._oVar6, nWas, nChanged, nFirstX, nFirstY);
+		gpEngine->Log(szLine);
+		return 1;
+	}
 	if (o._otype == OBJ_BLINDBOOK) {
 		/* OperateBookLever: the halls open (ObjChangeMap over the book's range, pdungeon's Blind1 over Blind2); the quest,
 		 * its text and the Optic Amulet are darkening_quests.cpp's (the object event before this). Once a game: the book
@@ -3400,7 +3451,7 @@ extern "C" IBLIS_MOD_EXPORT int IblisModInit(const IblisEngine *pEngine)
 			    || !strcmp(szRow + 17, "bookstand") || !strcmp(szRow + 17, "bookcasel") || !strcmp(szRow + 17, "bookcaser")
 			    || !strcmp(szRow + 17, "decap") || !strcmp(szRow + 17, "armorstand") || !strcmp(szRow + 17, "weaponrack")
 			    || !strcmp(szRow + 17, "lazstand") || !strcmp(szRow + 17, "lever") || !strcmp(szRow + 17, "switchskl")
-			    || !strcmp(szRow + 17, "blindbook"))
+			    || !strcmp(szRow + 17, "blindbook") || !strcmp(szRow + 17, "bloodbook") || !strcmp(szRow + 17, "pedistal"))
 			    && !strstr(szRow, "signchest"))
 			{
 				pEngine->Register("object.operate", szRow + 7, (void *)&UseObject);

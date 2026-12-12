@@ -167,10 +167,16 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
     of the player's (the read, a kill, an object used, an item picked up or dropped) happens near the halls, as
     QuestDrop reaches only the rooms beside it; in a later game the book has to be read again to open the halls (no
     second amulet); the halls' lighting (DRLG_MRectTrans) isn't changed.
+  - Valor (2026-12-11): the Book of Blood on dungeon level 5 makes the quest active and in the log with the class's
+    TEXT_BLOODY and leaves the three blood stones; the pedestal takes one each use, its parts opening (OperatePedistal's
+    ObjChangeMap), and with the third Arkaine's Valor lies in the opened room; picking it up ends the quest (PS_WARR91).
+    Differences: the stones and the armour are made once an event of the player's happens near their squares, as the
+    Optic Amulet; the stones aren't shown on the pedestal and Blood2.DUN's objects aren't added; the laid stones are
+    kept per character, so a later game's pedestal opens again at the first use.
   - Every quest is in every game (the owner, 2026-12-02): `InitQuests` no longer leaves out single player's random
     quests (native/CHANGES.md).
-- **Not built (the 13 others):**
-  - Poisoned Water, Leoric, Gharbad, Ogden's Sign, Valor, the Chamber of Bone, Zhar, the Black Mushroom, the Warlord, Lachdanan;
+- **Not built (the 12 others):**
+  - Poisoned Water, Leoric, Gharbad, Ogden's Sign, the Chamber of Bone, Zhar, the Black Mushroom, the Warlord, Lachdanan;
   - Hellfire's eight: Farmer, Jersey, Grave Matters, Little Girl, Defiler, Trader, Na-Krul, Cornerstone.
 - **Set levels:** Leoric's tomb, the Chamber of Bone and the Poisoned Water's cave are not places yet.
 - **Differences in what is built:**
