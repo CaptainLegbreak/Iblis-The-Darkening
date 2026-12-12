@@ -90,7 +90,8 @@ int random_(BYTE idx, int v)
 	return GetRndSeed() % v;
 }
 
-/* Diablo's set levels as the places' "set:N" (setlvlnum N; so far SL_VILEBETRAYER, Lazarus's lair): level
+/* Diablo's set levels as the places' "set:N" (setlvlnum N; so far SL_BONECHAMB, the Chamber of Bone, and
+ * SL_VILEBETRAYER, Lazarus's lair): level
  * SET_LEVEL + N here, made as LoadSetMap makes it, its dungeon level the quest's (currlevel stays the level the way
  * in stands in, as StartNewLvl's WM_DIABSETLVL leaves it) */
 enum { SET_LEVEL = 100 };
@@ -99,22 +100,28 @@ static int ParamLevel(const char *szParam)
 	if (strncmp(szParam, "diablo:", 7) == 0)
 		szParam += 7;
 	if (strncmp(szParam, "set:", 4) == 0)
-		return atoi(szParam + 4) == SL_VILEBETRAYER ? SET_LEVEL + SL_VILEBETRAYER : 0;
+		return atoi(szParam + 4) == SL_VILEBETRAYER || atoi(szParam + 4) == SL_BONECHAMB ? SET_LEVEL + atoi(szParam + 4) : 0;
 	return atoi(szParam);
 }
 static bool IsSetLevel(int nLevel)
 {
-	return nLevel == SET_LEVEL + SL_VILEBETRAYER;
+	return nLevel == SET_LEVEL + SL_VILEBETRAYER || nLevel == SET_LEVEL + SL_BONECHAMB;
 }
-/* the dungeon level a level's monsters, items and drops are of */
+/* the dungeon level a level's monsters, items and drops are of: a set level's, its quest's (questlist _qlevel) */
 static int DungeonLevel(int nLevel)
 {
-	return IsSetLevel(nLevel) ? 15 : nLevel;   /* questlist's Q_BETRAYER _qlevel */
+	if (nLevel == SET_LEVEL + SL_VILEBETRAYER)
+		return 15;   /* Q_BETRAYER */
+	if (nLevel == SET_LEVEL + SL_BONECHAMB)
+		return 6;    /* Q_SCHAMB */
+	return nLevel;
 }
 
 /* multi.cpp InitLevelType, as it is */
 static int InitLevelType(int l)
 {
+	if (l == SET_LEVEL + SL_BONECHAMB)
+		return DTYPE_CATACOMBS;   /* a set level's: LoadSetMap's (questlist _qlvltype) */
 	if (l == 0)
 		return DTYPE_TOWN;
 	if (l >= 1 && l <= 4)
@@ -254,6 +261,9 @@ static void SetMapTrans(const char *sFileName)
 	mem_free_dbg(pLevelMap);
 }
 
+/* pLevelPieces' micros (MakeLevel's comment below): the set levels' doors need them as they are made too */
+static WORD gaLevelPieces[16 * 4096];
+
 /* setmaps.cpp LoadSetMap for SL_VILEBETRAYER (the quest's state is the player's: its _qvar2 waits for the quests),
  * after InitLevelMonsters as LoadGameLevel has it: Vile2.DUN's monsters and objects come with it (LoadL1Dungeon's
  * SetMapMonsters, SetMapObjects: Lazarus, Red Vex, Black Jade) */
@@ -263,11 +273,29 @@ static void CreateSetLevel(int nLevel)
 	setlevel = TRUE;
 	setlvlnum = nLevel - SET_LEVEL;
 	currlevel = DungeonLevel(nLevel);
-	leveltype = DTYPE_CATHEDRAL;
+	leveltype = InitLevelType(nLevel);
 	if (pMegaTiles)
 		mem_free_dbg(pMegaTiles);
 	pMegaTiles = LoadFileInMem(TilesetFile(nLevel, "TIL", szName, sizeof(szName)), NULL);
 	InitLevelMonsters();
+	if (setlvlnum == SL_BONECHAMB) {
+		/* LoadSetMap's SL_BONECHAMB: Bonecha2 as it was, Bonecha1 over it (its skeletons and objects with it),
+		 * AddL2Objs, AddSChamObjs's two levers and their ranges, InitSChambTriggers (the way back, below) */
+		static BYTE kTrans1[] = { 43, 19, 50, 26, 51, 19, 59, 26, 35, 27, 42, 34, 43, 27, 49, 34, 50, 27, 59, 34 };
+		static BYTE kTrans2[] = { 19, 31, 34, 47, 34, 35, 42, 42 };
+		static BYTE kTrans3[] = { 43, 35, 50, 42, 51, 35, 62, 42, 63, 31, 66, 46, 67, 31, 78, 34, 67, 35, 78, 42, 67, 43, 78, 46, 35, 43, 42, 51, 43, 43, 49, 51, 50, 43, 59, 51 };
+		LoadPreL2Dungeon("Levels\\L2Data\\Bonecha2.DUN", 69, 39);
+		LoadL2Dungeon("Levels\\L2Data\\Bonecha1.DUN", 69, 39);
+		DRLG_ListTrans(sizeof(kTrans1) / 4, kTrans1);
+		DRLG_AreaTrans(sizeof(kTrans2) / 4, kTrans2);
+		DRLG_ListTrans(sizeof(kTrans3) / 4, kTrans3);
+		pLevelPieces = (BYTE *)gaLevelPieces;   /* AddL2Door's ObjSetMicro */
+		AddL2Objs(0, 0, MAXDUNX, MAXDUNY);
+		SetObjMapRange(ObjIndex(37, 30), 17, 0, 21, 5, 1);
+		SetObjMapRange(ObjIndex(37, 46), 13, 0, 16, 5, 2);
+		numtrigs = 0;
+		return;
+	}
 	LoadPreL1Dungeon("Levels\\L1Data\\Vile1.DUN", 35, 36);
 	LoadL1Dungeon("Levels\\L1Data\\Vile2.DUN", 35, 36);
 	AddL1Objs(0, 0, MAXDUNX, MAXDUNY);
@@ -637,6 +665,21 @@ static int DungeonMake(IblisLevelRequest *pRequest)
 			snprintf(szLine, sizeof(szLine), "  the pentagram: %d squares to open, the way down at %d,%d", nSquares, nDownX, nDownY);
 			gpEngine->Log(szLine);
 		}
+		/* the Chamber of Bone: on level 6, its stairs at the quest's square (DrawSChamber's 2 * x + 22, 2 * y + 23;
+		 * ForceQuests, CheckQuests), exit 3, walled until the Mythical Book opens them; in the chamber, the way back at
+		 * 70,39 (InitSChambTriggers), exit 0 */
+		if (!setlevel && currlevel == quests[Q_SCHAMB]._qlevel && QuestStatus(Q_SCHAMB) && pRequest->nExits < IBLIS_LEVEL_EXITS) {
+			IblisLevelExit &tExit = pRequest->aExits[pRequest->nExits++];
+			tExit.nExit = 3;
+			tExit.nX = quests[Q_SCHAMB]._qtx;
+			tExit.nY = quests[Q_SCHAMB]._qty;
+		}
+		if (setlevel && setlvlnum == SL_BONECHAMB && pRequest->nExits < IBLIS_LEVEL_EXITS) {
+			IblisLevelExit &tExit = pRequest->aExits[pRequest->nExits++];
+			tExit.nExit = 0;
+			tExit.nX = 70;
+			tExit.nY = 39;
+		}
 		if (setlevel && setlvlnum == SL_VILEBETRAYER && pRequest->nExits < IBLIS_LEVEL_EXITS) {
 			IblisLevelExit &tExit = pRequest->aExits[pRequest->nExits++];
 			tExit.nExit = 0;
@@ -842,8 +885,6 @@ static void DarkeningInitItems()
  * InitObjects calls ObjSetMicro too (AddL2Door and AddL3Door, for the Catacombs' and Caves' doors), so MakeLevel needs
  * it as much as a door's use does: without it, Catacombs 1, Caves 1 and Hell 1 crashed as they were made, reading
  * through a null pLevelPieces (2026-12-08). */
-static WORD gaLevelPieces[16 * 4096];
-
 static void MakeLevel(int nLevel, unsigned int nGameSeed, int nDifficulty, int *pnAfterMonsters, int *pnBeforeThemes)
 {
 	gtAi.nLevelId = -1;   // Diablo's globals are this level's now
@@ -2592,6 +2633,8 @@ static int UseDoor(UsedLevel &tLevel, UsedObject &tUsed, int nLevel)
  * ways into Diablo's quarters). Each changed square goes to the engine with its SOL. Returns the squares changed. */
 void OperateLever(int pnum, int i);   // objects.cpp (not in its header)
 void OperateBookLever(int pnum, int i);
+void OperateSChambBk(int pnum, int i);
+extern "C" int DarkeningQuestSetVar2(unsigned int nPlayerId, int nDifficulty, int nQuest, int nVar2);   /* darkening_quests.cpp */
 /* objects.cpp OperatePedistal's squares, up to the stones the player has laid (gnPedestalStones, from his Valor quest's
  * state: darkening_quests.cpp takes each stone, PlrHasItem and RemoveInvItem, in the object event before this): each
  * stone opens its part of the piece (ObjChangeMap), the third the rest (_oVar1 to _oVar4). Not done: Blood2.DUN's
@@ -2628,7 +2671,7 @@ static int UseLever(UsedLevel &tLevel, UsedObject &tUsed, int nLevel, int *pnFir
 	gtAi.nLevelId = -1;   // Diablo's squares are this level's for the lever
 	setlevel = IsSetLevel(nLevel);
 	currlevel = DungeonLevel(nLevel);
-	leveltype = setlevel ? DTYPE_CATHEDRAL : InitLevelType(nLevel);
+	leveltype = InitLevelType(nLevel);
 	if (pMegaTiles)
 		mem_free_dbg(pMegaTiles);
 	pMegaTiles = LoadFileInMem(TilesetFile(nLevel, "TIL", szName, sizeof(szName)), NULL);
@@ -2867,6 +2910,42 @@ static int UseObject(const IblisObjectOperate *pOperate)
 	}
 	if (pUsed->bUsed)
 		return 1;
+	if (o._otype == OBJ_BOOK2R && !IsSetLevel(nLevel)) {
+		/* OperateSChambBk, level 6's Mythical Book: the way to the Chamber of Bone opens (ObjChangeMapResync over the
+		 * book's range); the quest and its text are darkening_quests.cpp's. Once a game: the book stays to be read. */
+		int nFirstX, nFirstY;
+		const int nChanged = UseLever(*pLevel, *pUsed, nLevel, &nFirstX, &nFirstY, OperateSChambBk, 1);
+		pUsed->bUsed = true;
+		snprintf(szLine, sizeof(szLine), "%s at %d,%d: read, %d squares changed (the first at %d,%d)", pOperate->szObject, o._ox, o._oy,
+		    nChanged, nFirstX, nFirstY);
+		gpEngine->Log(szLine);
+		return 1;
+	}
+	if (o._otype == OBJ_BOOK2L && nLevel != SET_LEVEL + SL_BONECHAMB)
+		return 0;   /* the lair's Book of Vileness waits on Lazarus's quest (its circles) */
+	if (o._otype == OBJ_BOOK2L && nLevel == SET_LEVEL + SL_BONECHAMB) {
+		/* OperateBook in the Chamber of Bone, the Ancient Tome: Guardian learnt, one level up (to 15 at most), "Arcane
+		 * knowledge gained!" (InitDiabloMsg EMSG_BONECHAMB), once a character: darkening_quests.cpp marks the quest done
+		 * and var2 1 on its first read (the object event before this), and this sets var2 2. Not done: the Guardian
+		 * Diablo's book casts beside it (AddMissile MIS_GUARDIAN), the book's frame. */
+		pUsed->bUsed = true;
+		gpEngine->ObjectSetMode(2, 0);
+		const int nVar2 = DarkeningQuestVar2(pOperate->nUserId, pOperate->nDifficulty, Q_SCHAMB);
+		if (nVar2 == 1) {
+			ShrineSpellUp(SPL_GUARDIAN, 1);
+			if (gpEngine->nSize >= (int)(offsetof(IblisEngine, UserMessage) + sizeof(void *)) && gpEngine->UserMessage) {
+				char szKey[32];
+				snprintf(szKey, sizeof(szKey), "darkening:msg:%d", EMSG_BONECHAMB);
+				gpEngine->UserMessage(szKey);
+			}
+			DarkeningQuestSetVar2(pOperate->nUserId, pOperate->nDifficulty, Q_SCHAMB, 2);
+		}
+		const int nGuardian = SpellSkill(SPL_GUARDIAN);
+		snprintf(szLine, sizeof(szLine), "%s at %d,%d: the Ancient Tome read (var2 %d), Guardian at level %d", pOperate->szObject, o._ox, o._oy, nVar2,
+		    nGuardian >= 0 ? gpEngine->ItemUserSkillLevel(nGuardian) : -1);
+		gpEngine->Log(szLine);
+		return 1;
+	}
 	if (o._otype == OBJ_BLOODBOOK) {   /* OperateBookLever: no squares for this book; darkening_quests.cpp's quest, text, stones */
 		gpEngine->ObjectSetMode(2, 1);
 		snprintf(szLine, sizeof(szLine), "%s at %d,%d: read", pOperate->szObject, o._ox, o._oy);
@@ -3451,7 +3530,8 @@ extern "C" IBLIS_MOD_EXPORT int IblisModInit(const IblisEngine *pEngine)
 			    || !strcmp(szRow + 17, "bookstand") || !strcmp(szRow + 17, "bookcasel") || !strcmp(szRow + 17, "bookcaser")
 			    || !strcmp(szRow + 17, "decap") || !strcmp(szRow + 17, "armorstand") || !strcmp(szRow + 17, "weaponrack")
 			    || !strcmp(szRow + 17, "lazstand") || !strcmp(szRow + 17, "lever") || !strcmp(szRow + 17, "switchskl")
-			    || !strcmp(szRow + 17, "blindbook") || !strcmp(szRow + 17, "bloodbook") || !strcmp(szRow + 17, "pedistal"))
+			    || !strcmp(szRow + 17, "blindbook") || !strcmp(szRow + 17, "bloodbook") || !strcmp(szRow + 17, "pedistal")
+			    || !strcmp(szRow + 17, "book2r") || !strcmp(szRow + 17, "book2l"))
 			    && !strstr(szRow, "signchest"))
 			{
 				pEngine->Register("object.operate", szRow + 7, (void *)&UseObject);

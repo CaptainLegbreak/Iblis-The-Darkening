@@ -50,7 +50,7 @@ struct Quest {
 	unsigned char bLog;      /* _qlog: in the quest log */
 	unsigned char nVar2;     /* _qvar2 (0 in states written before 2026-12-11, as Diablo starts it) */
 };
-enum { Q_ROCK = 0, Q_BLIND = 8, Q_BLOOD = 9, Q_ANVIL = 10, Q_DIABLO = 5, Q_BUTCHER = 6, Q_BETRAYER = 15 };   /* Diablo's quest ids (Devilution enums.h quest_id) */
+enum { Q_ROCK = 0, Q_BLIND = 8, Q_BLOOD = 9, Q_ANVIL = 10, Q_SCHAMB = 14, Q_DIABLO = 5, Q_BUTCHER = 6, Q_BETRAYER = 15 };   /* Diablo's quest ids (Devilution enums.h quest_id) */
 struct QuestState {
 	unsigned int nVersion;   /* 3 (2: no nVisited; 1: the town warps alone) */
 	unsigned int nTownWarps; /* Diablo's pTownWarps: 1 Catacombs, 2 Caves, 4 Hell */
@@ -184,6 +184,7 @@ const LogLine kLog[] = {
 	{ Q_ROCK, "darkening:ui:quests.global.0", "darkening:text:115", "darkening:bsmith24", 5 },     /* TEXT_INFRA5 */
 	{ Q_BLIND, "darkening:ui:quests.global.8", "darkening:text:237", "", 0 },   /* TEXT_BLINDING, by class (ClassBookText) */
 	{ Q_BLOOD, "darkening:ui:quests.global.9", "darkening:text:236", "", 0 },   /* TEXT_BLOODY, by class (ClassBookText) */
+	{ Q_SCHAMB, "darkening:ui:quests.global.14", "darkening:text:235", "", 0 },   /* TEXT_BONER, by class (ClassBookText) */
 	{ Q_ANVIL, "darkening:ui:quests.global.10", "darkening:text:88", "darkening:bsmith21", 5 },   /* TEXT_ANVIL5 */
 	{ Q_BUTCHER, "darkening:ui:quests.global.6", "darkening:text:63", "darkening:wound01", 5 },   /* TEXT_BUTCH9 */
 	{ Q_DIABLO, "darkening:ui:quests.global.5", "darkening:text:25", "darkening:storyt38", 5 },    /* TEXT_VILE3 */
@@ -223,8 +224,9 @@ void SendLog(const QuestState &tState)
 		return;
 	for (const LogLine &l : kLog) {
 		const Quest &q = tState.aQuests[l.nQuest];
-		if (l.nQuest == Q_BLIND || l.nQuest == Q_BLOOD) {   /* TEXT_BLINDING ... HBLINDING; TEXT_BLOODY ... HBLOODY */
-			const int nText = l.nQuest == Q_BLIND ? ClassBookText(gszLogClass, 237, 245, 241, 261) : ClassBookText(gszLogClass, 236, 244, 240, 260);
+		if (l.nQuest == Q_BLIND || l.nQuest == Q_BLOOD || l.nQuest == Q_SCHAMB) {   /* the class's _qmsg: TEXT_BLINDING, BLOODY, BONER */
+			const int nText = l.nQuest == Q_BLIND ? ClassBookText(gszLogClass, 237, 245, 241, 261)
+			    : l.nQuest == Q_BLOOD ? ClassBookText(gszLogClass, 236, 244, 240, 260) : ClassBookText(gszLogClass, 235, 243, 239, 259);
 			char szKey[32];
 			snprintf(szKey, sizeof(szKey), "darkening:text:%d", nText);
 			const char *szSound;
@@ -364,6 +366,7 @@ struct QuestTalk {
 const QuestTalk kQuestTalk[] = { { "darkening:q_rock", Q_ROCK, "darkening:ui:quests.global.0" },
 	{ "darkening:q_blind", Q_BLIND, "darkening:ui:quests.global.8" },
 	{ "darkening:q_blood", Q_BLOOD, "darkening:ui:quests.global.9" },
+	{ "darkening:q_schamb", Q_SCHAMB, "darkening:ui:quests.global.14" },
 	{ "darkening:q_anvil", Q_ANVIL, "darkening:ui:quests.global.10" },
 	{ "darkening:q_butcher", Q_BUTCHER, "darkening:ui:quests.global.6" },
 	{ "darkening:q_betrayer", Q_BETRAYER, "darkening:ui:quests.global.15" } };
@@ -769,6 +772,48 @@ extern "C" __declspec(dllexport) int DarkeningQuestVar2(unsigned int nPlayerId, 
 	return tState.aQuests[nQuest].nVar2;
 }
 
+extern "C" __declspec(dllexport) int DarkeningQuestSetVar2(unsigned int nPlayerId, int nDifficulty, int nQuest, int nVar2)
+{
+	QuestState tState;
+	if (nQuest < 0 || nQuest >= 24 || !ReadState(nPlayerId, nDifficulty, tState))
+		return 0;
+	tState.aQuests[nQuest].nVar2 = (unsigned char)nVar2;
+	WriteState(nPlayerId, nDifficulty, tState);
+	return 1;
+}
+
+/* The Chamber of Bone, single player: objects.cpp OperateSChambBk, level 6's Mythical Book (OBJ_BOOK2R), makes the quest
+ * active and in the log the first time and scrolls the class's TEXT_BONER each read (its way to the chamber opening is
+ * darkening_native.cpp's); OperateBook, the chamber's Ancient Tome (OBJ_BOOK2L), ends it: var2 1 tells the object code
+ * (after this) to give Guardian once a character, and it sets 2 (Diablo's _qvar2 is unused for this quest). */
+void BoneBook(const IblisQuestEvent *pEvent, bool bTome)
+{
+	QuestState tState;
+	if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+		return;
+	Quest &q = tState.aQuests[Q_SCHAMB];
+	if (bTome) {
+		if (q.nActive != QUEST_DONE) {
+			q.nActive = QUEST_DONE;
+			if (q.nVar2 == 0)
+				q.nVar2 = 1;
+			gpEngine->QuestSound("darkening:questdon");
+		}
+	} else {
+		if (q.nActive == QUEST_INIT) {
+			q.nActive = QUEST_ACTIVE;
+			q.bLog = 1;
+		}
+		TextMessage(ClassBookText(pEvent->szPlayerClass, 235, 243, 239, 259));   /* TEXT_BONER ... */
+	}
+	WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+	SendLog(tState);
+	char szLine[160];
+	snprintf(szLine, sizeof(szLine), "quests: %s read the %s: the Chamber of Bone active %d, var2 %d, log %d", pEvent->szPlayerName,
+	    bTome ? "Ancient Tome" : "Mythical Book", q.nActive, q.nVar2, q.bLog);
+	gpEngine->Log(szLine);
+}
+
 /* Valor (dungeon level 5), single player: objects.cpp OperateBookLever's Book of Blood and OperatePedistal, inv.cpp's
  * Arkaine's Valor. The book's first read makes the quest active, in the log, var1 1, and leaves the three blood stones
  * (SpawnQuestItem at the piece's 2 * setpc + (19, 26), (31, 26), (25, 33)); each read scrolls the class's TEXT_BLOODY.
@@ -1050,6 +1095,16 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 	    && pEvent->nPlayerId) {
 		BlindAmuletOwed(pEvent);   /* the Optic Amulet, once its square is in reach */
 		ValorItemsOwed(pEvent);    /* the blood stones and Arkaine's Valor */
+	}
+	if (pEvent->nEvent == IBLIS_QUEST_OBJECT && pEvent->nPlayerId && pEvent->szObject && strstr(pEvent->szObject, "book2r")
+	    && DarkeningDungeonLevelOf(pEvent->nLevelId) == 6) {
+		BoneBook(pEvent, false);
+		return;
+	}
+	if (pEvent->nEvent == IBLIS_QUEST_OBJECT && pEvent->nPlayerId && pEvent->szObject && strstr(pEvent->szObject, "book2l")
+	    && DarkeningDungeonLevelOf(pEvent->nLevelId) == 6) {
+		BoneBook(pEvent, true);
+		return;
 	}
 	if (pEvent->nEvent == IBLIS_QUEST_OBJECT && pEvent->nPlayerId && pEvent->szObject && strstr(pEvent->szObject, "bloodbook")) {
 		BloodBook(pEvent);

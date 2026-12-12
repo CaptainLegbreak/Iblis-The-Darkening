@@ -307,6 +307,10 @@ def dungeon_names():
 # darkening.dungeon from the param "set:5" (native/src/darkening_native.cpp CreateSetLevel). Its shown name is the
 # one Diablo gives its red portal on level 15 (cursor.cpp CheckRportal: "Portal to" "The Unholy Altar")
 LAIR = ("Darkening - Lazarus' Lair", "The Unholy Altar", ("lazarus", "l1", "l1/l1_2.pal", [], "set:5"))
+# Diablo's set level SL_BONECHAMB (LoadSetMap: Bonecha2.DUN, then Bonecha1.DUN over it, on the Catacombs' tiles, L2_2.pal),
+# from the param "set:2"; its name as the automap's quest_level_names gives it. Entered by level 6's exit 3 at the
+# quest's square (ForceQuests: "To The Chamber of Bone"), left by its exit 0 at 70,39 ("Back to Level 6")
+CHAMBER = ("Darkening - Chamber of Bone", "Chamber of Bone", ("bonechamb", "l2", "l2/l2_2.pal", [], "set:2"))
 
 
 def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places):
@@ -323,7 +327,7 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places):
                      + [{"to": to, "at": at, "label": TRIG + label, "pieces": pieces(lst)}
                         for to, at, label, lst in TOWN_HELLFIRE])
     town["populate"] = "darkening.town"   # its people (native/src/darkening_quests.cpp PlaceTown)
-    for n, (row_name, shown, (name, tileset, pal, cycle, param)) in enumerate(names + [LAIR]):
+    for n, (row_name, shown, (name, tileset, pal, cycle, param)) in enumerate(names + [LAIR, CHAMBER]):
         if tileset not in done:
             done[tileset] = tileset_dc6(levels, tileset, out)
         pal_name = "%s.d1pal" % name
@@ -345,7 +349,10 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places):
         # Cathedral, the others' first up to the set before; Hellfire's two are entered by Old Tristram's exits 4
         # and 5, their way up to town (exit 2) the other end (2026-12-08: no longer red portals)
         level = n + 1
-        if param.startswith("set:"):
+        if param == "set:2":
+            # the Chamber of Bone: its stairs back to level 6 (exit 0)
+            exits = [{"to": names[5][0], "label": TRIG + "back", "labelValue": 6}]
+        elif param.startswith("set:"):
             # Lazarus's lair: its one way out, the red portal back to level 15 (exit 0)
             exits = [{"to": names[14][0], "as": "portal"}]
         else:
@@ -362,6 +369,10 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places):
                 # exit 3: the red portal to Lazarus's lair, at the quest's square (CheckQuests), opened by
                 # darkening.quests once Cain has the staff
                 exits.append({"to": None, "as": "portal"})
+            if level == 6:
+                # exit 3: the stairs to the Chamber of Bone, at the quest's square (DrawSChamber), walled until the
+                # Mythical Book opens them (native/src/darkening_native.cpp)
+                exits.append({"to": CHAMBER[0], "label": TRIG + "quest.1"})
         place = {"level": row_name, "town": False, "populate": "darkening.monsters",
                  # Diablo's own map in place of Diablo II's automap (native/src/darkening_native.cpp Automap;
                  # Iblis-Engine 0309)
@@ -371,7 +382,7 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places):
                         "pillars": "data\\global\\darkening\\tiles\\%s_upper" % tileset},
                  "exits": exits, "soundEnviron": sound_environ(tileset)}
         places.append(place)
-    print("dungeons: %d generated levels (Diablo I 1 to 16, Hellfire 17 to 24) and Lazarus's lair on %d x %d tiles"
+    print("dungeons: %d generated levels (Diablo I 1 to 16, Hellfire 17 to 24), Lazarus's lair and the Chamber of Bone on %d x %d tiles"
           % (len(names), tiles, tiles))
 
 
