@@ -90,8 +90,8 @@ int random_(BYTE idx, int v)
 	return GetRndSeed() % v;
 }
 
-/* Diablo's set levels as the places' "set:N" (setlvlnum N; so far SL_BONECHAMB, the Chamber of Bone, and
- * SL_VILEBETRAYER, Lazarus's lair): level
+/* Diablo's set levels as the places' "set:N" (setlvlnum N; so far SL_BONECHAMB, the Chamber of Bone,
+ * SL_POISONWATER, the Poisoned Water Supply, and SL_VILEBETRAYER, Lazarus's lair): level
  * SET_LEVEL + N here, made as LoadSetMap makes it, its dungeon level the quest's (currlevel stays the level the way
  * in stands in, as StartNewLvl's WM_DIABSETLVL leaves it) */
 enum { SET_LEVEL = 100 };
@@ -100,12 +100,13 @@ static int ParamLevel(const char *szParam)
 	if (strncmp(szParam, "diablo:", 7) == 0)
 		szParam += 7;
 	if (strncmp(szParam, "set:", 4) == 0)
-		return atoi(szParam + 4) == SL_VILEBETRAYER || atoi(szParam + 4) == SL_BONECHAMB ? SET_LEVEL + atoi(szParam + 4) : 0;
+		return atoi(szParam + 4) == SL_VILEBETRAYER || atoi(szParam + 4) == SL_BONECHAMB || atoi(szParam + 4) == SL_POISONWATER
+		    ? SET_LEVEL + atoi(szParam + 4) : 0;
 	return atoi(szParam);
 }
 static bool IsSetLevel(int nLevel)
 {
-	return nLevel == SET_LEVEL + SL_VILEBETRAYER || nLevel == SET_LEVEL + SL_BONECHAMB;
+	return nLevel == SET_LEVEL + SL_VILEBETRAYER || nLevel == SET_LEVEL + SL_BONECHAMB || nLevel == SET_LEVEL + SL_POISONWATER;
 }
 /* the dungeon level a level's monsters, items and drops are of: a set level's, its quest's (questlist _qlevel) */
 static int DungeonLevel(int nLevel)
@@ -114,6 +115,8 @@ static int DungeonLevel(int nLevel)
 		return 15;   /* Q_BETRAYER */
 	if (nLevel == SET_LEVEL + SL_BONECHAMB)
 		return 6;    /* Q_SCHAMB */
+	if (nLevel == SET_LEVEL + SL_POISONWATER)
+		return 2;    /* Q_PWATER */
 	return nLevel;
 }
 
@@ -122,6 +125,8 @@ static int InitLevelType(int l)
 {
 	if (l == SET_LEVEL + SL_BONECHAMB)
 		return DTYPE_CATACOMBS;   /* a set level's: LoadSetMap's (questlist _qlvltype) */
+	if (l == SET_LEVEL + SL_POISONWATER)
+		return DTYPE_CAVES;
 	if (l == 0)
 		return DTYPE_TOWN;
 	if (l >= 1 && l <= 4)
@@ -222,7 +227,7 @@ static const char *TilesetFile(int nLevel, const char *szExtension, char *szBuff
 		szSet = "Levels\\L2Data\\L2";
 		break;
 	case DTYPE_CAVES:
-		szSet = nLevel < 17 ? "Levels\\L3Data\\L3" : "NLevels\\L6Data\\L6";
+		szSet = nLevel < 17 || IsSetLevel(nLevel) ? "Levels\\L3Data\\L3" : "NLevels\\L6Data\\L6";
 		break;
 	default:
 		szSet = "Levels\\L4Data\\L4";
@@ -278,6 +283,15 @@ static void CreateSetLevel(int nLevel)
 		mem_free_dbg(pMegaTiles);
 	pMegaTiles = LoadFileInMem(TilesetFile(nLevel, "TIL", szName, sizeof(szName)), NULL);
 	InitLevelMonsters();
+	if (setlvlnum == SL_POISONWATER) {
+		/* LoadSetMap's SL_POISONWATER: Foulwatr.DUN as the level was and over it (its monsters with it), the foul
+		 * palette (the place's), InitPWaterTriggers (the way back, below); the quest's ACTIVE is darkening_quests.cpp's */
+		pLevelPieces = (BYTE *)gaLevelPieces;
+		LoadPreL3Dungeon("Levels\\L3Data\\Foulwatr.DUN", 19, 50);
+		LoadL3Dungeon("Levels\\L3Data\\Foulwatr.DUN", 20, 50);
+		numtrigs = 0;
+		return;
+	}
 	if (setlvlnum == SL_BONECHAMB) {
 		/* LoadSetMap's SL_BONECHAMB: Bonecha2 as it was, Bonecha1 over it (its skeletons and objects with it),
 		 * AddL2Objs, AddSChamObjs's two levers and their ranges, InitSChambTriggers (the way back, below) */
@@ -673,6 +687,20 @@ static int DungeonMake(IblisLevelRequest *pRequest)
 			tExit.nExit = 3;
 			tExit.nX = quests[Q_SCHAMB]._qtx;
 			tExit.nY = quests[Q_SCHAMB]._qty;
+		}
+		/* the Poisoned Water Supply: on level 2, the stairs of DRLG_L5's PWATERIN miniset (its _qtx, _qty), exit 3; in it,
+		 * the way back at 30,83 (InitPWaterTriggers), exit 0 */
+		if (!setlevel && currlevel == quests[Q_PWATER]._qlevel && QuestStatus(Q_PWATER) && pRequest->nExits < IBLIS_LEVEL_EXITS) {
+			IblisLevelExit &tExit = pRequest->aExits[pRequest->nExits++];
+			tExit.nExit = 3;
+			tExit.nX = quests[Q_PWATER]._qtx;
+			tExit.nY = quests[Q_PWATER]._qty;
+		}
+		if (setlevel && setlvlnum == SL_POISONWATER && pRequest->nExits < IBLIS_LEVEL_EXITS) {
+			IblisLevelExit &tExit = pRequest->aExits[pRequest->nExits++];
+			tExit.nExit = 0;
+			tExit.nX = 30;
+			tExit.nY = 83;
 		}
 		if (setlevel && setlvlnum == SL_BONECHAMB && pRequest->nExits < IBLIS_LEVEL_EXITS) {
 			IblisLevelExit &tExit = pRequest->aExits[pRequest->nExits++];
@@ -1918,6 +1946,7 @@ struct UsedLevel {
 	std::vector<BYTE> aSol;     // the tileset's SOL, by piece
 	std::vector<BYTE> aDungeon, aPreDungeon;   // dungeon and pdungeon, the megatiles a lever's ObjChangeMap reads
 	int nSetX, nSetY;   // setpc_x, setpc_y: the level's quest piece (a book's drop counts from it)
+	int nMonsters;      // the monsters InitMonsters placed (nummonsters less the players' golems' places)
 };
 static std::map<unsigned long long, UsedLevel> &LevelObjects()
 {
@@ -2072,6 +2101,7 @@ static UsedLevel *ObjectsOf(int nLevelId, int nLevel, unsigned int nGameSeed, in
 	tLevel.aPreDungeon.assign(&pdungeon[0][0], &pdungeon[0][0] + DMAXX * DMAXY);
 	tLevel.nSetX = setpc_x;
 	tLevel.nSetY = setpc_y;
+	tLevel.nMonsters = nummonsters - MAX_PLRS;
 	char szName[64];
 	DWORD nSol = 0;
 	BYTE *pSol = LoadFileInMem(TilesetFile(nLevel, "SOL", szName, sizeof(szName)), &nSol);
@@ -3494,6 +3524,28 @@ extern "C" __declspec(dllexport) int DarkeningSetPiece(int nLevelId, unsigned in
 	*pnX = pLevel->nSetX;
 	*pnY = pLevel->nSetY;
 	return 1;
+}
+
+/* the monsters Diablo placed on a level of the game (the Poisoned Water's "every monster dead"), -1 when the level
+ * isn't the Darkening's */
+extern "C" __declspec(dllexport) int DarkeningLevelMonsters(int nLevelId, unsigned int nGameSeed, int nDifficulty)
+{
+	const auto itParam = gaLevelParams.find(nLevelId);
+	if (itParam == gaLevelParams.end())
+		return -1;
+	const char *szParam = itParam->second.c_str();
+	if (strncmp(szParam, "diablo:", 7) == 0) {
+#ifdef HELLFIRE
+		typedef int (*MonstersFn)(int, unsigned int, int);
+		HMODULE hDiablo = GetModuleHandleA("darkening_diablo.dll");
+		MonstersFn pfn = hDiablo ? (MonstersFn)GetProcAddress(hDiablo, "DarkeningLevelMonsters") : NULL;
+		return pfn ? pfn(nLevelId, nGameSeed, nDifficulty) : -1;
+#else
+		szParam += 7;
+#endif
+	}
+	UsedLevel *pLevel = ObjectsOf(nLevelId, ParamLevel(szParam), nGameSeed, nDifficulty);
+	return pLevel ? pLevel->nMonsters : -1;
 }
 
 extern "C" const char *DarkeningItemCode(int nIndex)

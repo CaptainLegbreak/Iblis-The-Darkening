@@ -179,12 +179,19 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
     its skeletons and its two levers), its way back at 70,39; the Ancient Tome there gives Guardian a level ("Arcane
     knowledge gained!") once a character and ends the quest. Differences: the Guardian the tome casts and its frame
     aren't done; in a later game the book has to be read again to open the way.
+  - the Poisoned Water Supply (2026-12-11): Pepin tells of it once level 1 or 5 has been seen (Hellfire's rule;
+    TEXT_POISON3, the quest active and in the log); level 2's PWATERIN stairs ("To A Dark Passage") lead to the set level
+    SL_POISONWATER ("Darkening - Poisoned Water Supply", Foulwatr.DUN on the Caves' tiles, L3pfoul.pal), its way back
+    at 30,83; coming in makes the quest active, and once every monster Diablo placed there is dead it is done
+    (IS_QUESTDN); Pepin then gives the Ring of Truth (TEXT_POISON5). Differences: the water doesn't turn clean
+    (L3pwater.pal's fade) and the town's well isn't changed (T_FillTile); the monsters are counted by the kills in the
+    level, so one more brought there counts as one of them.
   - Every quest is in every game (the owner, 2026-12-02): `InitQuests` no longer leaves out single player's random
     quests (native/CHANGES.md).
-- **Not built (the 11 others):**
-  - Poisoned Water, Leoric, Gharbad, Ogden's Sign, Zhar, the Black Mushroom, the Warlord, Lachdanan;
+- **Not built (the 10 others):**
+  - Leoric, Gharbad, Ogden's Sign, Zhar, the Black Mushroom, the Warlord, Lachdanan;
   - Hellfire's eight: Farmer, Jersey, Grave Matters, Little Girl, Defiler, Trader, Na-Krul, Cornerstone.
-- **Set levels:** Leoric's tomb and the Poisoned Water's cave are not places yet (the Chamber of Bone is, 2026-12-11).
+- **Set levels:** Leoric's tomb is not a place yet (the Chamber of Bone and the Poisoned Water Supply are, 2026-12-11).
 - **Differences in what is built:**
   - The Hive and the Crypt are open from the start.
   - The lair's portal back stands from the start, the player arrives on it, and it is named "Hell Level 3" (Diablo:
