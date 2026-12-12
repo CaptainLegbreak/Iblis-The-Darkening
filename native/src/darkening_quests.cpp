@@ -51,7 +51,7 @@ struct Quest {
 	unsigned char bLog;      /* _qlog: in the quest log */
 	unsigned char nVar2;     /* _qvar2 (0 in states written before 2026-12-11, as Diablo starts it) */
 };
-enum { Q_ROCK = 0, Q_GARBUD = 2, Q_BLIND = 8, Q_BLOOD = 9, Q_ANVIL = 10, Q_SKELKING = 12, Q_PWATER = 13, Q_SCHAMB = 14, Q_DIABLO = 5, Q_BUTCHER = 6, Q_BETRAYER = 15 };   /* Diablo's quest ids (Devilution enums.h quest_id) */
+enum { Q_ROCK = 0, Q_GARBUD = 2, Q_ZHAR = 3, Q_WARLORD = 11, Q_BLIND = 8, Q_BLOOD = 9, Q_ANVIL = 10, Q_SKELKING = 12, Q_PWATER = 13, Q_SCHAMB = 14, Q_DIABLO = 5, Q_BUTCHER = 6, Q_BETRAYER = 15 };   /* Diablo's quest ids (Devilution enums.h quest_id) */
 struct QuestState {
 	unsigned int nVersion;   /* 3 (2: no nVisited; 1: the town warps alone) */
 	unsigned int nTownWarps; /* Diablo's pTownWarps: 1 Catacombs, 2 Caves, 4 Hell */
@@ -65,6 +65,7 @@ enum { IDI_INFRARING = 8, IDI_ROCK = 9, IDI_OPTAMULET = 10, IDI_TRING = 11, IDI_
 extern "C" int DarkeningMonsterTalk(int nLevelId, unsigned int nGameSeed, int nDifficulty, unsigned int nUnitId, const char *szClass, int nX,
     int nY, int *pnNext);   /* darkening_native.cpp */
 extern "C" int DarkeningMonsterDropFor(IblisMonsterDrop *pDrop);   /* darkening_native.cpp */
+extern "C" int DarkeningTypeItemFor(IblisMonsterDrop *pDrop, int nDlvl, unsigned int nSeed, int bOnlyGood, int nItemType, int nMisc);   /* darkening_native.cpp */
 extern "C" int DarkeningLevelMonsters(int nLevelId, unsigned int nGameSeed, int nDifficulty);   /* darkening_native.cpp */
 extern "C" int DarkeningSetPiece(int nLevelId, unsigned int nGameSeed, int nDifficulty, int *pnX, int *pnY);   /* darkening_native.cpp */   /* Diablo's _item_indexes (enums.h) */
 extern "C" void StoresSetupTown(const IblisQuestEvent *pEvent, int nDeepest);   /* darkening_stores.cpp */
@@ -190,6 +191,8 @@ const LogLine kLog[] = {
 	{ Q_BLIND, "darkening:ui:quests.global.8", "darkening:text:237", "", 0 },   /* TEXT_BLINDING, by class (ClassBookText) */
 	{ Q_BLOOD, "darkening:ui:quests.global.9", "darkening:text:236", "", 0 },   /* TEXT_BLOODY, by class (ClassBookText) */
 	{ Q_GARBUD, "darkening:ui:quests.global.2", "darkening:text:144", "darkening:garbud01", 6 },   /* TEXT_GARBUD1 */
+	{ Q_ZHAR, "darkening:ui:quests.global.3", "darkening:text:148", "darkening:zhar01", 6 },   /* TEXT_ZHAR1 */
+	{ Q_WARLORD, "darkening:ui:quests.global.11", "darkening:text:238", "", 0 },   /* TEXT_BLOODWAR, by class (ClassBookText) */
 	{ Q_SKELKING, "darkening:ui:quests.global.12", "darkening:text:1", "darkening:tavown21", 5 },   /* TEXT_KING2 */
 	{ Q_PWATER, "darkening:ui:quests.global.13", "darkening:text:39", "darkening:healer20", 5 },   /* TEXT_POISON3 */
 	{ Q_SCHAMB, "darkening:ui:quests.global.14", "darkening:text:235", "", 0 },   /* TEXT_BONER, by class (ClassBookText) */
@@ -232,9 +235,10 @@ void SendLog(const QuestState &tState)
 		return;
 	for (const LogLine &l : kLog) {
 		const Quest &q = tState.aQuests[l.nQuest];
-		if (l.nQuest == Q_BLIND || l.nQuest == Q_BLOOD || l.nQuest == Q_SCHAMB) {   /* the class's _qmsg: TEXT_BLINDING, BLOODY, BONER */
+		if (l.nQuest == Q_BLIND || l.nQuest == Q_BLOOD || l.nQuest == Q_SCHAMB || l.nQuest == Q_WARLORD) {   /* the class's _qmsg: TEXT_BLINDING, BLOODY, BONER, BLOODWAR */
 			const int nText = l.nQuest == Q_BLIND ? ClassBookText(gszLogClass, 237, 245, 241, 261)
-			    : l.nQuest == Q_BLOOD ? ClassBookText(gszLogClass, 236, 244, 240, 260) : ClassBookText(gszLogClass, 235, 243, 239, 259);
+			    : l.nQuest == Q_BLOOD ? ClassBookText(gszLogClass, 236, 244, 240, 260)
+			    : l.nQuest == Q_WARLORD ? ClassBookText(gszLogClass, 238, 246, 242, 262) : ClassBookText(gszLogClass, 235, 243, 239, 259);
 			char szKey[32];
 			snprintf(szKey, sizeof(szKey), "darkening:text:%d", nText);
 			const char *szSound;
@@ -375,6 +379,8 @@ const QuestTalk kQuestTalk[] = { { "darkening:q_rock", Q_ROCK, "darkening:ui:que
 	{ "darkening:q_blind", Q_BLIND, "darkening:ui:quests.global.8" },
 	{ "darkening:q_blood", Q_BLOOD, "darkening:ui:quests.global.9" },
 	{ "darkening:q_garbud", Q_GARBUD, "darkening:ui:quests.global.2" },
+	{ "darkening:q_zhar", Q_ZHAR, "darkening:ui:quests.global.3" },
+	{ "darkening:q_warlord", Q_WARLORD, "darkening:ui:quests.global.11" },
 	{ "darkening:q_skelking", Q_SKELKING, "darkening:ui:quests.global.12" },
 	{ "darkening:q_pwater", Q_PWATER, "darkening:ui:quests.global.13" },
 	{ "darkening:q_schamb", Q_SCHAMB, "darkening:ui:quests.global.14" },
@@ -842,6 +848,27 @@ void MonsterTalk(const IblisQuestEvent *pEvent)
 				q.nVar1 = 1;
 			}
 		}
+		if (IsMonster(pEvent->szMonster, "Warlord of Blood") && nText == 110)   /* TEXT_WARLRD9: M_DoTalk's var1 2 */
+			tState.aQuests[Q_WARLORD].nVar1 = 2;
+		if (IsMonster(pEvent->szMonster, "Zhar the Mad") && nText == 148) {   /* TEXT_ZHAR1, once (MFLAG_QUEST_COMPLETE: var1) */
+			Quest &q = tState.aQuests[Q_ZHAR];
+			if (q.nVar1 == 0) {
+				q.nActive = QUEST_ACTIVE;
+				q.bLog = 1;
+				/* CreateTypeItem(_mx + 1, _my + 1, FALSE, ITYPE_MISC, IMISC_BOOK): a book beside him, of dungeon level 8 */
+				IblisMonsterDrop tDrop = {};
+				tDrop.nSize = sizeof(tDrop);
+				tDrop.nDifficulty = pEvent->nDifficulty;
+				tDrop.nLevelId = pEvent->nLevelId;
+				if (DarkeningTypeItemFor(&tDrop, 8, nSeed ^ pEvent->nUnitId, 0, 0 /* ITYPE_MISC */, 24 /* IMISC_BOOK */) && tDrop.szItem
+				    && gpEngine->QuestDrop(&tDrop, nX + 1, nY + 1)) {
+					snprintf(szLine, sizeof(szLine), "quests: Zhar's book: %s %s %s", tDrop.szItem, tDrop.szPrefix ? tDrop.szPrefix : "",
+					    tDrop.szSuffix ? tDrop.szSuffix : "");
+					gpEngine->Log(szLine);
+				}
+				q.nVar1 = 1;
+			}
+		}
 		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
 		SendLog(tState);
 	}
@@ -1278,6 +1305,28 @@ void StoreMenu(const IblisQuestEvent *pEvent)
 }
 
 extern "C" void DarkeningNoteOrigin(int nLevelId, int nOriginX, int nOriginY);   /* darkening_native.cpp: for Warp */
+/* objects.cpp OperateBookLever's Steel Tome (dungeon level 13), single player: the first read makes the Warlord's quest
+ * active, in the log, var1 1; every read scrolls the class's TEXT_BLOODWAR. The hall's opening is darkening_native.cpp's.
+ * The Warlord waits in it to talk (MonsterTalk: TEXT_WARLRD9, var1 2, then he fights). */
+void SteelTome(const IblisQuestEvent *pEvent)
+{
+	QuestState tState;
+	if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+		return;
+	Quest &q = tState.aQuests[Q_WARLORD];
+	if (q.nVar1 == 0) {
+		q.nActive = QUEST_ACTIVE;
+		q.bLog = 1;
+		q.nVar1 = 1;
+	}
+	WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+	SendLog(tState);
+	TextMessage(ClassBookText(pEvent->szPlayerClass, 238, 246, 242, 262));   /* _oVar7: TEXT_BLOODWAR ... */
+	char szLine[160];
+	snprintf(szLine, sizeof(szLine), "quests: %s read the Steel Tome: active %d, var1 %d", pEvent->szPlayerName, q.nActive, q.nVar1);
+	gpEngine->Log(szLine);
+}
+
 void QuestEvent(const IblisQuestEvent *pEvent)
 {
 	gszLogClass = pEvent->nSize >= (int)(offsetof(IblisQuestEvent, szPlayerClass) + sizeof(void *)) && pEvent->szPlayerClass ? pEvent->szPlayerClass : "";
@@ -1340,6 +1389,10 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		BlindBook(pEvent);
 		return;
 	}
+	if (pEvent->nEvent == IBLIS_QUEST_OBJECT && pEvent->nPlayerId && pEvent->szObject && strstr(pEvent->szObject, "steeltome")) {
+		SteelTome(pEvent);
+		return;
+	}
 	if (pEvent->nEvent == IBLIS_QUEST_PICKUP && pEvent->nPlayerId) {
 		QuestPickup(pEvent);
 		return;
@@ -1361,6 +1414,20 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 			gpEngine->QuestSound(ClassSound(pEvent->szPlayerClass, 61));
 			gpEngine->Log("quests: Gharbad the Weak dead: his quest done");
 		}
+	}
+	/* CheckQuestKill: Zhar done with the player's PS_WARR62, the Warlord with PS_WARR94 */
+	const int nKilledQuest = pEvent->nEvent != IBLIS_QUEST_KILL || !pEvent->nPlayerId ? -1
+	    : IsMonster(pEvent->szMonster, "Zhar the Mad") ? Q_ZHAR : IsMonster(pEvent->szMonster, "Warlord of Blood") ? Q_WARLORD : -1;
+	if (nKilledQuest >= 0) {
+		QuestState tState;
+		if (ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState) && tState.aQuests[nKilledQuest].nActive != QUEST_DONE) {
+			tState.aQuests[nKilledQuest].nActive = QUEST_DONE;
+			WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+			SendLog(tState);
+			gpEngine->QuestSound(ClassSound(pEvent->szPlayerClass, nKilledQuest == Q_ZHAR ? 62 : 94));
+			gpEngine->Log(nKilledQuest == Q_ZHAR ? "quests: Zhar the Mad dead: his quest done" : "quests: the Warlord of Blood dead: his quest done");
+		}
+		return;
 	}
 	if (pEvent->nEvent == IBLIS_QUEST_TALK && pEvent->nPlayerId && StoreTalk(pEvent))
 		return;

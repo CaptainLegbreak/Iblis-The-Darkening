@@ -831,7 +831,7 @@ static const char *MonsterRow(int nType, const char *szName)
  * MonsterTalk): placed as their "<Id> (talking)" row, an NPC a click talks to, until the talk turns them on the player */
 static bool IsTalker(int nUnique)
 {
-	return nUnique == UMT_GARBUD;
+	return nUnique == UMT_GARBUD || nUnique == UMT_ZHAR || nUnique == UMT_WARLORD;
 }
 static const char *TalkerRow(const char *szRow)
 {
@@ -1061,7 +1061,12 @@ static int PlaceMonsters(IblisPopulateRequest *pRequest)
 				continue;
 			}
 			if (tMonster._uniqtype && tMonster.mtalkmsg && tMonster._mgoal == MGOAL_INQUIRING && IsTalker(tMonster._uniqtype - 1))
+			{
 				szRow = TalkerRow(szRow);   /* waiting to talk: its NPC row (tools/monster_pack.py TALKERS) */
+				char szTalker[160];
+				snprintf(szTalker, sizeof(szTalker), "  %s waits to talk at %d,%d", szRow, tMonster._mx, tMonster._my);
+				gpEngine->Log(szTalker);
+			}
 			IblisSpawn &tSpawn = pRequest->pSpawns[pRequest->nSpawns++];
 			tSpawn.szMonster = szRow;
 			tSpawn.nX = tMonster._mx;
@@ -1083,9 +1088,9 @@ static int PlaceMonsters(IblisPopulateRequest *pRequest)
 			tSpawn.szMonster = szRow;
 			tSpawn.nX = tObject._ox;
 			tSpawn.nY = tObject._oy;
-			if (ot == OBJ_LAZSTAND || ot == OBJ_SWITCHSKL || ot == OBJ_BLINDBOOK) {   /* a quest's piece, for -modlog (a switch with its group) */
+			if (ot == OBJ_LAZSTAND || ot == OBJ_SWITCHSKL || ot == OBJ_BLINDBOOK || ot == OBJ_STEELTOME) {   /* a quest's piece, for -modlog (a switch with its group) */
 				char szObject[120];
-				if (ot == OBJ_BLINDBOOK)
+				if (ot == OBJ_BLINDBOOK || ot == OBJ_STEELTOME)
 					snprintf(szObject, sizeof(szObject), "  quest object %s at %d,%d, the piece at %d,%d", szRow + 7, tSpawn.nX, tSpawn.nY, setpc_x, setpc_y);
 				else
 				snprintf(szObject, sizeof(szObject), ot == OBJ_SWITCHSKL ? "  quest object %s at %d,%d, group %d" : "  quest object %s at %d,%d",
@@ -2103,6 +2108,23 @@ static void ObjectTypeItem(int nDlvl, int nDifficulty, BOOL bOnlyGood, int nItem
 	DropAtObject(tDrop, idx);
 }
 
+/* CreateTypeItem for a quest (M_DoTalk's Zhar: a book beside him), from nSeed: the drop, for the quest's QuestDrop */
+extern "C" __declspec(dllexport) int DarkeningTypeItemFor(IblisMonsterDrop *pDrop, int nDlvl, unsigned int nSeed, BOOL bOnlyGood, int nItemType, int nMisc)
+{
+	const int curlv = ItemLevel(nDlvl);
+	int ril[512], ri = 0;
+	for (int i = 0; AllItemsList[i].iLoc != ILOC_INVALID; i++)
+		if (AllItemsList[i].iRnd != IDROP_NEVER && curlv << 1 >= AllItemsList[i].iMinMLvl && AllItemsList[i].itype == nItemType
+		    && (nMisc == -1 || AllItemsList[i].iMiscId == nMisc) && ri < 512)
+			ril[ri++] = i;
+	if (ri <= 0)
+		return 0;
+	SetRndSeed(nSeed);
+	const int idx = ril[random_(27, ri)];
+	SetRndSeed(GetRndSeed());
+	return SetupDrop(pDrop, idx, 2 * curlv, 1, bOnlyGood, nDlvl);
+}
+
 /* CreateRndUseful: SetupAllUseful from a drawn seed */
 static void ObjectUseful(int nDlvl)
 {
@@ -3061,8 +3083,8 @@ static int UseObject(const IblisObjectOperate *pOperate)
 		gpEngine->Log(szLine);
 		return 1;
 	}
-	if (o._otype == OBJ_BLINDBOOK) {
-		/* OperateBookLever: the halls open (ObjChangeMap over the book's range, pdungeon's Blind1 over Blind2); the quest,
+	if (o._otype == OBJ_BLINDBOOK || o._otype == OBJ_STEELTOME) {
+		/* OperateBookLever: the halls open (the Steel Tome's: the Warlord's hall, Warlord over Warlord2) (ObjChangeMap over the book's range, pdungeon's Blind1 over Blind2); the quest,
 		 * its text and the Optic Amulet are darkening_quests.cpp's (the object event before this). Once a game: the book
 		 * stays to be read again (its text each time). */
 		int nFirstX, nFirstY;
@@ -3613,7 +3635,8 @@ extern "C" __declspec(dllexport) int DarkeningLevelMonsters(int nLevelId, unsign
  * MonsterTalk): the text it says now (its mtalkmsg; 0 when it has none to say), and the next as its AI then moves it on
  * (MAI_Garbud, MAI_Zhar, MAI_Lachdanan: the next text once the player's view is elsewhere, which Diablo's dFlags here
  * never show, so at once); *pnNext 0 when the talk is over and it fights (MGOAL_NORMAL: Gharbad after TEXT_GARBUD4,
- * Zhar after TEXT_ZHAR2, once their speech has played in Diablo; here as the text starts). Its Diablo slot stays planned
+ * Zhar after TEXT_ZHAR2, the Warlord after TEXT_WARLRD9, once their speech has played in Diablo; here as the text
+ * starts). Its Diablo slot stays planned
  * for the unit its row is then swapped for. */
 extern "C" __declspec(dllexport) int DarkeningMonsterTalk(int nLevelId, unsigned int nGameSeed, int nDifficulty, unsigned int nUnitId,
     const char *szClass, int nX, int nY, int *pnNext)
@@ -3652,7 +3675,7 @@ extern "C" __declspec(dllexport) int DarkeningMonsterTalk(int nLevelId, unsigned
 	if ((nText >= TEXT_GARBUD1 && nText < TEXT_GARBUD4) || nText == TEXT_ZHAR1 || nText == TEXT_VEIL9) {
 		m.mtalkmsg++;
 		m._mgoal = MGOAL_INQUIRING;
-	} else if (nText == TEXT_GARBUD4 || nText == TEXT_ZHAR2) {
+	} else if (nText == TEXT_GARBUD4 || nText == TEXT_ZHAR2 || nText == TEXT_WARLRD9) {
 		m._mgoal = MGOAL_NORMAL;
 		m._msquelch = UCHAR_MAX;
 		m.mtalkmsg = 0;
@@ -3706,7 +3729,7 @@ extern "C" IBLIS_MOD_EXPORT int IblisModInit(const IblisEngine *pEngine)
 			    || !strcmp(szRow + 17, "decap") || !strcmp(szRow + 17, "armorstand") || !strcmp(szRow + 17, "weaponrack")
 			    || !strcmp(szRow + 17, "lazstand") || !strcmp(szRow + 17, "lever") || !strcmp(szRow + 17, "switchskl")
 			    || !strcmp(szRow + 17, "blindbook") || !strcmp(szRow + 17, "bloodbook") || !strcmp(szRow + 17, "pedistal")
-			    || !strcmp(szRow + 17, "book2r") || !strcmp(szRow + 17, "book2l"))
+			    || !strcmp(szRow + 17, "book2r") || !strcmp(szRow + 17, "book2l") || !strcmp(szRow + 17, "steeltome"))
 			    && !strstr(szRow, "signchest"))
 			{
 				pEngine->Register("object.operate", szRow + 7, (void *)&UseObject);
