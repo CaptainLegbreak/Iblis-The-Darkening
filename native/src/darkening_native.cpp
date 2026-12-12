@@ -827,6 +827,23 @@ static const char *MonsterRow(int nType, const char *szName)
 	return NULL;
 }
 
+/* Diablo's uniques that talk first (UniqMonst's mtalkmsg) whose talk the Darkening has so far (darkening_quests.cpp's
+ * MonsterTalk): placed as their "<Id> (talking)" row, an NPC a click talks to, until the talk turns them on the player */
+static bool IsTalker(int nUnique)
+{
+	return nUnique == UMT_GARBUD;
+}
+static const char *TalkerRow(const char *szRow)
+{
+	static std::map<std::string, std::string> *pRows;
+	if (!pRows)
+		pRows = new std::map<std::string, std::string>;
+	std::string &s = (*pRows)[szRow];
+	if (s.empty())
+		s = std::string(szRow) + " (talking)";
+	return s.c_str();
+}
+
 static const char *const kObjectRow[] = {   /* Diablo's _object_id (enums.h) -> its objects.txt row, NULL for none */
 	"object:darkening:l1light", "object:darkening:l1ldoor", "object:darkening:l1rdoor", "object:darkening:skfire",
 	"object:darkening:lever", "object:darkening:chest1", "object:darkening:chest2", "object:darkening:chest3",
@@ -1043,6 +1060,8 @@ static int PlaceMonsters(IblisPopulateRequest *pRequest)
 				nMissing++;
 				continue;
 			}
+			if (tMonster._uniqtype && tMonster.mtalkmsg && tMonster._mgoal == MGOAL_INQUIRING && IsTalker(tMonster._uniqtype - 1))
+				szRow = TalkerRow(szRow);   /* waiting to talk: its NPC row (tools/monster_pack.py TALKERS) */
 			IblisSpawn &tSpawn = pRequest->pSpawns[pRequest->nSpawns++];
 			tSpawn.szMonster = szRow;
 			tSpawn.nX = tMonster._mx;
@@ -3588,6 +3607,68 @@ extern "C" __declspec(dllexport) int DarkeningLevelMonsters(int nLevelId, unsign
 	}
 	UsedLevel *pLevel = ObjectsOf(nLevelId, ParamLevel(szParam), nGameSeed, nDifficulty);
 	return pLevel ? pLevel->nMonsters : -1;
+}
+
+/* M_DoTalk for a monster of a level of the game that talks (its "(talking)" row clicked; darkening_quests.cpp's
+ * MonsterTalk): the text it says now (its mtalkmsg; 0 when it has none to say), and the next as its AI then moves it on
+ * (MAI_Garbud, MAI_Zhar, MAI_Lachdanan: the next text once the player's view is elsewhere, which Diablo's dFlags here
+ * never show, so at once); *pnNext 0 when the talk is over and it fights (MGOAL_NORMAL: Gharbad after TEXT_GARBUD4,
+ * Zhar after TEXT_ZHAR2, once their speech has played in Diablo; here as the text starts). Its Diablo slot stays planned
+ * for the unit its row is then swapped for. */
+extern "C" __declspec(dllexport) int DarkeningMonsterTalk(int nLevelId, unsigned int nGameSeed, int nDifficulty, unsigned int nUnitId,
+    const char *szClass, int nX, int nY, int *pnNext)
+{
+	*pnNext = 0;
+	const auto itParam = gaLevelParams.find(nLevelId);
+	if (itParam == gaLevelParams.end())
+		return -1;
+#ifdef HELLFIRE
+	if (itParam->second.compare(0, 7, "diablo:") == 0) {
+		typedef int (*TalkFn)(int, unsigned int, int, unsigned int, const char *, int, int, int *);
+		HMODULE hDiablo = GetModuleHandleA("darkening_diablo.dll");
+		TalkFn pfn = hDiablo ? (TalkFn)GetProcAddress(hDiablo, "DarkeningMonsterTalk") : NULL;
+		return pfn ? pfn(nLevelId, nGameSeed, nDifficulty, nUnitId, szClass, nX, nY, pnNext) : -1;
+	}
+#endif
+	if (!LoadAiLevel(nLevelId, nGameSeed, nDifficulty) || nX < 0 || nY < 0 || nX >= MAXDUNX || nY >= MAXDUNY)
+		return -1;
+	int nUnique;
+	const int nType = MonsterType(szClass, &nUnique);
+	if (nType < 0)
+		return -1;
+	int i = -1;
+	const auto it = gtAi.aSlots.find(nUnitId);
+	if (it != gtAi.aSlots.end())
+		i = it->second;
+	else
+		i = PlannedNear(nType, nUnique, nX, nY, 4);
+	if (i < 0)
+		return -1;
+	MonsterStruct &m = monster[i];
+	const int nText = m.mtalkmsg;
+	if (!nText || (m._mgoal != MGOAL_INQUIRING && m._mgoal != MGOAL_TALKING))
+		return 0;
+	m._mgoal = MGOAL_TALKING;
+	if ((nText >= TEXT_GARBUD1 && nText < TEXT_GARBUD4) || nText == TEXT_ZHAR1 || nText == TEXT_VEIL9) {
+		m.mtalkmsg++;
+		m._mgoal = MGOAL_INQUIRING;
+	} else if (nText == TEXT_GARBUD4 || nText == TEXT_ZHAR2) {
+		m._mgoal = MGOAL_NORMAL;
+		m._msquelch = UCHAR_MAX;
+		m.mtalkmsg = 0;
+		if (it != gtAi.aSlots.end())
+			gtAi.aSlots.erase(it);
+		gtAi.aPlanned[i] = 1;   /* for the fighting row's unit, where it stands */
+	}
+	*pnNext = m.mtalkmsg;
+	return nText;
+}
+
+/* a Diablo drop for a monster row (Drop, monster.drop "darkening.drop"), for a quest's drop from a monster that
+ * talks (M_DoTalk's SpawnItem: Gharbad's gift) */
+extern "C" __declspec(dllexport) int DarkeningMonsterDropFor(IblisMonsterDrop *pDrop)
+{
+	return Drop(pDrop);
 }
 
 extern "C" const char *DarkeningItemCode(int nIndex)

@@ -254,6 +254,13 @@ void InitObjectGFX()
 		}
 	}
 
+#ifdef HELLFIRE
+	/* Changed for the Darkening (see ../../CHANGES.md): Crypt 1 lays its story book's candles (AddCryptStoryBook) and
+	 * Candle2 isn't loaded there (its row: levels 2 to 12, or Q_BETRAYER's level); Hellfire's SetupObject found it in
+	 * what ObjFileList kept from an earlier level, and with none kept ran off the list */
+	if (currlevel == 21)
+		fileload[OFILE_CANDLE2] = TRUE;
+#endif
 	for (i = 0; i < 56; i++) {
 		if (fileload[i]) {
 			ObjFileList[numobjfiles] = i;

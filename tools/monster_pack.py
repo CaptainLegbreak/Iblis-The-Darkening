@@ -48,6 +48,11 @@ MODES = [("NU", 0, "n", None), ("WL", 1, "w", None), ("RN", 1, "w", None), ("A1"
 # PlaySFX(USFX_CLEAVER) for MT_CLEAVER while the monster is unaware and in sight), as the monsounds.txt row's Init,
 # which Diablo II plays when the monster comes into a client's view: by Diablo's monster name, the sounds.txt row
 INIT_SOUNDS = {"The Butcher": "darkening:butcher"}
+# Diablo's uniques that talk before they fight (UniqMonst's mtalkmsg, M_Talker), single player: each gets a second row,
+# "<Id> (talking)", the same monster as an NPC that a click talks to (npc, interact; its monstats2 row not attackable,
+# as Old Tristram's people), which darkening.monsters places while the monster is MGOAL_INQUIRING and darkening.quests
+# swaps for the first row when the talk is over (native/src/darkening_quests.cpp)
+TALKERS = ["Gharbad the Weak", "Zhar the Mad", "Snotspill", "Lachdanan", "Warlord of Blood"]
 
 
 def sound_rows(set_head, set_rows, sounds, report):
@@ -365,6 +370,8 @@ def main(art, out, d2_tables, table, report, avoid=()):
     ENGINE_COLS = ["HitMaxLifeDrain"]
     out_head = ms_head + ENGINE_COLS
     sounds = []   # (monstats Id, its Diablo sound set, A1's hit frame, A2's, Init sound): for sound_rows
+    talkers = []  # the talking rows (TALKERS), put last, as their monstats2 rows
+    m2_talkers = []
     for r in dk_rows:
         dk = dict(zip(dk_head, r + [""] * (len(dk_head) - len(r))))
         name = dk["Id"][len("darkening:"):] if dk["Id"].startswith("darkening:") else dk["Id"]
@@ -416,6 +423,17 @@ def main(art, out, d2_tables, table, report, avoid=()):
                 row[k.replace("El%d", "El%d" % slot)] = v
             missiles_used.add(spec[1])
         ms_out.append([row.get(c, "") for c in out_head])
+        if name in TALKERS:
+            talk = dict(row)
+            talk.update({"Id": dk["Id"] + " (talking)", "BaseId": dk["Id"] + " (talking)", "MonStatsEx": m2id + "_talk",
+                         "npc": "1", "interact": "1", "killable": ""})
+            talkers.append([talk.get(c, "") for c in out_head])   # after every other row: no row's place moves
+            sounds.append((talk["Id"],) + sounds[-1][1:])
+            m2row = next(r for r in m2_out if r[m2_head.index("Id")] == m2id)
+            m2talk = dict(zip(m2_head, m2row))
+            m2talk.update({"Id": m2id + "_talk", "isAtt": "", "corpseSel": "", "revive": ""})
+            if not any(r[m2_head.index("Id")] == m2id + "_talk" for r in m2_out + m2_talkers):
+                m2_talkers.append([m2talk.get(c, "") for c in m2_head])
     # Old Tristram's people (Devilution towners.cpp; so far the Wounded Townsman, the Butcher's quest): a token each,
     # its one animation as NU in all eight directions (Diablo draws a towner the same whichever way), a monstats2 row
     # and an NPC row that stands still; darkening.town places them and darkening.quests answers their talk
@@ -477,6 +495,8 @@ def main(art, out, d2_tables, table, report, avoid=()):
                     "Velocity": "0", "Run": "0", "isSpawn": "1", "DescStr": "", "zoo": "0", "switchai": "0",
                     "lUndead": "", "hUndead": "", "demon": "", "threat": ""})
         ms_out.append([row.get(c, "") for c in out_head])
+    ms_out += talkers
+    m2_out += m2_talkers
     monai = [[a] for a in sorted(ais)]
     # for the native code's placement (darkening.monsters): each Darkening row's name, in Diablo's order, and its
     # monstats Id (a few are "darkening:" names, where Diablo II has the name)
