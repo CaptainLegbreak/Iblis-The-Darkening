@@ -32,6 +32,9 @@ reconstruction of Diablo 1.09 and Hellfire 1.01), Copyright its authors, under t
 
 ## Changed
 
+- `objects.cpp`, `InitObjectGFX` (2026-12-11): Crypt 1 (level 21) loads Candle2 for the candles AddCryptStoryBook lays
+  beside its story book. Hellfire's own InitObjectGFX doesn't load it there, and its SetupObject then finds the file only
+  in what ObjFileList kept from an earlier level; the Darkening, making Crypt 1 with none kept, ran off the list.
 - `quests_levels.cpp`, `InitQuests` (2026-12-11): single player's leaving-out of one quest of each group (Poisoned
   Water or Leoric, and one of QuestGroup1 to 4) is skipped: every quest is in every game (the owner, 2026-12-02). The
   draws it made were from glSeedTbl[15]'s own seed, which nothing after it reads.

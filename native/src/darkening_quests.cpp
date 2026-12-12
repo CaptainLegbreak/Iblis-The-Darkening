@@ -51,7 +51,7 @@ struct Quest {
 	unsigned char bLog;      /* _qlog: in the quest log */
 	unsigned char nVar2;     /* _qvar2 (0 in states written before 2026-12-11, as Diablo starts it) */
 };
-enum { Q_ROCK = 0, Q_BLIND = 8, Q_BLOOD = 9, Q_ANVIL = 10, Q_SKELKING = 12, Q_PWATER = 13, Q_SCHAMB = 14, Q_DIABLO = 5, Q_BUTCHER = 6, Q_BETRAYER = 15 };   /* Diablo's quest ids (Devilution enums.h quest_id) */
+enum { Q_ROCK = 0, Q_GARBUD = 2, Q_BLIND = 8, Q_BLOOD = 9, Q_ANVIL = 10, Q_SKELKING = 12, Q_PWATER = 13, Q_SCHAMB = 14, Q_DIABLO = 5, Q_BUTCHER = 6, Q_BETRAYER = 15 };   /* Diablo's quest ids (Devilution enums.h quest_id) */
 struct QuestState {
 	unsigned int nVersion;   /* 3 (2: no nVisited; 1: the town warps alone) */
 	unsigned int nTownWarps; /* Diablo's pTownWarps: 1 Catacombs, 2 Caves, 4 Hell */
@@ -62,6 +62,9 @@ void OpenPentagram(const IblisQuestEvent *pEvent, const QuestState &tState);
 extern "C" int DarkeningDungeonLevelOf(int nLevelId);   /* darkening_native.cpp */
 extern "C" const char *DarkeningItemCode(int nIndex);   /* darkening_native.cpp: Diablo's item index as the base code */
 enum { IDI_INFRARING = 8, IDI_ROCK = 9, IDI_OPTAMULET = 10, IDI_TRING = 11, IDI_ANVIL = 16, IDI_BLDSTONE = 21, IDI_ARMOFVAL = 28 };
+extern "C" int DarkeningMonsterTalk(int nLevelId, unsigned int nGameSeed, int nDifficulty, unsigned int nUnitId, const char *szClass, int nX,
+    int nY, int *pnNext);   /* darkening_native.cpp */
+extern "C" int DarkeningMonsterDropFor(IblisMonsterDrop *pDrop);   /* darkening_native.cpp */
 extern "C" int DarkeningLevelMonsters(int nLevelId, unsigned int nGameSeed, int nDifficulty);   /* darkening_native.cpp */
 extern "C" int DarkeningSetPiece(int nLevelId, unsigned int nGameSeed, int nDifficulty, int *pnX, int *pnY);   /* darkening_native.cpp */   /* Diablo's _item_indexes (enums.h) */
 extern "C" void StoresSetupTown(const IblisQuestEvent *pEvent, int nDeepest);   /* darkening_stores.cpp */
@@ -186,6 +189,7 @@ const LogLine kLog[] = {
 	{ Q_ROCK, "darkening:ui:quests.global.0", "darkening:text:115", "darkening:bsmith24", 5 },     /* TEXT_INFRA5 */
 	{ Q_BLIND, "darkening:ui:quests.global.8", "darkening:text:237", "", 0 },   /* TEXT_BLINDING, by class (ClassBookText) */
 	{ Q_BLOOD, "darkening:ui:quests.global.9", "darkening:text:236", "", 0 },   /* TEXT_BLOODY, by class (ClassBookText) */
+	{ Q_GARBUD, "darkening:ui:quests.global.2", "darkening:text:144", "darkening:garbud01", 6 },   /* TEXT_GARBUD1 */
 	{ Q_SKELKING, "darkening:ui:quests.global.12", "darkening:text:1", "darkening:tavown21", 5 },   /* TEXT_KING2 */
 	{ Q_PWATER, "darkening:ui:quests.global.13", "darkening:text:39", "darkening:healer20", 5 },   /* TEXT_POISON3 */
 	{ Q_SCHAMB, "darkening:ui:quests.global.14", "darkening:text:235", "", 0 },   /* TEXT_BONER, by class (ClassBookText) */
@@ -370,6 +374,7 @@ struct QuestTalk {
 const QuestTalk kQuestTalk[] = { { "darkening:q_rock", Q_ROCK, "darkening:ui:quests.global.0" },
 	{ "darkening:q_blind", Q_BLIND, "darkening:ui:quests.global.8" },
 	{ "darkening:q_blood", Q_BLOOD, "darkening:ui:quests.global.9" },
+	{ "darkening:q_garbud", Q_GARBUD, "darkening:ui:quests.global.2" },
 	{ "darkening:q_skelking", Q_SKELKING, "darkening:ui:quests.global.12" },
 	{ "darkening:q_pwater", Q_PWATER, "darkening:ui:quests.global.13" },
 	{ "darkening:q_schamb", Q_SCHAMB, "darkening:ui:quests.global.14" },
@@ -784,6 +789,67 @@ bool TavernQuestTalk(const IblisQuestEvent *pEvent)
 	    q.bLog);
 	gpEngine->Log(szLine);
 	return true;
+}
+
+/* a monster that talks first, its "(talking)" row clicked (monster.cpp M_DoTalk, single player): its text in Diablo's
+ * box with its speech, what the text does to its quest, and, once the talk is over, its row swapped for the fighting
+ * one where it stands (darkening_native.cpp's DarkeningMonsterTalk has its Diablo state). Gharbad the Weak: TEXT_GARBUD1
+ * makes his quest active, every talk puts it in the log (as M_DoTalk does), TEXT_GARBUD2 leaves his gift beside him
+ * (SpawnItem: his drop, once a character: var1 1), and after TEXT_GARBUD4 he fights. Kept per character: in a later game
+ * he waits to talk again. */
+static const char kTalking[] = " (talking)";
+static bool IsTalkingRow(const char *szMonster)
+{
+	const size_t n = szMonster ? strlen(szMonster) : 0, k = sizeof(kTalking) - 1;
+	return n > k && !_stricmp(szMonster + n - k, kTalking);
+}
+void MonsterTalk(const IblisQuestEvent *pEvent)
+{
+	gpEngine->QuestTalkTaken();
+	const unsigned int nSeed = pEvent->nSize >= (int)(offsetof(IblisQuestEvent, nGameSeed) + sizeof(int)) ? pEvent->nGameSeed : 0;
+	const int nX = (pEvent->nX - pEvent->nOriginX) >> 1, nY = (pEvent->nY - pEvent->nOriginY) >> 1;
+	int nNext = 0;
+	const int nText = DarkeningMonsterTalk(pEvent->nLevelId, nSeed, pEvent->nDifficulty, pEvent->nUnitId, pEvent->szMonster, nX, nY, &nNext);
+	char szLine[200];
+	snprintf(szLine, sizeof(szLine), "quests: %s talks to %s: text %d, next %d", pEvent->szPlayerName, pEvent->szMonster, nText, nNext);
+	gpEngine->Log(szLine);
+	if (nText <= 0)
+		return;
+	TextMessage(nText);
+	QuestState tState;
+	if (ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState)) {
+		if (IsMonster(pEvent->szMonster, "Gharbad the Weak")) {
+			Quest &q = tState.aQuests[Q_GARBUD];
+			if (nText == 144 && q.nActive == QUEST_INIT)   /* TEXT_GARBUD1 */
+				q.nActive = QUEST_ACTIVE;
+			q.bLog = 1;
+			if (nText == 145 && q.nVar1 == 0) {   /* TEXT_GARBUD2: his gift */
+				IblisMonsterDrop tDrop = {};
+				tDrop.nSize = sizeof(tDrop);
+				tDrop.szMonster = "Gharbad the Weak";
+				tDrop.nLevel = 4;
+				tDrop.nBaseLevel = 4;
+				tDrop.nDifficulty = pEvent->nDifficulty;
+				tDrop.bUnique = 1;
+				tDrop.nLevelId = pEvent->nLevelId;
+				tDrop.nSeed = nSeed ^ pEvent->nUnitId;
+				if (DarkeningMonsterDropFor(&tDrop) && (tDrop.szItem || tDrop.nGold)) {
+					gpEngine->QuestDrop(&tDrop, nX + 1, nY + 1);
+					snprintf(szLine, sizeof(szLine), "quests: Gharbad's gift: %s %s", tDrop.szItem ? tDrop.szItem : "gold",
+					    tDrop.szUnique ? tDrop.szUnique : "");
+					gpEngine->Log(szLine);
+				}
+				q.nVar1 = 1;
+			}
+		}
+		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+		SendLog(tState);
+	}
+	if (nNext == 0) {   /* the talk is over: it fights */
+		char szRow[128];
+		snprintf(szRow, sizeof(szRow), "%.*s", (int)(strlen(pEvent->szMonster) - (sizeof(kTalking) - 1)), pEvent->szMonster);
+		gpEngine->QuestMonsterSwap(pEvent->nLevelId, pEvent->szMonster, szRow);
+	}
 }
 
 /* King Leoric's Tomb (SL_SKELKING, dungeon level 3's set level): LoadSetMap makes the quest active (var1 1) as the
@@ -1281,6 +1347,20 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 	if (pEvent->nEvent == IBLIS_QUEST_MENU && pEvent->nPlayerId) {
 		StoreMenu(pEvent);
 		return;
+	}
+	if (pEvent->nEvent == IBLIS_QUEST_TALK && pEvent->nPlayerId && IsTalkingRow(pEvent->szMonster)) {
+		MonsterTalk(pEvent);
+		return;
+	}
+	if (pEvent->nEvent == IBLIS_QUEST_KILL && pEvent->nPlayerId && IsMonster(pEvent->szMonster, "Gharbad the Weak")) {
+		QuestState tState;   /* CheckQuestKill: Gharbad done, the player's PS_WARR61 */
+		if (ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState) && tState.aQuests[Q_GARBUD].nActive != QUEST_DONE) {
+			tState.aQuests[Q_GARBUD].nActive = QUEST_DONE;
+			WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+			SendLog(tState);
+			gpEngine->QuestSound(ClassSound(pEvent->szPlayerClass, 61));
+			gpEngine->Log("quests: Gharbad the Weak dead: his quest done");
+		}
 	}
 	if (pEvent->nEvent == IBLIS_QUEST_TALK && pEvent->nPlayerId && StoreTalk(pEvent))
 		return;

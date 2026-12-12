@@ -193,8 +193,16 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
     player's PS_WARR82); Ogden's next talk is TEXT_KING4. Not checked here: Leoric's own AI (his skeletons).
   - Every quest is in every game (the owner, 2026-12-02): `InitQuests` no longer leaves out single player's random
     quests (native/CHANGES.md).
-- **Not built (the 9 others):**
-  - Gharbad, Ogden's Sign, Zhar, the Black Mushroom, the Warlord, Lachdanan;
+  - Gharbad the Weak (2026-12-11): the monsters that talk first have a "(talking)" row of their own (monstats: npc,
+    interact, not killable; tools/monster_pack.py; their five rows pass D2's 64 NPC records, so they need Iblis-Engine
+    0334's 128), placed while Diablo has them MGOAL_INQUIRING; a click on one is his
+    M_DoTalk: TEXT_GARBUD1 to 4 in turn, one a talk, each putting the quest in the log (GARBUD1 makes it active),
+    GARBUD2 leaving his gift beside him (his own drop, once a character), and after GARBUD4 his row is swapped for the
+    fighting one where he stands. His death ends the quest (the player's PS_WARR61). Zhar, Snotspill, Lachdanan and the
+    Warlord have their rows but not yet their talks. Not checked here: a real click on Gharbad on dungeon level 4 (the
+    talk was checked through a stand-in, and a click on a "(talking)" dummy in town).
+- **Not built (13):**
+  - Ogden's Sign, Zhar, the Black Mushroom, the Warlord, Lachdanan;
   - Hellfire's eight: Farmer, Jersey, Grave Matters, Little Girl, Defiler, Trader, Na-Krul, Cornerstone.
 - **Set levels:** all four of Diablo's quests' set levels are places (Lazarus's lair 2026-12-09; the Chamber of Bone, the
   Poisoned Water Supply and King Leoric's Tomb 2026-12-11); SL_MAZE, which no quest uses, is not.
