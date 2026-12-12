@@ -31,6 +31,7 @@
 #include <ctype.h>
 #include <stddef.h>
 #include <stdlib.h>
+#include <map>
 extern "C" __declspec(dllimport) unsigned long __stdcall GetTickCount(void);
 
 extern const IblisEngine *gpEngine;
@@ -50,7 +51,7 @@ struct Quest {
 	unsigned char bLog;      /* _qlog: in the quest log */
 	unsigned char nVar2;     /* _qvar2 (0 in states written before 2026-12-11, as Diablo starts it) */
 };
-enum { Q_ROCK = 0, Q_BLIND = 8, Q_BLOOD = 9, Q_ANVIL = 10, Q_SCHAMB = 14, Q_DIABLO = 5, Q_BUTCHER = 6, Q_BETRAYER = 15 };   /* Diablo's quest ids (Devilution enums.h quest_id) */
+enum { Q_ROCK = 0, Q_BLIND = 8, Q_BLOOD = 9, Q_ANVIL = 10, Q_PWATER = 13, Q_SCHAMB = 14, Q_DIABLO = 5, Q_BUTCHER = 6, Q_BETRAYER = 15 };   /* Diablo's quest ids (Devilution enums.h quest_id) */
 struct QuestState {
 	unsigned int nVersion;   /* 3 (2: no nVisited; 1: the town warps alone) */
 	unsigned int nTownWarps; /* Diablo's pTownWarps: 1 Catacombs, 2 Caves, 4 Hell */
@@ -60,7 +61,8 @@ struct QuestState {
 void OpenPentagram(const IblisQuestEvent *pEvent, const QuestState &tState);
 extern "C" int DarkeningDungeonLevelOf(int nLevelId);   /* darkening_native.cpp */
 extern "C" const char *DarkeningItemCode(int nIndex);   /* darkening_native.cpp: Diablo's item index as the base code */
-enum { IDI_INFRARING = 8, IDI_ROCK = 9, IDI_OPTAMULET = 10, IDI_ANVIL = 16, IDI_BLDSTONE = 21, IDI_ARMOFVAL = 28 };
+enum { IDI_INFRARING = 8, IDI_ROCK = 9, IDI_OPTAMULET = 10, IDI_TRING = 11, IDI_ANVIL = 16, IDI_BLDSTONE = 21, IDI_ARMOFVAL = 28 };
+extern "C" int DarkeningLevelMonsters(int nLevelId, unsigned int nGameSeed, int nDifficulty);   /* darkening_native.cpp */
 extern "C" int DarkeningSetPiece(int nLevelId, unsigned int nGameSeed, int nDifficulty, int *pnX, int *pnY);   /* darkening_native.cpp */   /* Diablo's _item_indexes (enums.h) */
 extern "C" void StoresSetupTown(const IblisQuestEvent *pEvent, int nDeepest);   /* darkening_stores.cpp */
 extern "C" bool StoresBoyHasItem(const IblisQuestEvent *pEvent);   // darkening_stores.cpp
@@ -184,6 +186,7 @@ const LogLine kLog[] = {
 	{ Q_ROCK, "darkening:ui:quests.global.0", "darkening:text:115", "darkening:bsmith24", 5 },     /* TEXT_INFRA5 */
 	{ Q_BLIND, "darkening:ui:quests.global.8", "darkening:text:237", "", 0 },   /* TEXT_BLINDING, by class (ClassBookText) */
 	{ Q_BLOOD, "darkening:ui:quests.global.9", "darkening:text:236", "", 0 },   /* TEXT_BLOODY, by class (ClassBookText) */
+	{ Q_PWATER, "darkening:ui:quests.global.13", "darkening:text:39", "darkening:healer20", 5 },   /* TEXT_POISON3 */
 	{ Q_SCHAMB, "darkening:ui:quests.global.14", "darkening:text:235", "", 0 },   /* TEXT_BONER, by class (ClassBookText) */
 	{ Q_ANVIL, "darkening:ui:quests.global.10", "darkening:text:88", "darkening:bsmith21", 5 },   /* TEXT_ANVIL5 */
 	{ Q_BUTCHER, "darkening:ui:quests.global.6", "darkening:text:63", "darkening:wound01", 5 },   /* TEXT_BUTCH9 */
@@ -366,6 +369,7 @@ struct QuestTalk {
 const QuestTalk kQuestTalk[] = { { "darkening:q_rock", Q_ROCK, "darkening:ui:quests.global.0" },
 	{ "darkening:q_blind", Q_BLIND, "darkening:ui:quests.global.8" },
 	{ "darkening:q_blood", Q_BLOOD, "darkening:ui:quests.global.9" },
+	{ "darkening:q_pwater", Q_PWATER, "darkening:ui:quests.global.13" },
 	{ "darkening:q_schamb", Q_SCHAMB, "darkening:ui:quests.global.14" },
 	{ "darkening:q_anvil", Q_ANVIL, "darkening:ui:quests.global.10" },
 	{ "darkening:q_butcher", Q_BUTCHER, "darkening:ui:quests.global.6" },
@@ -579,10 +583,13 @@ bool HasStoreBox()
 /* TalkToTowner's quest messages before the greeting (single player's; a game with several players has them per
  * player here, as each keeps his own quests): true when one was shown, as qtextflag then keeps the store shut */
 bool SmithQuestTalk(const IblisQuestEvent *pEvent);
+bool HealerQuestTalk(const IblisQuestEvent *pEvent);
 bool TownerQuestTalk(const IblisQuestEvent *pEvent, const Store &st)
 {
 	if (!strcmp(st.szType, "TOWN_SMITH"))
 		return SmithQuestTalk(pEvent);
+	if (!strcmp(st.szType, "TOWN_HEALER"))
+		return HealerQuestTalk(pEvent);
 	if (strcmp(st.szType, "TOWN_STORY"))
 		return false;
 	QuestState tState;
@@ -707,6 +714,80 @@ bool SmithQuestTalk(const IblisQuestEvent *pEvent)
 		gpEngine->Log(szLine);
 	}
 	return bShown;
+}
+
+/* TalkToTowner's Pepin, single player (Hellfire 1.01's towners.cpp): once the player has seen dungeon level 1 or 5,
+ * his first talk tells of the poisoned water (TEXT_POISON3: the quest active, in the log, var1 1); with the quest done
+ * his next gives the Ring of Truth below him (CreateItem(UITEM_TRING, _tx, _ty + 1)), TEXT_POISON5, var1 2. Diablo
+ * 1.09 asks for level 1 alone. */
+bool HealerQuestTalk(const IblisQuestEvent *pEvent)
+{
+	QuestState tVisit, tState;
+	if (!ReadState(pEvent->nPlayerId, 0, tVisit) || !ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+		return false;
+	if (!(tVisit.nVisited & ((1u << 1) | (1u << 5))))
+		return false;
+	Quest &q = tState.aQuests[Q_PWATER];
+	if (q.nActive == QUEST_INIT) {
+		q.nActive = QUEST_ACTIVE;
+		q.bLog = 1;
+		q.nVar1 = 1;
+		TextMessage(39);   /* TEXT_POISON3 */
+	} else if (q.nActive == QUEST_DONE && q.nVar1 != 2) {
+		q.nVar1 = 2;
+		SmithReward(pEvent, DarkeningItemCode(IDI_TRING), 2, "Ring of Truth");
+		TextMessage(41);   /* TEXT_POISON5 */
+	} else
+		return false;
+	WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+	SendLog(tState);
+	char szLine[160];
+	snprintf(szLine, sizeof(szLine), "quests: %s: the Poisoned Water active %d, var1 %d, log %d", pEvent->szPlayerName, q.nActive, q.nVar1, q.bLog);
+	gpEngine->Log(szLine);
+	return true;
+}
+
+/* the Poisoned Water Supply (SL_POISONWATER, dungeon level 2's set level): LoadSetMap makes the quest active as the
+ * player comes in; CheckQuests ends it once every monster there is dead (nummonsters back to the players' four), with
+ * IS_QUESTDN. Counted here from the level's kills in the game against the monsters Diablo placed there. Not done: the
+ * clean water's palette (L3pwater.pal, faded in over 32 frames), the town's well (T_FillTile 342 to 71). */
+static std::map<unsigned long long, int> &PoisonKills()
+{
+	static std::map<unsigned long long, int> aKills;
+	return aKills;
+}
+static bool IsPoisonWater(int nLevelId)
+{
+	return nLevelId > 0 && gpEngine->LevelIdByName("Darkening - Poisoned Water Supply") == nLevelId;
+}
+void PoisonWaterEvent(const IblisQuestEvent *pEvent)
+{
+	const unsigned int nSeed = pEvent->nSize >= (int)(offsetof(IblisQuestEvent, nGameSeed) + sizeof(int)) ? pEvent->nGameSeed : 0;
+	if (pEvent->nEvent == IBLIS_QUEST_ENTER) {
+		QuestState tState;
+		if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState) || tState.aQuests[Q_PWATER].nActive != QUEST_INIT)
+			return;
+		tState.aQuests[Q_PWATER].nActive = QUEST_ACTIVE;
+		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+		SendLog(tState);
+		return;
+	}
+	const unsigned long long nKey = ((unsigned long long)(unsigned)pEvent->nLevelId << 32) | nSeed;
+	const int nKills = ++PoisonKills()[nKey];
+	const int nPlaced = DarkeningLevelMonsters(pEvent->nLevelId, nSeed, pEvent->nDifficulty);
+	char szLine[160];
+	snprintf(szLine, sizeof(szLine), "quests: the Poisoned Water: %d of %d monsters dead", nKills, nPlaced);
+	gpEngine->Log(szLine);
+	if (!pEvent->nPlayerId || nPlaced < 0 || nKills < nPlaced)
+		return;
+	QuestState tState;
+	if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState) || tState.aQuests[Q_PWATER].nActive != QUEST_ACTIVE)
+		return;
+	tState.aQuests[Q_PWATER].nActive = QUEST_DONE;
+	WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+	SendLog(tState);
+	gpEngine->QuestSound("darkening:questdon");
+	gpEngine->Log("quests: the Poisoned Water done");
 }
 
 /* inv.cpp InvGetItem's quest items, single player: picking up the Magic Rock or the Anvil of Fury makes its quest active
@@ -1069,6 +1150,8 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		DarkeningNoteOrigin(pEvent->nLevelId, pEvent->nOriginX, pEvent->nOriginY);
 	if (pEvent->nSize < (int)(offsetof(IblisQuestEvent, nPlayerLevel) + sizeof(int)))
 		return;
+	if ((pEvent->nEvent == IBLIS_QUEST_ENTER && pEvent->nPlayerId || pEvent->nEvent == IBLIS_QUEST_KILL) && IsPoisonWater(pEvent->nLevelId))
+		PoisonWaterEvent(pEvent);
 	if (pEvent->nEvent == IBLIS_QUEST_ENTER && pEvent->nPlayerId) {
 		QuestState tVisit;
 		const int nDungeon = DarkeningDungeonLevelOf(pEvent->nLevelId);
