@@ -314,6 +314,10 @@ CHAMBER = ("Darkening - Chamber of Bone", "Chamber of Bone", ("bonechamb", "l2",
 # Diablo's set level SL_POISONWATER (LoadSetMap: Foulwatr.DUN on the Caves' tiles, L3pfoul.pal, the caves' colours
 # turning as palette_update_caves turns them for its DTYPE_CAVES), from "set:4"; its name as quest_level_names gives
 # it. Entered by level 2's exit 3, the PWATERIN miniset's stairs ("To A Dark Passage"), left by its exit 0 at 30,83
+# Diablo's set level SL_SKELKING (LoadSetMap: SklKng1.DUN, then SklKng2.DUN over it, on the Cathedral's tiles, L1_2.pal),
+# from "set:1"; its name as quest_level_names gives it. Entered by level 3's exit 3, the SKngDO piece's stairs ("To
+# King Leoric's Tomb"), left by its exit 0 at 82,42
+TOMB = ("Darkening - King Leoric's Tomb", "Skeleton King's Lair", ("skelking", "l1", "l1/l1_2.pal", [], "set:1"))
 POISON = ("Darkening - Poisoned Water Supply", "Poisoned Water Supply", ("pwater", "l3", "l3/l3pfoul.pal", [[1, 31]], "set:4"))
 
 
@@ -331,7 +335,7 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places):
                      + [{"to": to, "at": at, "label": TRIG + label, "pieces": pieces(lst)}
                         for to, at, label, lst in TOWN_HELLFIRE])
     town["populate"] = "darkening.town"   # its people (native/src/darkening_quests.cpp PlaceTown)
-    for n, (row_name, shown, (name, tileset, pal, cycle, param)) in enumerate(names + [LAIR, CHAMBER, POISON]):
+    for n, (row_name, shown, (name, tileset, pal, cycle, param)) in enumerate(names + [LAIR, CHAMBER, POISON, TOMB]):
         if tileset not in done:
             done[tileset] = tileset_dc6(levels, tileset, out)
         pal_name = "%s.d1pal" % name
@@ -353,7 +357,10 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places):
         # Cathedral, the others' first up to the set before; Hellfire's two are entered by Old Tristram's exits 4
         # and 5, their way up to town (exit 2) the other end (2026-12-08: no longer red portals)
         level = n + 1
-        if param == "set:4":
+        if param == "set:1":
+            # King Leoric's Tomb: its stairs back to level 3 (exit 0)
+            exits = [{"to": names[2][0], "label": TRIG + "back", "labelValue": 3}]
+        elif param == "set:4":
             # the Poisoned Water Supply: its stairs back to level 2 (exit 0)
             exits = [{"to": names[1][0], "label": TRIG + "back", "labelValue": 2}]
         elif param == "set:2":
@@ -376,6 +383,9 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places):
                 # exit 3: the red portal to Lazarus's lair, at the quest's square (CheckQuests), opened by
                 # darkening.quests once Cain has the staff
                 exits.append({"to": None, "as": "portal"})
+            if level == 3:
+                # exit 3: the stairs to King Leoric's Tomb, the SKngDO piece's (native/src/darkening_native.cpp)
+                exits.append({"to": TOMB[0], "label": TRIG + "quest.0"})
             if level == 2:
                 # exit 3: the stairs to the Poisoned Water Supply, the PWATERIN miniset's (native/src/darkening_native.cpp)
                 exits.append({"to": POISON[0], "label": TRIG + "quest.3"})
@@ -392,7 +402,7 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places):
                         "pillars": "data\\global\\darkening\\tiles\\%s_upper" % tileset},
                  "exits": exits, "soundEnviron": sound_environ(tileset)}
         places.append(place)
-    print("dungeons: %d generated levels (Diablo I 1 to 16, Hellfire 17 to 24), Lazarus's lair, the Chamber of Bone and the Poisoned Water Supply on %d x %d tiles"
+    print("dungeons: %d generated levels (Diablo I 1 to 16, Hellfire 17 to 24), Lazarus's lair, the Chamber of Bone, the Poisoned Water Supply and Leoric's tomb on %d x %d tiles"
           % (len(names), tiles, tiles))
 
 

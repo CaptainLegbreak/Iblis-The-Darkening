@@ -51,7 +51,7 @@ struct Quest {
 	unsigned char bLog;      /* _qlog: in the quest log */
 	unsigned char nVar2;     /* _qvar2 (0 in states written before 2026-12-11, as Diablo starts it) */
 };
-enum { Q_ROCK = 0, Q_BLIND = 8, Q_BLOOD = 9, Q_ANVIL = 10, Q_PWATER = 13, Q_SCHAMB = 14, Q_DIABLO = 5, Q_BUTCHER = 6, Q_BETRAYER = 15 };   /* Diablo's quest ids (Devilution enums.h quest_id) */
+enum { Q_ROCK = 0, Q_BLIND = 8, Q_BLOOD = 9, Q_ANVIL = 10, Q_SKELKING = 12, Q_PWATER = 13, Q_SCHAMB = 14, Q_DIABLO = 5, Q_BUTCHER = 6, Q_BETRAYER = 15 };   /* Diablo's quest ids (Devilution enums.h quest_id) */
 struct QuestState {
 	unsigned int nVersion;   /* 3 (2: no nVisited; 1: the town warps alone) */
 	unsigned int nTownWarps; /* Diablo's pTownWarps: 1 Catacombs, 2 Caves, 4 Hell */
@@ -186,6 +186,7 @@ const LogLine kLog[] = {
 	{ Q_ROCK, "darkening:ui:quests.global.0", "darkening:text:115", "darkening:bsmith24", 5 },     /* TEXT_INFRA5 */
 	{ Q_BLIND, "darkening:ui:quests.global.8", "darkening:text:237", "", 0 },   /* TEXT_BLINDING, by class (ClassBookText) */
 	{ Q_BLOOD, "darkening:ui:quests.global.9", "darkening:text:236", "", 0 },   /* TEXT_BLOODY, by class (ClassBookText) */
+	{ Q_SKELKING, "darkening:ui:quests.global.12", "darkening:text:1", "darkening:tavown21", 5 },   /* TEXT_KING2 */
 	{ Q_PWATER, "darkening:ui:quests.global.13", "darkening:text:39", "darkening:healer20", 5 },   /* TEXT_POISON3 */
 	{ Q_SCHAMB, "darkening:ui:quests.global.14", "darkening:text:235", "", 0 },   /* TEXT_BONER, by class (ClassBookText) */
 	{ Q_ANVIL, "darkening:ui:quests.global.10", "darkening:text:88", "darkening:bsmith21", 5 },   /* TEXT_ANVIL5 */
@@ -369,6 +370,7 @@ struct QuestTalk {
 const QuestTalk kQuestTalk[] = { { "darkening:q_rock", Q_ROCK, "darkening:ui:quests.global.0" },
 	{ "darkening:q_blind", Q_BLIND, "darkening:ui:quests.global.8" },
 	{ "darkening:q_blood", Q_BLOOD, "darkening:ui:quests.global.9" },
+	{ "darkening:q_skelking", Q_SKELKING, "darkening:ui:quests.global.12" },
 	{ "darkening:q_pwater", Q_PWATER, "darkening:ui:quests.global.13" },
 	{ "darkening:q_schamb", Q_SCHAMB, "darkening:ui:quests.global.14" },
 	{ "darkening:q_anvil", Q_ANVIL, "darkening:ui:quests.global.10" },
@@ -584,12 +586,15 @@ bool HasStoreBox()
  * player here, as each keeps his own quests): true when one was shown, as qtextflag then keeps the store shut */
 bool SmithQuestTalk(const IblisQuestEvent *pEvent);
 bool HealerQuestTalk(const IblisQuestEvent *pEvent);
+bool TavernQuestTalk(const IblisQuestEvent *pEvent);
 bool TownerQuestTalk(const IblisQuestEvent *pEvent, const Store &st)
 {
 	if (!strcmp(st.szType, "TOWN_SMITH"))
 		return SmithQuestTalk(pEvent);
 	if (!strcmp(st.szType, "TOWN_HEALER"))
 		return HealerQuestTalk(pEvent);
+	if (!strcmp(st.szType, "TOWN_TAVERN"))
+		return TavernQuestTalk(pEvent);
 	if (strcmp(st.szType, "TOWN_STORY"))
 		return false;
 	QuestState tState;
@@ -745,6 +750,70 @@ bool HealerQuestTalk(const IblisQuestEvent *pEvent)
 	snprintf(szLine, sizeof(szLine), "quests: %s: the Poisoned Water active %d, var1 %d, log %d", pEvent->szPlayerName, q.nActive, q.nVar1, q.bLog);
 	gpEngine->Log(szLine);
 	return true;
+}
+
+/* TalkToTowner's Ogden, single player: once the player has seen dungeon level 2 or 4, he tells of King Leoric
+ * (TEXT_KING2: var2 1, the quest in the log, active with var1 1 if it wasn't); with the quest done, his next talk
+ * (TEXT_KING4, var2 2, var1 2). Not yet: his TEXT_INTRO (a character's first talk) and Ogden's Sign (TEXT_BANNER2). */
+bool TavernQuestTalk(const IblisQuestEvent *pEvent)
+{
+	QuestState tVisit, tState;
+	if (!ReadState(pEvent->nPlayerId, 0, tVisit) || !ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+		return false;
+	if (!(tVisit.nVisited & ((1u << 2) | (1u << 4))))
+		return false;
+	Quest &q = tState.aQuests[Q_SKELKING];
+	if (q.nVar2 == 0) {
+		q.nVar2 = 1;
+		q.bLog = 1;
+		if (q.nActive == QUEST_INIT) {
+			q.nActive = QUEST_ACTIVE;
+			q.nVar1 = 1;
+		}
+		TextMessage(1);   /* TEXT_KING2 */
+	} else if (q.nActive == QUEST_DONE && q.nVar2 == 1) {
+		q.nVar2 = 2;
+		q.nVar1 = 2;
+		TextMessage(3);   /* TEXT_KING4 */
+	} else
+		return false;
+	WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+	SendLog(tState);
+	char szLine[160];
+	snprintf(szLine, sizeof(szLine), "quests: %s: King Leoric active %d, var1 %d, var2 %d, log %d", pEvent->szPlayerName, q.nActive, q.nVar1, q.nVar2,
+	    q.bLog);
+	gpEngine->Log(szLine);
+	return true;
+}
+
+/* King Leoric's Tomb (SL_SKELKING, dungeon level 3's set level): LoadSetMap makes the quest active (var1 1) as the
+ * player comes in, and LoadGameLevel plays Leoric's USFX_SKING1 while it is; CheckQuestKill ends it when he dies, with
+ * the player's PS_WARR82. */
+void LeoricEvent(const IblisQuestEvent *pEvent)
+{
+	QuestState tState;
+	if (!pEvent->nPlayerId || !ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+		return;
+	Quest &q = tState.aQuests[Q_SKELKING];
+	if (pEvent->nEvent == IBLIS_QUEST_ENTER) {
+		if (q.nActive == QUEST_INIT) {
+			q.nActive = QUEST_ACTIVE;
+			q.nVar1 = 1;
+		}
+		if (q.nActive == QUEST_ACTIVE)
+			gpEngine->QuestSound("darkening:sking01");
+	} else {
+		if (q.nActive == QUEST_DONE)
+			return;
+		q.nActive = QUEST_DONE;
+		gpEngine->QuestSound(ClassSound(pEvent->szPlayerClass, 82));
+	}
+	WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+	SendLog(tState);
+	char szLine[160];
+	snprintf(szLine, sizeof(szLine), "quests: %s: King Leoric active %d, var1 %d (%s)", pEvent->szPlayerName, q.nActive, q.nVar1,
+	    pEvent->nEvent == IBLIS_QUEST_ENTER ? "the tomb entered" : "Leoric dead");
+	gpEngine->Log(szLine);
 }
 
 /* the Poisoned Water Supply (SL_POISONWATER, dungeon level 2's set level): LoadSetMap makes the quest active as the
@@ -1150,6 +1219,10 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		DarkeningNoteOrigin(pEvent->nLevelId, pEvent->nOriginX, pEvent->nOriginY);
 	if (pEvent->nSize < (int)(offsetof(IblisQuestEvent, nPlayerLevel) + sizeof(int)))
 		return;
+	if (pEvent->nEvent == IBLIS_QUEST_ENTER && pEvent->nLevelId > 0 && gpEngine->LevelIdByName("Darkening - King Leoric's Tomb") == pEvent->nLevelId)
+		LeoricEvent(pEvent);
+	if (pEvent->nEvent == IBLIS_QUEST_KILL && IsMonster(pEvent->szMonster, "Skeleton King"))
+		LeoricEvent(pEvent);
 	if ((pEvent->nEvent == IBLIS_QUEST_ENTER && pEvent->nPlayerId || pEvent->nEvent == IBLIS_QUEST_KILL) && IsPoisonWater(pEvent->nLevelId))
 		PoisonWaterEvent(pEvent);
 	if (pEvent->nEvent == IBLIS_QUEST_ENTER && pEvent->nPlayerId) {

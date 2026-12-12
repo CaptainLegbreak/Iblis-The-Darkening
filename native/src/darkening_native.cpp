@@ -90,8 +90,8 @@ int random_(BYTE idx, int v)
 	return GetRndSeed() % v;
 }
 
-/* Diablo's set levels as the places' "set:N" (setlvlnum N; so far SL_BONECHAMB, the Chamber of Bone,
- * SL_POISONWATER, the Poisoned Water Supply, and SL_VILEBETRAYER, Lazarus's lair): level
+/* Diablo's set levels as the places' "set:N" (setlvlnum N: SL_SKELKING, King Leoric's Tomb; SL_BONECHAMB, the
+ * Chamber of Bone; SL_POISONWATER, the Poisoned Water Supply; SL_VILEBETRAYER, Lazarus's lair; not SL_MAZE): level
  * SET_LEVEL + N here, made as LoadSetMap makes it, its dungeon level the quest's (currlevel stays the level the way
  * in stands in, as StartNewLvl's WM_DIABSETLVL leaves it) */
 enum { SET_LEVEL = 100 };
@@ -101,12 +101,13 @@ static int ParamLevel(const char *szParam)
 		szParam += 7;
 	if (strncmp(szParam, "set:", 4) == 0)
 		return atoi(szParam + 4) == SL_VILEBETRAYER || atoi(szParam + 4) == SL_BONECHAMB || atoi(szParam + 4) == SL_POISONWATER
-		    ? SET_LEVEL + atoi(szParam + 4) : 0;
+		    || atoi(szParam + 4) == SL_SKELKING ? SET_LEVEL + atoi(szParam + 4) : 0;
 	return atoi(szParam);
 }
 static bool IsSetLevel(int nLevel)
 {
-	return nLevel == SET_LEVEL + SL_VILEBETRAYER || nLevel == SET_LEVEL + SL_BONECHAMB || nLevel == SET_LEVEL + SL_POISONWATER;
+	return nLevel == SET_LEVEL + SL_VILEBETRAYER || nLevel == SET_LEVEL + SL_BONECHAMB || nLevel == SET_LEVEL + SL_POISONWATER
+	    || nLevel == SET_LEVEL + SL_SKELKING;
 }
 /* the dungeon level a level's monsters, items and drops are of: a set level's, its quest's (questlist _qlevel) */
 static int DungeonLevel(int nLevel)
@@ -117,6 +118,8 @@ static int DungeonLevel(int nLevel)
 		return 6;    /* Q_SCHAMB */
 	if (nLevel == SET_LEVEL + SL_POISONWATER)
 		return 2;    /* Q_PWATER */
+	if (nLevel == SET_LEVEL + SL_SKELKING)
+		return 3;    /* Q_SKELKING */
 	return nLevel;
 }
 
@@ -283,6 +286,31 @@ static void CreateSetLevel(int nLevel)
 		mem_free_dbg(pMegaTiles);
 	pMegaTiles = LoadFileInMem(TilesetFile(nLevel, "TIL", szName, sizeof(szName)), NULL);
 	InitLevelMonsters();
+	if (setlvlnum == SL_SKELKING) {
+		/* LoadSetMap's SL_SKELKING: SklKng1 as the level was, SklKng2 over it (its monsters and objects with it), the
+		 * trans lists, AddL1Objs, AddSKingObjs's map ranges, InitSKingTriggers (the way back, below); the quest's ACTIVE
+		 * is darkening_quests.cpp's. King Leoric stands at 35,47 (InitMonsters, PlaceUniqueMonst). */
+		static BYTE kTrans1[] = { 19, 47, 26, 55, 26, 49, 30, 53 };
+		static BYTE kTrans2[] = { 33, 19, 47, 29, 37, 29, 43, 39 };
+		static BYTE kTrans3[] = { 27, 53, 35, 61, 27, 35, 34, 42, 45, 35, 53, 43, 45, 53, 53, 61, 31, 39, 49, 57 };
+		static BYTE kTrans4[] = { 49, 45, 58, 51, 57, 31, 62, 37, 63, 31, 69, 40, 59, 41, 73, 55, 63, 55, 69, 65, 73, 45, 78, 51, 79, 43, 89, 53 };
+		pLevelPieces = (BYTE *)gaLevelPieces;
+		LoadPreL1Dungeon("Levels\\L1Data\\SklKng1.DUN", 83, 45);
+		LoadL1Dungeon("Levels\\L1Data\\SklKng2.DUN", 83, 45);
+		DRLG_AreaTrans(sizeof(kTrans1) / 4, kTrans1);
+		DRLG_ListTrans(sizeof(kTrans2) / 4, kTrans2);
+		DRLG_AreaTrans(sizeof(kTrans3) / 4, kTrans3);
+		DRLG_ListTrans(sizeof(kTrans4) / 4, kTrans4);
+		AddL1Objs(0, 0, MAXDUNX, MAXDUNY);
+		SetObjMapRange(ObjIndex(64, 34), 20, 7, 23, 10, 1);
+		SetObjMapRange(ObjIndex(64, 59), 20, 14, 21, 16, 2);
+		SetObjMapRange(ObjIndex(27, 37), 8, 1, 15, 11, 3);
+		SetObjMapRange(ObjIndex(46, 35), 8, 1, 15, 11, 3);
+		SetObjMapRange(ObjIndex(49, 53), 8, 1, 15, 11, 3);
+		SetObjMapRange(ObjIndex(27, 53), 8, 1, 15, 11, 3);
+		numtrigs = 0;
+		return;
+	}
 	if (setlvlnum == SL_POISONWATER) {
 		/* LoadSetMap's SL_POISONWATER: Foulwatr.DUN as the level was and over it (its monsters with it), the foul
 		 * palette (the place's), InitPWaterTriggers (the way back, below); the quest's ACTIVE is darkening_quests.cpp's */
@@ -695,6 +723,20 @@ static int DungeonMake(IblisLevelRequest *pRequest)
 			tExit.nExit = 3;
 			tExit.nX = quests[Q_PWATER]._qtx;
 			tExit.nY = quests[Q_PWATER]._qty;
+		}
+		/* King Leoric's Tomb: on level 3, the stairs of the SKngDO piece (DrawSkelKing's 2 * x + 28, 2 * y + 23), exit 3;
+		 * in it, the way back at 82,42 (InitSKingTriggers), exit 0 */
+		if (!setlevel && currlevel == quests[Q_SKELKING]._qlevel && QuestStatus(Q_SKELKING) && pRequest->nExits < IBLIS_LEVEL_EXITS) {
+			IblisLevelExit &tExit = pRequest->aExits[pRequest->nExits++];
+			tExit.nExit = 3;
+			tExit.nX = quests[Q_SKELKING]._qtx;
+			tExit.nY = quests[Q_SKELKING]._qty;
+		}
+		if (setlevel && setlvlnum == SL_SKELKING && pRequest->nExits < IBLIS_LEVEL_EXITS) {
+			IblisLevelExit &tExit = pRequest->aExits[pRequest->nExits++];
+			tExit.nExit = 0;
+			tExit.nX = 82;
+			tExit.nY = 42;
 		}
 		if (setlevel && setlvlnum == SL_POISONWATER && pRequest->nExits < IBLIS_LEVEL_EXITS) {
 			IblisLevelExit &tExit = pRequest->aExits[pRequest->nExits++];

@@ -186,12 +186,18 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
     (IS_QUESTDN); Pepin then gives the Ring of Truth (TEXT_POISON5). Differences: the water doesn't turn clean
     (L3pwater.pal's fade) and the town's well isn't changed (T_FillTile); the monsters are counted by the kills in the
     level, so one more brought there counts as one of them.
+  - King Leoric (2026-12-11): Ogden tells of him once level 2 or 4 has been seen (TEXT_KING2, the quest in the log);
+    level 3's SKngDO stairs ("To King Leoric's Tomb") lead to the set level SL_SKELKING ("Darkening - King Leoric's
+    Tomb", SklKng1 then SklKng2 on the Cathedral's tiles, L1_2.pal, King Leoric at 35,47, the levers' ranges), its way
+    back at 82,42; coming in makes the quest active, with Leoric's USFX_SKING1 while it is; his death ends it (the
+    player's PS_WARR82); Ogden's next talk is TEXT_KING4. Not checked here: Leoric's own AI (his skeletons).
   - Every quest is in every game (the owner, 2026-12-02): `InitQuests` no longer leaves out single player's random
     quests (native/CHANGES.md).
-- **Not built (the 10 others):**
-  - Leoric, Gharbad, Ogden's Sign, Zhar, the Black Mushroom, the Warlord, Lachdanan;
+- **Not built (the 9 others):**
+  - Gharbad, Ogden's Sign, Zhar, the Black Mushroom, the Warlord, Lachdanan;
   - Hellfire's eight: Farmer, Jersey, Grave Matters, Little Girl, Defiler, Trader, Na-Krul, Cornerstone.
-- **Set levels:** Leoric's tomb is not a place yet (the Chamber of Bone and the Poisoned Water Supply are, 2026-12-11).
+- **Set levels:** all four of Diablo's quests' set levels are places (Lazarus's lair 2026-12-09; the Chamber of Bone, the
+  Poisoned Water Supply and King Leoric's Tomb 2026-12-11); SL_MAZE, which no quest uses, is not.
 - **Differences in what is built:**
   - The Hive and the Crypt are open from the start.
   - The lair's portal back stands from the start, the player arrives on it, and it is named "Hell Level 3" (Diablo:

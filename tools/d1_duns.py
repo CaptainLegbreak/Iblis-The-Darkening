@@ -17,7 +17,7 @@ import sys
 
 # the DUNs Devilution's generators and their quest set pieces load (drlg_l1.cpp ... drlg_l4.cpp, quests.cpp)
 DUNS = {
-    'l1': ['banner1', 'banner2', 'skngdo', 'rnd6', 'vile1', 'vile2'],   # vile1, vile2: Lazarus's lair (LoadSetMap)
+    'l1': ['banner1', 'banner2', 'skngdo', 'rnd6', 'vile1', 'vile2', 'sklkng1', 'sklkng2'],   # sklkng: Leoric's tomb   # vile1, vile2: Lazarus's lair (LoadSetMap)
     'l2': ['blind1', 'blind2', 'blood1', 'blood2', 'bonestr1', 'bonestr2', 'bonecha1', 'bonecha2'],   # bonecha: the Chamber of Bone
     'l3': ['anvil', 'foulwatr'],   # foulwatr: the Poisoned Water Supply
     'l4': ['vile1', 'warlord', 'warlord2', 'diab1', 'diab2a', 'diab2b', 'diab3a', 'diab3b', 'diab4a', 'diab4b'],
