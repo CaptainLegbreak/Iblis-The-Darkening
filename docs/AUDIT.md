@@ -198,11 +198,20 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
     0334's 128), placed while Diablo has them MGOAL_INQUIRING; a click on one is his
     M_DoTalk: TEXT_GARBUD1 to 4 in turn, one a talk, each putting the quest in the log (GARBUD1 makes it active),
     GARBUD2 leaving his gift beside him (his own drop, once a character), and after GARBUD4 his row is swapped for the
-    fighting one where he stands. His death ends the quest (the player's PS_WARR61). Zhar, Snotspill, Lachdanan and the
-    Warlord have their rows but not yet their talks. Not checked here: a real click on Gharbad on dungeon level 4 (the
+    fighting one where he stands. His death ends the quest (the player's PS_WARR61). Snotspill and Lachdanan have
+    their rows but not yet their talks. Not checked here: a real click on Gharbad on dungeon level 4 (the
     talk was checked through a stand-in, and a click on a "(talking)" dummy in town).
-- **Not built (13):**
-  - Ogden's Sign, Zhar, the Black Mushroom, the Warlord, Lachdanan;
+  - Zhar the Mad (2026-12-12): he waits to talk in his library on dungeon level 8; TEXT_ZHAR1 makes his quest active and
+    in the log and leaves a book of dungeon level 8 beside him (CreateTypeItem, once a character), TEXT_ZHAR2 at the next
+    talk, then he fights; his death ends the quest (PS_WARR62). Differences: taking a book from his library's bookcase
+    doesn't yet make him speak TEXT_ZHAR2 and attack (OperateBookCase); he moves on to TEXT_ZHAR2 at the next click, where
+    Diablo waits for the player to look away first (MAI_Zhar).
+  - The Warlord of Blood (2026-12-12): the Steel Tome on dungeon level 13 makes the quest active and in the log with the
+    class's TEXT_BLOODWAR and opens his hall (OperateBookLever's ObjChangeMap); he waits in it to talk, says TEXT_WARLRD9
+    (var1 2) and fights; his death ends the quest (PS_WARR94). Difference: Diablo's MAI_Warlord speaks as soon as he is
+    seen; here at the player's first click on him. In a later game the tome has to be read again to open the hall.
+- **Not built (11):**
+  - Ogden's Sign, the Black Mushroom, Lachdanan;
   - Hellfire's eight: Farmer, Jersey, Grave Matters, Little Girl, Defiler, Trader, Na-Krul, Cornerstone.
 - **Set levels:** all four of Diablo's quests' set levels are places (Lazarus's lair 2026-12-09; the Chamber of Bone, the
   Poisoned Water Supply and King Leoric's Tomb 2026-12-11); SL_MAZE, which no quest uses, is not.
