@@ -3819,6 +3819,71 @@ extern "C" __declspec(dllexport) int DarkeningSetPiece(int nLevelId, unsigned in
  *   at UberRow, UberCol and the squares beside it).
  * Not done: the doors and objects ObjChangeMap's AddL1Objs adds in the opened part, and DRLG_MRectTrans's see-through
  * region (TransVal 9). A "diablo:" level's from darkening_diablo.dll. Returns the count, -1 when not the Darkening's. */
+/* The objects ObjChangeMap's AddL1Objs adds as Ogden's Sign opens level 4 (monster.cpp M_DoTalk's TEXT_BANNER10: stage
+ * 2, Snotspill's half; MAI_SnotSpil's TEXT_BANNER12: stage 3, the whole piece): on the squares the stage opens, a light
+ * (piece 270), a door opening left (44, 51, 214) or right (46, 56), as {x, y, 0 light / 1 left door / 2 right door}.
+ * Only squares the stage changed to such a piece: Diablo's AddL1Objs adds one on every such piece of the region, so a
+ * door it already had gets a second, unseen one; not here. Returns how many, -1 for no such level. */
+extern "C" __declspec(dllexport) int DarkeningQuestMapObjects(int nLevelId, unsigned int nGameSeed, int nDifficulty, int nQuest, int nStage,
+    int (*aObjects)[3], int nMax)
+{
+	const auto itParam = gaLevelParams.find(nLevelId);
+	if (itParam == gaLevelParams.end())
+		return -1;
+	const char *szParam = itParam->second.c_str();
+	if (strncmp(szParam, "diablo:", 7) == 0) {
+#ifdef HELLFIRE
+		typedef int (*MapObjectsFn)(int, unsigned int, int, int, int, int (*)[3], int);
+		HMODULE hDiablo = GetModuleHandleA("darkening_diablo.dll");
+		MapObjectsFn pfn = hDiablo ? (MapObjectsFn)GetProcAddress(hDiablo, "DarkeningQuestMapObjects") : NULL;
+		return pfn ? pfn(nLevelId, nGameSeed, nDifficulty, nQuest, nStage, aObjects, nMax) : -1;
+#else
+		szParam += 7;
+#endif
+	}
+	const int nLevel = ParamLevel(szParam);
+	if (nQuest != Q_LTBANNER || nLevel != 4 || (nStage != 2 && nStage != 3))
+		return 0;
+	gtAi.nLevelId = -1;
+	try {
+		gbMaxPlayers = 1;
+		SetRndSeed((int)nGameSeed);
+		for (int i = 0; i < NUMLEVELS; i++)
+			glSeedTbl[i] = GetRndSeed();
+		InitQuests();
+		DarkeningCreateLevel(nLevel);
+	} catch (const Fatal &) {
+		return 0;
+	}
+	if (!pMegaTiles || setpc_w <= 0)
+		return 0;
+	ObjChangeMapResync(setpc_x + setpc_w - 2, setpc_y + setpc_h - 2, setpc_x + setpc_w + 1, setpc_y + setpc_h + 1);   /* stage 1 */
+	int x1 = setpc_x, y1 = setpc_y, x2 = (setpc_w >> 1) + setpc_x + 2, y2 = (setpc_h >> 1) + setpc_y - 2;
+	if (nStage == 3) {
+		ObjChangeMapResync(x1, y1, x2, y2);   /* stage 2 first */
+		x2 = setpc_x + setpc_w + 1;
+		y2 = setpc_y + setpc_h + 1;
+	}
+	static int aWas[MAXDUNX][MAXDUNY];
+	memcpy(aWas, dPiece, sizeof(aWas));
+	ObjChangeMapResync(x1, y1, x2, y2);
+	int n = 0;
+	for (int j = 2 * y1 + 16; j < 2 * y2 + 17 && j < MAXDUNY; j++)
+		for (int i = 2 * x1 + 16; i < 2 * x2 + 17 && i < MAXDUNX; i++) {
+			const int pn = dPiece[i][j];
+			if (pn == aWas[i][j] || n >= nMax)
+				continue;
+			const int nKind = pn == 270 ? 0 : (pn == 44 || pn == 51 || pn == 214) ? 1 : (pn == 46 || pn == 56) ? 2 : -1;
+			if (nKind < 0)
+				continue;
+			aObjects[n][0] = i;
+			aObjects[n][1] = j;
+			aObjects[n][2] = nKind;
+			n++;
+		}
+	return n;
+}
+
 extern "C" __declspec(dllexport) int DarkeningQuestMapChange(int nLevelId, unsigned int nGameSeed, int nDifficulty, int nQuest, int nStage,
     int (*aSquares)[4], int nMax)
 {

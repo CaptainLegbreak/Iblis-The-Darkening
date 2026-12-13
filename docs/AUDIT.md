@@ -236,8 +236,10 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
     - Ogden's Sign: Ogden's TEXT_BANNER2 once level 3 is seen and the Harlequin Crest for the sign (Hellfire's rule: the
       sign taken whether or not he has asked); Snotspill's talk (TEXT_BANNER10, 11, 12), his half of the piece opening,
       the whole of it once he has the sign, then he fights; the sign chest shut (the player's line 24) until he has
-      spoken; level 4's pieces follow the quest on each entry (DarkeningQuestMapChange). Differences: the doors and
-      objects ObjChangeMap adds in the opened part and its see-through region aren't added.
+      spoken; level 4's pieces follow the quest on each entry (DarkeningQuestMapChange); since 2026-12-13 the doors
+      and lights ObjChangeMap adds as each stage opens (AddL1Objs; Iblis-Engine 0347's QuestObjectAdd), once a game for
+      the stages reached. Differences: the opened part's see-through region (ObjL1Special, DRLG_MRectTrans) isn't set;
+      Diablo's second, unseen door on squares that already had one isn't added.
     - the Black Mushroom: the Fungal Tome laid on level 9 on arrival, on Diablo's own square (as the Golden Elixir), Adria's five texts, the mushroom
       patch (shut, the player's line 13, until she has the tome), the Brain in place of the next roll of a monster that
       isn't unique (Iblis-Engine 0337 names the killer), Pepin's Spectral Elixir, the quest log's text and the

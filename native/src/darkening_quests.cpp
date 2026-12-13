@@ -1405,6 +1405,9 @@ void CornerstonePickup(const IblisQuestEvent *pEvent)
  * M_DoTalk and MAI_SnotSpil open them; the squares from DarkeningQuestMapChange, sent with QuestLevelSquare (Iblis-Engine
  * 0161), so they hold for the game's copy of the level. Not done: the doors and objects ObjChangeMap adds there, and the
  * see-through region of Snotspill's half (DRLG_MRectTrans, TransVal 9). */
+void BannerObjects(const IblisQuestEvent *pEvent, int nLevel, int nVar1);
+extern "C" int DarkeningQuestMapObjects(int nLevelId, unsigned int nGameSeed, int nDifficulty, int nQuest, int nStage, int (*aObjects)[3],
+    int nMax);   /* darkening_native.cpp */
 void BannerMap(const IblisQuestEvent *pEvent, int nVar1)
 {
 	if (pEvent->nSize < (int)(offsetof(IblisQuestEvent, nGameSeed) + sizeof(unsigned int))
@@ -1420,6 +1423,41 @@ void BannerMap(const IblisQuestEvent *pEvent, int nVar1)
 	char szLine[120];
 	snprintf(szLine, sizeof(szLine), "quests: Ogden's Sign's level 4 at var1 %d: %d squares", nVar1 < 1 ? 1 : nVar1, n);
 	gpEngine->Log(szLine);
+	BannerObjects(pEvent, nLevel, nVar1);
+}
+
+/* the doors and lights ObjChangeMap adds as each stage opens (AddL1Objs; DarkeningQuestMapObjects), once a game for each
+ * stage: Diablo's lie in its saved level, so a later game has those of the stages already reached (Iblis-Engine 0347's
+ * QuestObjectAdd). The event is on level 4, whose squares they are. */
+void BannerObjects(const IblisQuestEvent *pEvent, int nLevel, int nVar1)
+{
+	if (pEvent->nLevelId != nLevel || gpEngine->nSize < (int)(offsetof(IblisEngine, QuestObjectAdd) + sizeof(void *)) || !gpEngine->QuestObjectAdd)
+		return;
+	static struct {
+		unsigned int nSeed;
+		int nStage;
+	} aGames[16];
+	static int nNext;
+	int k = 0;
+	while (k < 16 && !(aGames[k].nStage && aGames[k].nSeed == pEvent->nGameSeed))
+		k++;
+	if (k == 16) {
+		k = nNext++ & 15;
+		aGames[k].nSeed = pEvent->nGameSeed;
+		aGames[k].nStage = 1;
+	}
+	static const char *const kNames[3] = { "darkening:l1light", "darkening:l1ldoor", "darkening:l1rdoor" };
+	static int aObjects[512][3];
+	for (int nStage = aGames[k].nStage + 1; nStage <= 3 && nStage <= nVar1; nStage++) {
+		const int n = DarkeningQuestMapObjects(nLevel, pEvent->nGameSeed, pEvent->nDifficulty, Q_LTBANNER, nStage, aObjects, 512);
+		int nMade = 0;
+		for (int i = 0; i < n; i++)
+			nMade += gpEngine->QuestObjectAdd(kNames[aObjects[i][2]], aObjects[i][0], aObjects[i][1]);
+		aGames[k].nStage = nStage;
+		char szLine[100];
+		snprintf(szLine, sizeof(szLine), "quests: Ogden's Sign stage %d: %d of %d doors and lights", nStage, nMade, n < 0 ? 0 : n);
+		gpEngine->Log(szLine);
+	}
 }
 
 /* a monster that talks first, its "(talking)" row clicked (monster.cpp M_DoTalk, single player): its text in Diablo's
