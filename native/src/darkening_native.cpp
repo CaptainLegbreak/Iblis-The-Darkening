@@ -1826,7 +1826,7 @@ static int Drop(IblisMonsterDrop *pDrop)
 	BOOL bGood;
 	const BOOL bUniqueMonster = nUnique >= 0 || pDrop->bUnique;
 	/* SpawnItem: a monster that isn't unique, killed once Adria has the Black Mushroom, drops the Brain in place of its
-	 * roll (the killer from Iblis-Engine 0337) */
+	 * roll (the killer from Iblis-Engine 0338) */
 	if (!bUniqueMonster && pDrop->nSize >= (int)(offsetof(IblisMonsterDrop, nPlayerId) + sizeof(unsigned int)) && pDrop->nPlayerId
 	    && DarkeningBrainOwed(pDrop->nPlayerId, pDrop->nDifficulty)) {
 		pDrop->szItem = ItemCode(IDI_BRAIN);

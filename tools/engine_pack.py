@@ -314,7 +314,7 @@ def spell_icons(a, excel, art_root, mtable, skh, skr, sdh, sdr, report):
               for f in dc6.read(open(os.path.join(art_root, "data", src + ".dc6"), "rb").read())[0]]
         with open(os.path.join(book, name + ".dc6"), "wb") as fh:
             fh.write(dc6.write([fr]))
-    # Diablo's spell list's hover frames (class art "skillPickerFrames"; Iblis-Engine 0348; control.cpp DrawSpellList):
+    # Diablo's spell list's hover frames (class art "skillPickerFrames"; Iblis-Engine 0349; control.cpp DrawSpellList):
     # spelicon.cel's SPLICONLAST + 1 to + 4 (scroll, charges, skill, spell; SPLICONLAST 52 in Hellfire's, 43 in
     # Diablo's), made 48 x 48 as the icons are (spell_icons)
     icons = dc6.read(open(os.path.join(art_root, "data", "spelicon.dc6"), "rb").read())[0]
@@ -326,7 +326,7 @@ def spell_icons(a, excel, art_root, mtable, skh, skr, sdh, sdr, report):
                              for x in range(48)] for y in range(48)]))
     with open(os.path.join(book, "SpellPickerFrames.dc6"), "wb") as fh:
         fh.write(dc6.write([fr], offset=lambda w, h: (0, 0)))
-    # Hellfire's Cathedral Map (manifest "uiArt" "pictureDoom"; Iblis-Engine 0346; doom.cpp doom_load_graphics):
+    # Hellfire's Cathedral Map (manifest "uiArt" "pictureDoom"; Iblis-Engine 0347; doom.cpp doom_load_graphics):
     # Items\Map\MapZtown.CEL, shown over the view when the map is used
     doom = os.path.join(art_root, "items", "map", "mapztown.dc6")
     if os.path.exists(doom):
@@ -835,7 +835,7 @@ def main():
             c.setdefault("art", {})["skillIcons"] = SKILL_ICONS
             c["skillPanel"] = "spellbook"   # Iblis-Engine: the skill panel shows the spells the player has
             c["ownSkill"] = "darkening:" + OWN_SKILL[d["name"]]   # Iblis-Engine 0067: first in the book, for this class
-            # Diablo's spell list for the right hand (docs/SPELL_LIST.md; Iblis-Engine 0348): the class's skill, then its
+            # Diablo's spell list for the right hand (docs/SPELL_LIST.md; Iblis-Engine 0349): the class's skill, then its
             # spells, scrolls and charges, from the right, ten to a row
             c["skillPicker"] = "diablo"
             c["art"]["skillPickerFrames"] = "Darkening\\SpellPickerFrames"   # its hover frames

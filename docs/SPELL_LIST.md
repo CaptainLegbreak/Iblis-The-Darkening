@@ -69,7 +69,7 @@ The four classes' icons are already Diablo's spell icons in Diablo's colours (to
 
 ## Built (2026-12-13, Claude)
 
-- Iblis-Engine 0348 (`"skillPicker": "diablo"`, written by tools/engine_pack.py for the four classes): the right hand's
+- Iblis-Engine 0349 (`"skillPicker": "diablo"`, written by tools/engine_pack.py for the four classes): the right hand's
   list in Diablo's order and rows: the class's own skill, the spells, the scrolls, the charges, each kind in skill
   order, from the right of Diablo's 640-wide screen leftwards, ten to a row, one empty square between kinds, the first
   row 17 pixels above Diablo's control panel. Diablo II's slots, so clicks and hotkeys are as before.

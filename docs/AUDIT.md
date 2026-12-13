@@ -163,13 +163,13 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
     later talk and leaving Griswold's Edge (TEXT_ANVIL7), the pickup as the rock's (PS_WARR89).
   - the Halls of the Blind (2026-12-11): the Book of the Blind on dungeon level 7 opens the halls (OperateBookLever's
     ObjChangeMap), makes the quest active and in the log with the class's TEXT_BLINDING, scrolled at each read, and
-    leaves the Optic Amulet in the halls (at the read, since 2026-12-13: Iblis-Engine 0341 keeps a drop out of play
+    leaves the Optic Amulet in the halls (at the read, since 2026-12-13: Iblis-Engine 0342 keeps a drop out of play
     until its room fills); picking it up ends the quest. Differences: in a later game the book has to be read again to
     open the halls (no second amulet); the halls' lighting (DRLG_MRectTrans) isn't changed.
   - Valor (2026-12-11): the Book of Blood on dungeon level 5 makes the quest active and in the log with the class's
     TEXT_BLOODY and leaves the three blood stones; the pedestal takes one each use, its parts opening (OperatePedistal's
     ObjChangeMap), and with the third Arkaine's Valor lies in the opened room; picking it up ends the quest (PS_WARR91).
-    The stones and the armour are made when Diablo makes them (Iblis-Engine 0341, as the Optic Amulet). Differences:
+    The stones and the armour are made when Diablo makes them (Iblis-Engine 0342, as the Optic Amulet). Differences:
     the stones aren't shown on the pedestal and Blood2.DUN's objects aren't added; the laid stones are kept per
     character, so a later game's pedestal opens again at the first use.
   - the Chamber of Bone (2026-12-11): level 6's Mythical Book opens the way (OperateSChambBk's ObjChangeMapResync),
@@ -216,52 +216,52 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
     done, and he dies with no killer, his treasure dropped (MAI_Lachdanan's M_StartKill(i, -1), Iblis-Engine 0335's
     QuestMonsterKill). The elixir's place is Diablo's own draw (since 2026-12-13: the level as LoadGameLevel leaves it,
     first visit or later, then SpawnQuestItem's squares; DarkeningQuestItemSpotDiablo), made on arrival (kept until its
-    room fills, Iblis-Engine 0341). Differences: it is made once a game while he has none (Diablo's lies in the saved
+    room fills, Iblis-Engine 0342). Differences: it is made once a game while he has none (Diablo's lies in the saved
     level); the player's own square isn't counted in the draw; in a later game, with the quest done, a click on him lays him to rest again with no text and
     nothing dropped (Diablo keeps him dead).
   - Written 2026-12-13, **not yet run in a game** (the owner, 2026-12-13: build the rest of the mod first, then test it
     all; each is checked against devilution in its code's comments, native/src/darkening_quests.cpp):
     - the Farmer's Orchard: Lester's talk (Hellfire's TOWN_FARMER, by the deepest level seen), the Rune Bomb beside him,
-      the bomb dropped at the Hive's mound used up (Iblis-Engine 0336's QuestItemRemove) and the Hive opened (its town
+      the bomb dropped at the Hive's mound used up (Iblis-Engine 0337's QuestItemRemove) and the Hive opened (its town
       squares and exit 4, closed until then), the Auric Amulet after. The bomb counts by the square clicked, as
-      Hellfire's cursor square (Iblis-Engine 0338). Since 2026-12-13 the four explosions are drawn on the
-      Hive's squares, each with its sound (MIS_HIVEEXP; Iblis-Engine 0345).
+      Hellfire's cursor square (Iblis-Engine 0339). Since 2026-12-13 the four explosions are drawn on the
+      Hive's squares, each with its sound (MIS_HIVEEXP; Iblis-Engine 0346).
     - the Defiler and Grave Matters: his quest in the log on the first visit to Hive 1 (Hellfire's sighting sounds there
       and on Hive 3, DEFILER1 and DEFILER3, never shipped and stay silent; until 2026-12-13 text 286 and 288 were shown
       there instead, which Hellfire doesn't), his sighting line, the Cathedral Map from his death; Gillian's TEXT_GRAVE8 while it is carried; the map dropped at the Crypt's
       entrance used up and the Crypt opened (also once level 21 has been seen; closed until then), by the square clicked.
       IS_SARC plays unplaced, as Hellfire's PlaySFX (to the player who dropped the map; Hellfire to every player in
       town). Since 2026-12-13 the map used shows MapZtown.CEL over the view until a click or key
-      (doom_init; Iblis-Engine 0346, manifest "uiArt" "pictureDoom").
+      (doom_init; Iblis-Engine 0347, manifest "uiArt" "pictureDoom").
     - Ogden's Sign: Ogden's TEXT_BANNER2 once level 3 is seen and the Harlequin Crest for the sign (Hellfire's rule: the
       sign taken whether or not he has asked); Snotspill's talk (TEXT_BANNER10, 11, 12), his half of the piece opening,
       the whole of it once he has the sign, then he fights; the sign chest shut (the player's line 24) until he has
       spoken; level 4's pieces follow the quest on each entry (DarkeningQuestMapChange); since 2026-12-13 the doors
-      and lights ObjChangeMap adds as each stage opens (AddL1Objs; Iblis-Engine 0347's QuestObjectAdd), once a game for
+      and lights ObjChangeMap adds as each stage opens (AddL1Objs; Iblis-Engine 0348's QuestObjectAdd), once a game for
       the stages reached. Differences: the opened part's see-through region (ObjL1Special, DRLG_MRectTrans) isn't set;
       Diablo's second, unseen door on squares that already had one isn't added.
     - the Black Mushroom: the Fungal Tome laid on level 9 on arrival, on Diablo's own square (as the Golden Elixir), Adria's five texts, the mushroom
       patch (shut, the player's line 13, until she has the tome), the Brain in place of the next roll of a monster that
-      isn't unique (Iblis-Engine 0337 names the killer), Pepin's Spectral Elixir, the quest log's text and the
+      isn't unique (Iblis-Engine 0338 names the killer), Pepin's Spectral Elixir, the quest log's text and the
       townsfolk's lines following the quest, and the Spectral Elixir (+3 to every attribute, usable once Adria has
-      seen it; Iblis-Engine 0340; it did nothing before). Differences: the patch is in every game's level 9; Hellfire's
+      seen it; Iblis-Engine 0341; it did nothing before). Differences: the patch is in every game's level 9; Hellfire's
       usable flag lasts into a later game, here it is the character's quest.
     - Na-Krul: the story books read (their text each read; Diablo's lore books too, unread until now), the Crypt's
       putting the quest in the log; level 24's three tomes in order, or the lever, opening his door (and on later
       visits); his death's great sword, war staff, long war bow and Apocalypse book; the torn notes on levels 21 to 23
       making the Reconstructed Note (text 322); his sighting line; the tomes weaken him (armour less 50, half his
-      life, no resistances; Iblis-Engine 0339) with his death cry; the books shown open once read.
+      life, no resistances; Iblis-Engine 0340) with his death cry; the books shown open once read.
     - Diablo's first-visit lines (PlayDungMsgs, 2026-12-13): the player's line 40 ticks after first coming into levels
       1, 5, 9 and 13 (97, 96, 98, 99; the Warrior's files Wario96b, Wario97, Wario98), Lvl16int on level 16 only when
       level 15 is unseen (Diablo's own bug kept), line 92 30 ticks after Crypt 1. Diablo's delays (sfxdelay) on the quest
-      pickup and kill lines too (10, 20 or 30 ticks, as devilution's inv.cpp and quests.cpp), through Iblis-Engine 0343's
+      pickup and kill lines too (10, 20 or 30 ticks, as devilution's inv.cpp and quests.cpp), through Iblis-Engine 0344's
       QuestSoundLater; until then they played at once. Differences: Diablo plays one held line at a time (a later one
       replaces it); here each is held and plays.
     - the Cornerstone of the World: an item put on it (the stone clicked) shows text 296 and ends the quest; since
       2026-12-13 the item is kept for every character's later games and laid on the stone the first time a game comes
-      into Crypt 1 (Hellfire's registry; Iblis-Engine 0344). Differences: kept when it changes, not when the game is
+      into Crypt 1 (Hellfire's registry; Iblis-Engine 0345). Differences: kept when it changes, not when the game is
       saved; an item already lying on the stone's square isn't taken away first.
-- **Old Tristram's people by the quests** (2026-12-13, Iblis-Engine 0342's QuestMonsterRemove): as the player comes into
+- **Old Tristram's people by the quests** (2026-12-13, Iblis-Engine 0343's QuestMonsterRemove): as the player comes into
   town or joins the game, the Wounded Townsman is left out once the Butcher's quest is done and Lester once he has given
   the Auric Amulet, as InitTowners does when town loads. Before, both stayed. For the game: with several players, the
   first one's quests decide.

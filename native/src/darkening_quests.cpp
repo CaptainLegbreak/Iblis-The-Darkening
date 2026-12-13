@@ -9,7 +9,7 @@
  *   begun (TownDead: not QUEST_INIT, and in the log if active) the townsman lies still as the "Slain Townsman"
  *   (darkening:town_deadguy_slain, swapped in for the game when the player joins it or the quest changes: Iblis-Engine
  *   0140; in a game with several players, the first one's quest decides).
- *   Once the quest is done he is left out when town next loads (InitTowners; TownPeople, Iblis-Engine 0342).
+ *   Once the quest is done he is left out when town next loads (InitTowners; TownPeople, Iblis-Engine 0343).
  * - Diablo's town warps (not a quest in Diablo, but the same kind of per-character progress): Diablo's stairs up
  * to town on dungeon levels 5, 9 and 13 (WM_DIABTWARPUP) set a bit of the player's pTownWarps (1, 2, 4), and in town
  * InitTownTriggers then opens the matching warp down (49,21 to the Catacombs, 17,69 to the Caves, 41,80 to Hell).
@@ -120,7 +120,7 @@ void WriteState(unsigned int nPlayerId, int nDifficulty, const QuestState &tStat
 	gpEngine->StateWrite(kModId, nPlayerId, nDifficulty, &tState, sizeof(tState));
 }
 
-/* the Diablo square the player clicked to drop an item (Iblis-Engine 0338's nTargetX, nTargetY: Diablo's InvPutItem checks
+/* the Diablo square the player clicked to drop an item (Iblis-Engine 0339's nTargetX, nTargetY: Diablo's InvPutItem checks
  * cursmx, cursmy), or where it landed with an older engine */
 static void DropSquare(const IblisQuestEvent *pEvent, int *pnX, int *pnY)
 {
@@ -267,7 +267,7 @@ const LogLine kLog[] = {
 
 /* InitTowners, as the player comes into town or joins the game (Diablo makes town's people each time town loads): the
  * Wounded Townsman left out once the Butcher's quest is done, Lester once he has given the Auric Amulet (Hellfire's
- * Q_FARMER 10), through Iblis-Engine 0342's QuestMonsterRemove (for the game: in a game with several players the first
+ * Q_FARMER 10), through Iblis-Engine 0343's QuestMonsterRemove (for the game: in a game with several players the first
  * one's quests decide, as for TownDead) */
 void TownPeople(const QuestState &tState)
 {
@@ -951,7 +951,7 @@ bool TavernQuestTalk(const IblisQuestEvent *pEvent)
  * - the mushroom picked up (CheckQuestItem) at var1 3: the player's line 95, var1 4.
  * - the brain (SpawnItem): with the quest active and var1 5, the next monster that isn't unique to die by the player's
  *   hand drops the Brain in place of its roll, var1 6 (DarkeningBrainOwed, from darkening_native.cpp's drop, which
- *   knows the killer since Iblis-Engine 0337).
+ *   knows the killer since Iblis-Engine 0338).
  * - Pepin (TalkToTowner, TOWN_HEALER): active, _qmsg TEXT_MUSH10 and the brain carried: he takes it, the Spectral Elixir
  *   lies below him (SpawnQuestItem(IDI_SPECELIX, _tx, _ty + 1)), TEXT_MUSH4, var1 7.
  * - the townsfolk's "Talk to" lines (Qtalklist): Pepin's TEXT_MUSH3 from var1 5 until 7 and Adria's none from var1 5,
@@ -1099,7 +1099,7 @@ void MushPatch(const IblisQuestEvent *pEvent)
 }
 
 /* SpawnItem's brain, asked by darkening_native.cpp's drop for a monster that isn't unique killed by player nPlayerId
- * (Iblis-Engine 0337): with the Black Mushroom active and var1 5, the drop is the Brain in place of its roll, var1 6 */
+ * (Iblis-Engine 0338): with the Black Mushroom active and var1 5, the drop is the Brain in place of its roll, var1 6 */
 extern "C" __declspec(dllexport) int DarkeningBrainOwed(unsigned int nPlayerId, int nDifficulty)
 {
 	QuestState tState;
@@ -1121,7 +1121,7 @@ extern "C" __declspec(dllexport) int DarkeningBrainOwed(unsigned int nPlayerId, 
  *   then 8 (OperateNakrulBook's NaKrulTomeSequence, the game's; a wrong one starts it again). The third right one, with
  *   the lever not pulled and the quest not done, says nothing and opens his door (CMD_NAKRUL: OperateNakrulLever), the
  *   quest done, Na-Krul weakened (monster_some_crypt: his armour less 50, half his life, no magic resistance: NakrulWeaken,
- *   Iblis-Engine 0339) with his death cry, and out of the log.
+ *   Iblis-Engine 0340) with his death cry, and out of the log.
  * - the lever on level 24 (OperateLever): his door opens (darkening_native.cpp's lever, Devilution's OperateNakrulLever)
  *   and the quest is done, no weakening; the tomes then do nothing more.
  * - coming into level 24 with the quest done, the door is open (SyncNakrulRoom), from DarkeningQuestMapChange.
@@ -1164,7 +1164,7 @@ void NakrulRoom(const IblisQuestEvent *pEvent)
 }
 /* monster_some_crypt: Na-Krul's armour less 50, his maximum life halved and his life to it, no magic resistance
  * (Diablo's mMagicRes 0: magic, fire and lightning, Diablo II's stats 37, 39 and 41), and his death cry (PlayEffect 2,
- * played here to the player). Through Iblis-Engine 0339's QuestMonsterStat; his row and its unique's. */
+ * played here to the player). Through Iblis-Engine 0340's QuestMonsterStat; his row and its unique's. */
 void NakrulWeaken(const IblisQuestEvent *pEvent)
 {
 	if (gpEngine->nSize < (int)(offsetof(IblisEngine, QuestMonsterStat) + sizeof(void *)) || !gpEngine->QuestMonsterStat)
@@ -1298,7 +1298,7 @@ bool TornNotes(const IblisQuestEvent *pEvent)
 
 /* The Cornerstone of the World (Hellfire 1.01's InvPutItem, single player): an item put on the cornerstone of dungeon level
  * 21 (the square of its piece 317) shows text 296, and the quest is done, out of the log (it is never put in): here the
- * square clicked (Iblis-Engine 0338), where Hellfire puts an item clicked within a square of the player. Not done:
+ * square clicked (Iblis-Engine 0339), where Hellfire puts an item clicked within a square of the player. Not done:
  * Hellfire keeps that item for every later game and character (CornerstoneSave, in the registry) and puts it back on
  * the stone (CornerstoneLoad); keeping an item between games needs the engine. */
 bool CornerstoneDrop(const IblisQuestEvent *pEvent)
@@ -1330,7 +1330,7 @@ bool CornerstoneDrop(const IblisQuestEvent *pEvent)
 
 /* The Cornerstone's item kept between games (Hellfire 1.01: CornerstoneSave writes CornerStone.item to the registry when
  * the game is saved, for every character; CornerstoneLoad, the first time a game loads level 21, takes away an item
- * lying on the stone and lays the kept one there). Here through Iblis-Engine 0344: kept in the save folder as soon as it
+ * lying on the stone and lays the kept one there). Here through Iblis-Engine 0345: kept in the save folder as soon as it
  * changes (an item put on the stone, or the stone's item picked up), laid on the stone's square the first time a game
  * comes into level 21. Differences: Hellfire keeps it only when the game is saved (Diablo II saves on leaving, so the
  * same unless the game ends abnormally); an item already lying on the stone's square isn't taken away. */
@@ -1391,7 +1391,7 @@ void CornerstonePickup(const IblisQuestEvent *pEvent)
 	int nStoneX, nStoneY, nX, nY;
 	if (!DarkeningCornerstone(pEvent->nLevelId, pEvent->nGameSeed, &nStoneX, &nStoneY))
 		return;
-	DropSquare(pEvent, &nX, &nY);   /* since 0344 a pickup's target is where the item lay */
+	DropSquare(pEvent, &nX, &nY);   /* since 0345 a pickup's target is where the item lay */
 	unsigned int &nHeld = CornerstoneHeld(pEvent->nGameSeed);
 	if ((nX != nStoneX || nY != nStoneY) && (!nHeld || nHeld != pEvent->nUnitId))
 		return;
@@ -1427,7 +1427,7 @@ void BannerMap(const IblisQuestEvent *pEvent, int nVar1)
 }
 
 /* the doors and lights ObjChangeMap adds as each stage opens (AddL1Objs; DarkeningQuestMapObjects), once a game for each
- * stage: Diablo's lie in its saved level, so a later game has those of the stages already reached (Iblis-Engine 0347's
+ * stage: Diablo's lie in its saved level, so a later game has those of the stages already reached (Iblis-Engine 0348's
  * QuestObjectAdd). The event is on level 4, whose squares they are. */
 void BannerObjects(const IblisQuestEvent *pEvent, int nLevel, int nVar1)
 {
@@ -2008,7 +2008,7 @@ void Pedestal(const IblisQuestEvent *pEvent)
  * piece's 2 * setpc_x + 16); every read scrolls the class's TEXT_BLINDING. The halls' opening is darkening_native.cpp's
  * (the book's object.operate, after this). Kept per character: in a later game the book opens the halls again, without
  * a second amulet (Diablo keeps the level as the player left it).
- * With Iblis-Engine 0341 the read itself makes it (kept until the halls' room fills); with an older engine QuestDrop
+ * With Iblis-Engine 0342 the read itself makes it (kept until the halls' room fills); with an older engine QuestDrop
  * reaches only the rooms beside the event, so the amulet is made when an event of the player's (the read, a kill, an
  * object used, an item picked up or dropped) happens near the halls:
  * var2 1 while it is owed, 2 once made (Diablo's _qvar2 is unused for this quest). */
@@ -2257,7 +2257,7 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		if (szMap && !_stricmp(pEvent->szItem, szMap)) {   /* IMISC_MAPOFDOOM: doom_init, MapZtown.CEL until a click or key */
 			const bool bShown = gpEngine->nSize >= (int)(offsetof(IblisEngine, QuestPicture) + sizeof(void *)) && gpEngine->QuestPicture
 			    && gpEngine->QuestPicture("pictureDoom");
-			gpEngine->Log(bShown ? "quests: the Cathedral Map shown" : "quests: the Cathedral Map: no picture (Iblis-Engine 0346 or its art)");
+			gpEngine->Log(bShown ? "quests: the Cathedral Map shown" : "quests: the Cathedral Map: no picture (Iblis-Engine 0347 or its art)");
 			return;
 		}
 	}
@@ -2512,7 +2512,7 @@ static bool FarmerItem(const IblisQuestEvent *pEvent, int nItem)
  * - Active: TEXT_FARMER2 while the player carries a bomb, else TEXT_FARMER3.
  * - Done (the Hive blown open): TEXT_FARMER4, the Auric Amulet beside him, the quest out of the log, state 10.
  * - State 10: nothing (Hellfire's qt -1: no text, no sound).
- * At state 10 Lester is left out when town next loads (TownPeople, Iblis-Engine 0342). Difference from Hellfire: its
+ * At state 10 Lester is left out when town next loads (TownPeople, Iblis-Engine 0343). Difference from Hellfire: its
  * qtextflag (no talk while a text scrolls) isn't asked. */
 void FarmerTalk(const IblisQuestEvent *pEvent)
 {
@@ -2572,10 +2572,10 @@ void FarmerTalk(const IblisQuestEvent *pEvent)
 }
 
 /* InvPutItem in town (Hellfire 1.01, single player): a Rune Bomb put on the Hive's mound (squares 79 to 82, 61 to 64)
- * is used up there (nothing placed; Iblis-Engine 0336's QuestItemRemove), the Farmer's quest is done whatever it was,
+ * is used up there (nothing placed; Iblis-Engine 0337's QuestItemRemove), the Farmer's quest is done whatever it was,
  * and the Hive opens (CMD_OPENHIVE: MIS_HIVEEXP2's four explosions on 80 and 81, 62 and 63, LS_NESTXPLD; TownOpenHive).
- * The square is the one clicked (Iblis-Engine 0338), as Hellfire's cursor square. Difference: the explosions aren't
- * drawn, and their sound is played to the player once, not at the mound. Without 0336 the bomb stays on the ground. */
+ * The square is the one clicked (Iblis-Engine 0339), as Hellfire's cursor square. Difference: the explosions aren't
+ * drawn, and their sound is played to the player once, not at the mound. Without 0337 the bomb stays on the ground. */
 bool FarmerDrop(const IblisQuestEvent *pEvent)
 {
 	const char *szBomb = DarkeningItemCode(IDI_RUNEBOMB);
@@ -2599,7 +2599,7 @@ bool FarmerDrop(const IblisQuestEvent *pEvent)
 	WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
 	SendLog(tState);
 	/* MIS_HIVEEXP2 (missiles_hive_explosion): four MIS_HIVEEXP, Diablo's BigExplosion art with LS_NESTXPLD, on squares
-	 * 80,62 80,63 81,62 81,63 (Iblis-Engine 0345's QuestMissile, sent to every player); without it the sound alone */
+	 * 80,62 80,63 81,62 81,63 (Iblis-Engine 0346's QuestMissile, sent to every player); without it the sound alone */
 	int nMade = 0;
 	if (gpEngine->nSize >= (int)(offsetof(IblisEngine, QuestMissile) + sizeof(void *)) && gpEngine->QuestMissile) {
 		static const int kAt[4][2] = { { 80, 62 }, { 80, 63 }, { 81, 62 }, { 81, 63 } };
@@ -2629,9 +2629,9 @@ bool FarmerDrop(const IblisQuestEvent *pEvent)
  *   stays shut (qtextflag).
  * - GraveDrop (InvPutItem in town): the map put on the Crypt's entrance (squares 35 to 38, 20 to 24) is used up there,
  *   Grave Matters is done, IS_SARC plays and the Crypt opens (CMD_OPENCRYPT: TownOpenGrave, InitTownTriggers). As the
- *   Rune Bomb's: the square clicked counts (Iblis-Engine 0338), the sound is played to the player, and without
- *   Iblis-Engine 0336 the map stays on the ground. */
-/* a sound sfxdelay ticks later (Iblis-Engine 0343's QuestSoundLater; without it, at once) */
+ *   Rune Bomb's: the square clicked counts (Iblis-Engine 0339), the sound is played to the player, and without
+ *   Iblis-Engine 0337 the map stays on the ground. */
+/* a sound sfxdelay ticks later (Iblis-Engine 0344's QuestSoundLater; without it, at once) */
 void SoundLater(const char *szSound, int nTicks)
 {
 	if (gpEngine->nSize >= (int)(offsetof(IblisEngine, QuestSoundLater) + sizeof(void *)) && gpEngine->QuestSoundLater)
@@ -2822,7 +2822,7 @@ void TownLook(const QuestState &tState, bool bHive, bool bCrypt)
  * (InitSmith 62,63; InitHealer 55,79; InitTownDead 24,32; InitBarOwner 55,62; InitTeller 62,71; InitDrunk 71,84;
  * InitWitch 80,20; InitBarmaid 43,66; InitBoy 11,53; InitCows at TownCowX/Y facing TownCowDir; Hellfire's InitFarmer
  * 62,16). The Wounded Townsman once his quest is done and Lester at its state 10 are taken out as the player comes into
- * town (InitTowners' conditions; TownPeople, Iblis-Engine 0342). The Complete Nut and Celia, which Hellfire places only
+ * town (InitTowners' conditions; TownPeople, Iblis-Engine 0343). The Complete Nut and Celia, which Hellfire places only
  * with its UseCowFarmer and UseTheoQuest settings, are not placed (as Hellfire's default) */
 int PlaceTown(IblisPopulateRequest *pRequest)
 {
@@ -2852,14 +2852,14 @@ int PlaceTown(IblisPopulateRequest *pRequest)
 /* the Spectral Elixir (UseItem, IMISC_SPECELIX): +3 to Strength, Magic, Dexterity and Vitality, used up. Diablo's
  * itemdat leaves it unusable (iUsable FALSE) until Adria has seen it (TalkToTowner's TEXT_MUSH12, the Black Mushroom
  * done): before that it stays, with the player's "I can't". Hellfire's flag is the program's, so it lasts into a later
- * game (the BUGFIX devilution notes); here it is the character's quest, done. The stats through Iblis-Engine 0340. */
+ * game (the BUGFIX devilution notes); here it is the character's quest, done. The stats through Iblis-Engine 0341. */
 int DrinkSpectralElixir(const IblisItemUse *pUse)
 {
 	QuestState tState;
 	if (!ReadState(pUse->nUserId, pUse->nDifficulty, tState) || tState.aQuests[Q_MUSHROOM].nActive != QUEST_DONE)
 		return 2;
 	if (gpEngine->nSize < (int)(offsetof(IblisEngine, UserAddStat) + sizeof(void *)) || !gpEngine->UserAddStat
-	    || !gpEngine->UserAddStat(0, 3))   /* strength; 0 before Iblis-Engine 0340 (no user for an item use) */
+	    || !gpEngine->UserAddStat(0, 3))   /* strength; 0 before Iblis-Engine 0341 (no user for an item use) */
 		return 2;
 	gpEngine->UserAddStat(1, 3);   /* energy: Diablo's Magic */
 	gpEngine->UserAddStat(2, 3);   /* dexterity */
