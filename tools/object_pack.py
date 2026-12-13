@@ -181,10 +181,17 @@ def main(art, out, d2_objects, d2_objtype, rows_head, rows, extra_head, extra, d
 def write_art(src, out, tk, e, row, table):
     nd, nf, blocks = ps.read_dc6(src)
     frames = [bytearray(b) for b in blocks[:nf]]   # Diablo's objects have one direction
-    # Diablo draws an object from the bottom corner of its square, Diablo II from the unit's sub-tile, 16 pixels up: as
-    # the monsters, players and missiles (seen 2026-12-13: the braziers' flames floated above their stands' bowls)
+    # Diablo draws an object with its frame's bottom on its square's bottom corner, the line its floor piece stands on
+    # (devilution scrollrt.cpp DrawObject: sy = oy, the pillar's dy). Here the floor pieces stand on that corner too
+    # (Iblis-Engine D2Client/GAME/Wall2.cpp: the grid point 2 x square + 2), but an object is drawn from its sub-tile's
+    # point, 2 x square + 1 (D2Common DUNGEON_GameSubtileToClientCoords; the populate places it there): 16 pixels up,
+    # and units are drawn 8 pixels above the floor's own reckoning (D2Client PLAYER_GetScreenOffsetY: the origin less
+    # 8, the origin being the player's place less half the screen plus 16, where the view's is less half the screen).
+    # So 24 pixels down. A monster, player or missile stands in the middle of its sub-tile, half a sub-tile on, and
+    # needs only 16 (monster_pack, player_sprites, missile_pack). Checked against Diablo (owner's screenshot,
+    # 2026-12-13): the brazier's flame covers the top of its stand (piece 270 rises 80 pixels, the flame starts at 71).
     for b in frames:
-        struct.pack_into("<i", b, 16, struct.unpack_from("<i", b, 16)[0] + 16)
+        struct.pack_into("<i", b, 16, struct.unpack_from("<i", b, 16)[0] + 24)
     if table:
         for b in frames:
             ps.remap_block(b, table)

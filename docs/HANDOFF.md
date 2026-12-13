@@ -172,9 +172,10 @@ Linux build links. Not checked: anything in a game. Before the PRs: check origin
 - Fixed on the way: `tools/engine_pack.py` copied the art pack's old `data\local` string tables (no CRC), and 1.14d
   halted at start (STRTABLE_LoadTblFile); QuestMissile now sends to every client.
 - Fixed after (owner's request, 2026-12-13): the Classes button (Iblis-Engine 0350: a click opens the list and it
-  stays); the braziers' flames sit in their bowls (`tools/object_pack.py` moves every object's frames 16 pixels down,
-  from Diablo's square foot to Diablo II's sub-tile, as the monster, player and missile packs do; doors not yet looked
-  at since).
+  stays); the braziers' flames sit on their stands as in Diablo (`tools/object_pack.py` moves every object's frames 24
+  pixels down: Diablo's square corner against an object's sub-tile point, 16, plus the 8 Diablo II draws units above
+  the floor's reckoning, PLAYER_GetScreenOffsetY; monsters, players and missiles stand mid-sub-tile and need 16;
+  checked against the owner's Diablo screenshot; doors not yet looked at since).
 - Open: the Rune Bomb's explosions are made and received but not drawn (a stock fireball sent the same way isn't
   either: the engine's side, not the town); the dark square right of the control panel with the inventory open.
 - Not yet run: Ogden's Sign, the Black Mushroom, Na-Krul, the Cornerstone, Grave Matters.
