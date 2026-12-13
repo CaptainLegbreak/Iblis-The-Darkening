@@ -1,4 +1,4 @@
-# Handoff: Iblis: The Darkening (updated 2026-12-07)
+# Handoff: Iblis: The Darkening (updated 2026-12-13)
 
 For the next session, wherever it runs. Read `CLAUDE.md` (the rules), `README.md` (what the mod is, the 1.0
 rulings) and this file. Earlier handoffs are in this file's git history.
@@ -142,12 +142,28 @@ rulings) and this file. Earlier handoffs are in this file's git history.
 
 ## Building first, testing after (owner, 2026-12-13)
 
-The owner's call on 2026-12-13: finish building the mod, then test it all. Since then the work is on one branch,
-`farmers-orchard`, one commit per step, each built (MSVC 14.44 under msvc-wine) but not run in a game, so the
-CLAUDE.md rule of one PR per step, each with its checks, waits for the test pass. Written so far (docs/AUDIT.md 3.1):
-the Farmer's Orchard, the Defiler and Grave Matters, Ogden's Sign, the Black Mushroom, Na-Krul with the story books
-and the torn notes, the Cornerstone of the World. They need Iblis-Engine 0336 (`QuestItemRemove`, branch
-`quest-item-remove` of the engine, not pushed yet: replay 15 of 15 identical and the Linux build linked on 2026-12-13).
+The owner's call on 2026-12-13: finish building the mod, then test it all; and (same day) 1.0 is Diablo's behaviour
+1:1, so every gap gets closed, engine work included. Since then the work is on one branch, `farmers-orchard` (pushed,
+no PR), one commit per step, each built (MSVC 14.44 under msvc-wine) but not run in a game, so the CLAUDE.md rule of
+one PR per step, each with its checks, waits for the test pass. Written so far (docs/AUDIT.md 3.1):
+- the Farmer's Orchard (the Rune Bomb's four explosions drawn), the Defiler and Grave Matters (the Cathedral Map shown
+  when used), Ogden's Sign (with the doors and lights its opening adds), the Black Mushroom (the Fungal Tome and the
+  Golden Elixir on Diablo's own squares), Na-Krul with the story books and the torn notes, the Cornerstone of the
+  World (its item kept between games);
+- Diablo's first-visit lines (PlayDungMsgs) and the delays of the quest pickup and kill lines;
+- Diablo's spell list for the four classes' right hand (docs/SPELL_LIST.md).
+
+They need Iblis-Engine 0336 to 0348, on the engine's branch `diablo-spell-list` (pushed 2026-12-13, no PR; one
+commit per patch or two): 0336 QuestItemRemove, 0337 a drop's killer, 0338 the square clicked for a drop, 0339
+QuestMonsterStat, 0340 item.use's player, 0341 quest drops kept for later, 0342 QuestMonsterRemove, 0343
+QuestSoundLater, 0344 QuestItemKeep and QuestItemLay, 0345 QuestMissile, 0346 QuestPicture, 0347 QuestObjectAdd, 0348
+Diablo's spell list. Checked on 2026-12-13: the engine builds; all 15 replay cases identical with 0336 to 0348; the
+patches re-applied (tools/x64_apply.py) reproduce the tree; each has its row in the engine's docs/DIFFERENCES.md. Not
+checked: the Linux build since 0336; anything in a game. Before the PRs: check origin/main's next free patch number
+(0335 was the last on 2026-12-13).
+
+The test pass needs the art pack on the container (the PC's Cowork disk was full on 2026-12-13) or a session on the
+PC; `tools/engine_pack.py` now also packs MapOfDoom.dc6 (MapZtown.CEL) and SpellPickerFrames.dc6 (spelicon.cel).
 
 ## What's next, in order
 
