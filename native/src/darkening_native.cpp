@@ -1779,12 +1779,40 @@ static int DropPower(int nType, int nMinLevel, int nMaxLevel, BOOL bGood, const 
 
 static int SetupDrop(IblisMonsterDrop *pDrop, int idx, int lvl, int uper, BOOL bGood, int nDlvl);
 
+extern "C" __declspec(dllexport) int DarkeningTypeItemFor(IblisMonsterDrop *pDrop, int nDlvl, unsigned int nSeed, BOOL bOnlyGood, int nItemType, int nMisc);
+
 static int Drop(IblisMonsterDrop *pDrop)
 {
 	int nUnique;
 	const int nType = MonsterOfRow(pDrop->szMonster, &nUnique);
 	if (nType < 0)
 		return 0;   // not a Darkening monster: its treasure class
+	/* SpawnLoot (Hellfire 1.01 monster.cpp): these drop in place of SpawnItem's roll. Gharbad a good mace of the dungeon
+	 * level (CreateTypeItem(onlygood, ITYPE_MACE)); the Defiler only his Cathedral Map, Na-Krul only his four items (both
+	 * made by darkening_quests.cpp's kill event); the Hork Demon a magic or unique amulet of level 13 with the plain
+	 * amulet's picture (CreateAmulet, rolled again until it has it); Hork spawn nothing. */
+	if (nUnique == UMT_GARBUD) {
+		const auto itGarbud = gaLevelParams.find(pDrop->nLevelId);
+		const int nGarbudDlvl = itGarbud == gaLevelParams.end() ? 4 : DungeonLevel(ParamLevel(itGarbud->second.c_str()));
+		DarkeningTypeItemFor(pDrop, nGarbudDlvl > 0 ? nGarbudDlvl : 4, pDrop->nSeed, TRUE, ITYPE_MACE, IMISC_NONE);
+		return 1;
+	}
+#ifdef HELLFIRE
+	if (nUnique == UMT_DEFILER || nUnique == UMT_NAKRUL || nType == MT_NAKRUL || nType == MT_HORKSPWN)
+		return 1;   /* nothing here */
+	if (nUnique == UMT_HORKDMN) {
+		for (unsigned int nTry = 0; nTry < 64; nTry++) {
+			IblisMonsterDrop tTry = *pDrop;
+			if (!DarkeningTypeItemFor(&tTry, 13, pDrop->nSeed + 7919u * nTry, TRUE, ITYPE_AMULET, IMISC_AMULET))
+				break;
+			if (tTry.nQuality != IBLIS_QUALITY_UNIQUE) {   /* a unique amulet has its own picture */
+				*pDrop = tTry;
+				break;
+			}
+		}
+		return 1;
+	}
+#endif
 	const MonsterData &tData = monsterdata[nType];
 	const int nLevel = pDrop->nLevel;
 	const auto itParam = gaLevelParams.find(pDrop->nLevelId);

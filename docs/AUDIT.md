@@ -244,9 +244,12 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
       putting the quest in the log; level 24's three tomes in order, or the lever, opening his door (and on later
       visits); his death's great sword, war staff, long war bow and Apocalypse book; the torn notes on levels 21 to 23
       making the Reconstructed Note (text 322); his sighting line. Differences: he isn't weakened by the tomes (armour,
-      life, magic resistance); his own drop comes too; the books' open frame isn't shown.
+      life, magic resistance); the books' open frame isn't shown.
     - the Cornerstone of the World: an item put on it shows text 296 and ends the quest. Not done: keeping the item for
       later games (Hellfire's registry), which needs the engine.
+- **SpawnLoot's own drops** (2026-12-13, `Drop` in native/src/darkening_native.cpp): Gharbad drops a good mace in place
+  of his roll, the Hork Demon a magic or unique amulet of level 13 (CreateAmulet), Hork spawn nothing, and the Defiler
+  and Na-Krul nothing but their quest items. Before, each dropped an ordinary roll.
 - **Not in play, as Hellfire's default:** the Jersey's Jersey (the Complete Nut, UseCowFarmer) and the Little Girl
   (Celia, UseTheoQuest) are switched off in Hellfire unless their settings are given, and the Wandering Trader has no
   code in Hellfire 1.01. Not built.
