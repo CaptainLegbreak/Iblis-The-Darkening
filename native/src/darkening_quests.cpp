@@ -52,7 +52,7 @@ struct Quest {
 	unsigned char bLog;      /* _qlog: in the quest log */
 	unsigned char nVar2;     /* _qvar2 (0 in states written before 2026-12-11, as Diablo starts it) */
 };
-enum { Q_ROCK = 0, Q_MUSHROOM = 1, Q_GARBUD = 2, Q_LTBANNER = 7, Q_ZHAR = 3, Q_VEIL = 4, Q_WARLORD = 11, Q_BLIND = 8, Q_BLOOD = 9, Q_ANVIL = 10, Q_SKELKING = 12, Q_PWATER = 13, Q_SCHAMB = 14, Q_DIABLO = 5, Q_BUTCHER = 6, Q_BETRAYER = 15, Q_GRAVE = 16, Q_FARMER = 17, Q_DEFILER = 20, Q_NAKRUL = 21, Q_JERSEY = 23 };   /* Diablo's quest ids (Devilution enums.h quest_id) */
+enum { Q_ROCK = 0, Q_MUSHROOM = 1, Q_GARBUD = 2, Q_LTBANNER = 7, Q_ZHAR = 3, Q_VEIL = 4, Q_WARLORD = 11, Q_BLIND = 8, Q_BLOOD = 9, Q_ANVIL = 10, Q_SKELKING = 12, Q_PWATER = 13, Q_SCHAMB = 14, Q_DIABLO = 5, Q_BUTCHER = 6, Q_BETRAYER = 15, Q_GRAVE = 16, Q_FARMER = 17, Q_DEFILER = 20, Q_NAKRUL = 21, Q_CORNSTN = 22, Q_JERSEY = 23 };   /* Diablo's quest ids (Devilution enums.h quest_id) */
 struct QuestState {
 	unsigned int nVersion;   /* 3 (2: no nVisited; 1: the town warps alone) */
 	unsigned int nTownWarps; /* Diablo's pTownWarps: 1 Catacombs, 2 Caves, 4 Hell */
@@ -79,6 +79,7 @@ extern "C" int DarkeningQuestMapChange(int nLevelId, unsigned int nGameSeed, int
     int nMax);   /* darkening_native.cpp */
 extern "C" int DarkeningObjectVars(int nLevelId, unsigned int nGameSeed, int nDifficulty, int nX, int nY, const char *szObject, int *pnVar2,
     int *pnVar8);   /* darkening_native.cpp */
+extern "C" int DarkeningCornerstone(int nLevelId, unsigned int nGameSeed, int *pnX, int *pnY);   /* darkening_native.cpp */
 extern "C" int DarkeningNakrulLoot(IblisMonsterDrop *aDrops, int nMax, unsigned int nSeed, int nDifficulty);   /* darkening_native.cpp */
 extern "C" int DarkeningSetPiece(int nLevelId, unsigned int nGameSeed, int nDifficulty, int *pnX, int *pnY);   /* darkening_native.cpp */   /* Diablo's _item_indexes (enums.h) */
 extern "C" void StoresSetupTown(const IblisQuestEvent *pEvent, int nDeepest);   /* darkening_stores.cpp */
@@ -206,6 +207,7 @@ void NakrulLever(const IblisQuestEvent *pEvent);
 void NakrulKill(const IblisQuestEvent *pEvent);
 void NakrulRoom(const IblisQuestEvent *pEvent);
 bool TornNotes(const IblisQuestEvent *pEvent);
+bool CornerstoneDrop(const IblisQuestEvent *pEvent);
 extern "C" __declspec(dllexport) int DarkeningQuestVar1(unsigned int nPlayerId, int nDifficulty, int nQuest);   /* below */
 
 /* Diablo's quest log (Iblis-Engine 0139): the player's lines, as StartQuestlog lists the quests: each shows while it is
@@ -1238,6 +1240,34 @@ bool TornNotes(const IblisQuestEvent *pEvent)
 	return true;
 }
 
+/* The Cornerstone of the World (Hellfire 1.01's InvPutItem, single player): an item put on the cornerstone of dungeon level
+ * 21 (the square of its piece 317) shows text 296, and the quest is done, out of the log (it is never put in). Diablo
+ * II drops an item at the player's feet: it counts when it lands on the cornerstone's square or one beside it. Not done:
+ * Hellfire keeps that item for every later game and character (CornerstoneSave, in the registry) and puts it back on
+ * the stone (CornerstoneLoad); keeping an item between games needs the engine. */
+bool CornerstoneDrop(const IblisQuestEvent *pEvent)
+{
+	if (DarkeningDungeonLevelOf(pEvent->nLevelId) != 21 || pEvent->nSize < (int)(offsetof(IblisQuestEvent, nGameSeed) + sizeof(unsigned int)))
+		return false;
+	int nStoneX, nStoneY;
+	if (!DarkeningCornerstone(pEvent->nLevelId, pEvent->nGameSeed, &nStoneX, &nStoneY))
+		return false;
+	const int nX = (pEvent->nX - pEvent->nOriginX) >> 1, nY = (pEvent->nY - pEvent->nOriginY) >> 1;
+	if (abs(nX - nStoneX) > 1 || abs(nY - nStoneY) > 1)
+		return false;
+	QuestState tState;
+	if (ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState)) {
+		tState.aQuests[Q_CORNSTN].nActive = QUEST_DONE;
+		tState.aQuests[Q_CORNSTN].bLog = 0;
+		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+	}
+	TextMessage(296);
+	char szLine[120];
+	snprintf(szLine, sizeof(szLine), "quests: %s put %s on the Cornerstone (%d,%d): text 296", pEvent->szPlayerName, pEvent->szItem, nStoneX, nStoneY);
+	gpEngine->Log(szLine);
+	return true;
+}
+
 /* Ogden's Sign on dungeon level 4, as ResyncQuests has it each time the level is loaded: Banner1's pieces over Banner2's
  * as far as the quest's var1 goes (1 the corner, from the start; 2 Snotspill's half too; 3 the whole piece), and as
  * M_DoTalk and MAI_SnotSpil open them; the squares from DarkeningQuestMapChange, sent with QuestLevelSquare (Iblis-Engine
@@ -2013,7 +2043,7 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		}
 		return;
 	}
-	if (pEvent->nEvent == IBLIS_QUEST_DROP && pEvent->nPlayerId && (FarmerDrop(pEvent) || GraveDrop(pEvent)))
+	if (pEvent->nEvent == IBLIS_QUEST_DROP && pEvent->nPlayerId && (FarmerDrop(pEvent) || GraveDrop(pEvent) || CornerstoneDrop(pEvent)))
 		return;
 	if (pEvent->nEvent == IBLIS_QUEST_KILL && IsMonster(pEvent->szMonster, "The Defiler"))
 		DefilerKill(pEvent);

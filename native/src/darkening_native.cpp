@@ -3855,6 +3855,39 @@ extern "C" __declspec(dllexport) int DarkeningQuestMapChange(int nLevelId, unsig
 	return n;
 }
 
+/* the Cornerstone of the World on dungeon level 21 (Hellfire's drlg_l1.cpp: the square of piece 317, CornerStone.x and
+ * .y), for darkening_quests.cpp; 1 with *pnX, *pnY, 0 when not that level or not found */
+extern "C" __declspec(dllexport) int DarkeningCornerstone(int nLevelId, unsigned int nGameSeed, int *pnX, int *pnY)
+{
+#ifdef HELLFIRE
+	const auto itParam = gaLevelParams.find(nLevelId);
+	if (itParam == gaLevelParams.end() || ParamLevel(itParam->second.c_str()) != 21)
+		return 0;
+	gtAi.nLevelId = -1;
+	try {
+		gbMaxPlayers = 1;
+		SetRndSeed((int)nGameSeed);
+		for (int i = 0; i < NUMLEVELS; i++)
+			glSeedTbl[i] = GetRndSeed();
+		InitQuests();
+		DarkeningCreateLevel(21);
+	} catch (const Fatal &) {
+		return 0;
+	}
+	if (CornerStone.x <= 0 || CornerStone.y <= 0)
+		return 0;
+	*pnX = CornerStone.x;
+	*pnY = CornerStone.y;
+	return 1;
+#else
+	(void)nLevelId;
+	(void)nGameSeed;
+	(void)pnX;
+	(void)pnY;
+	return 0;
+#endif
+}
+
 /* the monsters Diablo placed on a level of the game (the Poisoned Water's "every monster dead"), -1 when the level
  * isn't the Darkening's */
 extern "C" __declspec(dllexport) int DarkeningLevelMonsters(int nLevelId, unsigned int nGameSeed, int nDifficulty)
