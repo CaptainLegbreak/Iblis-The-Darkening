@@ -32,6 +32,7 @@
 #include <stddef.h>
 #include <stdlib.h>
 #include <map>
+#include <set>
 extern "C" __declspec(dllimport) unsigned long __stdcall GetTickCount(void);
 
 extern const IblisEngine *gpEngine;
@@ -51,7 +52,7 @@ struct Quest {
 	unsigned char bLog;      /* _qlog: in the quest log */
 	unsigned char nVar2;     /* _qvar2 (0 in states written before 2026-12-11, as Diablo starts it) */
 };
-enum { Q_ROCK = 0, Q_GARBUD = 2, Q_ZHAR = 3, Q_WARLORD = 11, Q_BLIND = 8, Q_BLOOD = 9, Q_ANVIL = 10, Q_SKELKING = 12, Q_PWATER = 13, Q_SCHAMB = 14, Q_DIABLO = 5, Q_BUTCHER = 6, Q_BETRAYER = 15 };   /* Diablo's quest ids (Devilution enums.h quest_id) */
+enum { Q_ROCK = 0, Q_GARBUD = 2, Q_ZHAR = 3, Q_VEIL = 4, Q_WARLORD = 11, Q_BLIND = 8, Q_BLOOD = 9, Q_ANVIL = 10, Q_SKELKING = 12, Q_PWATER = 13, Q_SCHAMB = 14, Q_DIABLO = 5, Q_BUTCHER = 6, Q_BETRAYER = 15 };   /* Diablo's quest ids (Devilution enums.h quest_id) */
 struct QuestState {
 	unsigned int nVersion;   /* 3 (2: no nVisited; 1: the town warps alone) */
 	unsigned int nTownWarps; /* Diablo's pTownWarps: 1 Catacombs, 2 Caves, 4 Hell */
@@ -61,10 +62,13 @@ struct QuestState {
 void OpenPentagram(const IblisQuestEvent *pEvent, const QuestState &tState);
 extern "C" int DarkeningDungeonLevelOf(int nLevelId);   /* darkening_native.cpp */
 extern "C" const char *DarkeningItemCode(int nIndex);   /* darkening_native.cpp: Diablo's item index as the base code */
-enum { IDI_INFRARING = 8, IDI_ROCK = 9, IDI_OPTAMULET = 10, IDI_TRING = 11, IDI_ANVIL = 16, IDI_BLDSTONE = 21, IDI_ARMOFVAL = 28 };
+enum { IDI_INFRARING = 8, IDI_ROCK = 9, IDI_OPTAMULET = 10, IDI_TRING = 11, IDI_GLDNELIX = 15, IDI_ANVIL = 16, IDI_BLDSTONE = 21, IDI_ARMOFVAL = 28 };
 extern "C" int DarkeningMonsterTalk(int nLevelId, unsigned int nGameSeed, int nDifficulty, unsigned int nUnitId, const char *szClass, int nX,
     int nY, int *pnNext);   /* darkening_native.cpp */
 extern "C" int DarkeningMonsterDropFor(IblisMonsterDrop *pDrop);   /* darkening_native.cpp */
+extern "C" int DarkeningMonsterSetTalk(int nLevelId, unsigned int nGameSeed, int nDifficulty, unsigned int nUnitId, const char *szClass,
+    int nX, int nY, int nText);   /* darkening_native.cpp */
+extern "C" int DarkeningQuestItemSpot(int nLevelId, unsigned int nGameSeed, int nDifficulty, int nArea, int *pnX, int *pnY);   /* darkening_native.cpp */
 extern "C" int DarkeningTypeItemFor(IblisMonsterDrop *pDrop, int nDlvl, unsigned int nSeed, int bOnlyGood, int nItemType, int nMisc);   /* darkening_native.cpp */
 extern "C" int DarkeningLevelMonsters(int nLevelId, unsigned int nGameSeed, int nDifficulty);   /* darkening_native.cpp */
 extern "C" int DarkeningSetPiece(int nLevelId, unsigned int nGameSeed, int nDifficulty, int *pnX, int *pnY);   /* darkening_native.cpp */   /* Diablo's _item_indexes (enums.h) */
@@ -192,6 +196,7 @@ const LogLine kLog[] = {
 	{ Q_BLOOD, "darkening:ui:quests.global.9", "darkening:text:236", "", 0 },   /* TEXT_BLOODY, by class (ClassBookText) */
 	{ Q_GARBUD, "darkening:ui:quests.global.2", "darkening:text:144", "darkening:garbud01", 6 },   /* TEXT_GARBUD1 */
 	{ Q_ZHAR, "darkening:ui:quests.global.3", "darkening:text:148", "darkening:zhar01", 6 },   /* TEXT_ZHAR1 */
+	{ Q_VEIL, "darkening:ui:quests.global.4", "darkening:text:81", "darkening:lach01", 3 },   /* TEXT_VEIL9 */
 	{ Q_WARLORD, "darkening:ui:quests.global.11", "darkening:text:238", "", 0 },   /* TEXT_BLOODWAR, by class (ClassBookText) */
 	{ Q_SKELKING, "darkening:ui:quests.global.12", "darkening:text:1", "darkening:tavown21", 5 },   /* TEXT_KING2 */
 	{ Q_PWATER, "darkening:ui:quests.global.13", "darkening:text:39", "darkening:healer20", 5 },   /* TEXT_POISON3 */
@@ -380,6 +385,7 @@ const QuestTalk kQuestTalk[] = { { "darkening:q_rock", Q_ROCK, "darkening:ui:que
 	{ "darkening:q_blood", Q_BLOOD, "darkening:ui:quests.global.9" },
 	{ "darkening:q_garbud", Q_GARBUD, "darkening:ui:quests.global.2" },
 	{ "darkening:q_zhar", Q_ZHAR, "darkening:ui:quests.global.3" },
+	{ "darkening:q_veil", Q_VEIL, "darkening:ui:quests.global.4" },
 	{ "darkening:q_warlord", Q_WARLORD, "darkening:ui:quests.global.11" },
 	{ "darkening:q_skelking", Q_SKELKING, "darkening:ui:quests.global.12" },
 	{ "darkening:q_pwater", Q_PWATER, "darkening:ui:quests.global.13" },
@@ -814,6 +820,25 @@ void MonsterTalk(const IblisQuestEvent *pEvent)
 	gpEngine->QuestTalkTaken();
 	const unsigned int nSeed = pEvent->nSize >= (int)(offsetof(IblisQuestEvent, nGameSeed) + sizeof(int)) ? pEvent->nGameSeed : 0;
 	const int nX = (pEvent->nX - pEvent->nOriginX) >> 1, nY = (pEvent->nY - pEvent->nOriginY) >> 1;
+	if (IsMonster(pEvent->szMonster, "Lachdanan")) {
+		QuestState tVeil;
+		if (ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tVeil)) {
+			Quest &q = tVeil.aQuests[Q_VEIL];
+			if (q.nActive == QUEST_DONE) {   /* laid to rest in an earlier game: he lies at rest again, saying nothing */
+				gpEngine->QuestMonsterSwap(pEvent->nLevelId, pEvent->szMonster, "Lachdanan");
+				if (gpEngine->nSize >= (int)(offsetof(IblisEngine, QuestMonsterKill) + sizeof(void *)) && gpEngine->QuestMonsterKill)
+					gpEngine->QuestMonsterKill(pEvent->nLevelId, "Lachdanan", 0);
+				return;
+			}
+			/* TalktoMonster: the Golden Elixir carried, he takes it (RemoveInvItem) and his next text is TEXT_VEIL11 */
+			const char *szElixir = DarkeningItemCode(IDI_GLDNELIX);
+			if (q.nActive == QUEST_ACTIVE && szElixir && gpEngine->QuestPlayerItem && gpEngine->QuestPlayerItem(szElixir, 0) > 0
+			    && DarkeningMonsterSetTalk(pEvent->nLevelId, nSeed, pEvent->nDifficulty, pEvent->nUnitId, pEvent->szMonster, nX, nY, 83)) {
+				gpEngine->QuestPlayerItem(szElixir, 1);
+				gpEngine->Log("quests: Lachdanan takes the Golden Elixir");
+			}
+		}
+	}
 	int nNext = 0;
 	const int nText = DarkeningMonsterTalk(pEvent->nLevelId, nSeed, pEvent->nDifficulty, pEvent->nUnitId, pEvent->szMonster, nX, nY, &nNext);
 	char szLine[200];
@@ -848,6 +873,29 @@ void MonsterTalk(const IblisQuestEvent *pEvent)
 				q.nVar1 = 1;
 			}
 		}
+		if (IsMonster(pEvent->szMonster, "Lachdanan")) {   /* M_DoTalk's Lachdanan */
+			Quest &q = tState.aQuests[Q_VEIL];
+			if (nText == 81 && q.nActive != QUEST_DONE) {   /* TEXT_VEIL9 */
+				q.nActive = QUEST_ACTIVE;
+				q.bLog = 1;
+			}
+			if (nText == 83) {   /* TEXT_VEIL11: the Veil of Steel beside him (SpawnUnique, once), then MAI_Lachdanan's end */
+				if (!(q.nVar2 & 1)) {
+					IblisMonsterDrop tDrop = {};
+					tDrop.nSize = sizeof(tDrop);
+					tDrop.nDifficulty = pEvent->nDifficulty;
+					tDrop.szItem = "f0e";   /* the base uniqueitems.txt gives it (its Elite tier) */
+					tDrop.nItemLevel = 14;
+					tDrop.nQuality = IBLIS_QUALITY_UNIQUE;
+					tDrop.szUnique = "Heirloom Veil of Steel";
+					if (gpEngine->QuestDrop(&tDrop, nX + 1, nY + 1)) {
+						q.nVar2 |= 1;
+						gpEngine->Log("quests: the Veil of Steel made beside Lachdanan");
+					}
+				}
+				q.nActive = QUEST_DONE;   /* MAI_Lachdanan: the quest done and M_StartKill(i, -1) */
+			}
+		}
 		if (IsMonster(pEvent->szMonster, "Warlord of Blood") && nText == 110)   /* TEXT_WARLRD9: M_DoTalk's var1 2 */
 			tState.aQuests[Q_WARLORD].nVar1 = 2;
 		if (IsMonster(pEvent->szMonster, "Zhar the Mad") && nText == 148) {   /* TEXT_ZHAR1, once (MFLAG_QUEST_COMPLETE: var1) */
@@ -876,7 +924,61 @@ void MonsterTalk(const IblisQuestEvent *pEvent)
 		char szRow[128];
 		snprintf(szRow, sizeof(szRow), "%.*s", (int)(strlen(pEvent->szMonster) - (sizeof(kTalking) - 1)), pEvent->szMonster);
 		gpEngine->QuestMonsterSwap(pEvent->nLevelId, pEvent->szMonster, szRow);
+		/* Lachdanan, given the Elixir, dies at peace: no killer, his treasure dropped (MonstStartKill's SpawnItem) */
+		if (nText == 83 && IsMonster(pEvent->szMonster, "Lachdanan")
+		    && gpEngine->nSize >= (int)(offsetof(IblisEngine, QuestMonsterKill) + sizeof(void *)) && gpEngine->QuestMonsterKill)
+			gpEngine->QuestMonsterKill(pEvent->nLevelId, szRow, 1);
 	}
+}
+
+/* quests.cpp ResyncQuests, single player: coming into dungeon level 15 with Lachdanan's quest active (var1 0) sets var1 1
+ * and lays the Golden Elixir in a free 5 x 5 place of the level (SpawnQuestItem(IDI_GLDNELIX, 0, 0, 5, 1)). Here the
+ * place is drawn from the game's seed, and the elixir is made once an event of the player's happens within QuestDrop's
+ * reach of it (as the Optic Amulet), once a game, while he has none and the quest isn't done. */
+static std::set<unsigned long long> gElixirsMade;   /* player id and game seed */
+void ElixirOwed(const IblisQuestEvent *pEvent)
+{
+	if (DarkeningDungeonLevelOf(pEvent->nLevelId) != 15)
+		return;
+	const unsigned int nSeed = pEvent->nSize >= (int)(offsetof(IblisQuestEvent, nGameSeed) + sizeof(int)) ? pEvent->nGameSeed : 0;
+	const unsigned long long nKey = ((unsigned long long)pEvent->nPlayerId << 32) | nSeed;
+	if (gElixirsMade.count(nKey))
+		return;
+	QuestState tState;
+	if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+		return;
+	Quest &q = tState.aQuests[Q_VEIL];
+	if (q.nActive != QUEST_ACTIVE)
+		return;
+	if (q.nVar1 == 0) {
+		q.nVar1 = 1;
+		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+	}
+	const char *szElixir = DarkeningItemCode(IDI_GLDNELIX);
+	if (!szElixir || QuestHasItem(szElixir)) {
+		gElixirsMade.insert(nKey);
+		return;
+	}
+	int nX, nY;
+	if (!DarkeningQuestItemSpot(pEvent->nLevelId, nSeed, pEvent->nDifficulty, 5, &nX, &nY))
+		return;
+	IblisMonsterDrop tDrop = {};
+	tDrop.nSize = sizeof(tDrop);
+	tDrop.nDifficulty = pEvent->nDifficulty;
+	tDrop.szItem = szElixir;
+	tDrop.nItemLevel = 15;
+	if (!gpEngine->QuestDrop(&tDrop, nX, nY)) {
+		if (pEvent->nEvent == IBLIS_QUEST_ENTER) {
+			char szWait[96];
+			snprintf(szWait, sizeof(szWait), "quests: the Golden Elixir waits at %d,%d", nX, nY);
+			gpEngine->Log(szWait);
+		}
+		return;
+	}
+	gElixirsMade.insert(nKey);
+	char szLine[96];
+	snprintf(szLine, sizeof(szLine), "quests: the Golden Elixir made at %d,%d", nX, nY);
+	gpEngine->Log(szLine);
 }
 
 /* King Leoric's Tomb (SL_SKELKING, dungeon level 3's set level): LoadSetMap makes the quest active (var1 1) as the
@@ -960,6 +1062,11 @@ void QuestPickup(const IblisQuestEvent *pEvent)
 	int nQuest, nLine;
 	if (!pEvent->szItem)
 		return;
+	const char *szElixir = DarkeningItemCode(IDI_GLDNELIX);
+	if (szElixir && !_stricmp(pEvent->szItem, szElixir)) {   /* InvGetItem: IDI_GLDNELIX, the player's PS_WARR88 */
+		gpEngine->QuestSound(ClassSound(pEvent->szPlayerClass, 88));
+		return;
+	}
 	if (!_stricmp(pEvent->szItem, "f1c")) {   /* InvGetItem: IDI_ARMOFVAL (its base here), Valor done, PS_WARR91 */
 		QuestState tState;
 		if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState) || tState.aQuests[Q_BLOOD].nActive == QUEST_DONE
@@ -1358,6 +1465,7 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 			}
 		}
 		TownWarps(pEvent);
+		ElixirOwed(pEvent);
 		return;
 	}
 	const bool bValorObject = pEvent->szObject && (strstr(pEvent->szObject, "bloodbook") || strstr(pEvent->szObject, "pedistal"));
@@ -1366,6 +1474,7 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 	    && pEvent->nPlayerId) {
 		BlindAmuletOwed(pEvent);   /* the Optic Amulet, once its square is in reach */
 		ValorItemsOwed(pEvent);    /* the blood stones and Arkaine's Valor */
+		ElixirOwed(pEvent);        /* the Golden Elixir */
 	}
 	if (pEvent->nEvent == IBLIS_QUEST_OBJECT && pEvent->nPlayerId && pEvent->szObject && strstr(pEvent->szObject, "book2r")
 	    && DarkeningDungeonLevelOf(pEvent->nLevelId) == 6) {

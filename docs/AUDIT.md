@@ -198,8 +198,8 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
     0334's 128), placed while Diablo has them MGOAL_INQUIRING; a click on one is his
     M_DoTalk: TEXT_GARBUD1 to 4 in turn, one a talk, each putting the quest in the log (GARBUD1 makes it active),
     GARBUD2 leaving his gift beside him (his own drop, once a character), and after GARBUD4 his row is swapped for the
-    fighting one where he stands. His death ends the quest (the player's PS_WARR61). Snotspill and Lachdanan have
-    their rows but not yet their talks. Not checked here: a real click on Gharbad on dungeon level 4 (the
+    fighting one where he stands. His death ends the quest (the player's PS_WARR61). Snotspill has his row but not yet
+    his talk. Not checked here: a real click on Gharbad on dungeon level 4 (the
     talk was checked through a stand-in, and a click on a "(talking)" dummy in town).
   - Zhar the Mad (2026-12-12): he waits to talk in his library on dungeon level 8; TEXT_ZHAR1 makes his quest active and
     in the log and leaves a book of dungeon level 8 beside him (CreateTypeItem, once a character), TEXT_ZHAR2 at the next
@@ -210,8 +210,17 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
     class's TEXT_BLOODWAR and opens his hall (OperateBookLever's ObjChangeMap); he waits in it to talk, says TEXT_WARLRD9
     (var1 2) and fights; his death ends the quest (PS_WARR94). Difference: Diablo's MAI_Warlord speaks as soon as he is
     seen; here at the player's first click on him. In a later game the tome has to be read again to open the hall.
-- **Not built (11):**
-  - Ogden's Sign, the Black Mushroom, Lachdanan;
+  - Lachdanan (2026-12-12): he waits to talk on dungeon level 14; TEXT_VEIL9 makes his quest active and in the log, then
+    TEXT_VEIL10 while the player has no elixir. Coming into dungeon level 15 with the quest active lays the Golden Elixir
+    in a free 5 x 5 place (ResyncQuests' SpawnQuestItem; the pickup is the player's PS_WARR88). Carrying it, the player's
+    next talk gives it to him (TalktoMonster), TEXT_VEIL11, the Veil of Steel beside him (once a character), the quest
+    done, and he dies with no killer, his treasure dropped (MAI_Lachdanan's M_StartKill(i, -1), Iblis-Engine 0335's
+    QuestMonsterKill). Differences: the elixir's place is drawn from the game's seed, not from where Diablo's random
+    numbers stand after the level is made, and it is made once an event of the player's happens near it, once a game
+    while he has none; in a later game, with the quest done, a click on him lays him to rest again with no text and
+    nothing dropped (Diablo keeps him dead).
+- **Not built (10):**
+  - Ogden's Sign, the Black Mushroom;
   - Hellfire's eight: Farmer, Jersey, Grave Matters, Little Girl, Defiler, Trader, Na-Krul, Cornerstone.
 - **Set levels:** all four of Diablo's quests' set levels are places (Lazarus's lair 2026-12-09; the Chamber of Bone, the
   Poisoned Water Supply and King Leoric's Tomb 2026-12-11); SL_MAZE, which no quest uses, is not.
