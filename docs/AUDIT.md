@@ -223,30 +223,30 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
     all; each is checked against devilution in its code's comments, native/src/darkening_quests.cpp):
     - the Farmer's Orchard: Lester's talk (Hellfire's TOWN_FARMER, by the deepest level seen), the Rune Bomb beside him,
       the bomb dropped at the Hive's mound used up (Iblis-Engine 0336's QuestItemRemove) and the Hive opened (its town
-      squares and exit 4, closed until then), the Auric Amulet after. Differences: the bomb counts within two squares of
-      the mound (Diablo II drops at the player's feet, Hellfire takes the cursor's square; best judgement, Claude,
-      2026-12-13); the explosions aren't drawn, their sound plays to the player; Lester stays in town after his reward.
+      squares and exit 4, closed until then), the Auric Amulet after. The bomb counts by the square clicked, as
+      Hellfire's cursor square (Iblis-Engine 0338). Differences: the explosions aren't drawn, their sound plays to the
+      player; Lester stays in town after his reward.
     - the Defiler and Grave Matters: his texts on the first visits to Hive 1 and 3, his quest in the log, his sighting
       line, the Cathedral Map from his death; Gillian's TEXT_GRAVE8 while it is carried; the map dropped at the Crypt's
-      entrance used up and the Crypt opened (also once level 21 has been seen; closed until then). Differences: as the
-      bomb's; the map isn't shown full screen when used (doom_init).
+      entrance used up and the Crypt opened (also once level 21 has been seen; closed until then), by the square clicked.
+      Differences: the sound plays to the player; the map isn't shown full screen when used (doom_init).
     - Ogden's Sign: Ogden's TEXT_BANNER2 once level 3 is seen and the Harlequin Crest for the sign (Hellfire's rule: the
       sign taken whether or not he has asked); Snotspill's talk (TEXT_BANNER10, 11, 12), his half of the piece opening,
       the whole of it once he has the sign, then he fights; the sign chest shut (the player's line 24) until he has
       spoken; level 4's pieces follow the quest on each entry (DarkeningQuestMapChange). Differences: the doors and
       objects ObjChangeMap adds in the opened part and its see-through region aren't added.
     - the Black Mushroom: the Fungal Tome laid on level 9 (as the Golden Elixir), Adria's five texts, the mushroom
-      patch (shut, the player's line 13, until she has the tome), the Brain from the next monster that isn't unique,
-      Pepin's Spectral Elixir, the quest log's text and the townsfolk's lines following the quest. Differences: the
-      brain comes beside the monster's own drop (Diablo: in its place); the patch is in every game's level 9; the
-      elixir's iUsable isn't followed.
+      patch (shut, the player's line 13, until she has the tome), the Brain in place of the next roll of a monster that
+      isn't unique (Iblis-Engine 0337 names the killer), Pepin's Spectral Elixir, the quest log's text and the
+      townsfolk's lines following the quest. Differences: the patch is in every game's level 9; the elixir's iUsable
+      isn't followed.
     - Na-Krul: the story books read (their text each read; Diablo's lore books too, unread until now), the Crypt's
       putting the quest in the log; level 24's three tomes in order, or the lever, opening his door (and on later
       visits); his death's great sword, war staff, long war bow and Apocalypse book; the torn notes on levels 21 to 23
       making the Reconstructed Note (text 322); his sighting line. Differences: he isn't weakened by the tomes (armour,
       life, magic resistance); the books' open frame isn't shown.
-    - the Cornerstone of the World: an item put on it shows text 296 and ends the quest. Not done: keeping the item for
-      later games (Hellfire's registry), which needs the engine.
+    - the Cornerstone of the World: an item put on it (the stone clicked) shows text 296 and ends the quest. Not done:
+      keeping the item for later games (Hellfire's registry), which needs the engine.
 - **SpawnLoot's own drops** (2026-12-13, `Drop` in native/src/darkening_native.cpp): Gharbad drops a good mace in place
   of his roll, the Hork Demon a magic or unique amulet of level 13 (CreateAmulet), Hork spawn nothing, and the Defiler
   and Na-Krul nothing but their quest items. Before, each dropped an ordinary roll.

@@ -1780,6 +1780,7 @@ static int DropPower(int nType, int nMinLevel, int nMaxLevel, BOOL bGood, const 
 static int SetupDrop(IblisMonsterDrop *pDrop, int idx, int lvl, int uper, BOOL bGood, int nDlvl);
 
 extern "C" __declspec(dllexport) int DarkeningTypeItemFor(IblisMonsterDrop *pDrop, int nDlvl, unsigned int nSeed, BOOL bOnlyGood, int nItemType, int nMisc);
+extern "C" int DarkeningBrainOwed(unsigned int nPlayerId, int nDifficulty);   /* darkening_quests.cpp */
 
 static int Drop(IblisMonsterDrop *pDrop)
 {
@@ -1824,6 +1825,14 @@ static int Drop(IblisMonsterDrop *pDrop)
 	int idx;
 	BOOL bGood;
 	const BOOL bUniqueMonster = nUnique >= 0 || pDrop->bUnique;
+	/* SpawnItem: a monster that isn't unique, killed once Adria has the Black Mushroom, drops the Brain in place of its
+	 * roll (the killer from Iblis-Engine 0337) */
+	if (!bUniqueMonster && pDrop->nSize >= (int)(offsetof(IblisMonsterDrop, nPlayerId) + sizeof(unsigned int)) && pDrop->nPlayerId
+	    && DarkeningBrainOwed(pDrop->nPlayerId, pDrop->nDifficulty)) {
+		pDrop->szItem = ItemCode(IDI_BRAIN);
+		pDrop->nItemLevel = nDlvl;
+		return 1;
+	}
 	if (bUniqueMonster) {   /* RndUItem (single player: a monster with its own unique drops that) */
 		if (tData.mTreasure & 0x8000) {
 			const int uid = tData.mTreasure & 0xFFF;

@@ -118,6 +118,16 @@ void WriteState(unsigned int nPlayerId, int nDifficulty, const QuestState &tStat
 	gpEngine->StateWrite(kModId, nPlayerId, nDifficulty, &tState, sizeof(tState));
 }
 
+/* the Diablo square the player clicked to drop an item (Iblis-Engine 0338's nTargetX, nTargetY: Diablo's InvPutItem checks
+ * cursmx, cursmy), or where it landed with an older engine */
+static void DropSquare(const IblisQuestEvent *pEvent, int *pnX, int *pnY)
+{
+	const bool bTarget = pEvent->nSize >= (int)(offsetof(IblisQuestEvent, nTargetY) + sizeof(int));
+	*pnX = ((bTarget ? pEvent->nTargetX : pEvent->nX) - pEvent->nOriginX) >> 1;
+	*pnY = ((bTarget ? pEvent->nTargetY : pEvent->nY) - pEvent->nOriginY) >> 1;
+}
+
+
 /* the player's own line for a quest moment, by his class (Devilution: PS_WARR8, PS_ROGUE8, PS_MAGE8, PS_MONK8 for 8;
  * the same with 80 and so on): the sounds.txt row "darkening:<class file><n>" */
 const char *ClassSound(const char *szClass, int nLine)
@@ -201,7 +211,6 @@ bool WitchQuestTalk(const IblisQuestEvent *pEvent);
 bool HealerMushroomTalk(const IblisQuestEvent *pEvent);
 void TomeOwed(const IblisQuestEvent *pEvent);
 void MushPatch(const IblisQuestEvent *pEvent);
-void BrainDrop(const IblisQuestEvent *pEvent);
 void StoryBook(const IblisQuestEvent *pEvent);   /* Na-Krul, below */
 void NakrulLever(const IblisQuestEvent *pEvent);
 void NakrulKill(const IblisQuestEvent *pEvent);
@@ -906,8 +915,9 @@ bool TavernQuestTalk(const IblisQuestEvent *pEvent)
  *   more; then it opens once and the Black Mushroom lies beside it (darkening_native.cpp), var1 3 (here at var1 2 only:
  *   the patch is in every game's level 9, where Diablo adds it only while the quest isn't begun).
  * - the mushroom picked up (CheckQuestItem) at var1 3: the player's line 95, var1 4.
- * - the brain (SpawnItem): with the quest active and var1 5, the next monster that isn't unique to die drops the Brain,
- *   var1 6. Difference: here the brain is made beside the monster's own drop, where Diablo makes it in its place.
+ * - the brain (SpawnItem): with the quest active and var1 5, the next monster that isn't unique to die by the player's
+ *   hand drops the Brain in place of its roll, var1 6 (DarkeningBrainOwed, from darkening_native.cpp's drop, which
+ *   knows the killer since Iblis-Engine 0337).
  * - Pepin (TalkToTowner, TOWN_HEALER): active, _qmsg TEXT_MUSH10 and the brain carried: he takes it, the Spectral Elixir
  *   lies below him (SpawnQuestItem(IDI_SPECELIX, _tx, _ty + 1)), TEXT_MUSH4, var1 7.
  * - the townsfolk's "Talk to" lines (Qtalklist): Pepin's TEXT_MUSH3 from var1 5 until 7 and Adria's none from var1 5,
@@ -1054,31 +1064,20 @@ void MushPatch(const IblisQuestEvent *pEvent)
 	}
 }
 
-/* SpawnItem's brain: the first monster that isn't unique to die by the player's hand once Adria has the mushroom */
-void BrainDrop(const IblisQuestEvent *pEvent)
+/* SpawnItem's brain, asked by darkening_native.cpp's drop for a monster that isn't unique killed by player nPlayerId
+ * (Iblis-Engine 0337): with the Black Mushroom active and var1 5, the drop is the Brain in place of its roll, var1 6 */
+extern "C" __declspec(dllexport) int DarkeningBrainOwed(unsigned int nPlayerId, int nDifficulty)
 {
-	if (!pEvent->nPlayerId || pEvent->bUnique)
-		return;
 	QuestState tState;
-	if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
-		return;
+	if (!nPlayerId || !ReadState(nPlayerId, nDifficulty, tState))
+		return 0;
 	Quest &q = tState.aQuests[Q_MUSHROOM];
 	if (q.nActive != QUEST_ACTIVE || q.nVar1 != 5)
-		return;
-	IblisMonsterDrop tDrop = {};
-	tDrop.nSize = sizeof(tDrop);
-	tDrop.nDifficulty = pEvent->nDifficulty;
-	tDrop.szItem = DarkeningItemCode(IDI_BRAIN);
-	const int nDlvl = DarkeningDungeonLevelOf(pEvent->nLevelId);
-	tDrop.nItemLevel = nDlvl > 0 ? nDlvl : 1;
-	const int nX = (pEvent->nX - pEvent->nOriginX) >> 1, nY = (pEvent->nY - pEvent->nOriginY) >> 1;
-	if (!tDrop.szItem || !gpEngine->QuestDrop(&tDrop, nX, nY))
-		return;
+		return 0;
 	q.nVar1 = 6;
-	WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
-	char szLine[120];
-	snprintf(szLine, sizeof(szLine), "quests: %s's kill drops the Brain at %d,%d: the Black Mushroom var1 6", pEvent->szPlayerName, nX, nY);
-	gpEngine->Log(szLine);
+	WriteState(nPlayerId, nDifficulty, tState);
+	gpEngine->Log("quests: the Brain in place of a monster's drop: the Black Mushroom var1 6");
+	return 1;
 }
 
 /* Na-Krul (Hellfire 1.01, single player) and the story books:
@@ -1241,8 +1240,8 @@ bool TornNotes(const IblisQuestEvent *pEvent)
 }
 
 /* The Cornerstone of the World (Hellfire 1.01's InvPutItem, single player): an item put on the cornerstone of dungeon level
- * 21 (the square of its piece 317) shows text 296, and the quest is done, out of the log (it is never put in). Diablo
- * II drops an item at the player's feet: it counts when it lands on the cornerstone's square or one beside it. Not done:
+ * 21 (the square of its piece 317) shows text 296, and the quest is done, out of the log (it is never put in): here the
+ * square clicked (Iblis-Engine 0338), where Hellfire puts an item clicked within a square of the player. Not done:
  * Hellfire keeps that item for every later game and character (CornerstoneSave, in the registry) and puts it back on
  * the stone (CornerstoneLoad); keeping an item between games needs the engine. */
 bool CornerstoneDrop(const IblisQuestEvent *pEvent)
@@ -1252,8 +1251,9 @@ bool CornerstoneDrop(const IblisQuestEvent *pEvent)
 	int nStoneX, nStoneY;
 	if (!DarkeningCornerstone(pEvent->nLevelId, pEvent->nGameSeed, &nStoneX, &nStoneY))
 		return false;
-	const int nX = (pEvent->nX - pEvent->nOriginX) >> 1, nY = (pEvent->nY - pEvent->nOriginY) >> 1;
-	if (abs(nX - nStoneX) > 1 || abs(nY - nStoneY) > 1)
+	int nX, nY;
+	DropSquare(pEvent, &nX, &nY);
+	if (nX != nStoneX || nY != nStoneY)
 		return false;
 	QuestState tState;
 	if (ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState)) {
@@ -2056,8 +2056,6 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		ElixirOwed(pEvent);        /* the Golden Elixir */
 		TomeOwed(pEvent);          /* the Fungal Tome */
 	}
-	if (pEvent->nEvent == IBLIS_QUEST_KILL)
-		BrainDrop(pEvent);
 	if (pEvent->nEvent == IBLIS_QUEST_KILL && IsMonster(pEvent->szMonster, "Na-Krul"))
 		NakrulKill(pEvent);
 	if (pEvent->nEvent == IBLIS_QUEST_USE && pEvent->nPlayerId && pEvent->szItem) {   /* UseInvItem's lines */
@@ -2388,9 +2386,8 @@ void FarmerTalk(const IblisQuestEvent *pEvent)
 /* InvPutItem in town (Hellfire 1.01, single player): a Rune Bomb put on the Hive's mound (squares 79 to 82, 61 to 64)
  * is used up there (nothing placed; Iblis-Engine 0336's QuestItemRemove), the Farmer's quest is done whatever it was,
  * and the Hive opens (CMD_OPENHIVE: MIS_HIVEEXP2's four explosions on 80 and 81, 62 and 63, LS_NESTXPLD; TownOpenHive).
- * Differences from Hellfire: Diablo II drops an item at the player's feet, not where the cursor is, so the bomb counts
- * when it lands within two squares of the mound (the player beside it); the explosions aren't drawn, and their sound is
- * played to the player once, not at the mound. Without 0336 the bomb stays on the ground. */
+ * The square is the one clicked (Iblis-Engine 0338), as Hellfire's cursor square. Difference: the explosions aren't
+ * drawn, and their sound is played to the player once, not at the mound. Without 0336 the bomb stays on the ground. */
 bool FarmerDrop(const IblisQuestEvent *pEvent)
 {
 	const char *szBomb = DarkeningItemCode(IDI_RUNEBOMB);
@@ -2399,8 +2396,9 @@ bool FarmerDrop(const IblisQuestEvent *pEvent)
 	const int nTown = gpEngine->LevelIdByName("Darkening - Old Tristram");
 	if (nTown <= 0 || pEvent->nLevelId != nTown)
 		return false;
-	const int nX = (pEvent->nX - pEvent->nOriginX) >> 1, nY = (pEvent->nY - pEvent->nOriginY) >> 1;
-	if (nX < 79 - 2 || nX > 82 + 2 || nY < 61 - 2 || nY > 64 + 2)
+	int nX, nY;
+	DropSquare(pEvent, &nX, &nY);
+	if (nX < 79 || nX > 82 || nY < 61 || nY > 64)
 		return false;
 	QuestState tState;
 	if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
@@ -2434,8 +2432,8 @@ bool FarmerDrop(const IblisQuestEvent *pEvent)
  *   stays shut (qtextflag).
  * - GraveDrop (InvPutItem in town): the map put on the Crypt's entrance (squares 35 to 38, 20 to 24) is used up there,
  *   Grave Matters is done, IS_SARC plays and the Crypt opens (CMD_OPENCRYPT: TownOpenGrave, InitTownTriggers). As the
- *   Rune Bomb's: it counts when it lands within two squares of them (Diablo II drops at the player's feet), the sound is
- *   played to the player, and without Iblis-Engine 0336 the map stays on the ground. */
+ *   Rune Bomb's: the square clicked counts (Iblis-Engine 0338), the sound is played to the player, and without
+ *   Iblis-Engine 0336 the map stays on the ground. */
 void DefilerEnter(const IblisQuestEvent *pEvent, int nDungeon)
 {
 	if (nDungeon != 17 && nDungeon != 19)
@@ -2503,8 +2501,9 @@ bool GraveDrop(const IblisQuestEvent *pEvent)
 	const int nTown = gpEngine->LevelIdByName("Darkening - Old Tristram");
 	if (nTown <= 0 || pEvent->nLevelId != nTown)
 		return false;
-	const int nX = (pEvent->nX - pEvent->nOriginX) >> 1, nY = (pEvent->nY - pEvent->nOriginY) >> 1;
-	if (nX < 35 - 2 || nX > 38 + 2 || nY < 20 - 2 || nY > 24 + 2)
+	int nX, nY;
+	DropSquare(pEvent, &nX, &nY);
+	if (nX < 35 || nX > 38 || nY < 20 || nY > 24)
 		return false;
 	QuestState tState;
 	if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
