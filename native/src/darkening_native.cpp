@@ -831,7 +831,7 @@ static const char *MonsterRow(int nType, const char *szName)
  * MonsterTalk): placed as their "<Id> (talking)" row, an NPC a click talks to, until the talk turns them on the player */
 static bool IsTalker(int nUnique)
 {
-	return nUnique == UMT_GARBUD || nUnique == UMT_ZHAR || nUnique == UMT_WARLORD || nUnique == UMT_LACHDAN;
+	return nUnique == UMT_GARBUD || nUnique == UMT_ZHAR || nUnique == UMT_WARLORD || nUnique == UMT_LACHDAN || nUnique == UMT_SNOTSPIL;
 }
 static const char *TalkerRow(const char *szRow)
 {
@@ -2775,6 +2775,7 @@ static void OperatePedistalTo(int pnum, int i)
 	}
 }
 extern "C" int DarkeningQuestVar2(unsigned int nPlayerId, int nDifficulty, int nQuest);   /* darkening_quests.cpp */
+extern "C" int DarkeningQuestVar1(unsigned int nPlayerId, int nDifficulty, int nQuest);
 static int UseLever(UsedLevel &tLevel, UsedObject &tUsed, int nLevel, int *pnFirstX, int *pnFirstY, void (*pfnOperate)(int, int) = OperateLever,
     int bSelectable = 0)
 {
@@ -3105,6 +3106,14 @@ static int UseObject(const IblisObjectOperate *pOperate)
 		SetOffTraps(*pLevel, *pUsed, DungeonLevel(nLevel));
 		return 1;
 	}
+	if (o._otype == OBJ_SIGNCHEST && DarkeningQuestVar1(pOperate->nUserId, pOperate->nDifficulty, Q_LTBANNER) != 2) {
+		/* OperateInnSignChest: shut until Snotspill has spoken (Ogden's Sign var1 2); the player's line 24 is
+		 * darkening_quests.cpp's (the object event before this) */
+		gpEngine->ObjectSetMode(0, 1);
+		snprintf(szLine, sizeof(szLine), "%s at %d,%d: shut (Ogden's Sign var1 not 2)", pOperate->szObject, o._ox, o._oy);
+		gpEngine->Log(szLine);
+		return 1;
+	}
 	pUsed->bUsed = true;
 	gbMaxPlayers = 1;
 	currlevel = DungeonLevel(nLevel);
@@ -3152,6 +3161,17 @@ static int UseObject(const IblisObjectOperate *pOperate)
 				ObjectUseful(nDlvl);
 		}
 		break;
+	case OBJ_SIGNCHEST: {   /* OperateInnSignChest, var1 2: opened, the Tavern Sign beside it (SpawnQuestItem(IDI_BANNER)) */
+		PlaySfxLoc(IS_CHEST, o._ox, o._oy);
+		IblisMonsterDrop tDrop = {};
+		tDrop.nSize = sizeof(tDrop);
+		tDrop.nDifficulty = pOperate->nDifficulty;
+		tDrop.szItem = ItemCode(IDI_BANNER);
+		tDrop.nItemLevel = nDlvl;
+		if (!tDrop.szItem || !gpEngine->ObjectDrop(&tDrop))
+			gpEngine->Log("  the Tavern Sign could not be made");
+		break;
+	}
 	case OBJ_SARC:   /* OperateSarc */
 		PlaySfxLoc(IS_SARC, o._ox, o._oy);
 		SetRndSeed(o._oRndSeed);
@@ -3609,6 +3629,75 @@ extern "C" __declspec(dllexport) int DarkeningSetPiece(int nLevelId, unsigned in
 	return 1;
 }
 
+/* a quest's map changes on a level of the game (quests.cpp ResyncQuests' ObjChangeMapResync, M_DoTalk's and MAI_SnotSpil's
+ * ObjChangeMap), worked out on the level as made for the game's seed: the squares whose pieces change (x, y, pillar, SOL,
+ * counted from the level's corner, as QuestLevelSquare takes them). nQuest and nStage say which:
+ * - Q_LTBANNER (7), on dungeon level 4, by its var1: 1 the corner of Banner2 (setpc_x + setpc_w - 2, setpc_y + setpc_h - 2
+ *   to setpc_x + setpc_w + 1, setpc_y + setpc_h + 1: InitQuests sets var1 1, so from the start); 2 that and Snotspill's
+ *   half (setpc_x, setpc_y to setpc_x + setpc_w / 2 + 2, setpc_y + setpc_h / 2 - 2); 3 the whole piece (to
+ *   setpc_x + setpc_w + 1, setpc_y + setpc_h + 1).
+ * Not done: the doors and objects ObjChangeMap's AddL1Objs adds in the opened part, and DRLG_MRectTrans's see-through
+ * region (TransVal 9). A "diablo:" level's from darkening_diablo.dll. Returns the count, -1 when not the Darkening's. */
+extern "C" __declspec(dllexport) int DarkeningQuestMapChange(int nLevelId, unsigned int nGameSeed, int nDifficulty, int nQuest, int nStage,
+    int (*aSquares)[4], int nMax)
+{
+	const auto itParam = gaLevelParams.find(nLevelId);
+	if (itParam == gaLevelParams.end())
+		return -1;
+	const char *szParam = itParam->second.c_str();
+	if (strncmp(szParam, "diablo:", 7) == 0) {
+#ifdef HELLFIRE
+		typedef int (*MapChangeFn)(int, unsigned int, int, int, int, int (*)[4], int);
+		HMODULE hDiablo = GetModuleHandleA("darkening_diablo.dll");
+		MapChangeFn pfn = hDiablo ? (MapChangeFn)GetProcAddress(hDiablo, "DarkeningQuestMapChange") : NULL;
+		return pfn ? pfn(nLevelId, nGameSeed, nDifficulty, nQuest, nStage, aSquares, nMax) : -1;
+#else
+		szParam += 7;
+#endif
+	}
+	const int nLevel = ParamLevel(szParam);
+	if (nQuest != Q_LTBANNER || nLevel != 4 || nStage < 1)
+		return 0;
+	gtAi.nLevelId = -1;   /* Diablo's squares are this level's now: the AI's level is made again when next needed */
+	try {
+		gbMaxPlayers = 1;
+		SetRndSeed((int)nGameSeed);
+		for (int i = 0; i < NUMLEVELS; i++)
+			glSeedTbl[i] = GetRndSeed();
+		InitQuests();
+		DarkeningCreateLevel(nLevel);
+	} catch (const Fatal &) {
+		return 0;
+	}
+	if (!pMegaTiles || setpc_w <= 0)
+		return 0;
+	static int aWas[MAXDUNX][MAXDUNY];
+	memcpy(aWas, dPiece, sizeof(aWas));
+	ObjChangeMapResync(setpc_x + setpc_w - 2, setpc_y + setpc_h - 2, setpc_x + setpc_w + 1, setpc_y + setpc_h + 1);
+	if (nStage == 2)
+		ObjChangeMapResync(setpc_x, setpc_y, (setpc_w >> 1) + setpc_x + 2, (setpc_h >> 1) + setpc_y - 2);
+	if (nStage >= 3)
+		ObjChangeMapResync(setpc_x, setpc_y, setpc_x + setpc_w + 1, setpc_y + setpc_h + 1);
+	char szName[64];
+	DWORD nSol = 0;
+	BYTE *pSol = LoadFileInMem(TilesetFile(nLevel, "SOL", szName, sizeof(szName)), &nSol);
+	int n = 0;
+	for (int x = 0; x < MAXDUNX; x++)
+		for (int y = 0; y < MAXDUNY; y++) {
+			if (dPiece[x][y] == aWas[x][y] || n >= nMax)
+				continue;
+			const int nPiece = dPiece[x][y];
+			aSquares[n][0] = x;
+			aSquares[n][1] = y;
+			aSquares[n][2] = nPiece > 0 ? nPiece - 1 : 0xFFFF;
+			aSquares[n][3] = pSol && nPiece > 0 && (DWORD)nPiece <= nSol ? pSol[nPiece - 1] : 0;
+			n++;
+		}
+	if (pSol)
+		mem_free_dbg(pSol);
+	return n;
+}
+
 /* the monsters Diablo placed on a level of the game (the Poisoned Water's "every monster dead"), -1 when the level
  * isn't the Darkening's */
 extern "C" __declspec(dllexport) int DarkeningLevelMonsters(int nLevelId, unsigned int nGameSeed, int nDifficulty)
@@ -3672,10 +3761,14 @@ extern "C" __declspec(dllexport) int DarkeningMonsterTalk(int nLevelId, unsigned
 	if (!nText || (m._mgoal != MGOAL_INQUIRING && m._mgoal != MGOAL_TALKING))
 		return 0;
 	m._mgoal = MGOAL_TALKING;
-	if ((nText >= TEXT_GARBUD1 && nText < TEXT_GARBUD4) || nText == TEXT_ZHAR1 || nText == TEXT_VEIL9) {
+	/* MAI_SnotSpil: TEXT_BANNER10 becomes TEXT_BANNER11 once the player looks away (here at once), which he says at each
+	 * talk until given the banner (TEXT_BANNER12, set by darkening_quests.cpp), after which he fights */
+	if ((nText >= TEXT_GARBUD1 && nText < TEXT_GARBUD4) || nText == TEXT_ZHAR1 || nText == TEXT_VEIL9 || nText == TEXT_BANNER10) {
 		m.mtalkmsg++;
 		m._mgoal = MGOAL_INQUIRING;
-	} else if (nText == TEXT_GARBUD4 || nText == TEXT_ZHAR2 || nText == TEXT_WARLRD9 || nText == TEXT_VEIL11) {
+	} else if (nText == TEXT_BANNER11) {
+		m._mgoal = MGOAL_INQUIRING;
+	} else if (nText == TEXT_GARBUD4 || nText == TEXT_ZHAR2 || nText == TEXT_WARLRD9 || nText == TEXT_VEIL11 || nText == TEXT_BANNER12) {
 		m._mgoal = MGOAL_NORMAL;
 		m._msquelch = UCHAR_MAX;
 		m.mtalkmsg = 0;

@@ -52,7 +52,7 @@ struct Quest {
 	unsigned char bLog;      /* _qlog: in the quest log */
 	unsigned char nVar2;     /* _qvar2 (0 in states written before 2026-12-11, as Diablo starts it) */
 };
-enum { Q_ROCK = 0, Q_GARBUD = 2, Q_ZHAR = 3, Q_VEIL = 4, Q_WARLORD = 11, Q_BLIND = 8, Q_BLOOD = 9, Q_ANVIL = 10, Q_SKELKING = 12, Q_PWATER = 13, Q_SCHAMB = 14, Q_DIABLO = 5, Q_BUTCHER = 6, Q_BETRAYER = 15, Q_GRAVE = 16, Q_FARMER = 17, Q_DEFILER = 20, Q_JERSEY = 23 };   /* Diablo's quest ids (Devilution enums.h quest_id) */
+enum { Q_ROCK = 0, Q_MUSHROOM = 1, Q_GARBUD = 2, Q_LTBANNER = 7, Q_ZHAR = 3, Q_VEIL = 4, Q_WARLORD = 11, Q_BLIND = 8, Q_BLOOD = 9, Q_ANVIL = 10, Q_SKELKING = 12, Q_PWATER = 13, Q_SCHAMB = 14, Q_DIABLO = 5, Q_BUTCHER = 6, Q_BETRAYER = 15, Q_GRAVE = 16, Q_FARMER = 17, Q_DEFILER = 20, Q_JERSEY = 23 };   /* Diablo's quest ids (Devilution enums.h quest_id) */
 struct QuestState {
 	unsigned int nVersion;   /* 3 (2: no nVisited; 1: the town warps alone) */
 	unsigned int nTownWarps; /* Diablo's pTownWarps: 1 Catacombs, 2 Caves, 4 Hell */
@@ -63,7 +63,7 @@ void OpenPentagram(const IblisQuestEvent *pEvent, const QuestState &tState);
 extern "C" int DarkeningDungeonLevelOf(int nLevelId);   /* darkening_native.cpp */
 extern "C" const char *DarkeningItemCode(int nIndex);   /* darkening_native.cpp: Diablo's item index as the base code */
 enum { IDI_INFRARING = 8, IDI_ROCK = 9, IDI_OPTAMULET = 10, IDI_TRING = 11, IDI_GLDNELIX = 15, IDI_ANVIL = 16, IDI_BLDSTONE = 21, IDI_ARMOFVAL = 28,
-    IDI_MAPOFDOOM = 22, IDI_RUNEBOMB = 39, IDI_AURIC = 41 };
+    IDI_BANNER = 12, IDI_MAPOFDOOM = 22, IDI_RUNEBOMB = 39, IDI_AURIC = 41 };
 /* Hellfire's _qactive 10: Lester has given the Auric Amulet (towners.cpp TOWN_FARMER), past QUEST_DONE */
 enum { QUEST_FARMER_REWARDED = 10 };
 extern "C" int DarkeningMonsterTalk(int nLevelId, unsigned int nGameSeed, int nDifficulty, unsigned int nUnitId, const char *szClass, int nX,
@@ -74,6 +74,8 @@ extern "C" int DarkeningMonsterSetTalk(int nLevelId, unsigned int nGameSeed, int
 extern "C" int DarkeningQuestItemSpot(int nLevelId, unsigned int nGameSeed, int nDifficulty, int nArea, int *pnX, int *pnY);   /* darkening_native.cpp */
 extern "C" int DarkeningTypeItemFor(IblisMonsterDrop *pDrop, int nDlvl, unsigned int nSeed, int bOnlyGood, int nItemType, int nMisc);   /* darkening_native.cpp */
 extern "C" int DarkeningLevelMonsters(int nLevelId, unsigned int nGameSeed, int nDifficulty);   /* darkening_native.cpp */
+extern "C" int DarkeningQuestMapChange(int nLevelId, unsigned int nGameSeed, int nDifficulty, int nQuest, int nStage, int (*aSquares)[4],
+    int nMax);   /* darkening_native.cpp */
 extern "C" int DarkeningSetPiece(int nLevelId, unsigned int nGameSeed, int nDifficulty, int *pnX, int *pnY);   /* darkening_native.cpp */   /* Diablo's _item_indexes (enums.h) */
 extern "C" void StoresSetupTown(const IblisQuestEvent *pEvent, int nDeepest);   /* darkening_stores.cpp */
 extern "C" bool StoresBoyHasItem(const IblisQuestEvent *pEvent);   // darkening_stores.cpp
@@ -189,6 +191,7 @@ bool IsTowner(const char *szId)
 	return true;
 }
 void TownLook(const QuestState &tState, bool bHive, bool bCrypt);
+extern "C" __declspec(dllexport) int DarkeningQuestVar1(unsigned int nPlayerId, int nDifficulty, int nQuest);   /* below */
 
 /* Diablo's quest log (Iblis-Engine 0139): the player's lines, as StartQuestlog lists the quests: each shows while it is
  * QUEST_ACTIVE and in the log (_qlog), by its name (questlist's _qlstr: the "quests.global" strings, by quest number),
@@ -216,6 +219,7 @@ const LogLine kLog[] = {
 	{ Q_DIABLO, "darkening:ui:quests.global.5", "darkening:text:25", "darkening:storyt38", 5 },    /* TEXT_VILE3 */
 	{ Q_BETRAYER, "darkening:ui:quests.global.15", "darkening:text:23", "darkening:storyt36", 3 }, /* TEXT_VILE1 */
 	{ Q_FARMER, "darkening:ui:quests.global.17", "darkening:text:277", "darkening:farmer1", 3 },   /* TEXT_FARMER1 */
+	{ Q_LTBANNER, "darkening:ui:quests.global.7", "darkening:text:12", "darkening:tavown24", 5 },   /* TEXT_BANNER2 */
 	{ Q_GRAVE, "darkening:ui:quests.global.16", "darkening:text:274", "darkening:bmaid27", 5 },   /* TEXT_GRAVE8 */
 	{ Q_DEFILER, "darkening:ui:quests.global.20", "darkening:text:286", "darkening:defiler6", 5 },   /* 286 */
 };
@@ -406,7 +410,8 @@ const QuestTalk kQuestTalk[] = { { "darkening:q_rock", Q_ROCK, "darkening:ui:que
 	{ "darkening:q_anvil", Q_ANVIL, "darkening:ui:quests.global.10" },
 	{ "darkening:q_butcher", Q_BUTCHER, "darkening:ui:quests.global.6" },
 	{ "darkening:q_betrayer", Q_BETRAYER, "darkening:ui:quests.global.15" },
-	{ "darkening:q_grave", Q_GRAVE, "darkening:ui:quests.global.16" } };
+	{ "darkening:q_grave", Q_GRAVE, "darkening:ui:quests.global.16" },
+	{ "darkening:q_ltbanner", Q_LTBANNER, "darkening:ui:quests.global.7" } };
 int QuestTalkText(const char *szType, const char *szQuest)
 {
 	unsigned int nSize = 0;
@@ -785,38 +790,89 @@ bool HealerQuestTalk(const IblisQuestEvent *pEvent)
 	return true;
 }
 
-/* TalkToTowner's Ogden, single player: once the player has seen dungeon level 2 or 4, he tells of King Leoric
- * (TEXT_KING2: var2 1, the quest in the log, active with var1 1 if it wasn't); with the quest done, his next talk
- * (TEXT_KING4, var2 2, var1 2). Not yet: his TEXT_INTRO (a character's first talk) and Ogden's Sign (TEXT_BANNER2). */
+/* TalkToTowner's Ogden, single player, at most one message a talk (_tMsgSaid):
+ * - King Leoric: once the player has seen dungeon level 2 or 4, he tells of him (TEXT_KING2: var2 1, the quest in the
+ *   log, active with var1 1 if it wasn't); with the quest done, his next talk (TEXT_KING4, var2 2, var1 2).
+ * - Ogden's Sign: once level 3 has been seen, while the quest isn't done and he hasn't asked (var2 0), he asks for his
+ *   sign (TEXT_BANNER2: var2 1, active with var1 1 if it wasn't begun, in the log); the Tavern Sign carried, he takes it,
+ *   the quest is done (var1 3) and the Harlequin Crest lies below him (CreateItem(UITEM_HARCREST, _tx, _ty + 1)),
+ *   TEXT_BANNER3. As Hellfire 1.01: he takes the sign whether or not he has asked (Diablo 1.09 waits for var2 1).
+ * Not yet: his TEXT_INTRO (a character's first talk). */
 bool TavernQuestTalk(const IblisQuestEvent *pEvent)
 {
 	QuestState tVisit, tState;
 	if (!ReadState(pEvent->nPlayerId, 0, tVisit) || !ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
 		return false;
-	if (!(tVisit.nVisited & ((1u << 2) | (1u << 4))))
-		return false;
 	Quest &q = tState.aQuests[Q_SKELKING];
-	if (q.nVar2 == 0) {
-		q.nVar2 = 1;
-		q.bLog = 1;
-		if (q.nActive == QUEST_INIT) {
-			q.nActive = QUEST_ACTIVE;
-			q.nVar1 = 1;
+	Quest &qb = tState.aQuests[Q_LTBANNER];
+	bool bShown = false;   /* _tMsgSaid */
+	if (tVisit.nVisited & ((1u << 2) | (1u << 4))) {
+		if (q.nVar2 == 0) {
+			q.nVar2 = 1;
+			q.bLog = 1;
+			if (q.nActive == QUEST_INIT) {
+				q.nActive = QUEST_ACTIVE;
+				q.nVar1 = 1;
+			}
+			TextMessage(1);   /* TEXT_KING2 */
+			bShown = true;
+		} else if (q.nActive == QUEST_DONE && q.nVar2 == 1) {
+			q.nVar2 = 2;
+			q.nVar1 = 2;
+			TextMessage(3);   /* TEXT_KING4 */
+			bShown = true;
 		}
-		TextMessage(1);   /* TEXT_KING2 */
-	} else if (q.nActive == QUEST_DONE && q.nVar2 == 1) {
-		q.nVar2 = 2;
-		q.nVar1 = 2;
-		TextMessage(3);   /* TEXT_KING4 */
-	} else
+	}
+	if ((tVisit.nVisited & (1u << 3)) && qb.nActive != QUEST_DONE && qb.nVar2 == 0 && !bShown) {
+		qb.nVar2 = 1;
+		if (qb.nActive == QUEST_INIT) {
+			qb.nVar1 = 1;
+			qb.nActive = QUEST_ACTIVE;
+		}
+		qb.bLog = 1;
+		TextMessage(12);   /* TEXT_BANNER2 */
+		bShown = true;
+	}
+	const char *szSign = DarkeningItemCode(IDI_BANNER);
+	if (!bShown && QuestHasItem(szSign)) {
+		qb.nActive = QUEST_DONE;
+		qb.nVar1 = 3;
+		gpEngine->QuestPlayerItem(szSign, 1);   /* RemoveInvItem */
+		SmithReward(pEvent, "d0d", 4, "Heirloom Harlequin Crest");   /* the base uniqueitems.txt gives it */
+		TextMessage(13);   /* TEXT_BANNER3 */
+		bShown = true;
+	}
+	if (!bShown)
 		return false;
 	WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
 	SendLog(tState);
 	char szLine[160];
-	snprintf(szLine, sizeof(szLine), "quests: %s: King Leoric active %d, var1 %d, var2 %d, log %d", pEvent->szPlayerName, q.nActive, q.nVar1, q.nVar2,
-	    q.bLog);
+	snprintf(szLine, sizeof(szLine), "quests: %s: King Leoric active %d, var1 %d, var2 %d, log %d; Ogden's Sign active %d, var1 %d, var2 %d, log %d",
+	    pEvent->szPlayerName, q.nActive, q.nVar1, q.nVar2, q.bLog, qb.nActive, qb.nVar1, qb.nVar2, qb.bLog);
 	gpEngine->Log(szLine);
 	return true;
+}
+
+/* Ogden's Sign on dungeon level 4, as ResyncQuests has it each time the level is loaded: Banner1's pieces over Banner2's
+ * as far as the quest's var1 goes (1 the corner, from the start; 2 Snotspill's half too; 3 the whole piece), and as
+ * M_DoTalk and MAI_SnotSpil open them; the squares from DarkeningQuestMapChange, sent with QuestLevelSquare (Iblis-Engine
+ * 0161), so they hold for the game's copy of the level. Not done: the doors and objects ObjChangeMap adds there, and the
+ * see-through region of Snotspill's half (DRLG_MRectTrans, TransVal 9). */
+void BannerMap(const IblisQuestEvent *pEvent, int nVar1)
+{
+	if (pEvent->nSize < (int)(offsetof(IblisQuestEvent, nGameSeed) + sizeof(unsigned int))
+	    || gpEngine->nSize < (int)(offsetof(IblisEngine, QuestLevelSquare) + sizeof(void *)) || !gpEngine->QuestLevelSquare)
+		return;
+	const int nLevel = gpEngine->LevelIdByName("Darkening - Cathedral 4");
+	if (nLevel <= 0)
+		return;
+	static int aSquares[4096][4];
+	const int n = DarkeningQuestMapChange(nLevel, pEvent->nGameSeed, pEvent->nDifficulty, Q_LTBANNER, nVar1 < 1 ? 1 : nVar1, aSquares, 4096);
+	for (int i = 0; i < n; i++)
+		gpEngine->QuestLevelSquare(nLevel, aSquares[i][0], aSquares[i][1], aSquares[i][2], aSquares[i][3]);
+	char szLine[120];
+	snprintf(szLine, sizeof(szLine), "quests: Ogden's Sign's level 4 at var1 %d: %d squares", nVar1 < 1 ? 1 : nVar1, n);
+	gpEngine->Log(szLine);
 }
 
 /* a monster that talks first, its "(talking)" row clicked (monster.cpp M_DoTalk, single player): its text in Diablo's
@@ -852,6 +908,28 @@ void MonsterTalk(const IblisQuestEvent *pEvent)
 			    && DarkeningMonsterSetTalk(pEvent->nLevelId, nSeed, pEvent->nDifficulty, pEvent->nUnitId, pEvent->szMonster, nX, nY, 83)) {
 				gpEngine->QuestPlayerItem(szElixir, 1);
 				gpEngine->Log("quests: Lachdanan takes the Golden Elixir");
+			}
+		}
+	}
+	if (IsMonster(pEvent->szMonster, "Snotspill")) {
+		QuestState tBanner;
+		if (ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tBanner)) {
+			Quest &q = tBanner.aQuests[Q_LTBANNER];
+			if (q.nVar1 == 3) {   /* MAI_SnotSpil: TEXT_BANNER11 with var1 3 (Ogden has the sign): no talk, he fights */
+				char szRow[128];
+				snprintf(szRow, sizeof(szRow), "%.*s", (int)(strlen(pEvent->szMonster) - (sizeof(kTalking) - 1)), pEvent->szMonster);
+				gpEngine->QuestMonsterSwap(pEvent->nLevelId, pEvent->szMonster, szRow);
+				gpEngine->Log("quests: Snotspill, Ogden's Sign at var1 3: he fights");
+				return;
+			}
+			/* TalktoMonster: var1 2 and the Tavern Sign carried: he takes it, the quest is done, his next text TEXT_BANNER12 */
+			const char *szSign = DarkeningItemCode(IDI_BANNER);
+			if (q.nActive != QUEST_DONE && q.nVar1 == 2 && QuestHasItem(szSign)
+			    && DarkeningMonsterSetTalk(pEvent->nLevelId, nSeed, pEvent->nDifficulty, pEvent->nUnitId, pEvent->szMonster, nX, nY, 22)) {
+				gpEngine->QuestPlayerItem(szSign, 1);
+				q.nActive = QUEST_DONE;
+				WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tBanner);
+				gpEngine->Log("quests: Snotspill takes the Tavern Sign: Ogden's Sign done");
 			}
 		}
 	}
@@ -910,6 +988,19 @@ void MonsterTalk(const IblisQuestEvent *pEvent)
 					}
 				}
 				q.nActive = QUEST_DONE;   /* MAI_Lachdanan: the quest done and M_StartKill(i, -1) */
+			}
+		}
+		if (IsMonster(pEvent->szMonster, "Snotspill")) {
+			Quest &q = tState.aQuests[Q_LTBANNER];
+			if (nText == 20 && q.nVar1 < 2) {   /* TEXT_BANNER10, once: his half opens (ObjChangeMap), var1 2, active */
+				q.nVar1 = 2;
+				if (q.nActive == QUEST_INIT)
+					q.nActive = QUEST_ACTIVE;
+				BannerMap(pEvent, 2);
+			}
+			if (nText == 22) {   /* TEXT_BANNER12: once said, the whole piece opens (MAI_SnotSpil's ObjChangeMap), var1 3 */
+				q.nVar1 = 3;
+				BannerMap(pEvent, 3);
 			}
 		}
 		if (IsMonster(pEvent->szMonster, "Warlord of Blood") && nText == 110)   /* TEXT_WARLRD9: M_DoTalk's var1 2 */
@@ -1142,6 +1233,16 @@ void QuestPickup(const IblisQuestEvent *pEvent)
 	char szLine[160];
 	snprintf(szLine, sizeof(szLine), "quests: %s picked up %s: active %d, log %d", pEvent->szPlayerName, pEvent->szItem, q.nActive, q.bLog);
 	gpEngine->Log(szLine);
+}
+
+/* a quest's var1 for darkening_native.cpp's objects (Ogden's Sign's chest: var1 2 once Snotspill has spoken; Diablo's
+ * InitQuests starts it at 1, here a state's 0 reads as 1), -1 when the player has no state */
+extern "C" __declspec(dllexport) int DarkeningQuestVar1(unsigned int nPlayerId, int nDifficulty, int nQuest)
+{
+	QuestState tState;
+	if (nQuest < 0 || nQuest >= 24 || !ReadState(nPlayerId, nDifficulty, tState))
+		return -1;
+	return nQuest == Q_LTBANNER && tState.aQuests[nQuest].nVar1 == 0 ? 1 : tState.aQuests[nQuest].nVar1;
 }
 
 /* a quest's var2 for darkening_native.cpp's objects (the Valor pedestal's stones), -1 when the player has no state */
@@ -1498,6 +1599,11 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		}
 		TownWarps(pEvent);
 		ElixirOwed(pEvent);
+		if (DarkeningDungeonLevelOf(pEvent->nLevelId) == 4 && pEvent->nLevelId == gpEngine->LevelIdByName("Darkening - Cathedral 4")) {
+			QuestState tBanner;   /* ResyncQuests: Ogden's Sign's pieces as far as its var1 */
+			if (ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tBanner))
+				BannerMap(pEvent, tBanner.aQuests[Q_LTBANNER].nVar1);
+		}
 		return;
 	}
 	if (pEvent->nEvent == IBLIS_QUEST_DROP && pEvent->nPlayerId && (FarmerDrop(pEvent) || GraveDrop(pEvent)))
@@ -1520,6 +1626,12 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 	if (pEvent->nEvent == IBLIS_QUEST_OBJECT && pEvent->nPlayerId && pEvent->szObject && strstr(pEvent->szObject, "book2l")
 	    && DarkeningDungeonLevelOf(pEvent->nLevelId) == 6) {
 		BoneBook(pEvent, true);
+		return;
+	}
+	if (pEvent->nEvent == IBLIS_QUEST_OBJECT && pEvent->nPlayerId && pEvent->szObject && strstr(pEvent->szObject, "signchest")) {
+		/* OperateInnSignChest before var1 2: the player's line 24 ("I can't open this... yet"); the chest is native's */
+		if (DarkeningQuestVar1(pEvent->nPlayerId, pEvent->nDifficulty, Q_LTBANNER) != 2)
+			gpEngine->QuestSound(ClassSound(pEvent->szPlayerClass, 24));
 		return;
 	}
 	if (pEvent->nEvent == IBLIS_QUEST_OBJECT && pEvent->nPlayerId && pEvent->szObject && strstr(pEvent->szObject, "bloodbook")) {
