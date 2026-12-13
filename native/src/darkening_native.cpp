@@ -3257,10 +3257,11 @@ static int UseObject(const IblisObjectOperate *pOperate)
 		return 1;
 	}
 	if (o._otype == OBJ_STORYBOOK) {
-		/* OperateStoryBook: read as often as the player likes; its text (_oVar2) and Na-Krul's tomes are darkening_quests.cpp's
-		 * (the object event before this). Diablo also shows the book's open frame (_oAnimFrame = _oVar4): not here. */
+		/* OperateStoryBook: read as often as the player likes, shown open from then on (_oAnimFrame = _oVar4: the packed
+		 * art's opened mode, a frame on); its text (_oVar2) and Na-Krul's tomes are darkening_quests.cpp's (the object
+		 * event before this) */
 		PlaySfxLoc(IS_ISCROL, o._ox, o._oy);
-		gpEngine->ObjectSetMode(0, 1);
+		gpEngine->ObjectSetMode(2, 1);
 		snprintf(szLine, sizeof(szLine), "%s at %d,%d: read (text %d, tome %d)", pOperate->szObject, o._ox, o._oy, o._oVar2, o._oVar8);
 		gpEngine->Log(szLine);
 		return 1;
