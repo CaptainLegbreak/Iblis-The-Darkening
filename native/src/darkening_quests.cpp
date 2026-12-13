@@ -63,7 +63,7 @@ void OpenPentagram(const IblisQuestEvent *pEvent, const QuestState &tState);
 extern "C" int DarkeningDungeonLevelOf(int nLevelId);   /* darkening_native.cpp */
 extern "C" const char *DarkeningItemCode(int nIndex);   /* darkening_native.cpp: Diablo's item index as the base code */
 enum { IDI_INFRARING = 8, IDI_ROCK = 9, IDI_OPTAMULET = 10, IDI_TRING = 11, IDI_GLDNELIX = 15, IDI_ANVIL = 16, IDI_BLDSTONE = 21, IDI_ARMOFVAL = 28,
-    IDI_BANNER = 12, IDI_MAPOFDOOM = 22, IDI_RUNEBOMB = 39, IDI_AURIC = 41 };
+    IDI_BANNER = 12, IDI_MUSHROOM = 17, IDI_BRAIN = 18, IDI_FUNGALTM = 19, IDI_SPECELIX = 20, IDI_MAPOFDOOM = 22, IDI_RUNEBOMB = 39, IDI_AURIC = 41 };
 /* Hellfire's _qactive 10: Lester has given the Auric Amulet (towners.cpp TOWN_FARMER), past QUEST_DONE */
 enum { QUEST_FARMER_REWARDED = 10 };
 extern "C" int DarkeningMonsterTalk(int nLevelId, unsigned int nGameSeed, int nDifficulty, unsigned int nUnitId, const char *szClass, int nX,
@@ -191,6 +191,12 @@ bool IsTowner(const char *szId)
 	return true;
 }
 void TownLook(const QuestState &tState, bool bHive, bool bCrypt);
+int MushroomMsg(const Quest &q);   /* the Black Mushroom, below */
+bool WitchQuestTalk(const IblisQuestEvent *pEvent);
+bool HealerMushroomTalk(const IblisQuestEvent *pEvent);
+void TomeOwed(const IblisQuestEvent *pEvent);
+void MushPatch(const IblisQuestEvent *pEvent);
+void BrainDrop(const IblisQuestEvent *pEvent);
 extern "C" __declspec(dllexport) int DarkeningQuestVar1(unsigned int nPlayerId, int nDifficulty, int nQuest);   /* below */
 
 /* Diablo's quest log (Iblis-Engine 0139): the player's lines, as StartQuestlog lists the quests: each shows while it is
@@ -219,6 +225,7 @@ const LogLine kLog[] = {
 	{ Q_DIABLO, "darkening:ui:quests.global.5", "darkening:text:25", "darkening:storyt38", 5 },    /* TEXT_VILE3 */
 	{ Q_BETRAYER, "darkening:ui:quests.global.15", "darkening:text:23", "darkening:storyt36", 3 }, /* TEXT_VILE1 */
 	{ Q_FARMER, "darkening:ui:quests.global.17", "darkening:text:277", "darkening:farmer1", 3 },   /* TEXT_FARMER1 */
+	{ Q_MUSHROOM, "darkening:ui:quests.global.1", "darkening:text:128", "darkening:witch22", 5 },   /* _qmsg: MushroomMsg */
 	{ Q_LTBANNER, "darkening:ui:quests.global.7", "darkening:text:12", "darkening:tavown24", 5 },   /* TEXT_BANNER2 */
 	{ Q_GRAVE, "darkening:ui:quests.global.16", "darkening:text:274", "darkening:bmaid27", 5 },   /* TEXT_GRAVE8 */
 	{ Q_DEFILER, "darkening:ui:quests.global.20", "darkening:text:286", "darkening:defiler6", 5 },   /* 286 */
@@ -262,6 +269,16 @@ void SendLog(const QuestState &tState)
 			    : l.nQuest == Q_BLOOD ? ClassBookText(gszLogClass, 236, 244, 240, 260)
 			    : l.nQuest == Q_WARLORD ? ClassBookText(gszLogClass, 238, 246, 242, 262) : ClassBookText(gszLogClass, 235, 243, 239, 259);
 			char szKey[32];
+			snprintf(szKey, sizeof(szKey), "darkening:text:%d", nText);
+			const char *szSound;
+			int nSpeed;
+			TextSoundOf(nText, &szSound, &nSpeed);
+			gpEngine->QuestLogSet(l.szName, l.nQuest, q.nActive == QUEST_ACTIVE && q.bLog, szKey, szSound, nSpeed);
+			continue;
+		}
+		if (l.nQuest == Q_MUSHROOM) {   /* its _qmsg as the quest has moved on */
+			char szKey[32];
+			const int nText = MushroomMsg(q);
 			snprintf(szKey, sizeof(szKey), "darkening:text:%d", nText);
 			const char *szSound;
 			int nSpeed;
@@ -411,7 +428,8 @@ const QuestTalk kQuestTalk[] = { { "darkening:q_rock", Q_ROCK, "darkening:ui:que
 	{ "darkening:q_butcher", Q_BUTCHER, "darkening:ui:quests.global.6" },
 	{ "darkening:q_betrayer", Q_BETRAYER, "darkening:ui:quests.global.15" },
 	{ "darkening:q_grave", Q_GRAVE, "darkening:ui:quests.global.16" },
-	{ "darkening:q_ltbanner", Q_LTBANNER, "darkening:ui:quests.global.7" } };
+	{ "darkening:q_ltbanner", Q_LTBANNER, "darkening:ui:quests.global.7" },
+	{ "darkening:q_mushroom", Q_MUSHROOM, "darkening:ui:quests.global.1" } };
 int QuestTalkText(const char *szType, const char *szQuest)
 {
 	unsigned int nSize = 0;
@@ -521,7 +539,11 @@ void ShowTalk(Talk &t, const QuestState &tState)
 	const char *aszNames[8];
 	for (const QuestTalk &qt : kQuestTalk) {
 		const Quest &q = tState.aQuests[qt.nQuest];
-		const int nText = QuestTalkText(st.szType, qt.szQuest);
+		int nText = QuestTalkText(st.szType, qt.szQuest);
+		if (qt.nQuest == Q_MUSHROOM && !strcmp(st.szType, "TOWN_HEALER") && q.nVar1 >= 5 && q.nVar1 < 7)
+			nText = 123;   /* Qtalklist[TOWN_HEALER][Q_MUSHROOM] = TEXT_MUSH3 once Adria has the mushroom */
+		if (qt.nQuest == Q_MUSHROOM && !strcmp(st.szType, "TOWN_WITCH") && q.nVar1 >= 5)
+			nText = -1;    /* Qtalklist[TOWN_WITCH][Q_MUSHROOM] = -1 */
 		if (q.nActive == QUEST_ACTIVE && q.bLog && nText >= 0 && nQuests < 8) {
 			aTexts[nQuests] = nText;
 			aszNames[nQuests++] = qt.szName;
@@ -628,11 +650,13 @@ bool TownerQuestTalk(const IblisQuestEvent *pEvent, const Store &st)
 	if (!strcmp(st.szType, "TOWN_SMITH"))
 		return SmithQuestTalk(pEvent);
 	if (!strcmp(st.szType, "TOWN_HEALER"))
-		return HealerQuestTalk(pEvent);
+		return HealerQuestTalk(pEvent) || HealerMushroomTalk(pEvent);
 	if (!strcmp(st.szType, "TOWN_TAVERN"))
 		return TavernQuestTalk(pEvent);
 	if (!strcmp(st.szType, "TOWN_BMAID"))
 		return BarmaidQuestTalk(pEvent);
+	if (!strcmp(st.szType, "TOWN_WITCH"))
+		return WitchQuestTalk(pEvent);
 	if (strcmp(st.szType, "TOWN_STORY"))
 		return false;
 	QuestState tState;
@@ -851,6 +875,198 @@ bool TavernQuestTalk(const IblisQuestEvent *pEvent)
 	    pEvent->szPlayerName, q.nActive, q.nVar1, q.nVar2, q.bLog, qb.nActive, qb.nVar1, qb.nVar2, qb.bLog);
 	gpEngine->Log(szLine);
 	return true;
+}
+
+/* The Black Mushroom (quests.cpp, towners.cpp, objects.cpp, inv.cpp, items.cpp; single player). Its var1 is Diablo's
+ * QS_ state: 1 the tome laid, 2 given to Adria, 3 the mushroom out of its patch, 4 picked up, 5 given to Adria, 6 the
+ * brain dropped, 7 given to Pepin. Diablo keeps the quest's _qmsg (TEXT_MUSH8, then TEXT_MUSH9 or TEXT_MUSH10) and
+ * puts TEXT_MUSH11 in its var2 once Adria has said it; here var2's bit 1 is "TEXT_MUSH9 said" and bit 2 "TEXT_MUSH11
+ * said", and the _qmsg is worked out from them and var1 (MushroomMsg).
+ * - the Fungal Tome (ResyncQuests): coming into dungeon level 9 with the quest not begun and var1 0, var1 1 and the tome
+ *   in a free 5 x 5 place (SpawnQuestItem(IDI_FUNGALTM, 0, 0, 5, 1)); here, as the Golden Elixir, the place is drawn
+ *   from the game's seed and the tome made once an event of the player's happens near it, once a game, while he has
+ *   none and the quest isn't begun.
+ * - Adria (TalkToTowner, TOWN_WITCH): the tome carried and the quest not begun, she takes it: active, in the log, var1 2,
+ *   TEXT_MUSH8. Active, var1 2 to 4: the mushroom carried, she takes it (var1 5, _qmsg TEXT_MUSH10, TEXT_MUSH10); else,
+ *   once, TEXT_MUSH9. Active and later: the Spectral Elixir carried, TEXT_MUSH12 and the quest done; else the brain
+ *   carried, once, TEXT_MUSH11. A text keeps her store shut (qtextflag).
+ * - the mushroom patch (OperateMushPatch): shut, with the player's line 13, until the quest is active with var1 2 or
+ *   more; then it opens once and the Black Mushroom lies beside it (darkening_native.cpp), var1 3 (here at var1 2 only:
+ *   the patch is in every game's level 9, where Diablo adds it only while the quest isn't begun).
+ * - the mushroom picked up (CheckQuestItem) at var1 3: the player's line 95, var1 4.
+ * - the brain (SpawnItem): with the quest active and var1 5, the next monster that isn't unique to die drops the Brain,
+ *   var1 6. Difference: here the brain is made beside the monster's own drop, where Diablo makes it in its place.
+ * - Pepin (TalkToTowner, TOWN_HEALER): active, _qmsg TEXT_MUSH10 and the brain carried: he takes it, the Spectral Elixir
+ *   lies below him (SpawnQuestItem(IDI_SPECELIX, _tx, _ty + 1)), TEXT_MUSH4, var1 7.
+ * - the townsfolk's "Talk to" lines (Qtalklist): Pepin's TEXT_MUSH3 from var1 5 until 7 and Adria's none from var1 5,
+ *   as Diablo changes them when she takes the mushroom and he the brain.
+ * - reading the tome (UseInvItem): IS_IBOOK and the player's line 29; the mushroom: line 95.
+ * Not done: the Spectral Elixir usable only once Adria has seen it (Diablo's iUsable, which also lasts into the next
+ * game); here it is as its row is. */
+int MushroomMsg(const Quest &q)
+{
+	return q.nVar1 >= 5 ? 130 : (q.nVar2 & 1) ? 129 : 128;   /* TEXT_MUSH10, TEXT_MUSH9, TEXT_MUSH8 */
+}
+
+static std::set<unsigned long long> gTomesMade;   /* player id and game seed */
+void TomeOwed(const IblisQuestEvent *pEvent)
+{
+	if (DarkeningDungeonLevelOf(pEvent->nLevelId) != 9 || !pEvent->nPlayerId)
+		return;
+	const unsigned int nSeed = pEvent->nSize >= (int)(offsetof(IblisQuestEvent, nGameSeed) + sizeof(int)) ? pEvent->nGameSeed : 0;
+	const unsigned long long nKey = ((unsigned long long)pEvent->nPlayerId << 32) | nSeed;
+	if (gTomesMade.count(nKey))
+		return;
+	QuestState tState;
+	if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+		return;
+	Quest &q = tState.aQuests[Q_MUSHROOM];
+	if (q.nActive != QUEST_INIT || q.nVar1 > 1)
+		return;
+	if (q.nVar1 == 0) {
+		q.nVar1 = 1;
+		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+	}
+	const char *szTome = DarkeningItemCode(IDI_FUNGALTM);
+	if (!szTome || QuestHasItem(szTome)) {
+		gTomesMade.insert(nKey);
+		return;
+	}
+	int nX, nY;
+	if (!DarkeningQuestItemSpot(pEvent->nLevelId, nSeed ^ 0x9E3779B9u, pEvent->nDifficulty, 5, &nX, &nY))
+		return;
+	IblisMonsterDrop tDrop = {};
+	tDrop.nSize = sizeof(tDrop);
+	tDrop.nDifficulty = pEvent->nDifficulty;
+	tDrop.szItem = szTome;
+	tDrop.nItemLevel = 9;
+	if (!gpEngine->QuestDrop(&tDrop, nX, nY)) {
+		if (pEvent->nEvent == IBLIS_QUEST_ENTER) {
+			char szWait[96];
+			snprintf(szWait, sizeof(szWait), "quests: the Fungal Tome waits at %d,%d", nX, nY);
+			gpEngine->Log(szWait);
+		}
+		return;
+	}
+	gTomesMade.insert(nKey);
+	char szLine[96];
+	snprintf(szLine, sizeof(szLine), "quests: the Fungal Tome made at %d,%d", nX, nY);
+	gpEngine->Log(szLine);
+}
+
+bool WitchQuestTalk(const IblisQuestEvent *pEvent)
+{
+	QuestState tState;
+	if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+		return false;
+	Quest &q = tState.aQuests[Q_MUSHROOM];
+	int nText = -1;
+	const char *szTome = DarkeningItemCode(IDI_FUNGALTM), *szMushroom = DarkeningItemCode(IDI_MUSHROOM);
+	if (q.nActive == QUEST_INIT && QuestHasItem(szTome)) {
+		gpEngine->QuestPlayerItem(szTome, 1);   /* RemoveInvItem */
+		q.nActive = QUEST_ACTIVE;
+		q.bLog = 1;
+		q.nVar1 = 2;
+		nText = 128;   /* TEXT_MUSH8 */
+	} else if (q.nActive == QUEST_ACTIVE && q.nVar1 >= 2 && q.nVar1 <= 4) {
+		if (QuestHasItem(szMushroom)) {
+			gpEngine->QuestPlayerItem(szMushroom, 1);
+			q.nVar1 = 5;
+			nText = 130;   /* TEXT_MUSH10 */
+		} else if (MushroomMsg(q) != 129) {
+			q.nVar2 |= 1;
+			nText = 129;   /* TEXT_MUSH9 */
+		}
+	} else if (q.nActive == QUEST_ACTIVE) {
+		if (QuestHasItem(DarkeningItemCode(IDI_SPECELIX))) {
+			nText = 132;   /* TEXT_MUSH12 */
+			q.nActive = QUEST_DONE;
+		} else if (QuestHasItem(DarkeningItemCode(IDI_BRAIN)) && !(q.nVar2 & 2)) {
+			q.nVar2 |= 2;
+			nText = 131;   /* TEXT_MUSH11 */
+		}
+	}
+	if (nText < 0)
+		return false;
+	TextMessage(nText);
+	WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+	SendLog(tState);
+	char szLine[160];
+	snprintf(szLine, sizeof(szLine), "quests: %s talks to Adria: text %d; the Black Mushroom now %d, var1 %d, var2 %d", pEvent->szPlayerName, nText,
+	    q.nActive, q.nVar1, q.nVar2);
+	gpEngine->Log(szLine);
+	return true;
+}
+
+bool HealerMushroomTalk(const IblisQuestEvent *pEvent)
+{
+	QuestState tState;
+	if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+		return false;
+	Quest &q = tState.aQuests[Q_MUSHROOM];
+	const char *szBrain = DarkeningItemCode(IDI_BRAIN);
+	if (q.nActive != QUEST_ACTIVE || MushroomMsg(q) != 130 || !QuestHasItem(szBrain))
+		return false;
+	gpEngine->QuestPlayerItem(szBrain, 1);   /* RemoveInvItem */
+	IblisMonsterDrop tDrop = {};
+	tDrop.nSize = sizeof(tDrop);
+	tDrop.nDifficulty = pEvent->nDifficulty;
+	tDrop.szItem = DarkeningItemCode(IDI_SPECELIX);
+	tDrop.nItemLevel = 1;
+	const int nX = (pEvent->nX - pEvent->nOriginX) >> 1, nY = (pEvent->nY - pEvent->nOriginY) >> 1;
+	if (!tDrop.szItem || !gpEngine->QuestDrop(&tDrop, nX, nY + 1))
+		gpEngine->Log("quests: the Spectral Elixir could not be made");
+	TextMessage(124);   /* TEXT_MUSH4 */
+	q.nVar1 = 7;
+	WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+	SendLog(tState);
+	gpEngine->Log("quests: Pepin takes the Brain: the Spectral Elixir, TEXT_MUSH4, the Black Mushroom var1 7");
+	return true;
+}
+
+/* the mushroom patch's quest side (the object event before darkening_native.cpp's): line 13 while shut, var1 3 as it opens */
+void MushPatch(const IblisQuestEvent *pEvent)
+{
+	QuestState tState;
+	if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+		return;
+	Quest &q = tState.aQuests[Q_MUSHROOM];
+	if (q.nActive != QUEST_ACTIVE || q.nVar1 < 2) {
+		gpEngine->QuestSound(ClassSound(pEvent->szPlayerClass, 13));
+		return;
+	}
+	if (q.nVar1 == 2) {
+		q.nVar1 = 3;
+		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+		gpEngine->Log("quests: the mushroom patch opens: the Black Mushroom var1 3");
+	}
+}
+
+/* SpawnItem's brain: the first monster that isn't unique to die by the player's hand once Adria has the mushroom */
+void BrainDrop(const IblisQuestEvent *pEvent)
+{
+	if (!pEvent->nPlayerId || pEvent->bUnique)
+		return;
+	QuestState tState;
+	if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+		return;
+	Quest &q = tState.aQuests[Q_MUSHROOM];
+	if (q.nActive != QUEST_ACTIVE || q.nVar1 != 5)
+		return;
+	IblisMonsterDrop tDrop = {};
+	tDrop.nSize = sizeof(tDrop);
+	tDrop.nDifficulty = pEvent->nDifficulty;
+	tDrop.szItem = DarkeningItemCode(IDI_BRAIN);
+	const int nDlvl = DarkeningDungeonLevelOf(pEvent->nLevelId);
+	tDrop.nItemLevel = nDlvl > 0 ? nDlvl : 1;
+	const int nX = (pEvent->nX - pEvent->nOriginX) >> 1, nY = (pEvent->nY - pEvent->nOriginY) >> 1;
+	if (!tDrop.szItem || !gpEngine->QuestDrop(&tDrop, nX, nY))
+		return;
+	q.nVar1 = 6;
+	WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+	char szLine[120];
+	snprintf(szLine, sizeof(szLine), "quests: %s's kill drops the Brain at %d,%d: the Black Mushroom var1 6", pEvent->szPlayerName, nX, nY);
+	gpEngine->Log(szLine);
 }
 
 /* Ogden's Sign on dungeon level 4, as ResyncQuests has it each time the level is loaded: Banner1's pieces over Banner2's
@@ -1169,6 +1385,20 @@ void QuestPickup(const IblisQuestEvent *pEvent)
 	int nQuest, nLine;
 	if (!pEvent->szItem)
 		return;
+	const char *szMushroom = DarkeningItemCode(IDI_MUSHROOM);
+	if (szMushroom && !_stricmp(pEvent->szItem, szMushroom)) {   /* CheckQuestItem: IDI_MUSHROOM at var1 3, line 95, var1 4 */
+		QuestState tState;
+		if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+			return;
+		Quest &q = tState.aQuests[Q_MUSHROOM];
+		if (q.nActive == QUEST_ACTIVE && q.nVar1 == 3) {
+			gpEngine->QuestSound(ClassSound(pEvent->szPlayerClass, 95));
+			q.nVar1 = 4;
+			WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+			gpEngine->Log("quests: the Black Mushroom picked up: var1 4");
+		}
+		return;
+	}
 	const char *szMap = DarkeningItemCode(IDI_MAPOFDOOM);
 	if (szMap && !_stricmp(pEvent->szItem, szMap)) {   /* InvGetItem: IDI_MAPOFDOOM, Grave Matters active, out of the log, PS_WARR79 */
 		QuestState tState;
@@ -1599,6 +1829,7 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		}
 		TownWarps(pEvent);
 		ElixirOwed(pEvent);
+		TomeOwed(pEvent);
 		if (DarkeningDungeonLevelOf(pEvent->nLevelId) == 4 && pEvent->nLevelId == gpEngine->LevelIdByName("Darkening - Cathedral 4")) {
 			QuestState tBanner;   /* ResyncQuests: Ogden's Sign's pieces as far as its var1 */
 			if (ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tBanner))
@@ -1617,6 +1848,21 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		BlindAmuletOwed(pEvent);   /* the Optic Amulet, once its square is in reach */
 		ValorItemsOwed(pEvent);    /* the blood stones and Arkaine's Valor */
 		ElixirOwed(pEvent);        /* the Golden Elixir */
+		TomeOwed(pEvent);          /* the Fungal Tome */
+	}
+	if (pEvent->nEvent == IBLIS_QUEST_KILL)
+		BrainDrop(pEvent);
+	if (pEvent->nEvent == IBLIS_QUEST_USE && pEvent->nPlayerId && pEvent->szItem) {   /* UseInvItem's lines */
+		const char *szTome = DarkeningItemCode(IDI_FUNGALTM), *szMushroom = DarkeningItemCode(IDI_MUSHROOM);
+		if (szTome && !_stricmp(pEvent->szItem, szTome)) {
+			gpEngine->QuestSound("darkening:invbook");   /* IS_IBOOK */
+			gpEngine->QuestSound(ClassSound(pEvent->szPlayerClass, 29));
+			return;
+		}
+		if (szMushroom && !_stricmp(pEvent->szItem, szMushroom)) {
+			gpEngine->QuestSound(ClassSound(pEvent->szPlayerClass, 95));
+			return;
+		}
 	}
 	if (pEvent->nEvent == IBLIS_QUEST_OBJECT && pEvent->nPlayerId && pEvent->szObject && strstr(pEvent->szObject, "book2r")
 	    && DarkeningDungeonLevelOf(pEvent->nLevelId) == 6) {
@@ -1626,6 +1872,10 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 	if (pEvent->nEvent == IBLIS_QUEST_OBJECT && pEvent->nPlayerId && pEvent->szObject && strstr(pEvent->szObject, "book2l")
 	    && DarkeningDungeonLevelOf(pEvent->nLevelId) == 6) {
 		BoneBook(pEvent, true);
+		return;
+	}
+	if (pEvent->nEvent == IBLIS_QUEST_OBJECT && pEvent->nPlayerId && pEvent->szObject && strstr(pEvent->szObject, "mushpatch")) {
+		MushPatch(pEvent);
 		return;
 	}
 	if (pEvent->nEvent == IBLIS_QUEST_OBJECT && pEvent->nPlayerId && pEvent->szObject && strstr(pEvent->szObject, "signchest")) {

@@ -3106,6 +3106,14 @@ static int UseObject(const IblisObjectOperate *pOperate)
 		SetOffTraps(*pLevel, *pUsed, DungeonLevel(nLevel));
 		return 1;
 	}
+	if (o._otype == OBJ_MUSHPATCH && DarkeningQuestVar1(pOperate->nUserId, pOperate->nDifficulty, Q_MUSHROOM) != 3) {
+		/* OperateMushPatch: shut until Adria has the Fungal Tome (darkening_quests.cpp sets var1 3 in the object event
+		 * before this, and plays the player's line 13 while shut) */
+		gpEngine->ObjectSetMode(0, 1);
+		snprintf(szLine, sizeof(szLine), "%s at %d,%d: shut (the Black Mushroom var1 not 3)", pOperate->szObject, o._ox, o._oy);
+		gpEngine->Log(szLine);
+		return 1;
+	}
 	if (o._otype == OBJ_SIGNCHEST && DarkeningQuestVar1(pOperate->nUserId, pOperate->nDifficulty, Q_LTBANNER) != 2) {
 		/* OperateInnSignChest: shut until Snotspill has spoken (Ogden's Sign var1 2); the player's line 24 is
 		 * darkening_quests.cpp's (the object event before this) */
@@ -3161,6 +3169,17 @@ static int UseObject(const IblisObjectOperate *pOperate)
 				ObjectUseful(nDlvl);
 		}
 		break;
+	case OBJ_MUSHPATCH: {   /* OperateMushPatch, var1 3: opened, the Black Mushroom beside it (SpawnQuestItem(IDI_MUSHROOM)) */
+		PlaySfxLoc(IS_CHEST, o._ox, o._oy);
+		IblisMonsterDrop tDrop = {};
+		tDrop.nSize = sizeof(tDrop);
+		tDrop.nDifficulty = pOperate->nDifficulty;
+		tDrop.szItem = ItemCode(IDI_MUSHROOM);
+		tDrop.nItemLevel = nDlvl;
+		if (!tDrop.szItem || !gpEngine->ObjectDrop(&tDrop))
+			gpEngine->Log("  the Black Mushroom could not be made");
+		break;
+	}
 	case OBJ_SIGNCHEST: {   /* OperateInnSignChest, var1 2: opened, the Tavern Sign beside it (SpawnQuestItem(IDI_BANNER)) */
 		PlaySfxLoc(IS_CHEST, o._ox, o._oy);
 		IblisMonsterDrop tDrop = {};
