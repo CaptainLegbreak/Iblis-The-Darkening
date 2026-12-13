@@ -158,8 +158,8 @@ commit per patch or two): 0336 QuestItemRemove, 0337 a drop's killer, 0338 the s
 QuestMonsterStat, 0340 item.use's player, 0341 quest drops kept for later, 0342 QuestMonsterRemove, 0343
 QuestSoundLater, 0344 QuestItemKeep and QuestItemLay, 0345 QuestMissile, 0346 QuestPicture, 0347 QuestObjectAdd, 0348
 Diablo's spell list. Checked on 2026-12-13: the engine builds; all 15 replay cases identical with 0336 to 0348; the
-patches re-applied (tools/x64_apply.py) reproduce the tree; each has its row in the engine's docs/DIFFERENCES.md. Not
-checked: the Linux build since 0336; anything in a game. Before the PRs: check origin/main's next free patch number
+patches re-applied (tools/x64_apply.py) reproduce the tree; each has its row in the engine's docs/DIFFERENCES.md; the
+Linux build links. Not checked: anything in a game. Before the PRs: check origin/main's next free patch number
 (0335 was the last on 2026-12-13).
 
 The test pass needs the art pack on the container (the PC's Cowork disk was full on 2026-12-13) or a session on the
