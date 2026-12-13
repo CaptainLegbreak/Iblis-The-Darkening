@@ -965,6 +965,20 @@ static void DarkeningInitItems()
 			FloorItems().push_back({ random_(12, 2) != 0 ? IDI_HEAL : IDI_MANA, x, y });
 		}
 	}
+#ifdef HELLFIRE
+	if (currlevel >= 21 && currlevel <= 23) {   /* SpawnNote: a torn note of Na-Krul's on each of the Crypt's first three */
+		int x = random_(12, 80) + 16;
+		int y = random_(12, 80) + 16;
+		while (!FloorItemPlace(x, y)) {
+			x = random_(12, 80) + 16;
+			y = random_(12, 80) + 16;
+		}
+		const int id = currlevel == 22 ? IDI_NOTE2 : currlevel == 23 ? IDI_NOTE3 : IDI_NOTE1;
+		dItem[x][y] = (char)(FloorItems().size() + 1);
+		random_(20, 1);   /* GetItemAttrs */
+		FloorItems().push_back({ id, x, y });
+	}
+#endif
 }
 
 /* a level's monsters and objects as Diablo's LoadGameLevel makes them, single player (throws Fatal) */
@@ -2125,6 +2139,64 @@ extern "C" __declspec(dllexport) int DarkeningTypeItemFor(IblisMonsterDrop *pDro
 	return SetupDrop(pDrop, idx, 2 * curlv, 1, bOnlyGood, nDlvl);
 }
 
+/* SpawnLoot's Na-Krul (Hellfire monster.cpp): CreateMagicWeapon's great sword, war staff and long war bow, magic or
+ * unique (SetupAllItems with onlygood) of twice the Crypt's item level (items_get_currlevel on level 24: 17), and
+ * CreateSpellBook's book of Apocalypse (its level sBookLvl + 1, as a Darkening book its spell's suffix). Hellfire draws
+ * the weapon's base by its type and rolls until the picture is the one asked for; here the base is the one with that
+ * picture. Returns how many were made (up to nMax). */
+extern "C" __declspec(dllexport) int DarkeningNakrulLoot(IblisMonsterDrop *aDrops, int nMax, unsigned int nSeed, int nDifficulty)
+{
+#ifdef HELLFIRE
+	static const int kWeapons[3][2] = { { ITYPE_SWORD, ICURS_GREAT_SWORD }, { ITYPE_STAFF, ICURS_WAR_STAFF }, { ITYPE_BOW, ICURS_LONG_WAR_BOW } };
+	const int curlv = 17;
+	gbMaxPlayers = 1;
+	int n = 0;
+	for (int k = 0; k < 3 && n < nMax; k++) {
+		int idx = -1;
+		for (int i = 0; AllItemsList[i].iLoc != ILOC_INVALID; i++)
+			if (AllItemsList[i].itype == kWeapons[k][0] && AllItemsList[i].iCurs == kWeapons[k][1]) {
+				idx = i;
+				break;
+			}
+		if (idx < 0)
+			continue;
+		IblisMonsterDrop &d = aDrops[n];
+		memset(&d, 0, sizeof(d));
+		d.nSize = sizeof(d);
+		d.nDifficulty = nDifficulty;
+		SetRndSeed((int)(nSeed + 7919u * (unsigned)(k + 1)));
+		SetRndSeed(GetRndSeed());
+		if (SetupDrop(&d, idx, 2 * curlv, 1, TRUE, 24) && d.szItem)
+			n++;
+	}
+	const int lvl = spelldata[SPL_APOCA].sBookLvl + 1;
+	if (n < nMax && lvl >= 1) {
+		int idx = -1;
+		for (int i = 0; AllItemsList[i].iLoc != ILOC_INVALID; i++)
+			if (AllItemsList[i].iMiscId == IMISC_BOOK && AllItemsList[i].iRnd != IDROP_NEVER && 2 * lvl >= AllItemsList[i].iMinMLvl && ItemCode(i))
+				idx = i;
+		if (idx >= 0) {
+			IblisMonsterDrop &d = aDrops[n];
+			memset(&d, 0, sizeof(d));
+			d.nSize = sizeof(d);
+			d.nDifficulty = nDifficulty;
+			d.szItem = ItemCode(idx);
+			d.nItemLevel = 2 * lvl;
+			d.szSuffix = DarkeningAffixByName(FALSE, "darkening:book:Apocalypse");
+			d.nQuality = d.szSuffix ? IBLIS_QUALITY_MAGIC : IBLIS_QUALITY_NORMAL;
+			n++;
+		}
+	}
+	return n;
+#else
+	(void)aDrops;
+	(void)nMax;
+	(void)nSeed;
+	(void)nDifficulty;
+	return 0;
+#endif
+}
+
 /* CreateRndUseful: SetupAllUseful from a drawn seed */
 static void ObjectUseful(int nDlvl)
 {
@@ -2975,6 +3047,47 @@ static void SetOffTraps(UsedLevel &tLevel, UsedObject &tUsed, int nDlvl)
 	}
 }
 
+/* a Diablo object of a level of the game at a quest event's square (the object event's, before UseObject runs): its
+ * _oVar2 and _oVar8, for darkening_quests.cpp's story books (OperateStoryBook's text, Na-Krul's tomes); 1 when found.
+ * A "diablo:" level's from darkening_diablo.dll. */
+extern "C" __declspec(dllexport) int DarkeningObjectVars(int nLevelId, unsigned int nGameSeed, int nDifficulty, int nX, int nY, const char *szObject,
+    int *pnVar2, int *pnVar8)
+{
+	const auto itParam = gaLevelParams.find(nLevelId);
+	if (itParam == gaLevelParams.end() || !szObject)
+		return 0;
+	const char *szParam = itParam->second.c_str();
+	if (strncmp(szParam, "diablo:", 7) == 0) {
+#ifdef HELLFIRE
+		typedef int (*VarsFn)(int, unsigned int, int, int, int, const char *, int *, int *);
+		HMODULE hDiablo = GetModuleHandleA("darkening_diablo.dll");
+		VarsFn pfn = hDiablo ? (VarsFn)GetProcAddress(hDiablo, "DarkeningObjectVars") : NULL;
+		return pfn ? pfn(nLevelId, nGameSeed, nDifficulty, nX, nY, szObject, pnVar2, pnVar8) : 0;
+#else
+		szParam += 7;
+#endif
+	}
+	const int nLevel = ParamLevel(szParam);
+	if ((nLevel < 1 || nLevel > 24) && !IsSetLevel(nLevel))
+		return 0;
+	UsedLevel *pLevel = ObjectsOf(nLevelId, nLevel, nGameSeed, nDifficulty);
+	if (!pLevel)
+		return 0;
+	const UsedObject *pFound = NULL;
+	for (const UsedObject &t : pLevel->aObjects) {
+		const int ot = t.tObject._otype;
+		const char *szRow = ot >= 0 && ot < (int)(sizeof(kObjectRow) / sizeof(kObjectRow[0])) ? kObjectRow[ot] : NULL;
+		if (szRow && IsRowOf(szRow + 7, szObject) && abs(t.tObject._ox - nX) <= 1 && abs(t.tObject._oy - nY) <= 1
+		    && (!pFound || abs(t.tObject._ox - nX) + abs(t.tObject._oy - nY) < abs(pFound->tObject._ox - nX) + abs(pFound->tObject._oy - nY)))
+			pFound = &t;
+	}
+	if (!pFound)
+		return 0;
+	*pnVar2 = pFound->tObject._oVar2;
+	*pnVar8 = pFound->tObject._oVar8;
+	return 1;
+}
+
 static int UseObject(const IblisObjectOperate *pOperate)
 {
 	const auto itParam = gaLevelParams.find(pOperate->nLevelId);
@@ -3104,6 +3217,15 @@ static int UseObject(const IblisObjectOperate *pOperate)
 		    o._oVar8, nChanged, nFirstX, nFirstY);
 		gpEngine->Log(szLine);
 		SetOffTraps(*pLevel, *pUsed, DungeonLevel(nLevel));
+		return 1;
+	}
+	if (o._otype == OBJ_STORYBOOK) {
+		/* OperateStoryBook: read as often as the player likes; its text (_oVar2) and Na-Krul's tomes are darkening_quests.cpp's
+		 * (the object event before this). Diablo also shows the book's open frame (_oAnimFrame = _oVar4): not here. */
+		PlaySfxLoc(IS_ISCROL, o._ox, o._oy);
+		gpEngine->ObjectSetMode(0, 1);
+		snprintf(szLine, sizeof(szLine), "%s at %d,%d: read (text %d, tome %d)", pOperate->szObject, o._ox, o._oy, o._oVar2, o._oVar8);
+		gpEngine->Log(szLine);
 		return 1;
 	}
 	if (o._otype == OBJ_MUSHPATCH && DarkeningQuestVar1(pOperate->nUserId, pOperate->nDifficulty, Q_MUSHROOM) != 3) {
@@ -3655,6 +3777,8 @@ extern "C" __declspec(dllexport) int DarkeningSetPiece(int nLevelId, unsigned in
  *   to setpc_x + setpc_w + 1, setpc_y + setpc_h + 1: InitQuests sets var1 1, so from the start); 2 that and Snotspill's
  *   half (setpc_x, setpc_y to setpc_x + setpc_w / 2 + 2, setpc_y + setpc_h / 2 - 2); 3 the whole piece (to
  *   setpc_x + setpc_w + 1, setpc_y + setpc_h + 1).
+ * - Q_NAKRUL (21), on dungeon level 24 (Hellfire's): his door opens (OperateNakrulLever: pieces 298, 301, 300 and 299
+ *   at UberRow, UberCol and the squares beside it).
  * Not done: the doors and objects ObjChangeMap's AddL1Objs adds in the opened part, and DRLG_MRectTrans's see-through
  * region (TransVal 9). A "diablo:" level's from darkening_diablo.dll. Returns the count, -1 when not the Darkening's. */
 extern "C" __declspec(dllexport) int DarkeningQuestMapChange(int nLevelId, unsigned int nGameSeed, int nDifficulty, int nQuest, int nStage,
@@ -3675,7 +3799,7 @@ extern "C" __declspec(dllexport) int DarkeningQuestMapChange(int nLevelId, unsig
 #endif
 	}
 	const int nLevel = ParamLevel(szParam);
-	if (nQuest != Q_LTBANNER || nLevel != 4 || nStage < 1)
+	if (!((nQuest == Q_LTBANNER && nLevel == 4 && nStage >= 1) || (nQuest == 21 /* Q_NAKRUL */ && nLevel == 24)))
 		return 0;
 	gtAi.nLevelId = -1;   /* Diablo's squares are this level's now: the AI's level is made again when next needed */
 	try {
@@ -3688,15 +3812,29 @@ extern "C" __declspec(dllexport) int DarkeningQuestMapChange(int nLevelId, unsig
 	} catch (const Fatal &) {
 		return 0;
 	}
-	if (!pMegaTiles || setpc_w <= 0)
+	if (!pMegaTiles)
 		return 0;
 	static int aWas[MAXDUNX][MAXDUNY];
 	memcpy(aWas, dPiece, sizeof(aWas));
-	ObjChangeMapResync(setpc_x + setpc_w - 2, setpc_y + setpc_h - 2, setpc_x + setpc_w + 1, setpc_y + setpc_h + 1);
-	if (nStage == 2)
-		ObjChangeMapResync(setpc_x, setpc_y, (setpc_w >> 1) + setpc_x + 2, (setpc_h >> 1) + setpc_y - 2);
-	if (nStage >= 3)
-		ObjChangeMapResync(setpc_x, setpc_y, setpc_x + setpc_w + 1, setpc_y + setpc_h + 1);
+	if (nQuest == Q_LTBANNER) {
+		if (setpc_w <= 0)
+			return 0;
+		ObjChangeMapResync(setpc_x + setpc_w - 2, setpc_y + setpc_h - 2, setpc_x + setpc_w + 1, setpc_y + setpc_h + 1);
+		if (nStage == 2)
+			ObjChangeMapResync(setpc_x, setpc_y, (setpc_w >> 1) + setpc_x + 2, (setpc_h >> 1) + setpc_y - 2);
+		if (nStage >= 3)
+			ObjChangeMapResync(setpc_x, setpc_y, setpc_x + setpc_w + 1, setpc_y + setpc_h + 1);
+	}
+#ifdef HELLFIRE
+	if (nQuest == Q_NAKRUL) {   /* OperateNakrulLever, SyncNakrulRoom: Na-Krul's door on level 24 opens */
+		if (UberRow <= 0 || UberCol < 2)
+			return 0;
+		dPiece[UberRow][UberCol] = 298;
+		dPiece[UberRow][UberCol - 1] = 301;
+		dPiece[UberRow][UberCol - 2] = 300;
+		dPiece[UberRow][UberCol + 1] = 299;
+	}
+#endif
 	char szName[64];
 	DWORD nSol = 0;
 	BYTE *pSol = LoadFileInMem(TilesetFile(nLevel, "SOL", szName, sizeof(szName)), &nSol);

@@ -52,7 +52,7 @@ struct Quest {
 	unsigned char bLog;      /* _qlog: in the quest log */
 	unsigned char nVar2;     /* _qvar2 (0 in states written before 2026-12-11, as Diablo starts it) */
 };
-enum { Q_ROCK = 0, Q_MUSHROOM = 1, Q_GARBUD = 2, Q_LTBANNER = 7, Q_ZHAR = 3, Q_VEIL = 4, Q_WARLORD = 11, Q_BLIND = 8, Q_BLOOD = 9, Q_ANVIL = 10, Q_SKELKING = 12, Q_PWATER = 13, Q_SCHAMB = 14, Q_DIABLO = 5, Q_BUTCHER = 6, Q_BETRAYER = 15, Q_GRAVE = 16, Q_FARMER = 17, Q_DEFILER = 20, Q_JERSEY = 23 };   /* Diablo's quest ids (Devilution enums.h quest_id) */
+enum { Q_ROCK = 0, Q_MUSHROOM = 1, Q_GARBUD = 2, Q_LTBANNER = 7, Q_ZHAR = 3, Q_VEIL = 4, Q_WARLORD = 11, Q_BLIND = 8, Q_BLOOD = 9, Q_ANVIL = 10, Q_SKELKING = 12, Q_PWATER = 13, Q_SCHAMB = 14, Q_DIABLO = 5, Q_BUTCHER = 6, Q_BETRAYER = 15, Q_GRAVE = 16, Q_FARMER = 17, Q_DEFILER = 20, Q_NAKRUL = 21, Q_JERSEY = 23 };   /* Diablo's quest ids (Devilution enums.h quest_id) */
 struct QuestState {
 	unsigned int nVersion;   /* 3 (2: no nVisited; 1: the town warps alone) */
 	unsigned int nTownWarps; /* Diablo's pTownWarps: 1 Catacombs, 2 Caves, 4 Hell */
@@ -63,7 +63,8 @@ void OpenPentagram(const IblisQuestEvent *pEvent, const QuestState &tState);
 extern "C" int DarkeningDungeonLevelOf(int nLevelId);   /* darkening_native.cpp */
 extern "C" const char *DarkeningItemCode(int nIndex);   /* darkening_native.cpp: Diablo's item index as the base code */
 enum { IDI_INFRARING = 8, IDI_ROCK = 9, IDI_OPTAMULET = 10, IDI_TRING = 11, IDI_GLDNELIX = 15, IDI_ANVIL = 16, IDI_BLDSTONE = 21, IDI_ARMOFVAL = 28,
-    IDI_BANNER = 12, IDI_MUSHROOM = 17, IDI_BRAIN = 18, IDI_FUNGALTM = 19, IDI_SPECELIX = 20, IDI_MAPOFDOOM = 22, IDI_RUNEBOMB = 39, IDI_AURIC = 41 };
+    IDI_BANNER = 12, IDI_MUSHROOM = 17, IDI_BRAIN = 18, IDI_FUNGALTM = 19, IDI_SPECELIX = 20, IDI_MAPOFDOOM = 22, IDI_RUNEBOMB = 39, IDI_AURIC = 41,
+    IDI_NOTE1 = 42, IDI_NOTE2 = 43, IDI_NOTE3 = 44, IDI_FULLNOTE = 45 };
 /* Hellfire's _qactive 10: Lester has given the Auric Amulet (towners.cpp TOWN_FARMER), past QUEST_DONE */
 enum { QUEST_FARMER_REWARDED = 10 };
 extern "C" int DarkeningMonsterTalk(int nLevelId, unsigned int nGameSeed, int nDifficulty, unsigned int nUnitId, const char *szClass, int nX,
@@ -76,6 +77,9 @@ extern "C" int DarkeningTypeItemFor(IblisMonsterDrop *pDrop, int nDlvl, unsigned
 extern "C" int DarkeningLevelMonsters(int nLevelId, unsigned int nGameSeed, int nDifficulty);   /* darkening_native.cpp */
 extern "C" int DarkeningQuestMapChange(int nLevelId, unsigned int nGameSeed, int nDifficulty, int nQuest, int nStage, int (*aSquares)[4],
     int nMax);   /* darkening_native.cpp */
+extern "C" int DarkeningObjectVars(int nLevelId, unsigned int nGameSeed, int nDifficulty, int nX, int nY, const char *szObject, int *pnVar2,
+    int *pnVar8);   /* darkening_native.cpp */
+extern "C" int DarkeningNakrulLoot(IblisMonsterDrop *aDrops, int nMax, unsigned int nSeed, int nDifficulty);   /* darkening_native.cpp */
 extern "C" int DarkeningSetPiece(int nLevelId, unsigned int nGameSeed, int nDifficulty, int *pnX, int *pnY);   /* darkening_native.cpp */   /* Diablo's _item_indexes (enums.h) */
 extern "C" void StoresSetupTown(const IblisQuestEvent *pEvent, int nDeepest);   /* darkening_stores.cpp */
 extern "C" bool StoresBoyHasItem(const IblisQuestEvent *pEvent);   // darkening_stores.cpp
@@ -197,6 +201,11 @@ bool HealerMushroomTalk(const IblisQuestEvent *pEvent);
 void TomeOwed(const IblisQuestEvent *pEvent);
 void MushPatch(const IblisQuestEvent *pEvent);
 void BrainDrop(const IblisQuestEvent *pEvent);
+void StoryBook(const IblisQuestEvent *pEvent);   /* Na-Krul, below */
+void NakrulLever(const IblisQuestEvent *pEvent);
+void NakrulKill(const IblisQuestEvent *pEvent);
+void NakrulRoom(const IblisQuestEvent *pEvent);
+bool TornNotes(const IblisQuestEvent *pEvent);
 extern "C" __declspec(dllexport) int DarkeningQuestVar1(unsigned int nPlayerId, int nDifficulty, int nQuest);   /* below */
 
 /* Diablo's quest log (Iblis-Engine 0139): the player's lines, as StartQuestlog lists the quests: each shows while it is
@@ -228,6 +237,7 @@ const LogLine kLog[] = {
 	{ Q_MUSHROOM, "darkening:ui:quests.global.1", "darkening:text:128", "darkening:witch22", 5 },   /* _qmsg: MushroomMsg */
 	{ Q_LTBANNER, "darkening:ui:quests.global.7", "darkening:text:12", "darkening:tavown24", 5 },   /* TEXT_BANNER2 */
 	{ Q_GRAVE, "darkening:ui:quests.global.16", "darkening:text:274", "darkening:bmaid27", 5 },   /* TEXT_GRAVE8 */
+	{ Q_NAKRUL, "darkening:ui:quests.global.21", "darkening:text:291", "darkening:nakrul1", 5 },   /* _qmsg: the book read (var2 + 256) */
 	{ Q_DEFILER, "darkening:ui:quests.global.20", "darkening:text:286", "darkening:defiler6", 5 },   /* 286 */
 };
 
@@ -276,9 +286,9 @@ void SendLog(const QuestState &tState)
 			gpEngine->QuestLogSet(l.szName, l.nQuest, q.nActive == QUEST_ACTIVE && q.bLog, szKey, szSound, nSpeed);
 			continue;
 		}
-		if (l.nQuest == Q_MUSHROOM) {   /* its _qmsg as the quest has moved on */
+		if (l.nQuest == Q_MUSHROOM || (l.nQuest == Q_NAKRUL && q.nVar2)) {   /* its _qmsg as the quest has moved on */
 			char szKey[32];
-			const int nText = MushroomMsg(q);
+			const int nText = l.nQuest == Q_MUSHROOM ? MushroomMsg(q) : q.nVar2 + 256;
 			snprintf(szKey, sizeof(szKey), "darkening:text:%d", nText);
 			const char *szSound;
 			int nSpeed;
@@ -1069,6 +1079,165 @@ void BrainDrop(const IblisQuestEvent *pEvent)
 	gpEngine->Log(szLine);
 }
 
+/* Na-Krul (Hellfire 1.01, single player) and the story books:
+ * - a story book (OperateStoryBook): its text (_oVar2) each read. On the Crypt's levels (21 and deeper) a book also makes
+ *   Na-Krul's quest active and in the log, its _qmsg the book's text (kept here as var2 + 256). On level 24 the three
+ *   tomes around his door (_oVar8 6, 7, 8; their text by the class, AddCryptObject) are a spell in order: 6, then 7,
+ *   then 8 (OperateNakrulBook's NaKrulTomeSequence, the game's; a wrong one starts it again). The third right one, with
+ *   the lever not pulled and the quest not done, says nothing and opens his door (CMD_NAKRUL: OperateNakrulLever), the
+ *   quest done, Na-Krul weakened (monster_some_crypt: his armour less 50, half his life, no magic resistance) and out
+ *   of the log. Not done: the weakening (his row stays as it is) and the death cry he gives then (PlayEffect 2).
+ * - the lever on level 24 (OperateLever): his door opens (darkening_native.cpp's lever, Devilution's OperateNakrulLever)
+ *   and the quest is done, no weakening; the tomes then do nothing more.
+ * - coming into level 24 with the quest done, the door is open (SyncNakrulRoom), from DarkeningQuestMapChange.
+ * - his death (SpawnLoot, MT_NAKRUL): out of the log; a magic great sword, war staff and long war bow and a book of
+ *   Apocalypse where he fell (DarkeningNakrulLoot). Difference: his own drop (darkening.drop) comes too; Hellfire makes
+ *   these in its place.
+ * - the torn notes (one each on levels 21 to 23, darkening_native.cpp's SpawnNote): picking up the third with the other
+ *   two carried makes them the Reconstructed Note (CheckQuestItem: the two taken, the note in their place, here put in
+ *   the inventory by QuestGiveItem) and the player's line 46; reading it (UseInvItem, IMISC_NOTE) shows text 322. */
+static int NakrulBookText(const char *szClass, int nTome)
+{
+	static const int kText[3][4] = { { 323, 332, 329, 326 }, { 324, 333, 330, 327 }, { 325, 334, 331, 328 } };   /* War, Rog, Sor, Monk */
+	if (nTome < 6 || nTome > 8)
+		return -1;
+	const int c = ClassBookText(szClass, 0, 1, 2, 3);
+	return kText[nTome - 6][c >= 0 && c <= 3 ? c : 0];
+}
+static std::map<unsigned long long, int> gNakrulSequence;   /* player id and game seed: NaKrulTomeSequence */
+static std::set<unsigned long long> gNakrulLever;           /* IsUberLeverActivated */
+static unsigned long long GameKey(const IblisQuestEvent *pEvent)
+{
+	const unsigned int nSeed = pEvent->nSize >= (int)(offsetof(IblisQuestEvent, nGameSeed) + sizeof(int)) ? pEvent->nGameSeed : 0;
+	return ((unsigned long long)pEvent->nPlayerId << 32) | nSeed;
+}
+void NakrulRoom(const IblisQuestEvent *pEvent)
+{
+	if (pEvent->nSize < (int)(offsetof(IblisQuestEvent, nGameSeed) + sizeof(unsigned int))
+	    || gpEngine->nSize < (int)(offsetof(IblisEngine, QuestLevelSquare) + sizeof(void *)) || !gpEngine->QuestLevelSquare)
+		return;
+	const int nLevel = gpEngine->LevelIdByName("Darkening - Crypt 4");
+	if (nLevel <= 0)
+		return;
+	int aSquares[8][4];
+	const int n = DarkeningQuestMapChange(nLevel, pEvent->nGameSeed, pEvent->nDifficulty, Q_NAKRUL, 1, aSquares, 8);
+	for (int i = 0; i < n; i++)
+		gpEngine->QuestLevelSquare(nLevel, aSquares[i][0], aSquares[i][1], aSquares[i][2], aSquares[i][3]);
+	char szLine[96];
+	snprintf(szLine, sizeof(szLine), "quests: Na-Krul's door open (%d squares)", n);
+	gpEngine->Log(szLine);
+}
+void StoryBook(const IblisQuestEvent *pEvent)
+{
+	const unsigned int nSeed = pEvent->nSize >= (int)(offsetof(IblisQuestEvent, nGameSeed) + sizeof(int)) ? pEvent->nGameSeed : 0;
+	const int nX = (pEvent->nX - pEvent->nOriginX) >> 1, nY = (pEvent->nY - pEvent->nOriginY) >> 1;
+	int nVar2 = 0, nVar8 = 0;
+	if (!DarkeningObjectVars(pEvent->nLevelId, nSeed, pEvent->nDifficulty, nX, nY, pEvent->szObject, &nVar2, &nVar8))
+		return;
+	const int nDlvl = DarkeningDungeonLevelOf(pEvent->nLevelId);
+	QuestState tState;
+	if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+		return;
+	Quest &q = tState.aQuests[Q_NAKRUL];
+	int nText = nVar2;
+	if (nVar8 != 0 && nDlvl == 24) {
+		nText = NakrulBookText(pEvent->szPlayerClass, nVar8);
+		const unsigned long long nKey = GameKey(pEvent);
+		if (!gNakrulLever.count(nKey) && q.nActive != QUEST_DONE) {
+			int &nSeq = gNakrulSequence[nKey];   /* OperateNakrulBook */
+			bool bOpen = false;
+			if (nVar8 == 6)
+				nSeq = 1;
+			else if (nVar8 == 7)
+				nSeq = nSeq == 1 ? 2 : 0;
+			else if (nVar8 == 8) {
+				bOpen = nSeq == 2;
+				if (!bOpen)
+					nSeq = 0;
+			}
+			if (bOpen) {   /* CMD_NAKRUL: the door, the quest done, Na-Krul out of the log */
+				q.nActive = QUEST_DONE;
+				q.bLog = 0;
+				WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+				SendLog(tState);
+				NakrulRoom(pEvent);
+				gpEngine->Log("quests: Na-Krul's tomes read in order: his door opens, his quest done");
+				return;
+			}
+		}
+	} else if (nDlvl >= 21) {
+		q.nActive = QUEST_ACTIVE;
+		q.bLog = 1;
+		if (nVar2 >= 256 && nVar2 < 512)
+			q.nVar2 = (unsigned char)(nVar2 - 256);
+		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+		SendLog(tState);
+	}
+	if (nText > 0)
+		TextMessage(nText);
+	char szLine[120];
+	snprintf(szLine, sizeof(szLine), "quests: a story book read on level %d: text %d (tome %d)", nDlvl, nText, nVar8);
+	gpEngine->Log(szLine);
+}
+void NakrulLever(const IblisQuestEvent *pEvent)
+{
+	if (DarkeningDungeonLevelOf(pEvent->nLevelId) != 24)
+		return;
+	gNakrulLever.insert(GameKey(pEvent));
+	QuestState tState;
+	if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState) || tState.aQuests[Q_NAKRUL].nActive == QUEST_DONE)
+		return;
+	tState.aQuests[Q_NAKRUL].nActive = QUEST_DONE;
+	WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+	SendLog(tState);
+	gpEngine->Log("quests: Na-Krul's lever pulled: his quest done");
+}
+void NakrulKill(const IblisQuestEvent *pEvent)
+{
+	QuestState tState;
+	if (pEvent->nPlayerId && ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState)) {
+		tState.aQuests[Q_NAKRUL].bLog = 0;
+		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+		SendLog(tState);
+	}
+	const unsigned int nSeed = pEvent->nSize >= (int)(offsetof(IblisQuestEvent, nGameSeed) + sizeof(int)) ? pEvent->nGameSeed : 0;
+	IblisMonsterDrop aDrops[4];
+	const int n = DarkeningNakrulLoot(aDrops, 4, nSeed ^ pEvent->nUnitId, pEvent->nDifficulty);
+	const int nX = (pEvent->nX - pEvent->nOriginX) >> 1, nY = (pEvent->nY - pEvent->nOriginY) >> 1;
+	int nMade = 0;
+	for (int i = 0; i < n; i++)
+		nMade += gpEngine->QuestDrop(&aDrops[i], nX, nY) ? 1 : 0;
+	char szLine[120];
+	snprintf(szLine, sizeof(szLine), "quests: Na-Krul dead: out of the log; %d of %d of his items made at %d,%d", nMade, n, nX, nY);
+	gpEngine->Log(szLine);
+}
+bool TornNotes(const IblisQuestEvent *pEvent)
+{
+	const char *aszNotes[3] = { DarkeningItemCode(IDI_NOTE1), DarkeningItemCode(IDI_NOTE2), DarkeningItemCode(IDI_NOTE3) };
+	bool bNote = false;
+	for (const char *sz : aszNotes)
+		bNote |= sz && !_stricmp(pEvent->szItem, sz);
+	if (!bNote)
+		return false;
+	for (const char *sz : aszNotes)
+		if (!QuestHasItem(sz))
+			return true;   /* not all three yet */
+	if (gpEngine->nSize < (int)(offsetof(IblisEngine, QuestGiveItem) + sizeof(void *)) || !gpEngine->QuestGiveItem)
+		return true;
+	for (const char *sz : aszNotes)
+		gpEngine->QuestPlayerItem(sz, 1);   /* RemoveInvItem */
+	IblisGiveItem tNote = {};
+	tNote.nSize = sizeof(tNote);
+	tNote.szItem = DarkeningItemCode(IDI_FULLNOTE);
+	tNote.nItemLevel = 16;
+	tNote.nQuality = IBLIS_QUALITY_NORMAL;
+	tNote.bIdentified = 1;
+	const bool bGiven = tNote.szItem && gpEngine->QuestGiveItem(&tNote);
+	gpEngine->QuestSound(ClassSound(pEvent->szPlayerClass, 46));
+	gpEngine->Log(bGiven ? "quests: the torn notes made the Reconstructed Note" : "quests: the Reconstructed Note could not be given");
+	return true;
+}
+
 /* Ogden's Sign on dungeon level 4, as ResyncQuests has it each time the level is loaded: Banner1's pieces over Banner2's
  * as far as the quest's var1 goes (1 the corner, from the start; 2 Snotspill's half too; 3 the whole piece), and as
  * M_DoTalk and MAI_SnotSpil open them; the squares from DarkeningQuestMapChange, sent with QuestLevelSquare (Iblis-Engine
@@ -1384,6 +1553,8 @@ void QuestPickup(const IblisQuestEvent *pEvent)
 	const char *szRock = DarkeningItemCode(IDI_ROCK), *szAnvil = DarkeningItemCode(IDI_ANVIL), *szAmulet = DarkeningItemCode(IDI_OPTAMULET);
 	int nQuest, nLine;
 	if (!pEvent->szItem)
+		return;
+	if (TornNotes(pEvent))
 		return;
 	const char *szMushroom = DarkeningItemCode(IDI_MUSHROOM);
 	if (szMushroom && !_stricmp(pEvent->szItem, szMushroom)) {   /* CheckQuestItem: IDI_MUSHROOM at var1 3, line 95, var1 4 */
@@ -1830,6 +2001,11 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		TownWarps(pEvent);
 		ElixirOwed(pEvent);
 		TomeOwed(pEvent);
+		if (DarkeningDungeonLevelOf(pEvent->nLevelId) == 24) {
+			QuestState tNakrul;   /* SyncNakrulRoom */
+			if (ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tNakrul) && tNakrul.aQuests[Q_NAKRUL].nActive == QUEST_DONE)
+				NakrulRoom(pEvent);
+		}
 		if (DarkeningDungeonLevelOf(pEvent->nLevelId) == 4 && pEvent->nLevelId == gpEngine->LevelIdByName("Darkening - Cathedral 4")) {
 			QuestState tBanner;   /* ResyncQuests: Ogden's Sign's pieces as far as its var1 */
 			if (ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tBanner))
@@ -1852,6 +2028,8 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 	}
 	if (pEvent->nEvent == IBLIS_QUEST_KILL)
 		BrainDrop(pEvent);
+	if (pEvent->nEvent == IBLIS_QUEST_KILL && IsMonster(pEvent->szMonster, "Na-Krul"))
+		NakrulKill(pEvent);
 	if (pEvent->nEvent == IBLIS_QUEST_USE && pEvent->nPlayerId && pEvent->szItem) {   /* UseInvItem's lines */
 		const char *szTome = DarkeningItemCode(IDI_FUNGALTM), *szMushroom = DarkeningItemCode(IDI_MUSHROOM);
 		if (szTome && !_stricmp(pEvent->szItem, szTome)) {
@@ -1861,6 +2039,11 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		}
 		if (szMushroom && !_stricmp(pEvent->szItem, szMushroom)) {
 			gpEngine->QuestSound(ClassSound(pEvent->szPlayerClass, 95));
+			return;
+		}
+		const char *szNote = DarkeningItemCode(IDI_FULLNOTE);
+		if (szNote && !_stricmp(pEvent->szItem, szNote)) {   /* IMISC_NOTE: text 322 */
+			TextMessage(322);
 			return;
 		}
 	}
@@ -1874,6 +2057,12 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		BoneBook(pEvent, true);
 		return;
 	}
+	if (pEvent->nEvent == IBLIS_QUEST_OBJECT && pEvent->nPlayerId && pEvent->szObject && strstr(pEvent->szObject, "storybook")) {
+		StoryBook(pEvent);
+		return;
+	}
+	if (pEvent->nEvent == IBLIS_QUEST_OBJECT && pEvent->nPlayerId && pEvent->szObject && strstr(pEvent->szObject, "lever"))
+		NakrulLever(pEvent);   /* level 24's (the lever's own use is darkening_native.cpp's) */
 	if (pEvent->nEvent == IBLIS_QUEST_OBJECT && pEvent->nPlayerId && pEvent->szObject && strstr(pEvent->szObject, "mushpatch")) {
 		MushPatch(pEvent);
 		return;

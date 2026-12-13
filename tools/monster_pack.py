@@ -47,8 +47,9 @@ MODES = [("NU", 0, "n", None), ("WL", 1, "w", None), ("RN", 1, "w", None), ("A1"
 # the sound a monster makes when a player first sees it (Devilution monster.cpp ProcessMonsters:
 # PlaySFX(USFX_CLEAVER) for MT_CLEAVER while the monster is unaware and in sight), as the monsounds.txt row's Init,
 # which Diablo II plays when the monster comes into a client's view: by Diablo's monster name, the sounds.txt row
-# (Hellfire's PlaySFX(USFX_DEFILER8) for MT_DEFILER the same way)
-INIT_SOUNDS = {"The Butcher": "darkening:butcher", "The Defiler": "darkening:defiler8"}
+# (Hellfire's PlaySFX(USFX_DEFILER8) for MT_DEFILER the same way, and for MT_NAKRUL USFX_NAKRUL5 while his door is shut:
+# here always, as a row's Init can't follow the door)
+INIT_SOUNDS = {"The Butcher": "darkening:butcher", "The Defiler": "darkening:defiler8", "Na-Krul": "darkening:nakrul5"}
 # Diablo's uniques that talk before they fight (UniqMonst's mtalkmsg, M_Talker), single player: each gets a second row,
 # "<Id> (talking)", the same monster as an NPC that a click talks to (npc, interact; its monstats2 row not attackable,
 # as Old Tristram's people), which darkening.monsters places while the monster is MGOAL_INQUIRING and darkening.quests
