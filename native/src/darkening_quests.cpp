@@ -2586,8 +2586,12 @@ bool FarmerDrop(const IblisQuestEvent *pEvent)
 		return false;
 	int nX, nY;
 	DropSquare(pEvent, &nX, &nY);
-	if (nX < 79 || nX > 82 || nY < 61 || nY > 64)
+	if (nX < 79 || nX > 82 || nY < 61 || nY > 64) {
+		char szLine[100];
+		snprintf(szLine, sizeof(szLine), "quests: the Rune Bomb dropped in town on square %d,%d, not the Hive's (79-82, 61-64)", nX, nY);
+		gpEngine->Log(szLine);
 		return false;
+	}
 	QuestState tState;
 	if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
 		return false;
@@ -2598,16 +2602,20 @@ bool FarmerDrop(const IblisQuestEvent *pEvent)
 		q.nActive = QUEST_DONE;
 	WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
 	SendLog(tState);
-	/* MIS_HIVEEXP2 (missiles_hive_explosion): four MIS_HIVEEXP, Diablo's BigExplosion art with LS_NESTXPLD, on squares
-	 * 80,62 80,63 81,62 81,63 (Iblis-Engine 0346's QuestMissile, sent to every player); without it the sound alone */
+	/* MIS_HIVEEXP2 (missiles_hive_explosion): four MIS_HIVEEXP, Diablo's BigExplosion art (the pack's row
+	 * d1_hive_exp, allowed in town, with no sound of its own), on squares 80,62 80,63 81,62 81,63 (Iblis-Engine 0346's
+	 * QuestMissile, sent to every player), and LS_NESTXPLD, which Hellfire plays with each of the four at once: here
+	 * once */
 	int nMade = 0;
 	if (gpEngine->nSize >= (int)(offsetof(IblisEngine, QuestMissile) + sizeof(void *)) && gpEngine->QuestMissile) {
 		static const int kAt[4][2] = { { 80, 62 }, { 80, 63 }, { 81, 62 }, { 81, 63 } };
 		for (const auto &a : kAt)
-			nMade += gpEngine->QuestMissile("darkening:bigexplosion", a[0], a[1]);
+			nMade += gpEngine->QuestMissile("d1_hive_exp", a[0], a[1]);
 	}
-	if (!nMade)
-		gpEngine->QuestSound("darkening:nestxpld");   /* LS_NESTXPLD */
+	gpEngine->QuestSound("darkening:nestxpld");   /* LS_NESTXPLD */
+	char szBoom[80];
+	snprintf(szBoom, sizeof(szBoom), "quests: the Hive opened: %d of 4 explosions", nMade);
+	gpEngine->Log(szBoom);
 	TownWarps(pEvent);   /* the town's exit 4 and the Hive's squares */
 	char szLine[160];
 	snprintf(szLine, sizeof(szLine), "quests: %s's Rune Bomb at %d,%d: the Hive opens (bomb %s); the Farmer's Orchard now %d", pEvent->szPlayerName,

@@ -228,6 +228,15 @@ def main(ps, art, out, d2_missiles, table, report):
             vals["AnimLen"] = "1"
         vals.update(extra)
         row(fly_t, vals)
+    # Hellfire's MIS_HIVEEXP, the Rune Bomb's four explosions at the Hive (native/src/darkening_quests.cpp FarmerDrop,
+    # Iblis-Engine's QuestMissile): BigExp's art as the fireball's explosion, but allowed in town (Town), where Diablo II
+    # otherwise keeps no missile (seen 2026-12-13: made, never drawn)
+    if "bigexp" in made:
+        _, enf = made["bigexp"]
+        row(exp_t, {"Missile": "d1_hive_exp", "CelFile": "darkening\\bigexp", "AnimLen": str(enf),
+                    "animrate": rate(ART["bigexp"][3]), "Range": str(enf * (ART["bigexp"][3] + 1) * 25 // 20 + 1),
+                    "Light": "0", "Trans": "0", "NumDirections": "1", "Red": "255", "Green": "255", "Blue": "255",
+                    "Town": "1", "SrcTown": "1", "CltSrcTown": "1"})
     print("missiles: %d rows, %d art files" % (len(out_rows), len(made)))
     return head, out_rows
 

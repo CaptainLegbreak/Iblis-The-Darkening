@@ -163,6 +163,19 @@ Linux build links. Not checked: anything in a game. Before the PRs: check origin
 (0336, the player's light, was the last on 2026-12-13; this stack was renumbered from 0336-0348 to
 0337-0349 that day to follow it).
 
+**Test pass, 2026-12-13 (under Wine here, the art pack copied from the PC):**
+- Works: the game starts with the Darkening; a Warrior made from the Classes list; the red portal to Old Tristram;
+  Diablo's control panel; Diablo's spell list (fixed in game: Diablo II's base skills and empty scroll skills left
+  out, no doubled "Scroll of"); its hover frames and info box lines; the Cathedral Map's picture (fixed in game: its
+  event type clashed with the Herald line's 116, now 117) closing on a click; the first-visit line on Cathedral 1
+  (logged); the light radius in Cathedral 1; the Rune Bomb on the Hive's square (used up, the Hive's way opens).
+- Fixed on the way: `tools/engine_pack.py` copied the art pack's old `data\local` string tables (no CRC), and 1.14d
+  halted at start (STRTABLE_LoadTblFile); QuestMissile now sends to every client.
+- Open: the Rune Bomb's explosions are made and received but not drawn; the create screen's Classes button opens its
+  list while held and closes it on release (a click opens and shuts it; a drag onto a row works); the brazier flames
+  float above their stands; the dark square right of the control panel with the inventory open.
+- Not yet run: Ogden's Sign, the Black Mushroom, Na-Krul, the Cornerstone, Grave Matters.
+
 Owner, 2026-12-13: Diablo's game menu and options aren't needed (Diablo II's stay); test now, before building more.
 
 The test pass needs the art pack on the container (the PC's Cowork disk was full on 2026-12-13) or a session on the
