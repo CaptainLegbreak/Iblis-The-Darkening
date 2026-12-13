@@ -1086,8 +1086,8 @@ extern "C" __declspec(dllexport) int DarkeningBrainOwed(unsigned int nPlayerId, 
  *   tomes around his door (_oVar8 6, 7, 8; their text by the class, AddCryptObject) are a spell in order: 6, then 7,
  *   then 8 (OperateNakrulBook's NaKrulTomeSequence, the game's; a wrong one starts it again). The third right one, with
  *   the lever not pulled and the quest not done, says nothing and opens his door (CMD_NAKRUL: OperateNakrulLever), the
- *   quest done, Na-Krul weakened (monster_some_crypt: his armour less 50, half his life, no magic resistance) and out
- *   of the log. Not done: the weakening (his row stays as it is) and the death cry he gives then (PlayEffect 2).
+ *   quest done, Na-Krul weakened (monster_some_crypt: his armour less 50, half his life, no magic resistance: NakrulWeaken,
+ *   Iblis-Engine 0339) with his death cry, and out of the log.
  * - the lever on level 24 (OperateLever): his door opens (darkening_native.cpp's lever, Devilution's OperateNakrulLever)
  *   and the quest is done, no weakening; the tomes then do nothing more.
  * - coming into level 24 with the quest done, the door is open (SyncNakrulRoom), from DarkeningQuestMapChange.
@@ -1128,6 +1128,28 @@ void NakrulRoom(const IblisQuestEvent *pEvent)
 	snprintf(szLine, sizeof(szLine), "quests: Na-Krul's door open (%d squares)", n);
 	gpEngine->Log(szLine);
 }
+/* monster_some_crypt: Na-Krul's armour less 50, his maximum life halved and his life to it, no magic resistance
+ * (Diablo's mMagicRes 0: magic, fire and lightning, Diablo II's stats 37, 39 and 41), and his death cry (PlayEffect 2,
+ * played here to the player). Through Iblis-Engine 0339's QuestMonsterStat; his row and its unique's. */
+void NakrulWeaken(const IblisQuestEvent *pEvent)
+{
+	if (gpEngine->nSize < (int)(offsetof(IblisEngine, QuestMonsterStat) + sizeof(void *)) || !gpEngine->QuestMonsterStat)
+		return;
+	const int nLevel = gpEngine->LevelIdByName("Darkening - Crypt 4");
+	int nWeakened = 0;
+	for (const char *szRow : { "Na-Krul", "Na-Krul (2)" }) {
+		nWeakened += gpEngine->QuestMonsterStat(nLevel, szRow, 31, -50, IBLIS_STAT_ADD);   /* armorclass */
+		gpEngine->QuestMonsterStat(nLevel, szRow, 7, 50, IBLIS_STAT_PERCENT);              /* maxhp */
+		gpEngine->QuestMonsterStat(nLevel, szRow, 6, 7, IBLIS_STAT_COPY);                  /* hitpoints = maxhp */
+		for (int nStat : { 37, 39, 41 })                                                   /* magic, fire, lightning */
+			gpEngine->QuestMonsterStat(nLevel, szRow, nStat, 0, IBLIS_STAT_SET);
+	}
+	gpEngine->QuestSound("darkening:nakruld1");
+	char szLine[96];
+	snprintf(szLine, sizeof(szLine), "quests: Na-Krul weakened (%d)", nWeakened);
+	gpEngine->Log(szLine);
+}
+
 void StoryBook(const IblisQuestEvent *pEvent)
 {
 	const unsigned int nSeed = pEvent->nSize >= (int)(offsetof(IblisQuestEvent, nGameSeed) + sizeof(int)) ? pEvent->nGameSeed : 0;
@@ -1162,6 +1184,7 @@ void StoryBook(const IblisQuestEvent *pEvent)
 				WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
 				SendLog(tState);
 				NakrulRoom(pEvent);
+				NakrulWeaken(pEvent);
 				gpEngine->Log("quests: Na-Krul's tomes read in order: his door opens, his quest done");
 				return;
 			}

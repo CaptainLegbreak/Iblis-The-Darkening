@@ -243,8 +243,8 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
     - Na-Krul: the story books read (their text each read; Diablo's lore books too, unread until now), the Crypt's
       putting the quest in the log; level 24's three tomes in order, or the lever, opening his door (and on later
       visits); his death's great sword, war staff, long war bow and Apocalypse book; the torn notes on levels 21 to 23
-      making the Reconstructed Note (text 322); his sighting line. Differences: he isn't weakened by the tomes (armour,
-      life, magic resistance); the books' open frame isn't shown.
+      making the Reconstructed Note (text 322); his sighting line; the tomes weaken him (armour less 50, half his
+      life, no resistances; Iblis-Engine 0339) with his death cry. Difference: the books' open frame isn't shown.
     - the Cornerstone of the World: an item put on it (the stone clicked) shows text 296 and ends the quest. Not done:
       keeping the item for later games (Hellfire's registry), which needs the engine.
 - **SpawnLoot's own drops** (2026-12-13, `Drop` in native/src/darkening_native.cpp): Gharbad drops a good mace in place
