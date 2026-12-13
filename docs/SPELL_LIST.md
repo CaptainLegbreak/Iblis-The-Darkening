@@ -66,3 +66,13 @@ The four classes' icons are already Diablo's spell icons in Diablo's colours (to
   row (480 pixels). The layout keeps Diablo's order and rows.
 - **Hotkeys:** Diablo has four (F5 to F8). Diablo II's are kept (up to 16, F1 to F8 and the rest). The hover text
   names the hotkey as Diablo's does.
+
+## Built (2026-12-13, Claude)
+
+- Iblis-Engine 0348 (`"skillPicker": "diablo"`, written by tools/engine_pack.py for the four classes): the right hand's
+  list in Diablo's order and rows: the class's own skill, the spells, the scrolls, the charges, each kind in skill
+  order, from the right of Diablo's 640-wide screen leftwards, ten to a row, one empty square between kinds, the first
+  row 17 pixels above Diablo's control panel. Diablo II's slots, so clicks and hotkeys are as before.
+- Not yet: the hovered icon's kind frame, Diablo's hover lines in place of Diablo II's popup, the grey of level-0
+  spells and of spells Diablo doesn't allow in town. Not yet seen in a game.
+

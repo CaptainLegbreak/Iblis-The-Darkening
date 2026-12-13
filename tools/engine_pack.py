@@ -823,6 +823,9 @@ def main():
             c.setdefault("art", {})["skillIcons"] = SKILL_ICONS
             c["skillPanel"] = "spellbook"   # Iblis-Engine: the skill panel shows the spells the player has
             c["ownSkill"] = "darkening:" + OWN_SKILL[d["name"]]   # Iblis-Engine 0067: first in the book, for this class
+            # Diablo's spell list for the right hand (docs/SPELL_LIST.md; Iblis-Engine 0348): the class's skill, then its
+            # spells, scrolls and charges, from the right, ten to a row
+            c["skillPicker"] = "diablo"
             # Diablo's character sheet comes with the place, not the class (README, "The interface by place";
             # Iblis-Engine 0075): the manifest's "uiArt" and each place's "ui": "diablo" below
             c["art"].update({"spellBook": "Darkening\\SpellBook", "spellBookTabs": "Darkening\\SpellBookTabs",
