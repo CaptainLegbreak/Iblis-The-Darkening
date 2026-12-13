@@ -52,7 +52,7 @@ struct Quest {
 	unsigned char bLog;      /* _qlog: in the quest log */
 	unsigned char nVar2;     /* _qvar2 (0 in states written before 2026-12-11, as Diablo starts it) */
 };
-enum { Q_ROCK = 0, Q_GARBUD = 2, Q_ZHAR = 3, Q_VEIL = 4, Q_WARLORD = 11, Q_BLIND = 8, Q_BLOOD = 9, Q_ANVIL = 10, Q_SKELKING = 12, Q_PWATER = 13, Q_SCHAMB = 14, Q_DIABLO = 5, Q_BUTCHER = 6, Q_BETRAYER = 15, Q_FARMER = 17, Q_JERSEY = 23 };   /* Diablo's quest ids (Devilution enums.h quest_id) */
+enum { Q_ROCK = 0, Q_GARBUD = 2, Q_ZHAR = 3, Q_VEIL = 4, Q_WARLORD = 11, Q_BLIND = 8, Q_BLOOD = 9, Q_ANVIL = 10, Q_SKELKING = 12, Q_PWATER = 13, Q_SCHAMB = 14, Q_DIABLO = 5, Q_BUTCHER = 6, Q_BETRAYER = 15, Q_GRAVE = 16, Q_FARMER = 17, Q_DEFILER = 20, Q_JERSEY = 23 };   /* Diablo's quest ids (Devilution enums.h quest_id) */
 struct QuestState {
 	unsigned int nVersion;   /* 3 (2: no nVisited; 1: the town warps alone) */
 	unsigned int nTownWarps; /* Diablo's pTownWarps: 1 Catacombs, 2 Caves, 4 Hell */
@@ -63,7 +63,7 @@ void OpenPentagram(const IblisQuestEvent *pEvent, const QuestState &tState);
 extern "C" int DarkeningDungeonLevelOf(int nLevelId);   /* darkening_native.cpp */
 extern "C" const char *DarkeningItemCode(int nIndex);   /* darkening_native.cpp: Diablo's item index as the base code */
 enum { IDI_INFRARING = 8, IDI_ROCK = 9, IDI_OPTAMULET = 10, IDI_TRING = 11, IDI_GLDNELIX = 15, IDI_ANVIL = 16, IDI_BLDSTONE = 21, IDI_ARMOFVAL = 28,
-    IDI_RUNEBOMB = 39, IDI_AURIC = 41 };
+    IDI_MAPOFDOOM = 22, IDI_RUNEBOMB = 39, IDI_AURIC = 41 };
 /* Hellfire's _qactive 10: Lester has given the Auric Amulet (towners.cpp TOWN_FARMER), past QUEST_DONE */
 enum { QUEST_FARMER_REWARDED = 10 };
 extern "C" int DarkeningMonsterTalk(int nLevelId, unsigned int nGameSeed, int nDifficulty, unsigned int nUnitId, const char *szClass, int nX,
@@ -174,6 +174,10 @@ void TownWarps(const IblisQuestEvent *pEvent);
 void FarmerTalk(const IblisQuestEvent *pEvent);   /* the Farmer's Orchard, below */
 bool FarmerDrop(const IblisQuestEvent *pEvent);
 bool HiveOpen(const QuestState &tQuests);
+bool GraveDrop(const IblisQuestEvent *pEvent);   /* Grave Matters, below */
+void DefilerEnter(const IblisQuestEvent *pEvent, int nDungeon);
+void DefilerKill(const IblisQuestEvent *pEvent);
+bool BarmaidQuestTalk(const IblisQuestEvent *pEvent);
 
 /* one of Old Tristram's people (a "darkening:town_" monstats Id, as the talk event names it, case aside) */
 bool IsTowner(const char *szId)
@@ -184,7 +188,7 @@ bool IsTowner(const char *szId)
 			return false;
 	return true;
 }
-void TownLook(const QuestState &tState, bool bHive);
+void TownLook(const QuestState &tState, bool bHive, bool bCrypt);
 
 /* Diablo's quest log (Iblis-Engine 0139): the player's lines, as StartQuestlog lists the quests: each shows while it is
  * QUEST_ACTIVE and in the log (_qlog), by its name (questlist's _qlstr: the "quests.global" strings, by quest number),
@@ -212,6 +216,8 @@ const LogLine kLog[] = {
 	{ Q_DIABLO, "darkening:ui:quests.global.5", "darkening:text:25", "darkening:storyt38", 5 },    /* TEXT_VILE3 */
 	{ Q_BETRAYER, "darkening:ui:quests.global.15", "darkening:text:23", "darkening:storyt36", 3 }, /* TEXT_VILE1 */
 	{ Q_FARMER, "darkening:ui:quests.global.17", "darkening:text:277", "darkening:farmer1", 3 },   /* TEXT_FARMER1 */
+	{ Q_GRAVE, "darkening:ui:quests.global.16", "darkening:text:274", "darkening:bmaid27", 5 },   /* TEXT_GRAVE8 */
+	{ Q_DEFILER, "darkening:ui:quests.global.20", "darkening:text:286", "darkening:defiler6", 5 },   /* 286 */
 };
 
 /* TownDead: the townsman is the Slain Townsman for the rest of the game once the Butcher's quest has begun */
@@ -399,7 +405,8 @@ const QuestTalk kQuestTalk[] = { { "darkening:q_rock", Q_ROCK, "darkening:ui:que
 	{ "darkening:q_schamb", Q_SCHAMB, "darkening:ui:quests.global.14" },
 	{ "darkening:q_anvil", Q_ANVIL, "darkening:ui:quests.global.10" },
 	{ "darkening:q_butcher", Q_BUTCHER, "darkening:ui:quests.global.6" },
-	{ "darkening:q_betrayer", Q_BETRAYER, "darkening:ui:quests.global.15" } };
+	{ "darkening:q_betrayer", Q_BETRAYER, "darkening:ui:quests.global.15" },
+	{ "darkening:q_grave", Q_GRAVE, "darkening:ui:quests.global.16" } };
 int QuestTalkText(const char *szType, const char *szQuest)
 {
 	unsigned int nSize = 0;
@@ -619,6 +626,8 @@ bool TownerQuestTalk(const IblisQuestEvent *pEvent, const Store &st)
 		return HealerQuestTalk(pEvent);
 	if (!strcmp(st.szType, "TOWN_TAVERN"))
 		return TavernQuestTalk(pEvent);
+	if (!strcmp(st.szType, "TOWN_BMAID"))
+		return BarmaidQuestTalk(pEvent);
 	if (strcmp(st.szType, "TOWN_STORY"))
 		return false;
 	QuestState tState;
@@ -1069,6 +1078,21 @@ void QuestPickup(const IblisQuestEvent *pEvent)
 	int nQuest, nLine;
 	if (!pEvent->szItem)
 		return;
+	const char *szMap = DarkeningItemCode(IDI_MAPOFDOOM);
+	if (szMap && !_stricmp(pEvent->szItem, szMap)) {   /* InvGetItem: IDI_MAPOFDOOM, Grave Matters active, out of the log, PS_WARR79 */
+		QuestState tState;
+		if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+			return;
+		Quest &q = tState.aQuests[Q_GRAVE];
+		q.nActive = QUEST_ACTIVE;
+		q.nVar1 = 1;
+		q.bLog = 0;
+		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+		SendLog(tState);
+		gpEngine->QuestSound(ClassSound(pEvent->szPlayerClass, 79));
+		gpEngine->Log("quests: the Cathedral Map picked up: Grave Matters active, var1 1");
+		return;
+	}
 	const char *szElixir = DarkeningItemCode(IDI_GLDNELIX);
 	if (szElixir && !_stricmp(pEvent->szItem, szElixir)) {   /* InvGetItem: IDI_GLDNELIX, the player's PS_WARR88 */
 		gpEngine->QuestSound(ClassSound(pEvent->szPlayerClass, 88));
@@ -1461,6 +1485,7 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 			if (nDungeon > 0 && !(tVisit.nVisited & (1u << nDungeon))) {   /* _pLvlVisited, the character's */
 				tVisit.nVisited |= 1u << nDungeon;
 				WriteState(pEvent->nPlayerId, 0, tVisit);
+				DefilerEnter(pEvent, nDungeon);   /* PlayDungMsgs: the first time into levels 17 and 19 */
 			}
 			if (pEvent->nLevelId == gpEngine->LevelIdByName("Darkening - Old Tristram")) {
 				TalkSeeds(pEvent->nPlayerId);
@@ -1475,8 +1500,10 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		ElixirOwed(pEvent);
 		return;
 	}
-	if (pEvent->nEvent == IBLIS_QUEST_DROP && pEvent->nPlayerId && FarmerDrop(pEvent))
+	if (pEvent->nEvent == IBLIS_QUEST_DROP && pEvent->nPlayerId && (FarmerDrop(pEvent) || GraveDrop(pEvent)))
 		return;
+	if (pEvent->nEvent == IBLIS_QUEST_KILL && IsMonster(pEvent->szMonster, "The Defiler"))
+		DefilerKill(pEvent);
 	const bool bValorObject = pEvent->szObject && (strstr(pEvent->szObject, "bloodbook") || strstr(pEvent->szObject, "pedistal"));
 	if ((pEvent->nEvent == IBLIS_QUEST_KILL || pEvent->nEvent == IBLIS_QUEST_PICKUP || pEvent->nEvent == IBLIS_QUEST_DROP
 	        || (pEvent->nEvent == IBLIS_QUEST_OBJECT && !(pEvent->szObject && strstr(pEvent->szObject, "blindbook")) && !bValorObject))
@@ -1813,6 +1840,108 @@ bool FarmerDrop(const IblisQuestEvent *pEvent)
 	return true;
 }
 
+/* Grave Matters and the Defiler (Hellfire 1.01, single player):
+ * - DefilerEnter, the first time the player comes into dungeon level 17 (PlayDungMsgs: not yet visited, pDungMsgs2 bit
+ *   1): the Defiler's text 286 (its speech, defiler6) and his quest active and in the log, its _qmsg 286; the first time
+ *   into level 19 (bit 4), text 288. Diablo shows them 10 ticks after arriving (sfxdelay), here at once.
+ * - DefilerKill (SpawnLoot, UMT_DEFILER): his quest out of the log (Hellfire never marks it done) and the Cathedral Map
+ *   where he fell (SpawnMapOfDoom: identified). Hellfire also stops his sighting line if it is still playing; not here.
+ * - the map picked up (InvGetItem, IDI_MAPOFDOOM): Grave Matters active, var1 1, out of the log, and the player's line
+ *   79 (PS_WARR79 and the others'), whatever the quest was (QuestPickup).
+ * - BarmaidQuestTalk (TalkToTowner, TOWN_BMAID): while the player carries the map and hasn't seen dungeon level 21,
+ *   each talk to Gillian shows TEXT_GRAVE8 and puts Grave Matters in the log, active, its _qmsg TEXT_GRAVE8; her store
+ *   stays shut (qtextflag).
+ * - GraveDrop (InvPutItem in town): the map put on the Crypt's entrance (squares 35 to 38, 20 to 24) is used up there,
+ *   Grave Matters is done, IS_SARC plays and the Crypt opens (CMD_OPENCRYPT: TownOpenGrave, InitTownTriggers). As the
+ *   Rune Bomb's: it counts when it lands within two squares of them (Diablo II drops at the player's feet), the sound is
+ *   played to the player, and without Iblis-Engine 0336 the map stays on the ground. */
+void DefilerEnter(const IblisQuestEvent *pEvent, int nDungeon)
+{
+	if (nDungeon != 17 && nDungeon != 19)
+		return;
+	if (nDungeon == 19) {
+		TextMessage(288);
+		gpEngine->Log("quests: first time into level 19: the Defiler's text 288");
+		return;
+	}
+	QuestState tState;
+	if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+		return;
+	Quest &q = tState.aQuests[Q_DEFILER];
+	q.nActive = QUEST_ACTIVE;
+	q.bLog = 1;
+	WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+	SendLog(tState);
+	TextMessage(286);
+	gpEngine->Log("quests: first time into level 17: the Defiler's text 286, his quest active and in the log");
+}
+
+void DefilerKill(const IblisQuestEvent *pEvent)
+{
+	QuestState tState;
+	if (pEvent->nPlayerId && ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState)) {
+		tState.aQuests[Q_DEFILER].bLog = 0;
+		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+		SendLog(tState);
+	}
+	IblisMonsterDrop tDrop = {};
+	tDrop.nSize = sizeof(tDrop);
+	tDrop.nDifficulty = pEvent->nDifficulty;
+	tDrop.szItem = DarkeningItemCode(IDI_MAPOFDOOM);
+	tDrop.nItemLevel = 20;   /* items_get_currlevel: the Hive's fourth, dungeon level 20 */
+	const int nX = (pEvent->nX - pEvent->nOriginX) >> 1, nY = (pEvent->nY - pEvent->nOriginY) >> 1;
+	const bool bMade = tDrop.szItem && gpEngine->QuestDrop(&tDrop, nX, nY);
+	char szLine[120];
+	snprintf(szLine, sizeof(szLine), "quests: the Defiler dead: his quest out of the log; the Cathedral Map %s at %d,%d",
+	    bMade ? "made" : "could not be made", nX, nY);
+	gpEngine->Log(szLine);
+}
+
+bool BarmaidQuestTalk(const IblisQuestEvent *pEvent)
+{
+	QuestState tVisit, tState;
+	if (!ReadState(pEvent->nPlayerId, 0, tVisit) || !ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+		return false;
+	if ((tVisit.nVisited & (1u << 21)) || !QuestHasItem(DarkeningItemCode(IDI_MAPOFDOOM)))
+		return false;
+	Quest &q = tState.aQuests[Q_GRAVE];
+	q.nActive = QUEST_ACTIVE;
+	q.bLog = 1;
+	WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+	SendLog(tState);
+	TextMessage(274);   /* TEXT_GRAVE8 */
+	gpEngine->Log("quests: Gillian sees the Cathedral Map: TEXT_GRAVE8, Grave Matters active and in the log");
+	return true;
+}
+
+bool GraveDrop(const IblisQuestEvent *pEvent)
+{
+	const char *szMap = DarkeningItemCode(IDI_MAPOFDOOM);
+	if (!szMap || !pEvent->szItem || _stricmp(pEvent->szItem, szMap))
+		return false;
+	const int nTown = gpEngine->LevelIdByName("Darkening - Old Tristram");
+	if (nTown <= 0 || pEvent->nLevelId != nTown)
+		return false;
+	const int nX = (pEvent->nX - pEvent->nOriginX) >> 1, nY = (pEvent->nY - pEvent->nOriginY) >> 1;
+	if (nX < 35 - 2 || nX > 38 + 2 || nY < 20 - 2 || nY > 24 + 2)
+		return false;
+	QuestState tState;
+	if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+		return false;
+	const bool bRemoved = gpEngine->nSize >= (int)(offsetof(IblisEngine, QuestItemRemove) + sizeof(void *)) && gpEngine->QuestItemRemove
+	    && gpEngine->QuestItemRemove();
+	tState.aQuests[Q_GRAVE].nActive = QUEST_DONE;
+	WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+	SendLog(tState);
+	gpEngine->QuestSound("darkening:sarc");   /* IS_SARC */
+	TownWarps(pEvent);   /* the town's exit 5 and the Crypt's squares */
+	char szLine[160];
+	snprintf(szLine, sizeof(szLine), "quests: %s's Cathedral Map at %d,%d: the Crypt opens (map %s); Grave Matters done", pEvent->szPlayerName,
+	    nX, nY, bRemoved ? "used up" : "left on the ground");
+	gpEngine->Log(szLine);
+	return true;
+}
+
 void TownWarps(const IblisQuestEvent *pEvent)
 {
 	const int nTown = gpEngine->LevelIdByName("Darkening - Old Tristram");
@@ -1848,16 +1977,22 @@ void TownWarps(const IblisQuestEvent *pEvent)
 		gpEngine->ExitSet(nTown, 4, nHive);
 		gpEngine->ExitSet(nHive, 2, nTown);
 	}
-	TownLook(tState, bHive);
+	/* the Crypt: the town's exit 5 and the Crypt's way up (exit 2), once Grave Matters is done or level 21 seen */
+	const bool bCrypt = tQuests.aQuests[Q_GRAVE].nActive == QUEST_DONE || (tState.nVisited & (1u << 21));
+	const int nCrypt = gpEngine->LevelIdByName("Darkening - Crypt 1");
+	if (bCrypt && nCrypt > 0) {
+		gpEngine->ExitSet(nTown, 5, nCrypt);
+		gpEngine->ExitSet(nCrypt, 2, nTown);
+	}
+	TownLook(tState, bHive, bCrypt);
 	BetrayerPortal(pEvent);
 }
 
 /* T_Pass3: the town's look as the player's progress has it (Iblis-Engine 0147's square sets, tools/convert_levels.py):
  * each warp open once its pTownWarps bit is set, else its closed tile; Hellfire's Hive open once the Farmer's quest is
- * done (CreateTown: TownOpenHive, else TownCloseHive), and the Crypt (TownOpenGrave). Difference from Hellfire: the
- * Crypt is open from the start, as its way in is; its condition (the grave's quest done or level 21 visited) comes
- * with that quest. */
-void TownLook(const QuestState &tState, bool bHive)
+ * done (CreateTown: TownOpenHive, else TownCloseHive), the Crypt once Grave Matters is done or dungeon level 21 has
+ * been seen (TownOpenGrave, else TownCloseGrave). */
+void TownLook(const QuestState &tState, bool bHive, bool bCrypt)
 {
 	if (gpEngine->nSize < (int)(offsetof(IblisEngine, QuestSquares) + sizeof(void *)) || !gpEngine->QuestSquares)
 		return;
@@ -1868,7 +2003,7 @@ void TownLook(const QuestState &tState, bool bHive)
 	for (int i = 0; i < 3; i++)
 		gpEngine->QuestSquares(nTown, kSets[i], (tState.nTownWarps & (1u << i)) ? 1 : 0);
 	gpEngine->QuestSquares(nTown, "hive", bHive ? 1 : 0);
-	gpEngine->QuestSquares(nTown, "crypt", 1);
+	gpEngine->QuestSquares(nTown, "crypt", bCrypt ? 1 : 0);
 }
 
 /* level.populate for Old Tristram: its people on their squares, as Devilution's towners.cpp InitTowners places them
