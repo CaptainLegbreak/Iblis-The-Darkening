@@ -4074,6 +4074,71 @@ extern "C" __declspec(dllexport) int DarkeningQuestItemSpot(int nLevelId, unsign
 	return 0;
 }
 
+/* SpawnQuestItem's random place as ResyncQuests draws it, single player: the level as LoadGameLevel leaves it before
+ * ResyncQuests, a first visit's (InitMonsters, InitObjects, InitItems and the theme rooms as MakeLevel makes them, then
+ * glMid3Seed and glEndSeed drawn; InitMissiles and InitDead draw nothing) or a later one's (the level's seed again and
+ * InitMonsters alone, LoadLevel restoring the rest), then random squares until a randarea x randarea block is free
+ * (ItemSpaceOk; after 1000 tries the block shrinks). The Golden Elixir on level 15 and the Fungal Tome on level 9.
+ * Not counted: the player's own square (dPlayer), set before ResyncQuests in Diablo. 1 with *pnX, *pnY. */
+extern "C" __declspec(dllexport) int DarkeningQuestItemSpotDiablo(int nLevelId, unsigned int nGameSeed, int nDifficulty, int nArea, int bVisited,
+    int *pnX, int *pnY)
+{
+	const auto itParam = gaLevelParams.find(nLevelId);
+	if (itParam == gaLevelParams.end())
+		return 0;
+	const char *szParam = itParam->second.c_str();
+	if (strncmp(szParam, "diablo:", 7) == 0) {
+#ifdef HELLFIRE
+		typedef int (*SpotFn)(int, unsigned int, int, int, int, int *, int *);
+		HMODULE hDiablo = GetModuleHandleA("darkening_diablo.dll");
+		SpotFn pfn = hDiablo ? (SpotFn)GetProcAddress(hDiablo, "DarkeningQuestItemSpotDiablo") : NULL;
+		return pfn ? pfn(nLevelId, nGameSeed, nDifficulty, nArea, bVisited, pnX, pnY) : 0;
+#else
+		szParam += 7;
+#endif
+	}
+	const int nLevel = ParamLevel(szParam);
+	if (nLevel < 1 || nLevel > 24)
+		return 0;
+	try {
+		int nAfterMonsters, nBeforeThemes;
+		MakeLevel(nLevel, nGameSeed, nDifficulty, &nAfterMonsters, &nBeforeThemes);
+		if (!bVisited) {
+			GetRndSeed();   // glMid3Seed
+			GetRndSeed();   // glEndSeed
+		} else {
+			InitLevelMonsters();
+			memset(dMonster, 0, sizeof(dMonster));
+			SetRndSeed(glSeedTbl[currlevel]);
+			GetLevelMTypes();
+			InitThemes();
+			SetRndSeed(glSeedTbl[currlevel]);
+			InitMonsters();
+		}
+	} catch (const Fatal &) {
+		return 0;
+	}
+	gtAi.nLevelId = -1;   // Diablo's globals are this one's now
+	int nTries = 0;
+	for (;;) {
+		nTries++;
+		if (nTries > 1000 && nArea > 1)
+			nArea--;
+		if (nTries > 200000)
+			return 0;
+		const int x = random_(0, MAXDUNX), y = random_(0, MAXDUNY);
+		bool bFailed = false;
+		for (int i = 0; i < nArea && !bFailed; i++)
+			for (int j = 0; j < nArea && !bFailed; j++)
+				bFailed = i + x >= MAXDUNX || j + y >= MAXDUNY || !ItemSpaceOk(i + x, j + y);
+		if (!bFailed) {
+			*pnX = x;
+			*pnY = y;
+			return 1;
+		}
+	}
+}
+
 /* a Diablo drop for a monster row (Drop, monster.drop "darkening.drop"), for a quest's drop from a monster that
  * talks (M_DoTalk's SpawnItem: Gharbad's gift) */
 extern "C" __declspec(dllexport) int DarkeningMonsterDropFor(IblisMonsterDrop *pDrop)

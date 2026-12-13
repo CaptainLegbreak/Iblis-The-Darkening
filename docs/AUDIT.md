@@ -214,9 +214,10 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
     in a free 5 x 5 place (ResyncQuests' SpawnQuestItem; the pickup is the player's PS_WARR88). Carrying it, the player's
     next talk gives it to him (TalktoMonster), TEXT_VEIL11, the Veil of Steel beside him (once a character), the quest
     done, and he dies with no killer, his treasure dropped (MAI_Lachdanan's M_StartKill(i, -1), Iblis-Engine 0335's
-    QuestMonsterKill). Differences: the elixir's place is drawn from the game's seed, not from where Diablo's random
-    numbers stand after the level is made; it is made on arrival (kept until its room fills, Iblis-Engine 0341), once a
-    game while he has none; in a later game, with the quest done, a click on him lays him to rest again with no text and
+    QuestMonsterKill). The elixir's place is Diablo's own draw (since 2026-12-13: the level as LoadGameLevel leaves it,
+    first visit or later, then SpawnQuestItem's squares; DarkeningQuestItemSpotDiablo), made on arrival (kept until its
+    room fills, Iblis-Engine 0341). Differences: it is made once a game while he has none (Diablo's lies in the saved
+    level); the player's own square isn't counted in the draw; in a later game, with the quest done, a click on him lays him to rest again with no text and
     nothing dropped (Diablo keeps him dead).
   - Written 2026-12-13, **not yet run in a game** (the owner, 2026-12-13: build the rest of the mod first, then test it
     all; each is checked against devilution in its code's comments, native/src/darkening_quests.cpp):
@@ -234,7 +235,7 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
       the whole of it once he has the sign, then he fights; the sign chest shut (the player's line 24) until he has
       spoken; level 4's pieces follow the quest on each entry (DarkeningQuestMapChange). Differences: the doors and
       objects ObjChangeMap adds in the opened part and its see-through region aren't added.
-    - the Black Mushroom: the Fungal Tome laid on level 9 on arrival (as the Golden Elixir, Iblis-Engine 0341), Adria's five texts, the mushroom
+    - the Black Mushroom: the Fungal Tome laid on level 9 on arrival, on Diablo's own square (as the Golden Elixir), Adria's five texts, the mushroom
       patch (shut, the player's line 13, until she has the tome), the Brain in place of the next roll of a monster that
       isn't unique (Iblis-Engine 0337 names the killer), Pepin's Spectral Elixir, the quest log's text and the
       townsfolk's lines following the quest, and the Spectral Elixir (+3 to every attribute, usable once Adria has

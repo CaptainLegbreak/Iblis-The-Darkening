@@ -72,6 +72,9 @@ extern "C" int DarkeningMonsterDropFor(IblisMonsterDrop *pDrop);   /* darkening_
 extern "C" int DarkeningMonsterSetTalk(int nLevelId, unsigned int nGameSeed, int nDifficulty, unsigned int nUnitId, const char *szClass,
     int nX, int nY, int nText);   /* darkening_native.cpp */
 extern "C" int DarkeningQuestItemSpot(int nLevelId, unsigned int nGameSeed, int nDifficulty, int nArea, int *pnX, int *pnY);   /* darkening_native.cpp */
+extern "C" int DarkeningQuestItemSpotDiablo(int nLevelId, unsigned int nGameSeed, int nDifficulty, int nArea, int bVisited, int *pnX,
+    int *pnY);   /* darkening_native.cpp */
+static bool gbLevelSeenBefore;   /* the ENTER event being handled: the level had been visited before (_pLvlVisited) */
 extern "C" int DarkeningTypeItemFor(IblisMonsterDrop *pDrop, int nDlvl, unsigned int nSeed, int bOnlyGood, int nItemType, int nMisc);   /* darkening_native.cpp */
 extern "C" int DarkeningLevelMonsters(int nLevelId, unsigned int nGameSeed, int nDifficulty);   /* darkening_native.cpp */
 extern "C" int DarkeningQuestMapChange(int nLevelId, unsigned int nGameSeed, int nDifficulty, int nQuest, int nStage, int (*aSquares)[4],
@@ -975,7 +978,8 @@ void TomeOwed(const IblisQuestEvent *pEvent)
 		return;
 	}
 	int nX, nY;
-	if (!DarkeningQuestItemSpot(pEvent->nLevelId, nSeed ^ 0x9E3779B9u, pEvent->nDifficulty, 5, &nX, &nY))
+	if (!DarkeningQuestItemSpotDiablo(pEvent->nLevelId, nSeed, pEvent->nDifficulty, 5, gbLevelSeenBefore, &nX, &nY)
+	    && !DarkeningQuestItemSpot(pEvent->nLevelId, nSeed ^ 0x9E3779B9u, pEvent->nDifficulty, 5, &nX, &nY))
 		return;
 	IblisMonsterDrop tDrop = {};
 	tDrop.nSize = sizeof(tDrop);
@@ -1525,7 +1529,8 @@ void ElixirOwed(const IblisQuestEvent *pEvent)
 		return;
 	}
 	int nX, nY;
-	if (!DarkeningQuestItemSpot(pEvent->nLevelId, nSeed, pEvent->nDifficulty, 5, &nX, &nY))
+	if (!DarkeningQuestItemSpotDiablo(pEvent->nLevelId, nSeed, pEvent->nDifficulty, 5, gbLevelSeenBefore, &nX, &nY)
+	    && !DarkeningQuestItemSpot(pEvent->nLevelId, nSeed, pEvent->nDifficulty, 5, &nX, &nY))
 		return;
 	IblisMonsterDrop tDrop = {};
 	tDrop.nSize = sizeof(tDrop);
@@ -2058,6 +2063,7 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		QuestState tVisit;
 		const int nDungeon = DarkeningDungeonLevelOf(pEvent->nLevelId);
 		if (ReadState(pEvent->nPlayerId, 0, tVisit)) {
+			gbLevelSeenBefore = nDungeon > 0 && (tVisit.nVisited & (1u << nDungeon));
 			if (nDungeon > 0 && !(tVisit.nVisited & (1u << nDungeon))) {   /* _pLvlVisited, the character's */
 				tVisit.nVisited |= 1u << nDungeon;
 				WriteState(pEvent->nPlayerId, 0, tVisit);
