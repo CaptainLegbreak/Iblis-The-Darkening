@@ -831,7 +831,7 @@ static const char *MonsterRow(int nType, const char *szName)
  * MonsterTalk): placed as their "<Id> (talking)" row, an NPC a click talks to, until the talk turns them on the player */
 static bool IsTalker(int nUnique)
 {
-	return nUnique == UMT_GARBUD || nUnique == UMT_ZHAR || nUnique == UMT_WARLORD;
+	return nUnique == UMT_GARBUD || nUnique == UMT_ZHAR || nUnique == UMT_WARLORD || nUnique == UMT_LACHDAN;
 }
 static const char *TalkerRow(const char *szRow)
 {
@@ -3675,7 +3675,7 @@ extern "C" __declspec(dllexport) int DarkeningMonsterTalk(int nLevelId, unsigned
 	if ((nText >= TEXT_GARBUD1 && nText < TEXT_GARBUD4) || nText == TEXT_ZHAR1 || nText == TEXT_VEIL9) {
 		m.mtalkmsg++;
 		m._mgoal = MGOAL_INQUIRING;
-	} else if (nText == TEXT_GARBUD4 || nText == TEXT_ZHAR2 || nText == TEXT_WARLRD9) {
+	} else if (nText == TEXT_GARBUD4 || nText == TEXT_ZHAR2 || nText == TEXT_WARLRD9 || nText == TEXT_VEIL11) {
 		m._mgoal = MGOAL_NORMAL;
 		m._msquelch = UCHAR_MAX;
 		m.mtalkmsg = 0;
@@ -3685,6 +3685,72 @@ extern "C" __declspec(dllexport) int DarkeningMonsterTalk(int nLevelId, unsigned
 	}
 	*pnNext = m.mtalkmsg;
 	return nText;
+}
+
+/* TalktoMonster for a monster of a level of the game that talks: its next text set (Lachdanan given the Golden Elixir:
+ * TEXT_VEIL11), as DarkeningMonsterTalk finds it; 1 when set */
+extern "C" __declspec(dllexport) int DarkeningMonsterSetTalk(int nLevelId, unsigned int nGameSeed, int nDifficulty, unsigned int nUnitId,
+    const char *szClass, int nX, int nY, int nText)
+{
+	const auto itParam = gaLevelParams.find(nLevelId);
+	if (itParam == gaLevelParams.end())
+		return 0;
+#ifdef HELLFIRE
+	if (itParam->second.compare(0, 7, "diablo:") == 0) {
+		typedef int (*SetFn)(int, unsigned int, int, unsigned int, const char *, int, int, int);
+		HMODULE hDiablo = GetModuleHandleA("darkening_diablo.dll");
+		SetFn pfn = hDiablo ? (SetFn)GetProcAddress(hDiablo, "DarkeningMonsterSetTalk") : NULL;
+		return pfn ? pfn(nLevelId, nGameSeed, nDifficulty, nUnitId, szClass, nX, nY, nText) : 0;
+	}
+#endif
+	if (!LoadAiLevel(nLevelId, nGameSeed, nDifficulty) || nX < 0 || nY < 0 || nX >= MAXDUNX || nY >= MAXDUNY)
+		return 0;
+	int nUnique;
+	const int nType = MonsterType(szClass, &nUnique);
+	if (nType < 0)
+		return 0;
+	const auto it = gtAi.aSlots.find(nUnitId);
+	const int i = it != gtAi.aSlots.end() ? it->second : PlannedNear(nType, nUnique, nX, nY, 4);
+	if (i < 0)
+		return 0;
+	monster[i].mtalkmsg = nText;
+	monster[i]._mgoal = MGOAL_INQUIRING;
+	return 1;
+}
+
+/* SpawnQuestItem's random place (randarea): a square whose randarea x randarea block from it is free (ItemPlace), drawn
+ * as Diablo draws it, from the game's seed and the level's; 1 with *pnX, *pnY */
+extern "C" __declspec(dllexport) int DarkeningQuestItemSpot(int nLevelId, unsigned int nGameSeed, int nDifficulty, int nArea, int *pnX, int *pnY)
+{
+	const auto itParam = gaLevelParams.find(nLevelId);
+	if (itParam == gaLevelParams.end())
+		return 0;
+#ifdef HELLFIRE
+	if (itParam->second.compare(0, 7, "diablo:") == 0) {
+		typedef int (*SpotFn)(int, unsigned int, int, int, int *, int *);
+		HMODULE hDiablo = GetModuleHandleA("darkening_diablo.dll");
+		SpotFn pfn = hDiablo ? (SpotFn)GetProcAddress(hDiablo, "DarkeningQuestItemSpot") : NULL;
+		return pfn ? pfn(nLevelId, nGameSeed, nDifficulty, nArea, pnX, pnY) : 0;
+	}
+#endif
+	if (!LoadAiLevel(nLevelId, nGameSeed, nDifficulty))
+		return 0;
+	SetRndSeed(nGameSeed ^ (unsigned int)(nLevelId * 7919));
+	for (int nTries = 1; nTries < 20000; nTries++) {
+		if (nTries > 1000 && nArea > 1)
+			nArea--;
+		const int x = random_(0, MAXDUNX), y = random_(0, MAXDUNY);
+		bool bFree = true;
+		for (int i = 0; i < nArea && bFree; i++)
+			for (int j = 0; j < nArea && bFree; j++)
+				bFree = x + i < MAXDUNX && y + j < MAXDUNY && FloorItemPlace(x + i, y + j);
+		if (bFree) {
+			*pnX = x;
+			*pnY = y;
+			return 1;
+		}
+	}
+	return 0;
 }
 
 /* a Diablo drop for a monster row (Drop, monster.drop "darkening.drop"), for a quest's drop from a monster that
