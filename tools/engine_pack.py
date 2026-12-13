@@ -1093,6 +1093,10 @@ def main():
                 p["drop"] = "darkening.drop"
             # Diablo took nothing off resistances in Nightmare and Hell (docs/AUDIT.md 3.4; Iblis-Engine 0096)
             p["resistPenalty"] = False
+            # Diablo's light around the player in its dungeons: 10 squares (devilution's _pLightRad), not Diablo II's
+            # 13 sub-tiles (owner, 2026-12-13; Iblis-Engine 0336). The town is lit by day (tools/d1_levels.py).
+            if not p.get("town"):
+                p["playerLight"] = 10
         manifest["places"] = places
         music_environs(a.out, a.art, places, report)
         if a.layer == "base":

@@ -381,7 +381,7 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
   - attribute caps not enforced (Diablo's caps kept as `d1Max`).
 - **Death:** Diablo II's (corpse, gold and, from Nightmare, experience lost). In Diablo's single player a death
   leaves the game menu with Load Game and New Game only (`gamemenu.cpp`, `deathflag`). Not decided.
-- **The light radius:** Diablo's 10 squares and the items' light against Diablo II's radius, not compared.
+- **The light radius:** the player's is Diablo's 10 squares in the dungeons (owner, 2026-12-13: Diablo II's 13 sub-tiles left them far too dark; the manifest's `playerLight`, Iblis-Engine 0336); the town keeps its day. Not yet: Diablo's items' light radius (+/- 10% a step), which have no stat yet.
 - **Diablo's light** at his body when he dies: not added.
 
 ### 3.5 Interface
