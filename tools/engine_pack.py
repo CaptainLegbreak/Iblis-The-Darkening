@@ -314,6 +314,14 @@ def spell_icons(a, excel, art_root, mtable, skh, skr, sdh, sdr, report):
               for f in dc6.read(open(os.path.join(art_root, "data", src + ".dc6"), "rb").read())[0]]
         with open(os.path.join(book, name + ".dc6"), "wb") as fh:
             fh.write(dc6.write([fr]))
+    # Hellfire's Cathedral Map (manifest "uiArt" "pictureDoom"; Iblis-Engine 0346; doom.cpp doom_load_graphics):
+    # Items\Map\MapZtown.CEL, shown over the view when the map is used
+    doom = os.path.join(art_root, "items", "map", "mapztown.dc6")
+    if os.path.exists(doom):
+        fr = [(f[0], f[1], [[None if v is None else mtable[v] for v in row] for row in f[2]])
+              for f in dc6.read(open(doom, "rb").read())[0]]
+        with open(os.path.join(book, "MapOfDoom.dc6"), "wb") as fh:
+            fh.write(dc6.write([fr], offset=lambda w, h: (0, 0)))
     os.makedirs(os.path.join(a.out, "data", "darkening", "tables"), exist_ok=True)
     with open(os.path.join(a.out, "data", "darkening", "tables", "quest_font.txt"), "w", encoding="latin-1", newline="") as fh:
         fh.write(quest_font_table())
@@ -1084,7 +1092,8 @@ def main():
                                  "storeFontRed": "Darkening\\SmallFontRed", "storeSlider": "Darkening\\StoreSlider",
                                  "questLogFontTable": "data\\darkening\\tables\\quest_log_font.txt",
                                  "questLogTitle": "darkening:ui:quests.DrawQuestLog.0",
-                                 "questLogClose": "darkening:ui:quests.DrawQuestLog.1"}
+                                 "questLogClose": "darkening:ui:quests.DrawQuestLog.1",
+                                 "pictureDoom": "Darkening\\MapOfDoom"}
             # Diablo's ending (monster.cpp DoEnding): the class's victory movie, then Diabend (Iblis-Engine 0169);
             # loopdend.smk, which Diablo loops under the Catacombs' music until a key, is left out. With a "title",
             # each is on the main menu's cinematics tab of the Darkening's own (Iblis-Engine's cinematicsTab), as are

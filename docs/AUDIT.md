@@ -224,13 +224,15 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
     - the Farmer's Orchard: Lester's talk (Hellfire's TOWN_FARMER, by the deepest level seen), the Rune Bomb beside him,
       the bomb dropped at the Hive's mound used up (Iblis-Engine 0336's QuestItemRemove) and the Hive opened (its town
       squares and exit 4, closed until then), the Auric Amulet after. The bomb counts by the square clicked, as
-      Hellfire's cursor square (Iblis-Engine 0338). Differences: the explosions aren't drawn, their sound plays to the
-      player.
+      Hellfire's cursor square (Iblis-Engine 0338). Since 2026-12-13 the four explosions are drawn on the
+      Hive's squares, each with its sound (MIS_HIVEEXP; Iblis-Engine 0345).
     - the Defiler and Grave Matters: his quest in the log on the first visit to Hive 1 (Hellfire's sighting sounds there
       and on Hive 3, DEFILER1 and DEFILER3, never shipped and stay silent; until 2026-12-13 text 286 and 288 were shown
       there instead, which Hellfire doesn't), his sighting line, the Cathedral Map from his death; Gillian's TEXT_GRAVE8 while it is carried; the map dropped at the Crypt's
       entrance used up and the Crypt opened (also once level 21 has been seen; closed until then), by the square clicked.
-      Differences: the sound plays to the player; the map isn't shown full screen when used (doom_init).
+      IS_SARC plays unplaced, as Hellfire's PlaySFX (to the player who dropped the map; Hellfire to every player in
+      town). Since 2026-12-13 the map used shows MapZtown.CEL over the view until a click or key
+      (doom_init; Iblis-Engine 0346, manifest "uiArt" "pictureDoom").
     - Ogden's Sign: Ogden's TEXT_BANNER2 once level 3 is seen and the Harlequin Crest for the sign (Hellfire's rule: the
       sign taken whether or not he has asked); Snotspill's talk (TEXT_BANNER10, 11, 12), his half of the piece opening,
       the whole of it once he has the sign, then he fights; the sign chest shut (the player's line 24) until he has

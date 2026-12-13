@@ -2215,6 +2215,13 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 			TextMessage(322);
 			return;
 		}
+		const char *szMap = DarkeningItemCode(IDI_MAPOFDOOM);
+		if (szMap && !_stricmp(pEvent->szItem, szMap)) {   /* IMISC_MAPOFDOOM: doom_init, MapZtown.CEL until a click or key */
+			const bool bShown = gpEngine->nSize >= (int)(offsetof(IblisEngine, QuestPicture) + sizeof(void *)) && gpEngine->QuestPicture
+			    && gpEngine->QuestPicture("pictureDoom");
+			gpEngine->Log(bShown ? "quests: the Cathedral Map shown" : "quests: the Cathedral Map: no picture (Iblis-Engine 0346 or its art)");
+			return;
+		}
 	}
 	if (pEvent->nEvent == IBLIS_QUEST_OBJECT && pEvent->nPlayerId && pEvent->szObject && strstr(pEvent->szObject, "book2r")
 	    && DarkeningDungeonLevelOf(pEvent->nLevelId) == 6) {
@@ -2553,7 +2560,16 @@ bool FarmerDrop(const IblisQuestEvent *pEvent)
 		q.nActive = QUEST_DONE;
 	WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
 	SendLog(tState);
-	gpEngine->QuestSound("darkening:nestxpld");   /* LS_NESTXPLD */
+	/* MIS_HIVEEXP2 (missiles_hive_explosion): four MIS_HIVEEXP, Diablo's BigExplosion art with LS_NESTXPLD, on squares
+	 * 80,62 80,63 81,62 81,63 (Iblis-Engine 0345's QuestMissile, sent to every player); without it the sound alone */
+	int nMade = 0;
+	if (gpEngine->nSize >= (int)(offsetof(IblisEngine, QuestMissile) + sizeof(void *)) && gpEngine->QuestMissile) {
+		static const int kAt[4][2] = { { 80, 62 }, { 80, 63 }, { 81, 62 }, { 81, 63 } };
+		for (const auto &a : kAt)
+			nMade += gpEngine->QuestMissile("darkening:bigexplosion", a[0], a[1]);
+	}
+	if (!nMade)
+		gpEngine->QuestSound("darkening:nestxpld");   /* LS_NESTXPLD */
 	TownWarps(pEvent);   /* the town's exit 4 and the Hive's squares */
 	char szLine[160];
 	snprintf(szLine, sizeof(szLine), "quests: %s's Rune Bomb at %d,%d: the Hive opens (bomb %s); the Farmer's Orchard now %d", pEvent->szPlayerName,
