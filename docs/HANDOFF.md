@@ -163,6 +163,8 @@ Linux build links. Not checked: anything in a game. Before the PRs: check origin
 (0336, the player's light, was the last on 2026-12-13; this stack was renumbered from 0336-0348 to
 0337-0349 that day to follow it).
 
+Owner, 2026-12-13: Diablo's game menu and options aren't needed (Diablo II's stay); test now, before building more.
+
 The test pass needs the art pack on the container (the PC's Cowork disk was full on 2026-12-13) or a session on the
 PC; `tools/engine_pack.py` now also packs MapOfDoom.dc6 (MapZtown.CEL) and SpellPickerFrames.dc6 (spelicon.cel).
 
