@@ -1859,8 +1859,9 @@ void Pedestal(const IblisQuestEvent *pEvent)
  * piece's 2 * setpc_x + 16); every read scrolls the class's TEXT_BLINDING. The halls' opening is darkening_native.cpp's
  * (the book's object.operate, after this). Kept per character: in a later game the book opens the halls again, without
  * a second amulet (Diablo keeps the level as the player left it).
- * Difference: QuestDrop reaches only the room of what the event happened at and those beside it, so the amulet is made
- * when an event of the player's (the read, a kill, an object used, an item picked up or dropped) happens near the halls:
+ * With Iblis-Engine 0341 the read itself makes it (kept until the halls' room fills); with an older engine QuestDrop
+ * reaches only the rooms beside the event, so the amulet is made when an event of the player's (the read, a kill, an
+ * object used, an item picked up or dropped) happens near the halls:
  * var2 1 while it is owed, 2 once made (Diablo's _qvar2 is unused for this quest). */
 static bool TryBlindAmulet(const IblisQuestEvent *pEvent, QuestState &tState)
 {

@@ -163,16 +163,15 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
     later talk and leaving Griswold's Edge (TEXT_ANVIL7), the pickup as the rock's (PS_WARR89).
   - the Halls of the Blind (2026-12-11): the Book of the Blind on dungeon level 7 opens the halls (OperateBookLever's
     ObjChangeMap), makes the quest active and in the log with the class's TEXT_BLINDING, scrolled at each read, and
-    leaves the Optic Amulet in the halls; picking it up ends the quest. Differences: the amulet is made once an event
-    of the player's (the read, a kill, an object used, an item picked up or dropped) happens near the halls, as
-    QuestDrop reaches only the rooms beside it; in a later game the book has to be read again to open the halls (no
-    second amulet); the halls' lighting (DRLG_MRectTrans) isn't changed.
+    leaves the Optic Amulet in the halls (at the read, since 2026-12-13: Iblis-Engine 0341 keeps a drop out of play
+    until its room fills); picking it up ends the quest. Differences: in a later game the book has to be read again to
+    open the halls (no second amulet); the halls' lighting (DRLG_MRectTrans) isn't changed.
   - Valor (2026-12-11): the Book of Blood on dungeon level 5 makes the quest active and in the log with the class's
     TEXT_BLOODY and leaves the three blood stones; the pedestal takes one each use, its parts opening (OperatePedistal's
     ObjChangeMap), and with the third Arkaine's Valor lies in the opened room; picking it up ends the quest (PS_WARR91).
-    Differences: the stones and the armour are made once an event of the player's happens near their squares, as the
-    Optic Amulet; the stones aren't shown on the pedestal and Blood2.DUN's objects aren't added; the laid stones are
-    kept per character, so a later game's pedestal opens again at the first use.
+    The stones and the armour are made when Diablo makes them (Iblis-Engine 0341, as the Optic Amulet). Differences:
+    the stones aren't shown on the pedestal and Blood2.DUN's objects aren't added; the laid stones are kept per
+    character, so a later game's pedestal opens again at the first use.
   - the Chamber of Bone (2026-12-11): level 6's Mythical Book opens the way (OperateSChambBk's ObjChangeMapResync),
     makes the quest active and in the log with the class's TEXT_BONER; the stairs at the quest's square lead to the
     set level SL_BONECHAMB ("Darkening - Chamber of Bone", Bonecha2 then Bonecha1 on the Catacombs' tiles, L2_2.pal,
@@ -216,8 +215,8 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
     next talk gives it to him (TalktoMonster), TEXT_VEIL11, the Veil of Steel beside him (once a character), the quest
     done, and he dies with no killer, his treasure dropped (MAI_Lachdanan's M_StartKill(i, -1), Iblis-Engine 0335's
     QuestMonsterKill). Differences: the elixir's place is drawn from the game's seed, not from where Diablo's random
-    numbers stand after the level is made, and it is made once an event of the player's happens near it, once a game
-    while he has none; in a later game, with the quest done, a click on him lays him to rest again with no text and
+    numbers stand after the level is made; it is made on arrival (kept until its room fills, Iblis-Engine 0341), once a
+    game while he has none; in a later game, with the quest done, a click on him lays him to rest again with no text and
     nothing dropped (Diablo keeps him dead).
   - Written 2026-12-13, **not yet run in a game** (the owner, 2026-12-13: build the rest of the mod first, then test it
     all; each is checked against devilution in its code's comments, native/src/darkening_quests.cpp):
@@ -235,7 +234,7 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
       the whole of it once he has the sign, then he fights; the sign chest shut (the player's line 24) until he has
       spoken; level 4's pieces follow the quest on each entry (DarkeningQuestMapChange). Differences: the doors and
       objects ObjChangeMap adds in the opened part and its see-through region aren't added.
-    - the Black Mushroom: the Fungal Tome laid on level 9 (as the Golden Elixir), Adria's five texts, the mushroom
+    - the Black Mushroom: the Fungal Tome laid on level 9 on arrival (as the Golden Elixir, Iblis-Engine 0341), Adria's five texts, the mushroom
       patch (shut, the player's line 13, until she has the tome), the Brain in place of the next roll of a monster that
       isn't unique (Iblis-Engine 0337 names the killer), Pepin's Spectral Elixir, the quest log's text and the
       townsfolk's lines following the quest, and the Spectral Elixir (+3 to every attribute, usable once Adria has
