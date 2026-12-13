@@ -225,6 +225,11 @@ void NakrulKill(const IblisQuestEvent *pEvent);
 void NakrulRoom(const IblisQuestEvent *pEvent);
 bool TornNotes(const IblisQuestEvent *pEvent);
 bool CornerstoneDrop(const IblisQuestEvent *pEvent);
+void CornerstoneEnter(const IblisQuestEvent *pEvent);
+void CornerstonePickup(const IblisQuestEvent *pEvent);
+extern const char kCornerstoneKey[];
+bool CornerstoneKeeps();
+unsigned int &CornerstoneHeld(unsigned int nSeed);
 extern "C" __declspec(dllexport) int DarkeningQuestVar1(unsigned int nPlayerId, int nDifficulty, int nQuest);   /* below */
 
 /* Diablo's quest log (Iblis-Engine 0139): the player's lines, as StartQuestlog lists the quests: each shows while it is
@@ -1314,10 +1319,85 @@ bool CornerstoneDrop(const IblisQuestEvent *pEvent)
 		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
 	}
 	TextMessage(296);
-	char szLine[120];
-	snprintf(szLine, sizeof(szLine), "quests: %s put %s on the Cornerstone (%d,%d): text 296", pEvent->szPlayerName, pEvent->szItem, nStoneX, nStoneY);
+	CornerstoneHeld(pEvent->nGameSeed) = pEvent->nUnitId;
+	const int bKept = CornerstoneKeeps() ? gpEngine->QuestItemKeep(kCornerstoneKey, pEvent->nUnitId) : 0;
+	char szLine[160];
+	snprintf(szLine, sizeof(szLine), "quests: %s put %s on the Cornerstone (%d,%d): text 296; kept for later games %s", pEvent->szPlayerName,
+	    pEvent->szItem, nStoneX, nStoneY, bKept ? "yes" : "no");
 	gpEngine->Log(szLine);
 	return true;
+}
+
+/* The Cornerstone's item kept between games (Hellfire 1.01: CornerstoneSave writes CornerStone.item to the registry when
+ * the game is saved, for every character; CornerstoneLoad, the first time a game loads level 21, takes away an item
+ * lying on the stone and lays the kept one there). Here through Iblis-Engine 0344: kept in the save folder as soon as it
+ * changes (an item put on the stone, or the stone's item picked up), laid on the stone's square the first time a game
+ * comes into level 21. Differences: Hellfire keeps it only when the game is saved (Diablo II saves on leaving, so the
+ * same unless the game ends abnormally); an item already lying on the stone's square isn't taken away. */
+extern const char kCornerstoneKey[] = "iblis-darkening.cornerstone";
+bool CornerstoneKeeps()
+{
+	return gpEngine->nSize >= (int)(offsetof(IblisEngine, QuestItemLay) + sizeof(void *)) && gpEngine->QuestItemKeep && gpEngine->QuestItemLay;
+}
+/* the stone's item in a game (its unit id), and whether the game has laid the kept one yet: a few games at once */
+struct CornerstoneGame {
+	unsigned int nSeed, nItem;
+	bool bLaid;
+};
+CornerstoneGame gaCornerstone[16];
+CornerstoneGame &CornerstoneFor(unsigned int nSeed)
+{
+	for (CornerstoneGame &t : gaCornerstone)
+		if (t.bLaid && t.nSeed == nSeed)
+			return t;
+	static int nNext;
+	CornerstoneGame &t = gaCornerstone[nNext++ & 15];
+	t.nSeed = nSeed;
+	t.nItem = 0;
+	t.bLaid = false;
+	return t;
+}
+unsigned int &CornerstoneHeld(unsigned int nSeed)
+{
+	CornerstoneGame &t = CornerstoneFor(nSeed);
+	t.bLaid = true;
+	return t.nItem;
+}
+void CornerstoneEnter(const IblisQuestEvent *pEvent)
+{
+	if (!CornerstoneKeeps() || DarkeningDungeonLevelOf(pEvent->nLevelId) != 21
+	    || pEvent->nSize < (int)(offsetof(IblisQuestEvent, nGameSeed) + sizeof(unsigned int)))
+		return;
+	CornerstoneGame &t = CornerstoneFor(pEvent->nGameSeed);
+	if (t.bLaid)
+		return;
+	t.bLaid = true;
+	int nStoneX, nStoneY;
+	if (!DarkeningCornerstone(pEvent->nLevelId, pEvent->nGameSeed, &nStoneX, &nStoneY))
+		return;
+	const int nMade = gpEngine->QuestItemLay(kCornerstoneKey, nStoneX, nStoneY);
+	t.nItem = nMade > 1 ? (unsigned int)nMade : 0;
+	char szLine[120];
+	snprintf(szLine, sizeof(szLine), "quests: the Cornerstone's kept item %s (%d,%d)", nMade > 1 ? "laid" : nMade == 1 ? "kept for its room" : "none",
+	    nStoneX, nStoneY);
+	gpEngine->Log(szLine);
+}
+/* InvGetItem and AutoGetItem on level 21: the item on the stone's square picked up, the stone has none */
+void CornerstonePickup(const IblisQuestEvent *pEvent)
+{
+	if (!CornerstoneKeeps() || DarkeningDungeonLevelOf(pEvent->nLevelId) != 21
+	    || pEvent->nSize < (int)(offsetof(IblisQuestEvent, nTargetY) + sizeof(int)))
+		return;
+	int nStoneX, nStoneY, nX, nY;
+	if (!DarkeningCornerstone(pEvent->nLevelId, pEvent->nGameSeed, &nStoneX, &nStoneY))
+		return;
+	DropSquare(pEvent, &nX, &nY);   /* since 0344 a pickup's target is where the item lay */
+	unsigned int &nHeld = CornerstoneHeld(pEvent->nGameSeed);
+	if ((nX != nStoneX || nY != nStoneY) && (!nHeld || nHeld != pEvent->nUnitId))
+		return;
+	nHeld = 0;
+	gpEngine->QuestItemKeep(kCornerstoneKey, 0);
+	gpEngine->Log("quests: the Cornerstone's item picked up: none kept");
 }
 
 /* Ogden's Sign on dungeon level 4, as ResyncQuests has it each time the level is loaded: Banner1's pieces over Banner2's
@@ -2091,6 +2171,7 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		TownWarps(pEvent);
 		ElixirOwed(pEvent);
 		TomeOwed(pEvent);
+		CornerstoneEnter(pEvent);   /* CornerstoneLoad */
 		if (DarkeningDungeonLevelOf(pEvent->nLevelId) == 24) {
 			QuestState tNakrul;   /* SyncNakrulRoom */
 			if (ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tNakrul) && tNakrul.aQuests[Q_NAKRUL].nActive == QUEST_DONE)
@@ -2178,6 +2259,7 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		return;
 	}
 	if (pEvent->nEvent == IBLIS_QUEST_PICKUP && pEvent->nPlayerId) {
+		CornerstonePickup(pEvent);
 		QuestPickup(pEvent);
 		return;
 	}

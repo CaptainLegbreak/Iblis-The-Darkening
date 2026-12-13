@@ -253,8 +253,10 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
       pickup and kill lines too (10, 20 or 30 ticks, as devilution's inv.cpp and quests.cpp), through Iblis-Engine 0343's
       QuestSoundLater; until then they played at once. Differences: Diablo plays one held line at a time (a later one
       replaces it); here each is held and plays.
-    - the Cornerstone of the World: an item put on it (the stone clicked) shows text 296 and ends the quest. Not done:
-      keeping the item for later games (Hellfire's registry), which needs the engine.
+    - the Cornerstone of the World: an item put on it (the stone clicked) shows text 296 and ends the quest; since
+      2026-12-13 the item is kept for every character's later games and laid on the stone the first time a game comes
+      into Crypt 1 (Hellfire's registry; Iblis-Engine 0344). Differences: kept when it changes, not when the game is
+      saved; an item already lying on the stone's square isn't taken away first.
 - **Old Tristram's people by the quests** (2026-12-13, Iblis-Engine 0342's QuestMonsterRemove): as the player comes into
   town or joins the game, the Wounded Townsman is left out once the Butcher's quest is done and Lester once he has given
   the Auric Amulet, as InitTowners does when town loads. Before, both stayed. For the game: with several players, the
