@@ -181,6 +181,10 @@ def main(art, out, d2_objects, d2_objtype, rows_head, rows, extra_head, extra, d
 def write_art(src, out, tk, e, row, table):
     nd, nf, blocks = ps.read_dc6(src)
     frames = [bytearray(b) for b in blocks[:nf]]   # Diablo's objects have one direction
+    # Diablo draws an object from the bottom corner of its square, Diablo II from the unit's sub-tile, 16 pixels up: as
+    # the monsters, players and missiles (seen 2026-12-13: the braziers' flames floated above their stands' bowls)
+    for b in frames:
+        struct.pack_into("<i", b, 16, struct.unpack_from("<i", b, 16)[0] + 16)
     if table:
         for b in frames:
             ps.remap_block(b, table)
