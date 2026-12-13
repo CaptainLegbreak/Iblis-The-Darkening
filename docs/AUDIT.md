@@ -276,6 +276,9 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
   missiles come from an unseen trap monster at the shrine (Iblis-Engine 0330) and hurt players only, as Diablo's. A shrine's message ("You
   feel more agile...") shows over the player's head since 2026-12-11 (Iblis-Engine 0329's `UserMessage`, `ShrineMessage`
   in native/src/darkening_native.cpp); Diablo shows it in the middle of the screen.
+- **Every shrine single player can meet is done** (found 2026-12-13): the two not written, Spooky and Tainted, are
+  multiplayer shrines (shrineavail 2), which Diablo's AddShrine never places with gbMaxPlayers 1, as darkening.monsters
+  makes the levels.
 - **Shrine differences:**
   - Enchanted can't take a spell to 0.
   - Hidden picks among worn items rather than Diablo's body places.
