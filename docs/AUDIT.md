@@ -224,7 +224,7 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
       the bomb dropped at the Hive's mound used up (Iblis-Engine 0336's QuestItemRemove) and the Hive opened (its town
       squares and exit 4, closed until then), the Auric Amulet after. The bomb counts by the square clicked, as
       Hellfire's cursor square (Iblis-Engine 0338). Differences: the explosions aren't drawn, their sound plays to the
-      player; Lester stays in town after his reward.
+      player.
     - the Defiler and Grave Matters: his texts on the first visits to Hive 1 and 3, his quest in the log, his sighting
       line, the Cathedral Map from his death; Gillian's TEXT_GRAVE8 while it is carried; the map dropped at the Crypt's
       entrance used up and the Crypt opened (also once level 21 has been seen; closed until then), by the square clicked.
@@ -247,6 +247,10 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
       life, no resistances; Iblis-Engine 0339) with his death cry; the books shown open once read.
     - the Cornerstone of the World: an item put on it (the stone clicked) shows text 296 and ends the quest. Not done:
       keeping the item for later games (Hellfire's registry), which needs the engine.
+- **Old Tristram's people by the quests** (2026-12-13, Iblis-Engine 0342's QuestMonsterRemove): as the player comes into
+  town or joins the game, the Wounded Townsman is left out once the Butcher's quest is done and Lester once he has given
+  the Auric Amulet, as InitTowners does when town loads. Before, both stayed. For the game: with several players, the
+  first one's quests decide.
 - **SpawnLoot's own drops** (2026-12-13, `Drop` in native/src/darkening_native.cpp): Gharbad drops a good mace in place
   of his roll, the Hork Demon a magic or unique amulet of level 13 (CreateAmulet), Hork spawn nothing, and the Defiler
   and Na-Krul nothing but their quest items. Before, each dropped an ordinary roll.

@@ -9,8 +9,7 @@
  *   begun (TownDead: not QUEST_INIT, and in the log if active) the townsman lies still as the "Slain Townsman"
  *   (darkening:town_deadguy_slain, swapped in for the game when the player joins it or the quest changes: Iblis-Engine
  *   0140; in a game with several players, the first one's quest decides).
- *   Differences from Diablo: the townsman stays in town once the quest is done (Diablo leaves him out when town is
- *   made again: InitTowners), as the town's people are placed when the game makes the town, not per player.
+ *   Once the quest is done he is left out when town next loads (InitTowners; TownPeople, Iblis-Engine 0342).
  * - Diablo's town warps (not a quest in Diablo, but the same kind of per-character progress): Diablo's stairs up
  * to town on dungeon levels 5, 9 and 13 (WM_DIABTWARPUP) set a bit of the player's pTownWarps (1, 2, 4), and in town
  * InitTownTriggers then opens the matching warp down (49,21 to the Catacombs, 17,69 to the Caves, 41,80 to Hell).
@@ -206,6 +205,7 @@ bool IsTowner(const char *szId)
 	return true;
 }
 void TownLook(const QuestState &tState, bool bHive, bool bCrypt);
+void TownPeople(const QuestState &tState);
 int MushroomMsg(const Quest &q);   /* the Black Mushroom, below */
 bool WitchQuestTalk(const IblisQuestEvent *pEvent);
 bool HealerMushroomTalk(const IblisQuestEvent *pEvent);
@@ -252,11 +252,32 @@ const LogLine kLog[] = {
 	{ Q_DEFILER, "darkening:ui:quests.global.20", "darkening:text:286", "darkening:defiler6", 5 },   /* 286 */
 };
 
+/* InitTowners, as the player comes into town or joins the game (Diablo makes town's people each time town loads): the
+ * Wounded Townsman left out once the Butcher's quest is done, Lester once he has given the Auric Amulet (Hellfire's
+ * Q_FARMER 10), through Iblis-Engine 0342's QuestMonsterRemove (for the game: in a game with several players the first
+ * one's quests decide, as for TownDead) */
+void TownPeople(const QuestState &tState)
+{
+	if (gpEngine->nSize < (int)(offsetof(IblisEngine, QuestMonsterRemove) + sizeof(void *)) || !gpEngine->QuestMonsterRemove)
+		return;
+	const int nTown = gpEngine->LevelIdByName("Darkening - Old Tristram");
+	if (nTown <= 0)
+		return;
+	if (tState.aQuests[Q_BUTCHER].nActive == QUEST_DONE) {
+		gpEngine->QuestMonsterRemove(nTown, "darkening:town_deadguy");
+		gpEngine->QuestMonsterRemove(nTown, "darkening:town_deadguy_slain");
+	}
+	if (tState.aQuests[Q_FARMER].nActive == QUEST_FARMER_REWARDED)
+		gpEngine->QuestMonsterRemove(nTown, "darkening:town_farmer");
+}
+
 /* TownDead: the townsman is the Slain Townsman for the rest of the game once the Butcher's quest has begun */
 void TownDead(const QuestState &tState)
 {
 	const Quest &q = tState.aQuests[Q_BUTCHER];
 	if (q.nActive == QUEST_INIT || (q.nActive == QUEST_ACTIVE && !q.bLog))
+		return;
+	if (q.nActive == QUEST_DONE)   /* InitTowners leaves him out (TownPeople, as town loads) */
 		return;
 	if (gpEngine->nSize < (int)(offsetof(IblisEngine, QuestMonsterSwap) + sizeof(void *)) || !gpEngine->QuestMonsterSwap)
 		return;
@@ -2043,6 +2064,9 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 				DefilerEnter(pEvent, nDungeon);   /* PlayDungMsgs: the first time into levels 17 and 19 */
 			}
 			if (pEvent->nLevelId == gpEngine->LevelIdByName("Darkening - Old Tristram")) {
+				QuestState tPeople;
+				if (ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tPeople))
+					TownPeople(tPeople);
 				TalkSeeds(pEvent->nPlayerId);
 				int nDeepest = 0;   /* SetupTownStores, single player: the last level visited, counting down from the deepest */
 				for (int i = 1; i < 25; i++)
@@ -2192,6 +2216,7 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		if (ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tJoined)) {
 			SendLog(tJoined);
 			TownDead(tJoined);
+			TownPeople(tJoined);
 		}
 		return;
 	}
@@ -2347,8 +2372,8 @@ static bool FarmerItem(const IblisQuestEvent *pEvent, int nItem)
  * - Active: TEXT_FARMER2 while the player carries a bomb, else TEXT_FARMER3.
  * - Done (the Hive blown open): TEXT_FARMER4, the Auric Amulet beside him, the quest out of the log, state 10.
  * - State 10: nothing (Hellfire's qt -1: no text, no sound).
- * Differences from Hellfire: Lester stays in town at state 10 (InitTowners leaves him out), as the town's people are
- * the game's; Hellfire's qtextflag (no talk while a text scrolls) isn't asked. */
+ * At state 10 Lester is left out when town next loads (TownPeople, Iblis-Engine 0342). Difference from Hellfire: its
+ * qtextflag (no talk while a text scrolls) isn't asked. */
 void FarmerTalk(const IblisQuestEvent *pEvent)
 {
 	gpEngine->QuestTalkTaken();
@@ -2612,10 +2637,9 @@ void TownLook(const QuestState &tState, bool bHive, bool bCrypt)
 /* level.populate for Old Tristram: its people on their squares, as Devilution's towners.cpp InitTowners places them
  * (InitSmith 62,63; InitHealer 55,79; InitTownDead 24,32; InitBarOwner 55,62; InitTeller 62,71; InitDrunk 71,84;
  * InitWitch 80,20; InitBarmaid 43,66; InitBoy 11,53; InitCows at TownCowX/Y facing TownCowDir; Hellfire's InitFarmer
- * 62,16). Differences from Diablo: the Wounded Townsman stays once his quest is done (InitTowners leaves him out), as
- * the town is made per game and not per player; Lester stays whatever the Farmer's quest (Hellfire leaves him out at
- * its state 10); the Complete Nut and Celia, which Hellfire places only with its UseCowFarmer and UseTheoQuest
- * settings, are not placed (as Hellfire's default) */
+ * 62,16). The Wounded Townsman once his quest is done and Lester at its state 10 are taken out as the player comes into
+ * town (InitTowners' conditions; TownPeople, Iblis-Engine 0342). The Complete Nut and Celia, which Hellfire places only
+ * with its UseCowFarmer and UseTheoQuest settings, are not placed (as Hellfire's default) */
 int PlaceTown(IblisPopulateRequest *pRequest)
 {
 	static const IblisSpawn kTowners[] = {
