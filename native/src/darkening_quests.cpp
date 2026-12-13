@@ -132,6 +132,7 @@ static void DropSquare(const IblisQuestEvent *pEvent, int *pnX, int *pnY)
 
 /* the player's own line for a quest moment, by his class (Devilution: PS_WARR8, PS_ROGUE8, PS_MAGE8, PS_MONK8 for 8;
  * the same with 80 and so on): the sounds.txt row "darkening:<class file><n>" */
+void SoundLater(const char *szSound, int nTicks);   /* sfxdelay */
 const char *ClassSound(const char *szClass, int nLine)
 {
 	static char szSound[48];
@@ -142,7 +143,10 @@ const char *ClassSound(const char *szClass, int nLine)
 		szFile = "mage";
 	else if (szClass && (strstr(szClass, "mon") || strstr(szClass, "Mon")))
 		szFile = "monk";
-	snprintf(szSound, sizeof(szSound), "darkening:%s%02d", szFile, nLine);
+	if (strcmp(szFile, "warior") == 0 && nLine >= 96 && nLine <= 98)   /* Sfx\Warrior\Wario96b.wav, Wario97, Wario98 */
+		snprintf(szSound, sizeof(szSound), nLine == 96 ? "darkening:wario96b" : "darkening:wario%02d", nLine);
+	else
+		snprintf(szSound, sizeof(szSound), "darkening:%s%02d", szFile, nLine);
 	return szSound;
 }
 
@@ -175,7 +179,7 @@ void ButcherKill(const IblisQuestEvent *pEvent, Quest &q)
 {
 	q.nActive = QUEST_DONE;
 	if (pEvent->nPlayerId)
-		gpEngine->QuestSound(ClassSound(pEvent->szPlayerClass, 80));   /* PS_WARR80 */
+		SoundLater(ClassSound(pEvent->szPlayerClass, 80), 30);   /* PS_WARR80 */
 }
 
 /* "The Butcher" and its unique "The Butcher (2)"; case-blind: the game keeps a monstats Id in lower case, and the
@@ -195,6 +199,7 @@ bool FarmerDrop(const IblisQuestEvent *pEvent);
 bool HiveOpen(const QuestState &tQuests);
 bool GraveDrop(const IblisQuestEvent *pEvent);   /* Grave Matters, below */
 void DefilerEnter(const IblisQuestEvent *pEvent, int nDungeon);
+void DungeonMessage(const IblisQuestEvent *pEvent, int nDungeon, unsigned int nVisited);
 void DefilerKill(const IblisQuestEvent *pEvent);
 bool BarmaidQuestTalk(const IblisQuestEvent *pEvent);
 
@@ -1281,7 +1286,7 @@ bool TornNotes(const IblisQuestEvent *pEvent)
 	tNote.nQuality = IBLIS_QUALITY_NORMAL;
 	tNote.bIdentified = 1;
 	const bool bGiven = tNote.szItem && gpEngine->QuestGiveItem(&tNote);
-	gpEngine->QuestSound(ClassSound(pEvent->szPlayerClass, 46));
+	SoundLater(ClassSound(pEvent->szPlayerClass, 46), 10);
 	gpEngine->Log(bGiven ? "quests: the torn notes made the Reconstructed Note" : "quests: the Reconstructed Note could not be given");
 	return true;
 }
@@ -1571,7 +1576,7 @@ void LeoricEvent(const IblisQuestEvent *pEvent)
 		if (q.nActive == QUEST_DONE)
 			return;
 		q.nActive = QUEST_DONE;
-		gpEngine->QuestSound(ClassSound(pEvent->szPlayerClass, 82));
+		SoundLater(ClassSound(pEvent->szPlayerClass, 82), 30);
 	}
 	WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
 	SendLog(tState);
@@ -1641,7 +1646,7 @@ void QuestPickup(const IblisQuestEvent *pEvent)
 			return;
 		Quest &q = tState.aQuests[Q_MUSHROOM];
 		if (q.nActive == QUEST_ACTIVE && q.nVar1 == 3) {
-			gpEngine->QuestSound(ClassSound(pEvent->szPlayerClass, 95));
+			SoundLater(ClassSound(pEvent->szPlayerClass, 95), 10);
 			q.nVar1 = 4;
 			WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
 			gpEngine->Log("quests: the Black Mushroom picked up: var1 4");
@@ -1659,13 +1664,13 @@ void QuestPickup(const IblisQuestEvent *pEvent)
 		q.bLog = 0;
 		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
 		SendLog(tState);
-		gpEngine->QuestSound(ClassSound(pEvent->szPlayerClass, 79));
+		SoundLater(ClassSound(pEvent->szPlayerClass, 79), 10);
 		gpEngine->Log("quests: the Cathedral Map picked up: Grave Matters active, var1 1");
 		return;
 	}
 	const char *szElixir = DarkeningItemCode(IDI_GLDNELIX);
 	if (szElixir && !_stricmp(pEvent->szItem, szElixir)) {   /* InvGetItem: IDI_GLDNELIX, the player's PS_WARR88 */
-		gpEngine->QuestSound(ClassSound(pEvent->szPlayerClass, 88));
+		SoundLater(ClassSound(pEvent->szPlayerClass, 88), 30);
 		return;
 	}
 	if (!_stricmp(pEvent->szItem, "f1c")) {   /* InvGetItem: IDI_ARMOFVAL (its base here), Valor done, PS_WARR91 */
@@ -1676,7 +1681,7 @@ void QuestPickup(const IblisQuestEvent *pEvent)
 		tState.aQuests[Q_BLOOD].nActive = QUEST_DONE;
 		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
 		SendLog(tState);
-		gpEngine->QuestSound(ClassSound(pEvent->szPlayerClass, 91));
+		SoundLater(ClassSound(pEvent->szPlayerClass, 91), 20);
 		gpEngine->Log("quests: Arkaine's Valor picked up: Valor done");
 		return;
 	}
@@ -1708,7 +1713,7 @@ void QuestPickup(const IblisQuestEvent *pEvent)
 		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
 	}
 	if (q.bLog)
-		gpEngine->QuestSound(ClassSound(pEvent->szPlayerClass, nLine));
+		SoundLater(ClassSound(pEvent->szPlayerClass, nLine), 10);
 	char szLine[160];
 	snprintf(szLine, sizeof(szLine), "quests: %s picked up %s: active %d, log %d", pEvent->szPlayerName, pEvent->szItem, q.nActive, q.bLog);
 	gpEngine->Log(szLine);
@@ -2065,9 +2070,11 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		if (ReadState(pEvent->nPlayerId, 0, tVisit)) {
 			gbLevelSeenBefore = nDungeon > 0 && (tVisit.nVisited & (1u << nDungeon));
 			if (nDungeon > 0 && !(tVisit.nVisited & (1u << nDungeon))) {   /* _pLvlVisited, the character's */
+				const unsigned int nBefore = tVisit.nVisited;
 				tVisit.nVisited |= 1u << nDungeon;
 				WriteState(pEvent->nPlayerId, 0, tVisit);
-				DefilerEnter(pEvent, nDungeon);   /* PlayDungMsgs: the first time into levels 17 and 19 */
+				DungeonMessage(pEvent, nDungeon, nBefore);   /* PlayDungMsgs */
+				DefilerEnter(pEvent, nDungeon);
 			}
 			if (pEvent->nLevelId == gpEngine->LevelIdByName("Darkening - Old Tristram")) {
 				QuestState tPeople;
@@ -2115,11 +2122,11 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		const char *szTome = DarkeningItemCode(IDI_FUNGALTM), *szMushroom = DarkeningItemCode(IDI_MUSHROOM);
 		if (szTome && !_stricmp(pEvent->szItem, szTome)) {
 			gpEngine->QuestSound("darkening:invbook");   /* IS_IBOOK */
-			gpEngine->QuestSound(ClassSound(pEvent->szPlayerClass, 29));
+			SoundLater(ClassSound(pEvent->szPlayerClass, 29), 10);
 			return;
 		}
 		if (szMushroom && !_stricmp(pEvent->szItem, szMushroom)) {
-			gpEngine->QuestSound(ClassSound(pEvent->szPlayerClass, 95));
+			SoundLater(ClassSound(pEvent->szPlayerClass, 95), 10);
 			return;
 		}
 		const char *szNote = DarkeningItemCode(IDI_FULLNOTE);
@@ -2188,7 +2195,7 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 			tState.aQuests[Q_GARBUD].nActive = QUEST_DONE;
 			WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
 			SendLog(tState);
-			gpEngine->QuestSound(ClassSound(pEvent->szPlayerClass, 61));
+			SoundLater(ClassSound(pEvent->szPlayerClass, 61), 30);
 			gpEngine->Log("quests: Gharbad the Weak dead: his quest done");
 		}
 	}
@@ -2201,7 +2208,7 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 			tState.aQuests[nKilledQuest].nActive = QUEST_DONE;
 			WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
 			SendLog(tState);
-			gpEngine->QuestSound(ClassSound(pEvent->szPlayerClass, nKilledQuest == Q_ZHAR ? 62 : 94));
+			SoundLater(ClassSound(pEvent->szPlayerClass, nKilledQuest == Q_ZHAR ? 62 : 94), 30);
 			gpEngine->Log(nKilledQuest == Q_ZHAR ? "quests: Zhar the Mad dead: his quest done" : "quests: the Warlord of Blood dead: his quest done");
 		}
 		return;
@@ -2269,7 +2276,7 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
 		SendLog(tState);
 		OpenPentagram(pEvent, tState);
-		gpEngine->QuestSound(ClassSound(pEvent->szPlayerClass, 83));   /* PS_WARR83 */
+		SoundLater(ClassSound(pEvent->szPlayerClass, 83), 30);   /* PS_WARR83 */
 		char szLine[160];
 		snprintf(szLine, sizeof(szLine), "quests: %s killed Lazarus: Archbishop Lazarus done, var1 7; Diablo active", pEvent->szPlayerName);
 		gpEngine->Log(szLine);
@@ -2475,8 +2482,8 @@ bool FarmerDrop(const IblisQuestEvent *pEvent)
 
 /* Grave Matters and the Defiler (Hellfire 1.01, single player):
  * - DefilerEnter, the first time the player comes into dungeon level 17 (PlayDungMsgs: not yet visited, pDungMsgs2 bit
- *   1): the Defiler's text 286 (its speech, defiler6) and his quest active and in the log, its _qmsg 286; the first time
- *   into level 19 (bit 4), text 288. Diablo shows them 10 ticks after arriving (sfxdelay), here at once.
+ *   1): his quest active and in the log, its _qmsg 286. Hellfire's USFX_DEFILER1 here (and USFX_DEFILER3 on level 19)
+ *   never shipped: silent.
  * - DefilerKill (SpawnLoot, UMT_DEFILER): his quest out of the log (Hellfire never marks it done) and the Cathedral Map
  *   where he fell (SpawnMapOfDoom: identified). Hellfire also stops his sighting line if it is still playing; not here.
  * - the map picked up (InvGetItem, IDI_MAPOFDOOM): Grave Matters active, var1 1, out of the log, and the player's line
@@ -2488,15 +2495,51 @@ bool FarmerDrop(const IblisQuestEvent *pEvent)
  *   Grave Matters is done, IS_SARC plays and the Crypt opens (CMD_OPENCRYPT: TownOpenGrave, InitTownTriggers). As the
  *   Rune Bomb's: the square clicked counts (Iblis-Engine 0338), the sound is played to the player, and without
  *   Iblis-Engine 0336 the map stays on the ground. */
-void DefilerEnter(const IblisQuestEvent *pEvent, int nDungeon)
+/* a sound sfxdelay ticks later (Iblis-Engine 0343's QuestSoundLater; without it, at once) */
+void SoundLater(const char *szSound, int nTicks)
 {
-	if (nDungeon != 17 && nDungeon != 19)
+	if (gpEngine->nSize >= (int)(offsetof(IblisEngine, QuestSoundLater) + sizeof(void *)) && gpEngine->QuestSoundLater)
+		gpEngine->QuestSoundLater(szSound, nTicks);
+	else
+		gpEngine->QuestSound(szSound);
+}
+
+/* PlayDungMsgs (Hellfire 1.01's player.cpp), single player, the first time the character comes into a level
+ * (_pLvlVisited; pDungMsgs is set with it): the player's line 40 ticks after arriving on level 1 (PS_WARR97 and the
+ * others'), 5 (96, the Warrior's 96B), 9 (98) and 13 (99); Diablo's Lvl16int on level 16 when level 15 is unvisited
+ * (Diablo's own bug: it checks _pLvlVisited[15], so it doesn't play after coming down from 15); line 92 30 ticks after
+ * arriving on level 21. On level 17 the Defiler's quest goes active and into the log (DefilerEnter); its sounds there and
+ * on level 19 (USFX_DEFILER1, USFX_DEFILER3) never shipped and play silently (rules/sounds.json "absent"). Bard and
+ * Barbarian speak as the Rogue and the Warrior; a Diablo II class as the Warrior (ClassSound). nVisited: the character's
+ * levels before this arrival. */
+void DungeonMessage(const IblisQuestEvent *pEvent, int nDungeon, unsigned int nVisited)
+{
+	int nLine = 0, nTicks = 40;
+	switch (nDungeon) {
+	case 1: nLine = 97; break;
+	case 5: nLine = 96; break;
+	case 9: nLine = 98; break;
+	case 13: nLine = 99; break;
+	case 21: nLine = 92; nTicks = 30; break;
+	case 16:
+		if (!(nVisited & (1u << 15))) {
+			SoundLater("darkening:lvl16int", 40);
+			gpEngine->Log("quests: first time into level 16 with level 15 unseen: Lvl16int");
+		}
 		return;
-	if (nDungeon == 19) {
-		TextMessage(288);
-		gpEngine->Log("quests: first time into level 19: the Defiler's text 288");
+	default:
 		return;
 	}
+	SoundLater(ClassSound(pEvent->szPlayerClass, nLine), nTicks);
+	char szLine[96];
+	snprintf(szLine, sizeof(szLine), "quests: first time into level %d: the player's line %d after %d ticks", nDungeon, nLine, nTicks);
+	gpEngine->Log(szLine);
+}
+
+void DefilerEnter(const IblisQuestEvent *pEvent, int nDungeon)
+{
+	if (nDungeon != 17)
+		return;
 	QuestState tState;
 	if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
 		return;
@@ -2505,8 +2548,7 @@ void DefilerEnter(const IblisQuestEvent *pEvent, int nDungeon)
 	q.bLog = 1;
 	WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
 	SendLog(tState);
-	TextMessage(286);
-	gpEngine->Log("quests: first time into level 17: the Defiler's text 286, his quest active and in the log");
+	gpEngine->Log("quests: first time into level 17: the Defiler's quest active and in the log (his sighting is silent)");
 }
 
 void DefilerKill(const IblisQuestEvent *pEvent)

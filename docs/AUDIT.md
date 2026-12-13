@@ -226,8 +226,9 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
       squares and exit 4, closed until then), the Auric Amulet after. The bomb counts by the square clicked, as
       Hellfire's cursor square (Iblis-Engine 0338). Differences: the explosions aren't drawn, their sound plays to the
       player.
-    - the Defiler and Grave Matters: his texts on the first visits to Hive 1 and 3, his quest in the log, his sighting
-      line, the Cathedral Map from his death; Gillian's TEXT_GRAVE8 while it is carried; the map dropped at the Crypt's
+    - the Defiler and Grave Matters: his quest in the log on the first visit to Hive 1 (Hellfire's sighting sounds there
+      and on Hive 3, DEFILER1 and DEFILER3, never shipped and stay silent; until 2026-12-13 text 286 and 288 were shown
+      there instead, which Hellfire doesn't), his sighting line, the Cathedral Map from his death; Gillian's TEXT_GRAVE8 while it is carried; the map dropped at the Crypt's
       entrance used up and the Crypt opened (also once level 21 has been seen; closed until then), by the square clicked.
       Differences: the sound plays to the player; the map isn't shown full screen when used (doom_init).
     - Ogden's Sign: Ogden's TEXT_BANNER2 once level 3 is seen and the Harlequin Crest for the sign (Hellfire's rule: the
@@ -246,6 +247,12 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
       visits); his death's great sword, war staff, long war bow and Apocalypse book; the torn notes on levels 21 to 23
       making the Reconstructed Note (text 322); his sighting line; the tomes weaken him (armour less 50, half his
       life, no resistances; Iblis-Engine 0339) with his death cry; the books shown open once read.
+    - Diablo's first-visit lines (PlayDungMsgs, 2026-12-13): the player's line 40 ticks after first coming into levels
+      1, 5, 9 and 13 (97, 96, 98, 99; the Warrior's files Wario96b, Wario97, Wario98), Lvl16int on level 16 only when
+      level 15 is unseen (Diablo's own bug kept), line 92 30 ticks after Crypt 1. Diablo's delays (sfxdelay) on the quest
+      pickup and kill lines too (10, 20 or 30 ticks, as devilution's inv.cpp and quests.cpp), through Iblis-Engine 0343's
+      QuestSoundLater; until then they played at once. Differences: Diablo plays one held line at a time (a later one
+      replaces it); here each is held and plays.
     - the Cornerstone of the World: an item put on it (the stone clicked) shows text 296 and ends the quest. Not done:
       keeping the item for later games (Hellfire's registry), which needs the engine.
 - **Old Tristram's people by the quests** (2026-12-13, Iblis-Engine 0342's QuestMonsterRemove): as the player comes into
