@@ -52,7 +52,7 @@ struct Quest {
 	unsigned char bLog;      /* _qlog: in the quest log */
 	unsigned char nVar2;     /* _qvar2 (0 in states written before 2026-12-11, as Diablo starts it) */
 };
-enum { Q_ROCK = 0, Q_GARBUD = 2, Q_ZHAR = 3, Q_VEIL = 4, Q_WARLORD = 11, Q_BLIND = 8, Q_BLOOD = 9, Q_ANVIL = 10, Q_SKELKING = 12, Q_PWATER = 13, Q_SCHAMB = 14, Q_DIABLO = 5, Q_BUTCHER = 6, Q_BETRAYER = 15 };   /* Diablo's quest ids (Devilution enums.h quest_id) */
+enum { Q_ROCK = 0, Q_GARBUD = 2, Q_ZHAR = 3, Q_VEIL = 4, Q_WARLORD = 11, Q_BLIND = 8, Q_BLOOD = 9, Q_ANVIL = 10, Q_SKELKING = 12, Q_PWATER = 13, Q_SCHAMB = 14, Q_DIABLO = 5, Q_BUTCHER = 6, Q_BETRAYER = 15, Q_FARMER = 17, Q_JERSEY = 23 };   /* Diablo's quest ids (Devilution enums.h quest_id) */
 struct QuestState {
 	unsigned int nVersion;   /* 3 (2: no nVisited; 1: the town warps alone) */
 	unsigned int nTownWarps; /* Diablo's pTownWarps: 1 Catacombs, 2 Caves, 4 Hell */
@@ -62,7 +62,10 @@ struct QuestState {
 void OpenPentagram(const IblisQuestEvent *pEvent, const QuestState &tState);
 extern "C" int DarkeningDungeonLevelOf(int nLevelId);   /* darkening_native.cpp */
 extern "C" const char *DarkeningItemCode(int nIndex);   /* darkening_native.cpp: Diablo's item index as the base code */
-enum { IDI_INFRARING = 8, IDI_ROCK = 9, IDI_OPTAMULET = 10, IDI_TRING = 11, IDI_GLDNELIX = 15, IDI_ANVIL = 16, IDI_BLDSTONE = 21, IDI_ARMOFVAL = 28 };
+enum { IDI_INFRARING = 8, IDI_ROCK = 9, IDI_OPTAMULET = 10, IDI_TRING = 11, IDI_GLDNELIX = 15, IDI_ANVIL = 16, IDI_BLDSTONE = 21, IDI_ARMOFVAL = 28,
+    IDI_RUNEBOMB = 39, IDI_AURIC = 41 };
+/* Hellfire's _qactive 10: Lester has given the Auric Amulet (towners.cpp TOWN_FARMER), past QUEST_DONE */
+enum { QUEST_FARMER_REWARDED = 10 };
 extern "C" int DarkeningMonsterTalk(int nLevelId, unsigned int nGameSeed, int nDifficulty, unsigned int nUnitId, const char *szClass, int nX,
     int nY, int *pnNext);   /* darkening_native.cpp */
 extern "C" int DarkeningMonsterDropFor(IblisMonsterDrop *pDrop);   /* darkening_native.cpp */
@@ -168,6 +171,9 @@ bool IsMonster(const char *szId, const char *szName)
 }
 
 void TownWarps(const IblisQuestEvent *pEvent);
+void FarmerTalk(const IblisQuestEvent *pEvent);   /* the Farmer's Orchard, below */
+bool FarmerDrop(const IblisQuestEvent *pEvent);
+bool HiveOpen(const QuestState &tQuests);
 
 /* one of Old Tristram's people (a "darkening:town_" monstats Id, as the talk event names it, case aside) */
 bool IsTowner(const char *szId)
@@ -178,7 +184,7 @@ bool IsTowner(const char *szId)
 			return false;
 	return true;
 }
-void TownLook(const QuestState &tState);
+void TownLook(const QuestState &tState, bool bHive);
 
 /* Diablo's quest log (Iblis-Engine 0139): the player's lines, as StartQuestlog lists the quests: each shows while it is
  * QUEST_ACTIVE and in the log (_qlog), by its name (questlist's _qlstr: the "quests.global" strings, by quest number),
@@ -205,6 +211,7 @@ const LogLine kLog[] = {
 	{ Q_BUTCHER, "darkening:ui:quests.global.6", "darkening:text:63", "darkening:wound01", 5 },   /* TEXT_BUTCH9 */
 	{ Q_DIABLO, "darkening:ui:quests.global.5", "darkening:text:25", "darkening:storyt38", 5 },    /* TEXT_VILE3 */
 	{ Q_BETRAYER, "darkening:ui:quests.global.15", "darkening:text:23", "darkening:storyt36", 3 }, /* TEXT_VILE1 */
+	{ Q_FARMER, "darkening:ui:quests.global.17", "darkening:text:277", "darkening:farmer1", 3 },   /* TEXT_FARMER1 */
 };
 
 /* TownDead: the townsman is the Slain Townsman for the rest of the game once the Butcher's quest has begun */
@@ -1468,6 +1475,8 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		ElixirOwed(pEvent);
 		return;
 	}
+	if (pEvent->nEvent == IBLIS_QUEST_DROP && pEvent->nPlayerId && FarmerDrop(pEvent))
+		return;
 	const bool bValorObject = pEvent->szObject && (strstr(pEvent->szObject, "bloodbook") || strstr(pEvent->szObject, "pedistal"));
 	if ((pEvent->nEvent == IBLIS_QUEST_KILL || pEvent->nEvent == IBLIS_QUEST_PICKUP || pEvent->nEvent == IBLIS_QUEST_DROP
 	        || (pEvent->nEvent == IBLIS_QUEST_OBJECT && !(pEvent->szObject && strstr(pEvent->szObject, "blindbook")) && !bValorObject))
@@ -1536,6 +1545,10 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 			gpEngine->QuestSound(ClassSound(pEvent->szPlayerClass, nKilledQuest == Q_ZHAR ? 62 : 94));
 			gpEngine->Log(nKilledQuest == Q_ZHAR ? "quests: Zhar the Mad dead: his quest done" : "quests: the Warlord of Blood dead: his quest done");
 		}
+		return;
+	}
+	if (pEvent->nEvent == IBLIS_QUEST_TALK && pEvent->nPlayerId && IsMonster(pEvent->szMonster, "darkening:town_farmer")) {
+		FarmerTalk(pEvent);
 		return;
 	}
 	if (pEvent->nEvent == IBLIS_QUEST_TALK && pEvent->nPlayerId && StoreTalk(pEvent))
@@ -1671,6 +1684,135 @@ void BetrayerPortal(const IblisQuestEvent *pEvent)
 		OpenPentagram(pEvent, tState);
 }
 
+/* CreateTown, single player: the Hive is open once the Farmer's quest is done or rewarded, or the Complete Nut's
+ * (Q_JERSEY, never here: he isn't placed, as Hellfire's default) */
+bool HiveOpen(const QuestState &tQuests)
+{
+	const int nFarmer = tQuests.aQuests[Q_FARMER].nActive, nJersey = tQuests.aQuests[Q_JERSEY].nActive;
+	return nFarmer == QUEST_DONE || nFarmer == QUEST_FARMER_REWARDED || nJersey == QUEST_DONE || nJersey == QUEST_FARMER_REWARDED;
+}
+
+/* SpawnRewardItem(itemid, _tx + 1, _ty): a normal item beside Lester, identified (the Rune Bomb, the Auric Amulet);
+ * Hellfire gives it the town's level (0), here 1 */
+static bool FarmerItem(const IblisQuestEvent *pEvent, int nItem)
+{
+	IblisMonsterDrop tDrop = {};
+	tDrop.nSize = sizeof(tDrop);
+	tDrop.nDifficulty = pEvent->nDifficulty;
+	tDrop.szItem = DarkeningItemCode(nItem);
+	tDrop.nItemLevel = 1;
+	const int nX = (pEvent->nX - pEvent->nOriginX) >> 1, nY = (pEvent->nY - pEvent->nOriginY) >> 1;
+	const bool bMade = tDrop.szItem && gpEngine->QuestDrop(&tDrop, nX + 1, nY);
+	char szLine[120];
+	snprintf(szLine, sizeof(szLine), "quests: Lester's %s %s at %d,%d", tDrop.szItem ? tDrop.szItem : "?", bMade ? "made" : "could not be made", nX + 1, nY);
+	gpEngine->Log(szLine);
+	return bMade;
+}
+
+/* TalkToTowner's Lester, single player (Hellfire 1.01's towners.cpp TOWN_FARMER; Hellfire's _qactive 1 to 3 are the
+ * Darkening's QUEST_INIT to QUEST_DONE, its 10 QUEST_FARMER_REWARDED). No greeting and no menu: a text each talk.
+ * - Not begun: carrying a Rune Bomb, TEXT_FARMER2 and the quest active (var1 1, in the log, its _qmsg TEXT_FARMER1);
+ *   else, before dungeon level 9 has been seen and below character level 15, a text by the deepest of levels 2, 5 and 7
+ *   seen (TEXT_FARMER8; 5, 7, 9), the quest left as it is; else TEXT_FARMER1, the quest active, and a Rune Bomb beside
+ *   him.
+ * - Active: TEXT_FARMER2 while the player carries a bomb, else TEXT_FARMER3.
+ * - Done (the Hive blown open): TEXT_FARMER4, the Auric Amulet beside him, the quest out of the log, state 10.
+ * - State 10: nothing (Hellfire's qt -1: no text, no sound).
+ * Differences from Hellfire: Lester stays in town at state 10 (InitTowners leaves him out), as the town's people are
+ * the game's; Hellfire's qtextflag (no talk while a text scrolls) isn't asked. */
+void FarmerTalk(const IblisQuestEvent *pEvent)
+{
+	gpEngine->QuestTalkTaken();
+	QuestState tVisit, tState;
+	if (!ReadState(pEvent->nPlayerId, 0, tVisit) || !ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+		return;
+	Quest &q = tState.aQuests[Q_FARMER];
+	const Quest tWas = q;
+	const bool bBomb = QuestHasItem(DarkeningItemCode(IDI_RUNEBOMB));   /* PlrHasItem(p, IDI_RUNEBOMB, i) */
+	int nText = -1;
+	switch (q.nActive) {
+	case QUEST_INIT:
+		if (bBomb) {
+			nText = 278;   /* TEXT_FARMER2 */
+			q.nActive = QUEST_ACTIVE;
+			q.nVar1 = 1;
+			q.bLog = 1;
+		} else if (!(tVisit.nVisited & (1u << 9)) && pEvent->nPlayerLevel < 15) {
+			nText = 309;   /* TEXT_FARMER8 */
+			if (tVisit.nVisited & (1u << 2))
+				nText = 281;   /* TEXT_FARMER5 */
+			if (tVisit.nVisited & (1u << 5))
+				nText = 308;   /* TEXT_FARMER7 */
+			if (tVisit.nVisited & (1u << 7))
+				nText = 310;   /* TEXT_FARMER9 */
+		} else {
+			nText = 277;   /* TEXT_FARMER1 */
+			q.nActive = QUEST_ACTIVE;
+			q.nVar1 = 1;
+			q.bLog = 1;
+			FarmerItem(pEvent, IDI_RUNEBOMB);   /* SpawnRuneBomb(_tx + 1, _ty) */
+		}
+		break;
+	case QUEST_ACTIVE:
+		nText = bBomb ? 278 : 279;   /* TEXT_FARMER2, TEXT_FARMER3 */
+		break;
+	case QUEST_DONE:
+		nText = 280;   /* TEXT_FARMER4 */
+		FarmerItem(pEvent, IDI_AURIC);   /* SpawnRewardItem(IDI_AURIC, _tx + 1, _ty) */
+		q.nActive = QUEST_FARMER_REWARDED;
+		q.bLog = 0;
+		break;
+	default:   /* 10 */
+		break;
+	}
+	if (nText >= 0)
+		TextMessage(nText);   /* InitQTextMsg */
+	if (memcmp(&q, &tWas, sizeof(q))) {
+		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+		SendLog(tState);
+	}
+	char szLine[160];
+	snprintf(szLine, sizeof(szLine), "quests: %s talks to Lester: text %d; the Farmer's Orchard now %d, var1 %d, log %d", pEvent->szPlayerName,
+	    nText, q.nActive, q.nVar1, q.bLog);
+	gpEngine->Log(szLine);
+}
+
+/* InvPutItem in town (Hellfire 1.01, single player): a Rune Bomb put on the Hive's mound (squares 79 to 82, 61 to 64)
+ * is used up there (nothing placed; Iblis-Engine 0336's QuestItemRemove), the Farmer's quest is done whatever it was,
+ * and the Hive opens (CMD_OPENHIVE: MIS_HIVEEXP2's four explosions on 80 and 81, 62 and 63, LS_NESTXPLD; TownOpenHive).
+ * Differences from Hellfire: Diablo II drops an item at the player's feet, not where the cursor is, so the bomb counts
+ * when it lands within two squares of the mound (the player beside it); the explosions aren't drawn, and their sound is
+ * played to the player once, not at the mound. Without 0336 the bomb stays on the ground. */
+bool FarmerDrop(const IblisQuestEvent *pEvent)
+{
+	const char *szBomb = DarkeningItemCode(IDI_RUNEBOMB);
+	if (!szBomb || !pEvent->szItem || _stricmp(pEvent->szItem, szBomb))
+		return false;
+	const int nTown = gpEngine->LevelIdByName("Darkening - Old Tristram");
+	if (nTown <= 0 || pEvent->nLevelId != nTown)
+		return false;
+	const int nX = (pEvent->nX - pEvent->nOriginX) >> 1, nY = (pEvent->nY - pEvent->nOriginY) >> 1;
+	if (nX < 79 - 2 || nX > 82 + 2 || nY < 61 - 2 || nY > 64 + 2)
+		return false;
+	QuestState tState;
+	if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+		return false;
+	const bool bRemoved = gpEngine->nSize >= (int)(offsetof(IblisEngine, QuestItemRemove) + sizeof(void *)) && gpEngine->QuestItemRemove
+	    && gpEngine->QuestItemRemove();
+	Quest &q = tState.aQuests[Q_FARMER];
+	if (q.nActive != QUEST_FARMER_REWARDED)   /* Hellfire sets QUEST_DONE even after the amulet; it changes nothing then */
+		q.nActive = QUEST_DONE;
+	WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+	SendLog(tState);
+	gpEngine->QuestSound("darkening:nestxpld");   /* LS_NESTXPLD */
+	TownWarps(pEvent);   /* the town's exit 4 and the Hive's squares */
+	char szLine[160];
+	snprintf(szLine, sizeof(szLine), "quests: %s's Rune Bomb at %d,%d: the Hive opens (bomb %s); the Farmer's Orchard now %d", pEvent->szPlayerName,
+	    nX, nY, bRemoved ? "used up" : "left on the ground", q.nActive);
+	gpEngine->Log(szLine);
+	return true;
+}
+
 void TownWarps(const IblisQuestEvent *pEvent)
 {
 	const int nTown = gpEngine->LevelIdByName("Darkening - Old Tristram");
@@ -1699,16 +1841,23 @@ void TownWarps(const IblisQuestEvent *pEvent)
 		gpEngine->ExitSet(nTown, kWarps[i].nTownExit, aLevels[i]);
 		gpEngine->ExitSet(aLevels[i], 2, nTown);
 	}
-	TownLook(tState);
+	QuestState tQuests;
+	const bool bHive = ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tQuests) && HiveOpen(tQuests);
+	const int nHive = gpEngine->LevelIdByName("Darkening - Hive 1");
+	if (bHive && nHive > 0) {   /* the town's exit 4 and the Hive's way up to town (exit 2) */
+		gpEngine->ExitSet(nTown, 4, nHive);
+		gpEngine->ExitSet(nHive, 2, nTown);
+	}
+	TownLook(tState, bHive);
 	BetrayerPortal(pEvent);
 }
 
 /* T_Pass3: the town's look as the player's progress has it (Iblis-Engine 0147's square sets, tools/convert_levels.py):
- * each warp open once its pTownWarps bit is set, else its closed tile; Hellfire's Hive and Crypt open (TownOpenHive,
- * TownOpenGrave). Difference from Hellfire: the Hive and the Crypt are open from the start, as their ways in were
- * before; their conditions (the Farmer's or Jersey's quest done; the grave's quest done or level 21 visited) come
- * with those quests. */
-void TownLook(const QuestState &tState)
+ * each warp open once its pTownWarps bit is set, else its closed tile; Hellfire's Hive open once the Farmer's quest is
+ * done (CreateTown: TownOpenHive, else TownCloseHive), and the Crypt (TownOpenGrave). Difference from Hellfire: the
+ * Crypt is open from the start, as its way in is; its condition (the grave's quest done or level 21 visited) comes
+ * with that quest. */
+void TownLook(const QuestState &tState, bool bHive)
 {
 	if (gpEngine->nSize < (int)(offsetof(IblisEngine, QuestSquares) + sizeof(void *)) || !gpEngine->QuestSquares)
 		return;
@@ -1718,7 +1867,7 @@ void TownLook(const QuestState &tState)
 	static const char *const kSets[3] = { "catacombs", "caves", "hell" };
 	for (int i = 0; i < 3; i++)
 		gpEngine->QuestSquares(nTown, kSets[i], (tState.nTownWarps & (1u << i)) ? 1 : 0);
-	gpEngine->QuestSquares(nTown, "hive", 1);
+	gpEngine->QuestSquares(nTown, "hive", bHive ? 1 : 0);
 	gpEngine->QuestSquares(nTown, "crypt", 1);
 }
 
