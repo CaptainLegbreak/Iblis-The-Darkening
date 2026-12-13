@@ -73,6 +73,10 @@ The four classes' icons are already Diablo's spell icons in Diablo's colours (to
   list in Diablo's order and rows: the class's own skill, the spells, the scrolls, the charges, each kind in skill
   order, from the right of Diablo's 640-wide screen leftwards, ten to a row, one empty square between kinds, the first
   row 17 pixels above Diablo's control panel. Diablo II's slots, so clicks and hotkeys are as before.
-- Not yet: the hovered icon's kind frame, Diablo's hover lines in place of Diablo II's popup, the grey of level-0
-  spells and of spells Diablo doesn't allow in town. Not yet seen in a game.
+- The hovered icon gets its kind's frame (class art `skillPickerFrames`, spelicon.cel's four, packed 48 x 48), and
+  Diablo's lines go to the panel's info box in place of Diablo II's popup ("<name> Skill"; "<name> Spell" and "Spell
+  Level N"; "Scroll of <name>" and "N Scrolls"; "Staff of <name>" and "N Charges").
+- Grey: Diablo II's own unusable state (a skill not allowed in town is drawn dark); Diablo's level 0 can't occur.
+- Not yet: Holy Bolt's "Damages undead only" line; the "Spell Hot Key #F5" line (Diablo II's hotkeys are kept). Not yet
+  seen in a game.
 
