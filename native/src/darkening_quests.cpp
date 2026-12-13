@@ -923,8 +923,7 @@ bool TavernQuestTalk(const IblisQuestEvent *pEvent)
  * - the townsfolk's "Talk to" lines (Qtalklist): Pepin's TEXT_MUSH3 from var1 5 until 7 and Adria's none from var1 5,
  *   as Diablo changes them when she takes the mushroom and he the brain.
  * - reading the tome (UseInvItem): IS_IBOOK and the player's line 29; the mushroom: line 95.
- * Not done: the Spectral Elixir usable only once Adria has seen it (Diablo's iUsable, which also lasts into the next
- * game); here it is as its row is. */
+ * - the Spectral Elixir: usable once Adria has seen it (DrinkSpectralElixir, below). */
 int MushroomMsg(const Quest &q)
 {
 	return q.nVar1 >= 5 ? 130 : (q.nVar2 & 1) ? 129 : 128;   /* TEXT_MUSH10, TEXT_MUSH9, TEXT_MUSH8 */
@@ -2641,10 +2640,30 @@ int PlaceTown(IblisPopulateRequest *pRequest)
 
 } // namespace
 
+/* the Spectral Elixir (UseItem, IMISC_SPECELIX): +3 to Strength, Magic, Dexterity and Vitality, used up. Diablo's
+ * itemdat leaves it unusable (iUsable FALSE) until Adria has seen it (TalkToTowner's TEXT_MUSH12, the Black Mushroom
+ * done): before that it stays, with the player's "I can't". Hellfire's flag is the program's, so it lasts into a later
+ * game (the BUGFIX devilution notes); here it is the character's quest, done. The stats through Iblis-Engine 0340. */
+int DrinkSpectralElixir(const IblisItemUse *pUse)
+{
+	QuestState tState;
+	if (!ReadState(pUse->nUserId, pUse->nDifficulty, tState) || tState.aQuests[Q_MUSHROOM].nActive != QUEST_DONE)
+		return 2;
+	if (gpEngine->nSize < (int)(offsetof(IblisEngine, UserAddStat) + sizeof(void *)) || !gpEngine->UserAddStat
+	    || !gpEngine->UserAddStat(0, 3))   /* strength; 0 before Iblis-Engine 0340 (no user for an item use) */
+		return 2;
+	gpEngine->UserAddStat(1, 3);   /* energy: Diablo's Magic */
+	gpEngine->UserAddStat(2, 3);   /* dexterity */
+	gpEngine->UserAddStat(3, 3);   /* vitality */
+	gpEngine->Log("quests: the Spectral Elixir drunk: +3 to every attribute");
+	return 1;
+}
+
 void RegisterQuests(const IblisEngine *pEngine)
 {
 	if (pEngine->nSize < (int)(offsetof(IblisEngine, QuestText) + sizeof(void *)))
 		return;
 	pEngine->Register("quest.event", "darkening.quests", (void *)&QuestEvent);
 	pEngine->Register("level.populate", "darkening.town", (void *)&PlaceTown);
+	pEngine->Register("item.use", "d14", (void *)&DrinkSpectralElixir);   /* the Spectral Elixir's code (mod/excel/misc.txt) */
 }

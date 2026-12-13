@@ -238,8 +238,9 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
     - the Black Mushroom: the Fungal Tome laid on level 9 (as the Golden Elixir), Adria's five texts, the mushroom
       patch (shut, the player's line 13, until she has the tome), the Brain in place of the next roll of a monster that
       isn't unique (Iblis-Engine 0337 names the killer), Pepin's Spectral Elixir, the quest log's text and the
-      townsfolk's lines following the quest. Differences: the patch is in every game's level 9; the elixir's iUsable
-      isn't followed.
+      townsfolk's lines following the quest, and the Spectral Elixir (+3 to every attribute, usable once Adria has
+      seen it; Iblis-Engine 0340; it did nothing before). Differences: the patch is in every game's level 9; Hellfire's
+      usable flag lasts into a later game, here it is the character's quest.
     - Na-Krul: the story books read (their text each read; Diablo's lore books too, unread until now), the Crypt's
       putting the quest in the log; level 24's three tomes in order, or the lever, opening his door (and on later
       visits); his death's great sword, war staff, long war bow and Apocalypse book; the torn notes on levels 21 to 23
