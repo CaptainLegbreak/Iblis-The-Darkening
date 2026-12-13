@@ -136,8 +136,18 @@ rulings) and this file. Earlier handoffs are in this file's git history.
 
 **Not playable yet:** the quests, talking and shops (D8, D9). Because of that, these don't work yet:
 - the stairs from 15 to 16;
-- the conditions for the Hive's and the Crypt's ways in (both open from the start until then);
+- the conditions for the Hive's and the Crypt's ways in: written 2026-12-13 with the Farmer's Orchard and Grave Matters,
+  not yet run in a game;
 - the four set levels.
+
+## Building first, testing after (owner, 2026-12-13)
+
+The owner's call on 2026-12-13: finish building the mod, then test it all. Since then the work is on one branch,
+`farmers-orchard`, one commit per step, each built (MSVC 14.44 under msvc-wine) but not run in a game, so the
+CLAUDE.md rule of one PR per step, each with its checks, waits for the test pass. Written so far (docs/AUDIT.md 3.1):
+the Farmer's Orchard, the Defiler and Grave Matters, Ogden's Sign, the Black Mushroom, Na-Krul with the story books
+and the torn notes, the Cornerstone of the World. They need Iblis-Engine 0336 (`QuestItemRemove`, branch
+`quest-item-remove` of the engine, not pushed yet: replay 15 of 15 identical and the Linux build linked on 2026-12-13).
 
 ## What's next, in order
 
