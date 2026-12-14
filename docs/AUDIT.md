@@ -364,7 +364,10 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
   the Darkening's `item_d1jesters` and `item_d1devastation`, which its blow reads (Iblis-Engine 0359's
   `HitAttackerStat`, `BlowDamage` in native/src/darkening_spells.cpp) as Hellfire's `PlrHitMonst` does: triple damage
   at 5 %, and the damage times a roll of 0 to 600 %. Only a Diablo class's melee blow, as in Hellfire (its arrows don't
-  read them). Three more have rows but no power yet (Doppelganger's, "of decay", "of peril").
+  read them). "Of peril" is in since 2026-12-14 (`item_d1peril`): the blow does double damage, and the player takes
+  its base damage (the weapon's roll with the items' percent and flat damage, before the class's bonus), less his damage
+  reduced (Diablo's `_pIGetHit`), down to 1 life, through Iblis-Engine 0360. Two more have rows but no power yet
+  (Doppelganger's, "of decay").
 - **Diablo II extras on Diablo's bases** (seen 2026-12-09):
   - every staff got a Diablo II staff skill (gone 2026-12-11 for the drop's and the stores' items, Iblis-Engine 0326);
   - staves and maces get +50 % against undead (for Diablo II's classes; the Diablo classes get Diablo's weapon kinds

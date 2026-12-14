@@ -1153,7 +1153,7 @@ int DarkeningMonsterKind(const char *szClass);   /* darkening_native.cpp */
  * PlrHitMonst: Diablo II's +50 % for a blunt weapon on undead is dropped (phase 0); then (phase 1) the Warrior hits
  * twice as hard one time in a hundred for each of his levels, and a sword (or dagger) does half on undead and half again
  * on animals, a mace (or club, hammer) the other way round, the mace taking precedence when both are held; then
- * Hellfire's "of devastation" and Jester's. */
+ * Hellfire's "of devastation", Jester's and "of peril". */
 static int BlowDamage(IblisHitChance *pHit)
 {
 	const int nClass = DiabloClass(pHit->szAttackerClass);
@@ -1199,6 +1199,15 @@ static int BlowDamage(IblisHitChance *pHit)
 		int dam = D1Random(nSeed, maxd - mind + 1) + mind;
 		dam += dam * pHit->nDamagePercent / 100;
 		dam += flat;
+		/* Hellfire's "of peril" (PlrHitMonst, a melee blow): the player takes this much himself (dam2, before his
+		 * class's bonus) and his damage-taken power (_pIGetHit: Diablo II's damage reduced, the other way round), down
+		 * to 1 life, through Iblis-Engine 0360; the monster takes double (phase 1) */
+		if (!pHit->bMissile && gpSpells->nSize >= (int)(offsetof(IblisEngine, HitAttackerLoseLife) + sizeof(void *))
+		    && gpSpells->HitAttackerLoseLife && gpSpells->HitAttackerStat("item_d1peril") > 0) {
+			const int dam2 = dam - gpSpells->HitAttackerStat("normal_damage_reduction");
+			if (dam2 >= 0)
+				gpSpells->HitAttackerLoseLife(dam2 << 8);
+		}
 		/* An arrow (Iblis-Engine 0324, bMissile; MonsterMHit): the Rogue's whole class bonus, the others' half */
 		dam += (pHit->bMissile && nClass != 2) ? dmod / 2 : dmod;
 		pHit->nPhysDamage = (dam > 0 ? dam : 0) << 8;
@@ -1232,6 +1241,8 @@ static int BlowDamage(IblisHitChance *pHit)
 			r = 100 + (r - 100) * 5;
 		dam = (int)((long long)dam * r / 100);
 	}
+	if (bStats && gpSpells->HitAttackerStat("item_d1peril") > 0)   /* "of peril": double to the monster */
+		dam <<= 1;
 	pHit->nPhysDamage = dam;
 	return 1;
 }
