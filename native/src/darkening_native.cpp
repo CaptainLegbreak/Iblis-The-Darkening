@@ -1032,6 +1032,62 @@ static void MakeLevel(int nLevel, unsigned int nGameSeed, int nDifficulty, int *
 		CreateThemeRooms();
 }
 
+/* ---- the trapped objects, for the Rogue's sight of traps (object.label, Iblis-Engine 0355) ----
+ * The squares of a level of a game whose Diablo object has its _oTrapFlag: set as the level's objects are placed, and
+ * kept as they fire (SetOffTraps) and are disarmed (DarkeningTryDisarm). The label asks it on the client, so it is
+ * read under its own lock and never makes a level. */
+static std::mutex &TrappedLock()
+{
+	static std::mutex tLock;
+	return tLock;
+}
+static std::map<unsigned long long, std::set<int>> &TrappedSquares()
+{
+	static std::map<unsigned long long, std::set<int>> aSquares;
+	return aSquares;
+}
+static void NoteTrap(int nLevelId, unsigned int nGameSeed, int nX, int nY, bool bTrapped)
+{
+	std::lock_guard<std::mutex> tGuard(TrappedLock());
+	std::set<int> &aSet = TrappedSquares()[((unsigned long long)(unsigned)nLevelId << 32) | nGameSeed];
+	if (bTrapped)
+		aSet.insert((nX << 16) | (nY & 0xFFFF));
+	else
+		aSet.erase((nX << 16) | (nY & 0xFFFF));
+}
+/* whether the Diablo object at a square of a level of a game is trapped; a "diablo:" level's are
+ * darkening_diablo.dll's, asked when that library is loaded */
+extern "C" __declspec(dllexport) int DarkeningTrappedAt(int nLevelId, unsigned int nGameSeed, int nX, int nY)
+{
+	{
+		std::lock_guard<std::mutex> tGuard(TrappedLock());
+		const auto it = TrappedSquares().find(((unsigned long long)(unsigned)nLevelId << 32) | nGameSeed);
+		if (it != TrappedSquares().end())
+			return it->second.count((nX << 16) | (nY & 0xFFFF)) ? 1 : 0;
+	}
+#ifdef HELLFIRE
+	typedef int (*TrappedFn)(int, unsigned int, int, int);
+	HMODULE hDiablo = GetModuleHandleA("darkening_diablo.dll");
+	TrappedFn pfn = hDiablo ? (TrappedFn)GetProcAddress(hDiablo, "DarkeningTrappedAt") : NULL;
+	return pfn ? pfn(nLevelId, nGameSeed, nX, nY) : 0;
+#else
+	return 0;
+#endif
+}
+/* GetObjectStr: for the Rogue, a trapped object is "Trapped <its name>" in red (COL_RED; Diablo II's colour 1) */
+static int ObjectLabel(const IblisObjectLabel *pLabel)
+{
+	if (pLabel->nSize < (int)(offsetof(IblisObjectLabel, pnColor) + sizeof(int *)) || !pLabel->szPlayerClass
+	    || strcmp(pLabel->szPlayerClass, "drg") != 0)   /* the Rogue's playerclass.txt code */
+		return 0;
+	const int nX = (pLabel->nX - pLabel->nOriginX) >> 1, nY = (pLabel->nY - pLabel->nOriginY) >> 1;
+	if (!DarkeningTrappedAt(pLabel->nLevelId, pLabel->nGameSeed, nX, nY))
+		return 0;
+	snprintf(pLabel->szOut, pLabel->nOut, "Trapped %s", pLabel->szName);
+	*pLabel->pnColor = 1;
+	return 1;
+}
+
 static int PlaceMonsters(IblisPopulateRequest *pRequest)
 {
 	gtAi.nLevelId = -1;
@@ -1090,6 +1146,13 @@ static int PlaceMonsters(IblisPopulateRequest *pRequest)
 		/* the objects (objects.cpp InitObjects, themes.cpp CreateThemeRooms), each as "object:<its row>" (Iblis-Engine
 		 * 0099); a kind the Darkening has no row for is left out */
 		int nNoRow = 0;
+		{
+			std::lock_guard<std::mutex> tGuard(TrappedLock());
+			TrappedSquares()[((unsigned long long)(unsigned)pRequest->nLevelId << 32) | pRequest->nGameSeed].clear();
+		}
+		for (int a = 0; a < nobjects; a++)
+			if (object[objectactive[a]]._oTrapFlag)
+				NoteTrap(pRequest->nLevelId, pRequest->nGameSeed, object[objectactive[a]]._ox, object[objectactive[a]]._oy, true);
 		for (int a = 0; a < nobjects && pRequest->nSpawns < IBLIS_POPULATE_MAX; a++) {
 			const ObjectStruct &tObject = object[objectactive[a]];
 			const int ot = tObject._otype;
@@ -2064,6 +2127,8 @@ struct UsedLevel {
 	std::vector<BYTE> aDungeon, aPreDungeon;   // dungeon and pdungeon, the megatiles a lever's ObjChangeMap reads
 	int nSetX, nSetY;   // setpc_x, setpc_y: the level's quest piece (a book's drop counts from it)
 	int nMonsters;      // the monsters InitMonsters placed (nummonsters less the players' golems' places)
+	int nLevelId;       // the place and the game it is of (NoteTrap)
+	unsigned int nGameSeed;
 };
 static std::map<unsigned long long, UsedLevel> &LevelObjects()
 {
@@ -2301,6 +2366,8 @@ static UsedLevel *ObjectsOf(int nLevelId, int nLevel, unsigned int nGameSeed, in
 		tLevel.aSol.assign(pSol, pSol + nSol);
 		mem_free_dbg(pSol);
 	}
+	tLevel.nLevelId = nLevelId;
+	tLevel.nGameSeed = nGameSeed;
 	return &(LevelObjects()[nKey] = std::move(tLevel));
 }
 
@@ -3058,6 +3125,7 @@ static void SetOffTraps(UsedLevel &tLevel, UsedObject &tUsed, int nDlvl)
 #endif
 			FireTrap(nKind, nDlvl, o._ox, o._oy);
 		o._oTrapFlag = FALSE;
+		NoteTrap(tLevel.nLevelId, tLevel.nGameSeed, o._ox, o._oy, false);
 	}
 	bool bSetOff;
 	switch (o._otype) {
@@ -3081,6 +3149,8 @@ static void SetOffTraps(UsedLevel &tLevel, UsedObject &tUsed, int nDlvl)
 		const int dx = w._oVar1 > w._ox ? 1 : w._oVar1 < w._ox ? -1 : 0, dy = w._oVar2 > w._oy ? 1 : w._oVar2 < w._oy ? -1 : 0;
 		FireTrap(w._oVar3, nDlvl, w._ox + dx, w._oy + dy);
 		PlaySfxLoc(IS_TRAP, o._ox, o._oy);
+		o._oTrapFlag = FALSE;   /* OperateTrap: the object it watched is no longer trapped */
+		NoteTrap(tLevel.nLevelId, tLevel.nGameSeed, o._ox, o._oy, false);
 	}
 }
 
@@ -3181,6 +3251,7 @@ extern "C" __declspec(dllexport) int DarkeningTryDisarm(int nLevelId, unsigned i
 	if (o._otype >= OBJ_TCHEST1 && o._otype <= OBJ_TCHEST3)
 		o._oTrapFlag = FALSE;
 #endif
+	NoteTrap(nLevelId, nGameSeed, o._ox, o._oy, o._oTrapFlag != FALSE);
 	return 1;
 }
 
@@ -4313,6 +4384,12 @@ extern "C" IBLIS_MOD_EXPORT int IblisModInit(const IblisEngine *pEngine)
 					pEngine->Register("object.operate", (std::string(szRow + 7) + "_crypt").c_str(), (void *)&UseObject);
 				if (HasHiveArt(ot))
 					pEngine->Register("object.operate", (std::string(szRow + 7) + "_hive").c_str(), (void *)&UseObject);
+				/* the Rogue's sight of traps (Iblis-Engine 0355); an engine without the kind refuses these */
+				pEngine->Register("object.label", (std::string("label:") + (szRow + 7)).c_str(), (void *)&ObjectLabel);
+				if (HasCryptArt(ot))
+					pEngine->Register("object.label", (std::string("label:") + (szRow + 7) + "_crypt").c_str(), (void *)&ObjectLabel);
+				if (HasHiveArt(ot))
+					pEngine->Register("object.label", (std::string("label:") + (szRow + 7) + "_hive").c_str(), (void *)&ObjectLabel);
 			}
 	for (const char *szAi : kAiNames)
 		pEngine->Register("monster.ai", szAi, (void *)&Chase);

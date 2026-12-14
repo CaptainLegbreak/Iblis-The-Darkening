@@ -324,8 +324,12 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
     dungeon level spends the wall traps watching it and clears its flag. Hellfire's TryDisarm doesn't clear a trapped
     chest's own flag (Diablo's 1.07 and later do), so in darkening.dll a disarmed trapped chest still fires, as in
     Hellfire. The roll is the caster's (Diablo: random_(154, 100)). Diablo II's own objects keep Diablo II's trap.
-  - The Rogue's sight of traps isn't done: Diablo names a trapped object "Trapped <name>" in red for the Rogue
-    (GetObjectStr); here every class sees its plain name.
+  - The Rogue's sight of traps since 2026-12-14 (Iblis-Engine 0355's `object.label`; `ObjectLabel` in
+    native/src/darkening_native.cpp): for the Rogue (code drg) a trapped Diablo object is "Trapped <name>" in red on
+    its label and in the info box, as GetObjectStr; the trapped squares are kept per game and level as the objects
+    are placed, fire (a wall trap's firing clears the object it watched, as OperateTrap) and are disarmed. A player
+    on another machine in a multiplayer game would see the traps as placed (the trapped squares are kept where the
+    game is).
 - **The exploding barrel** (2026-12-11, Iblis-Engine 0331's `ObjectBurst`): fire, 8 to 16 to each player and 1 to 4 to
   each monster within 3 sub-tiles (BreakBarrel's squares around it), and the exploding barrels there break too. Diablo
   rolls each hit (PlayerMHit, MonsterTrapHit); here every one lands.
