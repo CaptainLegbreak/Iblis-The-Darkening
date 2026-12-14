@@ -2079,7 +2079,7 @@ static int SetupDrop(IblisMonsterDrop *pDrop, int idx, int lvl, int uper, BOOL b
 		pDrop->szChargedSkill = szSkill;
 		pDrop->nChargedLevel = 1;   // Diablo II's charges need one; the Diablo classes cast it at their own level (Iblis-Engine 0325)
 		pDrop->nCharges = minc + random_(19, maxc);
-		pDrop->nQuality = IBLIS_QUALITY_MAGIC;
+		pDrop->nQuality = IBLIS_QUALITY_NORMAL;   /* white, as Diablo's: only GetStaffPower's prefix makes it magic */
 		if (random_(15, 10) == 0 || bGood) {   /* GetStaffPower: a prefix now and then */
 			int nl = 0;
 			for (int j = 0; PL_Prefix[j].PLPower != IPL_INVALID && nl < 255; j++)
@@ -2091,6 +2091,8 @@ static int SetupDrop(IblisMonsterDrop *pDrop, int idx, int lvl, int uper, BOOL b
 			if (nl != 0) {
 				const int pi = nlist[random_(16, nl)];
 				pDrop->szPrefix = DarkeningAffixKey(TRUE, pi);
+				if (pDrop->szPrefix)
+					pDrop->nQuality = IBLIS_QUALITY_MAGIC;
 				if (PL_Prefix[pi].PLPower == IPL_CHARGES)   /* Plentiful, Bountiful (SaveItemPower): the charges times 2 or 3 */
 					pDrop->nCharges *= PL_Prefix[pi].PLParam1;
 			}
