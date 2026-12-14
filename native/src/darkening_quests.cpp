@@ -2184,6 +2184,39 @@ void SteelTome(const IblisQuestEvent *pEvent)
 	gpEngine->Log(szLine);
 }
 
+/* CreatePlrItems and SetPlrHandItem (Hellfire): the Sorcerer starts with her Short Staff of Mana holding 18 charges
+ * of Mana (Diablo 1.09: 40 of Charged Bolt, on another staff). Diablo II's starting items come from charstats.txt
+ * with no charged skill, so on joining a game a Sorcerer's Short Staff of Mana that has never had one is given them,
+ * at level 1 as the drop's staves (Iblis-Engine 0358 keeps them in the save). One spent to 0 keeps its charged skill
+ * and gets nothing more. */
+static void StartingStaffCharges(const IblisQuestEvent *pEvent)
+{
+	if (pEvent->nSize < (int)(offsetof(IblisQuestEvent, nPlayerLevel) + sizeof(int)) || !pEvent->szPlayerClass
+	    || strcmp(pEvent->szPlayerClass, "dsr") != 0)
+		return;
+	const int nMana = gpEngine->SkillIdByName("darkening:Mana");
+	if (nMana < 0)
+		return;
+	IblisUserItem aItems[128];
+	int nItems = gpEngine->UserItems(aItems, 128);
+	if (nItems > 128)
+		nItems = 128;
+	for (int i = 0; i < nItems; i++) {
+		if (strcmp(aItems[i].szCode, "d05") && strcmp(aItems[i].szCode, "e05") && strcmp(aItems[i].szCode, "f05"))
+			continue;
+		IblisUserItemInfo tInfo;
+		memset(&tInfo, 0, sizeof(tInfo));
+		tInfo.nSize = sizeof(tInfo);
+		if (!gpEngine->UserItemInfo(aItems[i].nItemId, &tInfo) || tInfo.nChargedSkill >= 0)
+			continue;
+		if (gpEngine->UserTargetItem(aItems[i].nItemId) && gpEngine->SkillSetItemStat(204, (nMana << 6) | 1, 18 | (18 << 8))) {
+			char szLine[128];
+			snprintf(szLine, sizeof(szLine), "%s: the Short Staff of Mana given its 18 charges of Mana", pEvent->szPlayerName);
+			gpEngine->Log(szLine);
+		}
+	}
+}
+
 void QuestEvent(const IblisQuestEvent *pEvent)
 {
 	gszLogClass = pEvent->nSize >= (int)(offsetof(IblisQuestEvent, szPlayerClass) + sizeof(void *)) && pEvent->szPlayerClass ? pEvent->szPlayerClass : "";
@@ -2367,6 +2400,7 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		return;
 	}
 	if (pEvent->nEvent == IBLIS_QUEST_JOIN && pEvent->nPlayerId) {
+		StartingStaffCharges(pEvent);
 		QuestState tJoined;
 		if (ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tJoined)) {
 			SendLog(tJoined);
