@@ -3125,6 +3125,65 @@ extern "C" __declspec(dllexport) int DarkeningObjectVars(int nLevelId, unsigned 
 	return 1;
 }
 
+/* Diablo's TryDisarm (objects.cpp) for the Rogue's Trap Disarm, on the Darkening's own objects: the Diablo object at a
+ * square of a level of the game (within one square, the nearest). With its _oTrapFlag set, rnd(100) <= 2 x Dexterity
+ * - 5 x the dungeon level disarms it: every wall trap watching it is spent (_oVar4 1) and its flag clears; a trapped
+ * chest's own flag clears too in Diablo (1.07 on) but not in Hellfire, whose TryDisarm leaves that out, so a disarmed
+ * trapped chest there still fires. nRoll is the caster's 0 to 99. Returns -1 when no Diablo object of a Darkening level
+ * is there (the caller reads Diablo II's own trap), 0 when it isn't trapped, 1 disarmed, 2 failed; *pnChance and
+ * *pnDlvl give the chance and the dungeon level. */
+extern "C" __declspec(dllexport) int DarkeningTryDisarm(int nLevelId, unsigned int nGameSeed, int nDifficulty, int nX, int nY, int nDexterity,
+    int nRoll, int *pnChance, int *pnDlvl)
+{
+	const auto itParam = gaLevelParams.find(nLevelId);
+	if (itParam == gaLevelParams.end())
+		return -1;
+	const char *szParam = itParam->second.c_str();
+	if (strncmp(szParam, "diablo:", 7) == 0) {
+#ifdef HELLFIRE   /* the level is darkening_diablo.dll's: so are its objects */
+		typedef int (*DisarmFn)(int, unsigned int, int, int, int, int, int, int *, int *);
+		HMODULE hDiablo = LoadDiablo() ? GetModuleHandleA("darkening_diablo.dll") : NULL;
+		DisarmFn pfn = hDiablo ? (DisarmFn)GetProcAddress(hDiablo, "DarkeningTryDisarm") : NULL;
+		return pfn ? pfn(nLevelId, nGameSeed, nDifficulty, nX, nY, nDexterity, nRoll, pnChance, pnDlvl) : -1;
+#else
+		szParam += 7;
+#endif
+	}
+	const int nLevel = ParamLevel(szParam);
+	if ((nLevel < 1 || nLevel > 24) && !IsSetLevel(nLevel))
+		return -1;
+	UsedLevel *pLevel = ObjectsOf(nLevelId, nLevel, nGameSeed, nDifficulty);
+	if (!pLevel)
+		return -1;
+	UsedObject *pUsed = NULL;
+	for (UsedObject &t : pLevel->aObjects)
+		if (abs(t.tObject._ox - nX) <= 1 && abs(t.tObject._oy - nY) <= 1
+		    && (!pUsed || abs(t.tObject._ox - nX) + abs(t.tObject._oy - nY) < abs(pUsed->tObject._ox - nX) + abs(pUsed->tObject._oy - nY)))
+			pUsed = &t;
+	if (!pUsed)
+		return -1;
+	ObjectStruct &o = pUsed->tObject;
+	const int nDlvl = DungeonLevel(nLevel);
+	*pnDlvl = nDlvl;
+	*pnChance = 2 * nDexterity - 5 * nDlvl;
+	if (!o._oTrapFlag)
+		return 0;
+	if (nRoll > *pnChance)
+		return 2;
+	for (UsedObject &t : pLevel->aObjects) {
+		ObjectStruct &w = t.tObject;
+		if ((w._otype == OBJ_TRAPL || w._otype == OBJ_TRAPR) && w._oVar1 == o._ox && w._oVar2 == o._oy) {
+			w._oVar4 = 1;
+			o._oTrapFlag = FALSE;
+		}
+	}
+#ifndef HELLFIRE
+	if (o._otype >= OBJ_TCHEST1 && o._otype <= OBJ_TCHEST3)
+		o._oTrapFlag = FALSE;
+#endif
+	return 1;
+}
+
 static int UseObject(const IblisObjectOperate *pOperate)
 {
 	const auto itParam = gaLevelParams.find(pOperate->nLevelId);

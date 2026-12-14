@@ -319,7 +319,13 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
   - Hellfire's potion and mana thieves (a trapped chest's _oVar4 4 and 5; since 2026-12-11, AddStealPotions and
     AddManaTrap) take from the player who opened the chest; Diablo, from a player within two squares of it, and it goes
     through its belt's slots in order where here the belt's potions go in Diablo II's;
-  - Trap Disarm and the Rogue's sight of traps don't know Diablo's traps yet (they read Diablo II's).
+  - Trap Disarm knows Diablo's traps since 2026-12-14 (Iblis-Engine 0354: the cast's game seed and level origin;
+    `DarkeningTryDisarm`, from Diablo's TryDisarm): cast at a trapped object, rnd(100) <= 2 x Dexterity - 5 x the
+    dungeon level spends the wall traps watching it and clears its flag. Hellfire's TryDisarm doesn't clear a trapped
+    chest's own flag (Diablo's 1.07 and later do), so in darkening.dll a disarmed trapped chest still fires, as in
+    Hellfire. The roll is the caster's (Diablo: random_(154, 100)). Diablo II's own objects keep Diablo II's trap.
+  - The Rogue's sight of traps isn't done: Diablo names a trapped object "Trapped <name>" in red for the Rogue
+    (GetObjectStr); here every class sees its plain name.
 - **The exploding barrel** (2026-12-11, Iblis-Engine 0331's `ObjectBurst`): fire, 8 to 16 to each player and 1 to 4 to
   each monster within 3 sub-tiles (BreakBarrel's squares around it), and the exploding barrels there break too. Diablo
   rolls each hit (PlayerMHit, MonsterTrapHit); here every one lands.
