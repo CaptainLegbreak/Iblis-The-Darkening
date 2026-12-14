@@ -1102,6 +1102,10 @@ def main():
             # pack's: blood star, bone and metal hit, the rhino's and fire man's (no art), and acid's puddle, not made
             # yet: when it is, list its row in the manifest's "litMissiles".
             p["unlitMissiles"] = True
+            # Diablo lights every square within a light's radius by its distance alone (lighting.cpp DoLighting), walls
+            # included; Diablo II's light stops at walls and left a room's far walls black (seen 2026-12-13 in the
+            # Butcher's room; Iblis-Engine 0353)
+            p["lightThroughWalls"] = True
         manifest["places"] = places
         music_environs(a.out, a.art, places, report)
         if a.layer == "base":

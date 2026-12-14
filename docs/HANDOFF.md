@@ -189,6 +189,11 @@ Linux build links. Not checked: anything in a game. Before the PRs: check origin
 - The black beside Diablo's panels (with the inventory or character sheet open, the rest of that half of the view) is
   as decided on 2026-12-07 (Iblis-Engine docs/DIFFERENCES.md, "Diablo's screens without Diablo II's frame"): Diablo's
   320 x 352 panel filled its half of the 640 x 480 screen, and Diablo II's half at 800 x 600 is larger.
+- Walls (2026-12-13, the owner: "the walls in the dungeon are all see through and look wrong", with a Diablo
+  screenshot of the Butcher's room): the far walls were drawn but black, Diablo II's light stopping at walls; now lit
+  by distance as Diablo lights (Iblis-Engine 0353, `"lightThroughWalls"`). The see-through walls follow Diablo's rule
+  (Iblis-Engine 0173): a wall or column with the see-through flag in a region the player sees, so the near walls of a
+  room in view and the columns of the player's own region are meshed, the far walls solid.
 - Doors (2026-12-13, since the objects moved 24 pixels down): Cathedral 1's doors at 38,31 and 37,32 sit in their
   wall's arches, and one opens on a click; seen only drawn see-through, with no Diablo picture of a door to compare.
 - Quests run (quest states set by hand in the character's state file):
