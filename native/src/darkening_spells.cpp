@@ -560,17 +560,35 @@ int BookMagic(const char *szSkill)
 	return atoi(SkillInfo(szSkill, "d1MinMagic").c_str());
 }
 
-/* the Rogue's Trap Disarm, as Diablo's (DisarmTrap): cast at a chest or a door (Telekinesis's targeting), it disarms
- * the object's trap when rnd(100) <= 2 * Dexterity - 5 * the dungeon level. The dungeon level is Diablo's, taken back
- * from the area's monster level through the Darkening's level map (rules/monsters.json: from + (d1 - 1) * per_level),
- * at least 1 (Diablo II's own areas below the Cathedral's level count as the first) */
+/* the Rogue's Trap Disarm, as Diablo's (TryDisarm): cast at a chest, a door or another object (Telekinesis's targeting).
+ * A Darkening level's object is Diablo's own, kept by darkening_native.cpp (DarkeningTryDisarm, with the cast's game
+ * seed and level origin, Iblis-Engine 0354): its trap and the wall traps watching it, as Diablo's. Anything else is
+ * Diablo II's object, whose trap Diablo II keeps: rnd(100) <= 2 x Dexterity - 5 x the dungeon level clears it, the
+ * dungeon level taken back from the area's monster level through the Darkening's level map (rules/monsters.json:
+ * from + (d1 - 1) x per_level), at least 1. The roll is the caster's (Diablo: random_(154, 100)). */
 constexpr int kTargetObject = 2;
 bool HasItemTargeting();
+extern "C" int DarkeningTryDisarm(int nLevelId, unsigned int nGameSeed, int nDifficulty, int nX, int nY, int nDexterity, int nRoll,
+    int *pnChance, int *pnDlvl);
 
 int TrapDisarm(const IblisSkillCast *pCast)
 {
 	if (!HasItemTargeting() || pCast->nTargetType != kTargetObject)
 		return 0;
+	char szLine[200];
+	if (pCast->nSize >= (int)(offsetof(IblisSkillCast, nOriginY) + sizeof(int))) {
+		const int nRoll = gpSpells->SkillRandom(100);
+		int nChance = 0, nDlvl = 0;
+		const int nX = (pCast->nTargetX - pCast->nOriginX) >> 1, nY = (pCast->nTargetY - pCast->nOriginY) >> 1;
+		const int nResult = DarkeningTryDisarm(pCast->nLevelId, pCast->nGameSeed, pCast->nDifficulty, nX, nY, pCast->nDexterity, nRoll,
+		    &nChance, &nDlvl);
+		if (nResult >= 0) {
+			snprintf(szLine, sizeof(szLine), "Trap Disarm: Diablo's object at %d,%d, dungeon level %d, Dexterity %d: %s (rolled %d against %d)",
+			    nX, nY, nDlvl, pCast->nDexterity, nResult == 0 ? "not trapped" : nResult == 1 ? "disarmed" : "failed", nRoll, nChance);
+			gpSpells->Log(szLine);
+			return nResult == 1 ? 1 : 0;
+		}
+	}
 	const int nTrap = gpSpells->SkillObjectTrap(pCast->nTargetId);
 	if (nTrap <= 0)
 		return 0;
@@ -583,7 +601,6 @@ int TrapDisarm(const IblisSkillCast *pCast)
 	const bool bDisarmed = nRoll <= nChance;
 	if (bDisarmed)
 		gpSpells->SkillObjectSetTrap(pCast->nTargetId, 0);
-	char szLine[160];
 	snprintf(szLine, sizeof(szLine), "Trap Disarm: object %u, trap %d, dungeon level %d, Dexterity %d: rolled %d against %d, %s (trap now %d)",
 	    pCast->nTargetId, nTrap, nLevel, pCast->nDexterity, nRoll, nChance, bDisarmed ? "disarmed" : "failed",
 	    gpSpells->SkillObjectTrap(pCast->nTargetId));
