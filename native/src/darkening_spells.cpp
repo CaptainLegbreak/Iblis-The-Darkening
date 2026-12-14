@@ -1152,7 +1152,8 @@ int DarkeningMonsterKind(const char *szClass);   /* darkening_native.cpp */
 /* Diablo's damage for a Diablo class's melee blow on a monster (Iblis-Engine 0318, asked with bDamage), from Hellfire's
  * PlrHitMonst: Diablo II's +50 % for a blunt weapon on undead is dropped (phase 0); then (phase 1) the Warrior hits
  * twice as hard one time in a hundred for each of his levels, and a sword (or dagger) does half on undead and half again
- * on animals, a mace (or club, hammer) the other way round, the mace taking precedence when both are held. */
+ * on animals, a mace (or club, hammer) the other way round, the mace taking precedence when both are held; then
+ * Hellfire's "of devastation" and Jester's. */
 static int BlowDamage(IblisHitChance *pHit)
 {
 	const int nClass = DiabloClass(pHit->szAttackerClass);
@@ -1218,6 +1219,19 @@ static int BlowDamage(IblisHitChance *pHit)
 		dam -= dam >> 1;
 	else if (nKind == 2 && nWeapon == 1)
 		dam += dam >> 1;
+	/* Hellfire's item powers on the blow, in PlrHitMonst's order and from its draws (Iblis-Engine 0359's
+	 * HitAttackerStat): "of devastation" triples it at its chance (5 %), Jester's times a roll of 0 to 200 where every
+	 * point over 100 counts five times (0 to 600 %) */
+	const bool bStats = gpSpells->nSize >= (int)(offsetof(IblisEngine, HitAttackerStat) + sizeof(void *)) && gpSpells->HitAttackerStat;
+	const int nDevastation = bStats ? gpSpells->HitAttackerStat("item_d1devastation") : 0;
+	if (nDevastation > 0 && D1Random(nSeed, 100) < nDevastation)
+		dam *= 3;
+	if (bStats && gpSpells->HitAttackerStat("item_d1jesters") > 0) {
+		int r = D1Random(nSeed, 201);
+		if (r >= 100)
+			r = 100 + (r - 100) * 5;
+		dam = (int)((long long)dam * r / 100);
+	}
 	pHit->nPhysDamage = dam;
 	return 1;
 }

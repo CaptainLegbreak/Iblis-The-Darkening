@@ -438,14 +438,26 @@ ITEM_STATS = [
      "1.09-Save Bits": "3", "1.09-Save Add": "0", "Save Bits": "3", "Save Add": "0", "descpriority": "157",
      "descfunc": "19", "descval": "1", "descstrpos": "darkening_spelllevelsdown",
      "descstrneg": "darkening_spelllevelsdown", "*eol": "0"},
+    # item_d1jesters and item_d1devastation (Hellfire's IPL_JESTERS and IPL_DEVASTATION; Iblis-Engine 0359's
+    # HitAttackerStat reads them for a Diablo class's blow, darkening_spells.cpp BlowDamage): a blow's damage times a
+    # random 0 to 600 % (Jester's), triple damage at the value's percent chance ("of devastation", 5)
+    {"Stat": "item_d1jesters", "ID": "363", "Send Bits": "2", "1.09-Save Bits": "1", "1.09-Save Add": "0",
+     "Save Bits": "1", "Save Add": "0", "descpriority": "19", "descfunc": "3", "descval": "0",
+     "descstrpos": "darkening_jesters", "descstrneg": "darkening_jesters", "*eol": "0"},
+    {"Stat": "item_d1devastation", "ID": "364", "Send Bits": "8", "1.09-Save Bits": "7", "1.09-Save Add": "0",
+     "Save Bits": "7", "Save Add": "0", "descpriority": "19", "descfunc": "3", "descval": "0",
+     "descstrpos": "darkening_devastation", "descstrneg": "darkening_devastation", "*eol": "0"},
 ]
 PROPERTIES = [
     {"code": "darkening:spell-levels", "*done": "1", "func1": "1", "stat1": "item_classlessskills", "*eol": "0"},
     {"code": "darkening:half-trap-damage", "*done": "1", "func1": "1", "stat1": "item_halfmissiledamage", "*eol": "0"},
     {"code": "darkening:spell-levels-down", "*done": "1", "func1": "1", "stat1": "item_classlessskillsdown", "*eol": "0"},
+    {"code": "darkening:jesters", "*done": "1", "func1": "1", "stat1": "item_d1jesters", "*eol": "0"},
+    {"code": "darkening:devastation", "*done": "1", "func1": "1", "stat1": "item_d1devastation", "*eol": "0"},
 ]
 # Diablo's words for them (Hellfire's item text: "spells are increased N levels", "absorbs half of trap damage")
-STAT_STRINGS = {"darkening_spelllevels": "to Spell Levels", "darkening_spelllevelsdown": "-%d to Spell Levels", "darkening_halftrap": "Absorbs Half of Trap Damage"}
+STAT_STRINGS = {"darkening_jesters": "Random 0 - 500% damage", "darkening_devastation": "occasional triple damage",
+                "darkening_spelllevels": "to Spell Levels", "darkening_spelllevelsdown": "-%d to Spell Levels", "darkening_halftrap": "Absorbs Half of Trap Damage"}
 
 # Diablo II's tables whose keys the Darkening's rows must not reuse, and their key column
 D2_KEY_COLUMNS = {"playerclass": "Player Class", "charstats": "class", "weapons": "code", "armor": "code",

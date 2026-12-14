@@ -124,14 +124,10 @@
   "levels.Act": [
    "darkening:act"
   ],
-  "magicprefix.mod1code": [
-   "darkening:jesters"
-  ],
   "magicprefix.mod3code": [
    "darkening:doppelganger"
   ],
   "magicsuffix.mod1code": [
-   "darkening:devastation",
    "darkening:peril"
   ],
   "magicsuffix.mod2code": [
@@ -723,8 +719,6 @@
    "darkening:spellbook"
   ],
   "uniqueitems.prop1": [
-   "darkening:devastation",
-   "darkening:jesters",
    "darkening:life-to-mana",
    "darkening:mana-to-life",
    "darkening:multishot",
