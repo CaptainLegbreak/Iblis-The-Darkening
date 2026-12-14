@@ -841,7 +841,13 @@ bool MakeItem(const IblisUserItem &u, ItemStruct &it, char *szWhy, size_t nWhy)
 		it._iCharges = tInfo.nCharges;
 		it._iMaxCharges = tInfo.nMaxCharges;
 		it._iMinMag = spelldata[nStaffSpell].sMinInt;
-		const int v = tInfo.nMaxCharges * spelldata[nStaffSpell].sStaffCost / 5;
+		/* GetStaffSpell prices the charges it rolled, before GetStaffPower's Plentiful or Bountiful (SaveItemPower's
+		 * IPL_CHARGES) doubles or triples them */
+		int nRolled = tInfo.nMaxCharges;
+		const int nPre = tInfo.szUnique[0] ? -1 : AffixIndexOf(true, tInfo.tPrefix.szName);
+		if (nPre >= 0 && PL_Prefix[nPre].PLPower == IPL_CHARGES && PL_Prefix[nPre].PLParam1 > 1)
+			nRolled /= PL_Prefix[nPre].PLParam1;
+		const int v = nRolled * spelldata[nStaffSpell].sStaffCost / 5;
 		it._ivalue += v;
 		it._iIvalue += v;
 	}

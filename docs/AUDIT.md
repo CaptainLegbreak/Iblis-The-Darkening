@@ -371,7 +371,10 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
     and enforced as Diablo's `_iStatFlag`: below it the staff can't be wielded and gives nothing. For every class, as
     the requirement is the item's. Diablo re-checks at once when Magic changes; Diablo II re-checks the equipped
     items on joining, equipping and levelling, as for Strength;
-  - the charges' price isn't Diablo's;
+  - fixed 2026-12-14: a staff the player sells or has serviced is priced as Diablo's `GetStaffSpell` priced it, the charges
+    it rolled times the spell's staff cost / 5, before Plentiful or Bountiful doubled or tripled them (`MakeItem`;
+    before, the doubled charges were priced). A Plentiful Staff of Holy Bolt of 154 charges: value 800 and 3600
+    identified, as Diablo's numbers give (was 1570 and 5140);
   - fixed 2026-12-14: a dropped staff with a spell but no prefix is normal quality, white as Diablo shows it
     (`GetStaffPower` makes it magic only with a prefix; `SetupDrop`). Its charges are kept in the save: a dropped
     Staff of Healing still had 35 charges after Save and Exit and a new game. A store's staff was already normal
