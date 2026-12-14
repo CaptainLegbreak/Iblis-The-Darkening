@@ -1153,7 +1153,7 @@ int DarkeningMonsterKind(const char *szClass);   /* darkening_native.cpp */
  * PlrHitMonst: Diablo II's +50 % for a blunt weapon on undead is dropped (phase 0); then (phase 1) the Warrior hits
  * twice as hard one time in a hundred for each of his levels, and a sword (or dagger) does half on undead and half again
  * on animals, a mace (or club, hammer) the other way round, the mace taking precedence when both are held; then
- * Hellfire's "of devastation", Jester's and "of peril". */
+ * Hellfire's "of devastation", Doppelganger's, Jester's and "of peril". */
 static int BlowDamage(IblisHitChance *pHit)
 {
 	const int nClass = DiabloClass(pHit->szAttackerClass);
@@ -1235,6 +1235,13 @@ static int BlowDamage(IblisHitChance *pHit)
 	const int nDevastation = bStats ? gpSpells->HitAttackerStat("item_d1devastation") : 0;
 	if (nDevastation > 0 && D1Random(nSeed, 100) < nDevastation)
 		dam *= 3;
+	/* Doppelganger's: at its chance (10 %), a copy of a plain monster (not a unique, not Diablo) beside it, drawn only
+	 * for such a monster as in Hellfire 1.01 (AddDoppelganger, Iblis-Engine 0361) */
+	const bool bClone = gpSpells->nSize >= (int)(offsetof(IblisEngine, HitDefenderClone) + sizeof(void *)) && gpSpells->HitDefenderClone;
+	const int nDoppelganger = bStats && bClone ? gpSpells->HitAttackerStat("item_d1doppelganger") : 0;
+	if (nDoppelganger > 0 && _strnicmp(pHit->szDefenderClass, "The Dark Lord", 13) != 0 && gpSpells->HitDefenderClone(0)
+	    && D1Random(nSeed, 100) < nDoppelganger)
+		gpSpells->HitDefenderClone(1);
 	if (bStats && gpSpells->HitAttackerStat("item_d1jesters") > 0) {
 		int r = D1Random(nSeed, 201);
 		if (r >= 100)
