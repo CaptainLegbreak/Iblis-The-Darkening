@@ -224,8 +224,10 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
     - the Farmer's Orchard: Lester's talk (Hellfire's TOWN_FARMER, by the deepest level seen), the Rune Bomb beside him,
       the bomb dropped at the Hive's mound used up (Iblis-Engine 0337's QuestItemRemove) and the Hive opened (its town
       squares and exit 4, closed until then), the Auric Amulet after. The bomb counts by the square clicked, as
-      Hellfire's cursor square (Iblis-Engine 0339). Since 2026-12-13 the four explosions are drawn on the
-      Hive's squares, each with its sound (MIS_HIVEEXP; Iblis-Engine 0346).
+      Hellfire's cursor square (Iblis-Engine 0339). Since 2026-12-13 four explosions are made on the Hive's
+      squares (MIS_HIVEEXP as the pack's row d1_hive_exp, allowed in town; Iblis-Engine 0346) with LS_NESTXPLD once.
+      Seen in game 2026-12-13: the bomb is used up, the Hive's way opens, the server makes the four and the client
+      receives and creates them, but none is drawn (open: Diablo II's client side of a server-sent still missile).
     - the Defiler and Grave Matters: his quest in the log on the first visit to Hive 1 (Hellfire's sighting sounds there
       and on Hive 3, DEFILER1 and DEFILER3, never shipped and stay silent; until 2026-12-13 text 286 and 288 were shown
       there instead, which Hellfire doesn't), his sighting line, the Cathedral Map from his death; Gillian's TEXT_GRAVE8 while it is carried; the map dropped at the Crypt's

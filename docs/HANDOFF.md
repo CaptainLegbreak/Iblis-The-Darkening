@@ -163,6 +163,47 @@ Linux build links. Not checked: anything in a game. Before the PRs: check origin
 (0336, the player's light, was the last on 2026-12-13; this stack was renumbered from 0336-0348 to
 0337-0349 that day to follow it).
 
+**Test pass, 2026-12-13 (under Wine here, the art pack copied from the PC):**
+- Works: the game starts with the Darkening; a Warrior made from the Classes list; the red portal to Old Tristram;
+  Diablo's control panel; Diablo's spell list (fixed in game: Diablo II's base skills and empty scroll skills left
+  out, no doubled "Scroll of"); its hover frames and info box lines; the Cathedral Map's picture (fixed in game: its
+  event type clashed with the Herald line's 116, now 117) closing on a click; the first-visit line on Cathedral 1
+  (logged); the light radius in Cathedral 1; the Rune Bomb on the Hive's square (used up, the Hive's way opens).
+- Fixed on the way: `tools/engine_pack.py` copied the art pack's old `data\local` string tables (no CRC), and 1.14d
+  halted at start (STRTABLE_LoadTblFile); QuestMissile now sends to every client.
+- Fixed after (owner's request, 2026-12-13): the Classes button (Iblis-Engine 0350: a click opens the list and it
+  stays); the braziers' flames sit on their stands as in Diablo (`tools/object_pack.py` moves every object's frames 24
+  pixels down: Diablo's square corner against an object's sub-tile point, 16, plus the 8 Diablo II draws units above
+  the floor's reckoning, PLAYER_GetScreenOffsetY; monsters, players and missiles stand mid-sub-tile and need 16;
+  checked against the owner's Diablo screenshot; doors not yet looked at since).
+- Fixed: the Rune Bomb's explosions weren't drawn. `tools/missile_pack.py` gave d1_hive_exp SrcTown and CltSrcTown
+  1, but those are the frame a missile jumps to when its source is in town (a spell fizzling there), so each ended on
+  its next frame; now 0, and its light is Hellfire's radius 8. Seen in game with the explosions made beside the
+  Warrior (a TEST ONLY build, now removed): both drawn, lasting their 19 frames. Not yet seen at the Hive itself, which
+  `-testsquare` can't reach from the red portal. (The stock fireball tried earlier was in town, where it is not
+  allowed: removed on arrival, as Diablo II does.)
+- Open: the explosions look dim against the town's night (dark orange); Diablo's look brighter. The dark area beside
+  the inventory panel: with the inventory open, the view above and right of the panel is black, not just a square.
+- Doors (2026-12-13, since the objects moved 24 pixels down): Cathedral 1's doors at 38,31 and 37,32 sit in their
+  wall's arches, and one opens on a click; seen only drawn see-through, with no Diablo picture of a door to compare.
+- Quests run (quest states set by hand in the character's state file):
+  - Ogden's Sign at var1 3: level 4's 52 squares change. Diablo adds no door or light pieces at stages 2 and 3 (its
+    duplicates there are invisible).
+  - The Black Mushroom: the Fungal Tome is made on Diablo's square on level 9 once its room loads.
+  - Na-Krul done: his door opens on entry.
+  - The Cornerstone: an item put down beside the stone is kept between games and laid back by the stone in the next
+    game; picking it up clears it. Fixed on the way, Iblis-Engine 0351: a pickup into the inventory sent no event, and
+    Diablo II lays the item on the nearest free sub-tile (here four squares off the stone), so it is now known by its
+    unit (QuestItemLaid).
+  - Grave Matters: the Cathedral Map put down on the Crypt's entrance (37,22) is used up, the quest is done, the
+    Crypt's entrance opens in place and its stairs lead down to Crypt 1. Fixed on the way: the art pack's town
+    (`work\out\d2\levels\town` and the pack made from it, 2026-11-30) predated `tools/convert_levels.py`'s
+    Hellfire town tiles and open looks, so no warp, Hive or Crypt ever changed look; the town was converted again
+    from the extracted Hellfire and Diablo files and put into `work\out\pack\darkening\...\levels\town` on the
+    owner's PC (the old one in `levels\_old\town`). `work\out\d2\levels` there still holds the old town: run
+    `tools/convert_levels.py` again before the next pack build (`tools/d1_levels.py` now warns about a town without
+    `square_sets`).
+
 Owner, 2026-12-13: Diablo's game menu and options aren't needed (Diablo II's stay); test now, before building more.
 
 The test pass needs the art pack on the container (the PC's Cowork disk was full on 2026-12-13) or a session on the

@@ -1310,8 +1310,13 @@ bool CornerstoneDrop(const IblisQuestEvent *pEvent)
 		return false;
 	int nX, nY;
 	DropSquare(pEvent, &nX, &nY);
-	if (nX != nStoneX || nY != nStoneY)
+	if (nX != nStoneX || nY != nStoneY) {
+		char szMiss[100];
+		snprintf(szMiss, sizeof(szMiss), "quests: %s put down on square %d,%d, not the Cornerstone's (%d,%d)", pEvent->szItem ? pEvent->szItem : "an item",
+		    nX, nY, nStoneX, nStoneY);
+		gpEngine->Log(szMiss);
 		return false;
+	}
 	QuestState tState;
 	if (ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState)) {
 		tState.aQuests[Q_CORNSTN].nActive = QUEST_DONE;
@@ -1393,7 +1398,15 @@ void CornerstonePickup(const IblisQuestEvent *pEvent)
 		return;
 	DropSquare(pEvent, &nX, &nY);   /* since 0345 a pickup's target is where the item lay */
 	unsigned int &nHeld = CornerstoneHeld(pEvent->nGameSeed);
-	if ((nX != nStoneX || nY != nStoneY) && (!nHeld || nHeld != pEvent->nUnitId))
+	/* the stone's own item: the one put down on it in this game, or the kept one laid back on it (Iblis-Engine 0351's
+	 * QuestItemLaid: Diablo II lays an item on the nearest free sub-tile, and the stone blocks its own square, so the
+	 * kept scroll lay four squares off it, seen 2026-12-13). An engine without 0351 has only the square: on the stone's
+	 * or beside it. */
+	const bool bLaidKnown = gpEngine->nSize >= (int)(offsetof(IblisEngine, QuestItemLaid) + sizeof(void *)) && gpEngine->QuestItemLaid;
+	const unsigned int nLaid = bLaidKnown ? gpEngine->QuestItemLaid(kCornerstoneKey) : 0;
+	const bool bOwn = (nHeld && nHeld == pEvent->nUnitId) || (nLaid && nLaid == pEvent->nUnitId);
+	const bool bNear = abs(nX - nStoneX) <= 2 && abs(nY - nStoneY) <= 2;
+	if (!bOwn && (bLaidKnown || !bNear))
 		return;
 	nHeld = 0;
 	gpEngine->QuestItemKeep(kCornerstoneKey, 0);
@@ -2586,8 +2599,12 @@ bool FarmerDrop(const IblisQuestEvent *pEvent)
 		return false;
 	int nX, nY;
 	DropSquare(pEvent, &nX, &nY);
-	if (nX < 79 || nX > 82 || nY < 61 || nY > 64)
+	if (nX < 79 || nX > 82 || nY < 61 || nY > 64) {
+		char szLine[100];
+		snprintf(szLine, sizeof(szLine), "quests: the Rune Bomb dropped in town on square %d,%d, not the Hive's (79-82, 61-64)", nX, nY);
+		gpEngine->Log(szLine);
 		return false;
+	}
 	QuestState tState;
 	if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
 		return false;
@@ -2598,16 +2615,20 @@ bool FarmerDrop(const IblisQuestEvent *pEvent)
 		q.nActive = QUEST_DONE;
 	WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
 	SendLog(tState);
-	/* MIS_HIVEEXP2 (missiles_hive_explosion): four MIS_HIVEEXP, Diablo's BigExplosion art with LS_NESTXPLD, on squares
-	 * 80,62 80,63 81,62 81,63 (Iblis-Engine 0346's QuestMissile, sent to every player); without it the sound alone */
+	/* MIS_HIVEEXP2 (missiles_hive_explosion): four MIS_HIVEEXP, Diablo's BigExplosion art (the pack's row
+	 * d1_hive_exp, allowed in town, with no sound of its own), on squares 80,62 80,63 81,62 81,63 (Iblis-Engine 0346's
+	 * QuestMissile, sent to every player), and LS_NESTXPLD, which Hellfire plays with each of the four at once: here
+	 * once */
 	int nMade = 0;
 	if (gpEngine->nSize >= (int)(offsetof(IblisEngine, QuestMissile) + sizeof(void *)) && gpEngine->QuestMissile) {
 		static const int kAt[4][2] = { { 80, 62 }, { 80, 63 }, { 81, 62 }, { 81, 63 } };
 		for (const auto &a : kAt)
-			nMade += gpEngine->QuestMissile("darkening:bigexplosion", a[0], a[1]);
+			nMade += gpEngine->QuestMissile("d1_hive_exp", a[0], a[1]);
 	}
-	if (!nMade)
-		gpEngine->QuestSound("darkening:nestxpld");   /* LS_NESTXPLD */
+	gpEngine->QuestSound("darkening:nestxpld");   /* LS_NESTXPLD */
+	char szBoom[80];
+	snprintf(szBoom, sizeof(szBoom), "quests: the Hive opened: %d of 4 explosions", nMade);
+	gpEngine->Log(szBoom);
 	TownWarps(pEvent);   /* the town's exit 4 and the Hive's squares */
 	char szLine[160];
 	snprintf(szLine, sizeof(szLine), "quests: %s's Rune Bomb at %d,%d: the Hive opens (bomb %s); the Farmer's Orchard now %d", pEvent->szPlayerName,

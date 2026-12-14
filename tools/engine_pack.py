@@ -1144,7 +1144,10 @@ def main():
         for sub in ("data",):
             src = os.path.join(a.art, sub)
             if os.path.isdir(src):
-                shutil.copytree(src, os.path.join(a.out, sub), dirs_exist_ok=True)
+                # not its data\local: the string tables tools/build.py made before the engine's own strings
+                # (strings\darkening.json) carry no CRC, and 1.14d halts on them (D2Lang STRTABLE_LoadTblFile, 2026-12-13)
+                shutil.copytree(src, os.path.join(a.out, sub), dirs_exist_ok=True,
+                                ignore=lambda d, names: ["local"] if os.path.samefile(d, src) else [])
         # Diablo's music under data\global\sfx, where Diablo II reads a mod's sounds.txt rows' files (rules/pack.json put
         # it under data\global\darkening\media until 2026-12-10)
         old_music = os.path.join(a.out, "data", "global", "darkening", "media", "music")
