@@ -186,9 +186,8 @@ Linux build links. Not checked: anything in a game. Before the PRs: check origin
   dark red (each frame's colours compared with Diablo's town palette). Missiles are now drawn at their art's own
   brightness in every place, as Diablo draws them (Iblis-Engine 0352, `"unlitMissiles"`): in Cathedral 1 the
   explosions show bright where Diablo II's light dimmed them.
-- The black beside Diablo's panels (with the inventory or character sheet open, the rest of that half of the view) is
-  as decided on 2026-12-07 (Iblis-Engine docs/DIFFERENCES.md, "Diablo's screens without Diablo II's frame"): Diablo's
-  320 x 352 panel filled its half of the 640 x 480 screen, and Diablo II's half at 800 x 600 is larger.
+- The black beside Diablo's panels (with the inventory or character sheet open, the rest of that half of the view):
+  Diablo II's rules, the owner on 2026-12-14 (README, "The interface by place"); no change.
 - Walls (2026-12-13, the owner: "the walls in the dungeon are all see through and look wrong", with a Diablo
   screenshot of the Butcher's room): the far walls were drawn but black, Diablo II's light stopping at walls; now lit
   by distance as Diablo lights (Iblis-Engine 0353, `"lightThroughWalls"`). The see-through walls follow Diablo's rule
