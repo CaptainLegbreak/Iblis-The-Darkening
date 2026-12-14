@@ -1080,6 +1080,9 @@ def main():
         "engine": ">=0.1 <0.2",
         "kind": "gameplay",
         "classes": classes,
+        # Diablo's books show their spell from the start (it has no unidentified book); the Darkening's are magic only
+        # to carry the spell as a suffix, so they are made identified (Iblis-Engine 0356)
+        "identifiedTypes": ["dbok"],
     }
     if places:
         # the interface by place (owner, 2026-12-07; README): in Old Tristram and its dungeons every class sees
