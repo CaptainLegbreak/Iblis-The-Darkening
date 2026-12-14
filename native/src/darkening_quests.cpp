@@ -1310,8 +1310,13 @@ bool CornerstoneDrop(const IblisQuestEvent *pEvent)
 		return false;
 	int nX, nY;
 	DropSquare(pEvent, &nX, &nY);
-	if (nX != nStoneX || nY != nStoneY)
+	if (nX != nStoneX || nY != nStoneY) {
+		char szMiss[100];
+		snprintf(szMiss, sizeof(szMiss), "quests: %s put down on square %d,%d, not the Cornerstone's (%d,%d)", pEvent->szItem ? pEvent->szItem : "an item",
+		    nX, nY, nStoneX, nStoneY);
+		gpEngine->Log(szMiss);
 		return false;
+	}
 	QuestState tState;
 	if (ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState)) {
 		tState.aQuests[Q_CORNSTN].nActive = QUEST_DONE;
@@ -1393,7 +1398,15 @@ void CornerstonePickup(const IblisQuestEvent *pEvent)
 		return;
 	DropSquare(pEvent, &nX, &nY);   /* since 0345 a pickup's target is where the item lay */
 	unsigned int &nHeld = CornerstoneHeld(pEvent->nGameSeed);
-	if ((nX != nStoneX || nY != nStoneY) && (!nHeld || nHeld != pEvent->nUnitId))
+	/* the stone's own item: the one put down on it in this game, or the kept one laid back on it (Iblis-Engine 0351's
+	 * QuestItemLaid: Diablo II lays an item on the nearest free sub-tile, and the stone blocks its own square, so the
+	 * kept scroll lay four squares off it, seen 2026-12-13). An engine without 0351 has only the square: on the stone's
+	 * or beside it. */
+	const bool bLaidKnown = gpEngine->nSize >= (int)(offsetof(IblisEngine, QuestItemLaid) + sizeof(void *)) && gpEngine->QuestItemLaid;
+	const unsigned int nLaid = bLaidKnown ? gpEngine->QuestItemLaid(kCornerstoneKey) : 0;
+	const bool bOwn = (nHeld && nHeld == pEvent->nUnitId) || (nLaid && nLaid == pEvent->nUnitId);
+	const bool bNear = abs(nX - nStoneX) <= 2 && abs(nY - nStoneY) <= 2;
+	if (!bOwn && (bLaidKnown || !bNear))
 		return;
 	nHeld = 0;
 	gpEngine->QuestItemKeep(kCornerstoneKey, 0);

@@ -178,7 +178,16 @@ Linux build links. Not checked: anything in a game. Before the PRs: check origin
   checked against the owner's Diablo screenshot; doors not yet looked at since).
 - Open: the Rune Bomb's explosions are made and received but not drawn (a stock fireball sent the same way isn't
   either: the engine's side, not the town); the dark square right of the control panel with the inventory open.
-- Not yet run: Ogden's Sign, the Black Mushroom, Na-Krul, the Cornerstone, Grave Matters.
+- Quests run (quest states set by hand in the character's state file):
+  - Ogden's Sign at var1 3: level 4's 52 squares change. Diablo adds no door or light pieces at stages 2 and 3 (its
+    duplicates there are invisible).
+  - The Black Mushroom: the Fungal Tome is made on Diablo's square on level 9 once its room loads.
+  - Na-Krul done: his door opens on entry.
+  - The Cornerstone: an item put down beside the stone is kept between games and laid back by the stone in the next
+    game; picking it up clears it. Fixed on the way, Iblis-Engine 0351: a pickup into the inventory sent no event, and
+    Diablo II lays the item on the nearest free sub-tile (here four squares off the stone), so it is now known by its
+    unit (QuestItemLaid).
+- Not yet run: Grave Matters.
 
 Owner, 2026-12-13: Diablo's game menu and options aren't needed (Diablo II's stay); test now, before building more.
 
