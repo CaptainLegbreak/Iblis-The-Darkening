@@ -351,15 +351,20 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
   property, Iblis-Engine 0321) or "-n" (Bloodslayer, Crackrust, Bovine Plate: `item_classlessskillsdown`, 0328), and
   the ones with charges of a packed spell (Gleamsong, Thundercall, the Protector, Naj's Puzzler, Mindcry), named in
   uniqueitems.txt by the skill, which Diablo II's linker resolves. The Empyrean Band is in since 2026-12-10 (half
-  missile damage, below).
+  missile damage, below). In since 2026-12-14 with Jester's and "of devastation" (below): the restored cut items The
+  Jester's Rod, Devastator, Ruinbringer, Starfall and Calamity. Still waiting with "of decay": Grave Cudgel, Bonerot,
+  Spinecutter, Marrowmaul and the Withered Staff; Star of Purity waits on armour against demons and undead.
 - **Affixes:** all of Diablo's are in the pack since 2026-12-10. Angel's and Arch-Angel's give the Darkening's
   `item_classlessskills` (Iblis-Engine 0321): one or two levels more to every Diablo spell, which no class owns.
   "Of thieves" (and the Empyrean Band) give `item_halfmissiledamage` (0321): half of every missile's damage, as
   Hellfire has it (Diablo 1.09 halves only a trap's; Hellfire 1.01 dropped that check, so every missile: best
   judgement, 2026-12-10, as the pack follows Hellfire). Plentiful and Bountiful are (no power of their own: the staff's charges are doubled
   or tripled when it is made, `Drop` and Diablo's own store code, as `SaveItemPower` does), and "of corruption" is
-  Diablo II's -100 % maximum mana (Diablo: no mana at all). Five more have rows but no power yet (Jester's,
-  Doppelganger's, "of devastation", "of decay", "of peril").
+  Diablo II's -100 % maximum mana (Diablo: no mana at all). Jester's and "of devastation" are in since 2026-12-14:
+  the Darkening's `item_d1jesters` and `item_d1devastation`, which its blow reads (Iblis-Engine 0359's
+  `HitAttackerStat`, `BlowDamage` in native/src/darkening_spells.cpp) as Hellfire's `PlrHitMonst` does: triple damage
+  at 5 %, and the damage times a roll of 0 to 600 %. Only a Diablo class's melee blow, as in Hellfire (its arrows don't
+  read them). Three more have rows but no power yet (Doppelganger's, "of decay", "of peril").
 - **Diablo II extras on Diablo's bases** (seen 2026-12-09):
   - every staff got a Diablo II staff skill (gone 2026-12-11 for the drop's and the stores' items, Iblis-Engine 0326);
   - staves and maces get +50 % against undead (for Diablo II's classes; the Diablo classes get Diablo's weapon kinds
