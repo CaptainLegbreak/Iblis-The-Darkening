@@ -1097,6 +1097,11 @@ def main():
             # 13 sub-tiles (owner, 2026-12-13; Iblis-Engine 0336). The town is lit by day (tools/d1_levels.py).
             if not p.get("town"):
                 p["playerLight"] = 10
+            # Diablo draws a missile at its art's own brightness, not by the light where it is (scrollrt.cpp DrawMissile:
+            # Cl2Draw unless _miLightFlag), the town included (Iblis-Engine 0352). The few it draws lit are none of the
+            # pack's: blood star, bone and metal hit, the rhino's and fire man's (no art), and acid's puddle, not made
+            # yet: when it is, list its row in the manifest's "litMissiles".
+            p["unlitMissiles"] = True
         manifest["places"] = places
         music_environs(a.out, a.art, places, report)
         if a.layer == "base":

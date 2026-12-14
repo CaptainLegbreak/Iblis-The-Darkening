@@ -182,8 +182,13 @@ Linux build links. Not checked: anything in a game. Before the PRs: check origin
   Warrior (a TEST ONLY build, now removed): both drawn, lasting their 19 frames. Not yet seen at the Hive itself, which
   `-testsquare` can't reach from the red portal. (The stock fireball tried earlier was in town, where it is not
   allowed: removed on arrival, as Diablo II does.)
-- Open: the explosions look dim against the town's night (dark orange); Diablo's look brighter. The dark area beside
-  the inventory panel: with the inventory open, the view above and right of the panel is black, not just a square.
+- The explosions looked dim in the town: the screenshots had caught their last frames, which in Diablo's own art cool to
+  dark red (each frame's colours compared with Diablo's town palette). Missiles are now drawn at their art's own
+  brightness in every place, as Diablo draws them (Iblis-Engine 0352, `"unlitMissiles"`): in Cathedral 1 the
+  explosions show bright where Diablo II's light dimmed them.
+- The black beside Diablo's panels (with the inventory or character sheet open, the rest of that half of the view) is
+  as decided on 2026-12-07 (Iblis-Engine docs/DIFFERENCES.md, "Diablo's screens without Diablo II's frame"): Diablo's
+  320 x 352 panel filled its half of the 640 x 480 screen, and Diablo II's half at 800 x 600 is larger.
 - Doors (2026-12-13, since the objects moved 24 pixels down): Cathedral 1's doors at 38,31 and 37,32 sit in their
   wall's arches, and one opens on a click; seen only drawn see-through, with no Diablo picture of a door to compare.
 - Quests run (quest states set by hand in the character's state file):
