@@ -452,6 +452,11 @@ ITEM_STATS = [
     {"Stat": "item_d1peril", "ID": "365", "Send Bits": "2", "1.09-Save Bits": "1", "1.09-Save Add": "0",
      "Save Bits": "1", "Save Add": "0", "descpriority": "19", "descfunc": "3", "descval": "0",
      "descstrpos": "darkening_peril", "descstrneg": "darkening_peril", "*eol": "0"},
+    # item_d1doppelganger (Hellfire's IPL_DOPPELGANGER; Iblis-Engine 0361's HitDefenderClone): at the value's percent
+    # chance (10) a blow on a plain monster makes a copy of it. Diablo's item text names only the prefix's to-hit and
+    # damage, so it shows no line of its own
+    {"Stat": "item_d1doppelganger", "ID": "366", "Send Bits": "8", "1.09-Save Bits": "7", "1.09-Save Add": "0",
+     "Save Bits": "7", "Save Add": "0", "*eol": "0"},
 ]
 PROPERTIES = [
     {"code": "darkening:spell-levels", "*done": "1", "func1": "1", "stat1": "item_classlessskills", "*eol": "0"},
@@ -460,6 +465,7 @@ PROPERTIES = [
     {"code": "darkening:jesters", "*done": "1", "func1": "1", "stat1": "item_d1jesters", "*eol": "0"},
     {"code": "darkening:devastation", "*done": "1", "func1": "1", "stat1": "item_d1devastation", "*eol": "0"},
     {"code": "darkening:peril", "*done": "1", "func1": "1", "stat1": "item_d1peril", "*eol": "0"},
+    {"code": "darkening:doppelganger", "*done": "1", "func1": "1", "stat1": "item_d1doppelganger", "*eol": "0"},
 ]
 # Diablo's words for them (Hellfire's item text: "spells are increased N levels", "absorbs half of trap damage")
 STAT_STRINGS = {"darkening_jesters": "Random 0 - 500% damage", "darkening_devastation": "occasional triple damage",
