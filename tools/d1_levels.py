@@ -283,6 +283,11 @@ def main(levels, out, d2_pal, leave_out=()):
         # the squares a quest swaps in (Iblis-Engine 0147): the town's warps, Hive and Crypt open (tools/convert_levels.py)
         if level.get("square_sets"):
             place["squareSets"] = level["square_sets"]
+        elif town:
+            # a town converted before tools/convert_levels.py had Hellfire's town tiles and the open looks: its
+            # warps, Hive and Crypt would never open to the eye (seen 2026-12-13: the Crypt stayed shut)
+            print("WARNING: %s has no square_sets: convert it again with tools/convert_levels.py (Hellfire's town "
+                  "tiles, the warps', Hive's and Crypt's open looks)" % name)
         places.append(place)
         print("%s: %d x %d squares (%d x %d tiles), tileset %s with %d pillars" % (name, w, h, tiles_w, tiles_h,
                                                                                    tileset, done[tileset]))

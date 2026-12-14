@@ -187,7 +187,14 @@ Linux build links. Not checked: anything in a game. Before the PRs: check origin
     game; picking it up clears it. Fixed on the way, Iblis-Engine 0351: a pickup into the inventory sent no event, and
     Diablo II lays the item on the nearest free sub-tile (here four squares off the stone), so it is now known by its
     unit (QuestItemLaid).
-- Not yet run: Grave Matters.
+  - Grave Matters: the Cathedral Map put down on the Crypt's entrance (37,22) is used up, the quest is done, the
+    Crypt's entrance opens in place and its stairs lead down to Crypt 1. Fixed on the way: the art pack's town
+    (`work\out\d2\levels\town` and the pack made from it, 2026-11-30) predated `tools/convert_levels.py`'s
+    Hellfire town tiles and open looks, so no warp, Hive or Crypt ever changed look; the town was converted again
+    from the extracted Hellfire and Diablo files and put into `work\out\pack\darkening\...\levels\town` on the
+    owner's PC (the old one in `levels\_old\town`). `work\out\d2\levels` there still holds the old town: run
+    `tools/convert_levels.py` again before the next pack build (`tools/d1_levels.py` now warns about a town without
+    `square_sets`).
 
 Owner, 2026-12-13: Diablo's game menu and options aren't needed (Diablo II's stay); test now, before building more.
 
