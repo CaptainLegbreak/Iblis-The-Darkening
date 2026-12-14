@@ -137,11 +137,13 @@ const char *ClassSound(const char *szClass, int nLine)
 {
 	static char szSound[48];
 	const char *szFile = "warior";   /* a Diablo II class speaks as the Warrior */
-	if (szClass && (strstr(szClass, "rog") || strstr(szClass, "Rog")))
+	/* the Diablo classes by their playerclass.txt codes (dwr, drg, dsr, dmk: a quest event's szPlayerClass), as well as
+	 * by name; until 2026-12-14 only the names were looked for, so the Rogue, Sorcerer and Monk spoke the Warrior's lines */
+	if (szClass && (strcmp(szClass, "drg") == 0 || strstr(szClass, "rog") || strstr(szClass, "Rog")))
 		szFile = "rogue";
-	else if (szClass && (strstr(szClass, "sor") || strstr(szClass, "Sor")))
+	else if (szClass && (strcmp(szClass, "dsr") == 0 || strstr(szClass, "sor") || strstr(szClass, "Sor")))
 		szFile = "mage";
-	else if (szClass && (strstr(szClass, "mon") || strstr(szClass, "Mon")))
+	else if (szClass && (strcmp(szClass, "dmk") == 0 || strstr(szClass, "mon") || strstr(szClass, "Mon")))
 		szFile = "monk";
 	if (strcmp(szFile, "warior") == 0 && nLine >= 96 && nLine <= 98)   /* Sfx\Warrior\Wario96b.wav, Wario97, Wario98 */
 		snprintf(szSound, sizeof(szSound), nLine == 96 ? "darkening:wario96b" : "darkening:wario%02d", nLine);
