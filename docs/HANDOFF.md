@@ -1,4 +1,4 @@
-# Handoff: Iblis: The Darkening (updated 2026-12-07)
+# Handoff: Iblis: The Darkening (updated 2026-12-13)
 
 For the next session, wherever it runs. Read `CLAUDE.md` (the rules), `README.md` (what the mod is, the 1.0
 rulings) and this file. Earlier handoffs are in this file's git history.
@@ -136,8 +136,37 @@ rulings) and this file. Earlier handoffs are in this file's git history.
 
 **Not playable yet:** the quests, talking and shops (D8, D9). Because of that, these don't work yet:
 - the stairs from 15 to 16;
-- the conditions for the Hive's and the Crypt's ways in (both open from the start until then);
+- the conditions for the Hive's and the Crypt's ways in: written 2026-12-13 with the Farmer's Orchard and Grave Matters,
+  not yet run in a game;
 - the four set levels.
+
+## Building first, testing after (owner, 2026-12-13)
+
+The owner's call on 2026-12-13: finish building the mod, then test it all; and (same day) 1.0 is Diablo's behaviour
+1:1, so every gap gets closed, engine work included. Since then the work is on one branch, `farmers-orchard` (pushed,
+no PR), one commit per step, each built (MSVC 14.44 under msvc-wine) but not run in a game, so the CLAUDE.md rule of
+one PR per step, each with its checks, waits for the test pass. Written so far (docs/AUDIT.md 3.1):
+- the Farmer's Orchard (the Rune Bomb's four explosions drawn), the Defiler and Grave Matters (the Cathedral Map shown
+  when used), Ogden's Sign (with the doors and lights its opening adds), the Black Mushroom (the Fungal Tome and the
+  Golden Elixir on Diablo's own squares), Na-Krul with the story books and the torn notes, the Cornerstone of the
+  World (its item kept between games);
+- Diablo's first-visit lines (PlayDungMsgs) and the delays of the quest pickup and kill lines;
+- Diablo's spell list for the four classes' right hand (docs/SPELL_LIST.md).
+
+They need Iblis-Engine 0337 to 0349, on the engine's branch `diablo-spell-list` (pushed 2026-12-13, no PR; one
+commit per patch or two): 0337 QuestItemRemove, 0338 a drop's killer, 0339 the square clicked for a drop, 0340
+QuestMonsterStat, 0341 item.use's player, 0342 quest drops kept for later, 0343 QuestMonsterRemove, 0344
+QuestSoundLater, 0345 QuestItemKeep and QuestItemLay, 0346 QuestMissile, 0347 QuestPicture, 0348 QuestObjectAdd, 0349
+Diablo's spell list. Checked on 2026-12-13: the engine builds; all 15 replay cases identical with 0337 to 0349; the
+patches re-applied (tools/x64_apply.py) reproduce the tree; each has its row in the engine's docs/DIFFERENCES.md; the
+Linux build links. Not checked: anything in a game. Before the PRs: check origin/main's next free patch number
+(0336, the player's light, was the last on 2026-12-13; this stack was renumbered from 0336-0348 to
+0337-0349 that day to follow it).
+
+Owner, 2026-12-13: Diablo's game menu and options aren't needed (Diablo II's stay); test now, before building more.
+
+The test pass needs the art pack on the container (the PC's Cowork disk was full on 2026-12-13) or a session on the
+PC; `tools/engine_pack.py` now also packs MapOfDoom.dc6 (MapZtown.CEL) and SpellPickerFrames.dc6 (spelicon.cel).
 
 ## What's next, in order
 

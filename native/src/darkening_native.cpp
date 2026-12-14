@@ -831,7 +831,7 @@ static const char *MonsterRow(int nType, const char *szName)
  * MonsterTalk): placed as their "<Id> (talking)" row, an NPC a click talks to, until the talk turns them on the player */
 static bool IsTalker(int nUnique)
 {
-	return nUnique == UMT_GARBUD || nUnique == UMT_ZHAR || nUnique == UMT_WARLORD || nUnique == UMT_LACHDAN;
+	return nUnique == UMT_GARBUD || nUnique == UMT_ZHAR || nUnique == UMT_WARLORD || nUnique == UMT_LACHDAN || nUnique == UMT_SNOTSPIL;
 }
 static const char *TalkerRow(const char *szRow)
 {
@@ -965,6 +965,20 @@ static void DarkeningInitItems()
 			FloorItems().push_back({ random_(12, 2) != 0 ? IDI_HEAL : IDI_MANA, x, y });
 		}
 	}
+#ifdef HELLFIRE
+	if (currlevel >= 21 && currlevel <= 23) {   /* SpawnNote: a torn note of Na-Krul's on each of the Crypt's first three */
+		int x = random_(12, 80) + 16;
+		int y = random_(12, 80) + 16;
+		while (!FloorItemPlace(x, y)) {
+			x = random_(12, 80) + 16;
+			y = random_(12, 80) + 16;
+		}
+		const int id = currlevel == 22 ? IDI_NOTE2 : currlevel == 23 ? IDI_NOTE3 : IDI_NOTE1;
+		dItem[x][y] = (char)(FloorItems().size() + 1);
+		random_(20, 1);   /* GetItemAttrs */
+		FloorItems().push_back({ id, x, y });
+	}
+#endif
 }
 
 /* a level's monsters and objects as Diablo's LoadGameLevel makes them, single player (throws Fatal) */
@@ -1765,12 +1779,41 @@ static int DropPower(int nType, int nMinLevel, int nMaxLevel, BOOL bGood, const 
 
 static int SetupDrop(IblisMonsterDrop *pDrop, int idx, int lvl, int uper, BOOL bGood, int nDlvl);
 
+extern "C" __declspec(dllexport) int DarkeningTypeItemFor(IblisMonsterDrop *pDrop, int nDlvl, unsigned int nSeed, BOOL bOnlyGood, int nItemType, int nMisc);
+extern "C" int DarkeningBrainOwed(unsigned int nPlayerId, int nDifficulty);   /* darkening_quests.cpp */
+
 static int Drop(IblisMonsterDrop *pDrop)
 {
 	int nUnique;
 	const int nType = MonsterOfRow(pDrop->szMonster, &nUnique);
 	if (nType < 0)
 		return 0;   // not a Darkening monster: its treasure class
+	/* SpawnLoot (Hellfire 1.01 monster.cpp): these drop in place of SpawnItem's roll. Gharbad a good mace of the dungeon
+	 * level (CreateTypeItem(onlygood, ITYPE_MACE)); the Defiler only his Cathedral Map, Na-Krul only his four items (both
+	 * made by darkening_quests.cpp's kill event); the Hork Demon a magic or unique amulet of level 13 with the plain
+	 * amulet's picture (CreateAmulet, rolled again until it has it); Hork spawn nothing. */
+	if (nUnique == UMT_GARBUD) {
+		const auto itGarbud = gaLevelParams.find(pDrop->nLevelId);
+		const int nGarbudDlvl = itGarbud == gaLevelParams.end() ? 4 : DungeonLevel(ParamLevel(itGarbud->second.c_str()));
+		DarkeningTypeItemFor(pDrop, nGarbudDlvl > 0 ? nGarbudDlvl : 4, pDrop->nSeed, TRUE, ITYPE_MACE, IMISC_NONE);
+		return 1;
+	}
+#ifdef HELLFIRE
+	if (nUnique == UMT_DEFILER || nUnique == UMT_NAKRUL || nType == MT_NAKRUL || nType == MT_HORKSPWN)
+		return 1;   /* nothing here */
+	if (nUnique == UMT_HORKDMN) {
+		for (unsigned int nTry = 0; nTry < 64; nTry++) {
+			IblisMonsterDrop tTry = *pDrop;
+			if (!DarkeningTypeItemFor(&tTry, 13, pDrop->nSeed + 7919u * nTry, TRUE, ITYPE_AMULET, IMISC_AMULET))
+				break;
+			if (tTry.nQuality != IBLIS_QUALITY_UNIQUE) {   /* a unique amulet has its own picture */
+				*pDrop = tTry;
+				break;
+			}
+		}
+		return 1;
+	}
+#endif
 	const MonsterData &tData = monsterdata[nType];
 	const int nLevel = pDrop->nLevel;
 	const auto itParam = gaLevelParams.find(pDrop->nLevelId);
@@ -1782,6 +1825,14 @@ static int Drop(IblisMonsterDrop *pDrop)
 	int idx;
 	BOOL bGood;
 	const BOOL bUniqueMonster = nUnique >= 0 || pDrop->bUnique;
+	/* SpawnItem: a monster that isn't unique, killed once Adria has the Black Mushroom, drops the Brain in place of its
+	 * roll (the killer from Iblis-Engine 0338) */
+	if (!bUniqueMonster && pDrop->nSize >= (int)(offsetof(IblisMonsterDrop, nPlayerId) + sizeof(unsigned int)) && pDrop->nPlayerId
+	    && DarkeningBrainOwed(pDrop->nPlayerId, pDrop->nDifficulty)) {
+		pDrop->szItem = ItemCode(IDI_BRAIN);
+		pDrop->nItemLevel = nDlvl;
+		return 1;
+	}
 	if (bUniqueMonster) {   /* RndUItem (single player: a monster with its own unique drops that) */
 		if (tData.mTreasure & 0x8000) {
 			const int uid = tData.mTreasure & 0xFFF;
@@ -2123,6 +2174,64 @@ extern "C" __declspec(dllexport) int DarkeningTypeItemFor(IblisMonsterDrop *pDro
 	const int idx = ril[random_(27, ri)];
 	SetRndSeed(GetRndSeed());
 	return SetupDrop(pDrop, idx, 2 * curlv, 1, bOnlyGood, nDlvl);
+}
+
+/* SpawnLoot's Na-Krul (Hellfire monster.cpp): CreateMagicWeapon's great sword, war staff and long war bow, magic or
+ * unique (SetupAllItems with onlygood) of twice the Crypt's item level (items_get_currlevel on level 24: 17), and
+ * CreateSpellBook's book of Apocalypse (its level sBookLvl + 1, as a Darkening book its spell's suffix). Hellfire draws
+ * the weapon's base by its type and rolls until the picture is the one asked for; here the base is the one with that
+ * picture. Returns how many were made (up to nMax). */
+extern "C" __declspec(dllexport) int DarkeningNakrulLoot(IblisMonsterDrop *aDrops, int nMax, unsigned int nSeed, int nDifficulty)
+{
+#ifdef HELLFIRE
+	static const int kWeapons[3][2] = { { ITYPE_SWORD, ICURS_GREAT_SWORD }, { ITYPE_STAFF, ICURS_WAR_STAFF }, { ITYPE_BOW, ICURS_LONG_WAR_BOW } };
+	const int curlv = 17;
+	gbMaxPlayers = 1;
+	int n = 0;
+	for (int k = 0; k < 3 && n < nMax; k++) {
+		int idx = -1;
+		for (int i = 0; AllItemsList[i].iLoc != ILOC_INVALID; i++)
+			if (AllItemsList[i].itype == kWeapons[k][0] && AllItemsList[i].iCurs == kWeapons[k][1]) {
+				idx = i;
+				break;
+			}
+		if (idx < 0)
+			continue;
+		IblisMonsterDrop &d = aDrops[n];
+		memset(&d, 0, sizeof(d));
+		d.nSize = sizeof(d);
+		d.nDifficulty = nDifficulty;
+		SetRndSeed((int)(nSeed + 7919u * (unsigned)(k + 1)));
+		SetRndSeed(GetRndSeed());
+		if (SetupDrop(&d, idx, 2 * curlv, 1, TRUE, 24) && d.szItem)
+			n++;
+	}
+	const int lvl = spelldata[SPL_APOCA].sBookLvl + 1;
+	if (n < nMax && lvl >= 1) {
+		int idx = -1;
+		for (int i = 0; AllItemsList[i].iLoc != ILOC_INVALID; i++)
+			if (AllItemsList[i].iMiscId == IMISC_BOOK && AllItemsList[i].iRnd != IDROP_NEVER && 2 * lvl >= AllItemsList[i].iMinMLvl && ItemCode(i))
+				idx = i;
+		if (idx >= 0) {
+			IblisMonsterDrop &d = aDrops[n];
+			memset(&d, 0, sizeof(d));
+			d.nSize = sizeof(d);
+			d.nDifficulty = nDifficulty;
+			d.szItem = ItemCode(idx);
+			d.nItemLevel = 2 * lvl;
+			d.szSuffix = DarkeningAffixByName(FALSE, "darkening:book:Apocalypse");
+			d.nQuality = d.szSuffix ? IBLIS_QUALITY_MAGIC : IBLIS_QUALITY_NORMAL;
+			n++;
+		}
+	}
+	return n;
+#else
+	(void)aDrops;
+	(void)nMax;
+	(void)nSeed;
+	(void)nDifficulty;
+	return 0;
+#endif
 }
 
 /* CreateRndUseful: SetupAllUseful from a drawn seed */
@@ -2775,6 +2884,7 @@ static void OperatePedistalTo(int pnum, int i)
 	}
 }
 extern "C" int DarkeningQuestVar2(unsigned int nPlayerId, int nDifficulty, int nQuest);   /* darkening_quests.cpp */
+extern "C" int DarkeningQuestVar1(unsigned int nPlayerId, int nDifficulty, int nQuest);
 static int UseLever(UsedLevel &tLevel, UsedObject &tUsed, int nLevel, int *pnFirstX, int *pnFirstY, void (*pfnOperate)(int, int) = OperateLever,
     int bSelectable = 0)
 {
@@ -2974,6 +3084,47 @@ static void SetOffTraps(UsedLevel &tLevel, UsedObject &tUsed, int nDlvl)
 	}
 }
 
+/* a Diablo object of a level of the game at a quest event's square (the object event's, before UseObject runs): its
+ * _oVar2 and _oVar8, for darkening_quests.cpp's story books (OperateStoryBook's text, Na-Krul's tomes); 1 when found.
+ * A "diablo:" level's from darkening_diablo.dll. */
+extern "C" __declspec(dllexport) int DarkeningObjectVars(int nLevelId, unsigned int nGameSeed, int nDifficulty, int nX, int nY, const char *szObject,
+    int *pnVar2, int *pnVar8)
+{
+	const auto itParam = gaLevelParams.find(nLevelId);
+	if (itParam == gaLevelParams.end() || !szObject)
+		return 0;
+	const char *szParam = itParam->second.c_str();
+	if (strncmp(szParam, "diablo:", 7) == 0) {
+#ifdef HELLFIRE
+		typedef int (*VarsFn)(int, unsigned int, int, int, int, const char *, int *, int *);
+		HMODULE hDiablo = GetModuleHandleA("darkening_diablo.dll");
+		VarsFn pfn = hDiablo ? (VarsFn)GetProcAddress(hDiablo, "DarkeningObjectVars") : NULL;
+		return pfn ? pfn(nLevelId, nGameSeed, nDifficulty, nX, nY, szObject, pnVar2, pnVar8) : 0;
+#else
+		szParam += 7;
+#endif
+	}
+	const int nLevel = ParamLevel(szParam);
+	if ((nLevel < 1 || nLevel > 24) && !IsSetLevel(nLevel))
+		return 0;
+	UsedLevel *pLevel = ObjectsOf(nLevelId, nLevel, nGameSeed, nDifficulty);
+	if (!pLevel)
+		return 0;
+	const UsedObject *pFound = NULL;
+	for (const UsedObject &t : pLevel->aObjects) {
+		const int ot = t.tObject._otype;
+		const char *szRow = ot >= 0 && ot < (int)(sizeof(kObjectRow) / sizeof(kObjectRow[0])) ? kObjectRow[ot] : NULL;
+		if (szRow && IsRowOf(szRow + 7, szObject) && abs(t.tObject._ox - nX) <= 1 && abs(t.tObject._oy - nY) <= 1
+		    && (!pFound || abs(t.tObject._ox - nX) + abs(t.tObject._oy - nY) < abs(pFound->tObject._ox - nX) + abs(pFound->tObject._oy - nY)))
+			pFound = &t;
+	}
+	if (!pFound)
+		return 0;
+	*pnVar2 = pFound->tObject._oVar2;
+	*pnVar8 = pFound->tObject._oVar8;
+	return 1;
+}
+
 static int UseObject(const IblisObjectOperate *pOperate)
 {
 	const auto itParam = gaLevelParams.find(pOperate->nLevelId);
@@ -3105,6 +3256,32 @@ static int UseObject(const IblisObjectOperate *pOperate)
 		SetOffTraps(*pLevel, *pUsed, DungeonLevel(nLevel));
 		return 1;
 	}
+	if (o._otype == OBJ_STORYBOOK) {
+		/* OperateStoryBook: read as often as the player likes, shown open from then on (_oAnimFrame = _oVar4: the packed
+		 * art's opened mode, a frame on); its text (_oVar2) and Na-Krul's tomes are darkening_quests.cpp's (the object
+		 * event before this) */
+		PlaySfxLoc(IS_ISCROL, o._ox, o._oy);
+		gpEngine->ObjectSetMode(2, 1);
+		snprintf(szLine, sizeof(szLine), "%s at %d,%d: read (text %d, tome %d)", pOperate->szObject, o._ox, o._oy, o._oVar2, o._oVar8);
+		gpEngine->Log(szLine);
+		return 1;
+	}
+	if (o._otype == OBJ_MUSHPATCH && DarkeningQuestVar1(pOperate->nUserId, pOperate->nDifficulty, Q_MUSHROOM) != 3) {
+		/* OperateMushPatch: shut until Adria has the Fungal Tome (darkening_quests.cpp sets var1 3 in the object event
+		 * before this, and plays the player's line 13 while shut) */
+		gpEngine->ObjectSetMode(0, 1);
+		snprintf(szLine, sizeof(szLine), "%s at %d,%d: shut (the Black Mushroom var1 not 3)", pOperate->szObject, o._ox, o._oy);
+		gpEngine->Log(szLine);
+		return 1;
+	}
+	if (o._otype == OBJ_SIGNCHEST && DarkeningQuestVar1(pOperate->nUserId, pOperate->nDifficulty, Q_LTBANNER) != 2) {
+		/* OperateInnSignChest: shut until Snotspill has spoken (Ogden's Sign var1 2); the player's line 24 is
+		 * darkening_quests.cpp's (the object event before this) */
+		gpEngine->ObjectSetMode(0, 1);
+		snprintf(szLine, sizeof(szLine), "%s at %d,%d: shut (Ogden's Sign var1 not 2)", pOperate->szObject, o._ox, o._oy);
+		gpEngine->Log(szLine);
+		return 1;
+	}
 	pUsed->bUsed = true;
 	gbMaxPlayers = 1;
 	currlevel = DungeonLevel(nLevel);
@@ -3152,6 +3329,28 @@ static int UseObject(const IblisObjectOperate *pOperate)
 				ObjectUseful(nDlvl);
 		}
 		break;
+	case OBJ_MUSHPATCH: {   /* OperateMushPatch, var1 3: opened, the Black Mushroom beside it (SpawnQuestItem(IDI_MUSHROOM)) */
+		PlaySfxLoc(IS_CHEST, o._ox, o._oy);
+		IblisMonsterDrop tDrop = {};
+		tDrop.nSize = sizeof(tDrop);
+		tDrop.nDifficulty = pOperate->nDifficulty;
+		tDrop.szItem = ItemCode(IDI_MUSHROOM);
+		tDrop.nItemLevel = nDlvl;
+		if (!tDrop.szItem || !gpEngine->ObjectDrop(&tDrop))
+			gpEngine->Log("  the Black Mushroom could not be made");
+		break;
+	}
+	case OBJ_SIGNCHEST: {   /* OperateInnSignChest, var1 2: opened, the Tavern Sign beside it (SpawnQuestItem(IDI_BANNER)) */
+		PlaySfxLoc(IS_CHEST, o._ox, o._oy);
+		IblisMonsterDrop tDrop = {};
+		tDrop.nSize = sizeof(tDrop);
+		tDrop.nDifficulty = pOperate->nDifficulty;
+		tDrop.szItem = ItemCode(IDI_BANNER);
+		tDrop.nItemLevel = nDlvl;
+		if (!tDrop.szItem || !gpEngine->ObjectDrop(&tDrop))
+			gpEngine->Log("  the Tavern Sign could not be made");
+		break;
+	}
 	case OBJ_SARC:   /* OperateSarc */
 		PlaySfxLoc(IS_SARC, o._ox, o._oy);
 		SetRndSeed(o._oRndSeed);
@@ -3609,6 +3808,189 @@ extern "C" __declspec(dllexport) int DarkeningSetPiece(int nLevelId, unsigned in
 	return 1;
 }
 
+/* a quest's map changes on a level of the game (quests.cpp ResyncQuests' ObjChangeMapResync, M_DoTalk's and MAI_SnotSpil's
+ * ObjChangeMap), worked out on the level as made for the game's seed: the squares whose pieces change (x, y, pillar, SOL,
+ * counted from the level's corner, as QuestLevelSquare takes them). nQuest and nStage say which:
+ * - Q_LTBANNER (7), on dungeon level 4, by its var1: 1 the corner of Banner2 (setpc_x + setpc_w - 2, setpc_y + setpc_h - 2
+ *   to setpc_x + setpc_w + 1, setpc_y + setpc_h + 1: InitQuests sets var1 1, so from the start); 2 that and Snotspill's
+ *   half (setpc_x, setpc_y to setpc_x + setpc_w / 2 + 2, setpc_y + setpc_h / 2 - 2); 3 the whole piece (to
+ *   setpc_x + setpc_w + 1, setpc_y + setpc_h + 1).
+ * - Q_NAKRUL (21), on dungeon level 24 (Hellfire's): his door opens (OperateNakrulLever: pieces 298, 301, 300 and 299
+ *   at UberRow, UberCol and the squares beside it).
+ * Not done: the doors and objects ObjChangeMap's AddL1Objs adds in the opened part, and DRLG_MRectTrans's see-through
+ * region (TransVal 9). A "diablo:" level's from darkening_diablo.dll. Returns the count, -1 when not the Darkening's. */
+/* The objects ObjChangeMap's AddL1Objs adds as Ogden's Sign opens level 4 (monster.cpp M_DoTalk's TEXT_BANNER10: stage
+ * 2, Snotspill's half; MAI_SnotSpil's TEXT_BANNER12: stage 3, the whole piece): on the squares the stage opens, a light
+ * (piece 270), a door opening left (44, 51, 214) or right (46, 56), as {x, y, 0 light / 1 left door / 2 right door}.
+ * Only squares the stage changed to such a piece: Diablo's AddL1Objs adds one on every such piece of the region, so a
+ * door it already had gets a second, unseen one; not here. Returns how many, -1 for no such level. */
+extern "C" __declspec(dllexport) int DarkeningQuestMapObjects(int nLevelId, unsigned int nGameSeed, int nDifficulty, int nQuest, int nStage,
+    int (*aObjects)[3], int nMax)
+{
+	const auto itParam = gaLevelParams.find(nLevelId);
+	if (itParam == gaLevelParams.end())
+		return -1;
+	const char *szParam = itParam->second.c_str();
+	if (strncmp(szParam, "diablo:", 7) == 0) {
+#ifdef HELLFIRE
+		typedef int (*MapObjectsFn)(int, unsigned int, int, int, int, int (*)[3], int);
+		HMODULE hDiablo = GetModuleHandleA("darkening_diablo.dll");
+		MapObjectsFn pfn = hDiablo ? (MapObjectsFn)GetProcAddress(hDiablo, "DarkeningQuestMapObjects") : NULL;
+		return pfn ? pfn(nLevelId, nGameSeed, nDifficulty, nQuest, nStage, aObjects, nMax) : -1;
+#else
+		szParam += 7;
+#endif
+	}
+	const int nLevel = ParamLevel(szParam);
+	if (nQuest != Q_LTBANNER || nLevel != 4 || (nStage != 2 && nStage != 3))
+		return 0;
+	gtAi.nLevelId = -1;
+	try {
+		gbMaxPlayers = 1;
+		SetRndSeed((int)nGameSeed);
+		for (int i = 0; i < NUMLEVELS; i++)
+			glSeedTbl[i] = GetRndSeed();
+		InitQuests();
+		DarkeningCreateLevel(nLevel);
+	} catch (const Fatal &) {
+		return 0;
+	}
+	if (!pMegaTiles || setpc_w <= 0)
+		return 0;
+	ObjChangeMapResync(setpc_x + setpc_w - 2, setpc_y + setpc_h - 2, setpc_x + setpc_w + 1, setpc_y + setpc_h + 1);   /* stage 1 */
+	int x1 = setpc_x, y1 = setpc_y, x2 = (setpc_w >> 1) + setpc_x + 2, y2 = (setpc_h >> 1) + setpc_y - 2;
+	if (nStage == 3) {
+		ObjChangeMapResync(x1, y1, x2, y2);   /* stage 2 first */
+		x2 = setpc_x + setpc_w + 1;
+		y2 = setpc_y + setpc_h + 1;
+	}
+	static int aWas[MAXDUNX][MAXDUNY];
+	memcpy(aWas, dPiece, sizeof(aWas));
+	ObjChangeMapResync(x1, y1, x2, y2);
+	int n = 0;
+	for (int j = 2 * y1 + 16; j < 2 * y2 + 17 && j < MAXDUNY; j++)
+		for (int i = 2 * x1 + 16; i < 2 * x2 + 17 && i < MAXDUNX; i++) {
+			const int pn = dPiece[i][j];
+			if (pn == aWas[i][j] || n >= nMax)
+				continue;
+			const int nKind = pn == 270 ? 0 : (pn == 44 || pn == 51 || pn == 214) ? 1 : (pn == 46 || pn == 56) ? 2 : -1;
+			if (nKind < 0)
+				continue;
+			aObjects[n][0] = i;
+			aObjects[n][1] = j;
+			aObjects[n][2] = nKind;
+			n++;
+		}
+	return n;
+}
+
+extern "C" __declspec(dllexport) int DarkeningQuestMapChange(int nLevelId, unsigned int nGameSeed, int nDifficulty, int nQuest, int nStage,
+    int (*aSquares)[4], int nMax)
+{
+	const auto itParam = gaLevelParams.find(nLevelId);
+	if (itParam == gaLevelParams.end())
+		return -1;
+	const char *szParam = itParam->second.c_str();
+	if (strncmp(szParam, "diablo:", 7) == 0) {
+#ifdef HELLFIRE
+		typedef int (*MapChangeFn)(int, unsigned int, int, int, int, int (*)[4], int);
+		HMODULE hDiablo = GetModuleHandleA("darkening_diablo.dll");
+		MapChangeFn pfn = hDiablo ? (MapChangeFn)GetProcAddress(hDiablo, "DarkeningQuestMapChange") : NULL;
+		return pfn ? pfn(nLevelId, nGameSeed, nDifficulty, nQuest, nStage, aSquares, nMax) : -1;
+#else
+		szParam += 7;
+#endif
+	}
+	const int nLevel = ParamLevel(szParam);
+	if (!((nQuest == Q_LTBANNER && nLevel == 4 && nStage >= 1) || (nQuest == 21 /* Q_NAKRUL */ && nLevel == 24)))
+		return 0;
+	gtAi.nLevelId = -1;   /* Diablo's squares are this level's now: the AI's level is made again when next needed */
+	try {
+		gbMaxPlayers = 1;
+		SetRndSeed((int)nGameSeed);
+		for (int i = 0; i < NUMLEVELS; i++)
+			glSeedTbl[i] = GetRndSeed();
+		InitQuests();
+		DarkeningCreateLevel(nLevel);
+	} catch (const Fatal &) {
+		return 0;
+	}
+	if (!pMegaTiles)
+		return 0;
+	static int aWas[MAXDUNX][MAXDUNY];
+	memcpy(aWas, dPiece, sizeof(aWas));
+	if (nQuest == Q_LTBANNER) {
+		if (setpc_w <= 0)
+			return 0;
+		ObjChangeMapResync(setpc_x + setpc_w - 2, setpc_y + setpc_h - 2, setpc_x + setpc_w + 1, setpc_y + setpc_h + 1);
+		if (nStage == 2)
+			ObjChangeMapResync(setpc_x, setpc_y, (setpc_w >> 1) + setpc_x + 2, (setpc_h >> 1) + setpc_y - 2);
+		if (nStage >= 3)
+			ObjChangeMapResync(setpc_x, setpc_y, setpc_x + setpc_w + 1, setpc_y + setpc_h + 1);
+	}
+#ifdef HELLFIRE
+	if (nQuest == Q_NAKRUL) {   /* OperateNakrulLever, SyncNakrulRoom: Na-Krul's door on level 24 opens */
+		if (UberRow <= 0 || UberCol < 2)
+			return 0;
+		dPiece[UberRow][UberCol] = 298;
+		dPiece[UberRow][UberCol - 1] = 301;
+		dPiece[UberRow][UberCol - 2] = 300;
+		dPiece[UberRow][UberCol + 1] = 299;
+	}
+#endif
+	char szName[64];
+	DWORD nSol = 0;
+	BYTE *pSol = LoadFileInMem(TilesetFile(nLevel, "SOL", szName, sizeof(szName)), &nSol);
+	int n = 0;
+	for (int x = 0; x < MAXDUNX; x++)
+		for (int y = 0; y < MAXDUNY; y++) {
+			if (dPiece[x][y] == aWas[x][y] || n >= nMax)
+				continue;
+			const int nPiece = dPiece[x][y];
+			aSquares[n][0] = x;
+			aSquares[n][1] = y;
+			aSquares[n][2] = nPiece > 0 ? nPiece - 1 : 0xFFFF;
+			aSquares[n][3] = pSol && nPiece > 0 && (DWORD)nPiece <= nSol ? pSol[nPiece - 1] : 0;
+			n++;
+		}
+	if (pSol)
+		mem_free_dbg(pSol);
+	return n;
+}
+
+/* the Cornerstone of the World on dungeon level 21 (Hellfire's drlg_l1.cpp: the square of piece 317, CornerStone.x and
+ * .y), for darkening_quests.cpp; 1 with *pnX, *pnY, 0 when not that level or not found */
+extern "C" __declspec(dllexport) int DarkeningCornerstone(int nLevelId, unsigned int nGameSeed, int *pnX, int *pnY)
+{
+#ifdef HELLFIRE
+	const auto itParam = gaLevelParams.find(nLevelId);
+	if (itParam == gaLevelParams.end() || ParamLevel(itParam->second.c_str()) != 21)
+		return 0;
+	gtAi.nLevelId = -1;
+	try {
+		gbMaxPlayers = 1;
+		SetRndSeed((int)nGameSeed);
+		for (int i = 0; i < NUMLEVELS; i++)
+			glSeedTbl[i] = GetRndSeed();
+		InitQuests();
+		DarkeningCreateLevel(21);
+	} catch (const Fatal &) {
+		return 0;
+	}
+	if (CornerStone.x <= 0 || CornerStone.y <= 0)
+		return 0;
+	*pnX = CornerStone.x;
+	*pnY = CornerStone.y;
+	return 1;
+#else
+	(void)nLevelId;
+	(void)nGameSeed;
+	(void)pnX;
+	(void)pnY;
+	return 0;
+#endif
+}
+
 /* the monsters Diablo placed on a level of the game (the Poisoned Water's "every monster dead"), -1 when the level
  * isn't the Darkening's */
 extern "C" __declspec(dllexport) int DarkeningLevelMonsters(int nLevelId, unsigned int nGameSeed, int nDifficulty)
@@ -3672,10 +4054,14 @@ extern "C" __declspec(dllexport) int DarkeningMonsterTalk(int nLevelId, unsigned
 	if (!nText || (m._mgoal != MGOAL_INQUIRING && m._mgoal != MGOAL_TALKING))
 		return 0;
 	m._mgoal = MGOAL_TALKING;
-	if ((nText >= TEXT_GARBUD1 && nText < TEXT_GARBUD4) || nText == TEXT_ZHAR1 || nText == TEXT_VEIL9) {
+	/* MAI_SnotSpil: TEXT_BANNER10 becomes TEXT_BANNER11 once the player looks away (here at once), which he says at each
+	 * talk until given the banner (TEXT_BANNER12, set by darkening_quests.cpp), after which he fights */
+	if ((nText >= TEXT_GARBUD1 && nText < TEXT_GARBUD4) || nText == TEXT_ZHAR1 || nText == TEXT_VEIL9 || nText == TEXT_BANNER10) {
 		m.mtalkmsg++;
 		m._mgoal = MGOAL_INQUIRING;
-	} else if (nText == TEXT_GARBUD4 || nText == TEXT_ZHAR2 || nText == TEXT_WARLRD9 || nText == TEXT_VEIL11) {
+	} else if (nText == TEXT_BANNER11) {
+		m._mgoal = MGOAL_INQUIRING;
+	} else if (nText == TEXT_GARBUD4 || nText == TEXT_ZHAR2 || nText == TEXT_WARLRD9 || nText == TEXT_VEIL11 || nText == TEXT_BANNER12) {
 		m._mgoal = MGOAL_NORMAL;
 		m._msquelch = UCHAR_MAX;
 		m.mtalkmsg = 0;
@@ -3751,6 +4137,71 @@ extern "C" __declspec(dllexport) int DarkeningQuestItemSpot(int nLevelId, unsign
 		}
 	}
 	return 0;
+}
+
+/* SpawnQuestItem's random place as ResyncQuests draws it, single player: the level as LoadGameLevel leaves it before
+ * ResyncQuests, a first visit's (InitMonsters, InitObjects, InitItems and the theme rooms as MakeLevel makes them, then
+ * glMid3Seed and glEndSeed drawn; InitMissiles and InitDead draw nothing) or a later one's (the level's seed again and
+ * InitMonsters alone, LoadLevel restoring the rest), then random squares until a randarea x randarea block is free
+ * (ItemSpaceOk; after 1000 tries the block shrinks). The Golden Elixir on level 15 and the Fungal Tome on level 9.
+ * Not counted: the player's own square (dPlayer), set before ResyncQuests in Diablo. 1 with *pnX, *pnY. */
+extern "C" __declspec(dllexport) int DarkeningQuestItemSpotDiablo(int nLevelId, unsigned int nGameSeed, int nDifficulty, int nArea, int bVisited,
+    int *pnX, int *pnY)
+{
+	const auto itParam = gaLevelParams.find(nLevelId);
+	if (itParam == gaLevelParams.end())
+		return 0;
+	const char *szParam = itParam->second.c_str();
+	if (strncmp(szParam, "diablo:", 7) == 0) {
+#ifdef HELLFIRE
+		typedef int (*SpotFn)(int, unsigned int, int, int, int, int *, int *);
+		HMODULE hDiablo = GetModuleHandleA("darkening_diablo.dll");
+		SpotFn pfn = hDiablo ? (SpotFn)GetProcAddress(hDiablo, "DarkeningQuestItemSpotDiablo") : NULL;
+		return pfn ? pfn(nLevelId, nGameSeed, nDifficulty, nArea, bVisited, pnX, pnY) : 0;
+#else
+		szParam += 7;
+#endif
+	}
+	const int nLevel = ParamLevel(szParam);
+	if (nLevel < 1 || nLevel > 24)
+		return 0;
+	try {
+		int nAfterMonsters, nBeforeThemes;
+		MakeLevel(nLevel, nGameSeed, nDifficulty, &nAfterMonsters, &nBeforeThemes);
+		if (!bVisited) {
+			GetRndSeed();   // glMid3Seed
+			GetRndSeed();   // glEndSeed
+		} else {
+			InitLevelMonsters();
+			memset(dMonster, 0, sizeof(dMonster));
+			SetRndSeed(glSeedTbl[currlevel]);
+			GetLevelMTypes();
+			InitThemes();
+			SetRndSeed(glSeedTbl[currlevel]);
+			InitMonsters();
+		}
+	} catch (const Fatal &) {
+		return 0;
+	}
+	gtAi.nLevelId = -1;   // Diablo's globals are this one's now
+	int nTries = 0;
+	for (;;) {
+		nTries++;
+		if (nTries > 1000 && nArea > 1)
+			nArea--;
+		if (nTries > 200000)
+			return 0;
+		const int x = random_(0, MAXDUNX), y = random_(0, MAXDUNY);
+		bool bFailed = false;
+		for (int i = 0; i < nArea && !bFailed; i++)
+			for (int j = 0; j < nArea && !bFailed; j++)
+				bFailed = i + x >= MAXDUNX || j + y >= MAXDUNY || !ItemSpaceOk(i + x, j + y);
+		if (!bFailed) {
+			*pnX = x;
+			*pnY = y;
+			return 1;
+		}
+	}
 }
 
 /* a Diablo drop for a monster row (Drop, monster.drop "darkening.drop"), for a quest's drop from a monster that

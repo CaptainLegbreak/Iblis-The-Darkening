@@ -103,9 +103,13 @@ TOWN_WARP_PIECES = [[1171, 1172, 1173, 1174, 1175, 1176, 1177, 1178, 1179, 1181,
                     list(range(1199, 1221)), list(range(1240, 1256))]
 TOWN_WARP_LABELS = ["ForceTownTrig.3", "ForceTownTrig.4", "ForceTownTrig.5"]   # catacombs, caves, hell
 # Hellfire's ways down to the Hive and the Crypt (ForceTownTrig: their squares 80,62 and 36,24, TownHiveList and
-# TownCryptList): the town's exits 4 and 5, leading to the first level's exit 2 (its way up to town)
+# TownCryptList): the town's exits 4 and 5, leading to the first level's exit 2 (its way up to town). The Hive's is
+# closed here (both ends), opened by darkening.quests once the Farmer's quest is done (native/src/darkening_quests.cpp
+# TownWarps, as CreateTown's TownOpenHive); the Crypt's the same, once Grave Matters is done or level 21 seen
+# (TownOpenGrave).
 TOWN_HELLFIRE = [("Darkening - Hive 1", [80, 62], "ForceTownTrig.1", [1307, 1308, 1309, 1310]),
                  ("Darkening - Crypt 1", [36, 24], "ForceTownTrig.0", list(range(1331, 1339)))]
+CLOSED_HELLFIRE = ("Darkening - Hive 1", "Darkening - Crypt 1")
 # per tileset: (up, down, up to town) pieces, and the levels whose way up to town is open in Diablo
 STAIR_PIECES = {
     "l1": ([127, 129, 130, 131, 132, 133, 135, 137, 138, 139, 140], [106, 107, 108, 109, 110, 112, 114, 115, 118], []),
@@ -332,7 +336,8 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places):
                        "pieces": pieces(TOWN_DOWN)}]
                      + [{"to": None, "at": at, "label": TRIG + label, "pieces": pieces(lst)}
                         for at, label, lst in zip(TOWN_WARPS, TOWN_WARP_LABELS, TOWN_WARP_PIECES)]
-                     + [{"to": to, "at": at, "label": TRIG + label, "pieces": pieces(lst)}
+                     + [{"to": None if to in CLOSED_HELLFIRE else to, "at": at, "label": TRIG + label,
+                         "pieces": pieces(lst)}
                         for to, at, label, lst in TOWN_HELLFIRE])
     town["populate"] = "darkening.town"   # its people (native/src/darkening_quests.cpp PlaceTown)
     for n, (row_name, shown, (name, tileset, pal, cycle, param)) in enumerate(names + [LAIR, CHAMBER, POISON, TOMB]):
@@ -374,7 +379,9 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places):
             down = names[n + 1][0] if level not in (16, 20, 24) else None
             # exit 2, the way up to town of levels 5, 9 and 13 (and the Hive's and Crypt's first): closed here;
             # darkening.quests opens 5's, 9's and 13's with the town's warp (native/src/darkening_quests.cpp)
-            exits = [{"to": up}, {"to": down}, {"to": "Darkening - Old Tristram" if level in (17, 21) else None}]
+            # the Hive's (17) and the Crypt's (21) closed with the town's exits 4 and 5 until their quests open both
+            # (CLOSED_HELLFIRE)
+            exits = [{"to": up}, {"to": down}, {"to": None}]
             stair_labels(tileset, level, exits)
             if level == 15:
                 # exit 1, the way down to Diablo on the open pentagram: closed until darkening.quests opens the

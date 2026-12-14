@@ -314,6 +314,26 @@ def spell_icons(a, excel, art_root, mtable, skh, skr, sdh, sdr, report):
               for f in dc6.read(open(os.path.join(art_root, "data", src + ".dc6"), "rb").read())[0]]
         with open(os.path.join(book, name + ".dc6"), "wb") as fh:
             fh.write(dc6.write([fr]))
+    # Diablo's spell list's hover frames (class art "skillPickerFrames"; Iblis-Engine 0349; control.cpp DrawSpellList):
+    # spelicon.cel's SPLICONLAST + 1 to + 4 (scroll, charges, skill, spell; SPLICONLAST 52 in Hellfire's, 43 in
+    # Diablo's), made 48 x 48 as the icons are (spell_icons)
+    icons = dc6.read(open(os.path.join(art_root, "data", "spelicon.dc6"), "rb").read())[0]
+    last = 52 if len(icons) > 56 else 43
+    fr = []
+    for f in icons[last:last + 4]:
+        w, h, rows = f[0], f[1], f[2]
+        fr.append((48, 48, [[None if rows[y * h // 48][x * w // 48] is None else mtable[rows[y * h // 48][x * w // 48]]
+                             for x in range(48)] for y in range(48)]))
+    with open(os.path.join(book, "SpellPickerFrames.dc6"), "wb") as fh:
+        fh.write(dc6.write([fr], offset=lambda w, h: (0, 0)))
+    # Hellfire's Cathedral Map (manifest "uiArt" "pictureDoom"; Iblis-Engine 0347; doom.cpp doom_load_graphics):
+    # Items\Map\MapZtown.CEL, shown over the view when the map is used
+    doom = os.path.join(art_root, "items", "map", "mapztown.dc6")
+    if os.path.exists(doom):
+        fr = [(f[0], f[1], [[None if v is None else mtable[v] for v in row] for row in f[2]])
+              for f in dc6.read(open(doom, "rb").read())[0]]
+        with open(os.path.join(book, "MapOfDoom.dc6"), "wb") as fh:
+            fh.write(dc6.write([fr], offset=lambda w, h: (0, 0)))
     os.makedirs(os.path.join(a.out, "data", "darkening", "tables"), exist_ok=True)
     with open(os.path.join(a.out, "data", "darkening", "tables", "quest_font.txt"), "w", encoding="latin-1", newline="") as fh:
         fh.write(quest_font_table())
@@ -815,6 +835,10 @@ def main():
             c.setdefault("art", {})["skillIcons"] = SKILL_ICONS
             c["skillPanel"] = "spellbook"   # Iblis-Engine: the skill panel shows the spells the player has
             c["ownSkill"] = "darkening:" + OWN_SKILL[d["name"]]   # Iblis-Engine 0067: first in the book, for this class
+            # Diablo's spell list for the right hand (docs/SPELL_LIST.md; Iblis-Engine 0349): the class's skill, then its
+            # spells, scrolls and charges, from the right, ten to a row
+            c["skillPicker"] = "diablo"
+            c["art"]["skillPickerFrames"] = "Darkening\\SpellPickerFrames"   # its hover frames
             # Diablo's character sheet comes with the place, not the class (README, "The interface by place";
             # Iblis-Engine 0075): the manifest's "uiArt" and each place's "ui": "diablo" below
             c["art"].update({"spellBook": "Darkening\\SpellBook", "spellBookTabs": "Darkening\\SpellBookTabs",
@@ -1088,7 +1112,8 @@ def main():
                                  "storeFontRed": "Darkening\\SmallFontRed", "storeSlider": "Darkening\\StoreSlider",
                                  "questLogFontTable": "data\\darkening\\tables\\quest_log_font.txt",
                                  "questLogTitle": "darkening:ui:quests.DrawQuestLog.0",
-                                 "questLogClose": "darkening:ui:quests.DrawQuestLog.1"}
+                                 "questLogClose": "darkening:ui:quests.DrawQuestLog.1",
+                                 "pictureDoom": "Darkening\\MapOfDoom"}
             # Diablo's ending (monster.cpp DoEnding): the class's victory movie, then Diabend (Iblis-Engine 0169);
             # loopdend.smk, which Diablo loops under the Catacombs' music until a key, is left out. With a "title",
             # each is on the main menu's cinematics tab of the Darkening's own (Iblis-Engine's cinematicsTab), as are
