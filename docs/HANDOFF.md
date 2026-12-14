@@ -182,8 +182,17 @@ Linux build links. Not checked: anything in a game. Before the PRs: check origin
   Warrior (a TEST ONLY build, now removed): both drawn, lasting their 19 frames. Not yet seen at the Hive itself, which
   `-testsquare` can't reach from the red portal. (The stock fireball tried earlier was in town, where it is not
   allowed: removed on arrival, as Diablo II does.)
-- Open: the explosions look dim against the town's night (dark orange); Diablo's look brighter. The dark area beside
-  the inventory panel: with the inventory open, the view above and right of the panel is black, not just a square.
+- The explosions looked dim in the town: the screenshots had caught their last frames, which in Diablo's own art cool to
+  dark red (each frame's colours compared with Diablo's town palette). Missiles are now drawn at their art's own
+  brightness in every place, as Diablo draws them (Iblis-Engine 0352, `"unlitMissiles"`): in Cathedral 1 the
+  explosions show bright where Diablo II's light dimmed them.
+- The black beside Diablo's panels (with the inventory or character sheet open, the rest of that half of the view):
+  Diablo II's rules, the owner on 2026-12-14 (README, "The interface by place"); no change.
+- Walls (2026-12-13, the owner: "the walls in the dungeon are all see through and look wrong", with a Diablo
+  screenshot of the Butcher's room): the far walls were drawn but black, Diablo II's light stopping at walls; now lit
+  by distance as Diablo lights (Iblis-Engine 0353, `"lightThroughWalls"`). The see-through walls follow Diablo's rule
+  (Iblis-Engine 0173): a wall or column with the see-through flag in a region the player sees, so the near walls of a
+  room in view and the columns of the player's own region are meshed, the far walls solid.
 - Doors (2026-12-13, since the objects moved 24 pixels down): Cathedral 1's doors at 38,31 and 37,32 sit in their
   wall's arches, and one opens on a click; seen only drawn see-through, with no Diablo picture of a door to compare.
 - Quests run (quest states set by hand in the character's state file):

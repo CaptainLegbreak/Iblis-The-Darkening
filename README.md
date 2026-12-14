@@ -144,6 +144,11 @@ Diablo II's. Each class gets one of Diablo's three panels, as decided on 2026-12
 This replaces the classic inventory's per-character switches from 2026-12-01 (docs/PIPELINE.md, decision 6). The
 inventory now follows these rules. The work: docs/AUDIT.md, section 2.8.
 
+**The view beside Diablo's panels (owner, 2026-12-14):** "we'll just use Diablo 2 rules for this". With a side panel
+open the view follows Diablo II: it moves over by a quarter of the screen and the panel's half stays covered, black
+around Diablo's 320 x 352 panel as decided on 2026-12-07 (no Diablo II frame). Not Diablo's 640 x 480 view, whose
+panel filled its half, nor DevilutionX's, which shows the world around the panels on bigger screens.
+
 ## Layout
 
 - `tools/`: the converter. `mpq.py` reads Diablo I's archives (with `blast.py`, the PKWARE explode they use),
