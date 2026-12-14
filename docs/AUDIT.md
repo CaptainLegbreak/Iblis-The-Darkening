@@ -382,7 +382,9 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
   - fixed 2026-12-11 (Iblis-Engine 0325): a staff is named after its spell ("Plentiful Long Staff of Firebolt"), and
     the four Diablo classes cast its spell at their own level in it with their items' bonus (at least 1, where Diablo
     casts at level 0 a spell the player hasn't learned).
-- **Books** drop unidentified (Diablo always shows a book's spell).
+- **Books:** fixed 2026-12-14 (Iblis-Engine 0356): they drop identified, as Diablo always shows a book's spell; the
+  manifest's `identifiedTypes` lists `dbok`. Seen in game: dropped books read "Book of Firebolt" and "Book of
+  Healing".
 - **The unique-once flags** of single player aren't kept: a unique can drop again.
 
 ### 3.4 Characters and play
