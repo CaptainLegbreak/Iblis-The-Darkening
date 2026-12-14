@@ -368,10 +368,15 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
 - **Staves:**
   - there is no Magic requirement;
   - the charges' price isn't Diablo's;
-  - a staff with a spell but no prefix is blue (magic in Diablo II); Diablo shows it white;
+  - fixed 2026-12-14: a dropped staff with a spell but no prefix is normal quality, white as Diablo shows it
+    (`GetStaffPower` makes it magic only with a prefix; `SetupDrop`). Its charges are kept in the save: a dropped
+    Staff of Healing still had 35 charges after Save and Exit and a new game. A store's staff was already normal
+    without an affix;
   - the Sorcerer's starting Short Staff of Mana has no charges (Hellfire: 18 charges of Mana, `CreatePlrItems` and
     `InitializeItem`). Giving them on her first game was tried (2026-12-11) and dropped: Diablo II keeps no stats on a
-    normal item in the save, so the charges were gone at the next game; it needs the engine;
+    normal item in the save, so the charges were gone at the next game; it needs the engine (2026-12-14: a normal
+    item does keep charges put in its stat list of flag 0x40, as Iblis-Engine 0191 puts a drop's, so that route may
+    serve);
   - a staff whose spell has no skill row yet drops with no charges: Golem, Telekinesis, Reflect and
     Berserk (held for their native behaviours, deferred.txt). Mana and the Magi have rows
     since 2026-12-11 (`ManaSpell` and `Magi` in native/src/darkening_spells.cpp, Hellfire's `AddMana` and `AddMagi`),
