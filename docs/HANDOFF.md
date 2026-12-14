@@ -332,8 +332,8 @@ decide (its section 4); its suggested order comes first.
      - With the inventory open, a square of scrambled colours shows at the bottom right of the screen, right of the
        control panel's spell button (seen with and without a bought item).
      - A staff whose spell's skill waits on the engine would come without its charges (none seen in Adria's stock).
-     - Three magic rows wait on the engine (deferred.txt: Doppelganger's, decay, peril); an item with one of them
-       comes without it. Jester's and devastation are in since 2026-12-14 (Iblis-Engine 0359). Plentiful, Bountiful, corruption, Angel's, Arch-Angel's and thieves
+     - Two magic rows wait on the engine (deferred.txt: Doppelganger's, decay); an item with one of them comes
+       without it. Jester's, devastation and peril are in since 2026-12-14 (Iblis-Engine 0359, 0360). Plentiful, Bountiful, corruption, Angel's, Arch-Angel's and thieves
        are in since 2026-12-10 (docs/AUDIT.md 3).
 3. **Diablo's objects** (docs/AUDIT.md 2.1): steps 1 to 3 done, and step 4's barrels, chests and sarcophagi (Diablo's
    own code through Iblis-Engine's `object.operate`, 0103). Books, racks, doors and step 5 (`InitItems`) done too. Shrines: twenty-one done (three steps) (AUDIT 2.1, the shrines' plan). Next: the rest of the shrines; the traps and levers wait.
