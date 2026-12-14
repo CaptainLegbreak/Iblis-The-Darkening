@@ -176,8 +176,16 @@ Linux build links. Not checked: anything in a game. Before the PRs: check origin
   pixels down: Diablo's square corner against an object's sub-tile point, 16, plus the 8 Diablo II draws units above
   the floor's reckoning, PLAYER_GetScreenOffsetY; monsters, players and missiles stand mid-sub-tile and need 16;
   checked against the owner's Diablo screenshot; doors not yet looked at since).
-- Open: the Rune Bomb's explosions are made and received but not drawn (a stock fireball sent the same way isn't
-  either: the engine's side, not the town); the dark square right of the control panel with the inventory open.
+- Fixed: the Rune Bomb's explosions weren't drawn. `tools/missile_pack.py` gave d1_hive_exp SrcTown and CltSrcTown
+  1, but those are the frame a missile jumps to when its source is in town (a spell fizzling there), so each ended on
+  its next frame; now 0, and its light is Hellfire's radius 8. Seen in game with the explosions made beside the
+  Warrior (a TEST ONLY build, now removed): both drawn, lasting their 19 frames. Not yet seen at the Hive itself, which
+  `-testsquare` can't reach from the red portal. (The stock fireball tried earlier was in town, where it is not
+  allowed: removed on arrival, as Diablo II does.)
+- Open: the explosions look dim against the town's night (dark orange); Diablo's look brighter. The dark area beside
+  the inventory panel: with the inventory open, the view above and right of the panel is black, not just a square.
+- Doors (2026-12-13, since the objects moved 24 pixels down): Cathedral 1's doors at 38,31 and 37,32 sit in their
+  wall's arches, and one opens on a click; seen only drawn see-through, with no Diablo picture of a door to compare.
 - Quests run (quest states set by hand in the character's state file):
   - Ogden's Sign at var1 3: level 4's 52 squares change. Diablo adds no door or light pieces at stages 2 and 3 (its
     duplicates there are invisible).
