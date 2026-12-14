@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <vector>
 #include <string>
+#include <mutex>
 #include <map>
 #include "IblisModApi.h"
 #include <cstdio>
@@ -505,6 +506,9 @@ const std::string &SkillInfo(const char *szSkill, const char *szColumn)
 	static std::map<std::string, std::map<std::string, std::string>> tRows;
 	static bool bRead;
 	static const std::string sNone;
+	static std::mutex tLock;   /* read once, by whichever thread asks first: the server's or the client's (a staff's
+	                              requirement is asked on both, Iblis-Engine 0357) */
+	std::lock_guard<std::mutex> tGuard(tLock);
 	if (!bRead) {
 		bRead = true;
 		unsigned int nSize = 0;
@@ -876,6 +880,24 @@ int RuneRequirement(IblisItemRequirement *pReq)
 			return 1;
 		}
 	return 0;
+}
+
+/* a staff's Magic (Diablo's _iMinMag, set by GetStaffSpell to the spell's sMinInt: d1MinMagic), for its charged
+ * spell, enforced as Diablo's _iStatFlag is (Iblis-Engine 0357): below it, the staff can't be wielded and gives nothing,
+ * whatever the class. A staff with no spell asks nothing, as Diablo's */
+int StaffRequirement(IblisItemRequirement *pReq)
+{
+	if (pReq->nSize < (int)(offsetof(IblisItemRequirement, bEnforced) + sizeof(int)) || !pReq->szChargedSkill
+	    || strncmp(pReq->szChargedSkill, "darkening:", 10) != 0)
+		return 0;
+	const int nMagic = BookMagic(pReq->szChargedSkill);
+	if (nMagic <= 0)
+		return 0;
+	pReq->nStat = 1;   /* energy: the Darkening's Magic */
+	pReq->nValue = nMagic;
+	pReq->bEnforced = 1;
+	snprintf(pReq->szLabel, sizeof(pReq->szLabel), "Required Magic");
+	return 1;
 }
 
 /* Diablo's damage for a spell's hit, from the caster (Iblis-Engine 0313 skill.damage; devilution missiles.cpp, the
@@ -1318,6 +1340,12 @@ void RegisterSpells(const IblisEngine *pEngine)
 	}
 	for (const auto &t : kPotions)
 		pEngine->Register("item.use", t.szCode, (void *)&DrinkPotion);
+	/* the staves (weapons.txt type staf: Short Staff of Mana, the two Short Staves, Long, Composite, Quarter and War, in
+	 * their three tiers) */
+	static const char *const kStaves[] = { "05", "24", "97", "98", "99", "9a", "9b" };
+	for (const char *szStaff : kStaves)
+		for (const char cTier : { 'd', 'e', 'f' })
+			pEngine->Register("item.requirement", (std::string("requirement:") + cTier + szStaff).c_str(), (void *)&StaffRequirement);
 	static const char *const kRuneCodes[] = { "da1", "da2", "da3", "da4", "da5" };
 	for (const char *szRune : kRuneCodes)
 		pEngine->Register("item.requirement", (std::string("requirement:") + szRune).c_str(), (void *)&RuneRequirement);

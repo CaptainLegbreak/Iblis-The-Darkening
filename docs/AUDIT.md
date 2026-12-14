@@ -366,7 +366,11 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
     since 2026-12-10, so the Diablo I sword and mace automagic rows, which waited on the engine, are gone);
   - dropped items could be ethereal or socketed (gone 2026-12-11, Iblis-Engine 0326; bought ones since 0187).
 - **Staves:**
-  - there is no Magic requirement;
+  - fixed 2026-12-14 (Iblis-Engine 0357): a staff with a spell needs that spell's Magic (Diablo's `_iMinMag`, set by
+    `GetStaffSpell` to `sMinInt`; `StaffRequirement` in native/src/darkening_spells.cpp), shown as "Required Magic"
+    and enforced as Diablo's `_iStatFlag`: below it the staff can't be wielded and gives nothing. For every class, as
+    the requirement is the item's. Diablo re-checks at once when Magic changes; Diablo II re-checks the equipped
+    items on joining, equipping and levelling, as for Strength;
   - the charges' price isn't Diablo's;
   - fixed 2026-12-14: a dropped staff with a spell but no prefix is normal quality, white as Diablo shows it
     (`GetStaffPower` makes it magic only with a prefix; `SetupDrop`). Its charges are kept in the save: a dropped
