@@ -432,6 +432,10 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
 - **Books:** fixed 2026-12-14 (Iblis-Engine 0356): they drop identified, as Diablo always shows a book's spell; the
   manifest's `identifiedTypes` lists `dbok`. Seen in game: dropped books read "Book of Firebolt" and "Book of
   Healing".
+- **Items on the floor** (owner, 2026-12-14: "Items that drop also disappear on the floor, the item tag is there but the
+  model is not"): fixed 2026-12-15. Diablo II draws an item at rest as frame 16 of a 17-frame drop animation, and Diablo's
+  are 13 to 16 frames, so the item wasn't drawn; `tools/engine_pack.py` stretches each to 17 frames, the last Diablo's
+  own (the item at rest). And the Diablo I floors were drawn over what lies on them (Iblis-Engine 0372).
 - **The unique-once flags** of single player aren't kept: a unique can drop again.
 
 ### 3.4 Characters and play

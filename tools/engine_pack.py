@@ -668,6 +668,41 @@ def remap_dc6(path, table):
     open(path, "wb").write(bytes(data))
 
 
+# Diablo II draws an item lying on the floor as the 17th frame of its drop animation (D2Common UNITS, an item's mode 3:
+# frame 16 of 17; the drop, mode 5, plays the 17); Diablo's drop animations are as long as each item's (ItemAnimLs: 16
+# for a potion, 13 for a ring or a sword), so with fewer than 17 frames the item at rest asked for a frame its file
+# lacks and wasn't drawn (owner, 2026-12-14: "Items that drop also disappear on the floor, the item tag is there but
+# the model is not").
+ITEM_DROP_FRAMES = 17
+
+
+def stretch_dc6(path, frames=ITEM_DROP_FRAMES):
+    """A one-direction DC6 made `frames` frames long, in place: frame i is Diablo's frame round(i x (N - 1) / (frames
+    - 1)), so the animation keeps its course and ends on Diablo's last frame, the item at rest. 1 when changed."""
+    import struct
+    data = open(path, "rb").read()
+    head = data[:16]
+    nd, nf = struct.unpack_from("<2i", data, 16)
+    if nd != 1 or nf == frames or nf < 1:
+        return 0
+    ptrs = struct.unpack_from("<%dI" % nf, data, 24)
+    blocks = []
+    for p in ptrs:
+        ln = struct.unpack_from("<i", data, p + 28)[0]
+        blocks.append(data[p:p + 32 + ln + 3])   # header, pixels and the three terminator bytes
+    pick = [blocks[round(i * (nf - 1) / (frames - 1))] for i in range(frames)]
+    at = 24 + 4 * frames
+    offsets = []
+    for blk in pick:
+        offsets.append(at)
+        at += len(blk)
+    out = bytearray(head + struct.pack("<2i", 1, frames) + struct.pack("<%dI" % frames, *offsets))
+    for blk in pick:
+        out += blk
+    open(path, "wb").write(bytes(out))
+    return 1
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--mod", default=os.path.join(ROOT, "mod"))
@@ -1231,6 +1266,10 @@ def main():
                         remap_dc6(os.path.join(folder, fn), table)
                         n += 1
             report.append("item pictures and drop animations\t%d in Diablo II's colours" % n)
+        folder = os.path.join(a.out, "data", "global", "items", "darkening", "flp")
+        n = sum(stretch_dc6(os.path.join(folder, fn)) for fn in sorted(os.listdir(folder)) if fn.lower().endswith(".dc6")) \
+            if os.path.isdir(folder) else 0
+        report.append("drop animations\t%d made %d frames, the last the item at rest (Diablo II's floor frame)" % (n, ITEM_DROP_FRAMES))
     print("\n".join(report))
     print("%d strings, %d classes, %d deferred lines (deferred.txt)" % (len(strings), len(classes), len(deferred)))
 
