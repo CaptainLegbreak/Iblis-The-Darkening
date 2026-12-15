@@ -209,6 +209,20 @@ int Reflect(const IblisSkillCast *pCast)
 	return nNow >= 0;
 }
 
+/* Infravision (AddInfra, MI_Infra): 1584 ticks, an eighth more for each spell level, as the "infravision" state, by
+ * which Iblis-Engine 0380 draws dark monsters red at full light. (Diablo adds its items' spell duration too, which no
+ * Diablo item has.) */
+int Infravision(const IblisSkillCast *pCast)
+{
+	int nTicks = 1584;
+	for (int i = pCast->nSkillLevel; i > 0; i--)
+		nTicks += nTicks >> 3;
+	const int nFrames = nTicks * 25 / 20;
+	const int nDone = gpSpells->SkillState(pCast->nCasterType, pCast->nCasterId, "infravision", nFrames, "", 0);
+	Note(pCast, "sees in the dark, frames", nFrames, nDone);
+	return nDone;
+}
+
 /* the Golem (Hellfire's SpawnGolem): life 2 x (320 x spell level + a third of the caster's mana) in 64ths, armour 25,
  * to-hit 5 x (spell level + 8) + 2 x character level, damage 2 x (spell level + 4) to 2 x (spell level + 8), on the
  * pet Diablo II's clay golem summoning makes (Iblis-Engine 0379's skill.summon) */
@@ -1477,6 +1491,7 @@ void RegisterSpells(const IblisEngine *pEngine)
 	RegisterSpell(pEngine, "darkening:Healing", (void *)&Healing);
 	RegisterSpell(pEngine, "darkening:Berserk", (void *)&Berserk);
 	RegisterSpell(pEngine, "darkening:Reflect", (void *)&Reflect);
+	RegisterSpell(pEngine, "darkening:Infravision", (void *)&Infravision);
 	pEngine->Register("skill.summon", "summon:darkening:Golem", (void *)&GolemStats);
 	RegisterSpell(pEngine, "darkening:Mana", (void *)&ManaSpell);
 	RegisterSpell(pEngine, "darkening:the Magi", (void *)&Magi);

@@ -169,7 +169,9 @@ NATIVE = {"Healing": "Frozen Armor", "Heal Other": "Teleport", "Teleport": "Tele
           # Hellfire's Berserk, cast at a monster as Stone Curse is (AddBerserk): it turns on whatever is near for good
           "Berserk": "Teleport",
           # Hellfire's Reflect, on the caster: charges against monsters' blows (AddReflection; Iblis-Engine 0379)
-          "Reflect": "Frozen Armor"}
+          "Reflect": "Frozen Armor",
+          # Infravision (AddInfra, MI_Infra): a timed state on the caster (Iblis-Engine 0380 draws by it)
+          "Infravision": "Frozen Armor"}
 # skills added after characters were played, kept last in this order (below)
 LATE = ["darkening:Mana", "darkening:the Magi", "darkening:Town Portal", "darkening:Warp", "darkening:Trap Arrow",
         "darkening:Trap Fire Arrow"]
@@ -179,7 +181,10 @@ NATIVE_IN_TOWN = {"Item Repair", "Staff Recharge"}
 # nothing over the figure (Diablo shows neither)
 STATES = [("darkening_bloodboil", "185"), ("darkening_fatigue", "186"),
           # Search: while it lasts the items on the ground show on the automap (Iblis-Engine's states.txt showitems)
-          ("darkening_search", "187", {"showitems": "1"})]
+          ("darkening_search", "187", {"showitems": "1"}),
+          # Infravision: while it lasts, dark monsters are drawn red at full light (Iblis-Engine 0380 looks for a state
+          # of this name)
+          ("infravision", "188")]
 # spells whose model the design didn't name but whose Diablo II skill is their behaviour, with the columns that make it
 # Diablo's: Mana Shield takes all damage from mana, one mana a point of life (Energy Shield's calc2 is 16ths), for
 # 48 ticks a character level (AddManashield: 60 frames)
