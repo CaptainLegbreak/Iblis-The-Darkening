@@ -189,7 +189,7 @@ int Berserk(const IblisSkillCast *pCast)
 	if (pCast->nTargetType != IBLIS_UNIT_MONSTER)
 		return 0;
 	const int nPercent = 20 + gpSpells->SkillRandom(10);
-	const int nDone = gpSpells->SkillState(pCast->nTargetType, pCast->nTargetId, "confused", 25 * 60 * 60 * 24, "damagepercent", nPercent);
+	const int nDone = gpSpells->SkillState(pCast->nTargetType, pCast->nTargetId, "confuse", 25 * 60 * 60 * 24, "damagepercent", nPercent);
 	Note(pCast, "drives the monster berserk, damage percent", nPercent, nDone);
 	return nDone;
 }

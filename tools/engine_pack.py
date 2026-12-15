@@ -447,11 +447,11 @@ ITEM_STATS = [
     {"Stat": "item_d1devastation", "ID": "364", "Send Bits": "8", "1.09-Save Bits": "7", "1.09-Save Add": "0",
      "Save Bits": "7", "Save Add": "0", "descpriority": "19", "descfunc": "3", "descval": "0",
      "descstrpos": "darkening_devastation", "descstrneg": "darkening_devastation", "*eol": "0"},
-    # item_d1reflect (Hellfire's Reflect, wReflections): the blows it still turns, kept with the character (Hellfire
-    # saves them); the spell adds its level times the character level (Iblis-Engine 0379's SkillAddStat), each monster
-    # blow on him spends one (darkening_spells.cpp ReflectBlow)
-    {"Stat": "item_d1reflect", "ID": "368", "Send Bits": "16", "Saved": "1", "CSvSigned": "0", "CSvBits": "16",
-     "*eol": "0"},
+    # item_d1reflect (Hellfire's Reflect, wReflections): the blows it still turns; the spell adds its level times the
+    # character level (Iblis-Engine 0379's SkillAddStat), each monster blow on him spends one (darkening_spells.cpp
+    # ReflectBlow). Not kept in the save, which Hellfire does: Diablo II sends a saved stat's changes to the player's
+    # client only for stats below 255 (D2Game SendPacket0x1D_E_F's assert), and those are all taken. They last the game.
+    {"Stat": "item_d1reflect", "ID": "368", "*eol": "0"},
     # item_d1peril (Hellfire's IPL_PERIL; Iblis-Engine 0360's HitAttackerLoseLife): a blow does double damage to the
     # monster, and its base damage to the player himself
     {"Stat": "item_d1peril", "ID": "365", "Send Bits": "2", "1.09-Save Bits": "1", "1.09-Save Add": "0",
