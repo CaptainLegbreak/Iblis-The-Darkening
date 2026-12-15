@@ -294,7 +294,10 @@ def main(levels, out, d2_pal, leave_out=()):
     dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places)
     # Diablo has no run: in its dungeons every player walks (owner, 2026-12-10; Iblis-Engine 0315 "walkOnly"); its town
     # keeps running, a Diablo class's run there being its town walk (0308)
+    # and every player moves in Diablo's eight directions there, town and dungeons, as Diablo's players step from square to
+    # square (owner, 2026-12-14; Iblis-Engine 0363 "eightWays")
     for place in places:
+        place["eightWays"] = True
         if not place.get("town"):
             place["walkOnly"] = True
         # Diablo's chance to hit for its four classes (owner, 2026-12-10; Iblis-Engine 0316, native/src/darkening_spells.cpp)
