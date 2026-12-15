@@ -1171,7 +1171,7 @@ static int BlowDamage(IblisHitChance *pHit)
 		if (pHit->nSize < (int)(offsetof(IblisHitChance, nDamagePercent) + sizeof(int)))
 			return 0;
 		const int nKinds = pHit->nWeaponKinds;
-		int mind = pHit->nWeaponMin, maxd = pHit->nWeaponMax, flat = 0;
+		int mind = pHit->nWeaponMin, maxd = pHit->nWeaponMax, flat = 0, pctWeapon = 0;
 		if (mind == 0 && maxd == 0) {
 			mind = maxd = 1;
 			if (nKinds & 16)
@@ -1183,9 +1183,16 @@ static int BlowDamage(IblisHitChance *pHit)
 					maxd = pHit->nAttackerLevel;
 			}
 		} else {
-			flat = (pHit->nDamageMin - pHit->nWeaponMin + pHit->nDamageMax - pHit->nWeaponMax) / 2;
+			/* Diablo II folds a weapon's own enhanced damage into the min and max (Iblis-Engine 0377's
+			 * nWeaponPercent says how much): take it out of the flat part, so it multiplies the roll below */
+			int wp = 0;
+			if (pHit->nSize >= (int)(offsetof(IblisHitChance, nWeaponPercent) + sizeof(int)))
+				wp = pHit->nWeaponPercent;
+			const int wmin = pHit->nWeaponMin * (100 + wp) / 100, wmax = pHit->nWeaponMax * (100 + wp) / 100;
+			flat = (pHit->nDamageMin - wmin + pHit->nDamageMax - wmax) / 2;
 			if (flat < 0)
 				flat = 0;
+			pctWeapon = wp;
 		}
 		const int lvl = pHit->nAttackerLevel, str = pHit->nAttackerStrength, dex = pHit->nAttackerDexterity;
 		int dmod;
@@ -1197,7 +1204,9 @@ static int BlowDamage(IblisHitChance *pHit)
 			dmod = lvl * str / 100;
 		unsigned int nSeed = pHit->nRollSeed;
 		int dam = D1Random(nSeed, maxd - mind + 1) + mind;
-		dam += dam * pHit->nDamagePercent / 100;
+		/* Diablo's _pIBonusDam: every item's percent on the roll (CalcPlrItemVals tdpc, PlrHitMonst), the weapon's own
+		 * included */
+		dam += dam * (pHit->nDamagePercent + pctWeapon) / 100;
 		dam += flat;
 		/* Hellfire's "of peril" (PlrHitMonst, a melee blow): the player takes this much himself (dam2, before his
 		 * class's bonus) and his damage-taken power (_pIGetHit: Diablo II's damage reduced, the other way round), down
