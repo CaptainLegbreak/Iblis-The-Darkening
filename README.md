@@ -133,6 +133,9 @@ enter Diablo I's world in 1.0 (they just can't read spellbooks). For 1.0:
     centred on his square at Hellfire's own widths (112 standing and walking, 130 attacking), as Hellfire and
     DevilutionX draw them; his art puts his feet 3 to 6 pixels ahead of the centre, toward where he faces, which the
     other three classes' art doesn't, so he looks a little forward of his square.
+  - Old Tristram has a map (owner, 2026-12-15: "the auto map in Tristram needs to be d1 auto map", choosing a town
+    map over Diablo's single-player "No automap available in town"): DevilutionX's town map, drawn in Diablo's
+    shapes and learned as the player sees, as the dungeons' maps are.
   - A character's levels stay the same from game to game (owner, 2026-12-15: "I like the map needing to be
     regenerated, Diablo 1 classic let's you continue from where you left off"). Diablo II's single player keeps the
     map seed in the save and starts the next game from it, so the Cathedral and the rest are built again from the same

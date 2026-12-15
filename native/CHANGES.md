@@ -71,6 +71,14 @@ reconstruction of Diablo 1.09 and Hellfire 1.01), Copyright its authors, under t
   `ScrollInfo`; the map isn't scrolled, zoomed or shifted by open panels (scale 50, Diablo's default); a neighbour
   `SetAutomapView` marks past the map's edge is skipped; each level keeps its explored squares only for the game.
   `Dungeon` gives the engine the level's megatiles (`dungeon`) for it.
+  Old Tristram's map (2026-12-15, owner: "the auto map in Tristram needs to be d1 auto map"; `AutomapTown`) is
+  DevilutionX's (github.com/diasurgical/devilutionX, commit 080011e, the same licence): its town map grid and tile
+  shapes (`assets/levels/towndata/automap.dun` and `automap.amp`, as numbers in `src/town_automap.h`, written by
+  `tools/town_automap.py`), the town's corner tiles of `InitAutomap`, the grid changes of `DrlgTPass3`,
+  `TownCloseHive`, `TownOpenHive` and `TownOpenGrave`, the town's offset of `DrawAutomap` (its first tile at square
+  8, 8), and the river, bridge and corner shapes of `DrawBridge`, `DrawRiver...`, `DrawCaveLeftCorner` and
+  `DrawCaveRightCorner` (`AmTownShape`). Changed: the other shapes are drawn as Diablo's dungeons' (above), not with
+  DevilutionX's wall joins; each warp, the Hive and the Crypt are known open by one square of its open look.
   Its objects' use (2026-12-07, `object.operate`): `objects.cpp`'s `BreakBarrel` (broken at the first blow),
   `OperateChest` (not a set level) and `OperateSarc`, with `items.cpp`'s `CreateRndItem` (`RndAllItems`, `RndUItem`,
   `SetupAllItems` at twice Hellfire's `items_get_currlevel`) and `CreateRndUseful` (`SetupAllUseful`), rewritten to
