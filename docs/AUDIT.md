@@ -135,6 +135,23 @@ Diablo II's classes. Diablo's rules (Devilution), and where each stands:
   Seen in a test: a Fallen One retreating 7 steps after a death beside it (test-only). Not seen yet: the Fallen's
   rally, a unique's pack keeping together, the gargoyles' leaders waking them. The goat clans have no pack rule in
   Diablo (MAI_Round): their circling is their own.
+- **Waking and hunting** (owner, 2026-12-14: "enemies are not very aggressive compared to diablo 1"; compared with
+  devilution's ProcessMonsters, M_StartStand and MAI_Zombie):
+  - What the player sees is marked as Diablo marks it (DoVision from his square, radius 10, `BFLAG_VISIBLE`), made
+    again when he moves. Before, no square was ever visible: the zombies (MAI_Zombie) never walked, and the talking
+    uniques (MAI_Garbud, MAI_Zhar, MAI_SnotSpil, MAI_Lachdanan, MAI_Lazurus, MAI_Lazhelp, MAI_Warlord) never saw him.
+  - A monster wakes (`_msquelch` 255) only on a square the player sees, as ProcessMonsters, where before any target
+    the engine gave woke it (Diablo II's 35 sub-tiles, about 17 squares). Out of sight `_msquelch` falls by one a
+    tick (50 ms), timed between thinks.
+  - Awake, a monster hunts the player while `_msquelch` lasts. Different: with no target from the engine it heads for
+    the square it last saw him on, where Diablo's M_Enemy knows his square, seen or not. Before, it stopped.
+  - Each think ends as M_StartStand ends a mode: `_mVar1` keeps the mode just done. MAI_SkelSd, MAI_Scav and the rest
+    attack straight after a delay (`_mVar1 == MM_DELAY`); without it a skeleton beside the player chose a delay four
+    times in five.
+  - A standing monster thinks again next frame (40 ms; Diablo's AI runs each 50 ms tick), not 5 frames later: many
+    of Diablo's AIs act on a chance each tick.
+  - Seen 2026-12-14 in Cathedral 1, standing 45 seconds: monster thinks within 3 squares of the player, 81 with 15
+    attacks and 62 delays before; 318 with 100 attacks and 115 delays after (test-only log, removed).
 - **A monster's attack** is Diablo II's hit, once Diablo's routine starts it (2.3).
 
 ### 2.5 Smaller
