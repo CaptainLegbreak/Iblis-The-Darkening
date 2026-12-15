@@ -878,7 +878,8 @@ bool HealerQuestTalk(const IblisQuestEvent *pEvent)
  *   sign (TEXT_BANNER2: var2 1, active with var1 1 if it wasn't begun, in the log); the Tavern Sign carried, he takes it,
  *   the quest is done (var1 3) and the Harlequin Crest lies below him (CreateItem(UITEM_HARCREST, _tx, _ty + 1)),
  *   TEXT_BANNER3. As Hellfire 1.01: he takes the sign whether or not he has asked (Diablo 1.09 waits for var2 1).
- * Not yet: his TEXT_INTRO (a character's first talk). */
+ * - His welcome (TEXT_INTRO, Tavown00): at every talk until the character has left the town once (Diablo marks the
+ *   town visited as he leaves it, SaveLevel's _pLvlVisited[0]): here, until he has been in a dungeon level. */
 bool TavernQuestTalk(const IblisQuestEvent *pEvent)
 {
 	QuestState tVisit, tState;
@@ -887,6 +888,10 @@ bool TavernQuestTalk(const IblisQuestEvent *pEvent)
 	Quest &q = tState.aQuests[Q_SKELKING];
 	Quest &qb = tState.aQuests[Q_LTBANNER];
 	bool bShown = false;   /* _tMsgSaid */
+	if ((tVisit.nVisited & ~1u) == 0) {
+		TextMessage(258);   /* TEXT_INTRO */
+		bShown = true;
+	}
 	if (tVisit.nVisited & ((1u << 2) | (1u << 4))) {
 		if (q.nVar2 == 0) {
 			q.nVar2 = 1;
