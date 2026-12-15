@@ -1128,10 +1128,12 @@ def main():
                 p["drop"] = "darkening.drop"
             # Diablo took nothing off resistances in Nightmare and Hell (docs/AUDIT.md 3.4; Iblis-Engine 0096)
             p["resistPenalty"] = False
-            # Diablo's light around the player in its dungeons: 10 squares (devilution's _pLightRad), not Diablo II's
-            # 13 sub-tiles (owner, 2026-12-13; Iblis-Engine 0336). The town is lit by day (tools/d1_levels.py).
+            # Diablo's light around the player in its dungeons: radius 10 (devilution's _pLightRad), not Diablo II's
+            # 13 sub-tiles (owner, 2026-12-13; Iblis-Engine 0336). Diablo's light reaches full dark at the radius plus
+            # one square (MakeLightTable: LightLvls[r][d] = 15 d / (8 (r + 1)), d in eighths of a square), so 11 squares
+            # here, where the engine's light ends at its radius (2026-12-14). The town is lit by day (tools/d1_levels.py).
             if not p.get("town"):
-                p["playerLight"] = 10
+                p["playerLight"] = 11
             # Diablo draws a missile at its art's own brightness, not by the light where it is (scrollrt.cpp DrawMissile:
             # Cl2Draw unless _miLightFlag), the town included (Iblis-Engine 0352). The few it draws lit are none of the
             # pack's: blood star, bone and metal hit, the rhino's and fire man's (no art), and acid's puddle, not made
@@ -1141,6 +1143,10 @@ def main():
             # included; Diablo II's light stops at walls and left a room's far walls black (seen 2026-12-13 in the
             # Butcher's room; Iblis-Engine 0353)
             p["lightThroughWalls"] = True
+            # and keeps each square's brightest light (DoLighting: if (v < dLight) dLight = v), where Diablo II adds the
+            # lights up to full: near a few braziers a room was lit full far past the player's own light (the owner,
+            # 2026-12-14: "the colors are much brighter in our version"; Iblis-Engine 0368)
+            p["brightestLight"] = True
         manifest["places"] = places
         music_environs(a.out, a.art, places, report)
         if a.layer == "base":
