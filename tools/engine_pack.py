@@ -911,8 +911,10 @@ def main():
             # spells, scrolls and charges, from the right, ten to a row
             c["skillPicker"] = "diablo"
             c["art"]["skillPickerFrames"] = "Darkening\\SpellPickerFrames"   # its hover frames
-            # Diablo's character sheet comes with the place, not the class (README, "The interface by place";
-            # Iblis-Engine 0075): the manifest's "uiArt" and each place's "ui": "diablo" below
+            # Diablo's HUD (control panel, character sheet, inventory) wherever the class is, Diablo II's acts too; the
+            # Diablo II classes keep Diablo II's everywhere (owner, 2026-12-15; README, "The interface by place";
+            # Iblis-Engine 0374). The quest log, quest box and stores still come with the place ("ui" on each place)
+            c["ui"] = "diablo"
             c["art"].update({"spellBook": "Darkening\\SpellBook", "spellBookTabs": "Darkening\\SpellBookTabs",
                              "spellBookIcons": "Darkening\\SpellBookIcons"})
         # Diablo's experience table, to level 50 (owner, 2026-12-07; mod/excel/experience.darkening.txt, from devilution

@@ -11,6 +11,10 @@ Diablo I's panel (320 x 352) has a head, an amulet, two hands of 2 x 3, a body o
 10 x 4 grid. Diablo II also has gloves, a belt and boots, and hands of 2 x 4. The slots are rearranged inside Diablo
 I's panel at its own size (the layout can also lengthen it, with 'height'); the hand frames gain a row and the new
 slots' frames are cut from Diablo I's own frames, so every pixel is Diablo I's.
+
+With "layout": "diablo" (version 1.0, owner 2026-12-15) the panel is Diablo I's own, unchanged: each slot where Diablo
+I has it (hands 2 x 3) and no gloves, belt or boots (their rectangles are empty, so nothing can go there). Either way
+the screen-left hand is Diablo II's weapon hand (rArm), as Diablo I's left hand holds the weapon.
 """
 import argparse
 import json
@@ -82,13 +86,15 @@ def main():
     outdir = os.path.join(a.out, "data", "inv", "classic")
     os.makedirs(outdir, exist_ok=True)
     layout = None
+    panel_h = L["height"]
+    diablo = L.get("layout", "extended") == "diablo"
     for name in L["panels"]:
         path = os.path.join(a.art, name + ".dc6")
         if not os.path.exists(path):
             continue
         w, h, rows, _, _ = dc6.read(open(path, "rb").read())[0][0]
         src = [[v if v is not None else 0 for v in r] for r in rows]
-        H = L["height"]
+        H = h if diablo else L["height"]
         extra = H - h
         cut = L["grid_band_from"]
         img = [list(r) for r in src[:cut]] + [[0] * w for _ in range(extra)] + [list(r) for r in src[cut:]]
@@ -102,7 +108,9 @@ def main():
             paste(img, tile(crop(src, x0, L["border_rows"][0], x0 + b, L["border_rows"][1]), b, extra +
                             L["band_overlap"]), x0, cut - L["band_overlap"])
         # rings leave their places: the stone beside them fills the holes (or the stone patch, if no patches)
-        if L.get("patches"):
+        if diablo:
+            pass
+        elif L.get("patches"):
             for pt in L["patches"]:
                 fx0, fy0, fx1, fy1 = pt["from"]
                 paste(img, crop(src, fx0, fy0, fx1, fy1), pt["to"][0], pt["to"][1])
@@ -122,11 +130,16 @@ def main():
         frames["box2x2"] = vstack(hnd[:m + cell], hnd[m + 2 * cell:])
         frames["box2x1"] = vstack(ch[:m + cell], ch[-m:])
         placed = {}
-        for k, spec in L["classic_slots"].items():
+        for k, spec in ({} if diablo else L["classic_slots"]).items():
             x, y = spec["x"], spec["y"]
             if spec["frame"] != "keep":
                 paste(img, frames[spec["frame"]], x - m, y - m)
             placed[k] = (x, y, x + spec["w"] * cell, y + spec["h"] * cell)
+        if diablo:
+            for k in ("head", "amulet", "chest", "hand_left", "hand_right", "ring_left", "ring_right"):
+                placed[k] = box(slot[k])
+            for k in ("gloves", "boots", "belt"):
+                placed[k] = (0, 0, 0, 0)
         placed["grid"] = (rect[L["d1_slots"]["grid_first"][0]][0], rect[L["d1_slots"]["grid_first"][0]][1] + extra,
                           rect[L["d1_slots"]["grid_last"][0]][0] + cell, rect[L["d1_slots"]["grid_last"][0]][1] +
                           cell + extra)
@@ -141,16 +154,21 @@ def main():
                 os.path.join(a.out, "..", "previews")) else os.path.join(outdir, name + ".png"))
             d = ImageDraw.Draw(im)
             for k, (x0, y0, x1, y1) in placed.items():
+                if x1 <= x0:
+                    continue
                 d.rectangle([x0, y0, x1 - 1, y1 - 1], outline=(255, 0, 0))
             im.resize((w * 2, H * 2), Image.NEAREST).save(os.path.join(outdir, name + "_slots.png"))
         except ImportError:
             pass
         layout = placed
+        panel_h = H
     # Diablo II's inventory.txt columns, on screen (the panel at x panel_x, y 0)
     px = L["panel_x"]
-    names = {"head": "head", "amulet": "neck", "hand_right": "rArm", "hand_left": "lArm", "chest": "torso",
+    # Diablo I's left hand (drawn on the screen's left) holds the weapon: Diablo II's rArm (body location 4)
+    names = {"head": "head", "amulet": "neck", "hand_left": "rArm", "hand_right": "lArm", "chest": "torso",
              "ring_left": "rHand", "ring_right": "lHand", "belt": "belt", "boots": "feet", "gloves": "gloves"}
-    row = {"class": "darkening:classic", "invLeft": px, "invRight": px + 320, "invTop": 0, "invBottom": L["height"],
+    row = {"class": "darkening:classic", "invLeft": px, "invRight": px + 320, "invTop": 0,
+           "invBottom": panel_h,
            "gridX": 10, "gridY": 4}
     gx0, gy0, gx1, gy1 = layout["grid"]
     row.update(gridLeft=px + gx0, gridRight=px + gx1, gridTop=gy0, gridBottom=gy1, gridBoxWidth=L["grid_box"],

@@ -126,6 +126,19 @@ in Diablo 2 where applicable, and Diablo 2 classes to use Diablo 1 menus where a
 **What the interface switches by:** where the character is (Old Tristram and its dungeons, or Diablo II's acts)
 and the character's class. Read as follows (2026-12-07):
 
+**Changed (owner, 2026-12-15): the HUD follows the class, the quest log follows the place.**
+- "I want diablo 2 classes to just use their default hud everywhere, and d1 classes to use the d1 hud everywhere."
+  The HUD (control panel, flasks, belt slots, buttons), the character sheet and the inventory panel are Diablo's for
+  the four Diablo classes wherever they are, Diablo II's acts too, and Diablo II's for Diablo II's classes wherever
+  they are, Tristram too (class `"ui": "diablo"`, Iblis-Engine 0374). This replaces the HUD, character sheet and
+  inventory lines below.
+- "I want the quest menu to reflect which area you're in though, tristram and all d1 areas get d1 quest menu, d2 gets
+  d2 quest menu, for all characters." The quest log, quest box, talk and shops stay by place, for every class.
+- "I want to use the default diablo 1 hud that doesn't have boots and gloves for this 1.0 version." The inventory
+  panel is Diablo's own, unchanged: Diablo's slots where Diablo has them, hands 2 x 3, no gloves, belt or boots
+  slots; the left hand is the weapon hand, as in Diablo (rules/inventory.json `"layout": "diablo"`). The rearranged
+  panel with gloves and boots (2026-12-01) is kept as `"layout": "extended"` for later.
+
 **The four Diablo classes in Tristram: everything is Diablo's.**
 - **The HUD:** Diablo's control panel, its orbs, its eight belt slots, and its CHAR / QUESTS / MAP / MENU / INV /
   SPELLS buttons.
