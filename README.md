@@ -91,7 +91,12 @@ enter Diablo I's world in 1.0 (they just can't read spellbooks). For 1.0:
     monster hits, block, the Warrior's double damage, weapon kinds against undead and animals) in Diablo's places.
   - Diablo II's classes keep their own combat in Diablo's places, even though Diablo's monsters don't challenge them.
   - In the dungeons every class walks only, as in Diablo (for now). In Old Tristram running stays, and a Diablo
-    class's run is its town walk (Iblis-Engine 0308, since 2026-12-10).
+    class's run is its town walk (Iblis-Engine 0308, since 2026-12-10). Since 2026-12-14 the client walks too in the
+    dungeons, never starting a run there (Iblis-Engine 0363).
+  - Every class moves in Diablo's eight directions in all of Diablo's places, town included, as Diablo's players step
+    from square to square (owner, 2026-12-14: "make the movement 8 directional and force walk in the dungeon areas for
+    all classes in d1"; the places' `eightWays`, Iblis-Engine 0363). Diablo II keeps its own free paths, now made of
+    straight and diagonal legs only.
   - Death stays Diablo II's: Diablo's single-player death leaves only Load Game, which Diablo II's constant saving
     can't give.
   - The footsteps are Diablo 1.09's Walk1.wav.
