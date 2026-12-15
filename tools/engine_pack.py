@@ -447,6 +447,11 @@ ITEM_STATS = [
     {"Stat": "item_d1devastation", "ID": "364", "Send Bits": "8", "1.09-Save Bits": "7", "1.09-Save Add": "0",
      "Save Bits": "7", "Save Add": "0", "descpriority": "19", "descfunc": "3", "descval": "0",
      "descstrpos": "darkening_devastation", "descstrneg": "darkening_devastation", "*eol": "0"},
+    # item_d1reflect (Hellfire's Reflect, wReflections): the blows it still turns, kept with the character (Hellfire
+    # saves them); the spell adds its level times the character level (Iblis-Engine 0379's SkillAddStat), each monster
+    # blow on him spends one (darkening_spells.cpp ReflectBlow)
+    {"Stat": "item_d1reflect", "ID": "368", "Send Bits": "16", "Saved": "1", "CSvSigned": "0", "CSvBits": "16",
+     "*eol": "0"},
     # item_d1peril (Hellfire's IPL_PERIL; Iblis-Engine 0360's HitAttackerLoseLife): a blow does double damage to the
     # monster, and its base damage to the player himself
     {"Stat": "item_d1peril", "ID": "365", "Send Bits": "2", "1.09-Save Bits": "1", "1.09-Save Add": "0",
@@ -1134,6 +1139,20 @@ def main():
             r[msh.index("MonSound")] = r[msh.index("UMonSound")] = snames.get(r[msh.index("Id")], "")
         write(os.path.join(a.out, "patches", "base", "monsounds.patch.txt"), snh, snr)
         report.append("monsounds\t%d rows (Diablo's monster sounds, %d monsters)" % (len(snr), len(snames)))
+        # Diablo's Golem as a pet (the Golem spell, tools/spell_pack.py): Diablo II's clay golem's row (its pet AI, the
+        # player's side) drawn as Diablo's golem and named as it; its life, armour, to-hit and damage come from the
+        # spell when it is raised (native/src/darkening_spells.cpp GolemStats, Iblis-Engine 0379)
+        ch, cr = read_text(d2t["monstats"])
+        clay = next((r for r in cr if r and r[0] == "claygolem"), None)
+        golem = next((r for r in msr if r[msh.index("Id")] == "Golem"), None)
+        if clay and golem:
+            pet = dict(zip(ch, clay + [""] * (len(ch) - len(clay))))
+            pet.update({"Id": "darkening_golem_pet", "BaseId": "darkening_golem_pet", "NextInClass": "", "hcIdx": "",
+                        "NameStr": golem[msh.index("NameStr")], "MonStatsEx": golem[msh.index("MonStatsEx")],
+                        "MonSound": golem[msh.index("MonSound")], "UMonSound": golem[msh.index("UMonSound")],
+                        "Code": golem[msh.index("Code")]})
+            msr.append([pet.get(c, "") for c in msh])
+            report.append("monstats\tdarkening_golem_pet: Diablo's golem as the Golem spell's pet")
         for t, (h, rr) in (("monstats", (msh, msr)), ("monstats2", (m2h, m2r)), ("monai", (aih, air))):
             write(os.path.join(a.out, "patches", "base", "%s.patch.txt" % t), h, rr)
             report.append("%s\t%d rows (Diablo I's monsters)" % (t, len(rr)))

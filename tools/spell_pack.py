@@ -165,7 +165,11 @@ NATIVE = {"Healing": "Frozen Armor", "Heal Other": "Teleport", "Teleport": "Tele
           "Warp": "Frozen Armor",
           # Diablo's jet and rolling wave of fire (not Diablo II's channelled Inferno or standing Fire Wall): cast at a
           # point as Fire Bolt is, laying their flames (EXTRA_MISSILES)
-          "Inferno": "Fire Bolt", "Flame Wave": "Fire Bolt"}
+          "Inferno": "Fire Bolt", "Flame Wave": "Fire Bolt",
+          # Hellfire's Berserk, cast at a monster as Stone Curse is (AddBerserk): it turns on whatever is near for good
+          "Berserk": "Teleport",
+          # Hellfire's Reflect, on the caster: charges against monsters' blows (AddReflection; Iblis-Engine 0379)
+          "Reflect": "Frozen Armor"}
 # skills added after characters were played, kept last in this order (below)
 LATE = ["darkening:Mana", "darkening:the Magi", "darkening:Town Portal", "darkening:Warp", "darkening:Trap Arrow",
         "darkening:Trap Fire Arrow"]
@@ -180,6 +184,15 @@ STATES = [("darkening_bloodboil", "185"), ("darkening_fatigue", "186"),
 # Diablo's: Mana Shield takes all damage from mana, one mana a point of life (Energy Shield's calc2 is 16ths), for
 # 48 ticks a character level (AddManashield: 60 frames)
 MODEL_EXTRA = {"Mana Shield": ("Energy Shield", {"calc1": "100", "calc2": "16", "auralencalc": "ulvl*60"}),
+               # Telekinesis (AddTelekinesis): Diablo II's own, cast at an object (opened or used from afar), an item
+               # (pulled to the player) or a monster (pushed back, as Hellfire's); no damage, as Diablo's has none
+               "Telekinesis": ("Telekinesis", {}),
+               # Golem (AddGolem, SpawnGolem): Diablo II's clay golem's summoning, one at a time, of Diablo's golem
+               # (tools/engine_pack.py's darkening_golem_pet), its numbers from the spell (Iblis-Engine 0379)
+               "Golem": ("Clay Golem", {"summon": "darkening_golem_pet", "petmax": "1", "sumskill1": "",
+                                        "sumsk1calc": "", "sumskill2": "", "sumsk2calc": "", "sumskill3": "",
+                                        "sumsk3calc": "", "passivestate": "", "passivestat1": "",
+                                        "passivecalc1": ""}),
                "Bone Spirit": ("Bone Spirit", {}),
                # sets off no missile (it stones the monster on it): Fire Ball's casting and its rune row only
                "Rune of Stone": ("Fire Ball", {})}
