@@ -1288,8 +1288,53 @@ static int HitRecovery(IblisHitChance *pHit)
 	return 0;
 }
 
+/* the least chance a missile on a player has in level nLevelId: 10, raised to 20, 25 and 30 in Hell's last three levels
+ * (PlayerMHit's currlevel 14 to 16) */
+static int MissileFloor(int nLevelId)
+{
+	static int anHell[3] = { -2, -2, -2 };
+	if (anHell[0] == -2 && gpSpells) {
+		anHell[0] = gpSpells->LevelIdByName("Darkening - Hell 2");
+		anHell[1] = gpSpells->LevelIdByName("Darkening - Hell 3");
+		anHell[2] = gpSpells->LevelIdByName("Darkening - Hell 4");
+	}
+	int nFloor = 10;
+	for (int i = 0; i < 3; ++i)
+		if (nLevelId == anHell[i] && nFloor < 20 + 5 * i)
+			nFloor = 20 + 5 * i;
+	return nFloor;
+}
+
+/* A monster's spell or a trap's shot, which Diablo II doesn't roll (Iblis-Engine 0378): Diablo's PlayerMHit on a player
+ * (a magic missile 40 + 2 (monster level - player level) - 2 distance, a trap's magic missile 40, a trap's arrow
+ * 100 - armour / 2 - 2 distance, the armour with a fifth of his Dexterity), and MonsterTrapHit on a monster a trap's
+ * missile meets (90 - its armour - distance, 5 to 95). Diablo II's classes keep Diablo II's (always hit). */
+static int SpellMissileChance(IblisHitChance *pHit)
+{
+	if (pHit->nDefenderType == IBLIS_UNIT_MONSTER) {
+		if (!pHit->bTrap)
+			return 0;
+		int hper = 90 - pHit->nDefenderArmorClass - pHit->nDistance;
+		pHit->nChance = hper < 5 ? 5 : hper > 95 ? 95 : hper;
+		return 1;
+	}
+	if (pHit->nDefenderType != IBLIS_UNIT_PLAYER || !DiabloClass(pHit->szDefenderClass))
+		return 0;
+	const int tac = pHit->nDefenderArmorClass + pHit->nDefenderDexterity / 5;
+	int hper;
+	if (pHit->bTrap)
+		hper = pHit->bMagic ? 40 : 100 - (tac >> 1) - (pHit->nDistance << 1);
+	else
+		hper = 40 - (pHit->nDefenderLevel << 1) - (pHit->nDistance << 1) + (pHit->nAttackerLevel << 1);
+	const int nFloor = MissileFloor(pHit->nLevelId);
+	pHit->nChance = hper < nFloor ? nFloor : hper > 100 ? 100 : hper;
+	return 1;
+}
+
 static int HitChance(IblisHitChance *pHit)
 {
+	if (pHit->nSize >= (int)(offsetof(IblisHitChance, bMagic) + sizeof(int)) && pHit->bSpell)
+		return SpellMissileChance(pHit);
 	if (pHit->nSize >= (int)sizeof(IblisHitChance) && pHit->bRecovery)
 		return HitRecovery(pHit);
 	if (pHit->nSize >= (int)(offsetof(IblisHitChance, nRollSeed) + sizeof(unsigned int)) && pHit->bDamage)
@@ -1332,15 +1377,13 @@ static int HitChance(IblisHitChance *pHit)
 			nFloor = 10;
 		}
 		/* Hell's last three levels (14 to 16) raise the floor */
-		static int anHell[3] = { -2, -2, -2 };
-		if (anHell[0] == -2 && gpSpells) {
-			anHell[0] = gpSpells->LevelIdByName("Darkening - Hell 2");
-			anHell[1] = gpSpells->LevelIdByName("Darkening - Hell 3");
-			anHell[2] = gpSpells->LevelIdByName("Darkening - Hell 4");
+		if (pHit->bMissile && nFloor < MissileFloor(pHit->nLevelId))
+			nFloor = MissileFloor(pHit->nLevelId);
+		else if (!pHit->bMissile) {
+			const int nHell = MissileFloor(pHit->nLevelId);
+			if (nHell > 10 && nFloor < nHell)
+				nFloor = nHell;
 		}
-		for (int i = 0; i < 3; ++i)
-			if (pHit->nLevelId == anHell[i] && nFloor < 20 + 5 * i)
-				nFloor = 20 + 5 * i;
 		pHit->nChance = hper < nFloor ? nFloor : hper > 100 ? 100 : hper;
 		return 1;
 	}
