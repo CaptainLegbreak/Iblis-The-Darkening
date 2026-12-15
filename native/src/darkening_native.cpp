@@ -46,6 +46,8 @@ struct AiState {
 	std::vector<char> aPlanned;   // monster[] slots of the level's own monsters (Diablo's InitMonsters) no unit has yet
 	std::vector<char> aDead;      // slots whose monster died (their squares cleared)
 	int nLoads = 0;   // levels made again for thinking: many means two levels think in turn
+	int nVisionX = -1, nVisionY = -1;   // the player's square whose vision dFlags holds (DoVision, see Think)
+	std::map<int, unsigned long> aLastThink;   // monster[] slot -> GetTickCount at its last think, for _msquelch
 };
 static AiState &AiGlobals()
 {
@@ -1321,6 +1323,8 @@ static int LoadAiLevel(int nLevelId, unsigned int nSeed, int nDifficulty)
 	gtAi.nLevelId = nLevelId;
 	gtAi.nSeed = nSeed;
 	gtAi.nDifficulty = nDifficulty;
+	gtAi.nVisionX = gtAi.nVisionY = -1;   /* the level made again has no vision marked */
+	gtAi.aLastThink.clear();
 	if (++gtAi.nLoads <= 20 || gtAi.nLoads % 100 == 0) {
 		char szLine[128];
 		snprintf(szLine, sizeof(szLine), "level %d made again for Diablo's AI (%d times)", nLevelId, gtAi.nLoads);
@@ -1452,6 +1456,33 @@ static void Think(const IblisMonster *pMonster)
 			if (nPX < 0 || nPY < 0 || nPX >= MAXDUNX || nPY >= MAXDUNY)
 				nPX = nPY = -1;
 		}
+		/* what the player sees, as Diablo marks it each tick (DoVision from his square, his light radius 10, dFlags'
+		 * BFLAG_VISIBLE): what wakes a monster (ProcessMonsters) and what MAI_Zombie and the talking uniques wait for.
+		 * Made again when he has moved; the engine's target is the player, seen by Diablo II's rule (in its range,
+		 * nothing in the way), so it gives his square (2026-12-14: without it no square was ever visible, and the
+		 * zombies never walked) */
+		if (nPX >= 0 && (nPX != gtAi.nVisionX || nPY != gtAi.nVisionY)) {
+			if (gtAi.nVisionX >= 0)
+				DoUnVision(gtAi.nVisionX, gtAi.nVisionY, 10);
+			DoVision(nPX, nPY, 10, FALSE, TRUE);
+			gtAi.nVisionX = nPX;
+			gtAi.nVisionY = nPY;
+		}
+		/* _msquelch falls by one a Diablo tick (50 ms) out of sight: the time since the monster last thought */
+		const unsigned long nNow = GetTickCount();
+		const auto itLast = gtAi.aLastThink.find(i);
+		int nTicks = itLast == gtAi.aLastThink.end() ? 1 : (int)((nNow - itLast->second) / 50);
+		if (nTicks < 1)
+			nTicks = 1;
+		gtAi.aLastThink[i] = nNow;
+		/* Diablo's monster knows where the player is (M_Enemy: his square, seen or not) and hunts him while
+		 * _msquelch lasts; here, with no target from the engine, the square it last saw him on */
+		if (nPX < 0 && m._msquelch != 0) {
+			nPX = m._lastx;
+			nPY = m._lasty;
+			if (nPX < 0 || nPY < 0 || nPX >= MAXDUNX || nPY >= MAXDUNY)
+				nPX = nPY = -1;
+		}
 		p.plractive = nPX >= 0;
 		p.plrlevel = currlevel;
 		p._pHitPoints = p._pMaxHP = nPX >= 0 ? 64 : 0;
@@ -1462,14 +1493,16 @@ static void Think(const IblisMonster *pMonster)
 			dPlayer[nPX][nPY] = 1;
 			m._menemyx = nPX;
 			m._menemyy = nPY;
-			/* in sight: ProcessMonsters wakes it */
+		}
+		/* ProcessMonsters: a monster on a square the player sees wakes, and notes where he is; else it calms */
+		if (pMonster->nTargetId && (dFlags[nX][nY] & BFLAG_VISIBLE)) {
 			m._msquelch = UCHAR_MAX;
 			m._lastx = nPX;
 			m._lasty = nPY;
-		} else if (m._msquelch != 0) {
-			m._msquelch--;
+		} else if (m._msquelch != 0 && m._mAi != MT_DIABLO) {   /* Diablo's own bug kept: _mAi for the type */
+			m._msquelch = m._msquelch > nTicks ? (BYTE)(m._msquelch - nTicks) : 0;
 		}
-		GroupUnity(i);   /* ProcessMonsters' after each finished mode: its pack (Diablo's own leader and packsize) */
+				GroupUnity(i);   /* ProcessMonsters' after each finished mode: its pack (Diablo's own leader and packsize) */
 		if (!(m._mFlags & MFLAG_SEARCH) || !MAI_Path(i))
 			AiProc[m._mAi](i);
 		/* the squares the table marked go back as they were */
@@ -1528,9 +1561,18 @@ static void Think(const IblisMonster *pMonster)
 		if (!gpEngine->AiApproach(1))
 			gpEngine->AiIdle(5);
 		break;
-	default:   // standing (no target), fading, healing, talking
-		gpEngine->AiIdle(5);
+	default:   // standing (no target), fading, healing, talking: thinking again next frame, as Diablo's AI runs each
+		// tick for a standing monster (many of its AIs act on a chance each tick; MAI_Zombie's walk, for one), where
+		// 5 frames between had them start four times less often (2026-12-14)
+		gpEngine->AiIdle(1);
 		break;
+	}
+	/* the mode ends standing, as Diablo's M_StartStand ends each: _mVar1 keeps the mode just done (MAI_SkelSd,
+	 * MAI_Scav and the rest attack straight after a delay: "_mVar1 == MM_DELAY"; without it a skeleton beside the
+	 * player chose a delay four times in five, 2026-12-14), _mVar2 back to 0 */
+	if (m._mmode != MM_STAND) {
+		m._mVar1 = m._mmode;
+		m._mVar2 = 0;
 	}
 	m._mmode = MM_STAND;
 }
