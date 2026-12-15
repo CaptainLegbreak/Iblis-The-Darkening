@@ -73,6 +73,14 @@ DUNGEON_SETS = [
     ("hive", "Hive", "l6", "l6/l6base.pal", [], "%d", 17),
     ("crypt", "Crypt", "l5", "l5/l5base.pal", [], "%d", 21),
 ]
+# Diablo's palettes for a generated level, one picked each time it is loaded (palette.cpp LoadRndLvlPal: L1 to L4
+# one of their four, Hellfire's Hive one of L6Base1 to 4 with its nest art, the Crypt its one L5Base): the place lists
+# them and the engine picks one for each game (Iblis-Engine, a "d1" "palette" list). Only the tiles take the palette:
+# the classes, monsters' and spells' art keep their colours, as they are drawn in Diablo II's (owner, 2026-12-15:
+# "keep the class and spell effects consistent"). The set levels keep the one Diablo loads for them.
+PALETTE_VARIANTS = {"l1": ["l1/l1_%d.pal" % i for i in range(1, 5)], "l2": ["l2/l2_%d.pal" % i for i in range(1, 5)],
+                    "l3": ["l3/l3_%d.pal" % i for i in range(1, 5)], "l4": ["l4/l4_%d.pal" % i for i in range(1, 5)],
+                    "l6": ["l6/l6base%d.pal" % i for i in range(1, 5)]}
 DUNGEON_SQUARES = 112   # Diablo I's MAXDUNX and MAXDUNY: every generated level
 # Diablo's music by tileset (Devilution diablo.cpp LoadGameLevel: music_start(leveltype), Hellfire's crypt TMUSIC_L5 and
 # hive TMUSIC_L6; a set level by its quest's _qlvltype, Lazarus's lair DTYPE_CATHEDRAL), as each place's sound
@@ -366,11 +374,15 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places):
     for n, (row_name, shown, (name, tileset, pal, cycle, param)) in enumerate(names + [LAIR, CHAMBER, POISON, TOMB]):
         if tileset not in done:
             done[tileset] = tileset_dc6(levels, tileset, out)
-        pal_name = "%s.d1pal" % name
-        pal_path = os.path.join(out, "data", "global", "darkening", "levels", pal_name)
-        if not os.path.exists(pal_path):
-            open(pal_path, "wb").write(open(os.path.join(levels, pal), "rb").read(768)
-                                       + bytes(remap_table(os.path.join(levels, pal), d2_pal)))
+        variants = PALETTE_VARIANTS.get(tileset) if not param.startswith("set:") else None
+        pal_names = []
+        for k, one in enumerate(variants or [pal]):
+            pal_name = "%s.d1pal" % name if not variants else "%s_%d.d1pal" % (name, k + 1)
+            pal_path = os.path.join(out, "data", "global", "darkening", "levels", pal_name)
+            if not os.path.exists(pal_path):
+                open(pal_path, "wb").write(open(os.path.join(levels, one), "rb").read(768)
+                                           + bytes(remap_table(os.path.join(levels, one), d2_pal)))
+            pal_names.append("data\\global\\darkening\\levels\\%s" % pal_name)
         row = dict(LEVEL_FIELDS)
         row.update({"Name": row_name, "Id": "", **place_offset(len(level_rows)), "SizeX": tiles,
                     "SizeY": tiles, "SizeX(N)": tiles, "SizeY(N)": tiles, "SizeX(H)": tiles, "SizeY(H)": tiles,
@@ -427,7 +439,7 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places):
                  # Diablo's own map in place of Diablo II's automap (native/src/darkening_native.cpp Automap;
                  # Iblis-Engine 0309)
                  "d1": {"generate": "darkening.dungeon", "param": param, "automap": "darkening.automap",
-                        "palette": "data\\global\\darkening\\levels\\%s" % pal_name, "cycle": cycle,
+                        "palette": pal_names if len(pal_names) > 1 else pal_names[0], "cycle": cycle,
                         "floors": "data\\global\\darkening\\tiles\\%s_floor" % tileset,
                         "pillars": "data\\global\\darkening\\tiles\\%s_upper" % tileset},
                  "exits": exits, "soundEnviron": sound_environ(tileset)}
