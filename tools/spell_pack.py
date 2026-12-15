@@ -302,6 +302,10 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
                 m["InTown"] = "1"
         if extra:
             m.update(extra)
+        # cast in town only where Diablo lets a spell be (spelldata's sTownSpell, d1TownSpell), not wherever Diablo II's
+        # model can be (its buffs' InTown); the Warrior's and Sorcerer's own item skills too (NATIVE_IN_TOWN)
+        if "d1TownSpell" in i:
+            m["InTown"] = "1" if i.get("d1TownSpell") == "true" or name in NATIVE_IN_TOWN else ""
         rune = RUNES.get(name)
         if rune:
             m_missiles = {c: m.get(c, "") for c in SKILL_MISSILES}   # the closure still comes from the model
