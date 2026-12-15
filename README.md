@@ -112,6 +112,10 @@ enter Diablo I's world in 1.0 (they just can't read spellbooks). For 1.0:
   - Death stays Diablo II's: Diablo's single-player death leaves only Load Game, which Diablo II's constant saving
     can't give.
   - The footsteps are Diablo 1.09's Walk1.wav.
+  - The Monk stands where Hellfire draws him (owner, 2026-12-15: "leave him as hellfire does it"). His frames are
+    centred on his square at Hellfire's own widths (112 standing and walking, 130 attacking), as Hellfire and
+    DevilutionX draw them; his art puts his feet 3 to 6 pixels ahead of the centre, toward where he faces, which the
+    other three classes' art doesn't, so he looks a little forward of his square.
   - Hellfire 1.01's Fire Wall bug stays (owner, 2026-12-10): its damage is the caster's level alone, the dice lost to
     a missing parenthesis in AddFirewall, and Ring of Fire's flames with it.
 - **Kept:** the rules that only stop Diablo II's remade levels being farmed without end (a shrine's permanent bonus
