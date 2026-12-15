@@ -62,6 +62,16 @@ def write_cof(path, nf, bounds, speed):
     open(path, "wb").write(out)
 
 
+# Diablo's light radius for each object that gives light, in its squares (devilution objects.cpp: Obj_Light as the
+# player comes near, AddObjLight when the level is made): the brazier 10, the torches 8, the candles, skull fires,
+# storybook and burning crosses 5, the story candle 3. Diablo's light reaches full dark a square past its radius
+# (MakeLightTable), so the light's diameter in Diablo II's sub-tiles (objects.txt LitN) is 4 x (radius + 1), lit in
+# every mode the object shows, as Diablo's is lit whatever the object is doing; past Diablo II's cap of 18 sub-tiles
+# in the Darkening's places (Iblis-Engine 0376)
+LIGHT = {"l1light": 10, "torchl": 8, "torchr": 8, "torchl2": 8, "torchr2": 8, "skfire": 5, "candle2": 5,
+         "bookcandle": 5, "storybook": 5, "bcross": 5, "tbcross": 5, "storycandle": 3}
+
+
 def main(art, out, d2_objects, d2_objtype, rows_head, rows, extra_head, extra, d2_pal, report, deferred, avoid=()):
     """art: the pack's converted art (data/global/darkening/art); d2_objects, d2_objtype: Diablo II's tables' text;
     rows: mod/excel/objects.txt's rows; extra: objects.darkening.txt's (by Name). -> (objects rows with the spawners'
@@ -105,6 +115,10 @@ def main(art, out, d2_objects, d2_objtype, rows_head, rows, extra_head, extra, d
                         # no automap mark: Diablo's automap draws no objects, and the Diablo I levels lie so far out
                         # (subtile 31,000 and more) that a mark's place overflows the automap's 16 bits (an assert)
                         "AutoMap": "0"})
+            r_light = LIGHT.get(row["Name"].split(":", 1)[-1])
+            if r_light is not None:
+                for n in range(3):
+                    row["Lit%d" % n] = str(4 * (r_light + 1))
             for n in range(3):
                 if not row.get("FrameDelta%d" % n) or row["FrameDelta%d" % n] == "0":
                     row["FrameDelta%d" % n] = "256"
