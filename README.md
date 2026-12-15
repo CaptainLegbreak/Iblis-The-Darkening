@@ -90,9 +90,14 @@ enter Diablo I's world in 1.0 (they just can't read spellbooks). For 1.0:
   - The four Diablo classes take Diablo's spells (mana and damage formulas) and Diablo's combat rules (to-hit,
     monster hits, block, the Warrior's double damage, weapon kinds against undead and animals) in Diablo's places.
   - Diablo II's classes keep their own combat in Diablo's places, even though Diablo's monsters don't challenge them.
-  - In the dungeons every class walks only, as in Diablo (for now). In Old Tristram running stays, and a Diablo
-    class's run is its town walk (Iblis-Engine 0308, since 2026-12-10). Since 2026-12-14 the client walks too in the
-    dungeons, never starting a run there (Iblis-Engine 0363).
+  - Every class walks only, as in Diablo: in the dungeons since 2026-12-10, and in Old Tristram since the owner on
+    2026-12-14 ("Characters move too fast in tristram. The characters should always use their town walk animation in
+    town even when running"), where the town walk is always shown. The client walks too, never starting a run there
+    (Iblis-Engine 0363). Hellfire's town jogging (its double speed in town) is left out by that ruling.
+  - Every class walks at Diablo's speed in Diablo's places: one square a step, each step 400 ms whatever its direction,
+    in town and dungeon alike (devilution `PWVel` and the town's velocities, 8 ticks at 20 a second; the places'
+    `walkStep`, Iblis-Engine 0366, 2026-12-14). Diablo II's speed, the same every way, was 1.9 times Diablo's along an
+    axis and 1.33 times on a diagonal.
   - Every class moves in Diablo's eight directions in all of Diablo's places, town included, as Diablo's players step
     from square to square (owner, 2026-12-14: "make the movement 8 directional and force walk in the dungeon areas for
     all classes in d1"; the places' `eightWays`, Iblis-Engine 0363). Diablo II keeps its own free paths, now made of
