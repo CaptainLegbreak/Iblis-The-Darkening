@@ -1,4 +1,4 @@
-# Handoff: Iblis: The Darkening (updated 2026-12-13)
+# Handoff: Iblis: The Darkening (updated 2026-12-15)
 
 For the next session, wherever it runs. Read `CLAUDE.md` (the rules), `README.md` (what the mod is, the 1.0
 rulings) and this file. Earlier handoffs are in this file's git history.
@@ -217,6 +217,17 @@ Owner, 2026-12-13: Diablo's game menu and options aren't needed (Diablo II's sta
 
 The test pass needs the art pack on the container (the PC's Cowork disk was full on 2026-12-13) or a session on the
 PC; `tools/engine_pack.py` now also packs MapOfDoom.dc6 (MapZtown.CEL) and SpellPickerFrames.dc6 (spelicon.cel).
+
+**Test pass, 2026-12-15 (under Wine here, after the owner's "finish the spells ... item light ... scrambled colors"):**
+- Reflect: with a zombie made beside the Warrior and left free to attack (a TEST ONLY engine build, now removed), each
+  blow spends one charge and sends 20 to 29 percent back (logged: 103 of 432, 145 of 661, 192 of 741 in 256ths).
+- Infravision: a zombie standing in the dark in Cathedral 1 is drawn dim without the state and bright red at full light
+  with it. Engine 0380 alone never fired (1.14d keeps the light in the colour's low byte); Iblis-Engine 0382 fixes it.
+- Palettes: Cathedral 1 and Cathedral 4 with the same seed get different palettes (Diablo's l1_3 and l1_1 for that seed).
+- Load time: 1.1 to 1.5 seconds a game, seven games in a row, with Iblis-Engine 0375 (it was 3 to 53 and growing).
+- Not yet seen in a game: Telekinesis on a chest or an item, the braziers' new light, a trap hitting a monster.
+- Found on the way: every run today with the test character made the same Cathedral 1 (seed 1639697300 in the last
+  run's log); whether each new single-player game should get a new seed here is not yet checked.
 
 ## What's next, in order
 
