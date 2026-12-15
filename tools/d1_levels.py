@@ -298,10 +298,19 @@ def main(levels, out, d2_pal, leave_out=()):
     # and every player moves in Diablo's eight directions there, town and dungeons, as Diablo's players step from square to
     # square (owner, 2026-12-14; Iblis-Engine 0363 "eightWays"), each step one square in 400 ms whatever its direction,
     # as Diablo's (devilution PWVel and the town's velocities, 8 ticks at 20 a second; Iblis-Engine 0366 "walkStep")
+    # A town portal from any of Diablo's places leads to Old Tristram, as Diablo's do, and stands on Diablo's first
+    # portal square there, 57,40 (devilution portal.cpp WarpDropX/WarpDropY); a player who dies in one comes back in Old
+    # Tristram (owner, 2026-12-15: "town portals take me to rogue encampment, it should take you to tristram";
+    # Iblis-Engine 0369 "townPortal", "townPortalAt").
+    town = next(place["level"] for place in places if place.get("town"))
     for place in places:
         place["eightWays"] = True
         place["walkOnly"] = True
         place["walkStep"] = 400
+        if place.get("town"):
+            place["townPortalAt"] = [57, 40]
+        else:
+            place["townPortal"] = town
         # Diablo's chance to hit for its four classes (owner, 2026-12-10; Iblis-Engine 0316, native/src/darkening_spells.cpp)
         place["hitRule"] = "darkening.hit"
     return level_rows, preset_rows, places
