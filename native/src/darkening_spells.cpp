@@ -179,6 +179,64 @@ int BloodBoil(const IblisSkillCast *pCast)
 	return nDone;
 }
 
+/* Berserk (Hellfire's AddBerserk): the monster cast at turns on whatever is near, for good, its damage raised by 20 to
+ * 29 percent (plus the spell level, which Diablo II's percent stat can't add). Diablo II's Confuse state makes a
+ * monster attack the units near it, monsters and players; it keeps it until it dies. Differences: Hellfire takes the
+ * nearest monster within 5 squares of the point and passes over uniques, Diablo, the magic-immune and half the
+ * magic-resistant; here the monster cast at, any monster. */
+int Berserk(const IblisSkillCast *pCast)
+{
+	if (pCast->nTargetType != IBLIS_UNIT_MONSTER)
+		return 0;
+	const int nPercent = 20 + gpSpells->SkillRandom(10);
+	const int nDone = gpSpells->SkillState(pCast->nTargetType, pCast->nTargetId, "confused", 25 * 60 * 60 * 24, "damagepercent", nPercent);
+	Note(pCast, "drives the monster berserk, damage percent", nPercent, nDone);
+	return nDone;
+}
+
+/* Reflect (Hellfire's AddReflection): spell level x character level more blows turned (level 0 counts as 2), kept with
+ * the character in item_d1reflect (Iblis-Engine 0379's SkillAddStat); each monster blow on him spends one (ReflectBlow) */
+int Reflect(const IblisSkillCast *pCast)
+{
+	if (pCast->nCasterType != IBLIS_UNIT_PLAYER || gpSpells->nSize < (int)(offsetof(IblisEngine, SkillAddStat) + sizeof(void *))
+	    || !gpSpells->SkillAddStat)
+		return 0;
+	const int nAdd = (pCast->nSkillLevel ? pCast->nSkillLevel : 2) * pCast->nCharLevel;
+	const int nNow = gpSpells->SkillAddStat(pCast->nCasterType, pCast->nCasterId, "item_d1reflect", nAdd);
+	if (nNow > 0xFFFF)
+		gpSpells->SkillAddStat(pCast->nCasterType, pCast->nCasterId, "item_d1reflect", 0xFFFF - nNow);
+	Note(pCast, "reflects more blows, now", nNow, nNow >= 0);
+	return nNow >= 0;
+}
+
+/* Infravision (AddInfra, MI_Infra): 1584 ticks, an eighth more for each spell level, as the "infravision" state, by
+ * which Iblis-Engine 0380 draws dark monsters red at full light. (Diablo adds its items' spell duration too, which no
+ * Diablo item has.) */
+int Infravision(const IblisSkillCast *pCast)
+{
+	int nTicks = 1584;
+	for (int i = pCast->nSkillLevel; i > 0; i--)
+		nTicks += nTicks >> 3;
+	const int nFrames = nTicks * 25 / 20;
+	const int nDone = gpSpells->SkillState(pCast->nCasterType, pCast->nCasterId, "infravision", nFrames, "", 0);
+	Note(pCast, "sees in the dark, frames", nFrames, nDone);
+	return nDone;
+}
+
+/* the Golem (Hellfire's SpawnGolem): life 2 x (320 x spell level + a third of the caster's mana) in 64ths, armour 25,
+ * to-hit 5 x (spell level + 8) + 2 x character level, damage 2 x (spell level + 4) to 2 x (spell level + 8), on the
+ * pet Diablo II's clay golem summoning makes (Iblis-Engine 0379's skill.summon) */
+int GolemStats(IblisSummon *pSummon)
+{
+	const int sl = pSummon->nSkillLevel;
+	pSummon->nLife = (2 * (320 * sl + (pSummon->nMaxMana * 64) / 3)) >> 6;
+	pSummon->nArmorClass = 25;
+	pSummon->nToHit = 5 * (sl + 8) + 2 * pSummon->nCharLevel;
+	pSummon->nMinDamage = 2 * (sl + 4);
+	pSummon->nMaxDamage = 2 * (sl + 8);
+	return 1;
+}
+
 /* ---- missiles (missile.move: every frame, on the server and on each client, from what both share) ---- */
 
 /* Diablo's eight directions in its squares (and so in Diablo II's sub-tiles): S, SW, W, NW, N, NE, E, SE */
@@ -1331,8 +1389,26 @@ static int SpellMissileChance(IblisHitChance *pHit)
 	return 1;
 }
 
+/* A monster's melee blow on a Diablo class with Reflect's charges (Iblis-Engine 0379, nDamagePhase 3; Hellfire's
+ * MonsterAttackPlayer): one spent, 20 to 29 percent of the blow sent back to the monster (which can kill it) and taken
+ * off what he takes */
+static int ReflectBlow(IblisHitChance *pHit)
+{
+	if (!DiabloClass(pHit->szDefenderClass) || gpSpells->nSize < (int)(offsetof(IblisEngine, HitReflect) + sizeof(void *))
+	    || !gpSpells->HitReflect || gpSpells->HitDefenderStat("item_d1reflect") <= 0)
+		return 0;
+	gpSpells->HitDefenderAddStat("item_d1reflect", -1);
+	unsigned int nSeed = pHit->nRollSeed;
+	const int mdam = (int)((long long)pHit->nPhysDamage * (D1Random(nSeed, 10) + 20) / 100);
+	gpSpells->HitReflect(mdam);
+	pHit->nPhysDamage -= mdam;
+	return 1;
+}
+
 static int HitChance(IblisHitChance *pHit)
 {
+	if (pHit->nSize >= (int)(offsetof(IblisHitChance, nRollSeed) + sizeof(unsigned int)) && pHit->bDamage && pHit->nDamagePhase == 3)
+		return ReflectBlow(pHit);
 	if (pHit->nSize >= (int)(offsetof(IblisHitChance, bMagic) + sizeof(int)) && pHit->bSpell)
 		return SpellMissileChance(pHit);
 	if (pHit->nSize >= (int)sizeof(IblisHitChance) && pHit->bRecovery)
@@ -1413,6 +1489,10 @@ void RegisterSpells(const IblisEngine *pEngine)
 		pEngine->Register("skill.damage", (std::string("damage:darkening:Scroll of ") + szSpell).c_str(), (void *)&SpellDamage);
 	}
 	RegisterSpell(pEngine, "darkening:Healing", (void *)&Healing);
+	RegisterSpell(pEngine, "darkening:Berserk", (void *)&Berserk);
+	RegisterSpell(pEngine, "darkening:Reflect", (void *)&Reflect);
+	RegisterSpell(pEngine, "darkening:Infravision", (void *)&Infravision);
+	pEngine->Register("skill.summon", "summon:darkening:Golem", (void *)&GolemStats);
 	RegisterSpell(pEngine, "darkening:Mana", (void *)&ManaSpell);
 	RegisterSpell(pEngine, "darkening:the Magi", (void *)&Magi);
 	RegisterSpell(pEngine, "darkening:Town Portal", (void *)&TownPortal);

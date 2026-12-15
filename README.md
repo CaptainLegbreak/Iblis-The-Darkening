@@ -112,6 +112,23 @@ enter Diablo I's world in 1.0 (they just can't read spellbooks). For 1.0:
   - Death stays Diablo II's: Diablo's single-player death leaves only Load Game, which Diablo II's constant saving
     can't give.
   - The footsteps are Diablo 1.09's Walk1.wav.
+  - Each dungeon level takes one of Diablo's palettes for its tileset each game (L1 to L4 one of four, the Hive one of
+    four, the Crypt its one), as Diablo's LoadRndLvlPal picks one on loading a level; only the tiles take it, the
+    classes', monsters' and spells' colours stay as they are (owner, 2026-12-15: "color pallets, but keep the class and
+    spell effects consistent"; Iblis-Engine, a "d1" "palette" list). The set levels keep the one Diablo loads.
+  - Diablo's missing spells are in (owner, 2026-12-15: "let's finish the spells"): Telekinesis (Diablo II's own: no
+    damage, pushes a monster back as Hellfire's does, opens or uses an object and pulls an item from afar), Golem
+    (Diablo II's clay golem's summoning with Diablo's golem and its numbers, Iblis-Engine 0379), Berserk (Diablo II's
+    Confuse kept until the monster dies, its damage 20 to 29 percent up), Reflect (charges kept with the character,
+    20 to 29 percent of each monster blow sent back, 0379) and Infravision (dark monsters drawn red at full light,
+    0380). Resurrect stays out: Diablo II's death rules (above) leave no fallen player to raise.
+  - Traps roll to hit and strike monsters in the way, as Diablo's (Iblis-Engine 0378); they still aim at the player
+    who set them off (Diablo: at a player beside what the trap watches, else at that object). Monsters' spells roll
+    to hit a Diablo class too.
+  - A weapon's enhanced damage multiplies its roll, as Diablo's does (Iblis-Engine 0377).
+  - Braziers, torches and candles light as far as Diablo's (the brazier 10 squares), and items' light radius counts
+    in Diablo's squares (Iblis-Engine 0376).
+  - Ogden welcomes a character at each talk until he has first gone down (Diablo's TEXT_INTRO).
   - The Monk stands where Hellfire draws him (owner, 2026-12-15: "leave him as hellfire does it"). His frames are
     centred on his square at Hellfire's own widths (112 standing and walking, 130 attacking), as Hellfire and
     DevilutionX draw them; his art puts his feet 3 to 6 pixels ahead of the centre, toward where he faces, which the
