@@ -425,7 +425,8 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
   - attribute caps not enforced (Diablo's caps kept as `d1Max`).
 - **Death:** Diablo II's (corpse, gold and, from Nightmare, experience lost). In Diablo's single player a death
   leaves the game menu with Load Game and New Game only (`gamemenu.cpp`, `deathflag`). Not decided.
-- **The light radius:** the player's is Diablo's 10 squares in the dungeons (owner, 2026-12-13: Diablo II's 13 sub-tiles left them far too dark; the manifest's `playerLight`, Iblis-Engine 0336); the town keeps its day. Not yet: Diablo's items' light radius (+/- 10% a step), which have no stat yet.
+- **The light radius:** the player's is Diablo's radius 10 in the dungeons (owner, 2026-12-13: Diablo II's 13 sub-tiles left them far too dark; the manifest's `playerLight`, Iblis-Engine 0336), set to 11 squares since 2026-12-14 as Diablo's light reaches full dark at the radius plus one (MakeLightTable's LightLvls); the town keeps its day.
+- **Overlapping lights:** each square keeps the brightest, as Diablo's DoLighting (the manifest's `brightestLight`, Iblis-Engine 0368; owner, 2026-12-14: "the colors are much brighter in our version"). Before, Diablo II added them up to full, and near braziers a room was lit full well past the player's light. Still different: a brazier's light reaches 4.5 squares here, where Diablo's (Obj_Light, radius 10) reaches 11; and each level keeps its tileset's first palette (L1_1 and so on) where Diablo picks one of four at random (LoadRndLvlPal), which changes the tint, not the brightness. Not yet: Diablo's items' light radius (+/- 10% a step), which have no stat yet.
 - **Diablo's light** at his body when he dies: not added.
 
 ### 3.5 Interface
