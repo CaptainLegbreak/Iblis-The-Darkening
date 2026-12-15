@@ -457,6 +457,12 @@ ITEM_STATS = [
     # damage, so it shows no line of its own
     {"Stat": "item_d1doppelganger", "ID": "366", "Send Bits": "8", "1.09-Save Bits": "7", "1.09-Save Add": "0",
      "Save Bits": "7", "Save Add": "0", "*eol": "0"},
+    # item_d1decay (Hellfire's IPL_DECAY; Iblis-Engine 0362's HitAttackerWeaponDecay): after each blow the weapon loses
+    # the value (5) from its enhanced damage, and crumbles at -100 %. Diablo's line is "decaying +N% damage"; Diablo II
+    # shows the enhanced damage on its own line, so this one says "decaying damage"
+    {"Stat": "item_d1decay", "ID": "367", "Send Bits": "8", "1.09-Save Bits": "7", "1.09-Save Add": "0",
+     "Save Bits": "7", "Save Add": "0", "descpriority": "19", "descfunc": "3", "descval": "0",
+     "descstrpos": "darkening_decay", "descstrneg": "darkening_decay", "*eol": "0"},
 ]
 PROPERTIES = [
     {"code": "darkening:spell-levels", "*done": "1", "func1": "1", "stat1": "item_classlessskills", "*eol": "0"},
@@ -466,10 +472,11 @@ PROPERTIES = [
     {"code": "darkening:devastation", "*done": "1", "func1": "1", "stat1": "item_d1devastation", "*eol": "0"},
     {"code": "darkening:peril", "*done": "1", "func1": "1", "stat1": "item_d1peril", "*eol": "0"},
     {"code": "darkening:doppelganger", "*done": "1", "func1": "1", "stat1": "item_d1doppelganger", "*eol": "0"},
+    {"code": "darkening:decay", "*done": "1", "func1": "1", "stat1": "item_d1decay", "*eol": "0"},
 ]
 # Diablo's words for them (Hellfire's item text: "spells are increased N levels", "absorbs half of trap damage")
 STAT_STRINGS = {"darkening_jesters": "Random 0 - 500% damage", "darkening_devastation": "occasional triple damage",
-                "darkening_peril": "2x dmg to monst, 1x to you",
+                "darkening_peril": "2x dmg to monst, 1x to you", "darkening_decay": "decaying damage",
                 "darkening_spelllevels": "to Spell Levels", "darkening_spelllevelsdown": "-%d to Spell Levels", "darkening_halftrap": "Absorbs Half of Trap Damage"}
 
 # Diablo II's tables whose keys the Darkening's rows must not reuse, and their key column

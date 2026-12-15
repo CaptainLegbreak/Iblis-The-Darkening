@@ -1153,7 +1153,7 @@ int DarkeningMonsterKind(const char *szClass);   /* darkening_native.cpp */
  * PlrHitMonst: Diablo II's +50 % for a blunt weapon on undead is dropped (phase 0); then (phase 1) the Warrior hits
  * twice as hard one time in a hundred for each of his levels, and a sword (or dagger) does half on undead and half again
  * on animals, a mace (or club, hammer) the other way round, the mace taking precedence when both are held; then
- * Hellfire's "of devastation", Doppelganger's, Jester's and "of peril". */
+ * Hellfire's "of devastation", Doppelganger's, Jester's, "of peril" and "of decay". */
 static int BlowDamage(IblisHitChance *pHit)
 {
 	const int nClass = DiabloClass(pHit->szAttackerClass);
@@ -1250,6 +1250,11 @@ static int BlowDamage(IblisHitChance *pHit)
 	}
 	if (bStats && gpSpells->HitAttackerStat("item_d1peril") > 0)   /* "of peril": double to the monster */
 		dam <<= 1;
+	/* "of decay" (WeaponDur, after a landed blow): each weapon in hand with it loses 5 from its enhanced damage, and
+	 * crumbles at -100 % (Iblis-Engine 0362, once the hit is done) */
+	if (bStats && gpSpells->nSize >= (int)(offsetof(IblisEngine, HitAttackerWeaponDecay) + sizeof(void *))
+	    && gpSpells->HitAttackerWeaponDecay && gpSpells->HitAttackerStat("item_d1decay") > 0)
+		gpSpells->HitAttackerWeaponDecay("item_d1decay", -100);
 	pHit->nPhysDamage = dam;
 	return 1;
 }
