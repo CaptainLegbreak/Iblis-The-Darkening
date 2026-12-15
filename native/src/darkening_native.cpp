@@ -3646,6 +3646,8 @@ struct AutomapDraw {
 	const IblisAutomap *pMap;
 	AutomapLevel *pAm;
 	int nLine64, nLine32, nLine16, nLine8, nLine4;
+	const WORD *pGrid;   /* Old Tristram: its automap tile ids, [x * DMAXY + y] (DevilutionX's town map); null in a dungeon */
+	int nOrigin;         /* the square of the map's first tile: 16 in a dungeon (Diablo's), 8 in the town (DevilutionX's) */
 };
 
 static WORD AmType(const AutomapDraw &d, int x, int y, BOOL view)
@@ -3659,9 +3661,12 @@ static WORD AmType(const AutomapDraw &d, int x, int y, BOOL view)
 		return 0;
 	if (!d.pAm->aView[x][y] && view)
 		return 0;
-	if (x >= d.pMap->nMegaWidth || y >= d.pMap->nMegaHeight)
+	if (d.pGrid)
+		rv = d.pGrid[x * DMAXY + y] < 512 ? d.pAm->aType[d.pGrid[x * DMAXY + y]] : 0;
+	else if (x >= d.pMap->nMegaWidth || y >= d.pMap->nMegaHeight)
 		return 0;
-	rv = d.pAm->aType[d.pMap->pMegatiles[x * d.pMap->nMegaHeight + y]];
+	else
+		rv = d.pAm->aType[d.pMap->pMegatiles[x * d.pMap->nMegaHeight + y]];
 	if (rv == 7) {
 		flags = AmType(d, x - 1, y, FALSE) >> 8;
 		if (flags & MAPFLAG_HORZARCH) {
@@ -3676,7 +3681,7 @@ static WORD AmType(const AutomapDraw &d, int x, int y, BOOL view)
 static void AmSetView(const AutomapDraw &d, int x, int y)
 {
 	BYTE (*view)[DMAXY] = d.pAm->aView;
-	const int xx = (x - 16) >> 1, yy = (y - 16) >> 1;
+	const int xx = (x - d.nOrigin) >> 1, yy = (y - d.nOrigin) >> 1;
 	if (xx < 0 || xx >= DMAXX || yy < 0 || yy >= DMAXY)
 		return;
 	view[xx][yy] = TRUE;
@@ -3751,6 +3756,86 @@ static void AmVision(const AutomapDraw &d, int nXPos, int nYPos, int nRadius)
 	}
 }
 
+/* Old Tristram's map shapes past Diablo's own (DevilutionX automap.cpp: DrawBridge, DrawRiver..., DrawCaveLeftCorner,
+ * DrawCaveRightCorner and CaveBottomCorner's dot), at Diablo's scale: a quarter tile across is AmLine8, down AmLine4.
+ * The river and the bridge are DevilutionX's item colour, Diablo's PAL8_BLUE + 1. */
+#define AM_COLOR_ITEM (PAL8_BLUE + 1)
+#define AMT_BRIDGE 13
+#define AMT_RIVER 14
+#define AMT_RIVER_CORNER_EAST 15
+#define AMT_RIVER_CORNER_NORTH 16
+#define AMT_RIVER_CORNER_SOUTH 17
+#define AMT_RIVER_CORNER_WEST 18
+#define AMT_RIVER_FORK_IN 19
+#define AMT_RIVER_FORK_OUT 20
+#define AMT_RIVER_LEFT_IN 21
+#define AMT_RIVER_LEFT_OUT 22
+#define AMT_RIVER_RIGHT_IN 23
+#define AMT_RIVER_RIGHT_OUT 24
+#define AMT_CAVE_LEFT_CORNER 27
+#define AMT_CAVE_RIGHT_CORNER 28
+#define AMT_CAVE_BOTTOM_CORNER 29
+static void AmTownShape(const AutomapDraw &d, int sx, int sy, int nType)
+{
+	const IblisAutomap *m = d.pMap;
+	/* DevilutionX's AmOffset steps: width in eighths of a tile (1 a quarter, 2 a half, 3 three quarters, 4 a whole),
+	 * height the same */
+	const auto P = [&](int w, int h, int col) { m->SetPixel(sx + w * d.nLine8, sy + h * d.nLine4, col); };
+	const int c = AM_COLOR_ITEM;
+	switch (nType) {
+	case AMT_BRIDGE:
+		P(0, 0, c); P(1, -1, c); P(1, 1, c); P(2, 0, c); P(2, 2, c); P(3, 1, c);
+		break;
+	case AMT_RIVER: case AMT_RIVER_RIGHT_IN:
+		P(-2, 2, c); P(-1, 1, c); P(-1, 3, c); P(0, 0, c); P(0, 2, c); P(0, 4, c);
+		if (nType == AMT_RIVER) P(1, -1, c);
+		P(1, 1, c); P(1, 3, c); P(2, 0, c); P(2, 2, c); P(3, 1, c);
+		break;
+	case AMT_RIVER_CORNER_SOUTH:
+		P(0, 4, c);
+		break;
+	case AMT_RIVER_CORNER_NORTH:
+		P(-1, -1, c); P(0, -2, c); P(1, -1, c);
+		break;
+	case AMT_RIVER_CORNER_WEST:
+		P(-3, 1, c); P(-2, 0, c);
+		break;
+	case AMT_RIVER_CORNER_EAST:
+		P(2, 0, c); P(2, 2, c); P(3, 1, c);
+		break;
+	case AMT_RIVER_LEFT_OUT:
+		P(-3, 1, c); P(-2, 0, c); P(-2, 2, c); P(-1, 1, c); P(-1, 3, c); P(0, 0, c); P(0, 2, c);
+		P(1, -1, c); P(1, 1, c); P(1, 3, c); P(2, 0, c); P(2, 2, c); P(3, 1, c);
+		break;
+	case AMT_RIVER_LEFT_IN:
+		P(-2, 0, c); P(-2, 2, c); P(-1, -1, c); P(-1, 1, c); P(-1, 3, c); P(0, -2, c); P(0, 0, c); P(0, 2, c); P(0, 4, c);
+		P(1, -1, c); P(1, 1, c); P(1, 3, c);
+		break;
+	case AMT_RIVER_RIGHT_OUT:
+		P(-1, 1, c); P(-1, 3, c); P(0, 0, c); P(0, 2, c); P(0, 4, c); P(1, -1, c); P(1, 1, c); P(1, 3, c);
+		P(2, 0, c); P(2, 2, c); P(3, 1, c);
+		break;
+	case AMT_RIVER_FORK_IN:
+		P(-2, 0, c); P(-2, 2, c); P(-1, -1, c); P(-1, 1, c); P(-1, 4, c); P(0, -2, c); P(0, 0, c); P(0, 2, c); P(0, 4, c);
+		P(1, -1, c); P(1, 1, c); P(1, 3, c); P(2, 0, c); P(2, 2, c); P(3, 1, c);
+		break;
+	case AMT_RIVER_FORK_OUT:
+		P(-3, 1, c); P(-2, 0, c); P(-2, 2, c); P(-1, 3, c); P(0, 4, c); P(1, 3, c);
+		break;
+	case AMT_CAVE_LEFT_CORNER:   /* DrawMapLineSE and NE from (-3/4, -1/4) and (-3/4, +1/4), half a tile long */
+		m->DrawLine(sx - 3 * d.nLine8, sy - d.nLine4, sx - 2 * d.nLine8, sy, AM_COLOR_DIM);
+		m->DrawLine(sx - 3 * d.nLine8, sy + d.nLine4, sx - 2 * d.nLine8, sy, AM_COLOR_DIM);
+		break;
+	case AMT_CAVE_RIGHT_CORNER:  /* from (+1/2, 0), SE and NE, half a tile long */
+		m->DrawLine(sx + 2 * d.nLine8, sy, sx + 3 * d.nLine8, sy + d.nLine4, AM_COLOR_DIM);
+		m->DrawLine(sx + 2 * d.nLine8, sy, sx + 3 * d.nLine8, sy - d.nLine4, AM_COLOR_DIM);
+		break;
+	case AMT_CAVE_BOTTOM_CORNER:
+		m->SetPixel(sx, sy + 4 * d.nLine4, AM_COLOR_DIM);
+		break;
+	}
+}
+
 static void AmTile(const AutomapDraw &d, int sx, int sy, WORD automap_type)
 {
 	const IblisAutomap *m = d.pMap;
@@ -3783,6 +3868,11 @@ static void AmTile(const AutomapDraw &d, int sx, int sy, WORD automap_type)
 		DrawLine(sx - AmLine16, sy - AmLine8, sx + AmLine16, sy + AmLine8, AM_COLOR_BRIGHT);
 		DrawLine(sx - AmLine16 - AmLine8, sy - AmLine4, sx + AmLine8, sy + AmLine8 + AmLine4, AM_COLOR_BRIGHT);
 		DrawLine(sx - AmLine32, sy, sx, sy + AmLine16, AM_COLOR_BRIGHT);
+	}
+	/* the town's shapes past Diablo's 1 to 12 (DevilutionX's AutomapTile::Types): its river, bridge and corners */
+	if (d.pGrid && (automap_type & 0xFF) >= 13) {
+		AmTownShape(d, sx, sy, automap_type & 0xFF);
+		return;
 	}
 	switch (automap_type & MAPFLAG_TYPE) {
 	case 1:
@@ -3894,12 +3984,78 @@ static void AmPlayer(const AutomapDraw &d, int x, int y)
 	}
 }
 
+#include "town_automap.h"
+/* Old Tristram's map (owner, 2026-12-15: "the auto map in Tristram needs to be d1 auto map"). Diablo's single player
+ * shows none in town; this is DevilutionX's (town.cpp DrlgTPass3's automap.dun, InitAutomap's town tile types),
+ * drawn with Diablo's shapes as the dungeons' and learned as the player sees, as there. The warps still closed, the
+ * Hive and the Crypt change it as DevilutionX's DrlgTPass3, TownCloseHive, TownOpenHive and TownOpenGrave do; each is
+ * known open by a square of its open look (tools/convert_levels.py's square_sets, as the town is installed). */
+static void AutomapTown(const IblisAutomap *pMap)
+{
+	if (pMap->nWidth < 112 || pMap->nHeight < 112)
+		return;
+	const unsigned long long nKey = (unsigned long long)(unsigned)pMap->nLevelId << 32;   /* the same town every game */
+	auto it = AutomapLevels().find(nKey);
+	if (it == AutomapLevels().end()) {
+		AutomapLevel tAm = {};
+		for (size_t i = 1; i <= sizeof(kTownAutomapAmp) / sizeof(kTownAutomapAmp[0]) && i < 512; i++)
+			tAm.aType[i] = kTownAutomapAmp[i - 1];
+		tAm.aType[5] = AMT_CAVE_BOTTOM_CORNER;   /* InitAutomap's DTYPE_TOWN: tileTypes[4], [12], [13] */
+		tAm.aType[13] = AMT_CAVE_RIGHT_CORNER;
+		tAm.aType[14] = AMT_CAVE_LEFT_CORNER;
+		it = AutomapLevels().emplace(nKey, tAm).first;
+	}
+	WORD aGrid[DMAXX * DMAXY];
+	for (int x = 0; x < DMAXX; x++)
+		for (int y = 0; y < DMAXY; y++)
+			aGrid[x * DMAXY + y] = kTownAutomapDun[y * 40 + x];
+	const auto G = [&](int x, int y) -> WORD & { return aGrid[x * DMAXY + y]; };
+	const auto Pillar = [&](int x, int y) { return pMap->pPillars[x + pMap->nWidth * y]; };
+	if (Pillar(48, 20) != 1174) { G(20, 7) = 10; G(20, 6) = 8; }           /* the Catacombs' warp closed */
+	if (Pillar(16, 68) != 1209) G(4, 30) = 8;                               /* the Caves' */
+	if (Pillar(36, 78) != 1236) { G(15, 35) = 7; G(16, 35) = 7; G(17, 35) = 7; }   /* Hell's */
+	if (Pillar(79, 60) == 1162)                                             /* the Hive open, or closed */
+		G(36, 27) = 47;
+	else {
+		G(35, 27) = 18;
+		G(36, 27) = 63;
+	}
+	if (Pillar(36, 21) == 1330) { G(14, 8) = 47; G(14, 7) = 47; }          /* the Crypt open */
+	AutomapDraw d = { pMap, &it->second, 32, 16, 8, 4, 2, aGrid, 8 };
+	const int nPX = pMap->nX256 >> 8, nPY = pMap->nY256 >> 8;
+	if (!pMap->bDraw) {
+		AmVision(d, nPX, nPY, 10);
+		return;
+	}
+	/* DevilutionX's DrawAutomap in town: the map's first tile at the town's square 8, 8 (a dungeon's at 16, 16) */
+	const int cx = (pMap->nLeft + pMap->nRight) / 2, cy = (pMap->nTop + pMap->nBottom) / 2;
+	const int nTX256 = (pMap->nX256 - 8 * 256 - 256) / 2, nTY256 = (pMap->nY256 - 8 * 256 - 256) / 2;
+	for (int mx = 0; mx < DMAXX; mx++) {
+		for (int my = 0; my < DMAXY; my++) {
+			const WORD maptype = AmType(d, mx, my, TRUE);
+			if (!maptype)
+				continue;
+			const int dx256 = mx * 256 - nTX256, dy256 = my * 256 - nTY256;
+			const int sx = cx + (dx256 - dy256) * d.nLine32 / 256, sy = cy + (dx256 + dy256) * d.nLine16 / 256;
+			if (sx < pMap->nLeft - 64 || sx > pMap->nRight + 64 || sy < pMap->nTop - 64 || sy > pMap->nBottom + 64)
+				continue;
+			AmTile(d, sx, sy, maptype);
+		}
+	}
+	AmPlayer(d, cx, cy);
+}
+
 static void Automap(const IblisAutomap *pMap)
 {
-	if (pMap->nSize < (int)sizeof(IblisAutomap) || !pMap->pMegatiles || pMap->nMegaWidth <= 0 || !pMap->pPillars || !pMap->pSol
-	    || !pMap->szParam)
+	if (pMap->nSize < (int)sizeof(IblisAutomap) || !pMap->pPillars || !pMap->pSol || !pMap->szParam)
+		return;
+	if (*pMap->szParam && (!pMap->pMegatiles || pMap->nMegaWidth <= 0))
 		return;
 	const char *szParam = pMap->szParam;
+	if (!*szParam) {   /* Old Tristram, the one map place with an automap (tools/d1_levels.py) */
+		AutomapTown(pMap);
+		return;
+	}
 	if (strncmp(szParam, "diablo:", 7) == 0)
 		szParam += 7;
 	const int nLevel = ParamLevel(szParam);
@@ -3927,7 +4083,7 @@ static void Automap(const IblisAutomap *pMap)
 		if (Reveal().aLevels.erase(pMap->nLevelId))
 			memset(it->second.aView, 1, sizeof(it->second.aView));
 	}
-	AutomapDraw d = { pMap, &it->second, 32, 16, 8, 4, 2 };   /* AutoMapScale 50 */
+	AutomapDraw d = { pMap, &it->second, 32, 16, 8, 4, 2, NULL, 16 };   /* AutoMapScale 50 */
 	/* the player's square (Diablo's dungeon squares, as the engine's) */
 	const int nPX = pMap->nX256 >> 8, nPY = pMap->nY256 >> 8;
 	if (!pMap->bDraw) {   /* his sight: ProcessVisionList's DoVision for him, radius _pLightRad 10 */

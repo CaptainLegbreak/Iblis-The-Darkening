@@ -288,6 +288,10 @@ def main(levels, out, d2_pal, leave_out=()):
                               "pillars": "data\\global\\darkening\\tiles\\%s_upper" % tileset}}
         if tileset in MUSIC:
             place["soundEnviron"] = sound_environ(tileset)
+        if town:
+            # Old Tristram's map: DevilutionX's town map in Diablo's shapes (owner, 2026-12-15: "the auto map in Tristram
+            # needs to be d1 auto map"; native/src/darkening_native.cpp AutomapTown)
+            place["d1"]["automap"] = "darkening.automap"
         # the squares a quest swaps in (Iblis-Engine 0147): the town's warps, Hive and Crypt open (tools/convert_levels.py)
         if level.get("square_sets"):
             place["squareSets"] = level["square_sets"]
