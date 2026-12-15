@@ -352,8 +352,9 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
   the ones with charges of a packed spell (Gleamsong, Thundercall, the Protector, Naj's Puzzler, Mindcry), named in
   uniqueitems.txt by the skill, which Diablo II's linker resolves. The Empyrean Band is in since 2026-12-10 (half
   missile damage, below). In since 2026-12-14 with Jester's and "of devastation" (below): the restored cut items The
-  Jester's Rod, Devastator, Ruinbringer, Starfall and Calamity. Still waiting with "of decay": Grave Cudgel, Bonerot,
-  Spinecutter, Marrowmaul and the Withered Staff; Star of Purity waits on armour against demons and undead.
+  Jester's Rod, Devastator, Ruinbringer, Starfall and Calamity, and with "of decay" Grave Cudgel, Bonerot, Spinecutter
+  and Marrowmaul. The Withered Staff waits on its Golem charges (the spell isn't packed); Star of Purity waits on
+  armour against demons and undead.
 - **Affixes:** all of Diablo's are in the pack since 2026-12-10. Angel's and Arch-Angel's give the Darkening's
   `item_classlessskills` (Iblis-Engine 0321): one or two levels more to every Diablo spell, which no class owns.
   "Of thieves" (and the Empyrean Band) give `item_halfmissiledamage` (0321): half of every missile's damage, as
@@ -368,8 +369,15 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
   its base damage (the weapon's roll with the items' percent and flat damage, before the class's bonus), less his damage
   reduced (Diablo's `_pIGetHit`), down to 1 life, through Iblis-Engine 0360. Doppelganger's is in since 2026-12-14
   (`item_d1doppelganger`): at 10 % a blow on a plain monster (not a unique, not Diablo) makes a copy of it beside it
-  (Iblis-Engine 0361; Diablo puts it on the first free square of the eight, Diablo II on the nearest free place). One
-  more has a row but no power yet ("of decay").
+  (Iblis-Engine 0361; Diablo puts it on the first free square of the eight, Diablo II on the nearest free place).
+  "Of decay" is in since 2026-12-14 (`item_d1decay`): after each blow the weapon in hand loses 5 from its enhanced
+  damage, kept in the save, and crumbles at -100 % (Iblis-Engine 0362, Hellfire's `WeaponDur`). Every one of Diablo's
+  affixes has its power now.
+  - Seen while checking decay (2026-12-14), not fixed: a Diablo class's blow takes a weapon's enhanced damage as flat
+    damage. Diablo II folds a weapon's own percent into the weapon's damage, so `BlowDamage` phase 2 gets it in
+    `nDamageMin`/`nDamageMax` (the middle of what they add) with `nDamagePercent` 0, where Diablo multiplies the
+    weapon's roll by it (`dam += dam * _pIBonusDam / 100`). The average is close (Grave Cudgel: 5-29 +150 % is
+    5-29 + 25 against Diablo's 12-72 spread), the spread is not.
 - **Diablo II extras on Diablo's bases** (seen 2026-12-09):
   - every staff got a Diablo II staff skill (gone 2026-12-11 for the drop's and the stores' items, Iblis-Engine 0326);
   - staves and maces get +50 % against undead (for Diablo II's classes; the Diablo classes get Diablo's weapon kinds

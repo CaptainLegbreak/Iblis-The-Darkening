@@ -124,9 +124,6 @@
   "levels.Act": [
    "darkening:act"
   ],
-  "magicsuffix.mod2code": [
-   "darkening:decay"
-  ],
   "missiles.pCltDoFunc": [
    "darkening:Acid",
    "darkening:AcidPuddle",
@@ -721,8 +718,7 @@
   ],
   "uniqueitems.prop2": [
    "darkening:ac-vs-demons",
-   "darkening:ac-vs-undead",
-   "darkening:decay"
+   "darkening:ac-vs-undead"
   ],
   "uniqueitems.prop3": [
    "darkening:ac-vs-undead",
