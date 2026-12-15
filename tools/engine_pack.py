@@ -856,7 +856,8 @@ def main():
         if a.layer == "base":
             c["skillPoints"] = False   # 1.0: spells come from books (Iblis-Engine docs/MODDING.md, "Classes")
             c["belt"] = 1   # Diablo has no belts: its eight slots always there (belts.txt row 1, the sash's 8; Iblis-Engine 0081)
-            c["townWalk"] = True   # Diablo has no run: in Old Tristram the players walk, with their town walk (Iblis-Engine 0308)
+            # in Old Tristram a run is Hellfire's town jog, drawn with the town walk (Iblis-Engine 0308, 0371)
+            c["townWalk"] = True
             # a weapon only in the weapon hand, a shield only in the off hand: Diablo's classes can't dual wield (owner,
             # 2026-12-15: "d1 shields can be equipped on main hand when it should only be on offhand, and weapons should
             # not be equippable on offhand"; Iblis-Engine 0370)

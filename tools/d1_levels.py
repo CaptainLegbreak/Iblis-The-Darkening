@@ -302,12 +302,16 @@ def main(levels, out, d2_pal, leave_out=()):
     # portal square there, 57,40 (devilution portal.cpp WarpDropX/WarpDropY); a player who dies in one comes back in Old
     # Tristram (owner, 2026-12-15: "town portals take me to rogue encampment, it should take you to tristram";
     # Iblis-Engine 0369 "townPortal", "townPortalAt").
+    # Running is allowed in Old Tristram again (owner, 2026-12-15: "Let's allow running in tristram also"), as
+    # Hellfire's town jog: a square each 200 ms, twice the walk (devilution's jogging_opt), drawn with the town walk
+    # (Iblis-Engine 0371 "runStep"); the dungeons stay walk only.
     town = next(place["level"] for place in places if place.get("town"))
     for place in places:
         place["eightWays"] = True
-        place["walkOnly"] = True
+        place["walkOnly"] = not place.get("town")
         place["walkStep"] = 400
         if place.get("town"):
+            place["runStep"] = 200
             place["townPortalAt"] = [57, 40]
         else:
             place["townPortal"] = town
