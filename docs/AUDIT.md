@@ -469,7 +469,9 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
    `walkOnly`); the client walks too since 2026-12-14 (0363). Eight directions in all of Diablo's places, for every
    class: done 2026-12-14 (Iblis-Engine 0363, the places' `eightWays`; README). Walk only in Old Tristram too, and
    Diablo's walking speed everywhere (a square each 400 ms whatever the direction): done 2026-12-14 (Iblis-Engine 0366,
-   the places' `walkStep`; owner: "Characters move too fast in tristram"; README).
+   the places' `walkStep`; owner: "Characters move too fast in tristram"; README). Running allowed in Old Tristram
+   again on 2026-12-15 as Hellfire's town jog, drawn with the town walk (owner: "Let's allow running in tristram also";
+   Iblis-Engine 0371, Old Tristram's `runStep` 200; README).
 4. Death (3.4): Diablo II's.
 5. The footsteps (2.5): Diablo's Walk1.wav.
 
