@@ -102,6 +102,9 @@ enter Diablo I's world in 1.0 (they just can't read spellbooks). For 1.0:
     from square to square (owner, 2026-12-14: "make the movement 8 directional and force walk in the dungeon areas for
     all classes in d1"; the places' `eightWays`, Iblis-Engine 0363). Diablo II keeps its own free paths, now made of
     straight and diagonal legs only.
+  - The four classes keep each hand to its kind: a weapon only in the weapon hand, a shield only in the off hand, as
+    they can't dual wield (owner, 2026-12-15: "d1 shields can be equipped on main hand when it should only be on
+    offhand, and weapons should not be equippable on offhand"; Iblis-Engine 0370 "fixedHands").
   - A town portal from any of Diablo's places leads to Old Tristram and stands on Diablo's portal square by the well
     (57,40), and a player who dies in one of them comes back in Old Tristram (owner, 2026-12-15: "town portals take me
     to rogue encampment, it should take you to tristram"; Iblis-Engine 0369).
