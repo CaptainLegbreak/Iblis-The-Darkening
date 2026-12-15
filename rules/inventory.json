@@ -1,5 +1,7 @@
 {
   "about": "The classic (Diablo I) inventory (owner, 2026-12-01): an options toggle, per character, that shows Diablo I's inventory panel; on everywhere by default for the Darkening classes, and in Old Tristram and its dungeons for every other class. Diablo I's panel lacks slots Diablo II has (gloves, belt, boots) and its hands hold 2 x 3 where Diablo II's hold 2 x 4, so its slots are rearranged inside Diablo I's own panel (same size, same stone), with the new frames cut from Diablo I's. Read by tools/classic_inventory.py. Positions are in panel pixels (the panel's left edge at x panel_x on a 640 x 480 screen); slot cells are 28 pixels, as Diablo I's.",
+  "layout": "diablo",
+  "layout_about": "Version 1.0 (owner, 2026-12-15: \"I want to use the default diablo 1 hud that doesn't have boots and gloves for this 1.0 version\"): 'diablo' shows Diablo's own panel unchanged, every slot where Diablo has it (hands 2 x 3), and no gloves, belt or boots slots; the screen-left hand is the weapon hand (Diablo II's rArm, body location 4), as Diablo's INVLOC_HAND_LEFT is drawn on the left and holds the Warrior's sword. 'extended' is the earlier rearranged panel below (classic_slots), kept for a later version.",
   "panels": [
     "inv",
     "inv_rog",
