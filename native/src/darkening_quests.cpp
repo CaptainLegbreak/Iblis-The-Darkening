@@ -587,7 +587,7 @@ void ShowStore(int nStore, int nSelected)
 }
 
 /* S_StartTalk */
-void ShowTalk(Talk &t, const QuestState &tState)
+void ShowTalk(Talk &t, const QuestState &tState, int nSelected = -1)
 {
 	const Store &st = kStores[t.nStore];
 	for (int &n : t.aQuestRow)
@@ -617,7 +617,7 @@ void ShowTalk(Talk &t, const QuestState &tState)
 		t.aQuestRow[sn] = aTexts[i];
 	}
 	gpEngine->QuestMenuLine(22, "darkening:ui:stores.S_StartTalk.6", 0, C | S, -1);
-	gpEngine->QuestMenuShow(MENU_GOSSIP + t.nStore, 0, -1);
+	gpEngine->QuestMenuShow(MENU_GOSSIP + t.nStore, 0, nSelected);
 }
 
 /* Hellfire's S_StartHealer: Pepin heals the player as his menu opens (IS_CAST8 when he was hurt); the life is the
@@ -2148,14 +2148,21 @@ void StoreMenu(const IblisQuestEvent *pEvent)
 			ShowStore(t.nStore, TalkRow(t.nStore));
 			return;
 		}
+		/* the menu stays under the text, the row chosen, and is there again when the text ends, as Diablo's store
+		 * (stextflag) stays under its quest box (qtextflag). Its rows are sent again: the store box shows only the rows
+		 * sent before a show, and a show alone left it empty (owner, 2026-12-15: "when finishing a dialogue with an npc
+		 * a blank window is left over instead of the dialogue option screen again") */
+		QuestState tState;
+		if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+			memset(&tState, 0, sizeof(tState));
 		if (nRow == t.nGossipRow) {   /* S_TalkEnter's gossip: the same one while the seed holds */
 			TextMessage(st.nGossipFrom + SeededRandom(t.aSeed[t.nStore], st.nGossipTo - st.nGossipFrom + 1));
-			gpEngine->QuestMenuShow(nMenu, 0, nRow);   /* the menu stays under the text */
+			ShowTalk(t, tState, nRow);
 			return;
 		}
 		if (nRow > 0 && nRow < 24 && t.aQuestRow[nRow] >= 0) {
 			TextMessage(t.aQuestRow[nRow]);
-			gpEngine->QuestMenuShow(nMenu, 0, nRow);
+			ShowTalk(t, tState, nRow);
 			return;
 		}
 	}
