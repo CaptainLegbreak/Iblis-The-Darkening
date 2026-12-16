@@ -468,6 +468,15 @@ ITEM_STATS = [
     {"Stat": "item_d1decay", "ID": "367", "Send Bits": "8", "1.09-Save Bits": "7", "1.09-Save Add": "0",
      "Save Bits": "7", "Save Add": "0", "descpriority": "19", "descfunc": "3", "descval": "0",
      "descstrpos": "darkening_decay", "descstrneg": "darkening_decay", "*eol": "0"},
+    # item_d1acdemon and item_d1acundead (Hellfire's IPL_ACDEMON and IPL_ACUNDEAD; Iblis-Engine 0384 lets the hit
+    # chance read them): a demon's melee blow on the wearer is rolled against 40 more armour, an undead's against 20
+    # (monster.cpp MonsterAttackPlayer: fixed amounts, whatever the item's number; darkening_spells.cpp HitChance)
+    {"Stat": "item_d1acdemon", "ID": "369", "Send Bits": "8", "1.09-Save Bits": "7", "1.09-Save Add": "0",
+     "Save Bits": "7", "Save Add": "0", "descpriority": "19", "descfunc": "3", "descval": "0",
+     "descstrpos": "darkening_acdemon", "descstrneg": "darkening_acdemon", "*eol": "0"},
+    {"Stat": "item_d1acundead", "ID": "370", "Send Bits": "8", "1.09-Save Bits": "7", "1.09-Save Add": "0",
+     "Save Bits": "7", "Save Add": "0", "descpriority": "19", "descfunc": "3", "descval": "0",
+     "descstrpos": "darkening_acundead", "descstrneg": "darkening_acundead", "*eol": "0"},
 ]
 PROPERTIES = [
     {"code": "darkening:spell-levels", "*done": "1", "func1": "1", "stat1": "item_classlessskills", "*eol": "0"},
@@ -478,10 +487,13 @@ PROPERTIES = [
     {"code": "darkening:peril", "*done": "1", "func1": "1", "stat1": "item_d1peril", "*eol": "0"},
     {"code": "darkening:doppelganger", "*done": "1", "func1": "1", "stat1": "item_d1doppelganger", "*eol": "0"},
     {"code": "darkening:decay", "*done": "1", "func1": "1", "stat1": "item_d1decay", "*eol": "0"},
+    {"code": "darkening:ac-vs-demons", "*done": "1", "func1": "1", "stat1": "item_d1acdemon", "*eol": "0"},
+    {"code": "darkening:ac-vs-undead", "*done": "1", "func1": "1", "stat1": "item_d1acundead", "*eol": "0"},
 ]
 # Diablo's words for them (Hellfire's item text: "spells are increased N levels", "absorbs half of trap damage")
 STAT_STRINGS = {"darkening_jesters": "Random 0 - 500% damage", "darkening_devastation": "occasional triple damage",
                 "darkening_peril": "2x dmg to monst, 1x to you", "darkening_decay": "decaying damage",
+                "darkening_acdemon": "extra AC vs demons", "darkening_acundead": "extra AC vs undead",
                 "darkening_spelllevels": "to Spell Levels", "darkening_spelllevelsdown": "-%d to Spell Levels", "darkening_halftrap": "Absorbs Half of Trap Damage"}
 
 # Diablo II's tables whose keys the Darkening's rows must not reuse, and their key column

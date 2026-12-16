@@ -716,12 +716,8 @@
    "darkening:one-handed",
    "darkening:random-arrow-speed"
   ],
-  "uniqueitems.prop2": [
-   "darkening:ac-vs-demons",
-   "darkening:ac-vs-undead"
-  ],
+  "uniqueitems.prop2": [],
   "uniqueitems.prop3": [
-   "darkening:ac-vs-undead",
    "darkening:life-to-mana",
    "darkening:zero-resistances"
   ],
