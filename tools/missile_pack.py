@@ -240,6 +240,12 @@ def main(ps, art, out, d2_missiles, table, report):
                     "animrate": rate(ART["bigexp"][3]), "Range": str(enf * (ART["bigexp"][3] + 1) * 25 // 20 + 1),
                     "Light": "8", "Trans": "0", "NumDirections": "1", "Red": "255", "Green": "255", "Blue": "255",
                     "Town": "1", "SrcTown": "0", "CltSrcTown": "0"})
+    # Diablo's light at his body as he dies (monster.cpp M_DiabloDeath: AddLight(mx, my, 8), kept through the ending):
+    # no art (Diablo II's null CelFile, as its whitelightmissile), Hellfire's radius 8, lasting the 140 ticks before
+    # the ending and a little more (native/src/darkening_quests.cpp, the Dark Lord's kill, QuestMissile)
+    row(exp_t, {"Missile": "d1_diablo_light", "CelFile": "null", "AnimLen": "1", "animrate": "1024",
+                "Range": str(160 * 25 // 20), "Light": "8", "Trans": "0", "NumDirections": "1", "Red": "255",
+                "Green": "255", "Blue": "255", "SrcTown": "0", "CltSrcTown": "0"})
     print("missiles: %d rows, %d art files" % (len(out_rows), len(made)))
     return head, out_rows
 
