@@ -154,6 +154,12 @@ enter Diablo I's world in 1.0 (they just can't read spellbooks). For 1.0:
     never pick them; Diablo's own code still makes them by name (Iblis-Engine engine/patches/0396). In Den of Evil,
     3,000 Diablo II drops gave no Diablo base and no Diablo affix (before: 368 and 27).
   - Clicking a monster, a person or an object in Tristram walks to it, as Diablo does (Iblis-Engine 0394).
+  - Monsters are drawn only where a player's sight reaches, so a shut door hides what is behind it until it opens
+    (owner, 2026-12-16: "want it to work like how d1 works with shut doors hiding enemies from sight before you open
+    them"). Devilution's `DoVision` crawl marks the lit squares from each player at the local player's light radius,
+    as `DrawMonsterHelper` reads `BFLAG_LIT`; Infravision still shows them (Iblis-Engine 0397). Diablo's town is lit
+    throughout, so Tristram is left as it is. Differs from Diablo: each other player's sight uses the local player's
+    radius, not his own.
   - Hellfire 1.01's Fire Wall bug stays (owner, 2026-12-10): its damage is the caster's level alone, the dice lost to
     a missing parenthesis in AddFirewall, and Ring of Fire's flames with it.
 - **Kept:** the rules that only stop Diablo II's remade levels being farmed without end (a shrine's permanent bonus
