@@ -57,6 +57,7 @@ struct QuestState {
 	unsigned int nTownWarps; /* Diablo's pTownWarps: 1 Catacombs, 2 Caves, 4 Hell */
 	Quest aQuests[24];       /* by Diablo's quest id */
 	unsigned int nVisited;   /* Diablo's _pLvlVisited: bit n for dungeon level n (1 to 24) */
+	unsigned int aUniques[4];   /* version 4: Diablo's UniqueItemFlag, bit n for UniqueItemList's n (the uniques made) */
 };
 void OpenPentagram(const IblisQuestEvent *pEvent, const QuestState &tState);
 extern "C" int DarkeningDungeonLevelOf(int nLevelId);   /* darkening_native.cpp */
@@ -83,6 +84,7 @@ extern "C" int DarkeningObjectVars(int nLevelId, unsigned int nGameSeed, int nDi
     int *pnVar8);   /* darkening_native.cpp */
 extern "C" int DarkeningCornerstone(int nLevelId, unsigned int nGameSeed, int *pnX, int *pnY);   /* darkening_native.cpp */
 extern "C" int DarkeningNakrulLoot(IblisMonsterDrop *aDrops, int nMax, unsigned int nSeed, int nDifficulty);   /* darkening_native.cpp */
+extern "C" void DarkeningDropFor(unsigned int nPlayerId);   /* darkening_native.cpp: whose drops follow the unique rule */
 extern "C" int DarkeningSetPiece(int nLevelId, unsigned int nGameSeed, int nDifficulty, int *pnX, int *pnY);   /* darkening_native.cpp */   /* Diablo's _item_indexes (enums.h) */
 extern "C" void StoresSetupTown(const IblisQuestEvent *pEvent, int nDeepest);   /* darkening_stores.cpp */
 extern "C" bool StoresBoyHasItem(const IblisQuestEvent *pEvent);   // darkening_stores.cpp
@@ -99,20 +101,42 @@ const TownWarp kWarps[3] = {
 	{ "Darkening - Hell 1", 3 },
 };
 
+void WriteState(unsigned int nPlayerId, int nDifficulty, const QuestState &tState);
 bool ReadState(unsigned int nPlayerId, int nDifficulty, QuestState &tState)
 {
 	memset(&tState, 0, sizeof(tState));
 	const int nSize = gpEngine->StateRead(kModId, nPlayerId, nDifficulty, &tState, sizeof(tState));
 	if (nSize < 0)
 		return false;   // no such player
-	if (nSize < (int)(2 * sizeof(unsigned int)) || tState.nVersion < 1 || tState.nVersion > 3)
+	if (nSize < (int)(2 * sizeof(unsigned int)) || tState.nVersion < 1 || tState.nVersion > 4)
 		memset(&tState, 0, sizeof(tState));
 	else if (tState.nVersion == 1)   /* the town warps alone: no quests yet */
 		memset(tState.aQuests, 0, sizeof(tState.aQuests));
 	if (tState.nVersion < 3)   /* no levels kept as visited yet */
 		tState.nVisited = 0;
-	tState.nVersion = 3;
+	if (tState.nVersion < 4)   /* no uniques kept as made yet */
+		memset(tState.aUniques, 0, sizeof(tState.aUniques));
+	tState.nVersion = 4;
 	return true;
+}
+
+/* Diablo's single-player rule that a unique item is made once (items.cpp CheckUnique leaves out a unique whose
+ * UniqueItemFlag is set; GetUniqueItem sets it; loadsave.cpp keeps the flags with the saved game, so they last for the
+ * character, as the levels do here): whether unique nUnique (UniqueItemList's index) was made for the player in this
+ * difficulty, and with bMark, that it is now. For darkening_native.cpp's drops (owner, 2026-12-15: "add the unique
+ * rule"). */
+extern "C" int DarkeningUniqueTaken(unsigned int nPlayerId, int nDifficulty, int nUnique, int bMark)
+{
+	QuestState tState;
+	if (!nPlayerId || nUnique < 0 || nUnique >= 128 || !ReadState(nPlayerId, nDifficulty, tState))
+		return 0;
+	const unsigned int nBit = 1u << (nUnique & 31);
+	const int bWas = (tState.aUniques[nUnique >> 5] & nBit) != 0;
+	if (bMark && !bWas) {
+		tState.aUniques[nUnique >> 5] |= nBit;
+		WriteState(nPlayerId, nDifficulty, tState);
+	}
+	return bWas;
 }
 
 void WriteState(unsigned int nPlayerId, int nDifficulty, const QuestState &tState)
@@ -1285,7 +1309,9 @@ void NakrulKill(const IblisQuestEvent *pEvent)
 	}
 	const unsigned int nSeed = pEvent->nSize >= (int)(offsetof(IblisQuestEvent, nGameSeed) + sizeof(int)) ? pEvent->nGameSeed : 0;
 	IblisMonsterDrop aDrops[4];
+	DarkeningDropFor(pEvent->nPlayerId);   /* his uniques once (DarkeningUniqueTaken) */
 	const int n = DarkeningNakrulLoot(aDrops, 4, nSeed ^ pEvent->nUnitId, pEvent->nDifficulty);
+	DarkeningDropFor(0);
 	const int nX = (pEvent->nX - pEvent->nOriginX) >> 1, nY = (pEvent->nY - pEvent->nOriginY) >> 1;
 	int nMade = 0;
 	for (int i = 0; i < n; i++)
