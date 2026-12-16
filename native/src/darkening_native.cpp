@@ -4232,7 +4232,8 @@ extern "C" __declspec(dllexport) int DarkeningQuestMapChange(int nLevelId, unsig
 #endif
 	}
 	const int nLevel = ParamLevel(szParam);
-	if (!((nQuest == Q_LTBANNER && nLevel == 4 && nStage >= 1) || (nQuest == 21 /* Q_NAKRUL */ && nLevel == 24)))
+	if (!((nQuest == Q_LTBANNER && nLevel == 4 && nStage >= 1) || (nQuest == 21 /* Q_NAKRUL */ && nLevel == 24)
+	        || (nQuest == Q_BLIND && nLevel == 7) || (nQuest == Q_WARLORD && nLevel == 13) || (nQuest == Q_SCHAMB && nLevel == 6)))
 		return 0;
 	gtAi.nLevelId = -1;   /* Diablo's squares are this level's now: the AI's level is made again when next needed */
 	try {
@@ -4257,6 +4258,16 @@ extern "C" __declspec(dllexport) int DarkeningQuestMapChange(int nLevelId, unsig
 			ObjChangeMapResync(setpc_x, setpc_y, (setpc_w >> 1) + setpc_x + 2, (setpc_h >> 1) + setpc_y - 2);
 		if (nStage >= 3)
 			ObjChangeMapResync(setpc_x, setpc_y, setpc_x + setpc_w + 1, setpc_y + setpc_h + 1);
+	}
+	/* a quest book read in an earlier game (Diablo keeps the level as the player left it): OperateBookLever's ObjChangeMap
+	 * over the Book of the Blind's range (AddBookLever: setpc_x, setpc_y to setpc_x + setpc_w + 1, setpc_y + setpc_h + 1)
+	 * and the Steel Tome's (to setpc_x + setpc_w, setpc_y + setpc_h), OperateSChambBk's ObjChangeMapResync over the
+	 * Mythical Book's (AddSCambBook: as the Blind's); only the pieces, as ObjChangeMapResync puts them */
+	if (nQuest == Q_BLIND || nQuest == Q_SCHAMB || nQuest == Q_WARLORD) {
+		if (setpc_w <= 0)
+			return 0;
+		const int nExtra = nQuest == Q_WARLORD ? 0 : 1;
+		ObjChangeMapResync(setpc_x, setpc_y, setpc_x + setpc_w + nExtra, setpc_y + setpc_h + nExtra);
 	}
 #ifdef HELLFIRE
 	if (nQuest == Q_NAKRUL) {   /* OperateNakrulLever, SyncNakrulRoom: Na-Krul's door on level 24 opens */

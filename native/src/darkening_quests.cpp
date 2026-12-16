@@ -1169,6 +1169,24 @@ void NakrulRoom(const IblisQuestEvent *pEvent)
 	snprintf(szLine, sizeof(szLine), "quests: Na-Krul's door open (%d squares)", n);
 	gpEngine->Log(szLine);
 }
+/* a quest book read in an earlier game opens its area again as the player comes into its level, as Diablo keeps the
+ * level as he left it: the Book of the Blind's halls (level 7, var1 set by the read), the Steel Tome's hall (level 13,
+ * var1), the Mythical Book's way to the Chamber of Bone (level 6, the quest active or done) (DarkeningQuestMapChange,
+ * QuestLevelSquare). Not done: the Book of the Blind's see-through region (DRLG_MRectTrans), as at the read. */
+void BookMap(const IblisQuestEvent *pEvent, int nQuest)
+{
+	if (pEvent->nSize < (int)(offsetof(IblisQuestEvent, nGameSeed) + sizeof(unsigned int))
+	    || gpEngine->nSize < (int)(offsetof(IblisEngine, QuestLevelSquare) + sizeof(void *)) || !gpEngine->QuestLevelSquare)
+		return;
+	static int aSquares[4096][4];
+	const int n = DarkeningQuestMapChange(pEvent->nLevelId, pEvent->nGameSeed, pEvent->nDifficulty, nQuest, 1, aSquares, 4096);
+	for (int i = 0; i < n; i++)
+		gpEngine->QuestLevelSquare(pEvent->nLevelId, aSquares[i][0], aSquares[i][1], aSquares[i][2], aSquares[i][3]);
+	char szLine[120];
+	snprintf(szLine, sizeof(szLine), "quests: the %s read before: %d squares open again",
+	    nQuest == Q_BLIND ? "Book of the Blind" : nQuest == Q_WARLORD ? "Steel Tome" : "Mythical Book", n);
+	gpEngine->Log(szLine);
+}
 /* monster_some_crypt: Na-Krul's armour less 50, his maximum life halved and his life to it, no magic resistance
  * (Diablo's mMagicRes 0: magic, fire and lightning, Diablo II's stats 37, 39 and 41), and his death cry (PlayEffect 2,
  * played here to the player). Through Iblis-Engine 0340's QuestMonsterStat; his row and its unique's. */
@@ -2274,6 +2292,18 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 			QuestState tNakrul;   /* SyncNakrulRoom */
 			if (ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tNakrul) && tNakrul.aQuests[Q_NAKRUL].nActive == QUEST_DONE)
 				NakrulRoom(pEvent);
+		}
+		{
+			const int nBookLevel = DarkeningDungeonLevelOf(pEvent->nLevelId);
+			QuestState tBooks;
+			if ((nBookLevel == 7 || nBookLevel == 13 || nBookLevel == 6) && ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tBooks)) {
+				if (nBookLevel == 7 && tBooks.aQuests[Q_BLIND].nVar1 != 0)
+					BookMap(pEvent, Q_BLIND);
+				if (nBookLevel == 13 && tBooks.aQuests[Q_WARLORD].nVar1 != 0)
+					BookMap(pEvent, Q_WARLORD);
+				if (nBookLevel == 6 && tBooks.aQuests[Q_SCHAMB].nActive != QUEST_INIT)
+					BookMap(pEvent, Q_SCHAMB);
+			}
 		}
 		if (DarkeningDungeonLevelOf(pEvent->nLevelId) == 4 && pEvent->nLevelId == gpEngine->LevelIdByName("Darkening - Cathedral 4")) {
 			QuestState tBanner;   /* ResyncQuests: Ogden's Sign's pieces as far as its var1 */
