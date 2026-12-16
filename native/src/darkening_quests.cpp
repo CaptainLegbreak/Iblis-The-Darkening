@@ -2444,6 +2444,10 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		/* M_DiabloDeath: every other monster of the level dies; M_DoDeath: the view goes to Diablo one square a tick
 		 * while his death plays; PrepDoEnding at its 140th tick: the movies (Iblis-Engine 0174). An older engine plays
 		 * the movies at once. */
+		/* M_DiabloDeath's AddLight(mx, my, 8): a light at his body through the ending (tools/missile_pack.py) */
+		if (gpEngine->nSize >= (int)(offsetof(IblisEngine, QuestMissile) + sizeof(void *)) && gpEngine->QuestMissile)
+			gpEngine->Log(gpEngine->QuestMissile("d1_diablo_light", (pEvent->nX - pEvent->nOriginX) / 2, (pEvent->nY - pEvent->nOriginY) / 2)
+			    ? "quests: Diablo's light at his body" : "quests: Diablo's light not made");
 		if (gpEngine->nSize >= (int)(offsetof(IblisEngine, QuestEnding) + sizeof(void *)) && gpEngine->QuestEnding
 		    && gpEngine->QuestEnding((pEvent->nX - pEvent->nOriginX) / 2, (pEvent->nY - pEvent->nOriginY) / 2, 140, szEnding))
 			return;

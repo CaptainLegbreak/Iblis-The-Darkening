@@ -315,6 +315,12 @@ def main(art, out, d2_tables, table, report, avoid=()):
             frames = [blocks[k * nf:(k + 1) * nf] for k in range(nd)]
             n = min(nf, d["Frames"][ix]) if d["Frames"][ix] else nf
             frames = [[fr[nf - 1]] for fr in frames] if mode == "DD" else [fr[:n] for fr in frames]
+            if mode == "DT" and folder == "diablo":
+                # Diablo's death plays on for the 140 ticks before the ending (monster.cpp M_DoDeath: Diablo's death
+                # mode lasts until _mVar1 reaches 140 and PrepDoEnding, his death frames looping as every monster's
+                # animation does), where Diablo II plays a death once: his frames repeated to last as long
+                loops = -(-140 // (len(frames[0]) * (d["Rate"][ix] + 1)))
+                frames = [fr * loops for fr in frames]
             frames = [[bytearray(b) for b in fr] for fr in frames]
             for fr in frames:
                 for blk in fr:
