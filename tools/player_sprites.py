@@ -27,7 +27,10 @@ of the unit's 64 x 32 floor square; the unit stands at the square's centre, 16 p
 Timing: Diablo I advances a player animation every game tick (20 a second) with a delay of 0, every 2nd with 1,
 every 3rd with 2, every 4th with 3 (devilution player.cpp: stand 3, walk, attack, spell and hit 0, block 2, death
 1). Diablo II's speed is 256ths of a frame per tick at 25 ticks a second: 20 a second is 204.8, written 205 (one
-frame in 1,280 early; every animation restarts long before that).
+frame in 1,280 early; every animation restarts long before that). The COF carries the same speed: the game plays
+animdata's, but the character screens (D2Win D2Comp.cpp) step a figure by its COF's speed each time they draw it,
+and at 256 Diablo's figures ran four to five times too fast there (owner, 2026-12-16: "Character menu animation for
+the classes are too fast").
 """
 import json
 import os
@@ -218,7 +221,7 @@ def main():
                 events[o["hit"] - 1] = 1
             cof = os.path.join(out, "data", "global", "chars", tk, "COF", "%s%s%s.cof" % (tk, mode, wc))
             os.makedirs(os.path.dirname(cof), exist_ok=True)
-            write_cof(cof, wc, o["n"], events, o["box"], 256)
+            write_cof(cof, wc, o["n"], events, o["box"], o["speed"])   # the menus play a COF at its own speed
             records.append(["%s%s%s" % (tk, mode, wc), o["n"], o["speed"]] + events)
         if missing:
             report.append("%s: no Diablo I file for %s" % (name, ", ".join(sorted(missing))))
