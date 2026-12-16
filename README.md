@@ -158,6 +158,12 @@ enter Diablo I's world in 1.0 (they just can't read spellbooks). For 1.0:
     diablo 1 areas to use the exact grid and movement from diablo 1 even for d2 classes"): a walk starts, turns and
     ends only on squares, whole squares in one of the eight directions, finishing the step under way before it turns
     (Iblis-Engine 0398, with 0363's eight ways and 0366's step).
+  - Diablo's places, Tristram and its dungeons, are drawn 1.25 times as large, the HUD as it is (owner, 2026-12-16:
+    "Scaling is off, let's shift diablo 1 everything up to match the size of diablo 1 skeletons to diablo 2
+    skeletons", "Everything, levels too"; Iblis-Engine 0419 `worldZoom`, under `-sdl`). 1.25 is Diablo's own view:
+    480 rows of its world where Diablo II shows 600. Measured before the change, at 1:1, a standing Skeleton was about
+    72 pixels tall and Diablo II's about 75, so 1.25 makes Diablo's larger than Diablo II's; the number is one line in
+    tools/d1_levels.py.
   - Every hit plays the struck monster's hit sound or the player's hurt line, even while it has another sound going, as
     Diablo's PlayEffect and StartPlrHit do (owner, 2026-12-16: "Hit sounds not playing"; Iblis-Engine 0399).
   - Monsters are drawn only where a player's sight reaches, so a shut door hides what is behind it until it opens

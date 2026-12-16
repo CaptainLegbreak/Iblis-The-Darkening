@@ -329,6 +329,12 @@ def main(levels, out, d2_pal, leave_out=()):
             place["townPortal"] = town
         # Diablo's chance to hit for its four classes (owner, 2026-12-10; Iblis-Engine 0316, native/src/darkening_spells.cpp)
         place["hitRule"] = "darkening.hit"
+        # Diablo's places drawn larger, the HUD as it is (owner, 2026-12-16: "Scaling is off, let's shift diablo 1
+        # everything up to match the size of diablo 1 skeletons to diablo 2 skeletons", "Everything, levels too";
+        # Iblis-Engine 0419 "worldZoom"). 125: Diablo showed 480 rows of its world where Diablo II shows 600, so its
+        # world now fills the screen as it did in Diablo. Measured at 1:1 before the change, a standing Skeleton was
+        # about 72 pixels tall and Diablo II's about 75.
+        place["worldZoom"] = 125
     return level_rows, preset_rows, places
 
 
