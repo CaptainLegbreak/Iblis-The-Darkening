@@ -143,8 +143,10 @@ Diablo II's classes. Diablo's rules (Devilution), and where each stands:
   - A monster wakes (`_msquelch` 255) only on a square the player sees, as ProcessMonsters, where before any target
     the engine gave woke it (Diablo II's 35 sub-tiles, about 17 squares). Out of sight `_msquelch` falls by one a
     tick (50 ms), timed between thinks.
-  - Awake, a monster hunts the player while `_msquelch` lasts. Different: with no target from the engine it heads for
-    the square it last saw him on, where Diablo's M_Enemy knows his square, seen or not. Before, it stopped.
+  - Awake, a monster hunts the player while `_msquelch` lasts, toward his real square, seen or not, as Diablo's M_Enemy
+    (2026-12-15, owner: "fix 3"; Iblis-Engine 0383 gives the nearest player on the level). Different: M_Enemy also
+    prefers a player in the monster's own room and counts golems; the engine gives the nearest player. Before, it
+    headed for the square it last saw him on, and before that it stopped.
   - Each think ends as M_StartStand ends a mode: `_mVar1` keeps the mode just done. MAI_SkelSd, MAI_Scav and the rest
     attack straight after a delay (`_mVar1 == MM_DELAY`); without it a skeleton beside the player chose a delay four
     times in five.

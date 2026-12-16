@@ -69,7 +69,8 @@ reconstruction of Diablo 1.09 and Hellfire 1.01), Copyright its authors, under t
   `lighting_vision.cpp`'s `DoVision`, only its automap part, on the level as the engine keeps it. Changed: the
   drawing loop places each megatile from the player's exact position instead of `DrawAutomap`'s cell walk with
   `ScrollInfo`; the map isn't scrolled, zoomed or shifted by open panels (scale 50, Diablo's default); a neighbour
-  `SetAutomapView` marks past the map's edge is skipped; each level keeps its explored squares only for the game.
+  `SetAutomapView` marks past the map's edge is skipped; each level's explored squares are kept between games in the
+  character's own file (2026-12-15, `AutomapSave`), as Diablo keeps them with the saved level.
   `Dungeon` gives the engine the level's megatiles (`dungeon`) for it.
   Old Tristram's map (2026-12-15, owner: "the auto map in Tristram needs to be d1 auto map"; `AutomapTown`) is
   DevilutionX's (github.com/diasurgical/devilutionX, commit 080011e, the same licence): its town map grid and tile
