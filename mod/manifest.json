@@ -709,21 +709,10 @@
   "uniqueitems.par6": [
    "darkening:spellbook"
   ],
-  "uniqueitems.prop1": [
-   "darkening:life-to-mana",
-   "darkening:mana-to-life",
-   "darkening:multishot",
-   "darkening:one-handed",
-   "darkening:random-arrow-speed"
-  ],
+  "uniqueitems.prop1": [],
   "uniqueitems.prop2": [],
-  "uniqueitems.prop3": [
-   "darkening:life-to-mana",
-   "darkening:zero-resistances"
-  ],
-  "uniqueitems.prop4": [
-   "darkening:zero-resistances"
-  ]
+  "uniqueitems.prop3": [],
+  "uniqueitems.prop4": []
  },
  "game_rules": {
   "quests": "all",
