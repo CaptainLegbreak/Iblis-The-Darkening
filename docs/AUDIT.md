@@ -362,18 +362,19 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
 
 ### 3.3 Items
 
-- **Unique items:** 12 of devilution's 111 (Diablo's and Hellfire's) aren't in the pack; their powers wait on the
-  engine (`deferred.txt`): the Rift Bow, the Grandfather, Rod of Onan (Golem's charges: the spell isn't packed),
-  Gotterdamerung, the Constricting Ring; Hellfire's Gnat Sting, Armor of Gloom, Shirotachi, Bone Chain Armor, Demon
-  Plate Armor, Acolyte's Amulet, Gladiator's Ring. In since 2026-12-11 (`tools/engine_pack.py`): the ones with "+n to all spell
+- **Unique items:** 9 of devilution's 111 (Diablo's and Hellfire's) aren't in the pack; their powers wait on the
+  engine (`deferred.txt`): the Rift Bow, the Grandfather, Gotterdamerung, the Constricting Ring; Hellfire's Gnat Sting,
+  Armor of Gloom, Shirotachi, Acolyte's Amulet, Gladiator's Ring. In since 2026-12-15: Rod of Onan and the Withered
+  Staff (Golem's charges, the spell packed), and Bone Chain Armor, Demon Plate Armor and Star of Purity (Hellfire's
+  armour against undead and demons: `item_d1acundead` and `item_d1acdemon`, a demon's melee blow rolled against 40
+  more armour and an undead's against 20, darkening_spells.cpp HitChance with Iblis-Engine 0384). In since 2026-12-11 (`tools/engine_pack.py`): the ones with "+n to all spell
   levels" (Aguinara's Hatchet, Dreamflange, Mindcry, Thinking Cap, Naj's Light Plate: the Darkening's spell-levels
   property, Iblis-Engine 0321) or "-n" (Bloodslayer, Crackrust, Bovine Plate: `item_classlessskillsdown`, 0328), and
   the ones with charges of a packed spell (Gleamsong, Thundercall, the Protector, Naj's Puzzler, Mindcry), named in
   uniqueitems.txt by the skill, which Diablo II's linker resolves. The Empyrean Band is in since 2026-12-10 (half
   missile damage, below). In since 2026-12-14 with Jester's and "of devastation" (below): the restored cut items The
   Jester's Rod, Devastator, Ruinbringer, Starfall and Calamity, and with "of decay" Grave Cudgel, Bonerot, Spinecutter
-  and Marrowmaul. The Withered Staff waits on its Golem charges (the spell isn't packed); Star of Purity waits on
-  armour against demons and undead.
+  and Marrowmaul.
 - **Affixes:** all of Diablo's are in the pack since 2026-12-10. Angel's and Arch-Angel's give the Darkening's
   `item_classlessskills` (Iblis-Engine 0321): one or two levels more to every Diablo spell, which no class owns.
   "Of thieves" (and the Empyrean Band) give `item_halfmissiledamage` (0321): half of every missile's damage, as
