@@ -388,8 +388,11 @@ These are never in a repo.
   `x64/tree`, so keep tree edits in a script.
 - **The native code:** `native/README.md`, "Building" (cmake against Iblis-Engine's `engine/include`).
 - **The pack, installed into a game folder:**
-  `ART=<work/out/pack/darkening> D2PAL=<act1 pal.dat> GAME=<Diablo II folder> tools/install_pack.sh`. Add `FULL=1`
-  the first time, so the art goes in too.
+  `ZIP=1 ART=<work/out/pack/darkening> D2PAL=<act1 pal.dat> GAME=<Diablo II folder> tools/install_pack.sh`: the whole
+  pack as one `Mods/iblis-darkening.zip`, the owner's install since 2026-12-15 (needs Iblis-Engine with the zip mod's
+  native folder unpacked whole, for `darkening_diablo.dll`). Without `ZIP=1` it installs the folder; add `FULL=1`
+  the first time, so the art goes in too. Beware: a folder install without `FULL=1` keeps the art already there, so art
+  rebuilt since (the classic inventory panels of 2026-12-15) never reached it; the zip always carries the whole pack.
 
 ## Testing
 

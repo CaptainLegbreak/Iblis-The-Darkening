@@ -251,7 +251,10 @@ rows that wait on a step of the engine framework (Iblis-Engine `docs/DARKENING.m
 Diablo II's tables: their keys are read from the player's Patch_D2.mpq, d2exp.mpq and d2data.mpq (`--d2-data`), or
 given with `--d2-keys`; `--art` copies the art and sound a `build.py` pack holds.
 `tools/install_pack.sh` builds it and installs it into a game folder's `Mods/iblis-darkening` (docs/HANDOFF.md,
-"Building"). Where the work stands and what's next: docs/HANDOFF.md.
+"Building"); with `ZIP=1` it installs it as one file, `Mods/iblis-darkening.zip` (`tools/zip_pack.py`; owner,
+2026-12-15: "make it less files"), which Iblis Engine reads as it reads the folder, unpacking each file once into its
+cache under `%LOCALAPPDATA%\IblisEngine\ModCache` the first time the game asks for it (Iblis-Engine `docs/MODDING.md`,
+E1). A game folder has the folder or the zip, never both; `ZIP=1` moves a folder it finds into `_old`. Where the work stands and what's next: docs/HANDOFF.md.
 With the pack's player art (from `--art`, or `--plrgfx`) the four classes become whole-sprite players drawn from
 Diablo I's own figures (`tools/player_sprites.py`, engine framework step D2): their own folders (DW, DR, DS, DM),
 one-layer COFs, sets picked by armour weight, weapon and shield, Diablo I's timing and hit frames in
