@@ -122,8 +122,9 @@ enter Diablo I's world in 1.0 (they just can't read spellbooks). For 1.0:
     Confuse kept until the monster dies, its damage 20 to 29 percent up), Reflect (charges kept with the character,
     20 to 29 percent of each monster blow sent back, 0379) and Infravision (dark monsters drawn red at full light,
     0380). Resurrect stays out: Diablo II's death rules (above) leave no fallen player to raise.
-  - Traps roll to hit and strike monsters in the way, as Diablo's (Iblis-Engine 0378); they still aim at the player
-    who set them off (Diablo: at a player beside what the trap watches, else at that object). Monsters' spells roll
+  - Traps roll to hit and strike monsters in the way, as Diablo's (Iblis-Engine 0378); a wall trap aims as Diablo's:
+    at the player beside what it watches, else at that object, as when it is opened from afar with Telekinesis
+    (2026-12-15, Iblis-Engine 0386). Monsters' spells roll
     to hit a Diablo class too.
   - A weapon's enhanced damage multiplies its roll, as Diablo's does (Iblis-Engine 0377).
   - Braziers, torches and candles light as far as Diablo's (the brazier 10 squares), and items' light radius counts
