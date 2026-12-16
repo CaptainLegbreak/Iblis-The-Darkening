@@ -1441,7 +1441,17 @@ static int HitChance(IblisHitChance *pHit)
 	if (pHit->nAttackerType == IBLIS_UNIT_MONSTER && pHit->nDefenderType == IBLIS_UNIT_PLAYER) {
 		if (!DiabloClass(pHit->szDefenderClass))
 			return 0;
-		const int nAc = pHit->nDefenderArmorClass;
+		int nAc = pHit->nDefenderArmorClass;
+		/* Hellfire's armour against demons and undead (MonsterAttackPlayer, a melee blow only: 40 and 20 more, whatever
+		 * the item's number), read from his items while the chance is asked (Iblis-Engine 0384) */
+		if (!pHit->bMissile && gpSpells->nSize >= (int)(offsetof(IblisEngine, HitDefenderStat) + sizeof(void *))
+		    && gpSpells->HitDefenderStat) {
+			const int nKind = DarkeningMonsterKind(pHit->szAttackerClass);
+			if (nKind == 1 && gpSpells->HitDefenderStat("item_d1acdemon") > 0)
+				nAc += 40;
+			if (nKind == 0 && gpSpells->HitDefenderStat("item_d1acundead") > 0)
+				nAc += 20;
+		}
 		int hper, nFloor;
 		if (!pHit->bMissile) {   /* M_TryH2HHit */
 			hper = pHit->nAttackerAttackRating + 2 * (pHit->nAttackerLevel - pHit->nDefenderLevel) + 30 - nAc
