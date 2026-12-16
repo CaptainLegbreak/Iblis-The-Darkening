@@ -118,13 +118,12 @@ levels to the second. Build output is never committed.
 
 ## Not yet
 
-- Objects and items a level places, the level's light, Diablo's
-  random palette per level (each set uses its first), the Hive's and Crypt's own colour cycling.
-- Quest progress: the generators see a new game's quests (D8 keeps them per character). Level 15's stairs down to 16
-  appear only once Lazarus is dead, as in Diablo, so they stay closed for now; the ways up to town (levels 5, 9, 13,
-  and the Hive's and Crypt's first) wait on the same step, and the Hive and the Crypt are entered from Old Tristram
-  by a way in until the Darkening has Hellfire's Tristram.
+- The Hive's and Crypt's own colour cycling.
 - Multiplayer's quest rules (the generators use single player's).
+
+Built since this list was first written: the objects and items a level places, its light, Diablo's random palette per level
+(2026-12-15), quest progress, level 15's stairs down, the ways up to town, and Hellfire's Tristram with its own ways into the
+Hive and the Crypt.
 
 ## The check against DevilutionX's fixtures
 

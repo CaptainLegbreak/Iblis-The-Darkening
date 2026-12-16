@@ -1,4 +1,4 @@
-# Handoff: Iblis: The Darkening (updated 2026-12-15)
+# Handoff: Iblis: The Darkening (updated 2026-12-16)
 
 For the next session, wherever it runs. Read `CLAUDE.md` (the rules), `README.md` (what the mod is, the 1.0
 rulings) and this file. Earlier handoffs are in this file's git history.
@@ -21,14 +21,14 @@ rulings) and this file. Earlier handoffs are in this file's git history.
 
 **The engine framework** (Iblis-Engine `docs/DARKENING.md`, steps D1 to D10):
 - D1 to D7 are done.
-- **D8, quests,** is being built from its plan in Iblis-Engine `docs/QUESTS.md`. Built so far:
+- **D8, quests,** is built, from its plan in Iblis-Engine `docs/QUESTS.md`. How it went:
   - Q1, per-character mod state (engine/patches/0072);
   - Q2, quest events (0117);
   - Q3, exits and ways in (0118) and quest things: drops, monsters, sounds (0121);
   - Q6's talk: a talk event, `QuestTalkTaken`, `QuestText` in the talk box (0130), and Diablo's own quest box in
     the Darkening's places (0131; manifest `"uiArt"` `"questTextBox"`, `"questTextFont"`, `"questTextFontTable"`).
   - Q4, Diablo's quest log in the Darkening's places (0139): the QUESTS button opens it; the native code sends its
-    lines on joining a game and after each change (`SendLog`, the quests it knows so far: the Butcher).
+    lines on joining a game and after each change (`SendLog`).
 - **The Darkening's quest code** is `native/src/darkening_quests.cpp` (`darkening.quests`). So far it opens Diablo's
   town warps (2026-12-08):
   - Coming into dungeon level 5, 9 or 13 sets the character's `pTownWarps` bit, kept in his state.
@@ -132,36 +132,19 @@ rulings) and this file. Earlier handoffs are in this file's git history.
   RockPIle object's token, and was drawn only now and then; with his own art under another token (V7, or for the
   test Q0 and XM) he was drawn every frame. Which unit shared his cache entry was not found. `tools/monster_pack.py`
   and `tools/object_pack.py` now keep their tokens apart (monster tokens also run on past J, to Z, V, K, W, Y, U).
-- D9 (Diablo's talk and shop screens) and D10 (the Hellfire switch) are not built.
+- **D9, Diablo's screens:** talk and all the stores are built, as above. Skipped for now (owner, 2026-12-15): the gold
+  box, item boxes and ground labels. **D10 (the Hellfire switch)** is not built.
 
-**Not playable yet:** the quests, talking and shops (D8, D9). Because of that, these don't work yet:
-- the stairs from 15 to 16;
-- the conditions for the Hive's and the Crypt's ways in: written 2026-12-13 with the Farmer's Orchard and Grave Matters,
-  not yet run in a game;
-- the four set levels.
+**The quests:** every quest Diablo has, and Hellfire's that its default turns on, are built, with the four set levels, the stairs from
+15 to 16 and the Hive's and the Crypt's ways in (docs/AUDIT.md 3.1: each one, and where it differs). Not done yet: playing them
+through without test shortcuts; docs/PLAYTHROUGH.md records what has been seen in game.
 
 ## Building first, testing after (owner, 2026-12-13)
 
 The owner's call on 2026-12-13: finish building the mod, then test it all; and (same day) 1.0 is Diablo's behaviour
-1:1, so every gap gets closed, engine work included. Since then the work is on one branch, `farmers-orchard` (pushed,
-no PR), one commit per step, each built (MSVC 14.44 under msvc-wine) but not run in a game, so the CLAUDE.md rule of
-one PR per step, each with its checks, waits for the test pass. Written so far (docs/AUDIT.md 3.1):
-- the Farmer's Orchard (the Rune Bomb's four explosions drawn), the Defiler and Grave Matters (the Cathedral Map shown
-  when used), Ogden's Sign (with the doors and lights its opening adds), the Black Mushroom (the Fungal Tome and the
-  Golden Elixir on Diablo's own squares), Na-Krul with the story books and the torn notes, the Cornerstone of the
-  World (its item kept between games);
-- Diablo's first-visit lines (PlayDungMsgs) and the delays of the quest pickup and kill lines;
-- Diablo's spell list for the four classes' right hand (docs/SPELL_LIST.md).
-
-They need Iblis-Engine 0337 to 0349, on the engine's branch `diablo-spell-list` (pushed 2026-12-13, no PR; one
-commit per patch or two): 0337 QuestItemRemove, 0338 a drop's killer, 0339 the square clicked for a drop, 0340
-QuestMonsterStat, 0341 item.use's player, 0342 quest drops kept for later, 0343 QuestMonsterRemove, 0344
-QuestSoundLater, 0345 QuestItemKeep and QuestItemLay, 0346 QuestMissile, 0347 QuestPicture, 0348 QuestObjectAdd, 0349
-Diablo's spell list. Checked on 2026-12-13: the engine builds; all 15 replay cases identical with 0337 to 0349; the
-patches re-applied (tools/x64_apply.py) reproduce the tree; each has its row in the engine's docs/DIFFERENCES.md; the
-Linux build links. Not checked: anything in a game. Before the PRs: check origin/main's next free patch number
-(0336, the player's light, was the last on 2026-12-13; this stack was renumbered from 0336-0348 to
-0337-0349 that day to follow it).
+1:1, so every gap gets closed, engine work included. That day's work (the Farmer's Orchard, the Defiler, Grave Matters,
+Ogden's Sign, the Black Mushroom, Na-Krul, the Cornerstone, Diablo's first-visit lines and his spell list) and its engine patches,
+Iblis-Engine 0337 to 0349, are all on main in both repositories.
 
 **Test pass, 2026-12-13 (under Wine here, the art pack copied from the PC):**
 - Works: the game starts with the Darkening; a Warrior made from the Classes list; the red portal to Old Tristram;
@@ -244,11 +227,8 @@ PC; `tools/engine_pack.py` now also packs MapOfDoom.dc6 (MapZtown.CEL) and Spell
 The audit of 2026-12-10 (docs/AUDIT.md) lists every difference from Diablo found so far, and what the owner has to
 decide (its section 4); its suggested order comes first.
 
-1. **Q2 to Q6 of docs/QUESTS.md** (Iblis-Engine), one PR each. The Darkening's order on them:
-   - the Butcher (D8's own check);
-   - level 15 to 16 with Lazarus's lair;
-   - the Hive's and the Crypt's ways in;
-   - then the remaining quests, each checked against devilution and recorded in `docs/PLAYTHROUGH.md`.
+1. **The quests in game:** each played through as a player would, without test shortcuts, and recorded in
+   `docs/PLAYTHROUGH.md`. The quest code itself is built.
 2. **Problems found** (docs/PLAYTHROUGH.md):
    - Fixed 2026-12-08: the square floor tiles the owner saw (the light stepping at the squares' edges). Iblis-Engine
      0137 blends each square's light from its corners (the owner's choice: keep Diablo II's lighting).
@@ -358,12 +338,11 @@ decide (its section 4); its suggested order comes first.
        0359 to 0362). Plentiful, Bountiful, corruption, Angel's, Arch-Angel's and thieves
        are in since 2026-12-10 (docs/AUDIT.md 3).
 3. **Diablo's objects** (docs/AUDIT.md 2.1): steps 1 to 3 done, and step 4's barrels, chests and sarcophagi (Diablo's
-   own code through Iblis-Engine's `object.operate`, 0103). Books, racks, doors and step 5 (`InitItems`) done too. Shrines: twenty-one done (three steps) (AUDIT 2.1, the shrines' plan). Next: the rest of the shrines; the traps and levers wait.
-4. **Diablo's spell list** as the right-hand picker: its plan is `docs/SPELL_LIST.md`.
+   own code through Iblis-Engine's `object.operate`, 0103). Books, racks, doors and step 5 (`InitItems`) done too. Every shrine single player can meet is
+   done, and the traps and levers (docs/AUDIT.md 3.2).
+4. **Diablo's spell list** as the right-hand picker: done 2026-12-13 (`docs/SPELL_LIST.md`).
 5. **Open questions to the owner** (2026-12-07), not answered yet:
    - One plans document per mod, from the rulings made in chat: in the repos, or on his Drive?
-   - Should the current Darkening build go on his PC? It would be `D:\Diablo II\IblisEngine64-darkening.exe`, a
-     `run-darkening.bat`, `Mods\iblis-darkening` and `Profiles\darkening.txt`.
 
 ## What you need from the owner's PC
 
@@ -377,8 +356,8 @@ These are never in a repo.
 - **Diablo II 1.14d:** `D:\Diablo II` (the MPQs, `Patch_D2.mpq`, the palette at `data/global/palette/act1/pal.dat`
   inside `d2data.mpq`).
 - **The stock 1.14d Game.exe** for the replay check (md5 `2b3600c1…`).
-- **The engine's test builds** sit in `D:\Diablo II` as `IblisEngine64-*.exe`. Only the Warlock mod is installed there
-  (`Mods\iblis-warlock.zip`).
+- **The engine's test builds** sit in `D:\Diablo II` as `IblisEngine64-*.exe`, with the mods in `Mods\`: the Warlock
+  (`iblis-warlock.zip`) and, since 2026-12-15, the Darkening (`iblis-darkening.zip`, "Building" below).
 
 ## Building
 

@@ -14,7 +14,8 @@ tables: monsters, items, skills, quests, shops, levels, strings and the pack's m
 converted on the player's machine. The repository holds no art, sound or video (owner, 2026-12-03: tables and text
 yes, art and sound never); `out/` and every archive and asset extension are git-ignored for that reason.
 
-**Hellfire can be switched off.** Its quests, townsfolk and places (the Hive, the Crypt and the Uber bosses' Hellfire
+**Hellfire can be switched off** (designed, not built yet: step D10 of Iblis-Engine's docs/DARKENING.md; until then
+Hellfire is always on). Its quests, townsfolk and places (the Hive, the Crypt and the Uber bosses' Hellfire
 arenas) carry a `hellfire` mark in the tables (`levels.darkening.txt`, `towners.txt`, `quests.txt`, `cut_quests.txt`);
 the game leaves them out when the switch is off (the host's setting in multiplayer). Its monsters, the Monk, spells,
 items and shrines stay. A character's Hellfire quest progress is kept in every game: joining a game with Hellfire off
@@ -60,8 +61,8 @@ enter Diablo I's world in 1.0 (they just can't read spellbooks). For 1.0:
   each known spell on its page and row as in Diablo's book with its icon, name, level and mana, the class's own skill
   first ("Skill", costing nothing); a click on a spell readies it in the right hand. The character panel (C) is
   Diablo's character sheet the same way (Iblis-Engine's `"characterPanel": "diablo"`; docs/CHARACTER_SHEET.md),
-  with Diablo II's numbers in Diablo's boxes. The right hand's skill picker is to be Diablo's spell list
-  (planned: docs/SPELL_LIST.md). What 1.0 still lacks against Diablo and Hellfire, area by area: docs/AUDIT.md. How close 1.0 is to Diablo, level by level and
+  with Diablo II's numbers in Diablo's boxes. The right hand's skill picker is Diablo's spell list
+  (since 2026-12-13: docs/SPELL_LIST.md). What 1.0 still lacks against Diablo and Hellfire, area by area: docs/AUDIT.md. How close 1.0 is to Diablo, level by level and
   quest by quest, is kept in docs/PLAYTHROUGH.md. The two
   Diablo II skill trees each class has, and the 50 skills designed for them (new, inspired, monster and
   restored, Sentinel and Mind Mace among them), wait.

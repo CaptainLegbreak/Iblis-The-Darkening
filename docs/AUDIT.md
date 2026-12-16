@@ -470,10 +470,10 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
 ### 3.5 Interface
 
 - **Diablo's screens to build:**
-  - the spell list (docs/SPELL_LIST.md);
-  - the game menu;
+  - the game menu: not needed, Diablo II's stays (owner, 2026-12-13);
   - the gold box;
   - item boxes and ground labels.
+  The spell list is built (2026-12-13, docs/SPELL_LIST.md).
   The gold box, item boxes and labels, and the title and character screens, are skipped for now (owner, 2026-12-15,
   README "The interface by place").
 - **The automap** is kept between games in the character's own file since 2026-12-15, and Old Tristram has Diablo's
