@@ -1167,6 +1167,11 @@ static int PlaceMonsters(IblisPopulateRequest *pRequest)
 			tSpawn.szMonster = szRow;
 			tSpawn.nX = tObject._ox;
 			tSpawn.nY = tObject._oy;
+			if (ot == OBJ_BLOODFTN || ot == OBJ_PURIFYINGFTN || ot == OBJ_MURKYFTN || ot == OBJ_TEARFTN) {   /* a fountain, for -modlog */
+				char szObject[120];
+				snprintf(szObject, sizeof(szObject), "  fountain %s at %d,%d", szRow + 7, tSpawn.nX, tSpawn.nY);
+				gpEngine->Log(szObject);
+			}
 			if (ot == OBJ_LAZSTAND || ot == OBJ_SWITCHSKL || ot == OBJ_BLINDBOOK || ot == OBJ_STEELTOME) {   /* a quest's piece, for -modlog (a switch with its group) */
 				char szObject[120];
 				if (ot == OBJ_BLINDBOOK || ot == OBJ_STEELTOME)
@@ -1284,6 +1289,29 @@ int DarkeningMonsterKind(const char *szClass)
 	int nUnique = 0;
 	const int nType = szClass ? MonsterType(szClass, &nUnique) : -1;
 	return nType >= 0 && nType < NUM_MTYPES ? monsterdata[nType].mMonstClass : -1;
+}
+
+/* whether Hellfire's Berserk passes over a monstats row's monster: a unique monster of Diablo's (UniqMonst) or Diablo
+ * himself (AI_DIABLO), as AddBerserk does, for darkening_spells.cpp */
+int DarkeningMonsterNoBerserk(const char *szClass)
+{
+	int nUnique = 0;
+	const int nType = szClass ? MonsterType(szClass, &nUnique) : -1;
+	if (nUnique > 0 || (nType >= 0 && nType < NUM_MTYPES && monsterdata[nType].mAi == AI_DIABLO))
+		return 1;
+	/* a unique whose name is also a type's (The Butcher's MT_CLEAVER): MonsterType finds the type first */
+	const auto Lower = [](std::string t) {
+		for (char &c : t)
+			c = (char)tolower((unsigned char)c);
+		return t;
+	};
+	std::string sName = Lower(szClass ? szClass : "");
+	if (sName.compare(0, 10, "darkening:") == 0)
+		sName = sName.substr(10);
+	for (int u = 0; UniqMonst[u].mtype != -1; u++)
+		if (sName == Lower(UniqMonst[u].mName))
+			return 1;
+	return 0;
 }
 
 /* whether Diablo always hits back a monstats row's monster (the Hidden, Stalker, Unseen and Illusion Weaver: M_StartHit) */
@@ -3468,6 +3496,21 @@ static int UseObjectFor(const IblisObjectOperate *pOperate)
 		SetOffTraps(*pLevel, *pUsed, DungeonLevel(nLevel));
 		return 1;
 	}
+	if (o._otype == OBJ_BLOODFTN || o._otype == OBJ_PURIFYINGFTN) {
+		/* OperateFountains: the Fountain of Blood gives a point of life and the Purifying Spring a point of mana, each
+		 * use, while the player is below his most; both stay to be used again (the fountain's sound either way) */
+		const bool bLife = o._otype == OBJ_BLOODFTN;
+		int nLife = 0, nMaxLife = 0, nMana = 0, nMaxMana = 0;
+		gpEngine->ItemUserLife(&nLife, &nMaxLife, &nMana, &nMaxMana);
+		const bool bApplied = bLife ? nLife < nMaxLife : nMana < nMaxMana;
+		if (bApplied)
+			gpEngine->ItemUserHeal(bLife ? 1 : 0, bLife ? 0 : 1);
+		PlaySfxLoc(LS_FOUNTAIN, o._ox, o._oy);
+		snprintf(szLine, sizeof(szLine), "%s at %d,%d: %s", pOperate->szObject, o._ox, o._oy,
+		    bApplied ? (bLife ? "a point of life" : "a point of mana") : "nothing (already full)");
+		gpEngine->Log(szLine);
+		return 1;
+	}
 	if (o._otype == OBJ_STORYBOOK) {
 		/* OperateStoryBook: read as often as the player likes, shown open from then on (_oAnimFrame = _oVar4: the packed
 		 * art's opened mode, a frame on); its text (_oVar2) and Na-Krul's tomes are darkening_quests.cpp's (the object
@@ -3571,6 +3614,29 @@ static int UseObjectFor(const IblisObjectOperate *pOperate)
 		if (o._oVar1 >= 8 && pUsed->szSkeleton)
 			gpEngine->ObjectSpawnMonster(pUsed->szSkeleton);
 		break;
+	case OBJ_MURKYFTN: {   /* OperateFountains: Infravision on the player at twice the level type's number, once */
+		PlaySfxLoc(LS_FOUNTAIN, o._ox, o._oy);
+		const int nSkill = SpellSkill(SPL_INFRA);
+		if (nSkill >= 0)
+			gpEngine->UserCastSkill(nSkill, 2 * InitLevelType(nDlvl));
+		break;
+	}
+	case OBJ_TEARFTN: {   /* OperateFountains: once, one of the four attributes down a point and another up a point */
+		static const int kTearStats[4] = { STAT_D2_STR, STAT_D2_ENERGY, STAT_D2_DEX, STAT_D2_VIT };
+		PlaySfxLoc(LS_FOUNTAIN, o._ox, o._oy);
+		SetRndSeed(o._oRndSeed);
+		int nPrev = -1, nAdd = -1, nCount = 0;
+		while (nCount < 2) {
+			const int nRnd = random_(0, 4);
+			if (nRnd != nPrev) {
+				gpEngine->UserAddStat(kTearStats[nRnd], nAdd);
+				nPrev = nRnd;
+				nAdd = 1;
+				nCount++;
+			}
+		}
+		break;
+	}
 	case OBJ_SHRINEL:
 	case OBJ_SHRINER: {
 		gnShrineLevelId = pOperate->nLevelId;
