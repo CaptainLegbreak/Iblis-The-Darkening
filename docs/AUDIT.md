@@ -183,8 +183,8 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
   - the Halls of the Blind (2026-12-11): the Book of the Blind on dungeon level 7 opens the halls (OperateBookLever's
     ObjChangeMap), makes the quest active and in the log with the class's TEXT_BLINDING, scrolled at each read, and
     leaves the Optic Amulet in the halls (at the read, since 2026-12-13: Iblis-Engine 0342 keeps a drop out of play
-    until its room fills); picking it up ends the quest. Differences: in a later game the book has to be read again to
-    open the halls (no second amulet); the halls' lighting (DRLG_MRectTrans) isn't changed.
+    until its room fills); picking it up ends the quest. In a later game the halls are open as the player comes into the level (2026-12-15).
+    Difference: the halls' lighting (DRLG_MRectTrans) isn't changed.
   - Valor (2026-12-11): the Book of Blood on dungeon level 5 makes the quest active and in the log with the class's
     TEXT_BLOODY and leaves the three blood stones; the pedestal takes one each use, its parts opening (OperatePedistal's
     ObjChangeMap), and with the third Arkaine's Valor lies in the opened room; picking it up ends the quest (PS_WARR91).
@@ -196,7 +196,7 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
     set level SL_BONECHAMB ("Darkening - Chamber of Bone", Bonecha2 then Bonecha1 on the Catacombs' tiles, L2_2.pal,
     its skeletons and its two levers), its way back at 70,39; the Ancient Tome there gives Guardian a level ("Arcane
     knowledge gained!") once a character and ends the quest. Differences: the Guardian the tome casts and its frame
-    aren't done; in a later game the book has to be read again to open the way.
+    aren't done. In a later game the way is open as the player comes into level 6 (2026-12-15).
   - the Poisoned Water Supply (2026-12-11): Pepin tells of it once level 1 or 5 has been seen (Hellfire's rule;
     TEXT_POISON3, the quest active and in the log); level 2's PWATERIN stairs ("To A Dark Passage") lead to the set level
     SL_POISONWATER ("Darkening - Poisoned Water Supply", Foulwatr.DUN on the Caves' tiles, L3pfoul.pal), its way back
@@ -227,7 +227,7 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
   - The Warlord of Blood (2026-12-12): the Steel Tome on dungeon level 13 makes the quest active and in the log with the
     class's TEXT_BLOODWAR and opens his hall (OperateBookLever's ObjChangeMap); he waits in it to talk, says TEXT_WARLRD9
     (var1 2) and fights; his death ends the quest (PS_WARR94). Difference: Diablo's MAI_Warlord speaks as soon as he is
-    seen; here at the player's first click on him. In a later game the tome has to be read again to open the hall.
+    seen; here at the player's first click on him. In a later game the hall is open as he comes into level 13 (2026-12-15).
   - Lachdanan (2026-12-12): he waits to talk on dungeon level 14; TEXT_VEIL9 makes his quest active and in the log, then
     TEXT_VEIL10 while the player has no elixir. Coming into dungeon level 15 with the quest active lays the Golden Elixir
     in a free 5 x 5 place (ResyncQuests' SpawnQuestItem; the pickup is the player's PS_WARR88). Carrying it, the player's
