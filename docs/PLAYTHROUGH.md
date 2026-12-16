@@ -32,8 +32,8 @@ places come after Diablo II's 136 levels, in the manifest's order: 137 is Old Tr
 | Caves 4 | 12 | 149 | 2026-12-07: made (2 exits, linked to 148 and 150); 98 monsters; types Maelstorm, Death Wing |
 | Hell 1 | 13 | 150 | 2026-12-07: made (3 exits: linked to 149 and 151; the third, the stairs to town, closed as on dungeon levels 5 and 9); 117 monsters; types Balrog, Fire Drake; Hell's tiles |
 | Hell 2 | 14 | 151 | 2026-12-07: made (2 exits, linked to 150 and 152); 109 monsters; types Blood Knight, Fire Drake |
-| Hell 3 | 15 | 152 | 2026-12-07: made with 1 exit (up to 151); 109 monsters; types Azure Drake, Snow Witch, Soul Burner. **No way down:** in Diablo the stairs to level 16 open once Lazarus is dead; they wait on quests (Iblis-Engine docs/DARKENING.md, step D8, not built). Its log's "quests here" line names only seven quests (Butcher, Leoric, the Banner, Blind, Valor, Bone, Warlord), not Lazarus, so it being empty here says nothing |
-| Hell 4 | 16 | 153 | 2026-12-07: made (1 exit, which stays closed: "level 152 is not a Diablo I place ... with an exit leading back"); 165 monsters; types Advocate, Blood Knight, The Dark Lord (Diablo), Black Knight. **Reached only with `-testlevel`**: not from Hell 3 (above) |
+| Hell 3 | 15 | 152 | 2026-12-07: made with 1 exit (up to 151); 109 monsters; types Azure Drake, Snow Witch, Soul Burner. It had no way down then; since 2026-12-09 the stairs to level 16 open once Lazarus is dead, as in Diablo (the quests below). Its log's "quests here" line names only seven quests (Butcher, Leoric, the Banner, Blind, Valor, Bone, Warlord), not Lazarus, so it being empty here says nothing |
+| Hell 4 | 16 | 153 | 2026-12-07: made (1 exit, which stays closed: "level 152 is not a Diablo I place ... with an exit leading back"); 165 monsters; types Advocate, Blood Knight, The Dark Lord (Diablo), Black Knight. Reached then only with `-testlevel`; since 2026-12-09 from Hell 3 (above) |
 | Hive 1 | 17 | 154 | 2026-12-07: the level is made (112 x 112 squares, 2 exits) with the Hive's tiles; 87 monsters placed; a level-1 Warrior was killed within 30 seconds |
 | Hive 2 | 18 | 155 | 2026-12-07: made (2 exits, linked to 154 and 156); 79 monsters; types Hork Spawn, The Shredded, Psychorb, Hellboar, Felltwin |
 | Hive 3 | 19 | 156 | 2026-12-07: made (2 exits, linked to 155 and 157); 79 monsters; types Hork Spawn, Hork Demon, Spider Lord, Torchant, Venomtail |
@@ -45,11 +45,11 @@ places come after Diablo II's 136 levels, in the manifest's order: 137 is Old Tr
 
 ## Quests
 
-Not playable yet (2026-12-07). Iblis Engine's quest system (docs/DARKENING.md step D8: quest states, triggers, the quest
-log tab) and Diablo's talk and shop screens (D9) aren't built. What exists: the quest table with each quest's level and
-reward, the townsfolk's quest speech, and the quests' pieces of the levels that Devilution's own generators place.
-Leoric's tomb, the Chamber of Bone, the Poisoned Water's cave and Lazarus's lair are set levels, not among the places yet.
-Diablo's stairs from 15 to 16 and the stairs up to town wait on D8 as well.
+Built since 2026-12-08 (docs/AUDIT.md 3.1 lists each quest, how it is made and where it differs): Diablo's quest log, talk
+and stores, the four quests' set levels, the stairs from 15 to 16 and the stairs up to town. The Jersey's Jersey and the
+Little Girl stay out, as Hellfire's default has them, and Hellfire 1.01 has no code for the Wandering Trader. No quest has yet been played from start to end without
+test shortcuts. "Not checked" below is about this table: some parts were seen in the test pass of 2026-12-13
+(docs/HANDOFF.md).
 
 | Quest | Diablo dungeon level | Hellfire | Seen in game |
 |---|---|---|---|

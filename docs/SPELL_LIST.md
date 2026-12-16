@@ -77,6 +77,6 @@ The four classes' icons are already Diablo's spell icons in Diablo's colours (to
   Diablo's lines go to the panel's info box in place of Diablo II's popup ("<name> Skill"; "<name> Spell" and "Spell
   Level N"; "Scroll of <name>" and "N Scrolls"; "Staff of <name>" and "N Charges").
 - Grey: Diablo II's own unusable state (a skill not allowed in town is drawn dark); Diablo's level 0 can't occur.
-- Not yet: Holy Bolt's "Damages undead only" line; the "Spell Hot Key #F5" line (Diablo II's hotkeys are kept). Not yet
-  seen in a game.
+- Not yet: Holy Bolt's "Damages undead only" line; the "Spell Hot Key #F5" line (Diablo II's hotkeys are kept).
+- Seen in game 2026-12-13, with its hover frames and info box lines (docs/HANDOFF.md, the test pass of that day).
 
