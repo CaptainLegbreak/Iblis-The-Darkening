@@ -474,7 +474,10 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
   - the game menu;
   - the gold box;
   - item boxes and ground labels.
-- **The automap** isn't kept in the save, has no scrolling or zoom, and doesn't show the town's text.
+  The gold box, item boxes and labels, and the title and character screens, are skipped for now (owner, 2026-12-15,
+  README "The interface by place").
+- **The automap** is kept between games in the character's own file since 2026-12-15, and Old Tristram has Diablo's
+  town map (DevilutionX's); it has no scrolling or zoom.
 - **Seen and not fixed:**
   - a square of scrambled colours right of the spell button with the inventory open;
   - Catacombs 3's grid differs when entered directly and when made beside Catacombs 4;

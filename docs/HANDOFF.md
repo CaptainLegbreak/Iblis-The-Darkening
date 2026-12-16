@@ -231,6 +231,16 @@ PC; `tools/engine_pack.py` now also packs MapOfDoom.dc6 (MapZtown.CEL) and Spell
 
 ## What's next, in order
 
+**2026-12-15, the owner's "Skip 3 4, do the rest"** of that day's list:
+- Done: wall traps aimed as Diablo's (Iblis-Engine 0386); the nine held-back uniques (0387 to 0390: all 111 in);
+  Berserk's exceptions (0393), Reflect's charges saved (0392), Diablo's four fountains; and, found while testing,
+  monsters' fire, lightning and magic damage, which had done nothing (0391, every Darkening monster being NoRatio).
+- Skipped by the owner: Diablo's title and character screens (3), and the gold box, item boxes and ground labels (4).
+- Still open from it: the quest playthrough without shortcuts (only a real play-through can do it); in-game checks
+  of Telekinesis on a chest or item, the braziers' light, a trap's shot hitting a monster, Golem's charges from the
+  Rod of Onan, the demon armour bonus and the monster hit sounds; the fountains in a game (none came up in the levels
+  searched); the transfer rings' text on the item.
+
 The audit of 2026-12-10 (docs/AUDIT.md) lists every difference from Diablo found so far, and what the owner has to
 decide (its section 4); its suggested order comes first.
 
