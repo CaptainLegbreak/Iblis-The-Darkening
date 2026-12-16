@@ -3086,9 +3086,10 @@ static int UseLever(UsedLevel &tLevel, UsedObject &tUsed, int nLevel, int *pnFir
  * trapped chest's _oVar4: arrow, fire arrow, Nova; Hellfire's Ring of Fire, potion and mana thieves) and Obj_Trap
  * (a wall trap, OBJ_TRAPL or OBJ_TRAPR, whose _oVar1/_oVar2 is the door, lever, chest or sarcophagus it watches, fires
  * its _oVar3, Diablo's arrow, Fire Bolt or lightning, once that is opened or used). Differences: a wall trap's missile
- * starts one square out of the wall, toward what it watches (Diablo II's missiles end on a wall they start in), and
- * is aimed at the player who set it off (Diablo: at a player beside the trigger, else the trigger). */
-static int FireTrap(int nMissile, int nDlvl, int nSquareX, int nSquareY)
+ * starts one square out of the wall, toward what it watches (Diablo II's missiles end on a wall they start in). A wall
+ * trap aims as Obj_Trap: at the player when he stands beside what it watches, else at that (Iblis-Engine 0386's
+ * ObjectTrapAt; nWatchX < 0 for a chest's, which OperateChest aims at the player who opened it). */
+static int FireTrap(int nMissile, int nDlvl, int nSquareX, int nSquareY, int nWatchX = -1, int nWatchY = -1)
 {
 	const char *szSkill = NULL;
 	int nSkillLevel = 1;
@@ -3109,7 +3110,9 @@ static int FireTrap(int nMissile, int nDlvl, int nSquareX, int nSquareY)
 		gpEngine->Log(szLine);
 		return 0;
 	}
-	const int bFired = gpEngine->ObjectTrap(szSkill, nSkillLevel, nDlvl, nSquareX, nSquareY, 100);
+	const int bFired = nWatchX >= 0 && gpEngine->nSize >= (int)(offsetof(IblisEngine, ObjectTrapAt) + sizeof(void *)) && gpEngine->ObjectTrapAt
+	    ? gpEngine->ObjectTrapAt(szSkill, nSkillLevel, nDlvl, nSquareX, nSquareY, 100, nWatchX, nWatchY)
+	    : gpEngine->ObjectTrap(szSkill, nSkillLevel, nDlvl, nSquareX, nSquareY, 100);
 	snprintf(szLine, sizeof(szLine), "trap at %d,%d: %s, level %d%s", nSquareX, nSquareY, szSkill, nDlvl, bFired ? "" : ": not fired");
 	gpEngine->Log(szLine);
 	return bFired;
@@ -3218,7 +3221,7 @@ static void SetOffTraps(UsedLevel &tLevel, UsedObject &tUsed, int nDlvl)
 			continue;
 		w._oVar4 = 1;
 		const int dx = w._oVar1 > w._ox ? 1 : w._oVar1 < w._ox ? -1 : 0, dy = w._oVar2 > w._oy ? 1 : w._oVar2 < w._oy ? -1 : 0;
-		FireTrap(w._oVar3, nDlvl, w._ox + dx, w._oy + dy);
+		FireTrap(w._oVar3, nDlvl, w._ox + dx, w._oy + dy, w._oVar1, w._oVar2);
 		PlaySfxLoc(IS_TRAP, o._ox, o._oy);
 		o._oTrapFlag = FALSE;   /* OperateTrap: the object it watched is no longer trapped */
 		NoteTrap(tLevel.nLevelId, tLevel.nGameSeed, o._ox, o._oy, false);
