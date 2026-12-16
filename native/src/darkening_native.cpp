@@ -1476,10 +1476,16 @@ static void Think(const IblisMonster *pMonster)
 			nTicks = 1;
 		gtAi.aLastThink[i] = nNow;
 		/* Diablo's monster knows where the player is (M_Enemy: his square, seen or not) and hunts him while
-		 * _msquelch lasts; here, with no target from the engine, the square it last saw him on */
+		 * _msquelch lasts: with no target from the engine, the nearest player's square on its level (Iblis-Engine
+		 * 0383's nEnemyX, nEnemyY); an older engine gives none, and then the square it last saw him on */
 		if (nPX < 0 && m._msquelch != 0) {
-			nPX = m._lastx;
-			nPY = m._lasty;
+			if (pMonster->nSize >= (int)(offsetof(IblisMonster, nEnemyY) + sizeof(int)) && pMonster->nEnemyId) {
+				nPX = (pMonster->nEnemyX - pMonster->nOriginX) >> 1;
+				nPY = (pMonster->nEnemyY - pMonster->nOriginY) >> 1;
+			} else {
+				nPX = m._lastx;
+				nPY = m._lasty;
+			}
 			if (nPX < 0 || nPY < 0 || nPX >= MAXDUNX || nPY >= MAXDUNY)
 				nPX = nPY = -1;
 		}
