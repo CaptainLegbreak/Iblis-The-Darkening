@@ -119,9 +119,15 @@ enter Diablo I's world in 1.0 (they just can't read spellbooks). For 1.0:
   - Diablo's missing spells are in (owner, 2026-12-15: "let's finish the spells"): Telekinesis (Diablo II's own: no
     damage, pushes a monster back as Hellfire's does, opens or uses an object and pulls an item from afar), Golem
     (Diablo II's clay golem's summoning with Diablo's golem and its numbers, Iblis-Engine 0379), Berserk (Diablo II's
-    Confuse kept until the monster dies, its damage 20 to 29 percent up), Reflect (charges kept with the character,
-    20 to 29 percent of each monster blow sent back, 0379) and Infravision (dark monsters drawn red at full light,
-    0380). Resurrect stays out: Diablo II's death rules (above) leave no fallen player to raise.
+    Confuse kept until the monster dies, its damage 20 to 29 percent up; as Hellfire's it passes over uniques, Diablo,
+    golems, the magic-immune and half the magic-resistant, 2026-12-15, Iblis-Engine 0393), Reflect (charges kept with
+    the character, in his save since 2026-12-15 (0392), 20 to 29 percent of each monster blow sent back, 0379) and
+    Infravision (dark monsters drawn red at full light, 0380). Resurrect stays out: Diablo II's death rules (above)
+    leave no fallen player to raise.
+  - Diablo's four fountains (2026-12-15): the Fountain of Blood and the Purifying Spring give a point of life or mana
+    a use while the player is below his most, and stay; the Murky Pool casts Infravision on him at twice the level
+    type's number, once; the Fountain of Tears takes a point from one attribute and gives one to another, once
+    (OperateFountains).
   - Traps roll to hit and strike monsters in the way, as Diablo's (Iblis-Engine 0378); a wall trap aims as Diablo's:
     at the player beside what it watches, else at that object, as when it is opened from afar with Telekinesis
     (2026-12-15, Iblis-Engine 0386). Monsters' spells roll

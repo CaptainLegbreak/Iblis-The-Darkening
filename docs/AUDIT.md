@@ -309,6 +309,9 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
 
 ### 3.2 Objects
 
+- **Fountains** (2026-12-15): Diablo's four, as OperateFountains (README). Not seen in a game: none came up in the
+  levels searched (Cathedral 1 to Caves 13 of one character, and four levels of two others), as fountains are theme
+  rooms; a fountain is logged with -modlog where a level has one.
 - **Shrines:** 23 of Diablo's 26 are done; since 2026-12-11 Secluded (the level's whole map, drawn by darkening.dll's
   automap; a player of another process in the game wouldn't see it) and Eldritch (the inventory's and belt's healing
   and mana potions made again as Rejuvenation, the full ones as Full Rejuvenation, where they lie: Iblis-Engine 0332's

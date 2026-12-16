@@ -16,6 +16,8 @@
 #include "IblisModApi.h"
 #include <cstdio>
 
+int DarkeningMonsterNoBerserk(const char *szClass);   /* darkening_native.cpp (Berserk) */
+
 namespace {
 
 const IblisEngine *gpSpells;
@@ -181,13 +183,32 @@ int BloodBoil(const IblisSkillCast *pCast)
 
 /* Berserk (Hellfire's AddBerserk): the monster cast at turns on whatever is near, for good, its damage raised by 20 to
  * 29 percent (plus the spell level, which Diablo II's percent stat can't add). Diablo II's Confuse state makes a
- * monster attack the units near it, monsters and players; it keeps it until it dies. Differences: Hellfire takes the
- * nearest monster within 5 squares of the point and passes over uniques, Diablo, the magic-immune and half the
- * magic-resistant; here the monster cast at, any monster. */
+ * monster attack the units near it, monsters and players; it keeps it until it dies. As Hellfire, it passes over a
+ * unique monster, Diablo, a player's golem, one already berserk, the magic-immune, and the magic-resistant one time in
+ * two (Iblis-Engine 0393's SkillUnitMonster and SkillUnitStat; Diablo's resistant is 75 and immune 100 here); the
+ * spell is spent either way. Different: Hellfire takes the nearest such monster within 5 squares of the point cast
+ * at; here only the monster cast at. */
 int Berserk(const IblisSkillCast *pCast)
 {
 	if (pCast->nTargetType != IBLIS_UNIT_MONSTER)
 		return 0;
+	if (gpSpells->nSize >= (int)(offsetof(IblisEngine, SkillUnitMonster) + sizeof(void *)) && gpSpells->SkillUnitMonster) {
+		const char *szClass = NULL;
+		const int nFlags = gpSpells->SkillUnitMonster(pCast->nTargetType, pCast->nTargetId, &szClass);
+		const int nMagic = gpSpells->SkillUnitStat(pCast->nTargetType, pCast->nTargetId, "magicresist");
+		const char *szWhy = nFlags < 0 ? "not a monster"
+		    : (nFlags & (IBLIS_MONSTER_UNIQUE | IBLIS_MONSTER_PLAYERS)) || DarkeningMonsterNoBerserk(szClass) ? "a unique, Diablo or a golem"
+		    : gpSpells->SkillStateLeft(pCast->nTargetType, pCast->nTargetId, "confuse") > 0 ? "already berserk"
+		    : nMagic >= 100 ? "immune to magic"
+		    : nMagic >= 75 && gpSpells->SkillRandom(2) != 0 ? "resists magic"
+		    : NULL;
+		if (szWhy) {
+			char szLine[160];
+			snprintf(szLine, sizeof(szLine), "Berserk passes over %s: %s", szClass ? szClass : "the target", szWhy);
+			gpSpells->Log(szLine);
+			return 1;
+		}
+	}
 	const int nPercent = 20 + gpSpells->SkillRandom(10);
 	const int nDone = gpSpells->SkillState(pCast->nTargetType, pCast->nTargetId, "confuse", 25 * 60 * 60 * 24, "damagepercent", nPercent);
 	Note(pCast, "drives the monster berserk, damage percent", nPercent, nDone);
