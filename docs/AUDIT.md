@@ -439,7 +439,7 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
   model is not"): fixed 2026-12-15. Diablo II draws an item at rest as frame 16 of a 17-frame drop animation, and Diablo's
   are 13 to 16 frames, so the item wasn't drawn; `tools/engine_pack.py` stretches each to 17 frames, the last Diablo's
   own (the item at rest). And the Diablo I floors were drawn over what lies on them (Iblis-Engine 0372).
-- **The unique-once flags** of single player aren't kept: a unique can drop again.
+- **The unique-once flags** (owner, 2026-12-15: "add the unique rule"): a unique is made once for a character in each difficulty, as single-player Diablo keeps UniqueItemFlag with the saved game (CheckUnique leaves out the ones made; the quest state's version 4 keeps them). For drops from monsters (their killer) and objects (their user), and Na-Krul's weapons. Bovine Plate (Hellfire) and Lightforge (1.09's darkening_diablo.dll) share one flag, as they share UniqueItemList's slot. Fixed drops (the Butcher's Cleaver and the other SpawnUnique items) are made whatever the flags, as Diablo's are.
 
 ### 3.4 Characters and play
 

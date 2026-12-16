@@ -1889,11 +1889,27 @@ static int DropPower(int nType, int nMinLevel, int nMaxLevel, BOOL bGood, const 
 }
 
 static int SetupDrop(IblisMonsterDrop *pDrop, int idx, int lvl, int uper, BOOL bGood, int nDlvl);
+/* the player a drop is made for (a monster's killer, an object's user), whose uniques are made once each
+ * (DarkeningUniqueTaken, darkening_quests.cpp); 0 for none (the rule then doesn't apply) */
+static unsigned int gnDropPlayer;
+extern "C" int DarkeningUniqueTaken(unsigned int nPlayerId, int nDifficulty, int nUnique, int bMark);
+extern "C" __declspec(dllexport) void DarkeningDropFor(unsigned int nPlayerId)
+{
+	gnDropPlayer = nPlayerId;
+}
 
 extern "C" __declspec(dllexport) int DarkeningTypeItemFor(IblisMonsterDrop *pDrop, int nDlvl, unsigned int nSeed, BOOL bOnlyGood, int nItemType, int nMisc);
 extern "C" int DarkeningBrainOwed(unsigned int nPlayerId, int nDifficulty);   /* darkening_quests.cpp */
 
+static int DropFor(IblisMonsterDrop *pDrop);
 static int Drop(IblisMonsterDrop *pDrop)
+{
+	gnDropPlayer = pDrop->nSize >= (int)(offsetof(IblisMonsterDrop, nPlayerId) + sizeof(unsigned int)) ? pDrop->nPlayerId : 0;
+	const int nResult = DropFor(pDrop);
+	gnDropPlayer = 0;
+	return nResult;
+}
+static int DropFor(IblisMonsterDrop *pDrop)
 {
 	int nUnique;
 	const int nType = MonsterOfRow(pDrop->szMonster, &nUnique);
@@ -2073,9 +2089,12 @@ static int SetupDrop(IblisMonsterDrop *pDrop, int idx, int lvl, int uper, BOOL b
 		return 1;
 	/* CheckUnique */
 	if (random_(28, 100) <= uper) {
+		/* single player's UniqueItemFlag: a unique already made for the player is left out (Devilution's
+		 * "recreate || !UniqueItemFlag[j] || gbMaxPlayers != 1"), and the one chosen is marked */
 		int numu = 0, last = -1;
 		for (int j = 0; UniqueItemList[j].UIItemId != UITYPE_INVALID; j++)
-			if (UniqueItemList[j].UIItemId == tItem.iItemId && iblvl >= UniqueItemList[j].UIMinLvl) {
+			if (UniqueItemList[j].UIItemId == tItem.iItemId && iblvl >= UniqueItemList[j].UIMinLvl
+			    && !(gnDropPlayer && DarkeningUniqueTaken(gnDropPlayer, pDrop->nDifficulty, j, 0))) {
 				numu++;
 				last = j;
 			}
@@ -2083,6 +2102,8 @@ static int SetupDrop(IblisMonsterDrop *pDrop, int idx, int lvl, int uper, BOOL b
 			random_(29, 10);
 			pDrop->nQuality = IBLIS_QUALITY_UNIQUE;
 			pDrop->szUnique = UniqueItemList[last].UIName;
+			if (gnDropPlayer)
+				DarkeningUniqueTaken(gnDropPlayer, pDrop->nDifficulty, last, 1);
 			return 1;
 		}
 	}
@@ -3305,7 +3326,15 @@ extern "C" __declspec(dllexport) int DarkeningTryDisarm(int nLevelId, unsigned i
 	return 1;
 }
 
+static int UseObjectFor(const IblisObjectOperate *pOperate);
 static int UseObject(const IblisObjectOperate *pOperate)
+{
+	gnDropPlayer = pOperate->nUserId;   /* a chest's or a barrel's uniques once for its user */
+	const int nResult = UseObjectFor(pOperate);
+	gnDropPlayer = 0;
+	return nResult;
+}
+static int UseObjectFor(const IblisObjectOperate *pOperate)
 {
 	const auto itParam = gaLevelParams.find(pOperate->nLevelId);
 	if (itParam == gaLevelParams.end())
