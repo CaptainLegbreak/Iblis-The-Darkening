@@ -154,6 +154,12 @@ enter Diablo I's world in 1.0 (they just can't read spellbooks). For 1.0:
     never pick them; Diablo's own code still makes them by name (Iblis-Engine engine/patches/0396). In Den of Evil,
     3,000 Diablo II drops gave no Diablo base and no Diablo affix (before: 368 and 27).
   - Clicking a monster, a person or an object in Tristram walks to it, as Diablo does (Iblis-Engine 0394).
+  - Every class walks Diablo's grid in Diablo's places, Diablo II's classes too (owner, 2026-12-16: "I also want
+    diablo 1 areas to use the exact grid and movement from diablo 1 even for d2 classes"): a walk starts, turns and
+    ends only on squares, whole squares in one of the eight directions, finishing the step under way before it turns
+    (Iblis-Engine 0398, with 0363's eight ways and 0366's step).
+  - Every hit plays the struck monster's hit sound or the player's hurt line, even while it has another sound going, as
+    Diablo's PlayEffect and StartPlrHit do (owner, 2026-12-16: "Hit sounds not playing"; Iblis-Engine 0399).
   - Monsters are drawn only where a player's sight reaches, so a shut door hides what is behind it until it opens
     (owner, 2026-12-16: "want it to work like how d1 works with shut doors hiding enemies from sight before you open
     them"). Devilution's `DoVision` crawl marks the lit squares from each player at the local player's light radius,
