@@ -66,7 +66,9 @@ reconstruction of Diablo 1.09 and Hellfire 1.01), Copyright its authors, under t
   Its `darkening.automap` (2026-12-10, `automap.draw`, Iblis-Engine 0309) is `Source/automap.cpp` (Devilution's
   master, fetched 2026-12-10): `DrawAutomapTile`, `DrawAutomapPlr`, `GetAutomapType`, `SetAutomapView` and the
   AMP loading of `InitAutomap`, their logic unchanged, drawing through the engine's line and pixel calls; and
-  `lighting_vision.cpp`'s `DoVision`, only its automap part, on the level as the engine keeps it. Changed: the
+  `lighting_vision.cpp`'s `DoVision`, only its automap part, on the level as the engine keeps it; and since
+  2026-12-16 (Iblis-Engine 0397) its `BFLAG_LIT` part again (`LitVision`), the same crawl from each player at the
+  local player's light radius, for the engine to draw monsters only on lit squares (`DrawMonsterHelper`). Changed: the
   drawing loop places each megatile from the player's exact position instead of `DrawAutomap`'s cell walk with
   `ScrollInfo`; the map isn't scrolled, zoomed or shifted by open panels (scale 50, Diablo's default); a neighbour
   `SetAutomapView` marks past the map's edge is skipped; each level's explored squares are kept between games in the

@@ -3979,6 +3979,44 @@ static void AmVision(const AutomapDraw &d, int nXPos, int nYPos, int nRadius)
 	}
 }
 
+/* lighting.cpp's DoVision for BFLAG_LIT only (Iblis-Engine 0397: what a player sees, where the engine draws monsters):
+ * the viewer's square and each square the crawl reaches, its blocker included, unless both its neighbours toward the
+ * viewer block (the same crawl as AmVision) */
+static void LitVision(const IblisAutomap *m, int nXPos, int nYPos, int nRadius)
+{
+	const auto Block = [&](int x, int y) -> bool {   /* nBlockTable[dPiece[x][y]]: the square's SOL, bit 2 */
+		if (x < 0 || y < 0 || x >= m->nWidth || y >= m->nHeight)
+			return true;
+		return m->pPillars[x + m->nWidth * y] != 0xFFFF && (m->pSol[x + m->nWidth * y] & 2);
+	};
+	const auto Lit = [&](int x, int y) {
+		if (x >= 0 && y >= 0 && x < m->nWidth && y < m->nHeight)
+			m->pSeen[x + m->nWidth * y] = 1;
+	};
+	Lit(nXPos, nYPos);
+	for (int v = 0; v < 4; v++) {
+		for (int j = 0; j < 23; j++) {
+			bool bBlocker = false;
+			const int nLineLen = 2 * (nRadius - RadiusAdj[j]);
+			for (int k = 0; k < nLineLen && !bBlocker; k += 2) {
+				int x1adj = 0, x2adj = 0, y1adj = 0, y2adj = 0, nCrawlX = 0, nCrawlY = 0;
+				const bool bBoth = vCrawlTable[j][k] > 0 && vCrawlTable[j][k + 1] > 0;
+				switch (v) {
+				case 0: nCrawlX = nXPos + vCrawlTable[j][k]; nCrawlY = nYPos + vCrawlTable[j][k + 1]; if (bBoth) { x1adj = -1; y2adj = -1; } break;
+				case 1: nCrawlX = nXPos - vCrawlTable[j][k]; nCrawlY = nYPos - vCrawlTable[j][k + 1]; if (bBoth) { y1adj = 1; x2adj = 1; } break;
+				case 2: nCrawlX = nXPos + vCrawlTable[j][k]; nCrawlY = nYPos - vCrawlTable[j][k + 1]; if (bBoth) { x1adj = -1; y2adj = 1; } break;
+				case 3: nCrawlX = nXPos - vCrawlTable[j][k]; nCrawlY = nYPos + vCrawlTable[j][k + 1]; if (bBoth) { y1adj = -1; x2adj = 1; } break;
+				}
+				if (nCrawlX >= 0 && nCrawlX < m->nWidth && nCrawlY >= 0 && nCrawlY < m->nHeight) {
+					bBlocker = Block(nCrawlX, nCrawlY);
+					if (!Block(x1adj + nCrawlX, y1adj + nCrawlY) || !Block(x2adj + nCrawlX, y2adj + nCrawlY))
+						Lit(nCrawlX, nCrawlY);
+				}
+			}
+		}
+	}
+}
+
 /* Old Tristram's map shapes past Diablo's own (DevilutionX automap.cpp: DrawBridge, DrawRiver..., DrawCaveLeftCorner,
  * DrawCaveRightCorner and CaveBottomCorner's dot), at Diablo's scale: a quarter tile across is AmLine8, down AmLine4.
  * The river and the bridge are DevilutionX's item colour, Diablo's PAL8_BLUE + 1. */
@@ -4316,6 +4354,15 @@ static void Automap(const IblisAutomap *pMap)
 	const int nPX = pMap->nX256 >> 8, nPY = pMap->nY256 >> 8;
 	if (!pMap->bDraw) {   /* his sight: ProcessVisionList's DoVision for him, radius _pLightRad 10 */
 		AmVision(d, nPX, nPY, 10);
+		/* and BFLAG_LIT, each player's vision at his light radius (ProcessVisionList), for drawing monsters only where
+		 * lit (scrollrt.cpp DrawMonsterHelper; Iblis-Engine 0397). Diablo's town is lit throughout; the engine draws
+		 * every monster there */
+		if (pMap->nSize >= (int)(offsetof(IblisAutomap, pViewers) + sizeof(pMap->pViewers)) && pMap->pSeen) {
+			memset(pMap->pSeen, 0, (size_t)pMap->nWidth * pMap->nHeight);
+			LitVision(pMap, nPX, nPY, pMap->nRadius);
+			for (int v = 0; v < pMap->nViewers; v++)
+				LitVision(pMap, pMap->pViewers[2 * v], pMap->pViewers[2 * v + 1], pMap->nRadius);
+		}
 		AmSaveTick(nKey);
 		return;
 	}
