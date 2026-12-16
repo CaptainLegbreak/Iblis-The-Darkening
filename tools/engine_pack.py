@@ -477,7 +477,54 @@ ITEM_STATS = [
     {"Stat": "item_d1acundead", "ID": "370", "Send Bits": "8", "1.09-Save Bits": "7", "1.09-Save Add": "0",
      "Save Bits": "7", "Save Add": "0", "descpriority": "19", "descfunc": "3", "descval": "0",
      "descstrpos": "darkening_acundead", "descstrneg": "darkening_acundead", "*eol": "0"},
+    # Hellfire's ISPL_RNDARROWVEL, ISPL_MULT_ARROWS, ISPL_ALLRESZERO and IPL_ONEHAND, read by the engine by name
+    # (Iblis-Engine 0387 the arrows' speed and count, 0388 resistances 0, 0389 a two-handed weapon in one hand)
+    {"Stat": "item_d1rndarrowvel", "ID": "371", "Send Bits": "2", "1.09-Save Bits": "1", "1.09-Save Add": "0",
+     "Save Bits": "1", "Save Add": "0", "descpriority": "19", "descfunc": "3", "descval": "0",
+     "descstrpos": "darkening_rndarrowvel", "descstrneg": "darkening_rndarrowvel", "*eol": "0"},
+    {"Stat": "item_d1multishot", "ID": "372", "Send Bits": "4", "1.09-Save Bits": "3", "1.09-Save Add": "0",
+     "Save Bits": "3", "Save Add": "0", "descpriority": "19", "descfunc": "3", "descval": "0",
+     "descstrpos": "darkening_multishot", "descstrneg": "darkening_multishot", "*eol": "0"},
+    {"Stat": "item_d1allreszero", "ID": "373", "Send Bits": "2", "1.09-Save Bits": "1", "1.09-Save Add": "0",
+     "Save Bits": "1", "Save Add": "0", "descpriority": "19", "descfunc": "3", "descval": "0",
+     "descstrpos": "darkening_allreszero", "descstrneg": "darkening_allreszero", "*eol": "0"},
+    {"Stat": "item_d1onehand", "ID": "374", "Send Bits": "2", "1.09-Save Bits": "1", "1.09-Save Add": "0",
+     "Save Bits": "1", "Save Add": "0", "descpriority": "19", "descfunc": "3", "descval": "0",
+     "descstrpos": "darkening_onehand", "descstrneg": "darkening_onehand", "*eol": "0"},
+    # Hellfire's IPL_LIFETOMANA and IPL_MANATOLIFE (SaveItemPower: 40 % of the base life moved to mana, 50 % of the base
+    # mana to life, Hellfire's fixed numbers), by Iblis-Engine 0390's stat op 14: the stat's value times the op base's
+    # own base value in whole points, shifted by op param 1, added to the op stat in its 256ths, so n % is n x 512 / 100
+    # (205 for 40 %, 256 for 50 %). Each power is three stats: its line of text with the percent, the gain and the loss
+    # (negative). The row's number is the percent: Hellfire's 40 and 50, the Heirloom Constricting Ring's signature 20.
+    {"Stat": "item_d1lifetomana", "ID": "375", "Send Bits": "8", "1.09-Save Bits": "7", "1.09-Save Add": "0",
+     "Save Bits": "7", "Save Add": "0", "descpriority": "19", "descfunc": "19", "descval": "1",
+     "descstrpos": "darkening_lifetomana", "descstrneg": "darkening_lifetomana", "*eol": "0"},
+    {"Stat": "item_d1lifetomana_mana", "ID": "376", "Signed": "1", "Send Bits": "11", "1.09-Save Bits": "10",
+     "1.09-Save Add": "512", "Save Bits": "10", "Save Add": "512", "op": "14", "op param": "1", "op base": "maxhp",
+     "op stat1": "maxmana", "*eol": "0"},
+    {"Stat": "item_d1lifetomana_life", "ID": "377", "Signed": "1", "Send Bits": "11", "1.09-Save Bits": "10",
+     "1.09-Save Add": "512", "Save Bits": "10", "Save Add": "512", "op": "14", "op param": "1", "op base": "maxhp",
+     "op stat1": "maxhp", "*eol": "0"},
+    {"Stat": "item_d1manatolife", "ID": "378", "Send Bits": "8", "1.09-Save Bits": "7", "1.09-Save Add": "0",
+     "Save Bits": "7", "Save Add": "0", "descpriority": "19", "descfunc": "19", "descval": "1",
+     "descstrpos": "darkening_manatolife", "descstrneg": "darkening_manatolife", "*eol": "0"},
+    {"Stat": "item_d1manatolife_life", "ID": "379", "Signed": "1", "Send Bits": "11", "1.09-Save Bits": "10",
+     "1.09-Save Add": "512", "Save Bits": "10", "Save Add": "512", "op": "14", "op param": "1", "op base": "maxmana",
+     "op stat1": "maxhp", "*eol": "0"},
+    {"Stat": "item_d1manatolife_mana", "ID": "380", "Signed": "1", "Send Bits": "11", "1.09-Save Bits": "10",
+     "1.09-Save Add": "512", "Save Bits": "10", "Save Add": "512", "op": "14", "op param": "1", "op base": "maxmana",
+     "op stat1": "maxmana", "*eol": "0"},
 ]
+# the three properties each transfer is made of (the unique rows name only the first; the pack adds the other two)
+TRANSFERS = {"darkening:life-to-mana": ("darkening:life-to-mana-gain", "darkening:life-to-mana-loss"),
+             "darkening:mana-to-life": ("darkening:mana-to-life-gain", "darkening:mana-to-life-loss")}
+
+
+def transfer_parts(code, percent):
+    """The three properties of a transfer of percent % (TRANSFERS): the text, the gain rounded and the loss cut, so
+    40 % of a base life of 70 gives 28 mana and takes 28 life (Hellfire's 70 - 70 x 40 / 100)."""
+    gain, loss = TRANSFERS[code]
+    return [(code, percent), (gain, (percent * 512 + 50) // 100), (loss, -(percent * 512 // 100))]
 PROPERTIES = [
     {"code": "darkening:spell-levels", "*done": "1", "func1": "1", "stat1": "item_classlessskills", "*eol": "0"},
     {"code": "darkening:half-trap-damage", "*done": "1", "func1": "1", "stat1": "item_halfmissiledamage", "*eol": "0"},
@@ -489,11 +536,24 @@ PROPERTIES = [
     {"code": "darkening:decay", "*done": "1", "func1": "1", "stat1": "item_d1decay", "*eol": "0"},
     {"code": "darkening:ac-vs-demons", "*done": "1", "func1": "1", "stat1": "item_d1acdemon", "*eol": "0"},
     {"code": "darkening:ac-vs-undead", "*done": "1", "func1": "1", "stat1": "item_d1acundead", "*eol": "0"},
+    {"code": "darkening:random-arrow-speed", "*done": "1", "func1": "1", "stat1": "item_d1rndarrowvel", "*eol": "0"},
+    {"code": "darkening:multishot", "*done": "1", "func1": "1", "stat1": "item_d1multishot", "*eol": "0"},
+    {"code": "darkening:zero-resistances", "*done": "1", "func1": "1", "stat1": "item_d1allreszero", "*eol": "0"},
+    {"code": "darkening:one-handed", "*done": "1", "func1": "1", "stat1": "item_d1onehand", "*eol": "0"},
+    {"code": "darkening:life-to-mana", "*done": "1", "func1": "1", "stat1": "item_d1lifetomana", "*eol": "0"},
+    {"code": "darkening:life-to-mana-gain", "*done": "1", "func1": "1", "stat1": "item_d1lifetomana_mana", "*eol": "0"},
+    {"code": "darkening:life-to-mana-loss", "*done": "1", "func1": "1", "stat1": "item_d1lifetomana_life", "*eol": "0"},
+    {"code": "darkening:mana-to-life", "*done": "1", "func1": "1", "stat1": "item_d1manatolife", "*eol": "0"},
+    {"code": "darkening:mana-to-life-gain", "*done": "1", "func1": "1", "stat1": "item_d1manatolife_life", "*eol": "0"},
+    {"code": "darkening:mana-to-life-loss", "*done": "1", "func1": "1", "stat1": "item_d1manatolife_mana", "*eol": "0"},
 ]
 # Diablo's words for them (Hellfire's item text: "spells are increased N levels", "absorbs half of trap damage")
 STAT_STRINGS = {"darkening_jesters": "Random 0 - 500% damage", "darkening_devastation": "occasional triple damage",
                 "darkening_peril": "2x dmg to monst, 1x to you", "darkening_decay": "decaying damage",
                 "darkening_acdemon": "extra AC vs demons", "darkening_acundead": "extra AC vs undead",
+                "darkening_rndarrowvel": "fires random speed arrows", "darkening_multishot": "multiple arrows per shot",
+                "darkening_allreszero": "All Resistance equals 0", "darkening_onehand": "one handed sword",
+                "darkening_lifetomana": "%d%% Health moved to Mana", "darkening_manatolife": "%d%% Mana moved to Health",
                 "darkening_spelllevels": "to Spell Levels", "darkening_spelllevelsdown": "-%d to Spell Levels", "darkening_halftrap": "Absorbs Half of Trap Damage"}
 
 # Diablo II's tables whose keys the Darkening's rows must not reuse, and their key column
@@ -815,6 +875,18 @@ def main():
                 nth[row[ki].lower()] = nth.get(row[ki].lower(), 0) + 1
                 own = (row[ki], nth[row[ki].lower()])
             if table == "uniqueitems":
+                # Hellfire's life and mana transfers: one property in the row, three in the pack (TRANSFERS), in
+                # the row's first free property slots; the row's number is the percent
+                for n in range(1, 13):
+                    pc = "prop%d" % n
+                    if pc in head and row[head.index(pc)] in TRANSFERS:
+                        parts = transfer_parts(row[head.index(pc)], int(row[head.index("min%d" % n)] or 0))
+                        free = [m for m in range(1, 13) if "prop%d" % m in head and not row[head.index("prop%d" % m)]]
+                        for (code, value), m in zip(parts[1:], free):
+                            row[head.index("prop%d" % m)] = code
+                            row[head.index("par%d" % m)] = ""
+                            row[head.index("min%d" % m)] = row[head.index("max%d" % m)] = str(value)
+                        break
                 # Diablo's "+n to all spell levels" is the Darkening's spell-levels property (Iblis-Engine 0321), and a
                 # charged skill named by its Darkening skill resolves through Diablo II's skills linker once that
                 # skill is packed: the rows naming a skill that isn't are taken out after the spells (below)

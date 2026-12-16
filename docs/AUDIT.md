@@ -155,6 +155,11 @@ Diablo II's classes. Diablo's rules (Devilution), and where each stands:
   - Seen 2026-12-14 in Cathedral 1, standing 45 seconds: monster thinks within 3 squares of the player, 81 with 15
     attacks and 62 delays before; 318 with 100 attacks and 115 delays after (test-only log, removed).
 - **A monster's attack** is Diablo II's hit, once Diablo's routine starts it (2.3).
+- **Monsters' fire, lightning and magic damage** did nothing until 2026-12-15: every Darkening monster row is
+  NoRatio, and 1.14d drops a NoRatio monster's elemental damage (it lands in a field nobody reads). Fixed in
+  Iblis-Engine 0391: a Lava Lord's magma ball hit a Warrior for 0 before, and for 12, 14 and 23 fire after, his fire
+  resistance applied. The other rows with an element (the mages, the Storm demons, the Succubi and the rest) take the
+  same path; not each checked.
 
 ### 2.5 Smaller
 
@@ -362,9 +367,15 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
 
 ### 3.3 Items
 
-- **Unique items:** 9 of devilution's 111 (Diablo's and Hellfire's) aren't in the pack; their powers wait on the
-  engine (`deferred.txt`): the Rift Bow, the Grandfather, Gotterdamerung, the Constricting Ring; Hellfire's Gnat Sting,
-  Armor of Gloom, Shirotachi, Acolyte's Amulet, Gladiator's Ring. In since 2026-12-15: Rod of Onan and the Withered
+- **Unique items:** all 111 of devilution's (Diablo's and Hellfire's) are in the pack since 2026-12-15 (`tools/engine_pack.py`):
+  the last nine by Iblis-Engine 0387 to 0390: the Rift Bow (arrows at random speeds, `item_d1rndarrowvel`) and Gnat Sting
+  (three arrows a shot, `item_d1multishot`, the others a square and two to either side, as DevilutionX); Gotterdamerung
+  and Armor of Gloom (fire, lightning and magic resistance 0, `item_d1allreszero`); the Grandfather and Shirotachi (held
+  in one hand beside a shield, two-handed damage kept, `item_d1onehand`); Gladiator's Ring (40 % of base life moved to
+  mana), Acolyte's Amulet (50 % of base mana to life) and the Heirloom Constricting Ring's signature (20 % of base life
+  to mana), by stat op 14 (0390). Different: the transfers follow the wearer's base life and mana as it is now, where
+  Hellfire works the numbers out once, from the base of the character who found the item, when the item is made. Not
+  checked in the game: the rings' and amulet's text on the item. Also in since 2026-12-15: Rod of Onan and the Withered
   Staff (Golem's charges, the spell packed), and Bone Chain Armor, Demon Plate Armor and Star of Purity (Hellfire's
   armour against undead and demons: `item_d1acundead` and `item_d1acdemon`, a demon's melee blow rolled against 40
   more armour and an undead's against 20, darkening_spells.cpp HitChance with Iblis-Engine 0384). In since 2026-12-11 (`tools/engine_pack.py`): the ones with "+n to all spell
