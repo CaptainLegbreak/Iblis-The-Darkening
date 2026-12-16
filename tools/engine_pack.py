@@ -562,6 +562,37 @@ D2_KEY_COLUMNS = {"playerclass": "Player Class", "charstats": "class", "weapons"
                   "uniqueitems": "index", "sounds": "Sound", "treasureclassex": "Treasure Class", "plrtype": "Name"}
 
 
+# Diablo's items stay in Diablo's places (owner, 2026-12-16: "I do not want diablo 1 items to drop in diablo 2, be sold by
+# d2 merchants, or for d1 affixes to be placed on d2 items. I want diablo 2 to function entirely as it normally does
+# until you step into tristram"). The native code makes every Diablo item by its code, its affixes and its unique by name
+# (darkening_native.cpp's drops, darkening_stores.cpp's stores), which never asks spawnable; Diablo II's own random
+# picks all do: its level treasure classes (weap3, armo6, ...), its vendors, gambling, and its magic and rare affixes on
+# any item. So every Diablo base and affix row is spawnable 0, and no Diablo II vendor stocks a Diablo base.
+NATIVE_ONLY_TABLES = ("weapons", "armor", "misc", "magicprefix", "magicsuffix")
+
+
+def native_only_items(out, report):
+    for table in NATIVE_ONLY_TABLES:
+        path = os.path.join(out, "patches", "base", table + ".patch.txt")
+        if not os.path.isfile(path):
+            continue
+        head, rows = read(path)
+        vendor = [i for i, c in enumerate(head) if re.fullmatch("(%s)(Magic)?(Min|Max)" % "|".join(VENDORS), c)]
+        n = 0
+        for r in rows:
+            if "spawnable" in head and r[head.index("spawnable")] != "0":
+                r[head.index("spawnable")] = "0"
+                n += 1
+            for i in vendor:
+                r[i] = ""
+        write(path, head, rows)
+        report.append("%s\t%d of %d rows made spawnable 0 (Diablo's items made only by the native code)" % (table, n, len(rows)))
+
+
+VENDORS = ("Charsi", "Gheed", "Akara", "Fara", "Lysander", "Drognan", "Hratli", "Alkor", "Ormus", "Elzix", "Asheara",
+           "Cain", "Halbu", "Jamella", "Larzuk", "Malah", "Drehya")
+
+
 def write(path, head, rows):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="") as f:
@@ -1375,6 +1406,7 @@ def main():
         n = sum(stretch_dc6(os.path.join(folder, fn)) for fn in sorted(os.listdir(folder)) if fn.lower().endswith(".dc6")) \
             if os.path.isdir(folder) else 0
         report.append("drop animations\t%d made %d frames, the last the item at rest (Diablo II's floor frame)" % (n, ITEM_DROP_FRAMES))
+    native_only_items(a.out, report)
     print("\n".join(report))
     print("%d strings, %d classes, %d deferred lines (deferred.txt)" % (len(strings), len(classes), len(deferred)))
 

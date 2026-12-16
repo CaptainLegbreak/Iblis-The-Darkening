@@ -147,6 +147,13 @@ enter Diablo I's world in 1.0 (they just can't read spellbooks). For 1.0:
     regenerated, Diablo 1 classic let's you continue from where you left off"). Diablo II's single player keeps the
     map seed in the save and starts the next game from it, so the Cathedral and the rest are built again from the same
     seed, as Diablo's saved game continues where it left off. A new world needs a new character or the `-seed` switch.
+  - Diablo II stays Diablo II (owner, 2026-12-16: "I do not want diablo 1 items to drop in diablo 2, be sold by d2
+    merchants, or for d1 affixes to be placed on d2 items. I want diablo 2 to function entirely as it normally does
+    until you step into tristram"). Every Diablo base and affix row is spawnable 0 and has no Diablo II vendor column
+    (`native_only_items` in tools/engine_pack.py), so Diablo II's treasure classes, gambling, vendors and magic rolls
+    never pick them; Diablo's own code still makes them by name (Iblis-Engine engine/patches/0396). In Den of Evil,
+    3,000 Diablo II drops gave no Diablo base and no Diablo affix (before: 368 and 27).
+  - Clicking a monster, a person or an object in Tristram walks to it, as Diablo does (Iblis-Engine 0394).
   - Hellfire 1.01's Fire Wall bug stays (owner, 2026-12-10): its damage is the caster's level alone, the dice lost to
     a missing parenthesis in AddFirewall, and Ring of Fire's flames with it.
 - **Kept:** the rules that only stop Diablo II's remade levels being farmed without end (a shrine's permanent bonus
