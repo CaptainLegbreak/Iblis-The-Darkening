@@ -3623,8 +3623,8 @@ static int UseObject(const IblisObjectOperate *pOperate)
  * Devilution's automap.cpp (DrawAutomapTile, DrawAutomapPlr, GetAutomapType, SetAutomapView, the drawing loop's
  * placement) and lighting.cpp's DoVision, run on the level as the engine keeps it (its pieces and SOL, and the
  * megatiles Dungeon gave it). It runs on the client's thread, so it reads nothing this library's level code keeps,
- * which the server's thread may be changing. Each level keeps its own explored squares for the game; Diablo saves them
- * with the level, which the Darkening doesn't yet. See ../CHANGES.md. */
+ * which the server's thread may be changing. Each level keeps its own explored squares, kept between games in the
+ * character's own file (AutomapSave below). See ../CHANGES.md. */
 #define MAPFLAG_TYPE 0x000F
 #define MAPFLAG_VERTDOOR 0x01
 #define MAPFLAG_HORZDOOR 0x02
@@ -3648,6 +3648,117 @@ static std::map<unsigned long long, AutomapLevel> &AutomapLevels()
 	static std::map<unsigned long long, AutomapLevel> aLevels;
 	return aLevels;
 }
+/* The maps kept between games (owner, 2026-12-15: "save the auto map"), as Diablo keeps each level's automapview with
+ * the level (loadsave.cpp SaveLevel): the explored squares of every level the character has seen, in
+ * "<save folder><name>.iblis-darkening.automap" beside his save (Iblis-Engine 0385's ClientCharacterFile). Each
+ * level is kept under its level id and the game's seed (the town under seed 0), so another world's levels aren't
+ * taken for these. Written a few seconds after new squares are seen and on going to another level; read when the
+ * character is first seen. "D1AM", version 1, a count, then per level its key (8 bytes) and 200 bytes of bits. */
+struct AutomapSave {
+	std::string sPath;
+	std::map<unsigned long long, std::vector<BYTE>> aLoaded;   /* read from the file, by key */
+	bool bDirty = false;
+	DWORD nLastSave = 0;
+	unsigned long long nLastKey = 0;
+};
+static AutomapSave &AmSave()
+{
+	static AutomapSave tSave;
+	return tSave;
+}
+static void AmPack(const AutomapLevel &tAm, std::vector<BYTE> &aBits)
+{
+	aBits.assign(DMAXX * DMAXY / 8, 0);
+	for (int i = 0; i < DMAXX * DMAXY; i++)
+		if (tAm.aView[i / DMAXY][i % DMAXY])
+			aBits[i >> 3] |= (BYTE)(1 << (i & 7));
+}
+/* the character's file: read again when it is another character's (the maps of the one before are dropped) */
+static void AmSaveCharacter()
+{
+	if (gpEngine->nSize < (int)(offsetof(IblisEngine, ClientCharacterFile) + sizeof(void *)) || !gpEngine->ClientCharacterFile)
+		return;
+	char szPath[MAX_PATH];
+	if (!gpEngine->ClientCharacterFile("iblis-darkening.automap", szPath, sizeof(szPath)) || AmSave().sPath == szPath)
+		return;
+	AutomapSave &t = AmSave();
+	t.sPath = szPath;
+	t.aLoaded.clear();
+	t.bDirty = false;
+	t.nLastKey = 0;
+	AutomapLevels().clear();
+	HANDLE hFile = CreateFileA(szPath, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
+	if (hFile == INVALID_HANDLE_VALUE)
+		return;
+	std::vector<BYTE> aData(GetFileSize(hFile, NULL));
+	DWORD nRead = 0;
+	if (!aData.empty())
+		ReadFile(hFile, aData.data(), (DWORD)aData.size(), &nRead, NULL);
+	CloseHandle(hFile);
+	const size_t nEntry = 8 + DMAXX * DMAXY / 8;
+	if (nRead < 12 || memcmp(aData.data(), "D1AM", 4) != 0 || aData[4] != 1)
+		return;
+	DWORD nCount;
+	memcpy(&nCount, aData.data() + 8, 4);
+	for (DWORD i = 0; i < nCount && 12 + (i + 1) * nEntry <= nRead; i++) {
+		const BYTE *p = aData.data() + 12 + i * nEntry;
+		unsigned long long nKey;
+		memcpy(&nKey, p, 8);
+		t.aLoaded[nKey].assign(p + 8, p + nEntry);
+	}
+}
+/* a level's map made: what the file kept for it */
+static void AmSaveApply(unsigned long long nKey, AutomapLevel &tAm)
+{
+	const auto it = AmSave().aLoaded.find(nKey);
+	if (it == AmSave().aLoaded.end() || it->second.size() < DMAXX * DMAXY / 8)
+		return;
+	for (int i = 0; i < DMAXX * DMAXY; i++)
+		if (it->second[i >> 3] & (1 << (i & 7)))
+			tAm.aView[i / DMAXY][i % DMAXY] = TRUE;
+}
+static void AmSaveWrite()
+{
+	AutomapSave &t = AmSave();
+	t.bDirty = false;
+	t.nLastSave = GetTickCount();
+	if (t.sPath.empty())
+		return;
+	for (const auto &tLevel : AutomapLevels())
+		AmPack(tLevel.second, t.aLoaded[tLevel.first]);
+	std::vector<BYTE> aData(12);
+	memcpy(aData.data(), "D1AM", 4);
+	aData[4] = 1;
+	const DWORD nCount = (DWORD)t.aLoaded.size();
+	memcpy(aData.data() + 8, &nCount, 4);
+	for (const auto &tLevel : t.aLoaded) {
+		const BYTE *pKey = (const BYTE *)&tLevel.first;
+		aData.insert(aData.end(), pKey, pKey + 8);
+		aData.insert(aData.end(), tLevel.second.begin(), tLevel.second.end());
+	}
+	const std::string sTemp = t.sPath + ".new";
+	HANDLE hFile = CreateFileA(sTemp.c_str(), GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, 0, NULL);
+	if (hFile == INVALID_HANDLE_VALUE)
+		return;
+	DWORD nWritten = 0;
+	WriteFile(hFile, aData.data(), (DWORD)aData.size(), &nWritten, NULL);
+	CloseHandle(hFile);
+	if (nWritten == aData.size())
+		MoveFileExA(sTemp.c_str(), t.sPath.c_str(), MOVEFILE_REPLACE_EXISTING);
+}
+/* after each look: written on going to another level, and 5 seconds after new squares were seen */
+static void AmSaveTick(unsigned long long nKey)
+{
+	AutomapSave &t = AmSave();
+	if (nKey != t.nLastKey) {
+		if (t.bDirty)
+			AmSaveWrite();
+		t.nLastKey = nKey;
+	}
+	if (t.bDirty && GetTickCount() - t.nLastSave > 5000)
+		AmSaveWrite();
+}
+
 struct AutomapDraw {
 	const IblisAutomap *pMap;
 	AutomapLevel *pAm;
@@ -3690,10 +3801,18 @@ static void AmSetView(const AutomapDraw &d, int x, int y)
 	const int xx = (x - d.nOrigin) >> 1, yy = (y - d.nOrigin) >> 1;
 	if (xx < 0 || xx >= DMAXX || yy < 0 || yy >= DMAXY)
 		return;
+	if (!view[xx][yy])
+		AmSave().bDirty = true;
 	view[xx][yy] = TRUE;
 	const WORD maptype = AmType(d, xx, yy, FALSE), solid = maptype & 0x4000;
 	/* devilution's SetAutomapView; a neighbour past the map's edge is skipped */
-	const auto Mark = [&](int ax, int ay) { if (ax >= 0 && ay >= 0 && ax < DMAXX && ay < DMAXY) view[ax][ay] = TRUE; };
+	const auto Mark = [&](int ax, int ay) {
+		if (ax >= 0 && ay >= 0 && ax < DMAXX && ay < DMAXY) {
+			if (!view[ax][ay])
+				AmSave().bDirty = true;
+			view[ax][ay] = TRUE;
+		}
+	};
 	switch (maptype & MAPFLAG_TYPE) {
 	case 2:
 		if (solid) { if (AmType(d, xx, yy + 1, FALSE) == 0x4007) Mark(xx, yy + 1); }
@@ -4000,6 +4119,7 @@ static void AutomapTown(const IblisAutomap *pMap)
 {
 	if (pMap->nWidth < 112 || pMap->nHeight < 112)
 		return;
+	AmSaveCharacter();
 	const unsigned long long nKey = (unsigned long long)(unsigned)pMap->nLevelId << 32;   /* the same town every game */
 	auto it = AutomapLevels().find(nKey);
 	if (it == AutomapLevels().end()) {
@@ -4009,6 +4129,7 @@ static void AutomapTown(const IblisAutomap *pMap)
 		tAm.aType[5] = AMT_CAVE_BOTTOM_CORNER;   /* InitAutomap's DTYPE_TOWN: tileTypes[4], [12], [13] */
 		tAm.aType[13] = AMT_CAVE_RIGHT_CORNER;
 		tAm.aType[14] = AMT_CAVE_LEFT_CORNER;
+		AmSaveApply(nKey, tAm);
 		it = AutomapLevels().emplace(nKey, tAm).first;
 	}
 	WORD aGrid[DMAXX * DMAXY];
@@ -4031,6 +4152,7 @@ static void AutomapTown(const IblisAutomap *pMap)
 	const int nPX = pMap->nX256 >> 8, nPY = pMap->nY256 >> 8;
 	if (!pMap->bDraw) {
 		AmVision(d, nPX, nPY, 10);
+		AmSaveTick(nKey);
 		return;
 	}
 	/* DevilutionX's DrawAutomap in town: the map's first tile at the town's square 8, 8 (a dungeon's at 16, 16) */
@@ -4067,6 +4189,7 @@ static void Automap(const IblisAutomap *pMap)
 	const int nLevel = ParamLevel(szParam);
 	if ((nLevel < 1 || nLevel > 24) && !IsSetLevel(nLevel))
 		return;
+	AmSaveCharacter();
 	const unsigned long long nKey = ((unsigned long long)(unsigned)pMap->nLevelId << 32) | pMap->nGameSeed;
 	auto it = AutomapLevels().find(nKey);
 	if (it == AutomapLevels().end()) {   /* InitAutomap: the tileset's AMP, by megatile */
@@ -4082,18 +4205,20 @@ static void Automap(const IblisAutomap *pMap)
 		} catch (const Fatal &tFatal) {
 			gpEngine->Log(tFatal.szText);
 		}
+		AmSaveApply(nKey, tAm);
 		it = AutomapLevels().emplace(nKey, tAm).first;
 	}
 	{   /* a Secluded shrine used in this level: all of it seen (UseShrine) */
 		std::lock_guard<std::mutex> tGuard(Reveal().tLock);
 		if (Reveal().aLevels.erase(pMap->nLevelId))
-			memset(it->second.aView, 1, sizeof(it->second.aView));
+			memset(it->second.aView, 1, sizeof(it->second.aView)), AmSave().bDirty = true;
 	}
 	AutomapDraw d = { pMap, &it->second, 32, 16, 8, 4, 2, NULL, 16 };   /* AutoMapScale 50 */
 	/* the player's square (Diablo's dungeon squares, as the engine's) */
 	const int nPX = pMap->nX256 >> 8, nPY = pMap->nY256 >> 8;
 	if (!pMap->bDraw) {   /* his sight: ProcessVisionList's DoVision for him, radius _pLightRad 10 */
 		AmVision(d, nPX, nPY, 10);
+		AmSaveTick(nKey);
 		return;
 	}
 	/* DrawAutomap: each megatile at its place, the player's position at the area's centre; a megatile is two squares
