@@ -297,7 +297,8 @@ decide (its section 4); its suggested order comes first.
    - Diablo's automap in its levels (the owner, 2026-12-09). Since 2026-12-10 the dungeon levels name
      `"automap": "darkening.automap"` (`tools/d1_levels.py`; Iblis-Engine 0309): Tab shows Diablo's map (its AMP's
      wall shapes, doors, stairs, dirt; the orange arrow), learned as the player sees, kept per level for the game.
-     Not yet: kept in the save; scrolling and zoom; Old Tristram (Diablo shows no town map, only its text).
+     Since 2026-12-15 kept between games (owner: "save the auto map"; `<name>.iblis-darkening.automap` beside the save,
+     Iblis-Engine 0385) and Old Tristram has one (DevilutionX's). Not yet: scrolling and zoom.
    - With the levels dark, every level but Cathedral 1 was black, the player's light lighting nothing (found
      2026-12-10): Diablo II's light keeps positions signed 16-bit, and the places lay past 32768 subtiles (6553 tiles).
      Fixed the same day: `tools/d1_levels.py` lays them 100 tiles apart from X 5300, 12 to a row, all below it. Seen:
