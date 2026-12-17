@@ -48,6 +48,8 @@ struct AiState {
 	int nLoads = 0;   // levels made again for thinking: many means two levels think in turn
 	int nVisionX = -1, nVisionY = -1;   // the player's square whose vision dFlags holds (DoVision, see Think)
 	std::map<int, unsigned long> aLastThink;   // monster[] slot -> GetTickCount at its last think, for _msquelch
+	std::map<int, unsigned int> aStands;   // monster[] slot -> thinks that left it standing, for _mVar2
+	std::set<int> aFadingOut;   // monster[] slots whose fade out is playing: hidden once it ends (M_DoFadeout)
 };
 static AiState &AiGlobals()
 {
@@ -1353,6 +1355,8 @@ static int LoadAiLevel(int nLevelId, unsigned int nSeed, int nDifficulty)
 	gtAi.nDifficulty = nDifficulty;
 	gtAi.nVisionX = gtAi.nVisionY = -1;   /* the level made again has no vision marked */
 	gtAi.aLastThink.clear();
+	gtAi.aStands.clear();
+	gtAi.aFadingOut.clear();
 	if (++gtAi.nLoads <= 20 || gtAi.nLoads % 100 == 0) {
 		char szLine[128];
 		snprintf(szLine, sizeof(szLine), "level %d made again for Diablo's AI (%d times)", nLevelId, gtAi.nLoads);
@@ -1440,6 +1444,13 @@ static int AiSlot(const IblisMonster *pMonster, int nX, int nY)
 	return i;
 }
 
+/* Iblis-Engine 0429: a mode's animation alone, and a state on the thinking monster. An older engine has neither: the
+ * fades are then a moment's standing, and the hidden show */
+static bool FadesPlay()
+{
+	return gpEngine->nSize >= (int)(offsetof(IblisEngine, AiState) + sizeof(void *)) && gpEngine->AiAnimate && gpEngine->AiState;
+}
+
 static void Think(const IblisMonster *pMonster)
 {
 	const int nX = (pMonster->nX - pMonster->nOriginX) >> 1, nY = (pMonster->nY - pMonster->nOriginY) >> 1;
@@ -1472,8 +1483,22 @@ static void Think(const IblisMonster *pMonster)
 		m._mmode = MM_STAND;
 		m._menemy = 0;
 		m._mFlags &= ~MFLAG_TARGETS_MONSTER;
-		if (pMonster->nMaxHitPoints > 0)
+		if (pMonster->nMaxHitPoints > 0) {
+			const int nWas = m._mhitpoints;
 			m._mhitpoints = (int)((long long)m._mmaxhp * pMonster->nHitPoints / pMonster->nMaxHitPoints);
+			/* hit since it last thought (M_StartHit: the Hidden and their kin by any blow, the others by their level +
+			 * 3): it stands from that, not from what it was doing. MAI_Sneak retreats after it */
+			const int nDamage = nWas - m._mhitpoints;
+			if (gtAi.aLastThink.count(i) && nDamage > 0
+			    && (m.MType->mtype >= MT_SNEAK && m.MType->mtype <= MT_ILLWEAV || nDamage >> 6 >= m.mLevel + 3)) {
+				m._mVar1 = MM_GOTHIT;
+				m._mVar2 = 0;
+				gtAi.aFadingOut.erase(i);   /* it broke off the fade */
+			}
+		}
+		if (gtAi.aFadingOut.erase(i) && !(m.MType->mtype >= MT_INCIN && m.MType->mtype <= MT_HELLBURN))
+			m._mFlags |= MFLAG_HIDDEN;   /* M_DoFadeout, its animation played */
+		m._mFlags &= ~MFLAG_LOCK_ANIMATION;
 		dMonster[nX][nY] = i + 1;
 		/* its target, player 0 */
 		int nPX = -1, nPY = -1;
@@ -1528,6 +1553,13 @@ static void Think(const IblisMonster *pMonster)
 			m._menemyx = nPX;
 			m._menemyy = nPY;
 		}
+		/* MAI_Sneak stands still on a square without light (dLight at lightmax), and the level made again has the
+		 * Cathedral's whole (drlg_l1.cpp fills it) without any: the player's, 11 squares (LightLvls[10], his
+		 * _pLightRad), so the Hidden there never did a thing (the owner, 2026-12-17). Torches' isn't counted. */
+		{
+			const int dx = nX - nPX, dy = nY - nPY;
+			dLight[nX][nY] = nPX >= 0 && dx * dx + dy * dy <= 113 ? 0 : lightmax;   /* below 14.5 of 15 at 10.63 */
+		}
 		/* ProcessMonsters: a monster on a square the player sees wakes, and notes where he is; else it calms */
 		if (pMonster->nTargetId && (dFlags[nX][nY] & BFLAG_VISIBLE)) {
 			m._msquelch = UCHAR_MAX;
@@ -1568,7 +1600,20 @@ static void Think(const IblisMonster *pMonster)
 		gpEngine->Log(szLine);
 		nLogged++;
 	}
+	if (FadesPlay())   /* hidden: not drawn and not under the cursor, as scrollrt.cpp and cursor.cpp */
+		gpEngine->AiState("invis", m._mFlags & MFLAG_HIDDEN ? 1 : 0);
 	switch (m._mmode) {
+	case MM_FADEIN:
+	case MM_FADEOUT: {   /* the special animation, or it backwards (MFLAG_LOCK_ANIMATION): mode S2, made by
+		              * tools/monster_fades.py */
+		const bool bBack = (m._mFlags & MFLAG_LOCK_ANIMATION) != 0;
+		const int nFaceX = pMonster->nX + 4 * offset_x[m._mdir], nFaceY = pMonster->nY + 4 * offset_y[m._mdir];
+		if (m._mmode == MM_FADEOUT)
+			gtAi.aFadingOut.insert(i);
+		if (!FadesPlay() || !(bBack && gpEngine->AiAnimate(IBLIS_MODE_SKILL2, nFaceX, nFaceY)) && !gpEngine->AiAnimate(IBLIS_MODE_SKILL1, nFaceX, nFaceY))
+			gpEngine->AiIdle(5);
+		break;
+	}
 	case MM_WALK:
 	case MM_WALK2:
 	case MM_WALK3:
@@ -1595,7 +1640,7 @@ static void Think(const IblisMonster *pMonster)
 		if (!gpEngine->AiApproach(1))
 			gpEngine->AiIdle(5);
 		break;
-	default:   // standing (no target), fading, healing, talking: thinking again next frame, as Diablo's AI runs each
+	default:   // standing (no target), healing, talking: thinking again next frame, as Diablo's AI runs each
 		// tick for a standing monster (many of its AIs act on a chance each tick; MAI_Zombie's walk, for one), where
 		// 5 frames between had them start four times less often (2026-12-14)
 		gpEngine->AiIdle(1);
@@ -1607,6 +1652,11 @@ static void Think(const IblisMonster *pMonster)
 	if (m._mmode != MM_STAND) {
 		m._mVar1 = m._mmode;
 		m._mVar2 = 0;
+	} else if (++gtAi.aStands[i] % 5) {
+		/* M_DoStand counts the ticks it has stood in _mVar2 (50 ms each, four to five thinks): past 20, MAI_Sneak, MAI_Bat,
+		 * MAI_SkelBow, MAI_Fat, MAI_Round and others may set out walking. Never counted before 2026-12-17, so from standing
+		 * they never did by that rule */
+		m._mVar2++;
 	}
 	m._mmode = MM_STAND;
 }

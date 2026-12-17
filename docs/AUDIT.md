@@ -154,6 +154,16 @@ Diablo II's classes. Diablo's rules (Devilution), and where each stands:
     of Diablo's AIs act on a chance each tick.
   - Seen 2026-12-14 in Cathedral 1, standing 45 seconds: monster thinks within 3 squares of the player, 81 with 15
     attacks and 62 delays before; 318 with 100 attacks and 115 delays after (test-only log, removed).
+- **The Hidden, the mages and the fire demons fade** (owner, 2026-12-17: "hidden demons are not using their ai"):
+  - MAI_Sneak stands still on a square without light, and the Cathedral made again for the AI had none lit: they never did
+    a thing there. The player's light (11 squares) is now marked; torches' isn't, so one by a torch far from him waits.
+  - A fade was a moment's standing and never ended: once seen and then out of reach, they stood fading for good. Now the
+    special animation plays (backwards for a fade out, `tools/monster_fades.py`), and they are unseen and not under the
+    cursor while hidden (Iblis-Engine 0429).
+  - A hit since the last think is told to the routine (MM_GOTHIT): MAI_Sneak retreats after it.
+  - `_mVar2` counts the ticks stood, as M_DoStand does; it never did, so the bats, the skeleton archers, the fat demons, the
+    goat clans and others never set out walking by "stood longer than 20".
+  - Not done: an Illusion Weaver can't be hit while it retreats in Diablo; here it can. Infravision doesn't show the hidden.
 - **A monster's attack** is Diablo II's hit, once Diablo's routine starts it (2.3).
 - **Monsters' fire, lightning and magic damage** did nothing until 2026-12-15: every Darkening monster row is
   NoRatio, and 1.14d drops a NoRatio monster's elemental damage (it lands in a field nobody reads). Fixed in
