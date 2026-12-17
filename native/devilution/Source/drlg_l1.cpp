@@ -2024,7 +2024,7 @@ void drlg_l1_crypt_rndset(const BYTE *miniset, int rndper)
 					if (miniset[ii] != 0 && dungeon[xx + sx][yy + sy] != miniset[ii]) {
 						found = FALSE;
 					}
-					if (dflags[xx + sx][yy + sy] != 0) { // BUGFIX: Should be L5dflags or it will always be false
+					if (L5dflags[xx + sx][yy + sy] != 0) {
 						found = FALSE;
 					}
 					ii++;

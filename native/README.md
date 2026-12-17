@@ -127,6 +127,10 @@ Hive and the Crypt.
 
 ## The check against DevilutionX's fixtures
 
+Since 2026-12-16 Crypt 4 (dungeon level 24) no longer matches its fixture, and shouldn't: DevilutionX's crypt code doesn't
+keep decorations off the squares its set rooms protect, where Hellfire 1.01 does (native/CHANGES.md, `drlg_l1_crypt_rndset`). The
+same holds for its Crypt 1 fixture, which the script below doesn't run. The counts below are from before that.
+
 `test/run_devx_fixtures.sh <DevilutionX checkout> <engine mod folder>` builds this code both ways with
 `test/devx_fixtures.cpp` and compares each level with DevilutionX's own test fixtures (its test/drlg_l*_test.cpp
 cases), megatile by megatile and room index by room index. On 2026-12-05, 15 of the 39 cases match exactly (5 of

@@ -163,6 +163,10 @@ Diablo II's classes. Diablo's rules (Devilution), and where each stands:
 
 ### 2.5 Smaller
 
+- **Crypt 1 and 4's decoration** (2026-12-16): `drlg_l1_crypt_rndset` tested the wrong flags, so decorations could land on the
+  Cornerstone's and Na-Krul's rooms, and every random number after differed. Now as Hellfire 1.01 (read in hellfire.exe;
+  native/CHANGES.md). Every seed's Crypt 1 and 4 changes, existing characters' too; Crypt 2 and 3 don't. DevilutionX
+  differs from Hellfire here.
 - **The Warrior's death sound:** Diablo plays `Sfx\Misc\Dead.wav` (`PS_DEAD`; Devilution marks it a bug); the pack
   played warior71.wav. Since 2026-12-10 it plays Dead.wav (rules/sounds.json `override`).
 - **Footsteps:** Diablo 1.09's Walk1.wav as a player walks; Hellfire plays none. The pack follows Diablo (best

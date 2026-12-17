@@ -32,6 +32,9 @@ reconstruction of Diablo 1.09 and Hellfire 1.01), Copyright its authors, under t
 
 ## Changed
 
+- `drlg_l1.cpp`, `drlg_l1_crypt_rndset` (2026-12-16): tests `L5dflags`, not `dflags`, as Devilution itself does since its commit
+  0892561 (2026-12-10). Hellfire 1.01's function (hellfire.exe, 0x40DD3E) reads the array `L5ClearFlags` clears, and never
+  `dflags`; what the older source noted as Hellfire's bug was the reconstruction's. The rest of the file is as it was taken.
 - `objects.cpp`, `InitObjectGFX` (2026-12-11): Crypt 1 (level 21) loads Candle2 for the candles AddCryptStoryBook lays
   beside its story book. Hellfire's own InitObjectGFX doesn't load it there, and its SetupObject then finds the file only
   in what ObjFileList kept from an earlier level; the Darkening, making Crypt 1 with none kept, ran off the list.
