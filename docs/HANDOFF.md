@@ -3,6 +3,11 @@
 For the next session, wherever it runs. Read `CLAUDE.md` (the rules), `README.md` (what the mod is, the 1.0
 rulings) and this file. Earlier handoffs are in this file's git history.
 
+
+**Playtests load only The Darkening** (owner, 2026-12-17: "non darkening mods should not be getting used in your
+playtests"): a profile with `iblis-darkening` alone. Other mods' art and faults (Scions' Huntress holds her bow upside down)
+are their own projects' to fix.
+
 ## Where it stands
 
 **Version 1.0** is Diablo I and Hellfire as they were, played in Diablo II (README, "The base build", owner
