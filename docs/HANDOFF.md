@@ -8,6 +8,12 @@ rulings) and this file. Earlier handoffs are in this file's git history.
 playtests"): a profile with `iblis-darkening` alone. Other mods' art and faults (Scions' Huntress holds her bow upside down)
 are their own projects' to fix.
 
+**Swept for lost work** (owner, 2026-12-17: "make sure no fixes from the past got left behind"): every branch, unmerged PR
+and merge of this repo and Iblis-Engine, every engine patch line against the built source, the tables' history, and the
+pack against main's tools. Found: the cropped item pictures (restored the same day) and half of Iblis-Engine #605 (landed
+as #664). The raw sprites, reconverted from the owner's Diablo and Hellfire files, match the pack. Not covered: Iblis-64
+and Iblis-Codex, the PNG-made interface art, sounds and videos against their originals.
+
 ## Where it stands
 
 **Version 1.0** is Diablo I and Hellfire as they were, played in Diablo II (README, "The base build", owner
