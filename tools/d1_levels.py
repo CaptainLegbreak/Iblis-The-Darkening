@@ -232,6 +232,70 @@ def tileset_dc6(levels, tileset, out):
     return len(rend.pillars)
 
 
+# Diablo's arches (its dSpecial and pSpecialCels): the part of a doorway, an arcade or, in the town, a tree or a roof
+# that is nearer than whoever stands on its square, drawn after him. Each tileset's cel file (diablo.cpp LoadLvlGFX: the
+# caves, hell and the hive have none) and where its pieces stand: a piece (dPiece, from 1), the arch's square from that
+# piece's, the cel's frame (from 1). From devilution's drlg_l1.cpp DRLG_InitL1Vals and DRLG_InitL5Vals, drlg_l2.cpp
+# DRLG_InitL2Vals (its doorways' second pass last, as they win), town.cpp T_Pass3, and objects.cpp for the pieces an
+# opened door's square takes (OperateL1LDoor's 408 and 393, OperateL1RDoor's 395; the crypt's 206 and 209). A closed
+# door's square keeps its open arch in Diablo until the level is loaded again; here it goes with the door.
+ARCHES = {
+    "l1": [(12, 0, 0, 1), (11, 0, 0, 2), (71, 0, 0, 1), (259, 0, 0, 5), (249, 0, 0, 2), (325, 0, 0, 2), (321, 0, 0, 1),
+           (255, 0, 0, 4), (211, 0, 0, 1), (344, 0, 0, 2), (341, 0, 0, 1), (331, 0, 0, 2), (418, 0, 0, 1),
+           (421, 0, 0, 2), (408, 0, 0, 7), (393, 0, 0, 7), (395, 0, 0, 8)],
+    "l2": [(541, 0, 0, 5), (178, 0, 0, 5), (551, 0, 0, 5), (542, 0, 0, 6), (553, 0, 0, 6), (13, 0, 0, 5),
+           (17, 0, 0, 6), (132, 0, 1, 2), (132, 0, 2, 1), (135, 1, 0, 3), (139, 1, 0, 3), (135, 2, 0, 4),
+           (139, 2, 0, 4)],
+    "l5": [(77, 0, 0, 1), (80, 0, 0, 2), (206, 0, 0, 1), (209, 0, 0, 2)],
+    "town": [(360, 0, 0, 1), (358, 0, 0, 2), (129, 0, 0, 6), (130, 0, 0, 7), (128, 0, 0, 8), (117, 0, 0, 9),
+             (157, 0, 0, 10), (158, 0, 0, 11), (156, 0, 0, 12), (162, 0, 0, 13), (160, 0, 0, 14), (214, 0, 0, 15),
+             (212, 0, 0, 16), (217, 0, 0, 17), (216, 0, 0, 18)],
+}
+ARCH_CEL = {"l1": "l1s", "l2": "l2s", "l5": "l5s", "town": "towns"}
+
+
+def cel_rows(frame, w):
+    """A run-length cel frame's rows, top first: a byte under 0x80 is that many pixels, another 256 less it clear."""
+    q = 10 if len(frame) > 10 and struct.unpack_from("<H", frame)[0] == 10 else 0   # its offsets every 32 rows
+    rows, row = [], []
+    while q < len(frame):
+        n = frame[q]
+        q += 1
+        if n < 0x80:
+            row += frame[q:q + n]
+            q += n
+        else:
+            row += [None] * (256 - n)
+        if len(row) >= w:
+            if len(row) > w:
+                raise ValueError("a cel row of %d pixels, not %d" % (len(row), w))
+            rows.append(row)
+            row = []
+    if row:
+        raise ValueError("a cel row of %d pixels, not %d" % (len(row), w))
+    return rows[::-1]
+
+
+def arches_dc6(levels, tileset, out):
+    """Writes a tileset's arches as a cel file the engine draws as it does the pillars (Iblis-Engine 0424), and gives
+    the place's "arches" for the manifest, or None when the tileset has none or its cel isn't among the art."""
+    path = os.path.join(levels, tileset, ARCH_CEL.get(tileset, "-") + ".cel")
+    if tileset not in ARCHES or not os.path.exists(path):
+        return None
+    frames, offs = [], []
+    for data in d1gfx.cel_frames(open(path, "rb").read()):
+        rows = cel_rows(data, 64)
+        f, ox, oy = crop(rows, 64, len(rows), 0)   # its bottom on its square's bottom corner, as a pillar's
+        frames.append(f)
+        offs.append((ox, oy))
+    it = iter(offs)
+    os.makedirs(os.path.join(out, "data", "global", "darkening", "tiles"), exist_ok=True)
+    open(os.path.join(out, "data", "global", "darkening", "tiles", "%s_arch.dc6" % tileset), "wb").write(
+        dc6.write([frames], lambda w, h: next(it)))
+    return {"cels": "data\\global\\darkening\\tiles\\%s_arch" % tileset,
+            "at": [[piece - 1, x, y, frame - 1] for piece, x, y, frame in ARCHES[tileset]]}
+
+
 def write_ds1(path, w_tiles, h_tiles):
     w, h = w_tiles + 1, h_tiles + 1
     head = struct.pack("<8i", 18, w - 1, h - 1, 0, 0, 0, 1, 1)   # version, size, act, tag type, files, walls, floors
@@ -300,6 +364,9 @@ def main(levels, out, d2_pal, leave_out=()):
             # warps, Hive and Crypt would never open to the eye (seen 2026-12-13: the Crypt stayed shut)
             print("WARNING: %s has no square_sets: convert it again with tools/convert_levels.py (Hellfire's town "
                   "tiles, the warps', Hive's and Crypt's open looks)" % name)
+        arches = arches_dc6(levels, tileset, out)
+        if arches:
+            place["d1"]["arches"] = arches
         places.append(place)
         print("%s: %d x %d squares (%d x %d tiles), tileset %s with %d pillars" % (name, w, h, tiles_w, tiles_h,
                                                                                    tileset, done[tileset]))
@@ -453,6 +520,9 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places):
                         "floors": "data\\global\\darkening\\tiles\\%s_floor" % tileset,
                         "pillars": "data\\global\\darkening\\tiles\\%s_upper" % tileset},
                  "exits": exits, "soundEnviron": sound_environ(tileset)}
+        arches = arches_dc6(levels, tileset, out)
+        if arches:
+            place["d1"]["arches"] = arches
         places.append(place)
     print("dungeons: %d generated levels (Diablo I 1 to 16, Hellfire 17 to 24), Lazarus's lair, the Chamber of Bone, the Poisoned Water Supply and Leoric's tomb on %d x %d tiles"
           % (len(names), tiles, tiles))

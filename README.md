@@ -154,7 +154,13 @@ enter Diablo I's world in 1.0 (they just can't read spellbooks). For 1.0:
     (`native_only_items` in tools/engine_pack.py), so Diablo II's treasure classes, gambling, vendors and magic rolls
     never pick them; Diablo's own code still makes them by name (Iblis-Engine engine/patches/0396). In Den of Evil,
     3,000 Diablo II drops gave no Diablo base and no Diablo affix (before: 368 and 27).
-  - Clicking a monster, a person or an object in Tristram walks to it, as Diablo does (Iblis-Engine 0394).
+  - Clicking a monster or an object in Tristram walks to it, as Diablo does (Iblis-Engine 0394); to a person he runs
+    when his run is on (owner, 2026-12-16: clicking an NPC runs up and talks; Iblis-Engine 0422, 0426). In the dungeons
+    every way there is a walk.
+  - Diablo's places are drawn in Diablo's order, square by square, with its arches (dSpecial: the Cathedral's arcades,
+    doorways, Tristram's roofs and trees), and an object's art is cut where Diablo draws a later square's floor over it,
+    so a sarcophagus has no shadow on its right (owner, 2026-12-16, with a screenshot of Diablo; Iblis-Engine 0420,
+    0424; tools/object_pack.py `cut_floor`, tools/d1_levels.py `ARCHES`). Not cut: monsters' and the classes' art.
   - Every class walks Diablo's grid in Diablo's places, Diablo II's classes too (owner, 2026-12-16: "I also want
     diablo 1 areas to use the exact grid and movement from diablo 1 even for d2 classes"): a walk starts, turns and
     ends only on squares, whole squares in one of the eight directions, finishing the step under way before it turns
