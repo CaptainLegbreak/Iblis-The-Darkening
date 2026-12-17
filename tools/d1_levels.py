@@ -251,6 +251,7 @@ ARCHES = {
              (157, 0, 0, 10), (158, 0, 0, 11), (156, 0, 0, 12), (162, 0, 0, 13), (160, 0, 0, 14), (214, 0, 0, 15),
              (212, 0, 0, 16), (217, 0, 0, 17), (216, 0, 0, 18)],
 }
+SHADES = {"l1": "diablo", "l2": "diablo", "l3": "diablo", "l4": "hell"}
 ARCH_CEL = {"l1": "l1s", "l2": "l2s", "l5": "l5s", "town": "towns"}
 
 
@@ -396,6 +397,12 @@ def main(levels, out, d2_pal, leave_out=()):
             place["townPortal"] = town
         # Diablo's chance to hit for its four classes (owner, 2026-12-10; Iblis-Engine 0316, native/src/darkening_spells.cpp)
         place["hitRule"] = "darkening.hit"
+        # Diablo's own light tables (owner, 2026-12-16: "the cathedral colors and darkness are off"; Iblis-Engine 0427
+        # "light"). Tristram, the Hive and the Crypt keep the even light: the town's days and nights are Diablo II's,
+        # and Hellfire's levels fade over distance their own way, which the even light is nearer to.
+        shade = SHADES.get(place["d1"]["floors"].rsplit("\\", 1)[1].split("_")[0])
+        if shade:
+            place["d1"]["light"] = shade
         # Diablo's places drawn larger, the HUD as it is (owner, 2026-12-16: "Scaling is off, let's shift diablo 1
         # everything up to match the size of diablo 1 skeletons to diablo 2 skeletons", "Everything, levels too";
         # Iblis-Engine 0419 "worldZoom"). 125: Diablo showed 480 rows of its world where Diablo II shows 600, so its

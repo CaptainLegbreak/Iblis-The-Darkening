@@ -171,6 +171,10 @@ enter Diablo I's world in 1.0 (they just can't read spellbooks). For 1.0:
     480 rows of its world where Diablo II shows 600. Measured before the change, at 1:1, a standing Skeleton was about
     72 pixels tall and Diablo II's about 75, so 1.25 makes Diablo's larger than Diablo II's; the number is one line in
     tools/d1_levels.py.
+  - The Cathedral, Catacombs, Caves, Hell and the quest levels darken by Diablo's own light tables, monsters and
+    objects with them (owner, 2026-12-16: "I feel like the cathedral colors and darkness are off"; Iblis-Engine 0427,
+    tools/d1_levels.py `SHADES`). Differs from Hellfire: the Hive and the Crypt keep the even light, near Hellfire's to
+    about 9 squares, but Hellfire's reaches past the 11 where ours ends. Tristram keeps Diablo II's days and nights.
   - Every hit plays the struck monster's hit sound or the player's hurt line, even while it has another sound going, as
     Diablo's PlayEffect and StartPlrHit do (owner, 2026-12-16: "Hit sounds not playing"; Iblis-Engine 0399).
   - Monsters are drawn only where a player's sight reaches, so a shut door hides what is behind it until it opens
