@@ -175,6 +175,11 @@ enter Diablo I's world in 1.0 (they just can't read spellbooks). For 1.0:
     objects with them (owner, 2026-12-16: "I feel like the cathedral colors and darkness are off"; Iblis-Engine 0427,
     tools/d1_levels.py `SHADES`). Differs from Hellfire: the Hive and the Crypt keep the even light, near Hellfire's to
     about 9 squares, but Hellfire's reaches past the 11 where ours ends. Tristram keeps Diablo II's days and nights.
+  - Each game's items show on the other's classes (owner, 2026-12-17: "assign equivalent weapon and armor classes ... so it
+    automatically applies the art to current and future classes"): Diablo's weapons, helms, shields and armour have the look
+    and grip of Diablo II's item of the name (rules/items.json `looks`, `weapon_class`; tools/item_looks.py), for every class
+    drawn in Diablo II's parts; the four classes hold any item as the figure of its type (`weapon_sets`, Iblis-Engine 0430).
+    A Diablo II class so swings Diablo's weapons at the pace of Diablo II's grip.
   - Every hit plays the struck monster's hit sound or the player's hurt line, even while it has another sound going, as
     Diablo's PlayEffect and StartPlrHit do (owner, 2026-12-16: "Hit sounds not playing"; Iblis-Engine 0399).
   - Monsters are drawn only where a player's sight reaches, so a shut door hides what is behind it until it opens

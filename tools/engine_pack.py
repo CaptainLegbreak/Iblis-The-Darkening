@@ -32,6 +32,9 @@ import os
 import shutil
 import sys
 
+import item_looks
+import monster_fades
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
 
@@ -879,15 +882,7 @@ def main():
             continue
         head, rows = read(os.path.join(excel, fn))
         if sprites and table == "weapons":
-            # the weapon class names a whole-sprite class's Diablo I set (tools/player_sprites.py)
-            for r in rows:
-                wc = irules["weapon_class"].get(r[head.index("type")], "")
-                r[head.index("wclass")] = r[head.index("2handedwclass")] = wc
-                # the hand it is drawn in, as Diablo II's own weapons give it (bows the left, 6; the rest the right,
-                # 5): the weapon class comes only from an item with one (D2Common COMPOSIT_GetWeaponClassCode), so
-                # without it every weapon was drawn as empty hands (the owner, 2026-12-09)
-                if "component" in head and not r[head.index("component")]:
-                    r[head.index("component")] = "6" if wc == "bow" else "5"
+            item_looks.apply(table, head, rows)
         if sprites and table == "armor":
             # the body armour's weight picks the light, medium or heavy set
             dh, drows = read(os.path.join(excel, "armor.darkening.txt"))
@@ -896,6 +891,7 @@ def main():
                 if r[head.index("type")] == "tors" and w is not None:
                     for col in ("Torso", "Legs", "rArm", "lArm", "rSPad", "lSPad"):
                         r[head.index(col)] = str(w)
+            item_looks.apply(table, head, rows)
         key = KEYS[table]
         ki = head.index(key)
         out, seen = [], set()
@@ -1022,6 +1018,7 @@ def main():
             c["soundPrefix"] = VOICE[d["name"]]   # Diablo's voice and footsteps in place of the base's (voice_rows)
         if sprites:
             c["sprite"] = "whole"
+            c["weaponSets"] = item_looks.weapon_sets()   # any game's items by their type (Iblis-Engine 0430)
             c["art"] = {"token": tokens[d["name"]]}
         if a.layer == "base":
             c.setdefault("art", {})["skillIcons"] = SKILL_ICONS
@@ -1407,10 +1404,26 @@ def main():
                         remap_dc6(os.path.join(folder, fn), table)
                         n += 1
             report.append("item pictures and drop animations\t%d in Diablo II's colours" % n)
+        # pictures cut to their pixels sit off their squares (Diablo II draws them from the squares' corner): the owner,
+        # 2026-12-09, and again 2026-12-17, when packs had been built from pictures older than translate_items.py's
+        # full_picture
+        import dc6
+        folder = os.path.join(a.out, "data", "global", "items", "darkening", "inv")
+        cropped = []
+        for fn in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+            if fn.lower().endswith(".dc6"):
+                w, h = dc6.read(open(os.path.join(folder, fn), "rb").read())[0][0][:2]
+                if w % 28 or h % 28:
+                    cropped.append(fn)
+        if cropped:
+            raise SystemExit("%d item pictures aren't whole squares of 28 pixels (%s ...): run tools/translate_items.py again"
+                             % (len(cropped), ", ".join(cropped[:3])))
         folder = os.path.join(a.out, "data", "global", "items", "darkening", "flp")
         n = sum(stretch_dc6(os.path.join(folder, fn)) for fn in sorted(os.listdir(folder)) if fn.lower().endswith(".dc6")) \
             if os.path.isdir(folder) else 0
         report.append("drop animations\t%d made %d frames, the last the item at rest (Diablo II's floor frame)" % (n, ITEM_DROP_FRAMES))
+    if os.path.exists(os.path.join(a.out, "patches", "base", "monstats.patch.txt")):
+        monster_fades.run(a.out)   # the fading monsters' fade out (Iblis-Engine 0429)
     native_only_items(a.out, report)
     print("\n".join(report))
     print("%d strings, %d classes, %d deferred lines (deferred.txt)" % (len(strings), len(classes), len(deferred)))

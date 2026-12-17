@@ -79,13 +79,50 @@
       ]
     },
     "weapon_class": {
-      "about": "Diablo II weapon classes for the Darkening's weapon types, so a whole-sprite class's animation names the Diablo I set: swords 1hs (Diablo I s, d with a shield), maces and clubs 1ht (m, h), axes 2hs (a), staves stf (t), bows bow (b); bare hands are hth (n, u).",
+      "about": "The grip (Diablo II weapon class, one- and two-handed the same) each Darkening weapon is held in by a class drawn in Diablo II's parts, by its type; looks.grips for those that differ, as Diablo II's item of the name is held. The whole-figure classes go by 'weapon_sets' instead.",
       "swor": "1hs",
-      "mace": "1ht",
-      "club": "1ht",
-      "axe": "2hs",
+      "mace": "1hs",
+      "club": "1hs",
+      "axe": "stf",
       "staf": "stf",
       "bow": "bow"
+    },
+    "weapon_sets": {
+      "about": "Diablo I's figure sets (tools/player_sprites.py) for Diablo II's item types: the classes' manifest \"weaponSets\" (Iblis-Engine 0430). Swords 1hs (Diablo I s, d with a shield), maces and clubs 1ht (m, h), axes 2hs (a), staves stf (t), bows bow (b), bare hands hth (n, u). Diablo I has no spears, polearms, knives, throwing weapons or claws: the nearest figure.",
+      "axe": "2hs",
+      "swor": "1hs",
+      "knif": "1hs",
+      "mace": "1ht",
+      "club": "1ht",
+      "hamm": "1ht",
+      "scep": "1ht",
+      "wand": "1ht",
+      "orb": "1ht",
+      "jave": "1ht",
+      "staf": "stf",
+      "pole": "stf",
+      "spea": "stf",
+      "bow": "bow",
+      "xbow": "bow",
+      "h2h": "hth"
+    },
+    "looks": {
+      "about": "The Diablo II look (alternategfx) each Darkening weapon, helm and shield is drawn with by a class drawn in Diablo II's parts, so such a class, now or later, shows it with no art of its own (owner, 2026-12-17: the Barbarian's bow wasn't drawn). Diablo II's own item of the same name where there is one. A name not here takes its type's.",
+      "types": { "swor": "lsd", "mace": "mac", "club": "clb", "axe": "btx", "staf": "sst", "bow": "lbw", "shie": "lrg", "helm": "hlm" },
+      "names": {
+        "Short Sword": "ssd", "Sword": "ssd", "Dagger": "dgr", "Blade": "lsd", "Falchion": "flc", "Scimitar": "scm", "Sabre": "scm",
+        "Claymore": "lsd", "Long Sword": "lsd", "Broad Sword": "bsd", "Bastard Sword": "bsd", "Griswold's Edge": "bsd",
+        "Two-Handed Sword": "clm", "Great Sword": "gsd",
+        "Small Axe": "lax", "Axe": "lax", "Large Axe": "lax", "Broad Axe": "lax", "Battle Axe": "btx", "Great Axe": "gix", "Cleaver": "btx",
+        "Club": "clb", "Spiked Club": "clb", "Mace": "mac", "Morning Star": "mac", "Flail": "fla", "War Hammer": "whm", "Maul": "mau",
+        "Short Staff": "bst", "Short Staff of Mana": "bst", "Long Staff": "sst", "Composite Staff": "cst", "Quarter Staff": "sst", "War Staff": "lst",
+        "Short Bow": "sbw", "Hunter's Bow": "sbw", "Long Bow": "lbw", "Composite Bow": "lbw", "Short Battle Bow": "sbb",
+        "Long Battle Bow": "lbb", "Short War Bow": "sbb", "Long War Bow": "lbb",
+        "Buckler": "buc", "Small Shield": "buc", "Large Shield": "lrg", "Kite Shield": "kit", "Tower Shield": "tow", "Gothic Shield": "kit",
+        "Cap": "cap", "Skull Cap": "skp", "Helm": "hlm", "Full Helm": "fhl", "Crown": "crn", "Great Helm": "ghm",
+        "The Undead Crown": "crn", "Harlequin Crest": "cap", "Veil of Steel": "ghm"
+      },
+      "grips": { "Dagger": "1ht", "Two-Handed Sword": "2hs", "Great Sword": "2hs", "Maul": "stf" }
     }
   },
   "affixes": {
