@@ -1287,6 +1287,11 @@ def main():
         "version": "0.1.0",
         "engine": ">=0.1 <0.2",
         "kind": "gameplay",
+        # for the Mods screen (Iblis-Engine 0120), as Iblis: Resurrected gives them (the owner, 2026-12-16: one exe, the
+        # mods chosen there)
+        "author": "Iblis Engine",
+        "description": "Diablo I and Hellfire as they were, played in Diablo II: the Warrior, Rogue, Sorcerer and Monk, Tristram and its 24 "
+                       "dungeon levels, with Diablo's monsters, spells, items and quests.\nBuilt from your own Diablo and Hellfire: keep it to yourself.",
         "classes": classes,
         # Diablo's books show their spell from the start (it has no unidentified book); the Darkening's are magic only
         # to carry the spell as a suffix, so they are made identified (Iblis-Engine 0356)

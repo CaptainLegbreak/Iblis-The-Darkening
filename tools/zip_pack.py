@@ -17,12 +17,19 @@ LIMIT = 0xFFFFFFFF   # a size or offset past this needs Zip64
 
 
 def pack(folder, zip_path):
-    files = []
+    files, seen = [], {}
     for root, dirs, names in os.walk(folder):
         dirs[:] = sorted(d for d in dirs if d != "_old")   # stale copies kept beside their files: not the mod's
         for name in sorted(names):
             path = os.path.join(root, name)
-            files.append((path, os.path.relpath(path, folder).replace(os.sep, "/")))
+            inside = os.path.relpath(path, folder).replace(os.sep, "/")
+            twin = seen.get(inside.lower())   # Windows takes names that differ only in case as one file
+            if twin:
+                if open(twin, "rb").read() != open(path, "rb").read():
+                    sys.exit("%s and %s are one file on Windows but differ" % (twin, path))
+                continue
+            seen[inside.lower()] = path
+            files.append((path, inside))
     if len(files) >= 0xFFFF:
         sys.exit("%d files: a zip without Zip64 holds at most 65,534" % len(files))
     tmp = zip_path + ".part"

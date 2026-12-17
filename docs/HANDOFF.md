@@ -356,8 +356,12 @@ These are never in a repo.
 - **Diablo II 1.14d:** `D:\Diablo II` (the MPQs, `Patch_D2.mpq`, the palette at `data/global/palette/act1/pal.dat`
   inside `d2data.mpq`).
 - **The stock 1.14d Game.exe** for the replay check (md5 `2b3600c1…`).
-- **The engine's test builds** sit in `D:\Diablo II` as `IblisEngine64-*.exe`, with the mods in `Mods\`: the Warlock
-  (`iblis-warlock.zip`) and, since 2026-12-15, the Darkening (`iblis-darkening.zip`, "Building" below).
+- **The one engine** (owner, 2026-12-16: no launchers, no exe per mod): `D:\Diablo II\IblisEngine64.exe`, built from
+  Iblis-Engine's main. Never install `IblisEngine64-<mod>.exe` or a `.bat`. Each mod is `Mods\<id>.zip` (or a folder),
+  picked on the engine's Mods screen, which shows its manifest's name, author and description; the choice is kept as
+  `Profiles\<name>.txt` and `IblisEngine.ini`'s `-profile`. The owner's profile `iblis` loads `iblis-darkening`,
+  `iblis-scions` and `iblis-mounts` together, so an install is checked with all three. What an install replaces goes
+  to `_old\<date>-<why>\`. An exe there may be another session's: find what it was built from before replacing it.
 
 ## Building
 
