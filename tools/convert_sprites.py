@@ -51,6 +51,41 @@ def crop(frame):
     return (x1 - x0, y1 - y0, out), (x0 - w // 2, -(h - y1))
 
 
+def to_dc6(raw, k, fix=None):
+    """One sprite's file (k: its lower-case path, which says CEL or CL2 and finds its fix) -> the DC6's bytes, read
+    back and compared. convert/ (the player's converter) does the same, byte for byte (tools/convert_recipe.py)."""
+    gs = d1sprite.groups(raw)
+    cl2 = k.endswith('.cl2')
+    fix = ART_FIX.get(k, {}) if fix is None else fix  # a sprite Blizzard stored wrongly (rules/art_fix.json)
+    dirs = [[d1sprite.decode(f, cl2, fix.get('width')) for f in g] for g in gs]
+    if len(dirs) == 8:
+        dirs = [dirs[i] for i in D1_TO_D2_DIRS]
+    cropped, offs = [], {}
+    for di, d in enumerate(dirs):
+        row = []
+        for fi, fr in enumerate(d):
+            c, o = crop(fr)
+            o = (o[0] + fix.get('dx', 0), o[1] + fix.get('dy', 0))
+            row.append(c)
+            offs[(di, fi)] = o
+        cropped.append(row)
+    order = [(di, fi) for di, d in enumerate(cropped) for fi in range(max(len(x) for x in cropped))]
+    pos = {'i': 0}
+
+    def offset(w, h):
+        key = order[pos['i']]
+        pos['i'] += 1
+        return offs.get(key, (0, 0))
+    data = dc6.write(cropped, offset)
+    back = dc6.read(data)
+    for di, d in enumerate(cropped):
+        for fi, (w, h, rows) in enumerate(d):
+            bw, bh, brows, _, _ = back[di][fi]
+            if (bw, bh) != (w, h) or brows != rows:
+                raise ValueError('read-back differs at direction %d frame %d' % (di, fi))
+    return data
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('archives', nargs='+')
@@ -106,35 +141,10 @@ def main():
             stopped = True
             break
         try:
-            gs = d1sprite.groups(find(n).read(n))
-            cl2 = k.endswith('.cl2')
-            fix = ART_FIX.get(k, {})  # a sprite Blizzard stored wrongly (rules/art_fix.json)
-            dirs = [[d1sprite.decode(f, cl2, fix.get('width')) for f in g] for g in gs]
-            if len(dirs) == 8:
-                dirs = [dirs[i] for i in D1_TO_D2_DIRS]
-            cropped, offs = [], {}
-            for di, d in enumerate(dirs):
-                row = []
-                for fi, fr in enumerate(d):
-                    c, o = crop(fr)
-                    o = (o[0] + fix.get('dx', 0), o[1] + fix.get('dy', 0))
-                    row.append(c)
-                    offs[(di, fi)] = o
-                cropped.append(row)
-            order = [(di, fi) for di, d in enumerate(cropped) for fi in range(max(len(x) for x in cropped))]
-            pos = {'i': 0}
-
-            def offset(w, h):
-                key = order[pos['i']]
-                pos['i'] += 1
-                return offs.get(key, (0, 0))
-            data = dc6.write(cropped, offset)
-            back = dc6.read(data)
-            for di, d in enumerate(cropped):
-                for fi, (w, h, rows) in enumerate(d):
-                    bw, bh, brows, _, _ = back[di][fi]
-                    if (bw, bh) != (w, h) or brows != rows:
-                        raise ValueError('read-back differs at direction %d frame %d' % (di, fi))
+            raw = find(n).read(n)
+            data = to_dc6(raw, k)
+            dirs = [[d1sprite.decode(f, k.endswith('.cl2'), ART_FIX.get(k, {}).get('width')) for f in g]
+                    for g in d1sprite.groups(raw)]
             out = os.path.join(args.out, *n.replace('\\', '/').split('/'))
             out = out.rsplit('.', 1)[0] + '.dc6'
             os.makedirs(os.path.dirname(out), exist_ok=True)
