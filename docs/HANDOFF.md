@@ -373,6 +373,13 @@ These are never in a repo.
   `C:\Users\Capta\Desktop\Diablo Mod\IBLIS_DARKENING_D1\`:
   - `extracted\`: diabdat, hellfire, hfmonk;
   - `work\out\`: the layer-1 tables in `tables\`, layer 2 in `d2\`, the art pack in `pack\`, the listfile.
+  - The art pack was stale until 2026-12-18 (found by a session after the owner saw items off-centre): its
+    `art\data\inv\classic\` panels were the old expanded ones (gloves, boots, belt), and 201 of its item pictures
+    in `data\global\items\darkening\inv` were cropped short of whole 28-pixel squares, which stops a full build.
+    Both were remade: the panels by `tools/classic_inventory.py` (layout `diablo`, Diablo's own panel), the pictures
+    by `tools/translate_items.py` and `write_pictures` at mod/excel's invwidth and invheight. The old ones are in
+    `work\out\pack\_old\2026-12-18-*`. Build with `--art` every time: a tables-only build leaves out the music rows
+    and fails on soundenviron.txt.
   - A session without that folder can't rerun `tools/darkening.py` or the translators. It can only edit their
     outputs in `mod/` by hand, and must say so.
 - **Diablo II 1.14d:** `D:\Diablo II` (the MPQs, `Patch_D2.mpq`, the palette at `data/global/palette/act1/pal.dat`
