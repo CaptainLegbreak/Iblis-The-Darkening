@@ -40,3 +40,5 @@ __pycache__/
 
 # The native code's build output
 native/build/
+# The converter's build output
+convert/build/
