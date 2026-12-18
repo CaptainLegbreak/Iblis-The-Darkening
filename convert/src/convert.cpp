@@ -5,6 +5,7 @@
 
 #include <atomic>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <map>
 #include <memory>
@@ -17,10 +18,30 @@ namespace dkconv {
 
 namespace {
 
+// One line of the recipe: the operation, the file it makes, its inputs (an archive and the file in it; several,
+// '|'-separated in both fields, for an operation on several files) and its settings (name=value fields after them)
 struct Task
 {
-    std::string sOp, sOut, sArchive, sIn;
+    std::string sOp, sOut;
+    std::vector<std::string> aArchives, aIns;
+    std::map<std::string, std::string> aSettings;
+    int Setting(const char* szName) const
+    {
+        const auto it = aSettings.find(szName);
+        return it == aSettings.end() ? 0 : std::atoi(it->second.c_str());
+    }
 };
+
+std::vector<std::string> Split(const std::string& s, char c)
+{
+    std::vector<std::string> aOut(1);
+    for (char x : s)
+        if (x == c)
+            aOut.emplace_back();
+        else
+            aOut.back() += x;
+    return aOut;
+}
 
 struct Expected
 {
@@ -67,11 +88,41 @@ std::string Lower(std::string s)
 }  // namespace
 
 // The recipe's operations on one file. false and sError when it can't be made.
-bool Make(const Task& t, Mpq& tArchive, std::vector<unsigned char>& aOut, std::string& sError)
+bool Make(const Task& t, const std::vector<Mpq*>& aArchives, std::vector<unsigned char>& aOut, std::string& sError)
 {
     std::vector<unsigned char> aIn;
-    if (!tArchive.Read(t.sIn.c_str(), aIn, sError))
+    if (t.sOp == "cat256")
+    {
+        // convert_sprites.py: a folder's colour tables, the first 256 bytes of each, as one palshift.dat
+        for (size_t i = 0; i < t.aIns.size(); ++i)
+        {
+            if (!aArchives[i]->Read(t.aIns[i].c_str(), aIn, sError))
+                return false;
+            aOut.insert(aOut.end(), aIn.begin(), aIn.begin() + std::min<size_t>(aIn.size(), 256));
+        }
+        return true;
+    }
+    if (!aArchives[0]->Read(t.aIns[0].c_str(), aIn, sError))
         return false;
+    if (t.sOp == "palbgr")
+    {
+        // convert_sprites.py: a level's palette as Diablo II's pal.dat, 256 colours blue, green, red
+        if (aIn.size() < 768)
+        {
+            sError = "a palette shorter than 256 colours";
+            return false;
+        }
+        for (int i = 0; i < 256; ++i)
+            for (int c : {2, 1, 0})
+                aOut.push_back(aIn[i * 3 + c]);
+        return true;
+    }
+    if (t.sOp == "dc6")
+    {
+        const std::string sIn = Lower(t.aIns[0]);
+        const bool bCl2 = sIn.size() >= 4 && sIn.compare(sIn.size() - 4, 4, ".cl2") == 0;
+        return SpriteToDc6(aIn, bCl2, t.Setting("width"), t.Setting("dx"), t.Setting("dy"), aOut, sError);
+    }
     if (t.sOp == "copy")
     {
         aOut.swap(aIn);
@@ -118,12 +169,33 @@ int Run(const IblisConvertHost* pHost)
     {
         if (f.size() < 4)
             continue;
-        Task t{f[0], f[1], Lower(f[2]), f[3]};
-        if (!aSources.count(t.sArchive))
+        Task t;
+        t.sOp = f[0];
+        t.sOut = f[1];
+        t.aArchives = Split(Lower(f[2]), '|');
+        t.aIns = Split(f[3], '|');
+        if (t.aArchives.size() != t.aIns.size())
         {
-            ++aMissing[t.sArchive];
-            continue;
+            Log(t.sOut + ": the recipe's line names " + std::to_string(t.aArchives.size()) + " archives for " +
+                std::to_string(t.aIns.size()) + " files");
+            return 0;
         }
+        for (size_t i = 4; i < f.size(); ++i)
+        {
+            const size_t nEq = f[i].find('=');
+            if (nEq != std::string::npos)
+                t.aSettings[f[i].substr(0, nEq)] = f[i].substr(nEq + 1);
+        }
+        bool bHave = true;
+        for (const std::string& sArchive : t.aArchives)
+            if (!aSources.count(sArchive))
+            {
+                ++aMissing[sArchive];
+                bHave = false;
+                break;
+            }
+        if (!bHave)
+            continue;
         if (pHost->HasOutput(t.sOut.c_str()))
             continue;
         aTasks.push_back(t);
@@ -147,21 +219,26 @@ int Run(const IblisConvertHost* pHost)
             if (i >= nTotal)
                 return;
             const Task& t = aTasks[i];
-            std::unique_ptr<Mpq>& pArchive = aOpen[t.sArchive];
             std::string sError;
-            if (!pArchive)
+            std::vector<Mpq*> aArchives;
+            for (const std::string& sArchive : t.aArchives)
             {
-                pArchive.reset(new Mpq());
-                if (!pArchive->Open(aSources[t.sArchive], sError))
+                std::unique_ptr<Mpq>& pArchive = aOpen[sArchive];
+                if (!pArchive)
                 {
-                    std::lock_guard<std::mutex> g(tLogLock);
-                    Log(sError);
-                    bFailed = true;
-                    return;
+                    pArchive.reset(new Mpq());
+                    if (!pArchive->Open(aSources.at(sArchive), sError))
+                    {
+                        std::lock_guard<std::mutex> g(tLogLock);
+                        Log(sError);
+                        bFailed = true;
+                        return;
+                    }
                 }
+                aArchives.push_back(pArchive.get());
             }
             aOut.clear();
-            if (!Make(t, *pArchive, aOut, sError))
+            if (!Make(t, aArchives, aOut, sError))
             {
                 std::lock_guard<std::mutex> g(tLogLock);
                 Log(t.sOut + ": " + sError);

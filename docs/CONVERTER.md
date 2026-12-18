@@ -95,7 +95,13 @@ The maintainers' round, on their own copy of Diablo and Hellfire:
    PR 673; here `convert/`, `tools/convert_recipe.py`, `mod/convert/`): 1419 files (286 copied as they are, 1133
    rewritten as 16-bit 22,050 Hz), made in 1.5 to 2 seconds where the Python steps take over a minute, identical byte
    for byte to the Python pack's; the player's pack is 393 MB where it was 745.
-2. The sprites (step 1), the bulk of the time.
+2. The sprites (step 1), the bulk of the time. **Done 2026-12-18**: the recipe finds every file of the pack that an
+   operation makes from the archives by its bytes, wherever the pack puts it. 3601 files: 2004 sprites as DC6
+   (`dc6`, rules/art_fix.json's corrections as settings), 24 colour-table folders (`cat256`), 35 level palettes
+   (`palbgr`), 405 copied as they are and the 1133 sounds. Natively 18 seconds on two cores where the Python's sprites
+   take about 7 minutes (`convert_recipe.py` itself takes 14, as it runs the Python on every sprite); every file
+   identical to the Python pack's. The player's pack is down to 239 MB. The sprites the pack's own steps redraw
+   (player_sprites, monster_pack, object_pack and the like: about 3000 DC6 and the COF files) are step 5's.
 3. The tilesets, levels and UI (steps 2 and 3).
 4. The pack's own art (step 5), part by part.
 5. The pack without art: `zip_pack.py` leaves out what the converter makes; the README's players' steps become

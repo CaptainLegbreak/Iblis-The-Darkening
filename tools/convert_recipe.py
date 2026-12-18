@@ -10,14 +10,22 @@ turns it into the pack's file, does that operation here and checks the result is
 writes two files the mod ships (paths, operations and numbers only, no art or sound):
 
 - recipe.txt: one line a file, tab-separated: the operation, the file in the pack, the archive (its name as the
-  manifest's "convert" sources give it) and the file in it.
+  manifest's "convert" sources give it) and the file in it (an operation on several files: '|'-separated, archive for
+  archive), then the operation's settings as name=value fields.
 - expected.txt: the file in the pack, its size and CRC-32, which the converter checks what it made against.
 
 The operations so far (the order of work in docs/CONVERTER.md):
-  copy   the archive's file as it is (the videos; sounds already 16-bit at 22,050 Hz)
-  wav16  a sound rewritten as 16-bit 22,050 Hz (tools/d2_wav.py)
+  copy    the archive's file as it is (the videos, the level files the pack keeps as Diablo's)
+  wav16   a sound rewritten as 16-bit 22,050 Hz (tools/d2_wav.py)
+  dc6     a CEL or CL2 sprite as a DC6 (tools/convert_sprites.py's to_dc6); settings width, dx, dy from rules/art_fix.json
+  cat256  a folder's colour tables as one palshift.dat (tools/convert_sprites.py)
+  palbgr  a level palette as Diablo II's pal.dat (tools/convert_sprites.py)
+
+Every operation but wav16 is found by its bytes: whatever it makes from the archives, wherever the pack puts it.
 """
 import argparse
+import hashlib
+import multiprocessing
 import os
 import sys
 import tempfile
@@ -27,6 +35,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from mpq import MPQ  # noqa: E402
 import d2_wav  # noqa: E402
+import convert_sprites  # noqa: E402
 
 # Where the pack keeps Diablo's media: its folder in the pack -> the same path in the archives (tools/pack_assets.py)
 MEDIA_ROOTS = (("data/global/sfx/darkening/", ".wav"), ("data/global/darkening/media/", (".wav", ".smk")))
@@ -44,6 +53,68 @@ def wav16(data):
         os.unlink(path)
 
 
+_ARCHIVES = []
+
+
+def _sprite(job):
+    """(archive index, name) -> (md5, the DC6's bytes) or None, in a worker process"""
+    i, n = job
+    if not _ARCHIVES:
+        _ARCHIVES.extend(MPQ(p) for p in _PATHS)
+    try:
+        data = convert_sprites.to_dc6(_ARCHIVES[i].read(n), n.lower())
+    except Exception:  # noqa: BLE001 (a sprite the Python can't convert either: nothing the pack can hold)
+        return None
+    return hashlib.md5(data).hexdigest(), data
+
+
+_PATHS = []
+
+
+def by_bytes(archives, paths, names, wanted):
+    """md5 -> (operation, archives, files, settings) for what copy, dc6, cat256 and palbgr make, where it's in wanted"""
+    found = {}
+    present = {}
+    for k, n in names.items():
+        for i, (an, arc) in enumerate(archives):
+            if arc.has(n):
+                present[k] = (i, n)
+                break
+    for k, (i, n) in sorted(present.items()):
+        try:
+            data = archives[i][1].read(n)
+        except Exception:  # noqa: BLE001
+            continue
+        h = hashlib.md5(data).hexdigest()
+        if h in wanted:
+            found.setdefault(h, ("copy", [archives[i][0]], [n], {}))
+        if k.endswith(".pal") and k.startswith(("levels\\", "nlevels\\")) and len(data) >= 768:
+            bgr = bytes(b for j in range(256) for b in (data[j * 3 + 2], data[j * 3 + 1], data[j * 3]))
+            h = hashlib.md5(bgr).hexdigest()
+            if h in wanted:
+                found.setdefault(h, ("palbgr", [archives[i][0]], [n], {}))
+    folders = {}
+    for k, (i, n) in present.items():
+        if k.endswith(".trn"):
+            folders.setdefault(k.rsplit("\\", 1)[0], []).append((n, i))
+    for folder, trns in sorted(folders.items()):
+        trns.sort(key=lambda t: t[0].lower())
+        blob = b"".join(archives[i][1].read(n)[:256] for n, i in trns)
+        h = hashlib.md5(blob).hexdigest()
+        if h in wanted:
+            found.setdefault(h, ("cat256", [archives[i][0] for _, i in trns], [n for n, _ in trns], {}))
+    sprites = [k for k in sorted(present) if k.endswith((".cel", ".cl2"))]
+    _PATHS[:] = paths
+    with multiprocessing.Pool() as pool:
+        for k, r in zip(sprites, pool.imap(_sprite, [present[k] for k in sprites], chunksize=8)):
+            if r and r[0] in wanted:
+                i, n = present[k]
+                fix = convert_sprites.ART_FIX.get(k, {})
+                settings = {f: fix[f] for f in ("width", "dx", "dy") if f in fix}
+                found.setdefault(r[0], ("dc6", [archives[i][0]], [n], settings))
+    return found
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("archives", nargs="+", help="Diablo's DIABDAT.MPQ first, then Hellfire's archives")
@@ -53,6 +124,7 @@ def main():
     a = ap.parse_args()
 
     archives = [(os.path.basename(p), MPQ(p)) for p in a.archives]
+    media = set()
     names = {}
     for line in open(a.listfile, encoding="latin-1"):
         n = line.strip().replace("/", "\\")
@@ -93,6 +165,21 @@ def main():
                     continue
                 recipe.append((op, rel, an, n))
                 expected.append((rel, len(want), zlib.crc32(want) & 0xFFFFFFFF))
+                media.add(rel)
+
+    # everything else, by its bytes
+    pack = {}
+    for dirpath, _, files in os.walk(a.pack):
+        for fn in files:
+            full = os.path.join(dirpath, fn)
+            rel = os.path.relpath(full, a.pack).replace(os.sep, "\\")
+            if rel not in media and not rel.lower().startswith(("native\\", "convert\\")):
+                pack.setdefault(hashlib.md5(open(full, "rb").read()).hexdigest(), []).append(rel)
+    for h, (op, ans, ns, settings) in by_bytes(archives, a.archives, names, pack).items():
+        for rel in pack[h]:
+            want = open(os.path.join(a.pack, *rel.split("\\")), "rb").read()
+            recipe.append((op, rel, "|".join(ans), "|".join(ns)) + tuple("%s=%d" % kv for kv in sorted(settings.items())))
+            expected.append((rel, len(want), zlib.crc32(want) & 0xFFFFFFFF))
 
     os.makedirs(a.out, exist_ok=True)
     with open(os.path.join(a.out, "recipe.txt"), "w", encoding="latin-1", newline="\n") as f:

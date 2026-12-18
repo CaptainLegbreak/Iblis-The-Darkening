@@ -1,0 +1,355 @@
+// Diablo's sprites (CEL, CL2) as Diablo II's DC6: tools/convert_sprites.py's to_dc6, with tools/d1sprite.py's
+// decoder and tools/dc6.py's writer, byte for byte (tools/convert_recipe.py checks every file against the Python's).
+#include "convert.h"
+
+#include <cstring>
+
+namespace dkconv {
+
+namespace {
+
+constexpr short kNone = -1;   // a transparent pixel (Python's None)
+
+struct Frame
+{
+    int nWidth = 0, nHeight = 0;
+    std::vector<short> aPixels;   // rows top first
+    short At(int x, int y) const { return aPixels[static_cast<size_t>(y) * nWidth + x]; }
+};
+
+using Bytes = std::vector<unsigned char>;
+
+unsigned int U32(const Bytes& a, size_t p)
+{
+    return a[p] | (a[p + 1] << 8) | (a[p + 2] << 16) | (static_cast<unsigned int>(a[p + 3]) << 24);
+}
+
+unsigned int U16(const Bytes& a, size_t p)
+{
+    return a[p] | (a[p + 1] << 8);
+}
+
+Bytes Slice(const Bytes& a, size_t nFrom, size_t nTo)   // Python's a[nFrom:nTo]
+{
+    nTo = std::min(nTo, a.size());
+    if (nFrom >= nTo)
+        return Bytes();
+    return Bytes(a.begin() + nFrom, a.begin() + nTo);
+}
+
+// d1sprite.groups
+bool Groups(const Bytes& aData, std::vector<std::vector<Bytes>>& aOut, std::string& sError)
+{
+    if (aData.size() < 4)
+    {
+        sError = "too short for a sprite";
+        return false;
+    }
+    const unsigned int n = U32(aData, 0);
+    std::vector<size_t> aOffsets;
+    if (4ull * n + 8 <= aData.size() && U32(aData, 4ull * n + 4) == aData.size())
+        aOffsets.push_back(0);
+    else
+        for (unsigned int g = 0; g < n / 4; ++g)
+        {
+            if (4ull * g + 4 > aData.size())
+            {
+                sError = "a group list past the file's end";
+                return false;
+            }
+            aOffsets.push_back(U32(aData, 4ull * g));
+        }
+    for (size_t nBase : aOffsets)
+    {
+        const Bytes aBlob = Slice(aData, nBase, aData.size());
+        aOut.emplace_back();
+        if (aBlob.size() < 8)
+            continue;
+        const unsigned long long nCount = U32(aBlob, 0);
+        if (4 * nCount + 8 > aBlob.size())
+        {
+            sError = "a truncated sprite";
+            return false;
+        }
+        for (unsigned long long i = 0; i < nCount; ++i)
+            aOut.back().push_back(Slice(aBlob, U32(aBlob, 4 + 4 * i), U32(aBlob, 8 + 4 * i)));
+    }
+    return true;
+}
+
+struct Run
+{
+    size_t nHere;
+    int nTransparent;
+    Bytes aPixels;
+};
+
+// d1sprite._runs, all of them
+bool Runs(const Bytes& f, size_t nStart, bool bCl2, std::vector<Run>& aOut)
+{
+    size_t p = nStart;
+    while (p < f.size())
+    {
+        const unsigned int n = f[p];
+        const size_t nHere = p++;
+        if (bCl2)
+        {
+            if (n < 0x80)
+                aOut.push_back({nHere, static_cast<int>(n), Bytes()});
+            else if (n <= 0xBE)
+            {
+                if (p >= f.size())
+                    return false;   // Python: IndexError
+                aOut.push_back({nHere, 0, Bytes(0xBF - n, f[p])});
+                ++p;
+            }
+            else
+            {
+                const size_t k = 256 - n;
+                aOut.push_back({nHere, 0, Slice(f, p, p + k)});
+                p += k;
+            }
+        }
+        else if (n < 0x80)
+        {
+            aOut.push_back({nHere, 0, Slice(f, p, p + n)});
+            p += n;
+        }
+        else
+            aOut.push_back({nHere, static_cast<int>(256 - n), Bytes()});
+    }
+    return true;
+}
+
+bool HasHeader(const Bytes& f)
+{
+    return f.size() >= 10 && U16(f, 0) == 10;
+}
+
+// d1sprite.frame_width, without the hint (decode never passes one). 0: none found.
+int FrameWidth(const Bytes& f, bool bCl2, const std::vector<Run>& aRuns)
+{
+    const bool bHeader = HasHeader(f);
+    if (bHeader && U16(f, 2))
+    {
+        const size_t nMark = U16(f, 2);
+        long long nCount = 0;
+        for (const Run& r : aRuns)
+        {
+            if (r.nHere >= nMark)
+                break;
+            nCount += r.nTransparent + static_cast<long long>(r.aPixels.size());
+        }
+        if (nCount % 32 == 0)
+            return static_cast<int>(nCount / 32);
+    }
+    long long nTotal = 0;
+    for (const Run& r : aRuns)
+        nTotal += r.nTransparent + static_cast<long long>(r.aPixels.size());
+    for (int w = 8; w < 700; ++w)
+    {
+        if (nTotal % w)
+            continue;
+        if (bCl2)
+            return w;
+        long long x = 0;
+        bool bOk = true;
+        for (const Run& r : aRuns)
+        {
+            x += r.nTransparent + static_cast<long long>(r.aPixels.size());
+            if (x > w)
+            {
+                bOk = false;
+                break;
+            }
+            if (x == w)
+                x = 0;
+        }
+        if (bOk && x == 0)
+            return w;
+    }
+    return 0;
+}
+
+// d1sprite.decode
+bool Decode(const Bytes& f, bool bCl2, int nWidth, Frame& tOut, std::string& sError)
+{
+    std::vector<Run> aRuns;
+    if (!Runs(f, HasHeader(f) ? 10 : 0, bCl2, aRuns))
+    {
+        sError = "a frame ends inside a run";
+        return false;
+    }
+    const int w = nWidth ? nWidth : FrameWidth(f, bCl2, aRuns);
+    if (!w)
+    {
+        sError = "cannot find the frame width";
+        return false;
+    }
+    std::vector<short> aFlat;
+    for (const Run& r : aRuns)
+    {
+        aFlat.insert(aFlat.end(), r.nTransparent, kNone);
+        aFlat.insert(aFlat.end(), r.aPixels.begin(), r.aPixels.end());
+    }
+    const int h = static_cast<int>(aFlat.size() / w);
+    tOut.nWidth = w;
+    tOut.nHeight = h;
+    tOut.aPixels.resize(static_cast<size_t>(w) * h);
+    for (int y = 0; y < h; ++y)   // bottom row first in the file
+        std::memcpy(&tOut.aPixels[static_cast<size_t>(y) * w], &aFlat[static_cast<size_t>(h - 1 - y) * w], w * sizeof(short));
+    return true;
+}
+
+// convert_sprites.crop: the frame cut to its pixels, and its offsets
+void Crop(const Frame& f, Frame& tOut, int& nOx, int& nOy)
+{
+    int y0 = -1, y1 = -1, x0 = f.nWidth, x1 = -1;
+    for (int y = 0; y < f.nHeight; ++y)
+        for (int x = 0; x < f.nWidth; ++x)
+            if (f.At(x, y) != kNone)
+            {
+                if (y0 < 0)
+                    y0 = y;
+                y1 = y + 1;
+                x0 = std::min(x0, x);
+                x1 = std::max(x1, x + 1);
+            }
+    if (y0 < 0)
+    {
+        tOut.nWidth = tOut.nHeight = 1;
+        tOut.aPixels.assign(1, kNone);
+        nOx = nOy = 0;
+        return;
+    }
+    tOut.nWidth = x1 - x0;
+    tOut.nHeight = y1 - y0;
+    tOut.aPixels.resize(static_cast<size_t>(tOut.nWidth) * tOut.nHeight);
+    for (int y = 0; y < tOut.nHeight; ++y)
+        for (int x = 0; x < tOut.nWidth; ++x)
+            tOut.aPixels[static_cast<size_t>(y) * tOut.nWidth + x] = f.At(x0 + x, y0 + y);
+    nOx = x0 - f.nWidth / 2;   // Python's // : the widths are positive
+    nOy = -(f.nHeight - y1);
+}
+
+// dc6.encode_rows
+void EncodeRows(const Frame& f, Bytes& aOut)
+{
+    for (int y = f.nHeight - 1; y >= 0; --y)
+    {
+        int nEnd = f.nWidth;
+        while (nEnd > 0 && f.At(nEnd - 1, y) == kNone)
+            --nEnd;
+        int x = 0;
+        while (x < nEnd)
+        {
+            if (f.At(x, y) == kNone)
+            {
+                int n = 0;
+                while (x < nEnd && f.At(x, y) == kNone && n < 0x7F)
+                {
+                    ++n;
+                    ++x;
+                }
+                aOut.push_back(static_cast<unsigned char>(0x80 | n));
+            }
+            else
+            {
+                const int nStart = x;
+                while (x < nEnd && f.At(x, y) != kNone && x - nStart < 0x7F)
+                    ++x;
+                aOut.push_back(static_cast<unsigned char>(x - nStart));
+                for (int i = nStart; i < x; ++i)
+                    aOut.push_back(static_cast<unsigned char>(f.At(i, y)));
+            }
+        }
+        aOut.push_back(0x80);
+    }
+}
+
+void Put32(Bytes& a, int n)
+{
+    const unsigned int u = static_cast<unsigned int>(n);
+    a.push_back(u & 0xFF);
+    a.push_back((u >> 8) & 0xFF);
+    a.push_back((u >> 16) & 0xFF);
+    a.push_back(u >> 24);
+}
+
+}  // namespace
+
+// convert_sprites.to_dc6. nWidth: rules/art_fix.json's true width (0: found from the frames); nDx, nDy: its shift.
+bool SpriteToDc6(const Bytes& aIn, bool bCl2, int nWidth, int nDx, int nDy, Bytes& aOut, std::string& sError)
+{
+    static const int kD1ToD2Dirs[8] = {1, 3, 5, 7, 0, 2, 4, 6};
+    std::vector<std::vector<Bytes>> aGroups;
+    if (!Groups(aIn, aGroups, sError))
+        return false;
+    struct Cut
+    {
+        Frame f;
+        int nOx, nOy;
+    };
+    std::vector<std::vector<Cut>> aDirs(aGroups.size());
+    for (size_t g = 0; g < aGroups.size(); ++g)
+    {
+        const size_t nFrom = aGroups.size() == 8 ? kD1ToD2Dirs[g] : g;
+        for (const Bytes& aFrame : aGroups[nFrom])
+        {
+            Frame tFull;
+            if (!Decode(aFrame, bCl2, nWidth, tFull, sError))
+                return false;
+            Cut c;
+            Crop(tFull, c.f, c.nOx, c.nOy);
+            c.nOx += nDx;
+            c.nOy += nDy;
+            aDirs[g].push_back(std::move(c));
+        }
+    }
+    size_t nFrames = 0;
+    for (const auto& d : aDirs)
+        nFrames = std::max(nFrames, d.size());
+    if (aDirs.empty())
+    {
+        sError = "a sprite with no frames";
+        return false;
+    }
+    // dc6.write
+    Bytes aHead;
+    Put32(aHead, 6);
+    Put32(aHead, 1);
+    Put32(aHead, 0);
+    aHead.insert(aHead.end(), 4, 0xEE);
+    Put32(aHead, static_cast<int>(aDirs.size()));
+    Put32(aHead, static_cast<int>(nFrames));
+    std::vector<Bytes> aBlocks;
+    Cut tEmpty;
+    tEmpty.f.nWidth = tEmpty.f.nHeight = 1;
+    tEmpty.f.aPixels.assign(1, kNone);
+    tEmpty.nOx = tEmpty.nOy = 0;
+    for (const auto& d : aDirs)
+        for (size_t i = 0; i < nFrames; ++i)
+        {
+            const Cut& c = i < d.size() ? d[i] : tEmpty;
+            Bytes aRows;
+            EncodeRows(c.f, aRows);
+            Bytes b;
+            for (int v : {0, c.f.nWidth, c.f.nHeight, c.nOx, c.nOy, 0, 0, static_cast<int>(aRows.size())})
+                Put32(b, v);
+            b.insert(b.end(), aRows.begin(), aRows.end());
+            b.insert(b.end(), 3, 0xEE);
+            aBlocks.push_back(std::move(b));
+        }
+    aOut = aHead;
+    size_t nPos = aHead.size() + 4 * aBlocks.size();
+    for (const Bytes& b : aBlocks)
+    {
+        Put32(aOut, static_cast<int>(nPos));
+        nPos += b.size();
+    }
+    for (const Bytes& b : aBlocks)
+        aOut.insert(aOut.end(), b.begin(), b.end());
+    return true;
+}
+
+}  // namespace dkconv
