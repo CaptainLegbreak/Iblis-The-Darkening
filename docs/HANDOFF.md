@@ -234,6 +234,16 @@ PC; `tools/engine_pack.py` now also packs MapOfDoom.dc6 (MapZtown.CEL) and Spell
   of Telekinesis on a chest or item, the braziers' light, a trap's shot hitting a monster, Golem's charges from the
   Rod of Onan, the demon armour bonus and the monster hit sounds; the fountains in a game (none came up in the levels
   searched); the transfer rings' text on the item.
+- Checked under Wine on 2026-12-17 (test switches, The Darkening alone):
+  - Bone Chain Armor's text reads "extra AC vs undead", as Hellfire's. The transfer rings' and amulet's strings
+    ("%d%% Health moved to Mana", "%d%% Mana moved to Health", Hellfire's) and "extra AC vs demons" are in the
+    pack. `-testunique` picks among a base item's uniques at random, so the rings never came up to be seen.
+  - The four fountains (objects 642, 652, 657, 658) are placed and drawn; their effects were not seen.
+  - Telekinesis cast at a test dummy shows its flash; on a chest it was not seen (the click went to a monster).
+    Golem was cast, but no golem could be told apart in the shots.
+  - Not checkable here: the hit sounds (no audio under Xvfb), a trap hitting a monster (no switch places one), the
+    braziers' light and the player's light against Diablo's (no Diablo picture to compare with; in code the player's
+    light is Diablo's radius 10, dark at 11).
 
 The audit of 2026-12-10 (docs/AUDIT.md) lists every difference from Diablo found so far, and what the owner has to
 decide (its section 4); its suggested order comes first.
@@ -263,8 +273,9 @@ decide (its section 4); its suggested order comes first.
      and Hell 4): the levels' rows have `EntryFile` A1L39, Diablo II's Tristram's. Diablo shows no such line.
      Fixed 2026-12-09: the rows name no `EntryFile` (`tools/d1_levels.py`), so the engine draws none. Seen on the
      stairs from Cathedral 1 to 2: no picture, where the old rows put "Entering Tristram" up for two seconds.
-   - Catacombs 3's grid differs when entered directly and when made beside Catacombs 4 ("quests here: Blind" only
-     one way).
+   - Catacombs 3's grid differed when entered directly and when made beside Catacombs 4 ("quests here: Blind" only
+     one way). Settled 2026-12-17: the same seed gives the same grid (07F286A3) and the Blind quest both ways
+     (docs/PLAYTHROUGH.md).
    - Diablo's text in the store box, the quest box and the quest log went up and down letter by letter (the owner,
      2026-12-09, at 1920 x 1080). The fonts' letters had been cut to their own rows and packed with no height above
      the line. Fixed the same day: `tools/engine_pack.py` keeps each letter's offset (SmalText.CEL, MedTextS.CEL).
