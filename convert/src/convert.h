@@ -3,6 +3,7 @@
 #pragma once
 #include <algorithm>
 #include <string>
+#include <array>
 #include <vector>
 
 #include "mpq.h"
@@ -26,9 +27,31 @@ struct MapFrame
     size_t nInput, nFrame;
     int nLift;
 };
+constexpr int kNoCut = -100000;   // AssembleDc6: no floor cut
 bool AssembleDc6(const std::vector<std::vector<unsigned char>>& aSprites, const unsigned char* pTable,
                  const std::vector<std::vector<MapFrame>>& aMap, std::vector<unsigned char>& aOut,
-                 std::string& sError);
+                 std::string& sError, int nCut = kNoCut, int nFit = 0);
+struct PadFrame
+{
+    size_t nInput, nFrame;
+    int nWidth, nHeight, nX, nY, nOx, nOy;
+};
+bool PadDc6(const std::vector<std::vector<unsigned char>>& aSprites, const unsigned char* pTable,
+            const std::vector<std::vector<PadFrame>>& aPad, std::vector<unsigned char>& aOut, std::string& sError);
+bool TileSheet(const std::vector<unsigned char>& aCel, const std::vector<unsigned char>& aMin, int nBlocks, bool bUpper,
+               std::vector<unsigned char>& aOut, std::string& sError);
+void ReverseDc6(std::vector<unsigned char>& a);
+struct ScaleFrame
+{
+    size_t nInput, nFrame;
+    int nWidth, nHeight;
+    const unsigned char* pTable;   // nullptr: the colours as they are
+};
+bool ScaleDc6(const std::vector<std::vector<unsigned char>>& aInputs, const std::vector<ScaleFrame>& aFrames,
+              std::vector<unsigned char>& aOut, std::string& sError);
+// tools/convert_levels.py's town as tools/d1_levels.py's .d1lvl
+bool TownLevel(const std::vector<unsigned char> aDuns[4], const std::vector<unsigned char>& aTil,
+               const std::vector<unsigned char>& aSol, std::vector<unsigned char>& aOut, std::string& sError);
 bool PcxPalette(const std::vector<unsigned char>& aIn, std::vector<unsigned char>& aOut, std::string& sError);
 
 }  // namespace dkconv

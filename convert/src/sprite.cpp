@@ -526,8 +526,186 @@ bool Dc6Blocks(const Bytes& a, std::vector<Block>& aOut, std::string& sError)
 
 // tools/convert_derived.py's assemble: the frames aMap names (per direction: input, frame, lift) out of the sprites,
 // raised and recoloured, as one DC6
+namespace {
+
+// tools/object_pack.py's floor_row and floor_covers
+int FloorRow(int r)
+{
+    return 0 <= r && r < 16 ? 2 * r + 2 : 16 <= r && r < 31 ? 62 - 2 * r : 0;
+}
+
+int FloorDiv(int a, int b)
+{
+    return a / b - ((a % b != 0) && ((a < 0) != (b < 0)) ? 1 : 0);
+}
+
+bool FloorCovers(int x, int r)
+{
+    for (int nRow = 0; nRow < 8; ++nRow)
+    {
+        const int nHalf = FloorRow(r + 16 * nRow);
+        if (!nHalf)
+            continue;
+        const int nCentre = 32 * (nRow & 1);
+        const int n = FloorDiv(x - nCentre + 32, 64);
+        const int d = x - nCentre - 64 * n;
+        if (!(-nHalf <= d && d < nHalf))
+            continue;
+        if (nRow || n > 0)
+            return true;
+    }
+    return false;
+}
+
+// tools/object_pack.py's cut_floor: a block (header, rows, terminator) without what later floors cover
+Bytes CutFloor(const Bytes& b, int nCorner)
+{
+    const int nOx = static_cast<int>(U32(b, 12)), nOy = static_cast<int>(U32(b, 16));
+    const size_t nLength = U32(b, 28);
+    std::vector<std::vector<short>> aRows(1);
+    for (size_t q = 32; q < 32 + nLength;)
+    {
+        const unsigned int c = b[q++];
+        if (c == 0x80)
+            aRows.emplace_back();
+        else if (c & 0x80)
+            aRows.back().insert(aRows.back().end(), c & 0x7F, kNone);
+        else
+        {
+            for (unsigned int k = 0; k < c && q < 32 + nLength; ++k)
+                aRows.back().push_back(b[q++]);
+        }
+    }
+    aRows.pop_back();   // what follows the last row's end
+    Bytes aBody;
+    for (size_t n = 0; n < aRows.size(); ++n)
+    {
+        std::vector<short>& row = aRows[n];
+        const int r = static_cast<int>(n) + nCorner - nOy;
+        for (size_t x = 0; x < row.size(); ++x)
+            if (row[x] != kNone && FloorCovers(nOx + static_cast<int>(x), r))
+                row[x] = kNone;
+        size_t x = 0;
+        while (x < row.size())
+        {
+            size_t y = x;
+            while (y < row.size() && y - x < 127 && (row[y] == kNone) == (row[x] == kNone))
+                ++y;
+            if (row[x] != kNone)
+            {
+                aBody.push_back(static_cast<unsigned char>(y - x));
+                for (size_t i = x; i < y; ++i)
+                    aBody.push_back(static_cast<unsigned char>(row[i]));
+            }
+            else
+            {
+                bool bMore = false;
+                for (size_t i = y; i < row.size() && !bMore; ++i)
+                    bMore = row[i] != kNone;
+                if (bMore)
+                    aBody.push_back(static_cast<unsigned char>(0x80 | (y - x)));
+            }
+            x = y;
+        }
+        aBody.push_back(0x80);
+    }
+    Bytes aOut(b.begin(), b.begin() + 28);
+    Put32(aOut, static_cast<int>(aBody.size()));
+    aOut.insert(aOut.end(), aBody.begin(), aBody.end());
+    aOut.insert(aOut.end(), b.begin() + 32 + nLength, b.end());
+    return aOut;
+}
+
+// dc6.read of one block (flip 0): its frame and offsets
+void DecodeBlock(const unsigned char* p, size_t nSize, Cut& c)
+{
+    const Bytes aHead(p, p + 32);
+    c.f.nWidth = static_cast<int>(U32(aHead, 4));
+    c.f.nHeight = static_cast<int>(U32(aHead, 8));
+    c.nOx = static_cast<int>(U32(aHead, 12));
+    c.nOy = static_cast<int>(U32(aHead, 16));
+    c.f.aPixels.assign(static_cast<size_t>(c.f.nWidth) * c.f.nHeight, kNone);
+    const unsigned char* q = p + 32;
+    const unsigned char* pEnd = p + 32 + std::min<size_t>(U32(aHead, 28), nSize - 32);
+    const bool bFlip = U32(aHead, 0) != 0;   // dc6.read: flip, rows top first
+    int y = bFlip ? 0 : c.f.nHeight - 1, x = 0;
+    while (q < pEnd && y >= 0 && y < c.f.nHeight)
+    {
+        const unsigned int v = *q++;
+        if (v == 0x80)
+        {
+            y += bFlip ? 1 : -1;
+            x = 0;
+        }
+        else if (v & 0x80)
+            x += v & 0x7F;
+        else
+            for (unsigned int k = 0; k < v && q < pEnd; ++k, ++x)
+            {
+                const unsigned char cColour = *q++;
+                if (x < c.f.nWidth)
+                    c.f.aPixels[static_cast<size_t>(y) * c.f.nWidth + x] = cColour;
+            }
+    }
+}
+
+// tools/missile_pack.py's fit_frames on a whole DC6, written again
+bool FitDc6(Bytes& a, int nMost, std::string& sError)
+{
+    std::vector<Block> aBlocks;
+    if (!Dc6Blocks(a, aBlocks, sError))
+        return false;
+    const size_t nDirs = U32(a, 16), nFrames = U32(a, 20);
+    std::vector<std::vector<Cut>> aDirs(nDirs);
+    for (size_t d = 0; d < nDirs; ++d)
+        for (size_t i = 0; i < nFrames; ++i)
+        {
+            Cut c;
+            DecodeBlock(aBlocks[d * nFrames + i].p, aBlocks[d * nFrames + i].nSize, c);
+            const int w = c.f.nWidth, h = c.f.nHeight;
+            if (w > nMost)
+            {
+                int nLeft = -1, nRight = -1;
+                for (int x = 0; x < w; ++x)
+                    for (int y = 0; y < h; ++y)
+                        if (c.f.At(x, y) != kNone)
+                        {
+                            if (nLeft < 0)
+                                nLeft = x;
+                            nRight = x + 1;
+                            break;
+                        }
+                if (nLeft < 0)
+                {
+                    nLeft = 0;
+                    nRight = 1;
+                }
+                if (nRight - nLeft > nMost)
+                {
+                    const int nCut = nRight - nLeft - nMost;
+                    nLeft += nCut / 2;
+                    nRight -= nCut - nCut / 2;
+                }
+                Frame f;
+                f.nWidth = nRight - nLeft;
+                f.nHeight = h;
+                f.aPixels.resize(static_cast<size_t>(f.nWidth) * h);
+                for (int y = 0; y < h; ++y)
+                    for (int x = 0; x < f.nWidth; ++x)
+                        f.aPixels[static_cast<size_t>(y) * f.nWidth + x] = c.f.At(nLeft + x, y);
+                c.f = std::move(f);
+                c.nOx += nLeft;
+            }
+            aDirs[d].push_back(std::move(c));
+        }
+    WriteDc6(aDirs, a);
+    return true;
+}
+
+}  // namespace
+
 bool AssembleDc6(const std::vector<Bytes>& aSprites, const unsigned char* pTable,
-                 const std::vector<std::vector<MapFrame>>& aMap, Bytes& aOut, std::string& sError)
+                 const std::vector<std::vector<MapFrame>>& aMap, Bytes& aOut, std::string& sError, int nCut, int nFit)
 {
     std::vector<std::vector<Block>> aBlocks(aSprites.size());
     for (size_t i = 0; i < aSprites.size(); ++i)
@@ -539,14 +717,7 @@ bool AssembleDc6(const std::vector<Bytes>& aSprites, const unsigned char* pTable
         return false;
     }
     const size_t nFrames = aMap[0].size();
-    aOut.clear();
-    Put32(aOut, 6);
-    Put32(aOut, 1);
-    Put32(aOut, 0);
-    aOut.insert(aOut.end(), 4, 0xEE);
-    Put32(aOut, static_cast<int>(aMap.size()));
-    Put32(aOut, static_cast<int>(nFrames));
-    size_t nPos = aOut.size() + 4 * aMap.size() * nFrames;
+    std::vector<Bytes> aMade;
     for (const auto& d : aMap)
     {
         if (d.size() != nFrames)
@@ -561,34 +732,377 @@ bool AssembleDc6(const std::vector<Bytes>& aSprites, const unsigned char* pTable
                 sError = "a map naming a frame the sprite hasn't";
                 return false;
             }
-            Put32(aOut, static_cast<int>(nPos));
-            nPos += aBlocks[f.nInput][f.nFrame].nSize;
-        }
-    }
-    for (const auto& d : aMap)
-        for (const MapFrame& f : d)
-        {
             const Block& b = aBlocks[f.nInput][f.nFrame];
-            const size_t nAt = aOut.size();
-            aOut.insert(aOut.end(), b.p, b.p + b.nSize);
-            unsigned char* q = aOut.data() + nAt;
-            const int nOy = static_cast<int>(q[16] | (q[17] << 8) | (q[18] << 16) | (static_cast<unsigned int>(q[19]) << 24)) + f.nLift;
+            Bytes aBlock(b.p, b.p + b.nSize);
+            const int nOy = static_cast<int>(U32(aBlock, 16)) + f.nLift;
             for (int k = 0; k < 4; ++k)
-                q[16 + k] = static_cast<unsigned char>(static_cast<unsigned int>(nOy) >> (8 * k));
+                aBlock[16 + k] = static_cast<unsigned char>(static_cast<unsigned int>(nOy) >> (8 * k));
+            if (nCut != kNoCut)
+                aBlock = CutFloor(aBlock, nCut);
             if (pTable)
             {
-                const size_t nEnd = b.nSize - 3;
+                // only the runs' colour bytes (player_sprites.remap_block)
+                const size_t nEnd = aBlock.size() - 3;
                 size_t r = 32;
                 while (r < nEnd)
                 {
-                    const unsigned int c = q[r++];
+                    const unsigned int c = aBlock[r++];
                     if (c & 0x80)
                         continue;
                     for (unsigned int k = 0; k < c && r < nEnd; ++k, ++r)
-                        q[r] = pTable[q[r]];
+                        aBlock[r] = pTable[aBlock[r]];
                 }
             }
+            aMade.push_back(std::move(aBlock));
         }
+    }
+    aOut.clear();
+    Put32(aOut, 6);
+    Put32(aOut, 1);
+    Put32(aOut, 0);
+    aOut.insert(aOut.end(), 4, 0xEE);
+    Put32(aOut, static_cast<int>(aMap.size()));
+    Put32(aOut, static_cast<int>(nFrames));
+    size_t nPos = aOut.size() + 4 * aMade.size();
+    for (const Bytes& b : aMade)
+    {
+        Put32(aOut, static_cast<int>(nPos));
+        nPos += b.size();
+    }
+    for (const Bytes& b : aMade)
+        aOut.insert(aOut.end(), b.begin(), b.end());
+    return nFit ? FitDc6(aOut, nFit, sError) : true;
+}
+
+}  // namespace dkconv
+
+namespace dkconv {
+
+// tools/convert_derived.py's pad_frames: converted frames set on larger canvases, recoloured, as dc6.write writes them
+bool PadDc6(const std::vector<Bytes>& aSprites, const unsigned char* pTable, const std::vector<std::vector<PadFrame>>& aPad,
+            Bytes& aOut, std::string& sError)
+{
+    std::vector<std::vector<Block>> aBlocks(aSprites.size());
+    for (size_t i = 0; i < aSprites.size(); ++i)
+        if (!Dc6Blocks(aSprites[i], aBlocks[i], sError))
+            return false;
+    std::vector<std::vector<Cut>> aDirs;
+    for (const auto& d : aPad)
+    {
+        aDirs.emplace_back();
+        for (const PadFrame& f : d)
+        {
+            if (f.nInput >= aBlocks.size() || f.nFrame >= aBlocks[f.nInput].size())
+            {
+                sError = "a pad naming a frame the sprite hasn't";
+                return false;
+            }
+            const Block& b = aBlocks[f.nInput][f.nFrame];
+            const Bytes aHead(b.p, b.p + 32);
+            const int w = static_cast<int>(U32(aHead, 4)), h = static_cast<int>(U32(aHead, 8));
+            if (U32(aHead, 0) != 0 || w < 0 || h < 0 || f.nX < 0 || f.nY < 0 || f.nX + w > f.nWidth ||
+                f.nY + h > f.nHeight || f.nWidth > 4096 || f.nHeight > 4096)
+            {
+                sError = "a pad that doesn't fit its frame";
+                return false;
+            }
+            Cut c;
+            c.f.nWidth = f.nWidth;
+            c.f.nHeight = f.nHeight;
+            c.f.aPixels.assign(static_cast<size_t>(f.nWidth) * f.nHeight, kNone);
+            c.nOx = f.nOx;
+            c.nOy = f.nOy;
+            // dc6.read: rows bottom first, 0x80 ends a row, 0x81-0xFF skips, 1-0x7F that many colours
+            const unsigned char* q = b.p + 32;
+            const unsigned char* pEnd = b.p + b.nSize - 3;
+            int y = h - 1, x = 0;
+            while (q < pEnd && y >= 0)
+            {
+                const unsigned int v = *q++;
+                if (v == 0x80)
+                {
+                    --y;
+                    x = 0;
+                }
+                else if (v & 0x80)
+                    x += v & 0x7F;
+                else
+                {
+                    for (unsigned int k = 0; k < v && q < pEnd; ++k, ++x)
+                    {
+                        const unsigned char cColour = *q++;
+                        if (x < w)
+                            c.f.aPixels[static_cast<size_t>(f.nY + y) * f.nWidth + f.nX + x] = pTable ? pTable[cColour] : cColour;
+                    }
+                }
+            }
+            aDirs.back().push_back(std::move(c));
+        }
+    }
+    if (aDirs.empty())
+    {
+        sError = "a pad with no directions";
+        return false;
+    }
+    WriteDc6(aDirs, aOut);
+    return true;
+}
+
+}  // namespace dkconv
+
+namespace dkconv {
+
+namespace {
+
+// tools/d1gfx.py's decode_piece: one 32 x 32 piece of a level CEL, by the encoding its MIN entry gives
+bool DecodePiece(const Bytes& f, int nKind, short aOut[32][32])
+{
+    for (int y = 0; y < 32; ++y)
+        for (int x = 0; x < 32; ++x)
+            aOut[y][x] = kNone;
+    size_t p = 0;
+    const auto At = [&](size_t i) -> int { return i < f.size() ? f[i] : -1; };
+    if (nKind == 0)
+    {
+        for (int r = 0; r < 32; ++r)
+        {
+            for (int x = 0; x < 32; ++x)
+            {
+                const int c = At(p + x);
+                if (c < 0)
+                    return false;
+                aOut[31 - r][x] = static_cast<short>(c);
+            }
+            p += 32;
+        }
+        return true;
+    }
+    if (nKind == 1)
+    {
+        int y = 31, x = 0;
+        while (y >= 0 && p < f.size())
+        {
+            const int n = f[p++];
+            if (n < 128)
+            {
+                for (int k = 0; k < n; ++k)
+                {
+                    const int c = At(p + k);
+                    if (c < 0 || x + k >= 32)
+                        return false;
+                    aOut[y][x + k] = static_cast<short>(c);
+                }
+                p += n;
+                x += n;
+            }
+            else
+                x += 256 - n;
+            if (x >= 32)
+            {
+                x = 0;
+                --y;
+            }
+        }
+        return true;
+    }
+    if (nKind > 5)
+        return false;
+    const bool bLeft = nKind == 2 || nKind == 4;
+    const int nTriRows = nKind == 2 || nKind == 3 ? 31 : 16;
+    for (int i = 0; i < nTriRows; ++i)
+    {
+        const int w = i < 16 ? 2 * (i + 1) : 2 * (31 - i);
+        const int y = 31 - i;
+        if (bLeft && i % 2 == 0)
+            p += 2;
+        const int x0 = bLeft ? 32 - w : 0;
+        for (int k = 0; k < w; ++k)
+        {
+            const int c = At(p + k);
+            if (c < 0)
+                return false;
+            aOut[y][x0 + k] = static_cast<short>(c);
+        }
+        p += w;
+        if (!bLeft && i % 2 == 0)
+            p += 2;
+    }
+    if (nKind == 4 || nKind == 5)
+        for (int r = 0; r < 16; ++r)
+        {
+            for (int x = 0; x < 32; ++x)
+            {
+                const int c = At(p + x);
+                if (c < 0)
+                    return false;
+                aOut[15 - r][x] = static_cast<short>(c);
+            }
+            p += 32;
+        }
+    return true;
+}
+
+// tools/d1_levels.py's crop: the part cropped to its pixels, its centre on the anchor, its bottom nBottom above it
+void CropTile(const std::vector<short>& aImage, int w, int nFrom, int h, int nBottom, Cut& c)
+{
+    Frame f;
+    f.nWidth = w;
+    f.nHeight = h;
+    f.aPixels.assign(aImage.begin() + static_cast<size_t>(nFrom) * w, aImage.begin() + static_cast<size_t>(nFrom + h) * w);
+    int y0 = -1, y1 = -1, x0 = w, x1 = -1;
+    for (int y = 0; y < h; ++y)
+        for (int x = 0; x < w; ++x)
+            if (f.At(x, y) != kNone)
+            {
+                if (y0 < 0)
+                    y0 = y;
+                y1 = y + 1;
+                x0 = std::min(x0, x);
+                x1 = std::max(x1, x + 1);
+            }
+    if (y0 < 0)
+    {
+        c.f.nWidth = c.f.nHeight = 1;
+        c.f.aPixels.assign(1, kNone);
+        c.nOx = c.nOy = 0;
+        return;
+    }
+    c.f.nWidth = x1 - x0;
+    c.f.nHeight = y1 - y0;
+    c.f.aPixels.resize(static_cast<size_t>(c.f.nWidth) * c.f.nHeight);
+    for (int y = 0; y < c.f.nHeight; ++y)
+        for (int x = 0; x < c.f.nWidth; ++x)
+            c.f.aPixels[static_cast<size_t>(y) * c.f.nWidth + x] = f.At(x0 + x, y0 + y);
+    c.nOx = x0 - w / 2;
+    c.nOy = -nBottom - (h - y1);
+}
+
+}  // namespace
+
+// tools/d1_levels.py's tile_sheets: a tileset's pillars (MIN, nBlocks entries each) drawn from its CEL, one frame a
+// pillar, their floors (bUpper false: the bottom 32 rows) or what stands on them
+bool TileSheet(const Bytes& aCel, const Bytes& aMin, int nBlocks, bool bUpper, Bytes& aOut, std::string& sError)
+{
+    if (nBlocks <= 0 || nBlocks % 2 || aCel.size() < 4)
+    {
+        sError = "a tileset this can't read";
+        return false;
+    }
+    const unsigned int nFrames = U32(aCel, 0);
+    if (4 + 4ull * (nFrames + 1) > aCel.size())
+    {
+        sError = "a level CEL past its end";
+        return false;
+    }
+    const size_t nEntries = aMin.size() / 2;
+    const int h = nBlocks / 2 * 32;
+    std::vector<std::vector<Cut>> aDirs(1);
+    std::vector<std::vector<short>> aPieces;   // by entry, decoded once
+    std::vector<int> aPieceOf(0x10000, -1);
+    for (size_t nBase = 0; nBlocks <= static_cast<int>(nEntries) && nBase + nBlocks <= nEntries; nBase += nBlocks)
+    {
+        std::vector<short> aImage(static_cast<size_t>(64) * h, kNone);
+        for (int k = 0; k < nBlocks; ++k)
+        {
+            const unsigned int e = U16(aMin, 2 * (nBase + k));
+            if (!(e & 0xFFF))
+                continue;
+            if (aPieceOf[e] < 0)
+            {
+                const unsigned int nFrame = e & 0xFFF;
+                if (nFrame > nFrames)
+                {
+                    sError = "a pillar naming a piece the CEL hasn't";
+                    return false;
+                }
+                const Bytes f = Slice(aCel, U32(aCel, 4 * nFrame), U32(aCel, 4 * nFrame + 4));
+                short aPiece[32][32];
+                if (!DecodePiece(f, (e >> 12) & 7, aPiece))
+                {
+                    sError = "a level CEL piece that ends early";
+                    return false;
+                }
+                aPieceOf[e] = static_cast<int>(aPieces.size());
+                aPieces.emplace_back(&aPiece[0][0], &aPiece[0][0] + 32 * 32);
+            }
+            const std::vector<short>& pc = aPieces[aPieceOf[e]];
+            const int r = k / 2, c = k % 2;
+            for (int y = 0; y < 32; ++y)
+                for (int x = 0; x < 32; ++x)
+                    if (pc[y * 32 + x] != kNone)
+                        aImage[static_cast<size_t>(r * 32 + y) * 64 + c * 32 + x] = pc[y * 32 + x];
+        }
+        Cut c;
+        if (bUpper)
+            CropTile(aImage, 64, 0, h - 32, 32, c);
+        else
+            CropTile(aImage, 64, h - 32, 32, 0, c);
+        aDirs[0].push_back(std::move(c));
+    }
+    if (aDirs[0].empty())
+    {
+        sError = "a tileset with no pillars";
+        return false;
+    }
+    WriteDc6(aDirs, aOut);
+    return true;
+}
+
+// tools/monster_fades.py's reverse_dc6: each direction's frame pointers turned round
+void ReverseDc6(Bytes& a)
+{
+    if (a.size() < 24)
+        return;
+    const size_t nDirs = U32(a, 16), nFrames = U32(a, 20);
+    if (24 + 4 * nDirs * nFrames > a.size())
+        return;
+    for (size_t d = 0; d < nDirs; ++d)
+        for (size_t i = 0; i < nFrames / 2; ++i)
+            for (int k = 0; k < 4; ++k)
+                std::swap(a[24 + 4 * (d * nFrames + i) + k], a[24 + 4 * (d * nFrames + nFrames - 1 - i) + k]);
+}
+
+}  // namespace dkconv
+
+namespace dkconv {
+
+// tools/convert_derived.py's scaled_frames: frames of the inputs made another size (the nearest pixel) and recoloured,
+// one direction, offsets 0, 0
+bool ScaleDc6(const std::vector<Bytes>& aInputs, const std::vector<ScaleFrame>& aFrames, Bytes& aOut, std::string& sError)
+{
+    std::vector<std::vector<Block>> aBlocks(aInputs.size());
+    for (size_t i = 0; i < aInputs.size(); ++i)
+        if (!Dc6Blocks(aInputs[i], aBlocks[i], sError))
+            return false;
+    std::vector<std::vector<Cut>> aDirs(1);
+    for (const ScaleFrame& f : aFrames)
+    {
+        if (f.nInput >= aBlocks.size() || f.nFrame >= aBlocks[f.nInput].size() || f.nWidth <= 0 || f.nHeight <= 0 ||
+            f.nWidth > 4096 || f.nHeight > 4096)
+        {
+            sError = "a scaled frame the inputs haven't";
+            return false;
+        }
+        Cut src;
+        DecodeBlock(aBlocks[f.nInput][f.nFrame].p, aBlocks[f.nInput][f.nFrame].nSize, src);
+        if (src.f.nWidth <= 0 || src.f.nHeight <= 0)
+        {
+            sError = "a scaled frame with no pixels";
+            return false;
+        }
+        Cut c;
+        c.f.nWidth = f.nWidth;
+        c.f.nHeight = f.nHeight;
+        c.f.aPixels.resize(static_cast<size_t>(f.nWidth) * f.nHeight);
+        for (int y = 0; y < f.nHeight; ++y)
+            for (int x = 0; x < f.nWidth; ++x)
+            {
+                const short v = src.f.At(x * src.f.nWidth / f.nWidth, y * src.f.nHeight / f.nHeight);
+                c.f.aPixels[static_cast<size_t>(y) * f.nWidth + x] = v == kNone || !f.pTable ? v : f.pTable[v];
+            }
+        aDirs[0].push_back(std::move(c));
+    }
+    WriteDc6(aDirs, aOut);
     return true;
 }
 

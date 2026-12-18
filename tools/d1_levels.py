@@ -209,11 +209,22 @@ def crop(rows, w, h, bottom):
     return (x1 - x0, y1 - y0, [r[x0:x1] for r in rows[y0:y1]]), x0 - w // 2, -bottom - (h - y1)
 
 
-def tileset_dc6(levels, tileset, out):
-    tdir = os.path.join(levels, tileset)
-    cel = open(os.path.join(tdir, tileset + ".cel"), "rb").read()
-    mn = open(os.path.join(tdir, tileset + ".min"), "rb").read()
-    blocks = json.load(open(os.path.join(tdir, "tileset.json")))["pillar_blocks"]
+def d1lvl(level):
+    """A level JSON (tools/convert_levels.py) -> (width, height, its .d1lvl: the squares' pillars and SOL bytes, as far
+    as its last filled square). convert/ makes the town's the same, byte for byte (tools/convert_recipe.py)."""
+    sq = level["squares"]
+    P, S = sq["pillars"], sq["sol"]
+    cells = [(x, y) for y in range(sq["height"]) for x in range(sq["width"]) if P[y][x] >= 0]
+    w = max(x for x, _ in cells) + 1
+    h = max(y for _, y in cells) + 1
+    grid = struct.pack("<%dH" % (w * h), *[P[y][x] if P[y][x] >= 0 else 0xFFFF for y in range(h) for x in range(w)])
+    sol = bytes(S[y][x] & 0xFF if P[y][x] >= 0 else 0 for y in range(h) for x in range(w))
+    return w, h, b"D1LV" + struct.pack("<3I", 1, w, h) + grid + sol
+
+
+def tile_sheets(cel, mn, blocks):
+    """A tileset's CEL and MIN -> (the pillars' floors, their upper parts), each a one-direction DC6's bytes, Diablo's
+    colour numbers kept. convert/ makes the same, byte for byte (tools/convert_recipe.py)."""
     rend = d1gfx.PillarRenderer(cel, mn, blocks)
     floors, uppers, foffs, uoffs = [], [], [], []
     for i in range(len(rend.pillars)):
@@ -224,12 +235,23 @@ def tileset_dc6(levels, tileset, out):
         u, ox, oy = crop(img[:h - 32], 64, h - 32, 32)
         uppers.append(u)
         uoffs.append((ox, oy))
-    os.makedirs(os.path.join(out, "data", "global", "darkening", "tiles"), exist_ok=True)
-    for name, frames, offs in (("floor", floors, foffs), ("upper", uppers, uoffs)):
+    sheets = []
+    for frames, offs in ((floors, foffs), (uppers, uoffs)):
         it = iter(offs)
-        data = dc6.write([frames], lambda w, h: next(it))
+        sheets.append(dc6.write([frames], lambda w, h: next(it)))
+    return sheets[0], sheets[1], len(rend.pillars)
+
+
+def tileset_dc6(levels, tileset, out):
+    tdir = os.path.join(levels, tileset)
+    cel = open(os.path.join(tdir, tileset + ".cel"), "rb").read()
+    mn = open(os.path.join(tdir, tileset + ".min"), "rb").read()
+    blocks = json.load(open(os.path.join(tdir, "tileset.json")))["pillar_blocks"]
+    floor, upper, n = tile_sheets(cel, mn, blocks)
+    os.makedirs(os.path.join(out, "data", "global", "darkening", "tiles"), exist_ok=True)
+    for name, data in (("floor", floor), ("upper", upper)):
         open(os.path.join(out, "data", "global", "darkening", "tiles", "%s_%s.dc6" % (tileset, name)), "wb").write(data)
-    return len(rend.pillars)
+    return n
 
 
 # Diablo's arches (its dSpecial and pSpecialCels): the part of a doorway, an arcade or, in the town, a tree or a roof
@@ -319,16 +341,9 @@ def main(levels, out, d2_pal, leave_out=()):
         if tileset not in done:
             done[tileset] = tileset_dc6(levels, tileset, out)
         level = json.load(open(os.path.join(levels, lj)))
-        sq = level["squares"]
-        P, S = sq["pillars"], sq["sol"]
-        cells = [(x, y) for y in range(sq["height"]) for x in range(sq["width"]) if P[y][x] >= 0]
-        w = max(x for x, _ in cells) + 1
-        h = max(y for _, y in cells) + 1
-        grid = struct.pack("<%dH" % (w * h), *[P[y][x] if P[y][x] >= 0 else 0xFFFF for y in range(h) for x in range(w)])
-        sol = bytes(S[y][x] & 0xFF if P[y][x] >= 0 else 0 for y in range(h) for x in range(w))
+        w, h, made = d1lvl(level)
         os.makedirs(os.path.join(out, "data", "global", "darkening", "levels"), exist_ok=True)
-        open(os.path.join(out, "data", "global", "darkening", "levels", name + ".d1lvl"), "wb").write(
-            b"D1LV" + struct.pack("<3I", 1, w, h) + grid + sol)
+        open(os.path.join(out, "data", "global", "darkening", "levels", name + ".d1lvl"), "wb").write(made)
         open(os.path.join(out, "data", "global", "darkening", "levels", name + ".d1pal"), "wb").write(
             open(os.path.join(levels, pal), "rb").read(768) + bytes(table))
         tiles_w, tiles_h = -(-2 * w // 5), -(-2 * h // 5)
