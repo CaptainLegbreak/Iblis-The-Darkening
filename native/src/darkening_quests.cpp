@@ -20,8 +20,8 @@
  *   InitTownTriggers does on each visit to town.
  * - the town looks it, as T_Pass3 draws it: a warp's entrance open once its bit is set, else closed (TownLook).
  * Differences from Diablo: in a game with several players, one player's warps open for all (the engine's exits are the
- * game's); Diablo's multiplayer opens all three for everyone. Hellfire's character-level rule (10, 15, 20) waits for
- * the Hellfire switch (D10).
+ * game's); Diablo's multiplayer opens all three for everyone. Hellfire's character-level rule (10, 15, 20) isn't
+ * followed yet (the Hellfire switch it waited for, D10, is HellfireOn below, 2026-12-18).
  * The bits are kept with the character, in the mod's state block of difficulty 0 (Diablo's pTownWarps is the
  * character's, whatever the game). */
 #include "IblisModApi.h"
@@ -40,6 +40,19 @@ int DarkeningOpenPentagram(unsigned int nSeed, int aSquares[][4], int nMax);   /
 namespace {
 
 const char *const kModId = "iblis-darkening";
+
+/* The Hellfire switch (the manifest's setting "hellfire", Iblis-Engine 0435; the design: mod/manifest.json "hellfire",
+ * owner 2026-12-03): off, a game leaves out Hellfire's quests (the quest log), its townsfolk (Lester, the Complete Nut,
+ * Celia) and its places (the Hive's and the Crypt's ways in from town, and the Rune Bomb, the Cathedral Map and the
+ * Cornerstone that open and use them). A character's Hellfire progress is kept, never cleared: with Hellfire on again
+ * it is there. Off also without hellfire.mpq (the setting's "needs"). Read each time, on the server: its reading is
+ * the game's, so in multiplayer the host's setting holds. An engine without settings: on. */
+bool HellfireOn()
+{
+	if (gpEngine->nSize < (int)(offsetof(IblisEngine, ModSetting) + sizeof(void *)) || !gpEngine->ModSetting)
+		return true;
+	return gpEngine->ModSetting("iblis-darkening:hellfire") != 0;
+}
 
 /* the character's quest state, as kept (its version first, so later quests can grow it): one block per difficulty;
  * the town warps are read from and kept in difficulty 0's (Diablo's pTownWarps is the character's) */
@@ -308,6 +321,11 @@ void TownPeople(const QuestState &tState)
 	}
 	if (tState.aQuests[Q_FARMER].nActive == QUEST_FARMER_REWARDED)
 		gpEngine->QuestMonsterRemove(nTown, "darkening:town_farmer");
+	if (!HellfireOn()) {   /* the Hellfire switch off: Hellfire's townsfolk left out (towners.txt's hellfire column) */
+		gpEngine->QuestMonsterRemove(nTown, "darkening:town_farmer");
+		gpEngine->QuestMonsterRemove(nTown, "darkening:town_cowfarm");
+		gpEngine->QuestMonsterRemove(nTown, "darkening:town_girl");
+	}
 }
 
 /* TownDead: the townsman is the Slain Townsman for the rest of the game once the Butcher's quest has begun */
@@ -343,8 +361,11 @@ void SendLog(const QuestState &tState)
 {
 	if (gpEngine->nSize < (int)(offsetof(IblisEngine, QuestLogSet) + sizeof(void *)) || !gpEngine->QuestLogSet)
 		return;
+	const bool bHellfire = HellfireOn();
 	for (const LogLine &l : kLog) {
-		const Quest &q = tState.aQuests[l.nQuest];
+		Quest q = tState.aQuests[l.nQuest];
+		if (!bHellfire && l.nQuest >= Q_GRAVE)   /* the Hellfire switch off: Hellfire's quests out of the log, kept */
+			q.bLog = 0;
 		if (l.nQuest == Q_BLIND || l.nQuest == Q_BLOOD || l.nQuest == Q_SCHAMB || l.nQuest == Q_WARLORD) {   /* the class's _qmsg: TEXT_BLINDING, BLOODY, BONER, BLOODWAR */
 			const int nText = l.nQuest == Q_BLIND ? ClassBookText(gszLogClass, 237, 245, 241, 261)
 			    : l.nQuest == Q_BLOOD ? ClassBookText(gszLogClass, 236, 244, 240, 260)
@@ -2699,6 +2720,8 @@ void FarmerTalk(const IblisQuestEvent *pEvent)
  * drawn, and their sound is played to the player once, not at the mound. Without 0337 the bomb stays on the ground. */
 bool FarmerDrop(const IblisQuestEvent *pEvent)
 {
+	if (!HellfireOn())   /* the Hellfire switch off: no Hive to open */
+		return false;
 	const char *szBomb = DarkeningItemCode(IDI_RUNEBOMB);
 	if (!szBomb || !pEvent->szItem || _stricmp(pEvent->szItem, szBomb))
 		return false;
@@ -2839,6 +2862,8 @@ void DefilerKill(const IblisQuestEvent *pEvent)
 
 bool BarmaidQuestTalk(const IblisQuestEvent *pEvent)
 {
+	if (!HellfireOn())   /* the Hellfire switch off: Grave Matters isn't in the game */
+		return false;
 	QuestState tVisit, tState;
 	if (!ReadState(pEvent->nPlayerId, 0, tVisit) || !ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
 		return false;
@@ -2856,6 +2881,8 @@ bool BarmaidQuestTalk(const IblisQuestEvent *pEvent)
 
 bool GraveDrop(const IblisQuestEvent *pEvent)
 {
+	if (!HellfireOn())   /* the Hellfire switch off: no Crypt to open */
+		return false;
 	const char *szMap = DarkeningItemCode(IDI_MAPOFDOOM);
 	if (!szMap || !pEvent->szItem || _stricmp(pEvent->szItem, szMap))
 		return false;
@@ -2912,14 +2939,15 @@ void TownWarps(const IblisQuestEvent *pEvent)
 		gpEngine->ExitSet(aLevels[i], 2, nTown);
 	}
 	QuestState tQuests;
-	const bool bHive = ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tQuests) && HiveOpen(tQuests);
+	const bool bHellfire = HellfireOn();   /* off: the Hive and the Crypt closed in this game, their progress kept */
+	const bool bHive = ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tQuests) && HiveOpen(tQuests) && bHellfire;
 	const int nHive = gpEngine->LevelIdByName("Darkening - Hive 1");
 	if (bHive && nHive > 0) {   /* the town's exit 4 and the Hive's way up to town (exit 2) */
 		gpEngine->ExitSet(nTown, 4, nHive);
 		gpEngine->ExitSet(nHive, 2, nTown);
 	}
 	/* the Crypt: the town's exit 5 and the Crypt's way up (exit 2), once Grave Matters is done or level 21 seen */
-	const bool bCrypt = tQuests.aQuests[Q_GRAVE].nActive == QUEST_DONE || (tState.nVisited & (1u << 21));
+	const bool bCrypt = bHellfire && (tQuests.aQuests[Q_GRAVE].nActive == QUEST_DONE || (tState.nVisited & (1u << 21)));
 	const int nCrypt = gpEngine->LevelIdByName("Darkening - Crypt 1");
 	if (bCrypt && nCrypt > 0) {
 		gpEngine->ExitSet(nTown, 5, nCrypt);

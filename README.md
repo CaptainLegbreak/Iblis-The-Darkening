@@ -14,10 +14,13 @@ tables: monsters, items, skills, quests, shops, levels, strings and the pack's m
 converted on the player's machine. The repository holds no art, sound or video (owner, 2026-12-03: tables and text
 yes, art and sound never); `out/` and every archive and asset extension are git-ignored for that reason.
 
-**Hellfire can be switched off** (designed, not built yet: step D10 of Iblis-Engine's docs/DARKENING.md; until then
-Hellfire is always on). Its quests, townsfolk and places (the Hive, the Crypt and the Uber bosses' Hellfire
+**Hellfire can be switched off** (built 2026-12-18, the owner's request: the Mods screen's "Hellfire: on / off" button
+under the Darkening's description, Iblis-Engine 0435's settings; or `-modsetting iblis-darkening:hellfire=off`). Its quests, townsfolk and places (the Hive, the Crypt and the Uber bosses' Hellfire
 arenas) carry a `hellfire` mark in the tables (`levels.darkening.txt`, `towners.txt`, `quests.txt`, `cut_quests.txt`);
-the game leaves them out when the switch is off (the host's setting in multiplayer). Its monsters, the Monk, spells,
+the game leaves them out when the switch is off (the host's setting in multiplayer): `native/src/darkening_quests.cpp`
+`HellfireOn` takes Lester, the Complete Nut and Celia out of town, keeps the Hive's and the Crypt's ways in closed
+(the Rune Bomb and the Cathedral Map do nothing there, and Gillian doesn't start Grave Matters) and leaves Hellfire's
+quests out of the quest log. Its monsters, the Monk, spells,
 items and shrines stay. A character's Hellfire quest progress is kept in every game: joining a game with Hellfire off
 hides it, never clears it. A player without Hellfire's files gets it switched off; the Monk's art is in
 `hfmonk.mpq`, so such a player has no Monk.
