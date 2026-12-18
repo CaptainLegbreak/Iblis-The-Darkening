@@ -73,8 +73,8 @@ def main():
             w, h = dc6.read(blob)[0][0][:2]
             report['%s:%s' % (label, base)] = {'size': [w, h]}
     json.dump(report, open(os.path.join(args.out, 'ui_art.json'), 'w'), indent=1, sort_keys=True)
-    pcx = sum(1 for k in report if k.endswith('.pcx'))
-    print('%d pictures and %d font tables written to %s' % (pcx, len(report) - pcx, args.out))
+    pictures = sum(1 for k in report if k.endswith('.pcx'))
+    print('%d pictures and %d font tables written to %s' % (pictures, len(report) - pictures, args.out))
 
 
 if __name__ == '__main__':
