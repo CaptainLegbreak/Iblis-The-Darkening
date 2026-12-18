@@ -398,6 +398,15 @@ def main(levels, out, d2_pal, leave_out=()):
         # graphics"; Iblis-Engine 0433 "wayInArt"; tools/object_pack.py PORTALS)
         if place.get("from"):
             place["wayInArt"] = "darkening:redportal"
+        # the way in stands in an empty corner of the Rogue Encampment, not beside the first player there (owner,
+        # 2026-12-18: "Let's move the diablo 1 portal over to an empty corner of the rogue encampment"; Iblis-Engine 0434
+        # "wayInAt"). The camp is one of four maps (lvlprest.txt "Act 1 - Town 1": TownN1, TownE1, TownS1, TownW1), the
+        # same palisade, 30 by 23 tiles, at a different place in each. The spot is the one farthest from any wall, tent,
+        # NPC or object near the palisade's corners (tools/camp_corners.py): in the first three the west corner (the
+        # screen's left), 8 tiles in along one wall and 4 along the other, 3.1 to 3.2 tiles clear; in TownW1 the east
+        # corner (the screen's right), 3.4 clear. In sub-tiles from the level's corner, a tile's middle being 5 x tile + 2.
+        if place.get("from") == "Act 1 - Town":
+            place["wayInAt"] = [[112, 97], [132, 127], [112, 182], [147, 97]]
         else:
             place["townPortal"] = town
         # Diablo's chance to hit for its four classes (owner, 2026-12-10; Iblis-Engine 0316, native/src/darkening_spells.cpp)

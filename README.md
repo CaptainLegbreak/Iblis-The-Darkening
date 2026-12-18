@@ -67,6 +67,9 @@ enter Diablo I's world in 1.0 (they just can't read spellbooks). For 1.0:
   Diablo II skill trees each class has, and the 50 skills designed for them (new, inspired, monster and
   restored, Sentinel and Mind Mace among them), wait.
 - **The way in:** a red portal in the Rogue Encampment to Old Tristram, open from the start; no key, no quest.
+  It stands in an empty corner of the camp, a spot picked for each of the camp's four maps (owner,
+  2026-12-18: "move the diablo 1 portal over to an empty corner of the rogue encampment"; Iblis-Engine 0434,
+  tools/camp_corners.py), no longer beside the first player there.
   It is drawn as Diablo's red portal in the camp, and Diablo's Town Portal (scroll, book, staff) opens portals drawn as
   Diablo's town portal at both ends (owner, 2026-12-18; Iblis-Engine 0433, tools/object_pack.py PORTALS). The way in's
   partner in Old Tristram stays Diablo II's red portal, as the owner asked ("only on diablo 2s side"). The
