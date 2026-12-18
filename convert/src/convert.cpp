@@ -87,6 +87,87 @@ std::string Lower(std::string s)
 
 }  // namespace
 
+// dc6map (tools/convert_derived.py): the sprites converted, the frames the map names taken out of them, raised and
+// recoloured
+bool MakeMapped(const Task& t, const std::vector<Mpq*>& aArchives, std::vector<unsigned char>& aOut, std::string& sError)
+{
+    const size_t nSprites = static_cast<size_t>(t.Setting("sprites"));
+    const int nRemap = t.Setting("remap");
+    if (!nSprites || t.aIns.size() != nSprites + (nRemap ? 2 : 0))
+    {
+        sError = "a dc6map line whose inputs don't fit its settings";
+        return false;
+    }
+    std::vector<std::vector<unsigned char>> aSprites(nSprites);
+    std::vector<unsigned char> aIn;
+    for (size_t i = 0; i < nSprites; ++i)
+    {
+        if (!aArchives[i]->Read(t.aIns[i].c_str(), aIn, sError))
+            return false;
+        const std::string sIn = Lower(t.aIns[i]), n = "." + std::to_string(i);
+        const bool bCl2 = sIn.size() >= 4 && sIn.compare(sIn.size() - 4, 4, ".cl2") == 0;
+        if (!SpriteToDc6(aIn, bCl2, t.Setting(("width" + n).c_str()), t.Setting(("dx" + n).c_str()),
+                         t.Setting(("dy" + n).c_str()), aSprites[i], sError))
+            return false;
+    }
+    unsigned char aTable[256];
+    if (nRemap)
+    {
+        std::vector<unsigned char> aD1, aD2;
+        if (!aArchives[nSprites]->Read(t.aIns[nSprites].c_str(), aD1, sError) ||
+            !aArchives[nSprites + 1]->Read(t.aIns[nSprites + 1].c_str(), aD2, sError))
+            return false;
+        if (aD1.size() < 768 || aD2.size() < 768)
+        {
+            sError = "a palette shorter than 256 colours";
+            return false;
+        }
+        RemapTable(aD1, aD2, nRemap == 2, aTable);
+    }
+    const int nLift = t.Setting("lift");
+    const auto it = t.aSettings.find("map");
+    if (it == t.aSettings.end())
+    {
+        sError = "a dc6map line without its map";
+        return false;
+    }
+    std::vector<std::vector<MapFrame>> aMap;
+    for (const std::string& sDirection : Split(it->second, '/'))
+    {
+        aMap.emplace_back();
+        if (sDirection.empty())
+            continue;
+        for (std::string sItem : Split(sDirection, ','))
+        {
+            int nOwn = nLift;
+            const size_t nAt = sItem.find('@');
+            if (nAt != std::string::npos)
+            {
+                nOwn = std::atoi(sItem.c_str() + nAt + 1);
+                sItem.resize(nAt);
+            }
+            size_t nInput = 0;
+            const size_t nDot = sItem.find('.');
+            if (nDot != std::string::npos)
+            {
+                nInput = static_cast<size_t>(std::atoi(sItem.c_str()));
+                sItem = sItem.substr(nDot + 1);
+            }
+            const size_t nDash = sItem.find('-');
+            const size_t nFrom = static_cast<size_t>(std::atol(sItem.c_str()));
+            const size_t nTo = nDash == std::string::npos ? nFrom : static_cast<size_t>(std::atol(sItem.c_str() + nDash + 1));
+            if (nTo < nFrom || nTo - nFrom > 100000)
+            {
+                sError = "a dc6map line with a bad frame run";
+                return false;
+            }
+            for (size_t f = nFrom; f <= nTo; ++f)
+                aMap.back().push_back({nInput, f, nOwn});
+        }
+    }
+    return AssembleDc6(aSprites, nRemap ? aTable : nullptr, aMap, aOut, sError);
+}
+
 // The recipe's operations on one file. false and sError when it can't be made.
 bool Make(const Task& t, const std::vector<Mpq*>& aArchives, std::vector<unsigned char>& aOut, std::string& sError)
 {
@@ -100,6 +181,26 @@ bool Make(const Task& t, const std::vector<Mpq*>& aArchives, std::vector<unsigne
                 return false;
             aOut.insert(aOut.end(), aIn.begin(), aIn.begin() + std::min<size_t>(aIn.size(), 256));
         }
+        return true;
+    }
+    if (t.sOp == "dc6map")
+        return MakeMapped(t, aArchives, aOut, sError);
+    if (t.sOp == "d1pal")
+    {
+        // tools/d1_levels.py's .d1pal: a level's palette, then each colour's nearest in Diablo II's
+        std::vector<unsigned char> aD2;
+        if (t.aIns.size() != 2 || !aArchives[0]->Read(t.aIns[0].c_str(), aIn, sError) ||
+            !aArchives[1]->Read(t.aIns[1].c_str(), aD2, sError))
+            return sError.empty() ? (sError = "a d1pal line without its two palettes", false) : false;
+        if (aIn.size() < 768 || aD2.size() < 768)
+        {
+            sError = "a palette shorter than 256 colours";
+            return false;
+        }
+        unsigned char aTable[256];
+        RemapTable(aIn, aD2, false, aTable);
+        aOut.assign(aIn.begin(), aIn.begin() + 768);
+        aOut.insert(aOut.end(), aTable, aTable + 256);
         return true;
     }
     if (!aArchives[0]->Read(t.aIns[0].c_str(), aIn, sError))

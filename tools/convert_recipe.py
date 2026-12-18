@@ -22,6 +22,10 @@ The operations so far (the order of work in docs/CONVERTER.md):
   palbgr  a level palette as Diablo II's pal.dat (tools/convert_sprites.py)
   pcxdc6  a menu picture (PCX) as a one-frame DC6 (tools/convert_ui.py)
   pcxpal  a menu picture's palette as pal.dat (tools/convert_ui.py)
+  d1pal   a level palette and its table to Diablo II's nearest colours (tools/d1_levels.py's .d1pal)
+  dc6map  frames of converted sprites, raised and recoloured, as the pack's own steps make them (tools/convert_derived.py)
+
+Diablo II's own d2data.mpq goes last: its Act I palette is what the colours are changed to.
 
 Every operation but wav16 is found by its bytes: whatever it makes from the archives, wherever the pack puts it.
 """
@@ -39,6 +43,9 @@ from mpq import MPQ  # noqa: E402
 import d2_wav  # noqa: E402
 import convert_sprites  # noqa: E402
 import convert_ui  # noqa: E402
+import convert_derived  # noqa: E402
+
+D2_PAL = "data\\global\\palette\\act1\\pal.dat"
 
 # Where the pack keeps Diablo's media: its folder in the pack -> the same path in the archives (tools/pack_assets.py)
 MEDIA_ROOTS = (("data/global/sfx/darkening/", ".wav"), ("data/global/darkening/media/", (".wav", ".smk")))
@@ -62,19 +69,29 @@ _ARCHIVES = []
 def _sprite(job):
     """(archive index, name) -> (md5, the DC6's bytes) or None, in a worker process"""
     i, n = job
+    cached = None
+    if _CACHE:
+        key = repr((os.path.basename(_PATHS[i]), os.path.getsize(_PATHS[i]), n, convert_sprites.ART_FIX.get(n.lower())))
+        cached = os.path.join(_CACHE[0], hashlib.md5(key.encode()).hexdigest() + ".dc6")
+        if os.path.exists(cached):
+            data = open(cached, "rb").read()
+            return (hashlib.md5(data).hexdigest(), data) if data else None
     if not _ARCHIVES:
         _ARCHIVES.extend(MPQ(p) for p in _PATHS)
     try:
         data = convert_sprites.to_dc6(_ARCHIVES[i].read(n), n.lower())
     except Exception:  # noqa: BLE001 (a sprite the Python can't convert either: nothing the pack can hold)
-        return None
-    return hashlib.md5(data).hexdigest(), data
+        data = b""
+    if cached:
+        open(cached, "wb").write(data)
+    return (hashlib.md5(data).hexdigest(), data) if data else None
 
 
 _PATHS = []
+_CACHE = []
 
 
-def by_bytes(archives, paths, names, wanted):
+def by_bytes(archives, paths, names, wanted, index, d2):
     """md5 -> (operation, archives, files, settings) for what copy, dc6, cat256 and palbgr make, where it's in wanted"""
     found = {}
     present = {}
@@ -102,6 +119,11 @@ def by_bytes(archives, paths, names, wanted):
                 h = hashlib.md5(made).hexdigest()
                 if h in wanted:
                     found.setdefault(h, (op, [archives[i][0]], [n], {}))
+        if d2 and k.endswith(".pal") and k.startswith(("levels\\", "nlevels\\")) and len(data) >= 768:
+            made = data[:768] + convert_derived.remap_table(data, d2[2])
+            h = hashlib.md5(made).hexdigest()
+            if h in wanted:
+                found.setdefault(h, ("d1pal", [archives[i][0], d2[0]], [n, D2_PAL], {}))
         if k.endswith(".pal") and k.startswith(("levels\\", "nlevels\\")) and len(data) >= 768:
             bgr = bytes(b for j in range(256) for b in (data[j * 3 + 2], data[j * 3 + 1], data[j * 3]))
             h = hashlib.md5(bgr).hexdigest()
@@ -121,10 +143,13 @@ def by_bytes(archives, paths, names, wanted):
     _PATHS[:] = paths
     with multiprocessing.Pool() as pool:
         for k, r in zip(sprites, pool.imap(_sprite, [present[k] for k in sprites], chunksize=8)):
-            if r and r[0] in wanted:
-                i, n = present[k]
-                fix = convert_sprites.ART_FIX.get(k, {})
-                settings = {f: fix[f] for f in ("width", "dx", "dy") if f in fix}
+            if not r:
+                continue
+            i, n = present[k]
+            fix = convert_sprites.ART_FIX.get(k, {})
+            settings = {f: fix[f] for f in ("width", "dx", "dy") if f in fix}
+            index.add(archives[i][0], n, settings, r[1])
+            if r[0] in wanted:
                 found.setdefault(r[0], ("dc6", [archives[i][0]], [n], settings))
     return found
 
@@ -135,6 +160,7 @@ def main():
     ap.add_argument("--pack", required=True, help="the pack the Python pipeline built (tools/engine_pack.py --out)")
     ap.add_argument("--listfile", required=True)
     ap.add_argument("--out", default=os.path.join(HERE, "..", "mod", "convert"))
+    ap.add_argument("--cache", help="a folder to keep the converted sprites in between runs")
     a = ap.parse_args()
 
     archives = [(os.path.basename(p), MPQ(p)) for p in a.archives]
@@ -189,11 +215,69 @@ def main():
             rel = os.path.relpath(full, a.pack).replace(os.sep, "\\")
             if rel not in media and not rel.lower().startswith(("native\\", "convert\\")):
                 pack.setdefault(hashlib.md5(open(full, "rb").read()).hexdigest(), []).append(rel)
-    for h, (op, ans, ns, settings) in by_bytes(archives, a.archives, names, pack).items():
+    if a.cache:
+        os.makedirs(a.cache, exist_ok=True)
+        _CACHE[:] = [a.cache]
+    d2 = None
+    for an, arc in archives:
+        if arc.has(D2_PAL):
+            d2 = (an, arc, arc.read(D2_PAL)[:768])
+    index = convert_derived.Index()
+    matched = set()
+    for h, (op, ans, ns, settings) in by_bytes(archives, a.archives, names, pack, index, d2).items():
+        matched.add(h)
         for rel in pack[h]:
             want = open(os.path.join(a.pack, *rel.split("\\")), "rb").read()
             recipe.append((op, rel, "|".join(ans), "|".join(ns)) + tuple("%s=%d" % kv for kv in sorted(settings.items())))
             expected.append((rel, len(want), zlib.crc32(want) & 0xFFFFFFFF))
+
+    # the pack's own sprites made from the converted ones (tools/convert_derived.py)
+    tables = [("", None)]
+    if d2:
+        for k, n in sorted(names.items()):
+            if k.endswith(".pal") and k.startswith(("levels\\", "nlevels\\")):
+                for an, arc in archives:
+                    if arc.has(n):
+                        pal = arc.read(n)
+                        if len(pal) >= 768:
+                            for mode in (1, 2):
+                                tables.append(((an, n, mode), convert_derived.remap_table(pal, d2[2], mode == 2)))
+                        break
+    left = []
+    for h, rels in sorted(pack.items(), key=lambda kv: kv[1][0].lower()):
+        if h in matched or not rels[0].lower().endswith(".dc6"):
+            continue
+        data = open(os.path.join(a.pack, *rels[0].split("\\")), "rb").read()
+        try:
+            m = convert_derived.match(index, data, tables)
+        except Exception:  # noqa: BLE001 (not a DC6 this reads)
+            m = None
+        if not m:
+            left.extend(rels)
+            continue
+        used, t, lift, dirs = m
+        ans = [index.sprites[s][0] for s in used]
+        ns = [index.sprites[s][1] for s in used]
+        settings = ["sprites=%d" % len(used)]
+        for j, s in enumerate(used):
+            settings += ["%s.%d=%d" % (f, j, v) for f, v in sorted(index.sprites[s][2].items())]
+        if t:
+            an, n, mode = tables[t][0]
+            ans += [an, d2[0]]
+            ns += [n, D2_PAL]
+            settings.append("remap=%d" % mode)
+        if lift:
+            settings.append("lift=%d" % lift)
+        settings.append("map=" + convert_derived.encode_map(dirs))
+        for rel in rels:
+            recipe.append(("dc6map", rel, "|".join(ans), "|".join(ns)) + tuple(settings))
+            expected.append((rel, len(data), zlib.crc32(data) & 0xFFFFFFFF))
+    folders = {}
+    for rel in left:
+        folders[rel.rsplit("\\", 1)[0]] = folders.get(rel.rsplit("\\", 1)[0], 0) + 1
+    print("DC6 files left in the pack (no converted sprite's frames make them): %d" % len(left))
+    for f, c in sorted(folders.items(), key=lambda kv: -kv[1])[:25]:
+        print("  %5d  %s" % (c, f))
 
     os.makedirs(a.out, exist_ok=True)
     with open(os.path.join(a.out, "recipe.txt"), "w", encoding="latin-1", newline="\n") as f:
