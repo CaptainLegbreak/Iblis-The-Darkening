@@ -81,6 +81,38 @@ UNDER_ALWAYS = {"shrinel", "shriner", "bookcasel", "bookcaser", "decap", "mcircl
 UNDER_OPENED = {"l1ldoor", "l1rdoor", "l2ldoor", "l2rdoor", "l3ldoor", "l3rdoor", "barrel", "barrelex"}
 
 
+# Diablo's two portals, as objects drawn in place of Diablo II's (Iblis-Engine 0433: the manifest's "townPortalArt" and a
+# place's "wayInArt"; the owner, 2026-12-18: "diablo 1 portal scrolls and the portal to diablo 1, only on diablo 2s side,
+# to use diablo 1s portal graphics"). Diablo's town portal and red portal are missiles (devilution missiles.cpp AddTown,
+# AddRportal, MI_Town, MI_Rportal; missiledat MFILE_PORTAL, MFILE_RPORTAL): the first set of 16 frames plays once as the
+# portal opens, one a tick (animation delay 0: 20 a second), and the second set loops, one every two ticks (delay 1:
+# 10 a second). Diablo II's portal object opens in its mode OP and loops in its mode ON, so OP gets the first set and ON
+# the second, at 205 and 102 (256 is one frame a Diablo II frame, 25 a second), with Sync so neither is varied.
+PORTALS = {"darkening:townportal": ("portal1", "portal2"), "darkening:redportal": ("rportal1", "rportal2")}
+
+
+def write_portal_art(art, out, tk, stems, table):
+    """Diablo's portal missile art as an object's: NU its first frame, OP the opening frames, ON the loop. -> counts"""
+    sets = []
+    for stem in stems:
+        nd, nf, blocks = ps.read_dc6(os.path.join(art, "missiles", stem + ".dc6"))
+        frames = [bytearray(b) for b in blocks[:nf]]
+        for b in frames:   # drawn from the object's sub-tile point, as Diablo's objects are here (write_art)
+            struct.pack_into("<i", b, 16, struct.unpack_from("<i", b, 16)[0] + 24)
+            if table:
+                ps.remap_block(b, table)
+        sets.append(frames)
+    counts = {}
+    for mode, seq in (("NU", sets[0][:1]), ("OP", sets[0]), ("ON", sets[1])):
+        dc6 = os.path.join(out, "data", "global", "objects", tk, "tr", "%strlit%shth.dc6" % (tk, mode))
+        os.makedirs(os.path.dirname(dc6), exist_ok=True)
+        ps.write_dc6(dc6, 1, [seq])
+        write_cof(os.path.join(out, "data", "global", "objects", tk, "cof", "%s%shth.cof" % (tk, mode)),
+                  len(seq), ps.box([seq]), 256)
+        counts[mode] = len(seq)
+    return counts
+
+
 def order_flags(name):
     """OrderFlag0 to 2 (its modes NU, OP, ON) of an objects.txt row's Name, or None to keep the row's own."""
     name = name.split(":", 1)[-1]
@@ -171,6 +203,22 @@ def main(art, out, d2_objects, d2_objtype, rows_head, rows, extra_head, extra, d
     variants = []
     for r in rows:
         row = dict(zip(rows_head, r))
+        if row["Name"] in PORTALS:
+            tk = tokens.pop(0)
+            pal = PALETTE["DTYPE_TOWN"]
+            if pal not in tables:
+                tables[pal] = ps.remap_table(os.path.join(art, "pal", pal), d2_pal) if d2_pal else None
+            counts = write_portal_art(art, out, tk, PORTALS[row["Name"]], tables[pal])
+            written += len(counts)
+            row.update({"Draw": "1", "TR": "1", "TotalPieces": "1", "Red": "255", "Green": "255", "Blue": "255",
+                        "Xspace": "2", "Yspace": "2", "Xoffset": "0", "Yoffset": "0", "AutoMap": "0", "Sync": "1"})
+            for n, (mode, delta) in enumerate((("NU", 256), ("OP", 205), ("ON", 102))):
+                row.update({"FrameCnt%d" % n: str(counts[mode]), "FrameDelta%d" % n: str(delta), "Mode%d" % n: "1",
+                            "Start%d" % n: "0"})
+            row["Token"] = tk
+            out_rows.append([row[c] for c in rows_head])
+            types.append([row["description - not loaded"] or row["Name"], tk])
+            continue
         e = by_name.get(row["Name"], {})
         src = os.path.join(art, "objects", (e.get("d1Art") or "").lower() + ".dc6")
         if not e.get("d1Art") or not os.path.exists(src):

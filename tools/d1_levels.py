@@ -393,6 +393,11 @@ def main(levels, out, d2_pal, leave_out=()):
         if place.get("town"):
             place["runStep"] = 200
             place["townPortalAt"] = [57, 40]
+        # the way in from the Rogue Encampment drawn as Diablo's red portal there, its partner in the place left as
+        # Diablo II's (owner, 2026-12-18: "the portal to diablo 1, only on diablo 2s side, to use diablo 1s portal
+        # graphics"; Iblis-Engine 0433 "wayInArt"; tools/object_pack.py PORTALS)
+        if place.get("from"):
+            place["wayInArt"] = "darkening:redportal"
         else:
             place["townPortal"] = town
         # Diablo's chance to hit for its four classes (owner, 2026-12-10; Iblis-Engine 0316, native/src/darkening_spells.cpp)

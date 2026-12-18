@@ -66,7 +66,10 @@ enter Diablo I's world in 1.0 (they just can't read spellbooks). For 1.0:
   quest by quest, is kept in docs/PLAYTHROUGH.md. The two
   Diablo II skill trees each class has, and the 50 skills designed for them (new, inspired, monster and
   restored, Sentinel and Mind Mace among them), wait.
-- **The way in:** a red portal in the Rogue Encampment to Old Tristram, open from the start; no key, no quest. The
+- **The way in:** a red portal in the Rogue Encampment to Old Tristram, open from the start; no key, no quest.
+  It is drawn as Diablo's red portal in the camp, and Diablo's Town Portal (scroll, book, staff) opens portals drawn as
+  Diablo's town portal at both ends (owner, 2026-12-18; Iblis-Engine 0433, tools/object_pack.py PORTALS). The way in's
+  partner in Old Tristram stays Diablo II's red portal, as the owner asked ("only on diablo 2s side"). The
   Black Reliquary and the Countess's quest wait.
 - **Left out for now:** Diablo's cut quests (`cut_quests.txt`) and the Uber bosses with their arenas (the
   Pandemonium-style event).
