@@ -454,7 +454,7 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
     Berserk (held for their native behaviours, deferred.txt). Mana and the Magi have rows
     since 2026-12-11 (`ManaSpell` and `Magi` in native/src/darkening_spells.cpp, Hellfire's `AddMana` and `AddMagi`),
     packed last so every other skill keeps its row number; Town Portal too (`TownPortal`, Iblis-Engine 0327's
-    `SkillTownPortal`: Diablo II's scroll portal and its art, not Diablo's), and Warp (`Warp`, `AddWarp`: to the
+    `SkillTownPortal`: Diablo II's scroll portal, drawn since 2026-12-18 as Diablo's town portal, Iblis-Engine 0433), and Warp (`Warp`, `AddWarp`: to the
     stairs nearest the caster, on the square beside them Diablo sets him on; the first stairs of each kind only, as
     the level's exits keep them, and no effect drawn);
   - fixed 2026-12-11 (Iblis-Engine 0325): a staff is named after its spell ("Plentiful Long Staff of Firebolt"), and

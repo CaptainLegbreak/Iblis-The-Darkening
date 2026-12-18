@@ -1326,6 +1326,9 @@ def main():
             # 2026-12-14: "the colors are much brighter in our version"; Iblis-Engine 0368)
             p["brightestLight"] = True
         manifest["places"] = places
+        # Diablo's scrolls and book of Town Portal open portals drawn as Diablo's town portal, both ends (owner,
+        # 2026-12-18; Iblis-Engine 0433 "townPortalArt"; tools/object_pack.py PORTALS)
+        manifest["townPortalArt"] = "darkening:townportal"
         music_environs(a.out, a.art, places, report)
         if a.layer == "base":
             manifest["uiArt"] = {"charSheet": "Darkening\\CharSheet", "charButtons": "Darkening\\CharButtons",
