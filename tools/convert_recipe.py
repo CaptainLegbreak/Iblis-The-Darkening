@@ -20,6 +20,8 @@ The operations so far (the order of work in docs/CONVERTER.md):
   dc6     a CEL or CL2 sprite as a DC6 (tools/convert_sprites.py's to_dc6); settings width, dx, dy from rules/art_fix.json
   cat256  a folder's colour tables as one palshift.dat (tools/convert_sprites.py)
   palbgr  a level palette as Diablo II's pal.dat (tools/convert_sprites.py)
+  pcxdc6  a menu picture (PCX) as a one-frame DC6 (tools/convert_ui.py)
+  pcxpal  a menu picture's palette as pal.dat (tools/convert_ui.py)
 
 Every operation but wav16 is found by its bytes: whatever it makes from the archives, wherever the pack puts it.
 """
@@ -36,6 +38,7 @@ sys.path.insert(0, HERE)
 from mpq import MPQ  # noqa: E402
 import d2_wav  # noqa: E402
 import convert_sprites  # noqa: E402
+import convert_ui  # noqa: E402
 
 # Where the pack keeps Diablo's media: its folder in the pack -> the same path in the archives (tools/pack_assets.py)
 MEDIA_ROOTS = (("data/global/sfx/darkening/", ".wav"), ("data/global/darkening/media/", (".wav", ".smk")))
@@ -80,7 +83,9 @@ def by_bytes(archives, paths, names, wanted):
             if arc.has(n):
                 present[k] = (i, n)
                 break
-    for k, (i, n) in sorted(present.items()):
+    # every archive's copy, not only the first: Hellfire has its own versions of Diablo's menu pictures
+    every = [(k, i, n) for k, n in sorted(names.items()) for i, (an, arc) in enumerate(archives) if arc.has(n)]
+    for k, i, n in every:
         try:
             data = archives[i][1].read(n)
         except Exception:  # noqa: BLE001
@@ -88,6 +93,15 @@ def by_bytes(archives, paths, names, wanted):
         h = hashlib.md5(data).hexdigest()
         if h in wanted:
             found.setdefault(h, ("copy", [archives[i][0]], [n], {}))
+        if k.endswith(".pcx"):
+            try:
+                pictures = convert_ui.pcx(data, n)
+            except Exception:  # noqa: BLE001
+                pictures = ()
+            for op, made in zip(("pcxdc6", "pcxpal"), pictures):
+                h = hashlib.md5(made).hexdigest()
+                if h in wanted:
+                    found.setdefault(h, (op, [archives[i][0]], [n], {}))
         if k.endswith(".pal") and k.startswith(("levels\\", "nlevels\\")) and len(data) >= 768:
             bgr = bytes(b for j in range(256) for b in (data[j * 3 + 2], data[j * 3 + 1], data[j * 3]))
             h = hashlib.md5(bgr).hexdigest()
