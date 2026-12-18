@@ -825,6 +825,10 @@ def main():
                     "whole-sprite classes Diablo II's colours")
     ap.add_argument("--native", help="the folder holding the Darkening's built native libraries (darkening.dll and "
                     "darkening_diablo.dll, native/README.md): copied into the mod with its manifest's \"native\"")
+    ap.add_argument("--convert", help="the folder holding the built converter (darkening_convert.dll, convert/): the "
+                    "pack for players, without the files mod/convert/recipe.txt makes from the player's own Diablo and "
+                    "Hellfire archives at the first start (docs/CONVERTER.md); leave it out for the maintainers' full "
+                    "pack, which tools/convert_recipe.py checks the recipe against")
     ap.add_argument("--d2-data", help="the player's Diablo II folder (its Patch_D2.mpq): Diablo II's monstats.txt and "
                     "monstats2.txt rows are the template for Diablo I's monsters (tools/monster_pack.py)")
     ap.add_argument("--layer", choices=("base", "full"), default="base",
@@ -1428,8 +1432,50 @@ def main():
     if os.path.exists(os.path.join(a.out, "patches", "base", "monstats.patch.txt")):
         monster_fades.run(a.out)   # the fading monsters' fade out (Iblis-Engine 0429)
     native_only_items(a.out, report)
+    if a.convert:
+        convert_pack(a.out, a.convert, report)
     print("\n".join(report))
     print("%d strings, %d classes, %d deferred lines (deferred.txt)" % (len(strings), len(classes), len(deferred)))
+
+
+# Where the converter looks for the player's Diablo and Hellfire (Iblis-Engine docs/MODDING.md, "Converted files"): the
+# game's folder and a hellfire folder in it, then GOG's install of Diablo (id 1412601690) and its hellfire folder
+CONVERT_SOURCES = [{"file": "DIABDAT.MPQ"}] + [{"file": f, "optional": True}
+                                                for f in ("hellfire.mpq", "hfmonk.mpq", "hfmusic.mpq", "hfvoice.mpq")]
+CONVERT_SEARCH = [{"folder": ""}, {"folder": "hellfire"},
+                  {"registry": "SOFTWARE\\GOG.com\\Games\\1412601690", "value": "path"},
+                  {"registry": "SOFTWARE\\GOG.com\\Games\\1412601690", "value": "path", "folder": "hellfire"}]
+
+
+def convert_pack(out, convert_build, report):
+    """The pack for players (docs/CONVERTER.md): the converter and its recipe in, what the recipe makes out, and the
+    manifest's "convert", its version a checksum of the converter and the recipe so a change makes the cache afresh."""
+    import zlib
+    here = os.path.dirname(os.path.abspath(__file__))
+    recipe_dir = os.path.join(here, "..", "mod", "convert")
+    os.makedirs(os.path.join(out, "convert"), exist_ok=True)
+    os.makedirs(os.path.join(out, "native"), exist_ok=True)
+    crc = 0
+    for name, src, dst in (("darkening_convert.dll", convert_build, "native"), ("recipe.txt", recipe_dir, "convert"),
+                           ("expected.txt", recipe_dir, "convert")):
+        data = open(os.path.join(src, name), "rb").read()
+        crc = zlib.crc32(data, crc)
+        open(os.path.join(out, dst, name), "wb").write(data)
+    left = 0
+    for line in open(os.path.join(recipe_dir, "recipe.txt"), encoding="latin-1"):
+        f = line.rstrip("\n").split("\t")
+        if len(f) < 4 or line.startswith("#"):
+            continue
+        path = os.path.join(out, *f[1].split("\\"))
+        if os.path.exists(path):
+            os.remove(path)
+            left += 1
+    mpath = os.path.join(out, "manifest.json")
+    manifest = json.load(open(mpath, encoding="utf-8"))
+    manifest["convert"] = {"library": "native\\darkening_convert.dll", "version": "%08x" % (crc & 0xFFFFFFFF),
+                           "sources": CONVERT_SOURCES, "search": CONVERT_SEARCH}
+    json.dump(manifest, open(mpath, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+    report.append("converter\t%d files left out for the player's machine to make (version %08x)" % (left, crc & 0xFFFFFFFF))
 
 
 if __name__ == "__main__":

@@ -373,6 +373,11 @@ These are never in a repo.
   `C:\Users\Capta\Desktop\Diablo Mod\IBLIS_DARKENING_D1\`:
   - `extracted\`: diabdat, hellfire, hfmonk;
   - `work\out\`: the layer-1 tables in `tables\`, layer 2 in `d2\`, the art pack in `pack\`, the listfile.
+  - The player's converter (docs/CONVERTER.md, owner 2026-12-18): the mod is becoming code and tables only, its art
+    and sound made at the first start from the player's own archives by `convert/` (darkening_convert.dll). Its first
+    part, the sounds, music and videos, is done; the sprites, tiles, UI and the pack's own art follow, each checked
+    byte for byte against the Python pack. The owner's archives are the GOG copy under C:\Program Files (x86)\GOG
+    Galaxy\Games\Diablo (DIABDAT.MPQ md5 011bc6518e6166206231080a4440b373; Hellfire in its hellfire folder).
   - The art pack was stale until 2026-12-18 (found by a session after the owner saw items off-centre): its
     `art\data\inv\classic\` panels were the old expanded ones (gloves, boots, belt), and 201 of its item pictures
     in `data\global\items\darkening\inv` were cropped short of whole 28-pixel squares, which stops a full build.

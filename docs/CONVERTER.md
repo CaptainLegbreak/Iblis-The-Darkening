@@ -72,10 +72,29 @@ size and hash (numbers, not art: it may be committed), from the Python pipeline 
 checks its output against it; a player whose archives differ (another version of Diablo) is told which files came out
 different. A part is done when its files match the list.
 
+## Building and checking it
+
+    cmake -S convert -B convert/build -G Ninja -DIBLIS_ENGINE_INCLUDE=<Iblis-Engine>/engine/include   # MSVC, for x64
+    ninja -C convert/build                       # darkening_convert.dll and darkening_convert_cli.exe
+
+The maintainers' round, on their own copy of Diablo and Hellfire:
+
+1. Build the full pack as before (`tools/engine_pack.py ... --art ...`, no `--convert`).
+2. `tools/convert_recipe.py --pack <that pack> --listfile <listfile> DIABDAT.MPQ hellfire.mpq hfmonk.mpq hfmusic.mpq
+   hfvoice.mpq` rewrites `mod/convert/recipe.txt` and `expected.txt`, checking every line's operation gives the pack's
+   file byte for byte; commit them.
+3. `darkening_convert_cli --mod mod --out <a folder> --source DIABDAT.MPQ=<path> ...` makes the files natively; they
+   must be the pack's, byte for byte.
+4. The pack for players: `tools/engine_pack.py ... --convert convert/build` adds the converter, the recipe and the
+   manifest's `"convert"`, and leaves out what the recipe makes.
+
 ## Order of work
 
 1. The engine's side: the manifest key, the cache, the progress screen and the file layer, with the converter's
-   first part, the sounds, music and videos (step 4), copied out of the archives.
+   first part, the sounds, music and videos (step 4), copied out of the archives. **Done 2026-12-18** (Iblis-Engine
+   PR 673; here `convert/`, `tools/convert_recipe.py`, `mod/convert/`): 1419 files (286 copied as they are, 1133
+   rewritten as 16-bit 22,050 Hz), made in 1.5 to 2 seconds where the Python steps take over a minute, identical byte
+   for byte to the Python pack's; the player's pack is 393 MB where it was 745.
 2. The sprites (step 1), the bulk of the time.
 3. The tilesets, levels and UI (steps 2 and 3).
 4. The pack's own art (step 5), part by part.
