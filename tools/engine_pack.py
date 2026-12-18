@@ -1294,6 +1294,18 @@ def main():
         "description": "Diablo I and Hellfire as they were, played in Diablo II: the Warrior, Rogue, Sorcerer and Monk, Tristram and its 24 "
                        "dungeon levels, with Diablo's monsters, spells, items and quests.\nBuilt from your own Diablo and Hellfire: keep it to yourself.",
         "classes": classes,
+        # the Hellfire switch (mod/manifest.json "hellfire", owner 2026-12-03; Iblis-Engine 0435's settings, turned on and
+        # off on the Mods screen): native/src/darkening_quests.cpp HellfireOn reads it. Off without hellfire.mpq.
+        "settings": [{
+            "id": "hellfire",
+            "name": "Hellfire",
+            "about": "Hellfire's quests, its townsfolk (Lester, Celia, the Complete Nut) and its places (the Hive, the "
+                     "Crypt). Off leaves them out of the game; a character's Hellfire progress is kept for when it is on "
+                     "again. Hellfire's monsters, the Monk, its spells, items and shrines stay. In multiplayer the host's "
+                     "setting holds.",
+            "default": "on",
+            "needs": "hellfire.mpq",
+        }],
         # Diablo's books show their spell from the start (it has no unidentified book); the Darkening's are magic only
         # to carry the spell as a suffix, so they are made identified (Iblis-Engine 0356)
         "identifiedTypes": ["dbok"],

@@ -373,6 +373,10 @@ These are never in a repo.
   `C:\Users\Capta\Desktop\Diablo Mod\IBLIS_DARKENING_D1\`:
   - `extracted\`: diabdat, hellfire, hfmonk;
   - `work\out\`: the layer-1 tables in `tables\`, layer 2 in `d2\`, the art pack in `pack\`, the listfile.
+  - The Hellfire switch (owner, 2026-12-18; README, "What is in this repository"): the Mods screen's "Hellfire" button
+    (Iblis-Engine 0435) or `-modsetting iblis-darkening:hellfire=off`; `HellfireOn` in native/src/darkening_quests.cpp.
+    Checked: the three Hellfire townsfolk out of Old Tristram when off, in when on. Not yet seen in a game: the quest
+    log and the Hive's and Crypt's entrances with a character who has Hellfire progress.
   - The player's converter (docs/CONVERTER.md, owner 2026-12-18): the mod is becoming code and tables only, its art
     and sound made at the first start from the player's own archives by `convert/` (darkening_convert.dll). Its first
     part, the sounds, music and videos, is done; the sprites, tiles, UI and the pack's own art follow, each checked
