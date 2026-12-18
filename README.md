@@ -279,7 +279,17 @@ panel filled its half, nor DevilutionX's, which shows the world around the panel
 
 ## Building the mod (players)
 
-Convert your own files' art and sound, then build the pack from `mod/`:
+Nothing to build (owner, 2026-12-18: "I want this mod to run purely off code and diablo 1 and hellfire mpqs"). The
+pack for players holds the code and the tables, no art or sound. At the first start with it, Iblis Engine runs the
+Darkening's converter (`convert/`, docs/CONVERTER.md): it makes every picture, sound and video from your own
+`DIABDAT.MPQ`, Hellfire's `hellfire.mpq`, `hfmonk.mpq`, `hfmusic.mpq` and `hfvoice.mpq`, and Diablo II's `d2data.mpq`
+(for its palette), into a cache under `%LOCALAPPDATA%\IblisEngine\Converted`, with a progress window. That takes under
+a minute, once; a new version of the mod makes its cache afresh. The archives are found in the game's folder, a
+`hellfire` folder in it, or GOG's install of Diablo. Leave out the Hellfire archives if you don't have Hellfire.
+
+Maintainers build the pack for players from a full pack (the Python steps below) with `tools/engine_pack.py ...
+--convert convert/build`, after `tools/convert_recipe.py` has written `mod/convert/` against it (docs/CONVERTER.md,
+"Building and checking it"). The Python steps, which make the full pack the recipe is checked against:
 
     python tools/convert_sprites.py --listfile <listfile> <path>/DIABDAT.MPQ <path>/hellfire/*.mpq --seconds 160
     python tools/convert_levels.py <path>/DIABDAT.MPQ --hellfire <path>/hellfire/hellfire.mpq --listfile <listfile>
@@ -288,7 +298,7 @@ Convert your own files' art and sound, then build the pack from `mod/`:
     python tools/classic_inventory.py
     python tools/build.py --d2 <Diablo II>/patch_d2.mpq      # out/pack/darkening/; run again until pack_assets says done
 
-Leave out the Hellfire archives if you don't have Hellfire. Pillow is needed.
+Pillow is needed.
 
 ## The pack for Iblis Engine's mod loader
 

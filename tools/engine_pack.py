@@ -1469,8 +1469,10 @@ def convert_pack(out, convert_build, report):
     # what only the build reads: the level steps' JSON (tools/convert_levels.py) and the menu step's report
     # (tools/convert_ui.py). The game reads the levels' DUN, TIL, SOL and AMP (native/src/darkening_native.cpp) and the
     # menu pictures, never these, and they hold Diablo's level layouts
+    # nor the previews of the inventory panels (tools/classic_inventory.py's PNGs), pictures nothing reads
     for folder, ext in ((("data", "global", "darkening", "art", "levels"), ".json"),
-                        (("data", "global", "darkening", "art", "ui_art"), ".json")):
+                        (("data", "global", "darkening", "art", "ui_art"), ".json"),
+                        (("data", "global", "darkening", "art"), ".png")):
         for dirpath, _, files in os.walk(os.path.join(out, *folder)):
             for fn in files:
                 if fn.lower().endswith(ext):

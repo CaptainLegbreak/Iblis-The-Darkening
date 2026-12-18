@@ -9,7 +9,8 @@ project(DarkeningConvert CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(IBLIS_ENGINE_INCLUDE "${CMAKE_SOURCE_DIR}/../../iblis-engine/engine/include" CACHE PATH "Iblis Engine's engine/include")
 set(SOURCES ${CMAKE_SOURCE_DIR}/src/convert.cpp ${CMAKE_SOURCE_DIR}/src/mpq.cpp ${CMAKE_SOURCE_DIR}/src/wav.cpp
-    ${CMAKE_SOURCE_DIR}/src/sprite.cpp)
+    ${CMAKE_SOURCE_DIR}/src/sprite.cpp
+    ${CMAKE_SOURCE_DIR}/src/levels.cpp)
 add_library(darkening_convert SHARED ${SOURCES})
 add_executable(darkening_convert_cli ${SOURCES} ${CMAKE_SOURCE_DIR}/src/cli.cpp)
 foreach(target darkening_convert darkening_convert_cli)

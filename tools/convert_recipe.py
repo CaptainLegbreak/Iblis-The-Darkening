@@ -24,6 +24,14 @@ The operations so far (the order of work in docs/CONVERTER.md):
   pcxpal  a menu picture's palette as pal.dat (tools/convert_ui.py)
   d1pal   a level palette and its table to Diablo II's nearest colours (tools/d1_levels.py's .d1pal)
   dc6map  frames of converted sprites, raised and recoloured, as the pack's own steps make them (tools/convert_derived.py)
+  dc6pad  frames of converted sprites on larger canvases, recoloured (tools/convert_derived.py)
+  dc6scale frames of converted sprites, or of a DC6 of Diablo II's own, made another size and recoloured (the spell
+          icons: tools/convert_derived.py's scaled_frames); frames=I.B:W:H:K,... (K: R as they are, N the table,
+          K, C, O, S Diablo's spell, scroll, charges or skill colours then the table)
+  town    Old Tristram's squares as a .d1lvl (tools/convert_levels.py's town, tools/d1_levels.py's d1lvl): the four
+          sectors (Diablo's), then the town's TIL and SOL (Hellfire's)
+  tiles   a tileset's pillars as two sheets, their floors and their upper parts (tools/d1_levels.py's tile_sheets);
+          settings blocks (the MIN's entries a pillar) and part (floor or upper)
 
 Diablo II's own d2data.mpq goes last: its Act I palette is what the colours are changed to.
 
@@ -44,6 +52,15 @@ import d2_wav  # noqa: E402
 import convert_sprites  # noqa: E402
 import convert_ui  # noqa: E402
 import convert_derived  # noqa: E402
+import convert_levels  # noqa: E402
+import d1_levels  # noqa: E402
+import dc6  # noqa: E402
+
+
+def _rebuild(parsed):
+    """convert_derived.blocks()'s parse -> the DC6's bytes again (one direction-major list)"""
+    nd, nf, out = parsed
+    return convert_derived.assemble([parsed], None, 0, [[(0, d * nf + i, None) for i in range(nf)] for d in range(nd)])
 
 D2_PAL = "data\\global\\palette\\act1\\pal.dat"
 
@@ -129,6 +146,30 @@ def by_bytes(archives, paths, names, wanted, index, d2):
             h = hashlib.md5(bgr).hexdigest()
             if h in wanted:
                 found.setdefault(h, ("palbgr", [archives[i][0]], [n], {}))
+    # the tile sheets (tools/d1_levels.py), from each tileset's CEL and MIN as tools/convert_levels.py reads them
+    which = {"d": 0, "h": 1}
+    for key, (ak, folder, base, blocks) in convert_levels.TILESETS.items():
+        i = which[ak]
+        if i >= len(archives) or not archives[i][1].has(folder + base + ".cel"):
+            continue
+        cel, mn = folder + base + ".cel", folder + base + ".min"
+        cel, mn = names.get(cel, cel), names.get(mn, mn)
+        sheets = d1_levels.tile_sheets(archives[i][1].read(cel), archives[i][1].read(mn), blocks)
+        for part, made in zip(("floor", "upper"), sheets):
+            h = hashlib.md5(made).hexdigest()
+            if h in wanted:
+                found.setdefault(h, ("tiles", [archives[i][0]] * 2, [cel, mn], {"blocks": blocks, "part": part}))
+    # Old Tristram's squares (tools/convert_levels.py's town on Hellfire's town tiles)
+    town_files = ["levels\\towndata\\sector%ds.dun" % k for k in (1, 2, 3, 4)]
+    tile_files = ["nlevels\\towndata\\town.til", "nlevels\\towndata\\town.sol"]
+    if len(archives) > 1 and all(archives[0][1].has(f) for f in town_files) and all(archives[1][1].has(f) for f in tile_files):
+        import d1gfx
+        til = d1gfx.megatiles(archives[1][1].read(tile_files[0]))
+        sol = list(archives[1][1].read(tile_files[1]))
+        made = d1_levels.d1lvl(convert_levels.town(archives[0][1], til, sol))[2]
+        h = hashlib.md5(made).hexdigest()
+        if h in wanted:
+            found.setdefault(h, ("town", [archives[0][0]] * 4 + [archives[1][0]] * 2, town_files + tile_files, {}))
     folders = {}
     for k, (i, n) in present.items():
         if k.endswith(".trn"):
@@ -228,7 +269,7 @@ def main():
         matched.add(h)
         for rel in pack[h]:
             want = open(os.path.join(a.pack, *rel.split("\\")), "rb").read()
-            recipe.append((op, rel, "|".join(ans), "|".join(ns)) + tuple("%s=%d" % kv for kv in sorted(settings.items())))
+            recipe.append((op, rel, "|".join(ans), "|".join(ns)) + tuple("%s=%s" % kv for kv in sorted(settings.items())))
             expected.append((rel, len(want), zlib.crc32(want) & 0xFFFFFFFF))
 
     # the pack's own sprites made from the converted ones (tools/convert_derived.py)
@@ -241,8 +282,10 @@ def main():
                         pal = arc.read(n)
                         if len(pal) >= 768:
                             for mode in (1, 2):
-                                tables.append(((an, n, mode), convert_derived.remap_table(pal, d2[2], mode == 2)))
+                                tables.append(((an, n, mode, ""), convert_derived.remap_table(pal, d2[2], mode == 2)))
                         break
+        tables += [((an, n, mode, kind), convert_derived.tinted(table, kind))
+                   for (an, n, mode, _), table in list(tables[1:]) for kind in ("gold", "blue", "red")]
     left = []
     for h, rels in sorted(pack.items(), key=lambda kv: kv[1][0].lower()):
         if h in matched or not rels[0].lower().endswith(".dc6"):
@@ -252,26 +295,93 @@ def main():
             m = convert_derived.match(index, data, tables)
         except Exception:  # noqa: BLE001 (not a DC6 this reads)
             m = None
+        op = "dc6map"
+        cut = fitted = None
+        turned = False
+        if not m and rels[0].lower().endswith("s2hth.dc6"):   # a fade-out (tools/monster_fades.py)
+            try:
+                m = convert_derived.match(index, convert_derived.reverse(data), tables)
+            except Exception:  # noqa: BLE001
+                m = None
+            turned = bool(m)
         if not m:
-            left.extend(rels)
-            continue
-        used, t, lift, dirs = m
+            try:
+                m = convert_derived.match(index, data, tables, fitting=True)
+            except Exception:  # noqa: BLE001
+                m = None
+            if m:
+                fitted = 256
+        if not m:
+            try:
+                m = convert_derived.match_cut(index, data, tables)
+            except Exception:  # noqa: BLE001
+                m = None
+            if m:
+                cut = m[2]
+        if not m:
+            try:
+                m = convert_derived.match_padded(index, data, tables)
+            except Exception:  # noqa: BLE001
+                m = None
+            if not m:
+                left.extend(rels)
+                continue
+            op = "dc6pad"
+            used, t, dirs = m
+            lift = 0
+        else:
+            used, t, lift, dirs = m
         ans = [index.sprites[s][0] for s in used]
         ns = [index.sprites[s][1] for s in used]
         settings = ["sprites=%d" % len(used)]
         for j, s in enumerate(used):
             settings += ["%s.%d=%d" % (f, j, v) for f, v in sorted(index.sprites[s][2].items())]
         if t:
-            an, n, mode = tables[t][0]
+            an, n, mode, kind = tables[t][0]
             ans += [an, d2[0]]
             ns += [n, D2_PAL]
             settings.append("remap=%d" % mode)
+            if kind:
+                settings.append("tint=" + kind)
+        if turned:
+            settings.append("reverse=1")
         if lift:
             settings.append("lift=%d" % lift)
-        settings.append("map=" + convert_derived.encode_map(dirs))
+        if fitted is not None:
+            settings.append("fit=%d" % fitted)
+        if cut is not None:
+            settings.append("cut=%d" % cut)
+        settings.append("map=" + convert_derived.encode_map(dirs) if op == "dc6map" else "pad=" + convert_derived.encode_pad(dirs))
         for rel in rels:
-            recipe.append(("dc6map", rel, "|".join(ans), "|".join(ns)) + tuple(settings))
+            recipe.append((op, rel, "|".join(ans), "|".join(ns)) + tuple(settings))
             expected.append((rel, len(data), zlib.crc32(data) & 0xFFFFFFFF))
+    # the spell icons (tools/engine_pack.py spell_icons): Diablo's icons and Diablo II's, rescaled
+    icon_sources = []
+    for d1n in ("data\\spelicon.cel", "data\\spelli2.cel"):
+        for s_i, sp in enumerate(index.sprites):
+            if sp[1].lower() == d1n:
+                icon_sources.append(((sp[0], sp[1]), dc6.read(_rebuild(sp[3]))[0]))
+                break
+    d2_icons = "data\\global\\ui\\spells\\Skillicon.dc6"
+    if d2 and d2[1].has(d2_icons):
+        icon_sources.append(((d2[0], d2_icons), dc6.read(d2[1].read(d2_icons))[0]))
+    still = []
+    for rel in left:
+        data = open(os.path.join(a.pack, *rel.split("\\")), "rb").read()
+        m = convert_derived.match_scaled(data, [f for _, f in icon_sources], tables) if icon_sources else None
+        if not m:
+            still.append(rel)
+            continue
+        t, frames = m
+        an, n, mode, kind = tables[t][0]
+        used = sorted({i for i, _, _, _, _ in frames})
+        ans = [icon_sources[i][0][0] for i in used] + [an, d2[0]]
+        ns = [icon_sources[i][0][1] for i in used] + [n, D2_PAL]
+        spec = ",".join("%d.%d:%d:%d:%s" % (used.index(i), b, w, h, k) for i, b, w, h, k in frames)
+        recipe.append(("dc6scale", rel, "|".join(ans), "|".join(ns), "sprites=%d" % len(used), "remap=%d" % mode,
+                       "frames=" + spec))
+        expected.append((rel, len(data), zlib.crc32(data) & 0xFFFFFFFF))
+    left = still
     folders = {}
     for rel in left:
         folders[rel.rsplit("\\", 1)[0]] = folders.get(rel.rsplit("\\", 1)[0], 0) + 1

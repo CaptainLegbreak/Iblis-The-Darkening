@@ -108,14 +108,17 @@ The maintainers' round, on their own copy of Diablo and Hellfire:
    the build reads: the level JSONs of tools/convert_levels.py and the menu step's ui_art.json (nothing in native/ or
    the engine opens them; the game reads the DUN, TIL, SOL and AMP, native/src/darkening_native.cpp). engine_pack.py
    never copies an `_old` folder (one had come in with the owner's art pack). 3779 files, 9 seconds natively.
-4. The pack's own art (step 5), part by part. **Mostly done 2026-12-18**: the sprites the pack's steps make from the
-   converted ones (the classes, monsters, towners, missiles, objects and spells) take frames out of them, raise them
-   and change their colours to Diablo II's; `tools/convert_derived.py` finds, for each, which frames of which
-   converted sprites, through which palette's table, and the recipe's `dc6map` line has the converter do the same.
-   The colours go to Diablo II's Act I palette, read from the player's own d2data.mpq (a new source, in the game's
-   folder). The levels' .d1pal files are `d1pal`. 6482 files in all, 20 seconds natively, every one identical to
-   the Python's; the player's pack is 7.8 MB. Left in it, for the next part: 335 pictures redrawn rather than taken
-   out (207 inventory pictures, 23 Diablo panels, 14 tile sheets, the objects' cut floor frames, 2 fitted missiles,
-   3 classic inventory panels), and the COF and animdata files (frame counts and boxes, no art).
-5. The pack without art: `zip_pack.py` leaves out what the converter makes; the README's players' steps become
-   "start the game".
+4. The pack's own art (step 5), part by part. **Done 2026-12-18**: the sprites the pack's steps make from the
+   converted ones (the classes, monsters, towners, missiles, objects, spells, inventory pictures and panels) take
+   frames out of them, raise them, set them on a canvas, cut the objects' floors, fit the widest missiles, turn the
+   fades round and change their colours to Diablo II's; `tools/convert_derived.py` finds, for each, which frames of
+   which converted sprites and how, and the recipe's `dc6map`, `dc6pad` and `dc6scale` lines have the converter do the
+   same (the spell icons rescaled, with Diablo II's own icons from the player's d2data.mpq). The colours go to Diablo
+   II's Act I palette, read from d2data.mpq (a new source, in the game's folder). The levels' .d1pal files are
+   `d1pal`, the tile sheets `tiles` (Diablo's pillars drawn from each tileset's CEL and MIN) and Old Tristram's squares
+   `town`. 6818 files, about 22 seconds natively on two cores, every one identical to the Python's.
+5. The pack without art. **Done 2026-12-18**: `tools/engine_pack.py --convert` leaves out everything the recipe makes,
+   the build's own files (the level JSONs, ui_art.json, the inventory panels' preview PNGs) and any `_old` folder. The
+   player's pack is 1.3 MB: the manifest, the tables, the strings, the COF and animdata files (frame counts, speeds
+   and boxes) and the code. Checked in game from an empty cache: the conversion (45 s under Wine), the Diablo Warrior
+   in the Rogue Encampment, Old Tristram and the Cathedral drawn from the converted files.

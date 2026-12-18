@@ -106,6 +106,11 @@ bool MakeMapped(const Task& t, const std::vector<Mpq*>& aArchives, std::vector<u
             return false;
         const std::string sIn = Lower(t.aIns[i]), n = "." + std::to_string(i);
         const bool bCl2 = sIn.size() >= 4 && sIn.compare(sIn.size() - 4, 4, ".cl2") == 0;
+        if (sIn.size() >= 4 && sIn.compare(sIn.size() - 4, 4, ".dc6") == 0)   // a DC6 of Diablo II's own, as it is
+        {
+            aSprites[i].swap(aIn);
+            continue;
+        }
         if (!SpriteToDc6(aIn, bCl2, t.Setting(("width" + n).c_str()), t.Setting(("dx" + n).c_str()),
                          t.Setting(("dy" + n).c_str()), aSprites[i], sError))
             return false;
@@ -123,6 +128,128 @@ bool MakeMapped(const Task& t, const std::vector<Mpq*>& aArchives, std::vector<u
             return false;
         }
         RemapTable(aD1, aD2, nRemap == 2, aTable);
+        // tools/engine_pack.py's small font colours, before the table (devilution control.cpp PrintChar)
+        const auto itTint = t.aSettings.find("tint");
+        if (itTint != t.aSettings.end())
+        {
+            unsigned char aTinted[256];
+            for (int v = 0; v < 256; ++v)
+            {
+                int u = v;
+                if (itTint->second == "gold" && v >= 240)
+                    u = v >= 254 ? 207 : v - 240 + 194;
+                else if (itTint->second == "blue" && v >= 240)
+                    u = v > 253 ? 191 : v - 240 + 178;
+                else if (itTint->second == "red" && v >= 240)
+                    u = v - 240 + 224;
+                else if (itTint->second != "gold" && itTint->second != "blue" && itTint->second != "red")
+                {
+                    sError = "a tint this converter doesn't know";
+                    return false;
+                }
+                aTinted[v] = aTable[u];
+            }
+            std::memcpy(aTable, aTinted, 256);
+        }
+    }
+    if (t.sOp == "dc6scale")
+    {
+        // tools/convert_derived.py's KINDS: R as they are, N the table, K C O S engine_pack.spell_trans then the table
+        static const char* kKinds = "NSKCO";
+        unsigned char aKinds[5][256];
+        for (int k = 0; k < 5; ++k)
+        {
+            int aTrans[256];
+            for (int v = 0; v < 256; ++v)
+                aTrans[v] = v;
+            if (k)
+            {
+                aTrans[255] = 0;
+                const int nTo = kKinds[k] == 'K' ? 176 : kKinds[k] == 'C' ? 160 : kKinds[k] == 'O' ? 208 : -1;
+                if (nTo >= 0)
+                {
+                    aTrans[144] = nTo + 1;
+                    aTrans[145] = nTo + 3;
+                    aTrans[146] = nTo + 5;
+                    for (int n = 0; n < 16; ++n)
+                        for (int nFrom : {160, 192, 208})
+                            if (nFrom != nTo)
+                                aTrans[nFrom + n] = nTo + n;
+                }
+            }
+            for (int v = 0; v < 256; ++v)
+                aKinds[k][v] = nRemap ? aTable[aTrans[v]] : static_cast<unsigned char>(aTrans[v]);
+        }
+        const auto itFrames = t.aSettings.find("frames");
+        if (itFrames == t.aSettings.end())
+        {
+            sError = "a dc6scale line without its frames";
+            return false;
+        }
+        std::vector<ScaleFrame> aFrames;
+        for (const std::string& sItem : Split(itFrames->second, ','))
+        {
+            // I.B:W:H:K
+            const std::vector<std::string> aParts = Split(sItem, ':');
+            const size_t nDot = aParts[0].find('.');
+            if (aParts.size() != 4 || nDot == std::string::npos || aParts[3].size() != 1)
+            {
+                sError = "a dc6scale line with a bad frame";
+                return false;
+            }
+            ScaleFrame f;
+            f.nInput = static_cast<size_t>(std::atoi(aParts[0].c_str()));
+            f.nFrame = static_cast<size_t>(std::atol(aParts[0].c_str() + nDot + 1));
+            f.nWidth = std::atoi(aParts[1].c_str());
+            f.nHeight = std::atoi(aParts[2].c_str());
+            const char* pKind = aParts[3][0] == 'R' ? nullptr : std::strchr(kKinds, aParts[3][0]);
+            if (aParts[3][0] != 'R' && !pKind)
+            {
+                sError = "a dc6scale line with a colour kind this converter doesn't know";
+                return false;
+            }
+            f.pTable = pKind ? aKinds[pKind - kKinds] : nullptr;
+            aFrames.push_back(f);
+        }
+        return ScaleDc6(aSprites, aFrames, aOut, sError);
+    }
+    const auto itPad = t.aSettings.find("pad");
+    if (t.sOp == "dc6pad")
+    {
+        if (itPad == t.aSettings.end())
+        {
+            sError = "a dc6pad line without its pad";
+            return false;
+        }
+        std::vector<std::vector<PadFrame>> aPad;
+        for (const std::string& sDirection : Split(itPad->second, '/'))
+        {
+            aPad.emplace_back();
+            if (sDirection.empty())
+                continue;
+            for (const std::string& sItem : Split(sDirection, ','))
+            {
+                // I.B:W:H:X:Y:OX:OY
+                const std::vector<std::string> aParts = Split(sItem, ':');
+                const size_t nDot = aParts[0].find('.');
+                if (aParts.size() != 7 || nDot == std::string::npos)
+                {
+                    sError = "a dc6pad line with a bad frame";
+                    return false;
+                }
+                PadFrame f;
+                f.nInput = static_cast<size_t>(std::atoi(aParts[0].c_str()));
+                f.nFrame = static_cast<size_t>(std::atol(aParts[0].c_str() + nDot + 1));
+                f.nWidth = std::atoi(aParts[1].c_str());
+                f.nHeight = std::atoi(aParts[2].c_str());
+                f.nX = std::atoi(aParts[3].c_str());
+                f.nY = std::atoi(aParts[4].c_str());
+                f.nOx = std::atoi(aParts[5].c_str());
+                f.nOy = std::atoi(aParts[6].c_str());
+                aPad.back().push_back(f);
+            }
+        }
+        return PadDc6(aSprites, nRemap ? aTable : nullptr, aPad, aOut, sError);
     }
     const int nLift = t.Setting("lift");
     const auto it = t.aSettings.find("map");
@@ -165,7 +292,13 @@ bool MakeMapped(const Task& t, const std::vector<Mpq*>& aArchives, std::vector<u
                 aMap.back().push_back({nInput, f, nOwn});
         }
     }
-    return AssembleDc6(aSprites, nRemap ? aTable : nullptr, aMap, aOut, sError);
+    const auto itCut = t.aSettings.find("cut");
+    if (!AssembleDc6(aSprites, nRemap ? aTable : nullptr, aMap, aOut, sError,
+                     itCut == t.aSettings.end() ? kNoCut : std::atoi(itCut->second.c_str()), t.Setting("fit")))
+        return false;
+    if (t.Setting("reverse"))
+        ReverseDc6(aOut);
+    return true;
 }
 
 // The recipe's operations on one file. false and sError when it can't be made.
@@ -183,8 +316,37 @@ bool Make(const Task& t, const std::vector<Mpq*>& aArchives, std::vector<unsigne
         }
         return true;
     }
-    if (t.sOp == "dc6map")
+    if (t.sOp == "dc6map" || t.sOp == "dc6pad" || t.sOp == "dc6scale")
         return MakeMapped(t, aArchives, aOut, sError);
+    if (t.sOp == "town")
+    {
+        std::vector<unsigned char> aDuns[4], aTil, aSol;
+        if (t.aIns.size() != 6)
+        {
+            sError = "a town line without its four sectors, TIL and SOL";
+            return false;
+        }
+        for (int k = 0; k < 4; ++k)
+            if (!aArchives[k]->Read(t.aIns[k].c_str(), aDuns[k], sError))
+                return false;
+        if (!aArchives[4]->Read(t.aIns[4].c_str(), aTil, sError) || !aArchives[5]->Read(t.aIns[5].c_str(), aSol, sError))
+            return false;
+        return TownLevel(aDuns, aTil, aSol, aOut, sError);
+    }
+    if (t.sOp == "tiles")
+    {
+        // tools/d1_levels.py's tile_sheets: the CEL, then the MIN
+        std::vector<unsigned char> aMin;
+        if (t.aIns.size() != 2)
+        {
+            sError = "a tiles line without its CEL and MIN";
+            return false;
+        }
+        if (!aArchives[0]->Read(t.aIns[0].c_str(), aIn, sError) || !aArchives[1]->Read(t.aIns[1].c_str(), aMin, sError))
+            return false;
+        const auto itPart = t.aSettings.find("part");
+        return TileSheet(aIn, aMin, t.Setting("blocks"), itPart != t.aSettings.end() && itPart->second == "upper", aOut, sError);
+    }
     if (t.sOp == "d1pal")
     {
         // tools/d1_levels.py's .d1pal: a level's palette, then each colour's nearest in Diablo II's
