@@ -21,8 +21,25 @@ from mpq import MPQ  # noqa: E402
 import dc6  # noqa: E402
 
 
-def main():
+def pcx(data, n=''):
+    """A menu picture -> (its one-frame DC6, its palette as pal.dat). convert/ does the same, byte for byte
+    (tools/convert_recipe.py)."""
     from PIL import Image
+    im = Image.open(io.BytesIO(data))
+    if im.mode != 'P':
+        raise ValueError('%s: not an 8-bit PCX (%s)' % (n, im.mode))
+    w, h = im.size
+    px = im.tobytes()
+    rows = [list(px[y * w:(y + 1) * w]) for y in range(h)]
+    blob = dc6.write([[(w, h, rows)]], lambda fw, fh: (0, 0))
+    back = dc6.read(blob)[0][0]
+    assert back[2] == rows, n
+    pal = im.getpalette()[:768]
+    pal += [0] * (768 - len(pal))
+    return blob, bytes(c for i in range(256) for c in (pal[i * 3 + 2], pal[i * 3 + 1], pal[i * 3]))
+
+
+def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('diabdat')
     ap.add_argument('hellfire')
@@ -46,25 +63,18 @@ def main():
                 open(os.path.join(odir, base), 'wb').write(data)
                 report['%s:%s' % (label, base)] = {'bytes': len(data)}
                 continue
-            im = Image.open(io.BytesIO(data))
-            if im.mode != 'P':
-                raise SystemExit('%s: not an 8-bit PCX (%s)' % (n, im.mode))
-            w, h = im.size
-            px = im.tobytes()
-            rows = [list(px[y * w:(y + 1) * w]) for y in range(h)]
-            blob = dc6.write([[(w, h, rows)]], lambda fw, fh: (0, 0))
-            back = dc6.read(blob)[0][0]
-            assert back[2] == rows, n
+            try:
+                blob, pal = pcx(data, n)
+            except ValueError as e:
+                raise SystemExit(str(e))
             stem = base[:-4]
             open(os.path.join(odir, stem + '.dc6'), 'wb').write(blob)
-            pal = im.getpalette()[:768]
-            pal += [0] * (768 - len(pal))
-            open(os.path.join(odir, stem + '.pal.dat'), 'wb').write(
-                bytes(c for i in range(256) for c in (pal[i * 3 + 2], pal[i * 3 + 1], pal[i * 3])))
+            open(os.path.join(odir, stem + '.pal.dat'), 'wb').write(pal)
+            w, h = dc6.read(blob)[0][0][:2]
             report['%s:%s' % (label, base)] = {'size': [w, h]}
     json.dump(report, open(os.path.join(args.out, 'ui_art.json'), 'w'), indent=1, sort_keys=True)
-    pcx = sum(1 for k in report if k.endswith('.pcx'))
-    print('%d pictures and %d font tables written to %s' % (pcx, len(report) - pcx, args.out))
+    pictures = sum(1 for k in report if k.endswith('.pcx'))
+    print('%d pictures and %d font tables written to %s' % (pictures, len(report) - pictures, args.out))
 
 
 if __name__ == '__main__':

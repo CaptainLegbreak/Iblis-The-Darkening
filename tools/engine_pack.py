@@ -1381,8 +1381,10 @@ def main():
             if os.path.isdir(src):
                 # not its data\local: the string tables tools/build.py made before the engine's own strings
                 # (strings\darkening.json) carry no CRC, and 1.14d halts on them (D2Lang STRTABLE_LoadTblFile, 2026-12-13)
+                # nor an _old folder, where files set aside on the owner's PC wait (CLAUDE.md): never part of the mod
                 shutil.copytree(src, os.path.join(a.out, sub), dirs_exist_ok=True,
-                                ignore=lambda d, names: ["local"] if os.path.samefile(d, src) else [])
+                                ignore=lambda d, names: (["local"] if os.path.samefile(d, src) else []) +
+                                [n for n in names if n.lower() == "_old"])
         # Diablo's music under data\global\sfx, where Diablo II reads a mod's sounds.txt rows' files (rules/pack.json put
         # it under data\global\darkening\media until 2026-12-10)
         old_music = os.path.join(a.out, "data", "global", "darkening", "media", "music")
@@ -1462,6 +1464,16 @@ def convert_pack(out, convert_build, report):
         crc = zlib.crc32(data, crc)
         open(os.path.join(out, dst, name), "wb").write(data)
     left = 0
+    # what only the build reads: the level steps' JSON (tools/convert_levels.py) and the menu step's report
+    # (tools/convert_ui.py). The game reads the levels' DUN, TIL, SOL and AMP (native/src/darkening_native.cpp) and the
+    # menu pictures, never these, and they hold Diablo's level layouts
+    for folder, ext in ((("data", "global", "darkening", "art", "levels"), ".json"),
+                        (("data", "global", "darkening", "art", "ui_art"), ".json")):
+        for dirpath, _, files in os.walk(os.path.join(out, *folder)):
+            for fn in files:
+                if fn.lower().endswith(ext):
+                    os.remove(os.path.join(dirpath, fn))
+                    left += 1
     for line in open(os.path.join(recipe_dir, "recipe.txt"), encoding="latin-1"):
         f = line.rstrip("\n").split("\t")
         if len(f) < 4 or line.startswith("#"):

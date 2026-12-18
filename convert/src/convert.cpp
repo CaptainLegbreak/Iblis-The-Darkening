@@ -123,6 +123,10 @@ bool Make(const Task& t, const std::vector<Mpq*>& aArchives, std::vector<unsigne
         const bool bCl2 = sIn.size() >= 4 && sIn.compare(sIn.size() - 4, 4, ".cl2") == 0;
         return SpriteToDc6(aIn, bCl2, t.Setting("width"), t.Setting("dx"), t.Setting("dy"), aOut, sError);
     }
+    if (t.sOp == "pcxdc6")
+        return PcxToDc6(aIn, aOut, sError);
+    if (t.sOp == "pcxpal")
+        return PcxPalette(aIn, aOut, sError);
     if (t.sOp == "copy")
     {
         aOut.swap(aIn);

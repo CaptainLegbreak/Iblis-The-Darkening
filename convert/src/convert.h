@@ -16,4 +16,8 @@ bool Wav16(const std::vector<unsigned char>& aIn, std::vector<unsigned char>& aO
 bool SpriteToDc6(const std::vector<unsigned char>& aIn, bool bCl2, int nWidth, int nDx, int nDy,
                  std::vector<unsigned char>& aOut, std::string& sError);
 
+// tools/convert_ui.py: a menu picture (PCX) as a one-frame DC6, and its palette as pal.dat
+bool PcxToDc6(const std::vector<unsigned char>& aIn, std::vector<unsigned char>& aOut, std::string& sError);
+bool PcxPalette(const std::vector<unsigned char>& aIn, std::vector<unsigned char>& aOut, std::string& sError);
+
 }  // namespace dkconv

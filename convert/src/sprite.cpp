@@ -276,45 +276,18 @@ void Put32(Bytes& a, int n)
     a.push_back(u >> 24);
 }
 
-}  // namespace
-
-// convert_sprites.to_dc6. nWidth: rules/art_fix.json's true width (0: found from the frames); nDx, nDy: its shift.
-bool SpriteToDc6(const Bytes& aIn, bool bCl2, int nWidth, int nDx, int nDy, Bytes& aOut, std::string& sError)
+struct Cut
 {
-    static const int kD1ToD2Dirs[8] = {1, 3, 5, 7, 0, 2, 4, 6};
-    std::vector<std::vector<Bytes>> aGroups;
-    if (!Groups(aIn, aGroups, sError))
-        return false;
-    struct Cut
-    {
-        Frame f;
-        int nOx, nOy;
-    };
-    std::vector<std::vector<Cut>> aDirs(aGroups.size());
-    for (size_t g = 0; g < aGroups.size(); ++g)
-    {
-        const size_t nFrom = aGroups.size() == 8 ? kD1ToD2Dirs[g] : g;
-        for (const Bytes& aFrame : aGroups[nFrom])
-        {
-            Frame tFull;
-            if (!Decode(aFrame, bCl2, nWidth, tFull, sError))
-                return false;
-            Cut c;
-            Crop(tFull, c.f, c.nOx, c.nOy);
-            c.nOx += nDx;
-            c.nOy += nDy;
-            aDirs[g].push_back(std::move(c));
-        }
-    }
+    Frame f;
+    int nOx = 0, nOy = 0;
+};
+
+// dc6.write, the frames with their offsets
+void WriteDc6(const std::vector<std::vector<Cut>>& aDirs, Bytes& aOut)
+{
     size_t nFrames = 0;
     for (const auto& d : aDirs)
         nFrames = std::max(nFrames, d.size());
-    if (aDirs.empty())
-    {
-        sError = "a sprite with no frames";
-        return false;
-    }
-    // dc6.write
     Bytes aHead;
     Put32(aHead, 6);
     Put32(aHead, 1);
@@ -326,7 +299,6 @@ bool SpriteToDc6(const Bytes& aIn, bool bCl2, int nWidth, int nDx, int nDy, Byte
     Cut tEmpty;
     tEmpty.f.nWidth = tEmpty.f.nHeight = 1;
     tEmpty.f.aPixels.assign(1, kNone);
-    tEmpty.nOx = tEmpty.nOy = 0;
     for (const auto& d : aDirs)
         for (size_t i = 0; i < nFrames; ++i)
         {
@@ -349,6 +321,134 @@ bool SpriteToDc6(const Bytes& aIn, bool bCl2, int nWidth, int nDx, int nDy, Byte
     }
     for (const Bytes& b : aBlocks)
         aOut.insert(aOut.end(), b.begin(), b.end());
+}
+
+// An 8-bit PCX as Pillow reads it (PcxImagePlugin, PcxDecode.c): its pixels and its palette. false: not one.
+bool ReadPcx(const Bytes& a, Frame& tOut, Bytes& aPalette, std::string& sError)
+{
+    if (a.size() < 128 + 769 || a[0] != 10 || a[1] != 5 || a[3] != 8 || a[65] != 1)
+    {
+        sError = "not an 8-bit PCX";
+        return false;
+    }
+    const int x0 = static_cast<short>(U16(a, 4)), y0 = static_cast<short>(U16(a, 6));
+    const int x1 = static_cast<short>(U16(a, 8)) + 1, y1 = static_cast<short>(U16(a, 10)) + 1;
+    if (x1 <= x0 || y1 <= y0)
+    {
+        sError = "a bad PCX size";
+        return false;
+    }
+    const size_t nPal = a.size() - 769;
+    if (a[nPal] != 12)
+    {
+        sError = "a PCX without its palette";
+        return false;
+    }
+    bool bGrey = true;
+    for (int i = 0; i < 256 && bGrey; ++i)
+        bGrey = a[nPal + 1 + i * 3] == i && a[nPal + 2 + i * 3] == i && a[nPal + 3 + i * 3] == i;
+    if (bGrey)
+    {
+        sError = "a grey PCX";
+        return false;
+    }
+    aPalette.assign(a.begin() + nPal + 1, a.end());
+    const int w = x1 - x0, h = y1 - y0;
+    size_t nStride = w;
+    if (U16(a, 66) != nStride)
+        nStride += nStride % 2;
+    tOut.nWidth = w;
+    tOut.nHeight = h;
+    tOut.aPixels.assign(static_cast<size_t>(w) * h, 0);
+    Bytes aLine(nStride);
+    size_t p = 128, x = 0;
+    int y = 0;
+    while (y < h)
+    {
+        if (p >= a.size())
+        {
+            sError = "a PCX that ends early";
+            return false;
+        }
+        if ((a[p] & 0xC0) == 0xC0)
+        {
+            if (p + 1 >= a.size())
+            {
+                sError = "a PCX that ends early";
+                return false;
+            }
+            for (int n = a[p] & 0x3F; n > 0 && x < nStride; --n)
+                aLine[x++] = a[p + 1];
+            p += 2;
+        }
+        else
+            aLine[x++] = a[p++];
+        if (x >= nStride)
+        {
+            for (int i = 0; i < w; ++i)
+                tOut.aPixels[static_cast<size_t>(y) * w + i] = aLine[i];
+            x = 0;
+            ++y;
+        }
+    }
+    return true;
+}
+
+}  // namespace
+
+// tools/convert_ui.py: a menu picture as a one-frame DC6, every pixel opaque, at offset 0, 0
+bool PcxToDc6(const Bytes& aIn, Bytes& aOut, std::string& sError)
+{
+    std::vector<std::vector<Cut>> aDirs(1, std::vector<Cut>(1));
+    Bytes aPalette;
+    if (!ReadPcx(aIn, aDirs[0][0].f, aPalette, sError))
+        return false;
+    WriteDc6(aDirs, aOut);
+    return true;
+}
+
+// tools/convert_ui.py: a menu picture's palette as pal.dat, blue, green, red
+bool PcxPalette(const Bytes& aIn, Bytes& aOut, std::string& sError)
+{
+    Frame f;
+    Bytes aPalette;
+    if (!ReadPcx(aIn, f, aPalette, sError))
+        return false;
+    for (int i = 0; i < 256; ++i)
+        for (int c : {2, 1, 0})
+            aOut.push_back(aPalette[i * 3 + c]);
+    return true;
+}
+
+// convert_sprites.to_dc6. nWidth: rules/art_fix.json's true width (0: found from the frames); nDx, nDy: its shift.
+bool SpriteToDc6(const Bytes& aIn, bool bCl2, int nWidth, int nDx, int nDy, Bytes& aOut, std::string& sError)
+{
+    static const int kD1ToD2Dirs[8] = {1, 3, 5, 7, 0, 2, 4, 6};
+    std::vector<std::vector<Bytes>> aGroups;
+    if (!Groups(aIn, aGroups, sError))
+        return false;
+    std::vector<std::vector<Cut>> aDirs(aGroups.size());
+    for (size_t g = 0; g < aGroups.size(); ++g)
+    {
+        const size_t nFrom = aGroups.size() == 8 ? kD1ToD2Dirs[g] : g;
+        for (const Bytes& aFrame : aGroups[nFrom])
+        {
+            Frame tFull;
+            if (!Decode(aFrame, bCl2, nWidth, tFull, sError))
+                return false;
+            Cut c;
+            Crop(tFull, c.f, c.nOx, c.nOy);
+            c.nOx += nDx;
+            c.nOy += nDy;
+            aDirs[g].push_back(std::move(c));
+        }
+    }
+    if (aDirs.empty())
+    {
+        sError = "a sprite with no frames";
+        return false;
+    }
+    WriteDc6(aDirs, aOut);
     return true;
 }
 

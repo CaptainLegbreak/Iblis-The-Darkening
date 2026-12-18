@@ -102,7 +102,12 @@ The maintainers' round, on their own copy of Diablo and Hellfire:
    take about 7 minutes (`convert_recipe.py` itself takes 14, as it runs the Python on every sprite); every file
    identical to the Python pack's. The player's pack is down to 239 MB. The sprites the pack's own steps redraw
    (player_sprites, monster_pack, object_pack and the like: about 3000 DC6 and the COF files) are step 5's.
-3. The tilesets, levels and UI (steps 2 and 3).
+3. The tilesets, levels and UI (steps 2 and 3). **Done 2026-12-18**: the menu pictures (89 PCX, Diablo's and
+   Hellfire's) as DC6 and pal.dat (`pcxdc6`, `pcxpal`), every one identical to the Python's; the level files the game
+   reads (DUN, TIL, SOL, AMP) and the tile CELs and MINs were already copies. The pack for players leaves out what only
+   the build reads: the level JSONs of tools/convert_levels.py and the menu step's ui_art.json (nothing in native/ or
+   the engine opens them; the game reads the DUN, TIL, SOL and AMP, native/src/darkening_native.cpp). engine_pack.py
+   never copies an `_old` folder (one had come in with the owner's art pack). 3779 files, 9 seconds natively.
 4. The pack's own art (step 5), part by part.
 5. The pack without art: `zip_pack.py` leaves out what the converter makes; the README's players' steps become
    "start the game".
