@@ -453,3 +453,143 @@ bool SpriteToDc6(const Bytes& aIn, bool bCl2, int nWidth, int nDx, int nDy, Byte
 }
 
 }  // namespace dkconv
+
+namespace dkconv {
+
+// tools/convert_derived.py's remap_table: each of Diablo's colours (d1, red, green, blue) to the nearest of Diablo II's
+// (d2, pal.dat: blue, green, red), 0 never chosen; bSameOrder reads both as stored (tools/player_sprites.py's)
+void RemapTable(const Bytes& d1, const Bytes& d2, bool bSameOrder, unsigned char aTable[256])
+{
+    for (int i = 0; i < 256; ++i)
+    {
+        int nBest = 1;
+        long nBestDistance = -1;
+        for (int j = 1; j < 256; ++j)
+        {
+            long nDistance = 0;
+            for (int c = 0; c < 3; ++c)
+            {
+                const int x = d1[i * 3 + c], y = bSameOrder ? d2[j * 3 + c] : d2[j * 3 + 2 - c];
+                nDistance += static_cast<long>(x - y) * (x - y);
+            }
+            if (nBestDistance < 0 || nDistance < nBestDistance)
+            {
+                nBest = j;
+                nBestDistance = nDistance;
+            }
+        }
+        aTable[i] = static_cast<unsigned char>(nBest);
+    }
+}
+
+namespace {
+
+struct Block
+{
+    const unsigned char* p;
+    size_t nSize;   // the header, the rows and the 3-byte terminator
+};
+
+bool Dc6Blocks(const Bytes& a, std::vector<Block>& aOut, std::string& sError)
+{
+    if (a.size() < 24)
+    {
+        sError = "a DC6 too short";
+        return false;
+    }
+    const unsigned long long n = static_cast<unsigned long long>(U32(a, 16)) * U32(a, 20);
+    if (24 + 4 * n > a.size())
+    {
+        sError = "a DC6's frame list past its end";
+        return false;
+    }
+    for (unsigned long long i = 0; i < n; ++i)
+    {
+        const size_t p = U32(a, 24 + 4 * i);
+        if (p + 32 > a.size())
+        {
+            sError = "a DC6 frame past its end";
+            return false;
+        }
+        const size_t nLength = U32(a, p + 28);
+        if (p + 35 + nLength > a.size())
+        {
+            sError = "a DC6 frame past its end";
+            return false;
+        }
+        aOut.push_back({a.data() + p, 35 + nLength});
+    }
+    return true;
+}
+
+}  // namespace
+
+// tools/convert_derived.py's assemble: the frames aMap names (per direction: input, frame, lift) out of the sprites,
+// raised and recoloured, as one DC6
+bool AssembleDc6(const std::vector<Bytes>& aSprites, const unsigned char* pTable,
+                 const std::vector<std::vector<MapFrame>>& aMap, Bytes& aOut, std::string& sError)
+{
+    std::vector<std::vector<Block>> aBlocks(aSprites.size());
+    for (size_t i = 0; i < aSprites.size(); ++i)
+        if (!Dc6Blocks(aSprites[i], aBlocks[i], sError))
+            return false;
+    if (aMap.empty())
+    {
+        sError = "a map with no directions";
+        return false;
+    }
+    const size_t nFrames = aMap[0].size();
+    aOut.clear();
+    Put32(aOut, 6);
+    Put32(aOut, 1);
+    Put32(aOut, 0);
+    aOut.insert(aOut.end(), 4, 0xEE);
+    Put32(aOut, static_cast<int>(aMap.size()));
+    Put32(aOut, static_cast<int>(nFrames));
+    size_t nPos = aOut.size() + 4 * aMap.size() * nFrames;
+    for (const auto& d : aMap)
+    {
+        if (d.size() != nFrames)
+        {
+            sError = "a map whose directions differ in length";
+            return false;
+        }
+        for (const MapFrame& f : d)
+        {
+            if (f.nInput >= aBlocks.size() || f.nFrame >= aBlocks[f.nInput].size())
+            {
+                sError = "a map naming a frame the sprite hasn't";
+                return false;
+            }
+            Put32(aOut, static_cast<int>(nPos));
+            nPos += aBlocks[f.nInput][f.nFrame].nSize;
+        }
+    }
+    for (const auto& d : aMap)
+        for (const MapFrame& f : d)
+        {
+            const Block& b = aBlocks[f.nInput][f.nFrame];
+            const size_t nAt = aOut.size();
+            aOut.insert(aOut.end(), b.p, b.p + b.nSize);
+            unsigned char* q = aOut.data() + nAt;
+            const int nOy = static_cast<int>(q[16] | (q[17] << 8) | (q[18] << 16) | (static_cast<unsigned int>(q[19]) << 24)) + f.nLift;
+            for (int k = 0; k < 4; ++k)
+                q[16 + k] = static_cast<unsigned char>(static_cast<unsigned int>(nOy) >> (8 * k));
+            if (pTable)
+            {
+                const size_t nEnd = b.nSize - 3;
+                size_t r = 32;
+                while (r < nEnd)
+                {
+                    const unsigned int c = q[r++];
+                    if (c & 0x80)
+                        continue;
+                    for (unsigned int k = 0; k < c && r < nEnd; ++k, ++r)
+                        q[r] = pTable[q[r]];
+                }
+            }
+        }
+    return true;
+}
+
+}  // namespace dkconv

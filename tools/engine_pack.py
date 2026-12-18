@@ -1442,8 +1442,10 @@ def main():
 
 # Where the converter looks for the player's Diablo and Hellfire (Iblis-Engine docs/MODDING.md, "Converted files"): the
 # game's folder and a hellfire folder in it, then GOG's install of Diablo (id 1412601690) and its hellfire folder
+# d2data.mpq: Diablo II's own, in the game's folder, for its Act I palette (the colours the redrawn art is changed to)
 CONVERT_SOURCES = [{"file": "DIABDAT.MPQ"}] + [{"file": f, "optional": True}
-                                                for f in ("hellfire.mpq", "hfmonk.mpq", "hfmusic.mpq", "hfvoice.mpq")]
+                                                for f in ("hellfire.mpq", "hfmonk.mpq", "hfmusic.mpq", "hfvoice.mpq")] \
+    + [{"file": "d2data.mpq"}]
 CONVERT_SEARCH = [{"folder": ""}, {"folder": "hellfire"},
                   {"registry": "SOFTWARE\\GOG.com\\Games\\1412601690", "value": "path"},
                   {"registry": "SOFTWARE\\GOG.com\\Games\\1412601690", "value": "path", "folder": "hellfire"}]

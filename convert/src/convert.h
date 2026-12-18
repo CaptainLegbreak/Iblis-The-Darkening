@@ -18,6 +18,17 @@ bool SpriteToDc6(const std::vector<unsigned char>& aIn, bool bCl2, int nWidth, i
 
 // tools/convert_ui.py: a menu picture (PCX) as a one-frame DC6, and its palette as pal.dat
 bool PcxToDc6(const std::vector<unsigned char>& aIn, std::vector<unsigned char>& aOut, std::string& sError);
+// tools/convert_derived.py: Diablo's colours to Diablo II's nearest, and a DC6 made of converted sprites' frames
+void RemapTable(const std::vector<unsigned char>& d1, const std::vector<unsigned char>& d2, bool bSameOrder,
+                unsigned char aTable[256]);
+struct MapFrame
+{
+    size_t nInput, nFrame;
+    int nLift;
+};
+bool AssembleDc6(const std::vector<std::vector<unsigned char>>& aSprites, const unsigned char* pTable,
+                 const std::vector<std::vector<MapFrame>>& aMap, std::vector<unsigned char>& aOut,
+                 std::string& sError);
 bool PcxPalette(const std::vector<unsigned char>& aIn, std::vector<unsigned char>& aOut, std::string& sError);
 
 }  // namespace dkconv
