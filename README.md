@@ -105,6 +105,10 @@ enter Diablo I's world in 1.0 (they just can't read spellbooks). For 1.0:
     running"), and running is allowed there again as Hellfire's town jog, a square each 200 ms, twice the walk, drawn
     with the town walk (owner, 2026-12-15: "Let's allow running in tristram also"; Iblis-Engine 0371). From
     2026-12-14 to 2026-12-15 Old Tristram was walk only too.
+  - Diablo's four classes move at Old Tristram's speeds in Diablo II's towns too (owner, 2026-12-18: "D1 classes need to
+    move at the same speed in d2 towns as they can in tristram"): a square each 400 ms walking and 200 running, drawn
+    with the town walk, where before they walked at Diablo II's town walk and couldn't run (the classes'
+    `townWalkStep` and `townRunStep`, Iblis-Engine 0439). Diablo II's classes keep Diablo II's speeds.
   - Every class walks at Diablo's speed in Diablo's places: one square a step, each step 400 ms whatever its direction,
     in town and dungeon alike (devilution `PWVel` and the town's velocities, 8 ticks at 20 a second; the places'
     `walkStep`, Iblis-Engine 0366, 2026-12-14). Diablo II's speed, the same every way, was 1.9 times Diablo's along an
