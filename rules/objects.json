@@ -273,7 +273,13 @@
    "model": "act 1 cathedral",
    "name": "Shrine",
    "operate": "darkening:shrine",
-   "why": "one of Diablo I's shrine effects, chosen when the level is made"
+   "why": "one of Diablo I's shrine effects, chosen when the level is made",
+   "set": {
+    "SubClass": 0,
+    "InitFn": 0,
+    "PopulateFn": 0
+   },
+   "set_why": "not Diablo II shrines: Diablo II's InitShrine picked a shrine of its own for each and drew its overlay above it (the owner, 2026-12-18)"
   },
   {
    "objects": [
@@ -282,7 +288,13 @@
    "model": "act 1 cathedral",
    "name": "Goat Shrine",
    "operate": "darkening:shrine any",
-   "why": "a random shrine effect each use, as Diablo I"
+   "why": "a random shrine effect each use, as Diablo I",
+   "set": {
+    "SubClass": 0,
+    "InitFn": 0,
+    "PopulateFn": 0
+   },
+   "set_why": "not Diablo II shrines: Diablo II's InitShrine picked a shrine of its own for each and drew its overlay above it (the owner, 2026-12-18)"
   },
   {
    "objects": [
@@ -290,7 +302,13 @@
    ],
    "model": "act 1 cathedral",
    "name": "Cauldron",
-   "operate": "darkening:shrine any"
+   "operate": "darkening:shrine any",
+   "set": {
+    "SubClass": 0,
+    "InitFn": 0,
+    "PopulateFn": 0
+   },
+   "set_why": "not Diablo II shrines: Diablo II's InitShrine picked a shrine of its own for each and drew its overlay above it (the owner, 2026-12-18)"
   },
   {
    "objects": [
