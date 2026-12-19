@@ -333,13 +333,23 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
   town portal: the Town Portal spell cast for the player) and Murphy's (1 in 3 for each worn item in Diablo II's order,
   the first with durability loses half; else a third of the gold) since 2026-12-11, and the other four the same day
   (Iblis-Engine 0333's `UserExperience`): Oily (+2 to the class's stat, then a fire wall on the player at his level;
-  Diablo II's classes as the Diablo class nearest them, the Barbarian as Hellfire's own: this session's call, under
-  the owner's "keep what makes the other classes work"), Glowing (above 5000 experience Magic +5 and a twentieth
+  for Diablo's four classes; Diablo II's classes no longer use shrines at all, below), Glowing (above 5000 experience Magic +5 and a twentieth
   lost; below, Magic + experience / 1000 and all of it lost, as Hellfire has it), Mendicant (half the gold to
   experience) and Sparkling (1000 x the dungeon level in experience, then a Flash from the shrine). The shrines'
   missiles come from an unseen trap monster at the shrine (Iblis-Engine 0330) and hurt players only, as Diablo's. A shrine's message ("You
   feel more agile...") shows over the player's head since 2026-12-11 (Iblis-Engine 0329's `UserMessage`, `ShrineMessage`
   in native/src/darkening_native.cpp); Diablo shows it in the middle of the screen.
+- **Shrines are Diablo's only** (2026-12-18, the owner): a shrine, goat shrine or cauldron does nothing for a Diablo
+  II class (the click is refused before the use; the shrine stays for a Diablo class), and no Diablo II shrine is
+  drawn above them any more. Their objects.txt rows had copied Diablo II's act 1 shrine (SubClass 1, InitFn 1,
+  PopulateFn 2), so Diablo II's InitShrine picked a Diablo II shrine for each and floated its overlay above it; the rows
+  now set all three to 0 (rules/objects.json "set"). Checked under Wine on Cathedral 1 with a test-placed shrine:
+  no overlay above the wall shrine, the goat shrine or the cauldron; the Barbarian's use refused; the Warrior's run as
+  Diablo's.
+- **Goat shrines and cauldrons** (2026-12-18): as OperateGoatShrine and OperateCauldron, a valid shrine drawn from
+  the object's seed (FindValidShrine, never Thaumaturgic), then that shrine's effect, with their own sounds
+  (gshrine, caldron). Before, neither had a use. Checked under Wine with each test-placed in Cathedral 1: shrine 23
+  drawn and used, the goat shrine's sound row played.
 - **Every shrine single player can meet is done** (found 2026-12-13): the two not written, Spooky and Tainted, are
   multiplayer shrines (shrineavail 2), which Diablo's AddShrine never places with gbMaxPlayers 1, as darkening.monsters
   makes the levels.

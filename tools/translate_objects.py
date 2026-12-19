@@ -85,6 +85,7 @@ def main():
                     "IsAttackable0": 1 if num(o["oBreak"]) else model.get("IsAttackable0", 0)})
         if gr.get("operate"):
             row["OperateFn"] = gr["operate"]
+        row.update({k: v for k, v in gr.get("set", {}).items()})   # the model's columns this group changes
         f = master.get(o["ofindex"].replace("OFILE_", "").lower())
         art = {k: (lst[f] if f is not None and f < len(lst) else "") for k, lst in lists.items()}
         row.update({"d1Name": gr.get("name", ""), "d1Art": art.get(""), "d1ArtCrypt": art.get("Crypt") if

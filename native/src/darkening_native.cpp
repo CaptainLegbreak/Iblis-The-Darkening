@@ -2913,10 +2913,7 @@ static int UseShrine(ObjectStruct &o, int nLevel, int nDifficulty, const std::ve
 		                   * level; Hellfire's AddFirewall gives level x 8 a tick) */
 		static const struct { const char *szClass; int nStr, nMag, nDex, nVit; } kOily[] = {
 			{ "dwr", 2, 0, 0, 0 }, { "drg", 0, 0, 2, 0 }, { "dsr", 0, 2, 0, 0 }, { "dmk", 1, 0, 1, 0 },
-			/* Diablo II's classes (2026-12-11, this session's call, the owner's "keep what makes the other classes work"):
-			 * the Barbarian as Hellfire's own, the rest as the Diablo class nearest them, the Druid as the Bard */
-			{ "bar", 0, 0, 0, 2 }, { "ama", 0, 0, 2, 0 }, { "sor", 0, 2, 0, 0 }, { "nec", 0, 2, 0, 0 },
-			{ "pal", 2, 0, 0, 0 }, { "ass", 1, 0, 1, 0 }, { "dru", 0, 1, 1, 0 },
+			/* Diablo II's classes can't use a shrine (2026-12-18, the owner) */
 		};
 		for (const auto &t : kOily)
 			if (!strcmp(t.szClass, gszShrineClass)) {
@@ -3407,6 +3404,7 @@ extern "C" __declspec(dllexport) int DarkeningTryDisarm(int nLevelId, unsigned i
 	return 1;
 }
 
+int FindValidShrine(int i);   /* objects.cpp */
 static int UseObjectFor(const IblisObjectOperate *pOperate);
 static int UseObject(const IblisObjectOperate *pOperate)
 {
@@ -3437,6 +3435,28 @@ static int UseObjectFor(const IblisObjectOperate *pOperate)
 	std::vector<UsedObject> *pObjects = &pLevel->aObjects;
 	/* the object of this row at the square (a Diablo square is 2 x 2 sub-tiles from the level's corner) */
 	const int nX = (pOperate->nX - pOperate->nOriginX) >> 1, nY = (pOperate->nY - pOperate->nOriginY) >> 1;
+	/* Diablo's shrines are for Diablo's classes (the owner, 2026-12-18): a Diablo II class's click does nothing */
+	const char *szColon = strchr(pOperate->szObject, ':');
+	const char *szName = szColon ? szColon + 1 : pOperate->szObject;
+	static const char *const kShrineRows[] = { "shrinel", "shriner", "goatshrine", "cauldron" };   /* and their _crypt, _hive */
+	bool bShrine = false;
+	for (const char *szRow : kShrineRows) {
+		const size_t n = strlen(szRow);
+		bShrine = bShrine || (!strncmp(szName, szRow, n) && (szName[n] == 0 || szName[n] == '_'));
+	}
+	if (bShrine) {
+		static const char *const kDiabloClasses[] = { "dwr", "drg", "dsr", "dmk" };
+		bool bDiablo = false;
+		for (const char *szClass : kDiabloClasses)
+			bDiablo = bDiablo || (pOperate->szUserClass && !strcmp(pOperate->szUserClass, szClass));
+		if (!bDiablo) {
+			char szNot[200];
+			snprintf(szNot, sizeof(szNot), "%s at %d,%d: not for a %s (Diablo's classes only)", pOperate->szObject, nX, nY,
+			         pOperate->szUserClass ? pOperate->szUserClass : "?");
+			gpEngine->Log(szNot);
+			return 0;
+		}
+	}
 	UsedObject *pUsed = NULL;
 	for (UsedObject &t : *pObjects) {
 		const int ot = t.tObject._otype;
@@ -3687,8 +3707,16 @@ static int UseObjectFor(const IblisObjectOperate *pOperate)
 		}
 		break;
 	}
+	case OBJ_GOATSHRINE:
+	case OBJ_CAULDRON:   /* OperateGoatShrine, OperateCauldron: a valid shrine drawn from the object's seed, then OperateShrine */
 	case OBJ_SHRINEL:
 	case OBJ_SHRINER: {
+		const bool bDrawn = o._otype == OBJ_GOATSHRINE || o._otype == OBJ_CAULDRON;
+		if (bDrawn) {
+			currlevel = nDlvl;   /* FindValidShrine's shrinemin/shrinemax are by dungeon level */
+			SetRndSeed(o._oRndSeed);
+			o._oVar1 = FindValidShrine(0);
+		}
 		gnShrineLevelId = pOperate->nLevelId;
 		gszShrineClass = pOperate->szUserClass ? pOperate->szUserClass : "";
 		gnShrineX = o._ox;
@@ -3699,7 +3727,8 @@ static int UseObjectFor(const IblisObjectOperate *pOperate)
 			gpEngine->Log(szLine);
 			return 0;
 		}
-		PlaySfxLoc(IS_MAGIC, o._ox, o._oy);   /* OperateShrine, as OperateObject calls it */
+		/* OperateShrine's sound: the one OperateObject passes (IS_MAGIC for a shrine, LS_GSHRINE, LS_CALDRON) */
+		PlaySfxLoc(o._otype == OBJ_GOATSHRINE ? LS_GSHRINE : o._otype == OBJ_CAULDRON ? LS_CALDRON : IS_MAGIC, o._ox, o._oy);
 		ShrineMessage(o._oVar1);
 		break;
 	}
@@ -4913,7 +4942,8 @@ extern "C" IBLIS_MOD_EXPORT int IblisModInit(const IblisEngine *pEngine)
 			    || !strcmp(szRow + 17, "decap") || !strcmp(szRow + 17, "armorstand") || !strcmp(szRow + 17, "weaponrack")
 			    || !strcmp(szRow + 17, "lazstand") || !strcmp(szRow + 17, "lever") || !strcmp(szRow + 17, "switchskl")
 			    || !strcmp(szRow + 17, "blindbook") || !strcmp(szRow + 17, "bloodbook") || !strcmp(szRow + 17, "pedistal")
-			    || !strcmp(szRow + 17, "book2r") || !strcmp(szRow + 17, "book2l") || !strcmp(szRow + 17, "steeltome"))
+			    || !strcmp(szRow + 17, "book2r") || !strcmp(szRow + 17, "book2l") || !strcmp(szRow + 17, "steeltome")
+			    || !strcmp(szRow + 17, "goatshrine") || !strcmp(szRow + 17, "cauldron"))
 			    && !strstr(szRow, "signchest"))
 			{
 				pEngine->Register("object.operate", szRow + 7, (void *)&UseObject);
