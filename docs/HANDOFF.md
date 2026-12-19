@@ -16,10 +16,10 @@ and Iblis-Codex, the PNG-made interface art, sounds and videos against their ori
 
 ## Latest: 2026-12-18
 
-**Where 1.0 stands.** Every system is built: the classes, spells, levels, quests, stores, shrines and the converter.
-It is not ready for a release yet (asked by the owner on 2026-12-18): no one has played it through without test
-shortcuts, and most quests have only been run with their states set by hand (docs/PLAYTHROUGH.md). A **tester
-preview** went to the owner on 2026-12-18 instead (below).
+**Where it stands: v0.1.0, a public beta** (owner, 2026-12-18: "its version v0.1", "this is a public beta release";
+docs/DECISIONS.md, "Versions"). Every system of 1.0 is built: the classes, spells, levels, quests, stores, shrines and
+the converter. What keeps it a beta: no one has played it through without test shortcuts, and most quests have only
+been run with their states set by hand (docs/PLAYTHROUGH.md). A tester preview went to the owner first (below).
 
 **Built on 2026-12-18**, each checked under Wine with The Darkening alone (the PR says how):
 - **The player's converter** (docs/CONVERTER.md, #257 to #262; Iblis-Engine PR 673, the manifest's `"convert"`): the mod is code and
@@ -55,6 +55,21 @@ b078cce22e310aa79e9680e2610b7908). It holds IblisEngine64.exe, an IblisEngine.in
 GitHub: this session's tag pushes and release calls get HTTP 403. The owner was given the tag commands:
 `preview-1` here at b716fff, `darkening-preview-1` in Iblis-Engine at 08a3f65.
 
+**The public beta download** (2026-12-18): `D:\Diablo II\_releases\IblisDarkening-0.1.0-beta.zip` (md5
+2bc479d55bb5748ca7353bbb30b8980c), the preview's layout, unzipped straight into the Diablo II folder:
+- `IblisEngine64.exe` (Iblis Engine 0.1.0, byte for byte its release) with its `LICENSE`, `NOTICE-*.txt` and
+  `README-IblisEngine.txt`.
+- `IblisEngine.ini` (`-sdl -hud -profile darkening`), `Profiles\darkening.txt` and `Mods\iblis-darkening.zip`: the
+  preview's pack, built at b716fff. Only comments have changed in the tools since, nothing in `native/`, `convert/`,
+  `mod/` or `rules/`.
+- `LICENSE-Darkening-native.md` (native/LICENSE.md) and `README-Darkening.txt` (the preview's, as a beta, with the
+  licences).
+Checked under Wine in a folder holding only the game's archives, with the converter's cache moved aside:
+- The first start converted 6821 files in about a minute.
+- A new Warrior made from the Classes list, then the Rogue Encampment with Diablo's control panel.
+- No errors in ModLog.txt.
+Not published: the owner runs `gh release create` here (this session's release calls get HTTP 403).
+
 **Iblis Engine 0.1.0** (2026-12-18, Iblis-Engine PRs 687 and 688, docs/RELEASES.md there): the engine alone, for
 Windows x64 and Linux x64, in `D:\Diablo II\_releases\`. It has every patch the Darkening needs (through 0440).
 For the Darkening this means:
@@ -64,6 +79,13 @@ For the Darkening this means:
 - Not published yet: the owner runs the tag and `gh release` commands.
 
 **Open from 2026-12-18:**
+- The engine's start-up check doesn't cover `D2.LNG`. Without it, 1.14d stops entering a game with "Unable to start
+  LNG manager" (found testing the beta in a folder of archives only). Every Diablo II folder has the file, but
+  Iblis Engine 0.1.0's Linux readme says to copy only the .mpq files. That is a fix for Iblis-Engine.
+- The player's pack holds 1212 COF files and two DS1s (Old Tristram's and the dungeons'). CLAUDE.md names COF and
+  tiles among what never goes public. These are generated: the COFs are layer lists, frame counts and boxes from the
+  pack tools, and the DS1s are blank floor grids (`write_ds1`). The converter plan put them in the player's pack
+  (docs/CONVERTER.md, step 5). They are in the public beta: the owner's call.
 - Once, the first right click on a Scroll of Nova did nothing. The same steps worked every time after, and it was
   never reproduced.
 - Waiting on the owner: whether to delete `work\out` and `work\src` in the PC's `IBLIS_DARKENING_D1` folder (not

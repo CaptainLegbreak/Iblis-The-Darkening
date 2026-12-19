@@ -3,6 +3,12 @@
 The owner's rulings for the mod, with their dates, moved here from the README on 2026-12-18 (owner: "make the
 readme ... short and sweet"). New rulings go here, or in the doc they belong to.
 
+## Versions (owner, 2026-12-18)
+
+The mod is at **v0.1.0**, released as a **public beta** (owner, 2026-12-18: "its version v0.1", "this is a public beta
+release"). "Version 1.0" below is where the beta is heading: the base build, finished and played through. "Version
+2.0" is the integrated mod after it.
+
 The mod's design is `IBLIS_MODS_DESIGN_r5.md` §6.2 and `IBLIS_CLASS_SKILLS.md` on the owner's Drive.
 
 ## What is in this repository, and what the player brings
@@ -22,12 +28,13 @@ the game leaves them out when the switch is off (the host's setting in multiplay
 (the Rune Bomb and the Cathedral Map do nothing there, and Gillian doesn't start Grave Matters) and leaves Hellfire's
 quests out of the quest log. Its monsters, the Monk, spells,
 items and shrines stay. A character's Hellfire quest progress is kept in every game: joining a game with Hellfire off
-hides it, never clears it. A player without Hellfire's files gets it switched off; the Monk's art is in
+hides it, never clears it. A player without Hellfire's files gets it switched off (the setting's `"needs":
+"hellfire.mpq"`: the engine turns it off when the file is in none of the converter's places); the Monk's art is in
 `hfmonk.mpq`, so such a player has no Monk.
 
 ## The base build: Diablo I and Hellfire, nothing added (owner, 2026-12-06)
 
-The first build the Darkening ships, **version 1.0**, is **Diablo I and Hellfire as they were, played in Diablo
+The build the Darkening's betas lead to, **version 1.0** (v0.1.0 is its public beta, 2026-12-18), is **Diablo I and Hellfire as they were, played in Diablo
 II**, with nothing the Darkening designed on top: a clean base to share. **Version 2.0** is the integrated mod, with
 the cut content and the new features; what it adds waits until then (owner, 2026-12-06). Diablo II's own classes may
 enter Diablo I's world in 1.0 (they just can't read spellbooks). For 1.0:
@@ -233,6 +240,11 @@ and the character's class. Read as follows (2026-12-07):
   slots; the left hand is the weapon hand, as in Diablo (rules/inventory.json `"layout": "diablo"`). The rearranged
   panel with gloves and boots (2026-12-01) is kept as `"layout": "extended"` for later.
 
+**As first ruled (2026-12-07).** Two later rulings replace parts of the lists below. The HUD, the character sheet and
+the inventory follow the class, not the place (2026-12-15, above): Diablo's for the four Diablo classes everywhere,
+Diablo II's for Diablo II's classes everywhere. And the game menu and options stay Diablo II's for everyone (owner, 2026-12-13,
+as docs/HANDOFF.md records it). The rest still holds.
+
 **The four Diablo classes in Tristram: everything is Diablo's.**
 - **The HUD:** Diablo's control panel, its orbs, its eight belt slots, and its CHAR / QUESTS / MAP / MENU / INV /
   SPELLS buttons.
@@ -257,7 +269,8 @@ and the character's class. Read as follows (2026-12-07):
 
 **Diablo II's classes in Diablo II's acts:** Diablo II's, as now.
 
-**The inventory (owner, 2026-12-07):** "let's use that inventory for d2 characters using the d1 HUD". In Tristram,
+**The inventory (owner, 2026-12-07; replaced 2026-12-15, Diablo II's classes keep Diablo II's inventory everywhere, and
+the expanded panel waits as `"layout": "extended"`):** "let's use that inventory for d2 characters using the d1 HUD". In Tristram,
 Diablo II's classes, like the four, get the expanded classic inventory: Diablo's panel with Diablo II's gloves, boots,
 belt and 2 x 4 hands added (`tools/classic_inventory.py`, `rules/inventory.json`). It has the same 10 x 4 grid as
 Diablo II's. Each class gets one of Diablo's three panels, as decided on 2026-12-01:
