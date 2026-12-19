@@ -100,7 +100,8 @@ def book_suffixes(a, excel, strings, report, packed, d2_itemtypes):
                 "Class": "", "StorePage": "misc"})
     scro = next(l for l in lines[1:] if len(l) > 1 and l[1] == "scro")
     rune = dict(zip(head, scro + [""] * (len(head) - len(scro))))
-    rune.update({"ItemType": "Darkening Rune", "Code": RUNE_TYPE, "Equiv1": "scro", "Equiv2": "", "Beltable": "0"})
+    # beltable as Hellfire's (1 x 1 and usable: DevilutionX CanBePlacedOnBelt), read from the belt (0440; owner, 2026-12-18)
+    rune.update({"ItemType": "Darkening Rune", "Code": RUNE_TYPE, "Equiv1": "scro", "Equiv2": "", "Beltable": "1"})
     cols = ["Code"] + [h for h in head if h != "Code" and h.strip() and (row.get(h, "") != "" or rune.get(h, "") != "")]
     write(os.path.join(a.out, "patches", "base", "itemtypes.patch.txt"), cols,
           [[row.get(c, "") for c in cols], [rune.get(c, "") for c in cols]])
@@ -249,6 +250,23 @@ def spellbook_places(a, skh, skr, sdh, sdr, report):
             r[sdh.index("SkillPage")], r[sdh.index("SkillRow")], r[sdh.index("SkillColumn")] = str(p[0]), str(p[1]), "1"
             n += 1
     report.append("spellbook\t%d skills placed on Diablo's book pages" % n)
+
+
+def read_scrolls_targeted(a):
+    """The scroll skills of books.patch.txt (no pSpell, a ScrollSkill) that wait for a click when read (Iblis-Engine 0440):
+    every rune (Hellfire's UseItem readies each for the targeting cursor), and the scroll of a spell Diablo targets"""
+    bh, brows = read(os.path.join(a.out, "patches", "base", "books.patch.txt"))
+    sh, srows = read(os.path.join(a.mod, "excel", "skills.darkening.txt"))
+    targeted = {r[0] for r in srows if r[sh.index("d1Targeted")].strip().lower() == "true"}
+    out = []
+    for r in brows:
+        skill = r[bh.index("ScrollSkill")]
+        if r[bh.index("pSpell")] != "0" or not skill.startswith("darkening:"):
+            continue
+        if r[bh.index("Namco")].startswith("darkening rune ") or (skill.startswith("darkening:Scroll of ")
+                                                               and skill[len("darkening:Scroll of "):] in targeted):
+            out.append(skill)
+    return sorted(set(out))
 
 
 def spell_icons(a, excel, art_root, mtable, skh, skr, sdh, sdr, report):
@@ -1386,6 +1404,11 @@ def main():
         # Diablo's scrolls and book of Town Portal open portals drawn as Diablo's town portal, both ends (owner,
         # 2026-12-18; Iblis-Engine 0433 "townPortalArt"; tools/object_pack.py PORTALS)
         manifest["townPortalArt"] = "darkening:townportal"
+        # Diablo's scrolls and Hellfire's runes read from the inventory (a right click) and the belt as Diablo reads them
+        # (owner, 2026-12-18: "we need scrolls to work from inventory and belt"; Iblis-Engine 0440): the scrolls of the
+        # spells Diablo targets (spelldata sTargeted, skills.darkening.txt d1Targeted) and every rune wait for a click,
+        # the others are cast at once at the cursor
+        manifest["readScrolls"] = {"targeted": read_scrolls_targeted(a)}
         music_environs(a.out, a.art, places, report)
         if a.layer == "base":
             manifest["uiArt"] = {"charSheet": "Darkening\\CharSheet", "charButtons": "Darkening\\CharButtons",
