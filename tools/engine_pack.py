@@ -1048,6 +1048,11 @@ def main():
             c["belt"] = 1   # Diablo has no belts: its eight slots always there (belts.txt row 1, the sash's 8; Iblis-Engine 0081)
             # in Old Tristram a run is Hellfire's town jog, drawn with the town walk (Iblis-Engine 0308, 0371)
             c["townWalk"] = True
+            # Diablo's speeds in Diablo II's towns too, as in Old Tristram (owner, 2026-12-18: "D1 classes need to move at the same
+            # speed in d2 towns as they can in tristram"): a square each 400 ms walking, 200 running (Hellfire's town jog; the
+            # place keys tools/d1_levels.py gives Old Tristram), drawn with the town walk (Iblis-Engine 0439, 0371)
+            c["townWalkStep"] = 400
+            c["townRunStep"] = 200
             # a weapon only in the weapon hand, a shield only in the off hand: Diablo's classes can't dual wield (owner,
             # 2026-12-15: "d1 shields can be equipped on main hand when it should only be on offhand, and weapons should
             # not be equippable on offhand"; Iblis-Engine 0370)
