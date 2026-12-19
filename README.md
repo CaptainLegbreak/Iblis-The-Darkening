@@ -57,7 +57,12 @@ enter Diablo I's world in 1.0 (they just can't read spellbooks). For 1.0:
   and each rune laid uses one up (Rune of Fire, Rune of Lightning, the Greater Runes of Fire and Lightning, which lay
   Immolation and Nova, and Rune of Stone). Diablo's scrolls of Identify and Town Portal work as Diablo II's, from the skill list or read with a right click in the inventory as Diablo reads them (owner, 2026-12-18: "scrolls dont work": until then the right click did nothing; misc pSpell 1 and 2, as Diablo II's isc and tsc); its 16 spell
   scrolls (Healing, Fireball, Teleport and the rest) are scrolls of a "Scroll of" skill copied from their spell: carrying
-  them gives the skill with their count, each cast uses one up. The scrolls of Resurrect, Infravision and Golem (and
+  them gives the skill with their count, each cast uses one up. Since 2026-12-18 (the owner: "we need scrolls to work from inventory and belt") they and the runes are also read as
+  Diablo reads them, with a right click in the inventory or from the belt (where runes now go too, as in Hellfire): a spell
+  Diablo casts at once is cast at the cursor; a targeted one (Diablo's `sTargeted`: Lightning, Fire Wall, Inferno,
+  Flame Wave, Fireball, Stone Curse, Guardian, Teleport, and every rune) waits for a left click on the map, a right
+  click cancelling it; in town only the town spells (Iblis-Engine 0440 `readScrolls`). Unlike Diablo, a cancelled
+  targeted scroll is kept. The scrolls of Resurrect, Infravision and Golem (and
   Diablo's unused "Scroll of None") don't drop in 1.0: their spells aren't in it. The skills
   and scrolls show Diablo's spell icons in the colours Diablo draws them in (spells blue, scrolls and runes red, the
   classes' own skills as they are), and since 2026-12-18 (the owner: "d1 characters still use d2 skill icons") the skills of no class too: the scrolls of Identify and Town Portal with Diablo's icons in its scroll colours, and the right-hand button with no spell (Diablo II's Attack) Diablo's empty spell icon in its greys (Iblis-Engine 0438's class art `sharedSkillIcons`, `Spells\\DkSharedSkillicon` made by the converter; Diablo II's classes keep Diablo II's icons). The skill panel (T) is Diablo's spellbook, its own art: four pages of seven,
