@@ -43,6 +43,8 @@ and Iblis-Codex, the PNG-made interface art, sounds and videos against their ori
 - **The Darkening's quest code** is `native/src/darkening_quests.cpp` (`darkening.quests`). So far it opens Diablo's
   town warps (2026-12-08):
   - Coming into dungeon level 5, 9 or 13 sets the character's `pTownWarps` bit, kept in his state.
+  - With Hellfire on, each warp also opens once the character is level 10, 15 or 20, as Hellfire 1.01's single-player
+    InitTownTriggers does (2026-12-18, the owner's request); the bits stay the levels'.
   - Each time he comes into a Darkening place, his warps open: the level's stairs up (exit 2) and the town's warp
     down (Old Tristram's exits 1 to 3) as a pair.
   - Where it differs from Diablo is recorded in the file.
@@ -375,8 +377,9 @@ These are never in a repo.
   - `work\out\`: the layer-1 tables in `tables\`, layer 2 in `d2\`, the art pack in `pack\`, the listfile.
   - The Hellfire switch (owner, 2026-12-18; README, "What is in this repository"): the Mods screen's "Hellfire" button
     (Iblis-Engine 0435) or `-modsetting iblis-darkening:hellfire=off`; `HellfireOn` in native/src/darkening_quests.cpp.
-    Checked: the three Hellfire townsfolk out of Old Tristram when off, in when on. Not yet seen in a game: the quest
-    log and the Hive's and Crypt's entrances with a character who has Hellfire progress.
+    Checked: the three Hellfire townsfolk out of Old Tristram when off, in when on; with Hellfire progress (a test-only
+    hook, removed: the Farmer's Orchard and Grave Matters done, The Defiler active), on shows The Defiler in the log and
+    opens the Hive and the Crypt (Old Tristram's exits 4 and 5), off hides it and keeps them closed (-modlog).
   - The player's converter (docs/CONVERTER.md, owner 2026-12-18): the mod is becoming code and tables only, its art
     and sound made at the first start from the player's own archives by `convert/` (darkening_convert.dll). Its first
     part, the sounds, music and videos, is done; the sprites, tiles, UI and the pack's own art follow, each checked
