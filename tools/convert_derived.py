@@ -422,8 +422,8 @@ def reverse(data):
 # ---------------------------------------------------------------- scaled frames (dc6scale)
 # tools/engine_pack.py's spell icons: frames made W x H by taking the nearest pixel (rows[y * h // H][x * w // W]),
 # their colours through Diablo's spell icon colours (engine_pack.spell_trans: K spell, C scroll, O charges, S a class
-# skill, as it is but colour 255 clear) and the table, or through the table only (N), or neither (R: Diablo II's own)
-KINDS = "RNSKCO"
+# skill, as it is but colour 255 clear, G Diablo's grey "no spell") and the table, or through the table only (N), or neither (R: Diablo II's own)
+KINDS = "RNSKCOG"
 
 
 def scale(w, h, rows, nw, nh):
@@ -436,7 +436,7 @@ def kind_table(kind, table):
     if kind == "N":
         return table
     import engine_pack
-    t = engine_pack.spell_trans({"K": "spell", "C": "scroll", "O": "charges", "S": "skill"}[kind])
+    t = engine_pack.spell_trans({"K": "spell", "C": "scroll", "O": "charges", "S": "skill", "G": "invalid"}[kind])
     return bytes(table[t[v]] for v in range(256))
 
 
