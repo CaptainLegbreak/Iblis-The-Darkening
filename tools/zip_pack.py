@@ -7,8 +7,8 @@ the game asks for it, the native libraries at start-up.
     python3 tools/zip_pack.py <mod folder> <Mods/iblis-darkening.zip>
 
 The zip is written beside its final name and moved into place when complete, so a half-written zip never sits
-where the engine looks. Nothing in it is committed: it holds the player's converted art and sound
-(docs/HANDOFF.md, "What you need from the owner's PC")."""
+where the engine looks. Nothing in it is committed: a pack is build output, and a full pack (tools/install_pack.sh)
+holds art made from the owner's files (docs/HANDOFF.md, "What you need from the owner's PC")."""
 import os
 import sys
 import zipfile

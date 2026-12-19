@@ -285,13 +285,21 @@ panel filled its half, nor DevilutionX's, which shows the world around the panel
 - `native/`: the mod's native code for Iblis Engine: Diablo I's dungeon generators, Devilution's own code under the
   **Sustainable Use License** (free, non-commercial; native/LICENSE.md, native/CHANGES.md), unlike the rest of the
   repository (owner, 2026-12-05). native/README.md says how it is built and checked.
+- `convert/`: the player's converter (`darkening_convert.dll`), native code that makes the mod's art, sound and video
+  from the player's own archives at the first start (docs/CONVERTER.md). `mod/convert/` is its recipe, written by
+  `tools/convert_recipe.py`.
 - `mod/`: the mod itself: its tables (`excel/` in Diablo II's format, `darkening/` its own), strings and manifest.
-- `docs/PIPELINE.md`: what gets converted to what, in which order, and the decisions still open.
+- `docs/`: `HANDOFF.md` (where the work stands, how to build and test), `CONVERTER.md`, `AUDIT.md` (every difference
+  from Diablo found), `PLAYTHROUGH.md` (what has been seen in game), `PIPELINE.md` (what gets converted to what),
+  `SPELL_LIST.md` and `CHARACTER_SHEET.md`.
 - `out/`: local output on the player's machine (ignored).
 
 ## Building the mod (players)
 
-Nothing to build (owner, 2026-12-18: "I want this mod to run purely off code and diablo 1 and hellfire mpqs"). The
+Nothing to build (owner, 2026-12-18: "I want this mod to run purely off code and diablo 1 and hellfire mpqs").
+It runs on Windows (64-bit) with Iblis Engine 0.1.0 or newer: its native code is Windows DLLs, so it doesn't load on
+Iblis Engine's Linux build yet. A tester preview, engine and mod together, went to the owner on 2026-12-18; there is
+no public release yet (docs/HANDOFF.md, "Latest"). The
 pack for players holds the code and the tables, no art or sound. At the first start with it, Iblis Engine runs the
 Darkening's converter (`convert/`, docs/CONVERTER.md): it makes every picture, sound and video from your own
 `DIABDAT.MPQ`, Hellfire's `hellfire.mpq`, `hfmonk.mpq`, `hfmusic.mpq` and `hfvoice.mpq`, and Diablo II's `d2data.mpq`
@@ -330,8 +338,9 @@ one-layer COFs, sets picked by armour weight, weapon and shield, Diablo I's timi
 `animdata/darkening_classes.txt`. `--d2-pal` (Diablo II's `data/global/palette/act1/pal.dat`) gives them Diablo II's
 colours; without the art they are drawn as the Barbarian, Amazon, Sorceress and Assassin.
 With the pack's level art and `--d2-pal`, Diablo I's levels go on the engine's Diablo I tile layer
-(`tools/d1_levels.py`, engine framework steps D4 and D4b): Old Tristram and the Anvil of Fury, each reached by a red
-portal from the Rogue Encampment, in Diablo I's own colours (the Caves' lava cycling).
+(`tools/d1_levels.py`, engine framework steps D4 and D4b), in Diablo I's own colours: Old Tristram, reached by Diablo's
+red portal in a corner of the Rogue Encampment, and the 28 places below and beside it (Diablo's 16 levels, Hellfire's 8,
+the four quests' set levels).
 
 ## Making the tables (maintainers)
 

@@ -21,5 +21,5 @@ Iblis-Engine (github.com/CaptainLegbreak/Iblis-Engine), whose own CLAUDE.md appl
 - **One PR per step,** each with a "What was checked" section that states only what was actually checked. Sessions
   merge their own PRs once the checks pass (owner, 2026-12-05). Never force-push.
 - **Engine changes** go to Iblis-Engine as `engine/patches/NNNN-*.patch` (check the next free number on its
-  origin/main right before opening and before merging), with the replay check (all 14 cases identical) and a row in
+  origin/main right before opening and before merging), with the replay check (all 15 cases identical) and a row in
   its docs/DIFFERENCES.md.
