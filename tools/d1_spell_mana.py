@@ -33,7 +33,7 @@ from d1_monster_numbers import preprocess, DEV, DEFINES  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ENGINE_COLS = ["ManaWhole", "ManaCharLevel"]
-# rows that are another spell's under a name of their own (README: the book's Search, and Blood Boil as Rage)
+# rows that are another spell's under a name of their own (docs/DECISIONS.md: the book's Search, and Blood Boil as Rage)
 COPIES = {"Search Spell": "Search", "Blood Boil": "Rage"}
 
 

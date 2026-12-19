@@ -31,7 +31,7 @@ means no one has looked yet, not that it is wrong.
 | Unique monsters' levels | As Diablo, its quirk included: a unique without its own level takes its type's level + 5 after the difficulty's step and gets the step again, so the Skeleton King is level 44 in Nightmare |
 | Item bases (167) | Level, price, Strength and Dexterity, damage, armour and durability as Devilution's, by Diablo's item index (codes `d00` on) |
 | Affixes | Every prefix and suffix at Diablo's level, Diablo's two "Fine" and two "Crimson" kept apart (`affix_keys.txt`) |
-| Unique items | 71 of Diablo's 90 in the pack at Diablo's level (19 wait, section 3). Lightforge is level 15, a Darkening change (README: the cut items restored) |
+| Unique items | 71 of Diablo's 90 in the pack at Diablo's level (19 wait, section 3). Lightforge is level 15, a Darkening change (DECISIONS.md: the cut items restored) |
 | Experience | Diablo's table to level 50, exact |
 | Characters' life, mana, experience rule | Diablo's (the 2026-12-07 audit, 3.4) |
 | Drops | Diablo's `RndItem`, `SetupAllItems`, `GetItemPower`, `CheckUnique`, gold by level (native `darkening.drop`) |
@@ -323,7 +323,7 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
 
 ### 3.2 Objects
 
-- **Fountains** (2026-12-15): Diablo's four, as OperateFountains (README). Not seen in a game: none came up in the
+- **Fountains** (2026-12-15): Diablo's four, as OperateFountains (DECISIONS.md). Not seen in a game: none came up in the
   levels searched (Cathedral 1 to Caves 13 of one character, and four levels of two others), as fountains are theme
   rooms; a fountain is logged with -modlog where a level has one.
 - **Shrines:** 23 of Diablo's 26 are done; since 2026-12-11 Secluded (the level's whole map, drawn by darkening.dll's
@@ -481,7 +481,7 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
 
 ### 3.4 Characters and play
 
-- **Kept on purpose (README):**
+- **Kept on purpose (DECISIONS.md):**
   - Diablo II's run and stamina;
   - a shrine's permanent gain once per character, and elixirs capped per difficulty;
   - attribute caps not enforced (Diablo's caps kept as `d1Max`).
@@ -499,7 +499,7 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
   - item boxes and ground labels.
   The spell list is built (2026-12-13, docs/SPELL_LIST.md).
   The gold box, item boxes and labels, and the title and character screens, are skipped for now (owner, 2026-12-15,
-  README "The interface by place").
+  DECISIONS.md, "The interface by place").
 - **The automap** is kept between games in the character's own file since 2026-12-15, and Old Tristram has Diablo's
   town map (DevilutionX's); it has no scrolling or zoom.
 - **Seen and not fixed:**
@@ -510,16 +510,16 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
 
 ## 4. Decided (owner, 2026-12-10)
 
-1:1 behaviour before balance (README, "Diablo's systems for Diablo's classes"):
+1:1 behaviour before balance (DECISIONS.md, "Diablo's systems for Diablo's classes"):
 1. The spells (2.2): Diablo's mana and damage.
 2. Combat (2.3): Diablo's rules for the four Diablo classes in Diablo's places; Diablo II's classes keep their own.
 3. Movement: walk only in the dungeons, for every class (for now): done 2026-12-10 (Iblis-Engine 0315, the places'
    `walkOnly`); the client walks too since 2026-12-14 (0363). Eight directions in all of Diablo's places, for every
-   class: done 2026-12-14 (Iblis-Engine 0363, the places' `eightWays`; README). Walk only in Old Tristram too, and
+   class: done 2026-12-14 (Iblis-Engine 0363, the places' `eightWays`; DECISIONS.md). Walk only in Old Tristram too, and
    Diablo's walking speed everywhere (a square each 400 ms whatever the direction): done 2026-12-14 (Iblis-Engine 0366,
-   the places' `walkStep`; owner: "Characters move too fast in tristram"; README). Running allowed in Old Tristram
+   the places' `walkStep`; owner: "Characters move too fast in tristram"; DECISIONS.md). Running allowed in Old Tristram
    again on 2026-12-15 as Hellfire's town jog, drawn with the town walk (owner: "Let's allow running in tristram also";
-   Iblis-Engine 0371, Old Tristram's `runStep` 200; README).
+   Iblis-Engine 0371, Old Tristram's `runStep` 200; DECISIONS.md).
 4. Death (3.4): Diablo II's.
 5. The footsteps (2.5): Diablo's Walk1.wav.
 

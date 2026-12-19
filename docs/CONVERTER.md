@@ -15,7 +15,7 @@ Diablo and Hellfire archives the first time the game starts.
 
 ## Where it starts from (2026-12-18)
 
-The Python pipeline (README, "Building the mod (players)") run from the owner's GOG copy of Diablo and Hellfire
+The Python pipeline (BUILDING.md, "Building the mod (players)") run from the owner's GOG copy of Diablo and Hellfire
 (DIABDAT.MPQ md5 011bc6518e6166206231080a4440b373; hellfire.mpq, hfmonk.mpq, hfmusic.mpq, hfvoice.mpq) on a two-core
 Linux box, each step timed:
 
@@ -34,7 +34,7 @@ What the run showed:
 - Of the 3875 files that both this run's pack and the owner's art pack (work\out\pack, made by earlier sessions) hold,
   3846 are the same byte for byte, and the 29 that differ are tables the mod ships itself (and two item pictures,
   remade on 2026-12-18): the conversion is deterministic, and the Python output is a sound reference.
-- The players' steps in the README no longer make the whole pack: classic_inventory reads the maintainers' tables
+- The players' steps in BUILDING.md no longer make the whole pack: classic_inventory reads the maintainers' tables
   (out/tables/hellfire/arrays/InvRect.tsv), and engine_pack wants missile art (missiles\rglows1.dc6) no step converts.
   The owner's art pack also holds 240 files no players' step makes, most of which nothing names (left from earlier
   runs). The converter's target is therefore what the mod uses, listed file by file (below), not that folder.

@@ -1,7 +1,7 @@
 # Local output: converted assets, previews, inventories of the player's own files
 out/
 
-# Game archives and assets: never committed (README, "No game files")
+# Game archives and assets: never committed (docs/DECISIONS.md, "What is in this repository")
 *.mpq
 *.MPQ
 *.cel
