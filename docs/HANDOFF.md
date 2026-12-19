@@ -1,4 +1,4 @@
-# Handoff: Iblis: The Darkening (updated 2026-12-16)
+# Handoff: Iblis: The Darkening (updated 2026-12-18)
 
 For the next session, wherever it runs. Read `CLAUDE.md` (the rules), `README.md` (what the mod is, the 1.0
 rulings) and this file. Earlier handoffs are in this file's git history.
@@ -13,6 +13,64 @@ and merge of this repo and Iblis-Engine, every engine patch line against the bui
 pack against main's tools. Found: the cropped item pictures (restored the same day) and half of Iblis-Engine #605 (landed
 as #664). The raw sprites, reconverted from the owner's Diablo and Hellfire files, match the pack. Not covered: Iblis-64
 and Iblis-Codex, the PNG-made interface art, sounds and videos against their originals.
+
+## Latest: 2026-12-18
+
+**Where 1.0 stands.** Every system is built: the classes, spells, levels, quests, stores, shrines and the converter.
+It is not ready for a release yet (asked by the owner on 2026-12-18): no one has played it through without test
+shortcuts, and most quests have only been run with their states set by hand (docs/PLAYTHROUGH.md). A **tester
+preview** went to the owner on 2026-12-18 instead (below).
+
+**Built on 2026-12-18**, each checked under Wine with The Darkening alone (the PR says how):
+- **The player's converter** (docs/CONVERTER.md, #257 to #262; Iblis-Engine PR 673, the manifest's `"convert"`): the mod is code and
+  tables only. At the first start, `darkening_convert.dll` makes every picture, sound and video from the player's own
+  DIABDAT.MPQ, Hellfire's archives and Diablo II's d2data.mpq, into a cache under
+  `%LOCALAPPDATA%\IblisEngine\Converted`. Its output matches the Python pack byte for byte.
+- **The Hellfire switch**, D10 (#263, #264; Iblis-Engine 0435, 0437): README, "What is in this repository". Also
+  Hellfire 1.01's town-warp rule: with Hellfire on, each warp also opens at character level 10, 15 or 20.
+- **Shrines are Diablo's only** (#265; docs/AUDIT.md 3.2): no Diablo II overlay above them, Diablo II classes refused,
+  goat shrines and cauldrons work.
+- **Diablo's icons** for the skills of no class (scrolls, the invalid icon) on a Diablo class's skill picker (#266;
+  Iblis-Engine 0438, the class's `"sharedSkillIcons"` art).
+- **Scrolls:** Identify and Town Portal read with a right click (#266), and every Diablo scroll and Hellfire rune reads
+  from the inventory and the belt (#268; Iblis-Engine 0440, manifest `"readScrolls"`). A targeted scroll waits for a
+  left click to cast, and a right click cancels it; in town only skills.txt's InTown scrolls read.
+- **Town speeds:** Diablo's classes walk and run at Old Tristram's speed in Diablo II's towns too (#267;
+  Iblis-Engine 0439, class keys `"townWalkStep"` 400 and `"townRunStep"` 200).
+- **The way in:** drawn as Diablo's red portal, and Diablo's Town Portal opens Diablo's portals (#255; Iblis-Engine
+  0433). It stands in an empty corner of the Rogue Encampment, one spot per camp map (#256; Iblis-Engine 0434).
+- **Engine fixes for the owner's report of 2026-12-17:**
+  - Diablo's control panel no longer takes clicks on the character screen after a game, so OK and Delete Character
+    work (Iblis-Engine 0431, PR 669).
+  - At 640x480, the inventory, character sheet and spellbook fit above the control panel (Iblis-Engine 0432,
+    PR 670).
+  - The crash on leaving a game is fixed in Iblis-64's 0064 (Iblis-Engine PR 668). The owner's crash on repeated
+    joins was never reproduced here.
+  - The off-centre item pictures were a stale art pack (#254), and the converter now makes them.
+- A test switch no longer casts for a dead player (Iblis-Engine 0436).
+
+**The tester preview** (2026-12-18): `D:\Diablo II\_releases\IblisDarkening-Preview1.zip` (md5
+b078cce22e310aa79e9680e2610b7908). It holds IblisEngine64.exe, an IblisEngine.ini (`-sdl -hud -profile darkening`),
+`Profiles\darkening.txt`, `Mods\iblis-darkening.zip` (code and tables only) and README-Darkening.txt. It is not on
+GitHub: this session's tag pushes and release calls get HTTP 403. The owner was given the tag commands:
+`preview-1` here at b716fff, `darkening-preview-1` in Iblis-Engine at 08a3f65.
+
+**Iblis Engine 0.1.0** (2026-12-18, Iblis-Engine PRs 687 and 688, docs/RELEASES.md there): the engine alone, for
+Windows x64 and Linux x64, in `D:\Diablo II\_releases\`. It has every patch the Darkening needs (through 0440).
+For the Darkening this means:
+- The engine checks for Diablo II's ten required MPQs at start, and names any that are missing.
+- Zipped mods now unpack on Linux, but the Darkening still doesn't run there: its native code (`darkening_diablo.dll`,
+  `darkening_convert.dll`) is Windows DLLs only, so the engine stops with "its converter ... didn't load".
+- Not published yet: the owner runs the tag and `gh release` commands.
+
+**Open from 2026-12-18:**
+- Once, the first right click on a Scroll of Nova did nothing. The same steps worked every time after, and it was
+  never reproduced.
+- Waiting on the owner: whether to delete `work\out` and `work\src` in the PC's `IBLIS_DARKENING_D1` folder (not
+  deleted). The converter no longer needs them, but they are the reference it was checked against.
+- `D:\Diablo II\README.txt` still says the zips hold converted art; offered, not asked for.
+- #264 opened Hellfire's warps by character level, checked by the exits' state, the log and screenshots. Walking
+  through an opened warp was not checked.
 
 ## Where it stands
 
@@ -146,7 +204,7 @@ and Iblis-Codex, the PNG-made interface art, sounds and videos against their ori
   test Q0 and XM) he was drawn every frame. Which unit shared his cache entry was not found. `tools/monster_pack.py`
   and `tools/object_pack.py` now keep their tokens apart (monster tokens also run on past J, to Z, V, K, W, Y, U).
 - **D9, Diablo's screens:** talk and all the stores are built, as above. Skipped for now (owner, 2026-12-15): the gold
-  box, item boxes and ground labels. **D10 (the Hellfire switch)** is not built.
+  box, item boxes and ground labels. **D10 (the Hellfire switch)** is built (2026-12-18, above).
 
 **The quests:** every quest Diablo has, and Hellfire's that its default turns on, are built, with the four set levels, the stairs from
 15 to 16 and the Hive's and the Crypt's ways in (docs/AUDIT.md 3.1: each one, and where it differs). Not done yet: playing them
@@ -375,16 +433,10 @@ These are never in a repo.
   `C:\Users\Capta\Desktop\Diablo Mod\IBLIS_DARKENING_D1\`:
   - `extracted\`: diabdat, hellfire, hfmonk;
   - `work\out\`: the layer-1 tables in `tables\`, layer 2 in `d2\`, the art pack in `pack\`, the listfile.
-  - The Hellfire switch (owner, 2026-12-18; README, "What is in this repository"): the Mods screen's "Hellfire" button
-    (Iblis-Engine 0435) or `-modsetting iblis-darkening:hellfire=off`; `HellfireOn` in native/src/darkening_quests.cpp.
-    Checked: the three Hellfire townsfolk out of Old Tristram when off, in when on; with Hellfire progress (a test-only
-    hook, removed: the Farmer's Orchard and Grave Matters done, The Defiler active), on shows The Defiler in the log and
-    opens the Hive and the Crypt (Old Tristram's exits 4 and 5), off hides it and keeps them closed (-modlog).
-  - The player's converter (docs/CONVERTER.md, owner 2026-12-18): the mod is becoming code and tables only, its art
-    and sound made at the first start from the player's own archives by `convert/` (darkening_convert.dll). Its first
-    part, the sounds, music and videos, is done; the sprites, tiles, UI and the pack's own art follow, each checked
-    byte for byte against the Python pack. The owner's archives are the GOG copy under C:\Program Files (x86)\GOG
-    Galaxy\Games\Diablo (DIABDAT.MPQ md5 011bc6518e6166206231080a4440b373; Hellfire in its hellfire folder).
+  - The converter's input: the GOG copy under `C:\Program Files (x86)\GOG Galaxy\Games\Diablo` (DIABDAT.MPQ md5
+    011bc6518e6166206231080a4440b373; Hellfire's archives in its `hellfire` folder). Connected to sessions read-only.
+  - The art pack in `work\out\pack\darkening` is now only the reference the converter is checked against
+    (docs/CONVERTER.md, "Building and checking it"), and what `tools/convert_recipe.py` reads. Players never get it.
   - The art pack was stale until 2026-12-18 (found by a session after the owner saw items off-centre): its
     `art\data\inv\classic\` panels were the old expanded ones (gloves, boots, belt), and 201 of its item pictures
     in `data\global\items\darkening\inv` were cropped short of whole 28-pixel squares, which stops a full build.
@@ -400,9 +452,17 @@ These are never in a repo.
 - **The one engine** (owner, 2026-12-16: no launchers, no exe per mod): `D:\Diablo II\IblisEngine64.exe`, built from
   Iblis-Engine's main. Never install `IblisEngine64-<mod>.exe` or a `.bat`. Each mod is `Mods\<id>.zip` (or a folder),
   picked on the engine's Mods screen, which shows its manifest's name, author and description; the choice is kept as
-  `Profiles\<name>.txt` and `IblisEngine.ini`'s `-profile`. The owner's profile `iblis` loads `iblis-darkening`,
-  `iblis-scions` and `iblis-mounts` together, so an install is checked with all three. What an install replaces goes
-  to `_old\<date>-<why>\`. An exe there may be another session's: find what it was built from before replacing it.
+  `Profiles\<name>.txt` and `IblisEngine.ini`'s `-profile`. What an install replaces goes to `_old\<date>-<why>\`. An
+  exe there may be another session's: find what it was built from before replacing it.
+- **What is installed there** (looked at 2026-12-18, evening):
+  - `IblisEngine64.exe` is Iblis-Engine main 08a3f65 (md5 f1475f4b3a2407c73da0fcd9ed25f442). It predates 0.1.0, so
+    it lacks the missing-files check and the Linux zip fix, neither of which the Darkening needs on Windows.
+  - `Mods\iblis-darkening.zip` is code and tables only, built at b716fff (md5 d5e866dbb08752147f203d2e5ea74f0e).
+    Also in Mods: `iblis-resurrected.zip`, and the `iblis-scions` and `iblis-mounts` folders.
+  - `IblisEngine.ini` is `-sdl -hud -profile iblis`. The profile `iblis` now loads `iblis-darkening` alone, and so
+    does `darkening`.
+  - `_old\2026-12-18-before-*` holds what each of that day's installs replaced.
+  - `IblisCrash.txt` holds that day's runs, all ending in ExitProcess(0): no crash since the install.
 
 ## Building
 
@@ -411,7 +471,18 @@ These are never in a repo.
   `python3 tools/x64_apply.py && ninja -C build`. `x64_apply.py` re-applies the whole tree and wipes edits in
   `x64/tree`, so keep tree edits in a script.
 - **The native code:** `native/README.md`, "Building" (cmake against Iblis-Engine's `engine/include`).
-- **The pack, installed into a game folder:**
+- **The pack for players** (what the PC has; code and tables, no art):
+
+      python3 tools/engine_pack.py --out <out> --art <work/out/pack/darkening> --d2-pal <act1 pal.dat> \
+          --native native/build --d2-data <Diablo II folder> --convert convert/build
+      python3 tools/zip_pack.py <out> <Mods>/iblis-darkening.zip
+
+  `--art` is still given: the pack's tables are checked against it, and the recipe leaves out every file the converter
+  makes (docs/CONVERTER.md). `native/build` must hold both `darkening_diablo.dll` and `darkening_convert.dll`. Replace
+  a PC install by moving the old zip to `_old\<date>-<why>\` first.
+- **The full pack, art included** (`tools/install_pack.sh`, below), is the reference build: the converter is checked
+  against it, and it is quicker for testing art changes. Never give it to players.
+- **The full pack, installed into a game folder:**
   `ZIP=1 ART=<work/out/pack/darkening> D2PAL=<act1 pal.dat> GAME=<Diablo II folder> tools/install_pack.sh`: the whole
   pack as one `Mods/iblis-darkening.zip`, the owner's install since 2026-12-15 (needs Iblis-Engine with the zip mod's
   native folder unpacked whole, for `darkening_diablo.dll`). Without `ZIP=1` it installs the folder; add `FULL=1`
@@ -451,5 +522,7 @@ These are never in a repo.
   - `BlizzardError/<time>/Crash.txt` has the assert's line number.
   - Two traps found so far: sprite frames over 256 pixels stop the game (`tools/missile_pack.py` fits them), and a
     unit's position is 16-bit, so places must stay below subtile X 65536 (`tools/d1_levels.py` lays them out in rows).
-- **The replay check** (Iblis-Engine `docs/X64_REPLAY.md`) after every engine change: all 14 cases identical against
+- **The replay check** (Iblis-Engine `docs/X64_REPLAY.md`) after every engine change: all 15 cases identical against
   stock 1.14d.
+- **Sounds under Wine:** with no audio device, Diablo II loads no sounds at all, so a sound row's use can't be logged.
+  A null ALSA device (`pcm.!default { type null }` in `/root/.asoundrc`) gives it one.
