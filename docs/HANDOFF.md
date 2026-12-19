@@ -1,7 +1,7 @@
 # Handoff: Iblis: The Darkening (updated 2026-12-18)
 
-For the next session, wherever it runs. Read `CLAUDE.md` (the rules), `README.md` (what the mod is, the 1.0
-rulings) and this file. Earlier handoffs are in this file's git history.
+For the next session, wherever it runs. Read `CLAUDE.md` (the rules), `README.md` (what the mod is), `docs/DECISIONS.md`
+(the owner's rulings) and this file. Earlier handoffs are in this file's git history.
 
 
 **Playtests load only The Darkening** (owner, 2026-12-17: "non darkening mods should not be getting used in your
@@ -26,7 +26,7 @@ preview** went to the owner on 2026-12-18 instead (below).
   tables only. At the first start, `darkening_convert.dll` makes every picture, sound and video from the player's own
   DIABDAT.MPQ, Hellfire's archives and Diablo II's d2data.mpq, into a cache under
   `%LOCALAPPDATA%\IblisEngine\Converted`. Its output matches the Python pack byte for byte.
-- **The Hellfire switch**, D10 (#263, #264; Iblis-Engine 0435, 0437): README, "What is in this repository". Also
+- **The Hellfire switch**, D10 (#263, #264; Iblis-Engine 0435, 0437): docs/DECISIONS.md, "What is in this repository". Also
   Hellfire 1.01's town-warp rule: with Hellfire on, each warp also opens at character level 10, 15 or 20.
 - **Shrines are Diablo's only** (#265; docs/AUDIT.md 3.2): no Diablo II overlay above them, Diablo II classes refused,
   goat shrines and cauldrons work.
@@ -74,10 +74,10 @@ For the Darkening this means:
 
 ## Where it stands
 
-**Version 1.0** is Diablo I and Hellfire as they were, played in Diablo II (README, "The base build", owner
+**Version 1.0** is Diablo I and Hellfire as they were, played in Diablo II (docs/DECISIONS.md, "The base build", owner
 2026-12-06). It runs on Iblis Engine (github.com/CaptainLegbreak/Iblis-Engine) as the mod `iblis-darkening`.
 
-**Working, each checked in game under Wine** (the README describes each, and the PRs say how they were checked):
+**Working, each checked in game under Wine** (docs/DECISIONS.md describes each, and the PRs say how they were checked):
 - **Classes:** the four (Warrior, Rogue, Sorcerer, Monk), drawn from Diablo's own figures. The create screen's
   "Classes" list picks them (Iblis-Engine 0071).
 - **Spells:** learned from books the Diablo way, with Diablo's Magic requirement shown and enforced. Runes and spell
@@ -241,7 +241,7 @@ Iblis-Engine 0337 to 0349, are all on main in both repositories.
   brightness in every place, as Diablo draws them (Iblis-Engine 0352, `"unlitMissiles"`): in Cathedral 1 the
   explosions show bright where Diablo II's light dimmed them.
 - The black beside Diablo's panels (with the inventory or character sheet open, the rest of that half of the view):
-  Diablo II's rules, the owner on 2026-12-14 (README, "The interface by place"); no change.
+  Diablo II's rules, the owner on 2026-12-14 (docs/DECISIONS.md, "The interface by place"); no change.
 - Walls (2026-12-13, the owner: "the walls in the dungeon are all see through and look wrong", with a Diablo
   screenshot of the Butcher's room): the far walls were drawn but black, Diablo II's light stopping at walls; now lit
   by distance as Diablo lights (Iblis-Engine 0353, `"lightThroughWalls"`). The see-through walls follow Diablo's rule

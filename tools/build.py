@@ -4,7 +4,7 @@
     python tools/build.py --d2 "<Diablo II>/patch_d2.mpq"
 
 Everything the mod is (its tables, text and settings) is in mod/. The player supplies only art and sound: run the
-converters first, each on his own files (see README: convert_sprites, convert_levels, convert_ui, extract_media,
+converters first, each on his own files (see docs/BUILDING.md: convert_sprites, convert_levels, convert_ui, extract_media,
 classic_inventory), which fill out/d2/. This tool then:
 
 1. copies mod/excel, mod/darkening and mod/manifest.json into the pack (out/pack/darkening/);

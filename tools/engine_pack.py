@@ -20,7 +20,7 @@ With --art, the converted art and sound already built into a pack by tools/build
 (the player's own files; never committed). With --art, --d2-pal and --d2-data (the player's Diablo II folder) too,
 Diablo I's monsters go in: their whole-sprite art, monstats, monstats2 and monai rows (tools/monster_pack.py).
 
---layer base (the default) builds version 1.0, Diablo I and Hellfire as they were (README, "The base build"):
+--layer base (the default) builds version 1.0, Diablo I and Hellfire as they were (docs/DECISIONS.md, "The base build"):
 without the skills the Darkening designed, the spells Diablo never let a player learn, the Uber bosses and the cut
 quests; --layer full builds everything, for version 2.0.
 """
@@ -66,7 +66,7 @@ BASE = {"Warrior": ("barbarian", "BA"), "Rogue": ("amazon", "AM"), "Sorcerer": (
         "Monk": ("assassin", "AI")}
 
 
-# version 1.0, the base build (README, "The base build", owner 2026-12-06): what it leaves out of the full pack.
+# version 1.0, the base build (docs/DECISIONS.md, "The base build", owner 2026-12-06): what it leaves out of the full pack.
 # Skills: every skill the Darkening designed (skills.darkening.txt kind new, inspired, monster, restored) and the
 # spells Diablo I and Hellfire never let a player learn; monsters: the Uber bosses; tables: the cut quests
 BASE_NEVER_LEARNED = {"Rage", "Etherealize", "Doom Serpents", "Blood Boil", "Blood Ritual", "Invisibility"}
@@ -886,7 +886,7 @@ def main():
                     "monstats2.txt rows are the template for Diablo I's monsters (tools/monster_pack.py)")
     ap.add_argument("--layer", choices=("base", "full"), default="base",
                     help="base (the default): version 1.0, Diablo I and Hellfire as they were, nothing the Darkening "
-                    "designed on top (README, 'The base build'); full: everything, for version 2.0")
+                    "designed on top (docs/DECISIONS.md, 'The base build'); full: everything, for version 2.0")
     ap.add_argument("--d2-keys", help="JSON {table: [key column, [Diablo II keys]]} to check new keys against")
     a = ap.parse_args()
     old = json.load(open(os.path.join(a.mod, "manifest.json"), encoding="utf-8"))
@@ -1092,7 +1092,7 @@ def main():
             c["skillPicker"] = "diablo"
             c["art"]["skillPickerFrames"] = "Darkening\\SpellPickerFrames"   # its hover frames
             # Diablo's HUD (control panel, character sheet, inventory) wherever the class is, Diablo II's acts too; the
-            # Diablo II classes keep Diablo II's everywhere (owner, 2026-12-15; README, "The interface by place";
+            # Diablo II classes keep Diablo II's everywhere (owner, 2026-12-15; docs/DECISIONS.md, "The interface by place";
             # Iblis-Engine 0374). The quest log, quest box and stores still come with the place ("ui" on each place)
             c["ui"] = "diablo"
             c["art"].update({"spellBook": "Darkening\\SpellBook", "spellBookTabs": "Darkening\\SpellBookTabs",
@@ -1370,7 +1370,7 @@ def main():
         "identifiedTypes": ["dbok"],
     }
     if places:
-        # the interface by place (owner, 2026-12-07; README): in Old Tristram and its dungeons every class sees
+        # the interface by place (owner, 2026-12-07; docs/DECISIONS.md): in Old Tristram and its dungeons every class sees
         # Diablo's screens where Diablo has one (Iblis-Engine 0075: so far the character sheet)
         for p in places:
             p["ui"] = "diablo"

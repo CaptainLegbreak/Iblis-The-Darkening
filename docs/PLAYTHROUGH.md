@@ -81,4 +81,4 @@ test shortcuts. "Not checked" below is about this table: some parts were seen in
 ## Checked elsewhere
 
 The classes' own skills, the spellbooks, runes and scrolls, the spellbook panel and the character sheet are checked in
-their own pull requests (README, "The base build").
+their own pull requests (DECISIONS.md, "The base build").

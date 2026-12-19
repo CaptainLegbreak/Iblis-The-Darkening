@@ -7,11 +7,11 @@ Iblis-Engine (github.com/CaptainLegbreak/Iblis-Engine), whose own CLAUDE.md appl
   made from them go into this repo, a commit message, a PR or anything public. Previews go only to the owner. The
   tables and text the mod itself defines may be committed (owner, 2026-12-03).
 - **Scope:** version 1.0 is Diablo I and Hellfire as they were, played in Diablo II, with nothing new on top
-  (README, "The base build"). Version 2.0's content waits. The owner wants Diablo's own menus and screens for the four
+  (docs/DECISIONS.md, "The base build"). Version 2.0's content waits. The owner wants Diablo's own menus and screens for the four
   Diablo classes.
 - **Faithful to Diablo:** check behaviour against devilution (Devilution / DevilutionX), and say where it differs.
   `native/` is Devilution's code under its own licence (native/LICENSE.md, CHANGES.md).
-- **Record decisions** in README.md or the doc they belong to, with the date and who made them.
+- **Record decisions** in docs/DECISIONS.md or the doc they belong to, with the date and who made them.
 - **On the owner's PC:** never delete anything (move stale files into an `_old` folder beside them), and never edit
   a `.cmd` or `.bat` that may be running.
 - **Every screenshot is checked for anomalies** (black squares, stray pieces, wrong colours, cut-off text) before it

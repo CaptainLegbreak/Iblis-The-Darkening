@@ -4,7 +4,7 @@
     python tools/convert_recipe.py --pack <a built pack> --listfile LISTFILE DIABDAT.MPQ [hellfire.mpq ...]
         [--out mod/convert]
 
-Run by a maintainer on his own copy, after the Python pipeline built the pack (README; tools/engine_pack.py). For each
+Run by a maintainer on his own copy, after the Python pipeline built the pack (docs/BUILDING.md; tools/engine_pack.py). For each
 of the pack's files the converter makes, it finds the file in Diablo's or Hellfire's archives and the operation that
 turns it into the pack's file, does that operation here and checks the result is the pack's file byte for byte. It
 writes two files the mod ships (paths, operations and numbers only, no art or sound):
