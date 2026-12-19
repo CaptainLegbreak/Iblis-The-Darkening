@@ -20,8 +20,9 @@
  *   InitTownTriggers does on each visit to town.
  * - the town looks it, as T_Pass3 draws it: a warp's entrance open once its bit is set, else closed (TownLook).
  * Differences from Diablo: in a game with several players, one player's warps open for all (the engine's exits are the
- * game's); Diablo's multiplayer opens all three for everyone. Hellfire's character-level rule (10, 15, 20) isn't
- * followed yet (the Hellfire switch it waited for, D10, is HellfireOn below, 2026-12-18).
+ * game's); Diablo's multiplayer opens all three for everyone. With Hellfire on (HellfireOn), each also opens once the
+ * character is level 10, 15 or 20, as Hellfire 1.01's single-player InitTownTriggers does (pTownWarps & 1 ||
+ * _pLevel >= 10, & 2 || 15, & 4 || 20; owner's request 2026-12-18); the bits themselves are only ever set by the levels.
  * The bits are kept with the character, in the mod's state block of difficulty 0 (Diablo's pTownWarps is the
  * character's, whatever the game). */
 #include "IblisModApi.h"
@@ -2932,14 +2933,22 @@ void TownWarps(const IblisQuestEvent *pEvent)
 		snprintf(szLine, sizeof(szLine), "quests: %s's town warps now %u", pEvent->szPlayerName, tState.nTownWarps);
 		gpEngine->Log(szLine);
 	}
+	/* Hellfire's character-level rule: open at level 10, 15 and 20 as well, for this game only (the bits stay the levels') */
+	QuestState tOpen = tState;
+	const bool bHellfire = HellfireOn();   /* off: the Hive and the Crypt closed in this game, their progress kept */
+	if (bHellfire && pEvent->nSize >= (int)(offsetof(IblisQuestEvent, nPlayerLevel) + sizeof(int))) {
+		static const int kWarpLevels[3] = { 10, 15, 20 };
+		for (int i = 0; i < 3; i++)
+			if (pEvent->nPlayerLevel >= kWarpLevels[i])
+				tOpen.nTownWarps |= 1u << i;
+	}
 	for (int i = 0; i < 3; i++) {
-		if (!(tState.nTownWarps & (1u << i)) || aLevels[i] <= 0)
+		if (!(tOpen.nTownWarps & (1u << i)) || aLevels[i] <= 0)
 			continue;
 		gpEngine->ExitSet(nTown, kWarps[i].nTownExit, aLevels[i]);
 		gpEngine->ExitSet(aLevels[i], 2, nTown);
 	}
 	QuestState tQuests;
-	const bool bHellfire = HellfireOn();   /* off: the Hive and the Crypt closed in this game, their progress kept */
 	const bool bHive = ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tQuests) && HiveOpen(tQuests) && bHellfire;
 	const int nHive = gpEngine->LevelIdByName("Darkening - Hive 1");
 	if (bHive && nHive > 0) {   /* the town's exit 4 and the Hive's way up to town (exit 2) */
@@ -2953,7 +2962,7 @@ void TownWarps(const IblisQuestEvent *pEvent)
 		gpEngine->ExitSet(nTown, 5, nCrypt);
 		gpEngine->ExitSet(nCrypt, 2, nTown);
 	}
-	TownLook(tState, bHive, bCrypt);
+	TownLook(tOpen, bHive, bCrypt);
 	BetrayerPortal(pEvent);
 }
 
