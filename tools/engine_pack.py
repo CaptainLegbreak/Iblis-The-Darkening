@@ -106,6 +106,15 @@ def book_suffixes(a, excel, strings, report, packed, d2_itemtypes):
           [[row.get(c, "") for c in cols], [rune.get(c, "") for c in cols]])
     # the books' own rows: the type, and the base name ("Book", the suffix names the spell)
     mh, mrows = read(os.path.join(a.out, "patches", "base", "misc.patch.txt"))
+    # Diablo's scrolls of Identify and Town Portal read with a right click, as Diablo's UseInvItem reads them (the
+    # identify cursor; the portal): Diablo II's own item spells for its scrolls (misc pSpell 1 and 2, as isc and tsc)
+    # (owner, 2026-12-18: "scrolls dont work")
+    if "pSpell" not in mh:
+        mh = mh + ["pSpell"]
+        mrows = [r + [""] * (len(mh) - len(r)) for r in mrows]
+    for r in mrows:
+        if r[mh.index("type")] == "scro" and r[mh.index("name")] in ("Scroll of Identify", "Scroll of Town Portal"):
+            r[mh.index("pSpell")] = "1" if r[mh.index("name")] == "Scroll of Identify" else "2"
     runes = []
     for r in mrows:
         if r[0] in BOOKS:
@@ -164,12 +173,29 @@ def book_suffixes(a, excel, strings, report, packed, d2_itemtypes):
 # that turns their yellow, beige and orange into blue for a spell, beige for a scroll, orange for a staff's charges; a
 # class skill is drawn as it is. Diablo's palette numbers (engine/palette.h)
 PAL8_YELLOW, PAL16_BEIGE, PAL16_BLUE, PAL16_YELLOW, PAL16_ORANGE = 144, 160, 176, 192, 208
+PAL16_GRAY = 240
 SKILL_ICONS = "Spells\\DkSkillicon"   # the four classes' skill icon file, under data\\global\\ui\\
+# the skills of no class as the four see them (Iblis-Engine 0438, art "sharedSkillIcons"): the shared file with Diablo II's
+# frames for Attack and the scrolls and books of Identify and Town Portal made Diablo's (owner, 2026-12-18: "d1
+# characters still use d2 skill icons")
+SHARED_SKILL_ICONS = "Spells\\DkSharedSkillicon"
+# Diablo II's IconCel (normal and pressed) -> Diablo's spelicon.cel icon (0-based) and how Diablo draws it: Attack is
+# Diablo's "no spell" (DrawSpell: icon 27, RSPLTYPE_INVALID's greys); the scrolls and books as Diablo's scrolls of
+# Identify and Town Portal (SpellITbl[SPL_IDENTIFY], [SPL_TOWN], RSPLTYPE_SCROLL)
+SHARED_ICON_FRAMES = {2: (26, "invalid"), 14: (4, "scroll"), 18: (6, "scroll")}
 
 
 def spell_trans(kind):
     t = list(range(256))
     t[255] = 0
+    if kind == "invalid":   # Devilution control.cpp SetSpellTrans RSPLTYPE_INVALID: greys, each run's last black
+        t[PAL8_YELLOW], t[PAL8_YELLOW + 1], t[PAL8_YELLOW + 2] = PAL16_GRAY + 1, PAL16_GRAY + 3, PAL16_GRAY + 5
+        for k in range(15):
+            for src in (PAL16_BEIGE, PAL16_YELLOW, PAL16_ORANGE):
+                t[src + k] = PAL16_GRAY + k
+        for src in (PAL16_BEIGE, PAL16_YELLOW, PAL16_ORANGE):
+            t[src + 15] = 0
+        return t
     to = {"spell": PAL16_BLUE, "scroll": PAL16_BEIGE, "charges": PAL16_ORANGE}.get(kind)
     if to is None:
         return t
@@ -394,6 +420,15 @@ def spell_icons(a, excel, art_root, mtable, skh, skr, sdh, sdr, report):
     for name in ("Skillicon.dc6", SKILL_ICONS.split("\\")[-1] + ".dc6"):
         with open(os.path.join(out, name), "wb") as fh:
             fh.write(data)
+    shared = list(frames)
+    for d2_frame, (icon, kind) in SHARED_ICON_FRAMES.items():
+        w, h, rows = d1[icon][0], d1[icon][1], d1[icon][2]
+        t = spell_trans(kind)
+        f = (48, 48, [[None if rows[y * h // 48][x * w // 48] is None else mtable[t[rows[y * h // 48][x * w // 48]]]
+                       for x in range(48)] for y in range(48)])
+        shared[d2_frame] = shared[d2_frame + 1] = f
+    with open(os.path.join(out, SHARED_SKILL_ICONS.split("\\")[-1] + ".dc6"), "wb") as fh:
+        fh.write(dc6.write([shared], offset=lambda w, h: (0, 0)))
     report.append("icons\t%d skills drawn with Diablo's spell icons in its colours (Spells\\Skillicon.dc6: %d of Diablo "
                   "II's frames, then %d)" % (n, base, len(frames) - base))
 
@@ -1026,6 +1061,7 @@ def main():
             c["art"] = {"token": tokens[d["name"]]}
         if a.layer == "base":
             c.setdefault("art", {})["skillIcons"] = SKILL_ICONS
+            c["art"]["sharedSkillIcons"] = SHARED_SKILL_ICONS   # Iblis-Engine 0438
             c["skillPanel"] = "spellbook"   # Iblis-Engine: the skill panel shows the spells the player has
             c["ownSkill"] = "darkening:" + OWN_SKILL[d["name"]]   # Iblis-Engine 0067: first in the book, for this class
             # Diablo's spell list for the right hand (docs/SPELL_LIST.md; Iblis-Engine 0349): the class's skill, then its

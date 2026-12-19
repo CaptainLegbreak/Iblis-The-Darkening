@@ -55,12 +55,12 @@ enter Diablo I's world in 1.0 (they just can't read spellbooks). For 1.0:
   below it isn't laid and stays in the inventory. The four get no skill points (the engine's `"skillPoints": false`).
   Hellfire's runes are scrolls of their rune spell: carrying them puts the spell in the skill list with their count,
   and each rune laid uses one up (Rune of Fire, Rune of Lightning, the Greater Runes of Fire and Lightning, which lay
-  Immolation and Nova, and Rune of Stone). Diablo's scrolls of Identify and Town Portal work as Diablo II's; its 16 spell
+  Immolation and Nova, and Rune of Stone). Diablo's scrolls of Identify and Town Portal work as Diablo II's, from the skill list or read with a right click in the inventory as Diablo reads them (owner, 2026-12-18: "scrolls dont work": until then the right click did nothing; misc pSpell 1 and 2, as Diablo II's isc and tsc); its 16 spell
   scrolls (Healing, Fireball, Teleport and the rest) are scrolls of a "Scroll of" skill copied from their spell: carrying
   them gives the skill with their count, each cast uses one up. The scrolls of Resurrect, Infravision and Golem (and
   Diablo's unused "Scroll of None") don't drop in 1.0: their spells aren't in it. The skills
   and scrolls show Diablo's spell icons in the colours Diablo draws them in (spells blue, scrolls and runes red, the
-  classes' own skills as they are); The skill panel (T) is Diablo's spellbook, its own art: four pages of seven,
+  classes' own skills as they are), and since 2026-12-18 (the owner: "d1 characters still use d2 skill icons") the skills of no class too: the scrolls of Identify and Town Portal with Diablo's icons in its scroll colours, and the right-hand button with no spell (Diablo II's Attack) Diablo's empty spell icon in its greys (Iblis-Engine 0438's class art `sharedSkillIcons`, `Spells\\DkSharedSkillicon` made by the converter; Diablo II's classes keep Diablo II's icons). The skill panel (T) is Diablo's spellbook, its own art: four pages of seven,
   each known spell on its page and row as in Diablo's book with its icon, name, level and mana, the class's own skill
   first ("Skill", costing nothing); a click on a spell readies it in the right hand. The character panel (C) is
   Diablo's character sheet the same way (Iblis-Engine's `"characterPanel": "diablo"`; docs/CHARACTER_SHEET.md),

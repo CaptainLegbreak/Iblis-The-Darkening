@@ -154,10 +154,10 @@ bool MakeMapped(const Task& t, const std::vector<Mpq*>& aArchives, std::vector<u
     }
     if (t.sOp == "dc6scale")
     {
-        // tools/convert_derived.py's KINDS: R as they are, N the table, K C O S engine_pack.spell_trans then the table
-        static const char* kKinds = "NSKCO";
-        unsigned char aKinds[5][256];
-        for (int k = 0; k < 5; ++k)
+        // tools/convert_derived.py's KINDS: R as they are, N the table, K C O S G engine_pack.spell_trans then the table
+        static const char* kKinds = "NSKCOG";
+        unsigned char aKinds[6][256];
+        for (int k = 0; k < 6; ++k)
         {
             int aTrans[256];
             for (int v = 0; v < 256; ++v)
@@ -166,6 +166,17 @@ bool MakeMapped(const Task& t, const std::vector<Mpq*>& aArchives, std::vector<u
             {
                 aTrans[255] = 0;
                 const int nTo = kKinds[k] == 'K' ? 176 : kKinds[k] == 'C' ? 160 : kKinds[k] == 'O' ? 208 : -1;
+                if (kKinds[k] == 'G')   // Diablo's "no spell" (SetSpellTrans RSPLTYPE_INVALID): greys, each run's last black
+                {
+                    aTrans[144] = 241;
+                    aTrans[145] = 243;
+                    aTrans[146] = 245;
+                    for (int n = 0; n < 15; ++n)
+                        for (int nFrom : {160, 192, 208})
+                            aTrans[nFrom + n] = 240 + n;
+                    for (int nFrom : {160, 192, 208})
+                        aTrans[nFrom + 15] = 0;
+                }
                 if (nTo >= 0)
                 {
                     aTrans[144] = nTo + 1;

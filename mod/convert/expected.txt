@@ -6815,5 +6815,6 @@ data\global\ui\Darkening\SpellBookTabs.dc6	9354	cf1cfc01
 data\global\ui\Darkening\SpellPickerFrames.dc6	3468	38281988
 data\global\ui\Darkening\StoreBox.dc6	5277	e57b40fb
 data\global\ui\Darkening\StoreSlider.dc6	2028	9a8ba2c2
+data\global\ui\Spells\DkSharedSkillicon.dc6	336606	9a2ecd28
 data\global\ui\Spells\DkSkillicon.dc6	336606	756bd9ba
 data\global\ui\Spells\Skillicon.dc6	336606	756bd9ba
