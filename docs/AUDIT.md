@@ -31,7 +31,7 @@ means no one has looked yet, not that it is wrong.
 | Unique monsters' levels | As Diablo, its quirk included: a unique without its own level takes its type's level + 5 after the difficulty's step and gets the step again, so the Skeleton King is level 44 in Nightmare |
 | Item bases (167) | Level, price, Strength and Dexterity, damage, armour and durability as Devilution's, by Diablo's item index (codes `d00` on) |
 | Affixes | Every prefix and suffix at Diablo's level, Diablo's two "Fine" and two "Crimson" kept apart (`affix_keys.txt`) |
-| Unique items | 71 of Diablo's 90 in the pack at Diablo's level (19 wait, section 3). Lightforge is level 15, a Darkening change (DECISIONS.md: the cut items restored) |
+| Unique items | On 2026-12-10, 71 of Diablo's 90 in the pack at Diablo's level; all 111 of Diablo's and Hellfire's since 2026-12-15 (3.3). Lightforge is level 15, a Darkening change (DECISIONS.md: the cut items restored) |
 | Experience | Diablo's table to level 50, exact |
 | Characters' life, mana, experience rule | Diablo's (the 2026-12-07 audit, 3.4) |
 | Drops | Diablo's `RndItem`, `SetupAllItems`, `GetItemPower`, `CheckUnique`, gold by level (native `darkening.drop`) |
@@ -40,7 +40,7 @@ means no one has looked yet, not that it is wrong.
 
 ## 2. Discrepancies found in this audit
 
-### 2.1 Fifteen unique monsters miss their own to-hit or armour
+### 2.1 Fifteen unique monsters miss their own to-hit or armour (fixed 2026-12-10)
 
 Diablo's `PlaceUniqueMonst` gives a unique its own to-hit (`mUnqAttr & 4`) or armour (`& 8`), `mUnqVar1`, in every
 difficulty. `tools/d1_monster_numbers.py` doesn't read `mUnqAttr`, so these keep their type's:
