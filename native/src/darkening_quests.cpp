@@ -110,6 +110,9 @@ extern "C" void DarkeningDropFor(unsigned int nPlayerId);   /* darkening_native.
 extern "C" int DarkeningSetPiece(int nLevelId, unsigned int nGameSeed, int nDifficulty, int *pnX, int *pnY);   /* darkening_native.cpp */   /* Diablo's _item_indexes (enums.h) */
 extern "C" void StoresSetupTown(const IblisQuestEvent *pEvent, int nDeepest);   /* darkening_stores.cpp */
 extern "C" bool StoresBoyHasItem(const IblisQuestEvent *pEvent);   // darkening_stores.cpp
+extern "C" bool StoresTradeOn();
+extern "C" bool StoresTrade(const IblisQuestEvent *pEvent, int nTowner, unsigned int nNpcId);
+extern "C" void StoresSold(const IblisQuestEvent *pEvent);   // darkening_stores.cpp
 extern "C" bool StoresMenu(const IblisQuestEvent *pEvent, int nTownMenu, int nMenu, int nRow, void (*pfnBack)(int nSelected));
 
 /* the warps: the dungeon level's levels.txt Name (its exit 2 leads up to town) and the town's exit */
@@ -568,6 +571,7 @@ int QuestTalkText(const char *szType, const char *szQuest)
 struct Talk {
 	unsigned int nPlayerId;
 	int nStore;            /* in kStores, -1 none */
+	unsigned int nNpcId;   /* the townsperson he talks to */
 	int aQuestRow[24];     /* the gossip menu's quest rows: the quest's text, -1 none */
 	int nGossipRow;
 	unsigned int aSeed[16];   /* each townsperson's _tSeed for this visit to town */
@@ -616,14 +620,48 @@ bool BoyEmpty(int nStore)
 {
 	return kStores[nStore].nMenu == MENU_BOY && gpStoreEvent && !StoresBoyHasItem(gpStoreEvent);
 }
+/* the people who trade in Diablo II's window (docs/CLASS_TREES.md): one row, "Trade", in place of "Buy ...", "Sell items" and
+ * "Repair items", and Wirt's "Gamble" in place of his one item; the talk and the rest are Diablo's */
+const int kTradeRow = 14;
+const char *TradeKey(int nStore)
+{
+	if (!StoresTradeOn())
+		return NULL;
+	switch (kStores[nStore].nMenu) {
+	case MENU_SMITH: return "darkening:ui:trade.repair";
+	case MENU_WITCH: case MENU_HEALER: return "darkening:ui:trade.trade";
+	case MENU_BOY: return "darkening:ui:trade.gamble";
+	}
+	return NULL;
+}
 int TalkRow(int nStore)
 {
+	if (TradeKey(nStore))
+		return 12;
 	return BoyEmpty(nStore) ? 12 : kStores[nStore].nTalkRow;
 }
 
 void ShowStore(int nStore, int nSelected)
 {
 	const Store &st = kStores[nStore];
+	if (const char *szTrade = TradeKey(nStore)) {
+		for (const MenuRow &r : st.aRows)
+			if (r.szKey ? r.nRow < 10 && (r.nFlags & GOLD) == GOLD : r.nRow != 0)   /* the title and the line under it */
+				gpEngine->QuestMenuLine(r.nRow, r.szKey, 0, r.szKey ? r.nFlags : IBLIS_MENU_LINE, -1);
+		gpEngine->QuestMenuLine(12, st.szTalkKey, 0, C | BLUE | S, -1);
+		gpEngine->QuestMenuLine(kTradeRow, szTrade, 0, C | S, -1);
+		if (st.nMenu == MENU_WITCH)
+			gpEngine->QuestMenuLine(18, "darkening:ui:stores.S_StartWitch.5", 0, C | S, -1);   /* "Recharge staves" */
+		int nLast = 0;
+		for (const MenuRow &r : st.aRows)
+			if (r.szKey && r.nRow > nLast)
+				nLast = r.nRow;
+		for (const MenuRow &r : st.aRows)
+			if (r.szKey && r.nRow == nLast)
+				gpEngine->QuestMenuLine(r.nRow, r.szKey, 0, r.nFlags, -1);   /* the goodbye */
+		gpEngine->QuestMenuShow(st.nMenu, 0, nSelected);
+		return;
+	}
 	if (BoyEmpty(nStore)) {
 		gpEngine->QuestMenuLine(2, "darkening:ui:stores.S_StartBoy.0", 0, C | GOLD, -1);
 		gpEngine->QuestMenuLine(5, 0, 0, IBLIS_MENU_LINE, -1);
@@ -2174,6 +2212,7 @@ bool StoreTalk(const IblisQuestEvent *pEvent)
 			return true;
 		Talk &t = TalkOf(pEvent->nPlayerId);
 		t.nStore = i;
+		t.nNpcId = pEvent->nUnitId;
 		t.nCowClicks = 0;   /* TownerTalk: sgdwCowClicks, sgnCowMsg */
 		t.nCowMsg = 0;
 		TextMessage(kStores[i].nGreet);   /* TownerTalk */
@@ -2209,6 +2248,13 @@ void StoreMenu(const IblisQuestEvent *pEvent)
 			if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
 				memset(&tState, 0, sizeof(tState));
 			ShowTalk(t, tState);
+			return;
+		}
+		if (TradeKey(t.nStore) && nRow == kTradeRow) {
+			gpEngine->QuestMenuClose();
+			const int nTowner = st.nMenu;
+			t.nStore = -1;
+			StoresTrade(pEvent, nTowner, t.nNpcId);
 			return;
 		}
 		gnBackStore = t.nStore;
@@ -2488,6 +2534,10 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 	}
 	if (pEvent->nEvent == IBLIS_QUEST_TALK && pEvent->nPlayerId && IsMonster(pEvent->szMonster, "darkening:town_farmer")) {
 		FarmerTalk(pEvent);
+		return;
+	}
+	if (pEvent->nEvent == IBLIS_QUEST_TRADE && pEvent->nPlayerId) {
+		StoresSold(pEvent);
 		return;
 	}
 	if (pEvent->nEvent == IBLIS_QUEST_TALK && pEvent->nPlayerId && StoreTalk(pEvent))

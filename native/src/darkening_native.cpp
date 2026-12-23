@@ -2310,6 +2310,7 @@ static int DropFor(IblisMonsterDrop *pDrop)
 
 /* SetupAllItems and GetItemAttrs for base idx: gold by the dungeon level, else the item at level lvl (uper: a unique's
  * odds, 15 or 1; bGood: Diablo's onlygood) */
+static int gnStockClass = -2;   // DarkeningStockItem's: -2 outside it, -1 no class item, else which
 static int StrengthDrop(IblisMonsterDrop *pDrop, int idx, int uper, BOOL bGood, int nDlvl)
 {
 	int nLevel = pDrop->szMonster && pDrop->nLevel > 0 ? pDrop->nLevel : StrengthArea(nDlvl, pDrop->nDifficulty);
@@ -2347,6 +2348,8 @@ static int StrengthDrop(IblisMonsterDrop *pDrop, int idx, int uper, BOOL bGood, 
 	const std::map<int, StrengthTier> *pClass = NULL;
 	if (nPlt != PLT_STAFF && nPlt != PLT_MISC && !Strength().aClass.empty()) {
 		int n = random_(24, 30);
+		if (gnStockClass >= -1)   // a shop's: the class item asked for, or none
+			n = gnStockClass < 0 ? 30 : gnStockClass;
 		if (n < (int)Strength().aClass.size()) {
 			auto it = Strength().aClass.begin();
 			std::advance(it, n);
@@ -2426,6 +2429,47 @@ static int StrengthDrop(IblisMonsterDrop *pDrop, int idx, int uper, BOOL bGood, 
 		pDrop->szSuffix = sOne[1].empty() ? NULL : sOne[1].c_str();
 	}
 	return 1;
+}
+
+/* an item for a shop on Diablo II's strength (darkening_stores.cpp): Diablo's base idx, or the nClass-th kind of class item
+ * (-1 for none), at item level nLevel in the tier that reaches, of the quality nQuality (IBLIS_QUALITY_...: rolled again until
+ * it is, the last roll kept). 0 when the pack has no such base (a spellbook). The texts are read before the next call. */
+extern "C" int DarkeningStockItem(IblisMonsterDrop *pDrop, int idx, int nClass, int nLevel, int nDlvl, int nDifficulty, int nQuality)
+{
+	if (nClass >= 0 && nClass < (int)Strength().aClass.size())
+		for (idx = 0; AllItemsList[idx].iLoc != ILOC_INVALID && !(AllItemsList[idx].itype == ITYPE_LARMOR && StrengthBase(idx, 0)); idx++)
+			;
+	else
+		nClass = -1;
+	if (idx < 0 || AllItemsList[idx].iLoc == ILOC_INVALID || AllItemsList[idx].itype == ITYPE_GOLD || !StrengthBase(idx, 0))
+		return 0;
+	gnStockClass = nClass;
+	for (int nTry = 0; nTry < 400; nTry++) {
+		memset(pDrop, 0, sizeof(*pDrop));
+		pDrop->nSize = sizeof(*pDrop);
+		pDrop->szMonster = "darkening:shop";
+		pDrop->nLevel = nLevel;
+		pDrop->nDifficulty = nDifficulty;
+		StrengthDrop(pDrop, idx, nQuality == IBLIS_QUALITY_UNIQUE ? 100 : -1, nQuality != IBLIS_QUALITY_NORMAL, nDlvl);
+		if (pDrop->nQuality == nQuality)
+			break;
+	}
+	gnStockClass = -2;
+	return pDrop->szItem != NULL;
+}
+
+/* the bases Wirt gambles with: Diablo's weapons, armour, rings and amulets as a base of item level nLevel may be */
+extern "C" int DarkeningGambleBase(int nLevel, int nType)
+{
+	std::vector<int> l;
+	for (int i = 0; AllItemsList[i].iLoc != ILOC_INVALID; i++) {
+		const ItemDataStruct &t = AllItemsList[i];
+		if (t.iRnd == IDROP_NEVER || t.itype == ITYPE_MISC || t.itype == ITYPE_FOOD || t.itype == ITYPE_GOLD || t.iMiscId == IMISC_UNIQUE
+		    || !StrengthBase(i, 0) || StrengthBase(i, 0) > nLevel || (nType >= 0 ? t.itype != nType : t.itype == ITYPE_RING || t.itype == ITYPE_AMULET))
+			continue;
+		l.push_back(i);
+	}
+	return l.empty() ? -1 : l[random_(24, (int)l.size())];
 }
 
 static int SetupDrop(IblisMonsterDrop *pDrop, int idx, int lvl, int uper, BOOL bGood, int nDlvl)
