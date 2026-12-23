@@ -82,6 +82,11 @@ new class items and Wirt's gambling included; this ends the design's spellbooks 
 available d1 skills to have a place, cut skills to get added, and all to get balanced like d2 skill trees": no Diablo or Hellfire
 spell or class skill is dropped or merged away; only the design's own skills may be.
 
+**Class items** (owner, the same evening): yes to one item type a class; staves are the Sorcerer's alone (read as: no other class
+of the four uses them, so the Monk fights bare-handed); no bows or shields for the Rogue and the Warrior. The Monk's hand wraps have no
+art in either game. The invented skills must make each class feel unique and stay grounded in Diablo II. Claude's proposals for
+the rest (horned helms, picture 84; cloaks, picture 94; the class ideas) are with the owner, not decided.
+
 ## Still to do
 
 1. **Native code** (native/src/), found by reading it:
