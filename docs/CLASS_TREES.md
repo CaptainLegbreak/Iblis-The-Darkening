@@ -135,10 +135,10 @@ Found on the way and fixed: a game begun in Old Tristram always had the same sto
 as a power's row had no room for the wraps or, for some, for helms (`class_items`); and Diablo's durability powers over
 107 % shrank to that when the item was saved (capped at 107 % here; 1.0 still has it).
 
-**Checked** on the Windows build under Wine: the four windows; buying (worn at once, the gold's lack told), selling by Ctrl-click and
+**Checked** on the Windows build under Wine: the four windows; buying (the gold taken, or its lack told; worn at once), selling by Ctrl-click and
 by hand, repair all, the same stock on opening again; a premium item replaced; potions that stay; gambled items identified with the powers
-drawn for them; the stash opened. 1.0's pack is unchanged but for its native library. Not checked: several players, real Windows,
-putting things in the stash, the prices against the gold that drops.
+drawn for them; a scroll put in the stash. 1.0's pack is unchanged but for its native library. Not checked: several players, real Windows,
+the prices against the gold that drops.
 
 ## Agreed, not built (owner, 2026-12-22)
 
