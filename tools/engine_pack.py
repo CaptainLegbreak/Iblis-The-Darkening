@@ -1507,7 +1507,10 @@ def main():
                     k = ""
             tabs.append(k)
         c = {"name": d["name"], "base": BASE[d["name"]][0], "skillTabs": tabs}
-        c["chargesAtOwnLevel"] = True   # Diablo casts a staff's spell at the player's own level in it (Iblis-Engine 0325)
+        if not trees:
+            # Diablo casts a staff's spell at the player's own level in it (Iblis-Engine 0325); as Diablo II classes they cast a
+            # charge at its own level, which such an item is made with (a charge above level 1 couldn't be cast until 2026-12-23)
+            c["chargesAtOwnLevel"] = True
         c["bowsNeedNoArrows"] = True   # Diablo's bows need no arrows: none to buy, none spent (Iblis-Engine 0324)
         if a.layer == "base":
             if not trees:
