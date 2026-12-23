@@ -2012,8 +2012,10 @@ const StrengthTables &Strength()
 			pTables->aAffix[a[0] == "prefix"][a[1]] = { atoi(a[2].c_str()), a[3] == "1" };
 		else if (a[0] == "unique" && a.size() >= 4)
 			pTables->aUnique[a[1]] = { a[3], atoi(a[2].c_str()) };
-		else if (a[0] == "class" && a.size() >= 5)
+		else if (a[0] == "class" && a.size() >= 6) {
 			pTables->aClass[a[1]][atoi(a[2].c_str())] = { a[3], atoi(a[4].c_str()) };
+			pTables->aClassKind[a[1]] = a[5];
+		}
 		else if (a[0] == "area" && a.size() >= 5)
 			pTables->aArea[atoi(a[1].c_str())] = { atoi(a[2].c_str()), atoi(a[3].c_str()), atoi(a[4].c_str()) };
 		else
@@ -2344,19 +2346,20 @@ static int StrengthDrop(IblisMonsterDrop *pDrop, int idx, int uper, BOOL bGood, 
 	}
 	if (!nPlt || tItem.iMiscId == IMISC_UNIQUE)
 		return 1;   // potions, scrolls, runes, oils and the quests' own things
-	/* a class's own item now and then in place of a weapon or armour: one in thirty for each kind there is */
+	/* a class's own item now and then in place of the kind of thing it is: one weapon in twenty is the Warrior's flail, one
+	 * piece of armour in twenty the Rogue's cloak and one the Monk's wraps, one staff in eight the Sorcerer's */
 	const std::map<int, StrengthTier> *pClass = NULL;
-	if (nPlt != PLT_STAFF && nPlt != PLT_MISC && !Strength().aClass.empty()) {
-		int n = random_(24, 30);
-		if (gnStockClass >= -1)   // a shop's: the class item asked for, or none
-			n = gnStockClass < 0 ? 30 : gnStockClass;
-		if (n < (int)Strength().aClass.size()) {
-			auto it = Strength().aClass.begin();
-			std::advance(it, n);
-			if (it->second.count(0) && it->second.at(0).nLevel <= nLevel) {
-				pClass = &it->second;
-				nPlt = PLT_ARMO | PLT_MISC;   // hand wraps: Diablo's powers of armour and of rings and amulets
-			}
+	const char *const szKind = nPlt == PLT_WEAP ? "weapon" : nPlt == PLT_STAFF ? "staff" : nPlt == PLT_ARMO ? "armour" : "";
+	int nClass = gnStockClass;   // a shop's: the class item asked for, or none
+	for (auto it = Strength().aClass.begin(); it != Strength().aClass.end() && !pClass; ++it) {
+		const std::string &sKind = Strength().aClassKind.at(it->first);
+		if (gnStockClass >= -1 ? nClass-- != 0
+		    : (sKind != szKind && !(sKind == "gloves" && nPlt == PLT_ARMO)) || random_(24, nPlt == PLT_STAFF ? 8 : 20) != 0)
+			continue;
+		if (it->second.count(0) && it->second.at(0).nLevel <= nLevel) {
+			pClass = &it->second;
+			/* Diablo's powers of its kind; the wraps, those of armour and of rings and amulets */
+			nPlt = sKind == "weapon" ? PLT_WEAP : sKind == "staff" ? PLT_STAFF : sKind == "gloves" ? PLT_ARMO | PLT_MISC : PLT_ARMO;
 		}
 	}
 	/* the tier: the best its level reaches half the time, one below a third, the lowest the rest */
@@ -2372,7 +2375,7 @@ static int StrengthDrop(IblisMonsterDrop *pDrop, int idx, int uper, BOOL bGood, 
 	pDrop->szItem = tTier.sCode.c_str();
 	/* Diablo's chance of anything magic (SetupAllItems), its level as Diablo's in the three difficulties */
 	const int nD1Level = 2 * ItemLevel(nDlvl) + (pDrop->nDifficulty == 1 ? 15 : pDrop->nDifficulty == 2 ? 30 : 0);
-	const BOOL bAlways = nPlt == PLT_STAFF || nPlt == PLT_MISC || bGood || uper == 15;
+	const BOOL bAlways = (nPlt == PLT_STAFF && !pClass) || nPlt == PLT_MISC || bGood || uper == 15;
 	const BOOL bMagic = random_(32, 100) <= 10 || random_(33, 100) <= nD1Level || bAlways;
 	if (bMagic) {
 		/* a unique at Diablo's odds (1 in 100, 15 from a unique monster), the stronger ones rarer, as Diablo II's */
@@ -2398,7 +2401,7 @@ static int StrengthDrop(IblisMonsterDrop *pDrop, int idx, int uper, BOOL bGood, 
 	const int nHalf = tTier.nLevel / 2;
 	pDrop->nItemLevel = nLevel + nHalf > 99 ? 99 : nLevel + nHalf;
 	const BOOL bRare = bMagic && random_(28, 100) < (uper == 15 ? 20 : bGood ? 8 : 3);
-	if (nPlt == PLT_STAFF) {   /* its spell, as Diablo's staves have (GetStaffSpell), and now and then more */
+	if (nPlt == PLT_STAFF && !pClass) {   /* its spell, as Diablo's staves have (GetStaffSpell), and now and then more */
 		const int l = nD1Level / 2 < 1 ? 1 : nD1Level / 2;
 		std::vector<int> aSpells;
 		for (int s = SPL_FIREBOLT; s < MAX_SPELLS; s++)

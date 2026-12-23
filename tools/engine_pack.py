@@ -895,32 +895,58 @@ def shops(out, strings, report):
 
 
 def class_items(mod, out, strings, d2_itemtypes, report):
-    """The classes' own items (owner, 2026-12-22; mod/excel/classitems.d2.txt): an itemtypes row for each kind, only its class's, and
-    its bases in armor.txt, one a tier. So far the Monk's hand wraps: gloves whose mindam and maxdam are his bare hands'
-    (Iblis-Engine 0288). Diablo's armour and jewellery affixes may be on them. The pictures are Diablo II's own, by name."""
+    """The classes' own items (owner, 2026-12-22; mod/excel/classitems.d2.txt): an itemtypes row for each kind, a copy of the Diablo
+    II kind it is of ("equiv"), only its class's and with skills of its class on it as Diablo II's class items have (StaffMods,
+    Iblis-Engine 0291), and its bases, one a tier. The Monk's hand wraps are gloves whose mindam and maxdam are his bare
+    hands' (Iblis-Engine 0288), with Diablo's armour and jewellery affixes, and Diablo II's own pictures, by name; the others'
+    are Diablo's unused ones (rules/unused_art.json): the Warrior's flail 130, the Rogue's cloak 94, the Sorcerer's staff 125."""
     ch, crows = read(os.path.join(mod, "excel", "classitems.d2.txt"))
     crows = [dict(zip(ch, r)) for r in crows]
     base = os.path.join(out, "patches", "base")
     d2 = [l.split("\t") for l in d2_itemtypes.split("\r\n") if l]
-    glov = dict(zip(d2[0], next(l for l in d2[1:] if len(l) > 1 and l[1] == "glov")))
+    kinds2 = {l[1]: dict(zip(d2[0], l)) for l in d2[1:] if len(l) > 1}
     h, r = read(os.path.join(base, "itemtypes.patch.txt"))
-    h += [c for c in d2[0] if c.strip() and c not in h and (glov.get(c) or c == "Class")]
+    own = {c["type"]: c for c in reversed(crows)}
+    h += [c for c in d2[0] if c.strip() and c not in h
+          and (c in ("Class", "StaffMods") or any(kinds2[k["equiv"]].get(c) for k in own.values()))]
     r = [x + [""] * (len(h) - len(x)) for x in r]
     for code in dict.fromkeys(c["type"] for c in crows):
-        c = next(c for c in crows if c["type"] == code)
-        t = dict(glov, ItemType=c["itemtype"], Code=code, Equiv1="glov", Equiv2="", Class=c["class"])
+        c = own[code]
+        t = dict(kinds2[c["equiv"]], ItemType=c["itemtype"], Code=code, Equiv1=c["equiv"], Equiv2="", Class=c["class"],
+                 StaffMods=c["class"])
         r.append([t.get(k, "") for k in h])
     write(os.path.join(base, "itemtypes.patch.txt"), h, r)
-    h, r = read(os.path.join(base, "armor.patch.txt"))
-    h += [c for c in ("mindam", "maxdam", "StrBonus", "DexBonus") if c not in h]
-    r = [x + [""] * (len(h) - len(x)) for x in r]
-    for c in crows:
-        tier = [k["code"] for k in sorted((k for k in crows if k["type"] == c["type"]), key=lambda k: k["tier"])]
-        d = dict(c, version="100", spawnable="0", namestr=c["code"], normcode=tier[0], ubercode=tier[1], ultracode=tier[2],
-                 component="16")
-        strings[c["code"]] = c["name"]
-        r.append([d.get(k, "") for k in h])
-    write(os.path.join(base, "armor.patch.txt"), h, r)
+    for table in ("armor", "weapons"):
+        h, r = read(os.path.join(base, table + ".patch.txt"))
+        mine = [c for c in crows if c["table"] == table]
+        h += [c for c in ("mindam", "maxdam", "StrBonus", "DexBonus") if c not in h]
+        r = [x + [""] * (len(h) - len(x)) for x in r]
+        if table == "weapons":
+            # what Strength and Dexterity add to a weapon's damage, as Diablo II's weapons have it; without it neither added any
+            # (found 2026-12-23)
+            for x in r:
+                kind = x[h.index("alternateGfx")] if x[h.index("type")] == "swor" else x[h.index("type")]
+                two = x[h.index("2handed")] == "1"
+                x[h.index("StrBonus")], x[h.index("DexBonus")] = (
+                    ("0", "100") if kind == "bow" else ("75", "75") if kind == "dgr"
+                    else ("110", "0") if two and kind != "staf" else ("100", "0"))
+        lower = {k.lower(): k for k in h}
+        for c in mine:
+            tier = [k["code"] for k in sorted((k for k in crows if k["type"] == c["type"]), key=lambda k: k["tier"])]
+            d = dict(c, version="100", spawnable="0", namestr=c["code"], normcode=tier[0], ubercode=tier[1], ultracode=tier[2],
+                     component="5" if table == "weapons" else "3" if c["equiv"] == "tors" else "16")
+            d = {lower[k.lower()]: v for k, v in d.items() if k.lower() in lower}
+            strings[c["code"]] = c["name"]
+            r.append([d.get(k, "") for k in h])
+        write(os.path.join(base, table + ".patch.txt"), h, r)
+    # what a skill adds to such an item's price, as Diablo II's skills of the same level add (it was by Diablo's book levels)
+    h, r = read(os.path.join(base, "skills.patch.txt"))
+    level, mult, add = (h.index(c) for c in ("reqlevel", "cost mult", "cost add"))
+    for x in r:
+        if x[h.index("charclass")]:
+            t = min(int(x[level] or 1) // 6, 5)
+            x[mult], x[add] = str(256 + 128 * t), str((1000, 3000, 8000, 16000, 32000, 64000)[t])
+    write(os.path.join(base, "skills.patch.txt"), h, r)
     for t in ("magicprefix", "magicsuffix"):
         h, r = read(os.path.join(base, t + ".patch.txt"))
         kinds = [h.index("itype%d" % n) for n in range(1, 8)]
@@ -1008,7 +1034,8 @@ def strength_rows(mod, out):
     h, r = read(os.path.join(base, "uniqueitems.patch.txt"))
     lines += [("unique", x[h.index("index")], x[h.index("lvl")] or "1", x[h.index("code")]) for x in r]
     h, r = read(os.path.join(excel, "classitems.d2.txt"))
-    lines += [("class", x[h.index("type")], x[h.index("tier")], x[h.index("code")], x[h.index("level")]) for x in r]
+    lines += [("class", x[h.index("type")], x[h.index("tier")], x[h.index("code")], x[h.index("level")], x[h.index("kind")])
+              for x in r]
     (h, r), (dh, dr) = read(os.path.join(excel, "levels.txt")), read(os.path.join(excel, "levels.darkening.txt"))
     level = {x[0]: [x[h.index("MonLvl%dEx" % n)] for n in (1, 2, 3)] for x in r}
     for d in dr:
@@ -1872,8 +1899,15 @@ def main():
         with open(os.path.join(a.out, "data", "darkening", "strength.txt"), "w", encoding="utf-8", newline="") as fh:
             fh.write(strength_rows(a.mod, a.out))
         report.append("strength\tdrops with Diablo II's levels, tiers and rares (data/darkening/strength.txt)")
+    extra = ((), ())
+    if trees and a.art and a.d2_pal:
+        import unused_pictures
+        extra = unused_pictures.write(a.art, a.d2_pal, a.out)
+        report.append("pictures\t%d of Diablo's that 1.0 has no item for" % len(extra[0]))
+        if a.private:   # the owner's own pack keeps them, as Diablo II's pictures
+            extra = ((), ())
     if a.convert:
-        convert_pack(a.out, a.convert, report)
+        convert_pack(a.out, a.convert, report, extra)
     print("\n".join(report))
     print("%d strings, %d classes, %d deferred lines (deferred.txt)" % (len(strings), len(classes), len(deferred)))
 
@@ -1889,9 +1923,10 @@ CONVERT_SEARCH = [{"folder": ""}, {"folder": "hellfire"},
                   {"registry": "SOFTWARE\\GOG.com\\Games\\1412601690", "value": "path", "folder": "hellfire"}]
 
 
-def convert_pack(out, convert_build, report):
+def convert_pack(out, convert_build, report, extra=((), ())):
     """The pack for players (docs/CONVERTER.md): the converter and its recipe in, what the recipe makes out, and the
-    manifest's "convert", its version a checksum of the converter and the recipe so a change makes the cache afresh."""
+    manifest's "convert", its version a checksum of the converter and the recipe so a change makes the cache afresh.
+    extra: more lines for recipe.txt and expected.txt (the unused pictures of --classes diablo2, tools/unused_pictures.py)."""
     import zlib
     here = os.path.dirname(os.path.abspath(__file__))
     recipe_dir = os.path.join(here, "..", "mod", "convert")
@@ -1901,13 +1936,15 @@ def convert_pack(out, convert_build, report):
     for name, src, dst in (("darkening_convert.dll", convert_build, "native"), ("recipe.txt", recipe_dir, "convert"),
                            ("expected.txt", recipe_dir, "convert")):
         data = open(os.path.join(src, name), "rb").read()
+        if name.endswith(".txt"):
+            data += "".join(l + "\n" for l in extra[name == "expected.txt"]).encode("latin-1")
         crc = zlib.crc32(data, crc)
         open(os.path.join(out, dst, name), "wb").write(data)
     left = 0
     # a file this build has otherwise than 1.0's, which the converter makes (--classes diablo2's icons), stays in: the mod's
     # own files come before the converted ones
     expected = {}
-    for line in open(os.path.join(recipe_dir, "expected.txt"), encoding="latin-1"):
+    for line in open(os.path.join(out, "convert", "expected.txt"), encoding="latin-1"):
         f = line.rstrip("\n").split("\t")
         if len(f) == 3 and not line.startswith("#"):
             expected[f[0].lower()] = int(f[2], 16)
@@ -1924,7 +1961,7 @@ def convert_pack(out, convert_build, report):
                 if fn.lower().endswith(ext):
                     os.remove(os.path.join(dirpath, fn))
                     left += 1
-    for line in open(os.path.join(recipe_dir, "recipe.txt"), encoding="latin-1"):
+    for line in open(os.path.join(out, "convert", "recipe.txt"), encoding="latin-1"):
         f = line.rstrip("\n").split("\t")
         if len(f) < 4 or line.startswith("#"):
             continue

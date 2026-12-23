@@ -1,4 +1,13 @@
-name	code	type	itemtype	class	tier	level	levelreq	minac	maxac	reqstr	durability	cost	mindam	maxdam	StrBonus	DexBonus	invwidth	invheight	invfile	flippyfile	dropsound	usesound
-Hand Wraps	dw1	dwrp	Hand Wraps	dmk	0	7	0	5	6	0	14	400	12	28	75	75	2	2	invlgl	flplgl	item_gloves	item_gloves
-Knotted Wraps	ew1	dwrp	Hand Wraps	dmk	1	42	25	33	39	20	14	11420	24	58	75	75	2	2	invlgl	flplgl	item_gloves	item_gloves
-Dragon Wraps	fw1	dwrp	Hand Wraps	dmk	2	72	54	56	65	50	14	36000	83	99	75	75	2	2	invlgl	flplgl	item_gloves	item_gloves
+name	code	type	itemtype	class	tier	level	levelreq	minac	maxac	reqstr	durability	cost	mindam	maxdam	StrBonus	DexBonus	invwidth	invheight	invfile	flippyfile	dropsound	usesound	table	equiv	kind	2handed	2handmindam	2handmaxdam	alternategfx	wclass	2handedwclass	auto prefix
+Hand Wraps	dw1	dwrp	Hand Wraps	dmk	0	7	0	5	6	0	14	400	12	28	75	75	2	2	invlgl	flplgl	item_gloves	item_gloves	armor	glov	gloves							
+Knotted Wraps	ew1	dwrp	Hand Wraps	dmk	1	42	25	33	39	20	14	11420	24	58	75	75	2	2	invlgl	flplgl	item_gloves	item_gloves	armor	glov	gloves							
+Dragon Wraps	fw1	dwrp	Hand Wraps	dmk	2	72	54	56	65	50	14	36000	83	99	75	75	2	2	invlgl	flplgl	item_gloves	item_gloves	armor	glov	gloves							
+Barbed Flail	dw2	dfla	Warrior's Flail	dwr	0	12	0			33	32	1400	4	15	100	0	2	3	darkening\inv\invd1_142	darkening\flp\mace	darkening:flipswor	darkening:invsword	weapons	mace	weapon	0			fla	1hs	1hs	3002
+Templar Flail	ew2	dfla	Warrior's Flail	dwr	1	42	25			71	32	4600	14	36	100	0	2	3	darkening\inv\invd1_142	darkening\flp\mace	darkening:flipswor	darkening:invsword	weapons	mace	weapon	0			fla	1hs	1hs	3002
+Dread Flail	fw2	dfla	Warrior's Flail	dwr	2	72	54			116	40	22000	38	72	100	0	2	3	darkening\inv\invd1_142	darkening\flp\mace	darkening:flipswor	darkening:invsword	weapons	mace	weapon	0			fla	1hs	1hs	3002
+Shadow Cloak	dw3	dclk	Rogue's Cloak	drg	0	12	0	20	26	0	28	700					2	2	darkening\inv\invd1_106	darkening\flp\larmor	darkening:fliplarm	darkening:invlarm	armor	tors	armour							
+Stalker's Cloak	ew3	dclk	Rogue's Cloak	drg	1	42	25	96	112	22	28	9000					2	2	darkening\inv\invd1_106	darkening\flp\larmor	darkening:fliplarm	darkening:invlarm	armor	tors	armour							
+Nightwalker's Cloak	fw3	dclk	Rogue's Cloak	drg	2	72	54	250	292	48	28	52000					2	2	darkening\inv\invd1_106	darkening\flp\larmor	darkening:fliplarm	darkening:invlarm	armor	tors	armour							
+Skull Staff	dw4	dsks	Sorcerer's Staff	dsr	0	12	0			0	32	1500			100	0	2	3	darkening\inv\invd1_137	darkening\flp\staff	darkening:flipstaf	darkening:invstaf	weapons	staf	staff	1	5	13	cst	stf	stf	
+Grave Staff	ew4	dsks	Sorcerer's Staff	dsr	1	42	25			20	32	6500			100	0	2	3	darkening\inv\invd1_137	darkening\flp\staff	darkening:flipstaf	darkening:invstaf	weapons	staf	staff	1	16	36	cst	stf	stf	
+Archlich Staff	fw4	dsks	Sorcerer's Staff	dsr	2	72	54			40	36	31000			100	0	2	3	darkening\inv\invd1_137	darkening\flp\staff	darkening:flipstaf	darkening:invstaf	weapons	staf	staff	1	42	90	cst	stf	stf	

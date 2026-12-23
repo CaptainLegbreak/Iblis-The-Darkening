@@ -91,23 +91,37 @@ drawn. On the Windows build under Wine: Nightmare (monsters of level 57) and Hel
 a unique; rare hand wraps identified; two items bought from Griswold, with the powers he named. Not checked: a fight at each
 level's strength; multiplayer; real Windows.
 
-## The Monk's hand wraps, built 2026-12-23
+## The class items, built 2026-12-23
 
-`mod/excel/classitems.d2.txt` holds the classes' own bases (`class_items`, tools/engine_pack.py); so far the Monk's gloves, whose
-damage is his bare hands' (Iblis-Engine 0288):
+`mod/excel/classitems.d2.txt` holds the classes' own bases (`class_items`, tools/engine_pack.py). Only their class can wear them, and
+they carry skills of that class as Diablo II's class items do: none to three, one to three levels each, the skill's level by the
+item's (Iblis-Engine 0291). The powers, names and numbers are Claude's, open to change.
 
-| Base | Level (required) | Damage | Defense |
+| Item | Class | Bases (level, required) | Numbers |
 |---|---|---|---|
-| Hand Wraps | 7 (0) | 12 to 28 | 5-6 |
-| Knotted Wraps | 42 (25) | 24 to 58 | 33-39 |
-| Dragon Wraps | 72 (54) | 83 to 99 | 56-65 |
+| Hand wraps (Diablo II's leather gloves) | Monk | Hand Wraps (7, 0), Knotted (42, 25), Dragon (72, 54) | unarmed 12-28, 24-58, 83-99 |
+| Three-headed flail (picture 130) | Warrior | Barbed Flail (12, 0), Templar (42, 25), Dread (72, 54) | one hand 4-15, 14-36, 38-72 |
+| Cloak (picture 94, a ragged red tunic; body armour) | Rogue | Shadow Cloak (12, 0), Stalker's (42, 25), Nightwalker's (72, 54) | defense 20-26, 96-112, 250-292 |
+| Skull staff (picture 125) | Sorcerer | Skull Staff (12, 0), Grave (42, 25), Archlich (72, 54) | two hands 5-13, 16-36, 42-90 |
 
-Strength and Dexterity each add 75 %. They take Diablo's powers of armour, rings and amulets, and come in place of one weapon or
-piece of armour in thirty. Their picture is Diablo II's leather gloves, by name; none is in this repository.
+- **Where:** one weapon in twenty that drops is a flail, one piece of armour in twenty a cloak and one wraps, one staff in eight
+  a skull staff. Griswold has one of each plain and one magic, and Wirt gambles with them.
+- **Powers:** Diablo's for the kind of thing it is; the wraps take armour's and jewellery's. A skull staff has skills in the place
+  of a Diablo staff's charges.
+- **The wraps** are gloves whose damage is the Monk's bare hands' (Iblis-Engine 0288); Strength and Dexterity each add 75 %. None of
+  Diablo II's art is in this repository. A palm skill with a staff in hand should take their damage: when those skills are built.
+- **Prices:** a skill adds what Diablo II's skills of its level add, so a good staff is dear.
+- **Pictures:** a file's number is the list's (rules/unused_art.json) and 12. tools/unused_pictures.py makes the 13 that 1.0's pack
+  hasn't, and the converter's lines for them.
 
-- They go in Diablo II's glove slot.
-- In the shops since the trade window (below). No bonuses to skills yet: with the other classes' items.
-- A palm skill with a staff in hand should take the wraps' damage: when those skills are built.
+**Checked** on the Windows build under Wine: each at Griswold's, plain and magic, with skills and prices; a skull staff's Inferno shown in the
+Sorcerer's tree, a cloak worn by the Rogue and refused to the Monk, a flail worn and swung by the Warrior, 4-15 damage made 6-24 by
+60 Strength. Outside the game: 180,000 drops at three levels, 0.5 to 3.6 % of the items a class's own. Not checked: a fight with
+them; real Windows; the converter making the 13 pictures from Diablo's files (the owner's pack has them ready made).
+
+**Strength and Dexterity now add to weapons' damage** as in Diablo II (StrBonus, DexBonus): 1 % a point for most, 1.1 % for big two-handed
+weapons, Dexterity for bows, 0.75 % of each for daggers. Until this build Diablo's weapons had no such numbers, and neither added
+any damage.
 
 **The Cathedral is not for a new character.** On Diablo II's scale its first level is level 11, so a level 1 Monk hits 11 % of the
 time there. The open portal still lets one in.
@@ -190,6 +204,7 @@ The pattern to copy is Diablo II's kick, which reads the boots' mindam/maxdam an
 
 ## Still to do
 
+0. The Rogue's bow is drawn red in both hands in Diablo II's inventory, though she can use it (seen 2026-12-23).
 1. **Native code** (native/src/), found by reading it:
    - Healing, Mana, the Golem, Reflect and the other spells that aren't plain damage still use Diablo's formulas.
    - Gold drops are Diablo's amounts by dungeon level and difficulty (5 to 14 in Cathedral 1, 300 to 750 in Hell 2 in Hell):
