@@ -867,6 +867,22 @@ def stretch_dc6(path, frames=ITEM_DROP_FRAMES):
     return 1
 
 
+# the quests' uniques whose rewards the native code makes on the tables' own bases (darkening_quests.cpp)
+QUEST_BASES = ("Heirloom Veil of Steel", "Heirloom Arkaine's Valor", "Griswold's Edge")
+
+
+def normal_bases(head, rows):
+    """Diablo's uniques on the base Diablo has (dXX), where the table gives the exceptional or elite one (eXX, fXX) of the
+    Diablo II-strength tables: Diablo drops only its own bases, and the engine leaves a unique's powers off any base but
+    its row's. Returns how many."""
+    code, n = head.index("code"), 0
+    for r in rows:
+        if r[code][:1] in ("e", "f") and len(r[code]) == 3 and r[0] not in QUEST_BASES:
+            r[code] = "d" + r[code][1:]
+            n += 1
+    return n
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--mod", default=os.path.join(ROOT, "mod"))
@@ -1023,6 +1039,8 @@ def main():
         for j in keep:
             if not ohead[j].strip():
                 sys.exit("%s: an unnamed column has values" % table)
+        if table == "uniqueitems":
+            report.append("uniqueitems\t%d on Diablo's one base, in place of a stronger tier's" % normal_bases(ohead, out))
         write(os.path.join(a.out, "patches", "base", "%s.patch.txt" % table),
               [ohead[j] for j in keep], [[r[j] for j in keep] for r in out])
         report.append("%s\t%d rows" % (table, len(out)))
