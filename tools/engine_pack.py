@@ -870,6 +870,30 @@ def strength_tables(mod, report):
     return out
 
 
+# The shops of the classes as Diablo II classes (docs/CLASS_TREES.md; native/src/darkening_stores.cpp, Iblis-Engine 0290):
+# the menu rows that open Diablo II's trade window, and the four traders' prices as Diablo II's Akara's (npc.txt, in
+# 1024ths: he pays half an item's price), without her quest's discount; the most one pays is Diablo II's Act III's, as Old
+# Tristram is the only town of a difficulty. The stash stands between Griswold and the fountain.
+TRADE_STRINGS = {"darkening:ui:trade.trade": "Trade", "darkening:ui:trade.repair": "Trade and repair",
+                 "darkening:ui:trade.gamble": "Gamble"}
+TRADERS = ("town_smith", "town_healer", "town_witch", "town_pegboy")
+TRADE_HEAD = ["npc", "buy mult", "sell mult", "rep mult", "max buy", "max buy (N)", "max buy (H)"]
+STASH = {"id": "stash", "level": "Darkening - Old Tristram", "at": [134, 134], "object": "bank"}
+
+
+def shops(out, strings, report):
+    strings.update(TRADE_STRINGS)
+    write(os.path.join(out, "patches", "base", "npc.patch.txt"), TRADE_HEAD,
+          [["darkening:" + t, 512, 1024, 128, 15000, 25000, 25000] for t in TRADERS])
+    path = os.path.join(out, "patches", "base", "monstats.patch.txt")
+    head, rows = read(path)
+    for r in rows:
+        if r[head.index("Id")] in ["darkening:" + t for t in TRADERS]:
+            r[head.index("inventory")] = "1"   # where the window's things are kept, as Diablo II's traders have
+    write(path, head, rows)
+    report.append("shops\tDiablo II's trade window for %d townspeople, a stash in Old Tristram" % len(TRADERS))
+
+
 def class_items(mod, out, strings, d2_itemtypes, report):
     """The classes' own items (owner, 2026-12-22; mod/excel/classitems.d2.txt): an itemtypes row for each kind, only its class's, and
     its bases in armor.txt, one a tier. So far the Monk's hand wraps: gloves whose mindam and maxdam are his bare hands'
@@ -900,11 +924,24 @@ def class_items(mod, out, strings, d2_itemtypes, report):
     for t in ("magicprefix", "magicsuffix"):
         h, r = read(os.path.join(base, t + ".patch.txt"))
         kinds = [h.index("itype%d" % n) for n in range(1, 8)]
+        mods = [h.index("mod%dcode" % n) for n in range(1, 4) if "mod%dcode" % n in h]
         n = 0
         for x in r:
+            # seven kinds are the most a row has: with body armour, Diablo's helms or the wraps could be left out, and a rare
+            # the native code gave such a power lost the rest of its powers too (found 2026-12-23). "armo" is all armour
+            if "tors" in [x[i] for i in kinds]:
+                rest = [x[i] for i in kinds if x[i] and x[i] not in ("shld", "tors", "helm")]
+                if "" not in [x[i] for i in kinds] or {"shld", "tors", "helm"} <= {x[i] for i in kinds}:
+                    for i, k in zip(kinds, (["armo"] + rest + [""] * 7)[:7]):
+                        x[i] = k
+            # an item keeps up to +107 % durability when it is saved (item_maxdurability_percent's seven bits less 20)
+            for i in mods:
+                if x[i] == "dur%":
+                    for j in (i + 1, i + 2):
+                        x[j] = str(min(int(x[j]), 107))
             have = [x[i] for i in kinds]
             free = next((i for i in kinds if not x[i]), None)
-            if free is not None and ("tors" in have or "ring" in have):
+            if free is not None and "armo" not in have and ("tors" in have or "ring" in have):
                 x[free] = "dwrp"
                 n += 1
         write(os.path.join(base, t + ".patch.txt"), h, r)
@@ -1649,6 +1686,7 @@ def main():
     os.makedirs(os.path.join(a.out, "strings"), exist_ok=True)
     if trees and d2t:
         class_items(a.mod, a.out, strings, d2_itemtypes, report)
+        shops(a.out, strings, report)
     json.dump(strings, open(os.path.join(a.out, "strings", "darkening.json"), "w", encoding="utf-8"),
               ensure_ascii=False, indent=0, sort_keys=True)
     manifest = {
@@ -1718,6 +1756,8 @@ def main():
             # 2026-12-14: "the colors are much brighter in our version"; Iblis-Engine 0368)
             p["brightestLight"] = True
         manifest["places"] = places
+        if trees:
+            manifest["fixtures"] = [STASH]
         # Diablo's scrolls and book of Town Portal open portals drawn as Diablo's town portal, both ends (owner,
         # 2026-12-18; Iblis-Engine 0433 "townPortalArt"; tools/object_pack.py PORTALS)
         manifest["townPortalArt"] = "darkening:townportal"

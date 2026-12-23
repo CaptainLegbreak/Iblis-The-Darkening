@@ -16,6 +16,8 @@
 #include <cstddef>
 #include <cstdio>
 #include <cstring>
+#include <map>
+#include <string>
 #include <vector>
 
 extern const IblisEngine *gpEngine;
@@ -23,6 +25,8 @@ extern "C" const char *DarkeningItemCode(int nIndex);   // darkening_native.cpp:
 extern "C" const char *DarkeningUniqueRow(const char *szName);   // darkening_native.cpp: a unique of Diablo's as its row's name
 extern "C" const char *DarkeningAffixKey(int bPrefix, int nIndex);   // darkening_native.cpp: Diablo's affix as its row's key
 extern "C" const char *DarkeningAffixByName(int bPrefix, const char *szKey);   // darkening_native.cpp: NULL when no row
+extern "C" int DarkeningStockItem(IblisMonsterDrop *pDrop, int idx, int nClass, int nLevel, int nDlvl, int nDifficulty, int nQuality);
+extern "C" int DarkeningGambleBase(int nLevel, int nType);   // both darkening_native.cpp
 int PLVal(int pv, int p1, int p2, int minv, int maxv);   // items.cpp (no header declares it)
 extern "C" ItemStruct dki_item[];   // items.cpp's item[] (src/items_names.h renames it; GetItemAttrs and SaveItemPower fill it)
 
@@ -50,6 +54,27 @@ struct PlayerStores {
 	/* Wirt's item as S_StartBBoy and the question show it, at his price */
 	ItemStruct tHold;
 };
+
+/* The shops of the classes as Diablo II classes (docs/CLASS_TREES.md): the same stock as Diablo's for Griswold, Adria and
+ * Pepin, on Diablo II's strength, sold in Diablo II's trade window at its prices, with selling and Griswold's repairs there
+ * too (Iblis-Engine 0290); and gambling at Wirt. A thing for sale as the engine makes it, always the same from its seed. */
+struct StockItem {
+	int nTowner;   /* Diablo's talk_id: 1 Griswold, 2 Pepin, 6 Adria, 8 Wirt */
+	bool bPremium, bAlways, bGone;
+	int nLevel, nQuality, nChargedLevel, nCharges;
+	std::string sItem, sPrefix, sSuffix, sUnique, sSkill;
+	unsigned int nSeed;
+};
+struct PlayerStock {
+	bool bMade = false;
+	int nDlvl = 6;
+	std::vector<StockItem> aItems;
+};
+std::map<unsigned int, PlayerStock> &Stocks()
+{
+	static std::map<unsigned int, PlayerStock> a;
+	return a;
+}
 std::vector<PlayerStores> &Stores()
 {
 	static std::vector<PlayerStores> a;
@@ -1148,11 +1173,163 @@ void SellItem(PlayerStores &s, const IblisQuestEvent *pEvent)
 /* stores.cpp SetupTownStores, each time the player comes into town: Griswold's, Adria's, Pepin's and Wirt's items made
  * again, the premium items kept and the empty places filled, from the deepest dungeon level he has been in
  * (_pLvlVisited, single player's rule) */
+/* Diablo II's trade window in place of the store box's lists */
+extern "C" bool StoresTradeOn()
+{
+	return Strength().bOn && gpEngine->nSize >= (int)(offsetof(IblisEngine, TradeOpen) + sizeof(void *)) && gpEngine->TradeOpen;
+}
+
+/* one more thing in a player's stock (idx Diablo's base, or the nClass-th kind of class item); its place, or -1 */
+static int StockAdd(PlayerStock &t, const IblisQuestEvent *pEvent, int nTowner, int idx, int nClass, int nQuality, bool bPremium, bool bAlways)
+{
+	/* a shop's item level, as Diablo II's shops: a little over the monsters' where he has been, or at Wirt's his own */
+	int nLevel = StrengthArea(t.nDlvl > 6 ? t.nDlvl - 2 : 1, pEvent->nDifficulty) + 4;
+	if (nTowner == 8)
+		nLevel = pEvent->nPlayerLevel - 5 + random_(50, 10);
+	nLevel = nLevel < 5 ? 5 : nLevel > 99 ? 99 : nLevel;
+	if (nTowner == 8 && nClass < 0) {
+		idx = DarkeningGambleBase(nLevel, idx);
+		if (idx < 0)
+			return -1;
+	}
+	IblisMonsterDrop tDrop;
+	if (!DarkeningStockItem(&tDrop, idx, nClass, nLevel, t.nDlvl, pEvent->nDifficulty, nQuality))
+		return -1;
+	StockItem i;
+	i.nTowner = nTowner;
+	i.bPremium = bPremium;
+	i.bAlways = bAlways;
+	i.bGone = false;
+	i.nLevel = tDrop.nItemLevel;
+	i.nQuality = tDrop.nQuality;
+	i.sItem = tDrop.szItem;
+	i.sPrefix = tDrop.szPrefix ? tDrop.szPrefix : "";
+	i.sSuffix = tDrop.szSuffix ? tDrop.szSuffix : "";
+	i.sUnique = tDrop.szUnique ? tDrop.szUnique : "";
+	i.sSkill = tDrop.szChargedSkill ? tDrop.szChargedSkill : "";
+	i.nChargedLevel = tDrop.nChargedLevel;
+	i.nCharges = tDrop.nCharges;
+	i.nSeed = (unsigned int)GetRndSeed() * 0x9E3779B1u + (unsigned int)t.aItems.size();
+	t.aItems.push_back(i);
+	return (int)t.aItems.size() - 1;
+}
+
+/* the stock put to the engine: the item, its tag its place in the list */
+static int StockGive(const StockItem &i, int nTag)
+{
+	IblisMonsterDrop d;
+	memset(&d, 0, sizeof(d));
+	d.nSize = sizeof(d);
+	d.szItem = i.sItem.c_str();
+	d.nItemLevel = i.nLevel;
+	d.nQuality = i.nQuality;
+	d.szPrefix = i.sPrefix.empty() ? NULL : i.sPrefix.c_str();
+	d.szSuffix = i.sSuffix.empty() ? NULL : i.sSuffix.c_str();
+	d.szUnique = i.sUnique.empty() ? NULL : i.sUnique.c_str();
+	d.szChargedSkill = i.sSkill.empty() ? NULL : i.sSkill.c_str();
+	d.nChargedLevel = i.nChargedLevel;
+	d.nCharges = i.nCharges;
+	return gpEngine->TradeAdd(&d, i.nSeed, nTag, (i.bAlways ? IBLIS_TRADE_ALWAYS : 0) | (i.nTowner == 8 ? IBLIS_TRADE_GAMBLE : 0));
+}
+
+/* Wirt's fourteen, as Diablo II gambles: a ring, an amulet, weapons and armour, and the class items; mostly magic, one in
+ * ten rare, one in two thousand unique (Diablo II's odds). New each time he is asked. */
+static void StockGamble(PlayerStock &t, const IblisQuestEvent *pEvent)
+{
+	for (size_t i = 0; i < t.aItems.size(); i++)
+		if (t.aItems[i].nTowner == 8)
+			t.aItems.erase(t.aItems.begin() + i--);
+	const int nKinds = (int)Strength().aClass.size();
+	for (int n = 0; n < 14; n++) {
+		const int nRoll = random_(50, 2000);
+		const int nQuality = nRoll < 1 ? IBLIS_QUALITY_UNIQUE : nRoll < 201 ? IBLIS_QUALITY_RARE : IBLIS_QUALITY_MAGIC;
+		const int nClass = n >= 2 && n < 2 + nKinds ? n - 2 : -1;
+		StockAdd(t, pEvent, 8, n == 0 ? ITYPE_RING : n == 1 ? ITYPE_AMULET : -1, nClass, nClass >= 0 && nRoll < 1 ? IBLIS_QUALITY_RARE : nQuality,
+		    false, false);
+	}
+}
+
+/* what StoresSetupTown made, on Diablo II's strength; Griswold also has one of each kind of class item, plain, and one with
+ * powers */
+static void StockMake(PlayerStores &s, const IblisQuestEvent *pEvent, int nDlvl)
+{
+	PlayerStock &t = Stocks()[pEvent->nPlayerId];
+	t.aItems.clear();
+	t.nDlvl = nDlvl;
+	t.bMade = true;
+	const int nKinds = (int)Strength().aClass.size();
+	for (int i = 0; i < SMITH_PREMIUM_ITEMS; i++)
+		if (s.aPremium[i]._itype != ITYPE_NONE)
+			StockAdd(t, pEvent, 1, s.aPremium[i].IDidx, -1, IBLIS_QUALITY_MAGIC, true, false);
+	for (int k = 0; k < nKinds; k++) {
+		StockAdd(t, pEvent, 1, 0, k, IBLIS_QUALITY_MAGIC, true, false);
+		StockAdd(t, pEvent, 1, 0, k, IBLIS_QUALITY_NORMAL, false, false);
+	}
+	for (int i = 0; i < SMITH_ITEMS && s.aSmith[i]._itype != ITYPE_NONE; i++)
+		StockAdd(t, pEvent, 1, s.aSmith[i].IDidx, -1, IBLIS_QUALITY_NORMAL, false, false);
+	for (int i = 0; i < WITCH_ITEMS && s.aWitch[i]._itype != ITYPE_NONE; i++)
+		StockAdd(t, pEvent, 6, s.aWitch[i].IDidx, -1, IBLIS_QUALITY_NORMAL, false, i < 3);
+	for (int i = 0; i < 20 && s.aHeal[i]._itype != ITYPE_NONE; i++)
+		StockAdd(t, pEvent, 2, s.aHeal[i].IDidx, -1, IBLIS_QUALITY_NORMAL, false, i < 2);
+}
+
+extern "C" void StoresSetupTown(const IblisQuestEvent *pEvent, int nDeepest);
+/* a townsperson's trade window (nTowner his talk_id, nNpcId his unit): false when it didn't open */
+extern "C" bool StoresTrade(const IblisQuestEvent *pEvent, int nTowner, unsigned int nNpcId)
+{
+	if (!Stocks()[pEvent->nPlayerId].bMade)
+		StoresSetupTown(pEvent, 0);
+	PlayerStock &t = Stocks()[pEvent->nPlayerId];
+	if (nTowner == 8)
+		StockGamble(t, pEvent);
+	if (!gpEngine->TradeBegin(nNpcId))
+		return false;
+	int nMade = 0, nLeft = 0;
+	for (size_t i = 0; i < t.aItems.size(); i++)
+		if (t.aItems[i].nTowner == nTowner && !t.aItems[i].bGone)
+			(StockGive(t.aItems[i], (int)i) ? nMade : nLeft)++;
+	const int bOpen = gpEngine->TradeOpen(nTowner == 8 ? IBLIS_TRADE_GAMBLE : nTowner == 1 ? IBLIS_TRADE_REPAIR : 0);
+	char szLine[160];
+	snprintf(szLine, sizeof(szLine), "stores: %s trades (%d): %d items, %d with no room or not made%s", pEvent->szPlayerName, nTowner, nMade,
+	    nLeft, bOpen ? "" : "; the window didn't open");
+	gpEngine->Log(szLine);
+	return bOpen != 0;
+}
+
+/* he bought one: Griswold puts another premium item in its place (SpawnPremium), Wirt another to gamble on */
+extern "C" void StoresSold(const IblisQuestEvent *pEvent)
+{
+	PlayerStock &t = Stocks()[pEvent->nPlayerId];
+	const int n = pEvent->nExit;
+	if (n < 0 || n >= (int)t.aItems.size() || t.aItems[n].bGone)
+		return;
+	const StockItem i = t.aItems[n];
+	char szLine[320];
+	snprintf(szLine, sizeof(szLine), "stores: %s bought %s (level %d, quality %d; %s; %s) from %d", pEvent->szPlayerName, i.sItem.c_str(), i.nLevel,
+	    i.nQuality, i.sPrefix.c_str(), i.sSuffix.c_str(), i.nTowner);
+	gpEngine->Log(szLine);
+	if (i.bAlways)
+		return;
+	t.aItems[n].bGone = true;
+	int nNew = -1;
+	if (i.bPremium) {
+		PlayerStores &s = StoresOf(pEvent->nPlayerId);
+		int nPlaces[SMITH_PREMIUM_ITEMS], nCount = 0;
+		for (int k = 0; k < SMITH_PREMIUM_ITEMS; k++)
+			if (s.aPremium[k]._itype != ITYPE_NONE)
+				nPlaces[nCount++] = k;
+		if (nCount)
+			nNew = StockAdd(t, pEvent, 1, s.aPremium[nPlaces[random_(50, nCount)]].IDidx, -1, IBLIS_QUALITY_MAGIC, true, false);
+	}
+	if (nNew >= 0)
+		StockGive(t.aItems[nNew], nNew);
+}
+
 extern "C" void StoresSetupTown(const IblisQuestEvent *pEvent, int nDeepest)
 {
 	PlayerStores &s = StoresOf(pEvent->nPlayerId);
 	SetPlayer(pEvent);
-	SetRndSeed((int)(glSeedTbl[0] * GetTickCount()));
+	SetRndSeed((int)((glSeedTbl[0] | 1) * GetTickCount()));   /* | 1: a game begun in town has no seeds yet, and had one stock always */
 	int l = nDeepest + 2;
 	if (l < 6)
 		l = 6;
@@ -1185,6 +1362,8 @@ extern "C" void StoresSetupTown(const IblisQuestEvent *pEvent, int nDeepest)
 	s.tBoy = boyitem;
 	s.nBoyLevel = boylevel;
 	s.bMade = true;
+	if (StoresTradeOn())
+		StockMake(s, pEvent, l);
 	int nSmith = 0;
 	while (nSmith < SMITH_ITEMS && s.aSmith[nSmith]._itype != ITYPE_NONE)
 		nSmith++;

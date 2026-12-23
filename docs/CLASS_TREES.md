@@ -91,9 +91,6 @@ drawn. On the Windows build under Wine: Nightmare (monsters of level 57) and Hel
 a unique; rare hand wraps identified; two items bought from Griswold, with the powers he named. Not checked: a fight at each
 level's strength; multiplayer; real Windows.
 
-**The shops' lists show Diablo's base numbers** (Ring Mail: armour 19) and give the item on the new scale (defense 40), until they
-sell in Diablo II's trade window.
-
 ## The Monk's hand wraps, built 2026-12-23
 
 `mod/excel/classitems.d2.txt` holds the classes' own bases (`class_items`, tools/engine_pack.py); so far the Monk's gloves, whose
@@ -109,11 +106,39 @@ Strength and Dexterity each add 75 %. They take Diablo's powers of armour, rings
 piece of armour in thirty. Their picture is Diablo II's leather gloves, by name; none is in this repository.
 
 - They go in Diablo II's glove slot.
-- Not in the shops yet, and no bonuses to skills yet: both with the other classes' items.
+- In the shops since the trade window (below). No bonuses to skills yet: with the other classes' items.
 - A palm skill with a staff in hand should take the wraps' damage: when those skills are built.
 
 **The Cathedral is not for a new character.** On Diablo II's scale its first level is level 11, so a level 1 Monk hits 11 % of the
 time there. The open portal still lets one in.
+
+## The shops, the stash and gambling, built 2026-12-23
+
+Griswold, Pepin and Adria sell in Diablo II's trade window (Iblis-Engine 0290; `StoresTrade`, native/src/darkening_stores.cpp).
+Their menus keep Diablo's box, voices and gossip, with one row, "Trade" (Griswold's "Trade and repair"), for buying, selling and
+repairing. Adria's "Recharge staves" and Cain's "Identify an item" are Diablo's still, and Pepin still heals who talks to him.
+
+- **Stock:** Diablo's own draw each time the player comes into town, as before, on this build's strength: Griswold's basic items
+  plain, his premium ones magic (another comes in the place of one sold), Adria's and Pepin's as Diablo's, with the
+  potions and the scroll Diablo always has never running out. No spellbooks. Griswold also has each class item, one plain and
+  one magic.
+- **Item level:** the area level of the deepest dungeon level reached, and 4 (Claude's choice, open to change).
+- **Prices:** Diablo II's, as Akara's, without her quest's discount; he pays half, and at most 15,000 (25,000 in Nightmare and
+  Hell). An item sold is gone, as in Diablo.
+- **Wirt gambles** in place of his one item for 50 gold: a ring, an amulet, each class item and Diablo's weapons and armour to
+  fourteen, new each time, near the player's level, at Diablo II's gambling prices. One in ten is rare, one in two thousand
+  unique (Diablo II's odds).
+- **The stash** is Diablo II's chest, between Griswold and the fountain (the manifest's `fixtures`), with its own gold.
+- **Mercenaries:** nothing keeps one out of Diablo's areas, and nobody in Old Tristram hires them out. Not tried.
+
+Found on the way and fixed: a game begun in Old Tristram always had the same stock (1.0 too); some rares lost most of their powers,
+as a power's row had no room for the wraps or, for some, for helms (`class_items`); and Diablo's durability powers over
+107 % shrank to that when the item was saved (capped at 107 % here; 1.0 still has it).
+
+**Checked** on the Windows build under Wine: the four windows; buying (worn at once, the gold's lack told), selling by Ctrl-click and
+by hand, repair all, the same stock on opening again; a premium item replaced; potions that stay; gambled items identified with the powers
+drawn for them; the stash opened. 1.0's pack is unchanged but for its native library. Not checked: several players, real Windows,
+putting things in the stash, the prices against the gold that drops.
 
 ## Agreed, not built (owner, 2026-12-22)
 
@@ -122,10 +147,10 @@ only and set aside 1.0's rulings of 2026-12-15 (Diablo's panels on Diablo's clas
 
 - The rule: the character plays like Diablo II, the world stays Diablo.
 - **Shops:** Diablo's stock (Griswold's premium items too) sold in Diablo II's trade window, and gambling at Wirt. Talk and
-  gossip keep Diablo's voices and scrolling text.
+  gossip keep Diablo's voices and scrolling text. Built 2026-12-23: above.
 - **Panels:** Diablo II's control panel and belt, inventory, and character sheet, before the shops, as the trade window
   opens beside the inventory. Built 2026-12-23, with running in the dungeons.
-- **A stash** in Old Tristram; **mercenaries** allowed.
+- **A stash** in Old Tristram (built 2026-12-23); **mercenaries** allowed.
 - **No waypoint** in Old Tristram: Diablo's town entrances stay.
 - **Kept Diablo's:** the quest log, music, light and monsters' behaviour.
 
@@ -171,7 +196,6 @@ The pattern to copy is Diablo II's kick, which reads the boots' mindam/maxdam an
      to settle with the shops' prices.
    - `LayRune` asks the rune items' Magic of the Rogue's rune skills too (Rune of Stone 25, Nova and Immolation 42): it
      should ask it of the items' copies only.
-   - Adria's stock is Devilution's, so she still lists books; buying one finds no base and gives nothing.
    - Zhar's and Na-Krul's rewards lose their book, and the Ancient Tome raises Guardian, now the Warrior's, for any class: each
      wants another reward.
    - "-n to all spell levels" (Bovine Plate, BloodSlayer, Crackrust) touches only skills of no class, so it does nothing here
