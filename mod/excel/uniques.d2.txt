@@ -1,0 +1,37 @@
+index	new	code	class	level	picture	effect	properties	text
+Stormwall	1	f4b		78	100	1	ac%:120-160; block2:-20; ease:25; res-ltng:40-50; hp:40-60	25% chance on a block of a ring of lightning
+The Twin Suns	1	e49		48	115	2	ac%:30-50; block:15; res-fire:30-40; light:3; all-stats:5	Blocks let loose a ring of fire, then Flash,\nby turns
+Moonsinew	1	e91		50	120	3	dmg%:130-160; mana:40-60; att:75; dex:10	Arrows take 4 mana and strike 1% harder\nfor every 2 of your maximum mana\nWithout mana they do a quarter of their damage
+Night's Arc	1	f96		85	145	4	dmg%:160-200; swing2:20; light:-4; dex:15; att:150	Arrows strike 12% harder for each point\nof light radius you have lost
+Bloodmail	1	e3f		50	139	5	ac%:90-120; hp:40-60; skill[darkening:Blood Star]:2; res-all:15	Blood Star parts in two, for 2 life\nPotions give half their life
+The Long Bone	1	d03		16	69	6	dmg-undead:150; att-undead:100; dmg-max:3; str:5	Undead it kills have a 20% chance to rise\nand fight for you for a minute
+Gravedigger's Pick	1	e8b		36	71	7	dmg-undead:50; mag%:25-40; light:2; vit:10	Undead it kills have a 30% chance\nto drop a second time
+Beast's Paw	1	fw1	dwrp	84		10	ac%:80-120; str:15; dex:15; swing2:20; lifesteal:5-8	Double damage with bare hands
+The Plain Band	1	d9c		13	7		hp/lvl[4]:0; mana/lvl[4]:0; att/lvl[4]:0; mag%/lvl[4]:0	
+Penance	1	ew2	dfla	55	130	8	dmg%:170-200; skill[darkening:Rage]:2; str:15; lifesteal:5-7	Rage lasts until it is cast again,\nand drains your life the whole time
+The Whispering Skull	1	ew4	dsks	54	125	9	charged[darkening:Bone Spirit]:12@8; allskills:1; mana:50-70; cast2:20; res-mag:20-30	Each kill gives back a charge
+Wellspring	0			0		11	mana:60-80; enr:10; hp:-10	Each kill gives back 3% of your mana
+The Arcane Torc	0			0			enr:20; allskills:1; mana:40; vit:-5; oskill[darkening:Bone Spirit]:3	
+Heartsblood Pendant	0			0		12	hp:60-80; vit:10; mana:-20; regen:5	One healing potion in five heals you whole
+Grounding Band	0			0			res-ltng:50; abs-ltng%:10-15; red-dmg:5; dex:-5	
+The Warding Pentacle	0			0		13	res-all:20-25; red-dmg:5; hp:20	Its ward takes a blow whole,\nonce in ten seconds
+Pendant of Truth	0			0		14	hp:30; res-all:15; light:2; att:100	25% more damage to champions,\nuniques and bosses
+Coiled Copper	0			0			res-ltng:20-30; dmg-min:1; dmg-max:3; str:3; gethit-skill[darkening:Charged Bolt]:12@3	
+Star of Purity	0			0		15	res-mag:30-40; res-fire:20; red-mag:5; light:2	Undead and demons you kill\ngive back 3% of your life
+The Glimmering Blade	0			0		16	dmg%:150-180; att:120; dmg-ltng:1-60; light:3	Parries 15% of blows by itself
+The Sawtooth	0			0			dmg%:130-160; dmg-max:10; openwounds:50; noheal:1; lifesteal:3; dur:-16	
+The Jester's Rod	0			0		17	darkening:jesters:1; enr:15; light:1; dex:-5; dmg%:60	20% chance on a kill of a spell,\nany of six
+Fount of Mana	0			0			mana:80-100; enr:15; dmg-to-mana:25; charged[darkening:Mana Shield]:12@5; str:-5	
+The Ancient Edge	0			0		18	dmg%:200-240; str:15; indestruct:1; vit:-5; att:150	Double damage to those not yet hurt
+Carnage	0	e8a		50		19	dmg%:180-210; swing2:20; ac:-10; att:60	Each kill adds 10% damage, up to 50%,\nuntil six seconds pass without one
+Nightfall	0	e8d		49			dmg%:150-180; lifesteal:5; slow:25; res-mag:20; light:-3	
+Grave Cudgel	0	d8a		32		20	dmg%:160; darkening:decay:5; dmg-undead:50; vit:5; light:-1	Each kill gives back 30% of its damage
+Bonerot	0			0		21	dmg%:220; darkening:decay:5; openwounds:35; hp:30; enr:-5	Each kill gives back 30% of its damage
+Spinecutter	0	e80		49		22	dmg%:220; darkening:decay:5; deadly:25; att:80; lifesteal:3	Each kill gives back 30% of its damage
+Marrowmaul	0	e8e		47		23	dmg%:200; darkening:decay:5; crush:20; str:10; dex:-3	Each kill gives back 30% of its damage
+The Withered Staff	0			0		24	dmg%:180; darkening:decay:5; hit-skill[Weaken]:15@6; charged[darkening:Golem]:30@5; enr:10; hp:-10	Each kill gives back 30% of its damage
+The Ouch	0	d8e		25		25	dmg%:80-100; knock:1; thorns:12; hp:20	25% chance to stun whoever strikes you
+Devastator	0	f80		77			darkening:devastation:8; dmg%:190-220; att:120; ignore-ac:1	
+Ruinbringer	0			0			darkening:devastation:8; dmg%:180-210; hp:40; crush:25	
+Starfall	0	e8d		53			darkening:devastation:5; dmg%:160-190; swing2:20; hit-skill[Meteor]:8@8	
+Calamity	0	f8d		83			darkening:devastation:8; dmg%:200-230; str:15; kill-skill[darkening:Apocalypse]:10@8	

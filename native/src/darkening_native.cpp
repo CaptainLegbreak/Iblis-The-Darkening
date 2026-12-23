@@ -2012,6 +2012,8 @@ const StrengthTables &Strength()
 			pTables->aAffix[a[0] == "prefix"][a[1]] = { atoi(a[2].c_str()), a[3] == "1" };
 		else if (a[0] == "unique" && a.size() >= 4)
 			pTables->aUnique[a[1]] = { a[3], atoi(a[2].c_str()) };
+		else if (a[0] == "own" && a.size() >= 5)
+			pTables->aOwn[a[4]].push_back(a[1]);
 		else if (a[0] == "class" && a.size() >= 6) {
 			pTables->aClass[a[1]][atoi(a[2].c_str())] = { a[3], atoi(a[4].c_str()) };
 			pTables->aClassKind[a[1]] = a[5];
@@ -2379,14 +2381,24 @@ static int StrengthDrop(IblisMonsterDrop *pDrop, int idx, int uper, BOOL bGood, 
 	const BOOL bMagic = random_(32, 100) <= 10 || random_(33, 100) <= nD1Level || bAlways;
 	if (bMagic) {
 		/* a unique at Diablo's odds (1 in 100, 15 from a unique monster), the stronger ones rarer, as Diablo II's */
-		std::vector<int> l;
+		std::vector<const char *> l;
 		for (int j = 0; !pClass && UniqueItemList[j].UIItemId != UITYPE_INVALID; j++) {
 			const auto it = StrengthUniqueRow(UniqueItemList[j].UIName);
 			if (UniqueItemList[j].UIItemId == tItem.iItemId && it != Strength().aUnique.end() && it->second.nLevel <= nLevel)
-				l.push_back(j);
+				l.push_back(UniqueItemList[j].UIName);
 		}
+		/* and those Diablo hasn't: Hellfire's cut ones and the unused pictures' (mod/excel/uniques.d2.txt) */
+		std::string sOf = std::to_string(HellfireIndex(idx));
+		for (const auto &tClass : Strength().aClass)
+			if (pClass == &tClass.second)
+				sOf = tClass.first;
+		const auto itOwn = Strength().aOwn.find(sOf);
+		if (itOwn != Strength().aOwn.end())
+			for (const std::string &sName : itOwn->second)
+				if (Strength().aUnique.count(sName) && Strength().aUnique.at(sName).nLevel <= nLevel)
+					l.push_back(sName.c_str());
 		if (random_(28, 100) <= uper && !l.empty()) {
-			const auto itUnique = StrengthUniqueRow(UniqueItemList[l[random_(29, (int)l.size())]].UIName);
+			const auto itUnique = StrengthUniqueRow(l[random_(29, (int)l.size())]);
 			const StrengthTier &t = itUnique->second;
 			if (random_(29, t.nLevel > 60 ? 4 : t.nLevel > 30 ? 2 : 1) == 0) {
 				pDrop->nQuality = IBLIS_QUALITY_UNIQUE;
@@ -5296,6 +5308,7 @@ extern "C" int DarkeningDungeonLevelOf(int nLevelId)
 }
 
 void RegisterSpells(const IblisEngine *pEngine);
+void RegisterUniques(const IblisEngine *pEngine);
 void RegisterQuests(const IblisEngine *pEngine);   // darkening_quests.cpp
 
 extern "C" IBLIS_MOD_EXPORT int IblisModInit(const IblisEngine *pEngine)
@@ -5335,6 +5348,7 @@ extern "C" IBLIS_MOD_EXPORT int IblisModInit(const IblisEngine *pEngine)
 		pEngine->Register("monster.ai", szAi, (void *)&Chase);
 	pEngine->Register("quest.event", "darkening.packs", (void *)&Died);
 #ifdef HELLFIRE
+	RegisterUniques(pEngine);   // darkening_uniques.cpp: only with strength.txt
 	RegisterSpells(pEngine);   // darkening_spells.cpp: the spells in native code (darkening.dll only)
 	RegisterQuests(pEngine);   // darkening_quests.cpp: the quests and Old Tristram's people, darkening.dll only (the
 	                           // Diablo build's registrations are read by LoadDiablo: its level.populate is the dungeons')

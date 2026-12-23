@@ -154,6 +154,74 @@ by hand, repair all, the same stock on opening again; a premium item replaced; p
 drawn for them; a scroll put in the stash. 1.0's pack is unchanged but for its native library. Not checked: several players, real Windows,
 the prices against the gold that drops.
 
+## The uniques, built 2026-12-23
+
+mod/excel/uniques.d2.txt has them (owner, 2026-12-22, to the thirteen and the effects); the numbers, the levels and which effect each of
+Hellfire's cut ones has are Claude's and open to change. An effect Diablo II's properties haven't is a number in the stat
+item_d1effect (native/src/darkening_uniques.cpp, Iblis-Engine 0292); its text shows among the item's properties.
+
+| Unique | Base | Level | What it does |
+|---|---|---|---|
+| Stormwall | elite Tower Shield | 78 | 25% chance on a block of a ring of lightning |
+| The Twin Suns | exceptional Large Shield | 48 | Blocks let loose a ring of fire, then Flash, by turns |
+| Moonsinew | exceptional Long Bow | 50 | Arrows take 4 mana and strike 1% harder for every 2 of your maximum mana Without mana they do a quarter of their damage |
+| Night's Arc | elite Long War Bow | 85 | Arrows strike 12% harder for each point of light radius you have lost |
+| Bloodmail | exceptional Chain Mail | 50 | Blood Star parts in two, for 2 life Potions give half their life |
+| The Long Bone | Club | 16 | Undead it kills have a 20% chance to rise and fight for you for a minute |
+| Gravedigger's Pick | exceptional Spiked Club | 36 | Undead it kills have a 30% chance to drop a second time |
+| Beast's Paw | Dragon Wraps | 84 | Double damage with bare hands |
+| The Plain Band | Ring | 13 | Life, mana, attack rating and magic find, each growing with his level |
+| Penance | Templar Flail | 55 | Rage lasts until it is cast again, and drains your life the whole time |
+| The Whispering Skull | Grave Staff | 54 | Each kill gives back a charge |
+
+Two of the thirteen wait for the skill they change: **Horns of the Charger** (Horned Charge) and **Cutpurse's Mantle** (the Rogue's trap
+points). The Grave Cudgel becomes the Butcher's Old Chamber's reward when that quest is built.
+
+Hellfire's 25 cut uniques never dropped here, as Diablo's own list hasn't them; they do now, on their base like Diablo's own.
+Nine are on another base, as large as their picture (a unique takes its squares from its base): Carnage and Grave Cudgel on a
+War Hammer, Nightfall, Starfall and Calamity on a Flail, Marrowmaul and The Ouch on a Maul, Spinecutter and Devastator on a Two-Handed Sword.
+
+| Unique | What it does now |
+|---|---|
+| Wellspring | Each kill gives back 3% of your mana |
+| The Arcane Torc | +3 to Bone Spirit, for any class |
+| Heartsblood Pendant | One healing potion in five heals you whole |
+| Grounding Band | Absorbs 10 to 15 % of lightning |
+| The Warding Pentacle | Its ward takes a blow whole, once in ten seconds |
+| Pendant of Truth | 25% more damage to champions, uniques and bosses |
+| Coiled Copper | 12 % chance of Charged Bolt when struck |
+| Star of Purity | Undead and demons you kill give back 3% of your life |
+| The Glimmering Blade | Parries 15% of blows by itself |
+| The Sawtooth | Half its blows open wounds, and what it cuts doesn't heal |
+| The Jester's Rod | 20% chance on a kill of a spell, any of six |
+| Fount of Mana | A quarter of the damage taken becomes mana |
+| The Ancient Edge | Double damage to those not yet hurt |
+| Carnage | Each kill adds 10% damage, up to 50%, until six seconds pass without one |
+| Nightfall | Slows what it hits by a quarter |
+| Grave Cudgel | Each kill gives back 30% of its damage; stronger against the undead |
+| Bonerot | Each kill gives back 30% of its damage; opens wounds |
+| Spinecutter | Each kill gives back 30% of its damage; 25 % deadly strike |
+| Marrowmaul | Each kill gives back 30% of its damage; 20 % crushing blow |
+| The Withered Staff | Each kill gives back 30% of its damage; weakens what it hits |
+| The Ouch | 25% chance to stun whoever strikes you |
+| Devastator | 8 % triple damage, and ignores defence |
+| Ruinbringer | 8 % triple damage, 25 % crushing blow |
+| Starfall | 8 % chance of Diablo II's Meteor on a hit |
+| Calamity | 10 % chance of Apocalypse on a kill |
+
+**Found and set right with them:**
+- Hellfire's "of devastation", Jester's, "of peril" and "of decay" did nothing in this build: they were part of Diablo's blow, which
+  it doesn't use. They work on Diablo II's now. "Doppelganger's" and the extra armour against demons and undead still don't.
+- A staff's charges above level 1 couldn't be cast by the Diablo classes; they cast at the charge's own level now.
+- In 1.0 too: a unique drew as its plain base, and now has Diablo's own picture (85 there, 94 here; four of another size than their base
+  keep the base's); and every unique that dropped was indestructible, and now has its base's durability, less what Diablo takes from it
+  (Iblis-Engine 0292). Uniques found before stay as they were.
+
+**Checked** on the Windows build under Wine: the text, picture and durability of the 36 at Griswold's (a test stock, not kept). Worn, with
+the log read: Stormwall, The Twin Suns (the ring of fire), Moonsinew, Night's Arc, Bloodmail, The Long Bone, Gravedigger's Pick, Beast's Paw, Penance, The Whispering
+Skull, The Warding Pentacle, The Glimmering Blade, The Ancient Edge, Carnage, The Jester's Rod, Grave Cudgel. All 36 come up in 180,000 drops outside
+the game. Not checked: the other effects in play, balance, several players, real Windows.
+
 ## Agreed, not built (owner, 2026-12-22)
 
 Discussed after the trees; the owner said yes to these and wants to talk more before the work starts. They are for this build
@@ -204,6 +272,7 @@ The pattern to copy is Diablo II's kick, which reads the boots' mindam/maxdam an
 
 ## Still to do
 
+0. "Doppelganger's" and the extra armour against demons and undead do nothing in this build (they are part of Diablo's blow).
 0. The Rogue's bow is drawn red in both hands in Diablo II's inventory, though she can use it (seen 2026-12-23).
 1. **Native code** (native/src/), found by reading it:
    - Healing, Mana, the Golem, Reflect and the other spells that aren't plain damage still use Diablo's formulas.
