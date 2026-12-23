@@ -20,6 +20,7 @@
  * Part of the Darkening's native code: Sustainable Use License, as the code it builds on (native/LICENSE.md). */
 #include "all.h"
 #include "IblisModApi.h"
+#include "strength.h"
 #include <new>
 #include <string>
 #include <map>
@@ -986,12 +987,38 @@ static void DarkeningInitItems()
 }
 
 /* a level's monsters and objects as Diablo's LoadGameLevel makes them, single player (throws Fatal) */
+/* Diablo's cut monsters back in its lists (owner, 2026-12-01 and 2026-12-22; rules/levels.json "restored"): Diablo never
+ * places these (MonstAvailTbl's MAT_NEVER), though they have their art, sounds, numbers and AI. On Hellfire's table's levels
+ * (the owner's choice over Diablo's earlier ones), in both libraries. Only with the pack of the Diablo II classes: 1.0's
+ * dungeons are Diablo's own. Its "Bone Demon" is Hellfire's Crypt's, which is there already. */
+static void RestoreCutMonsters()
+{
+	static bool bDone;
+	if (bDone || !Strength().bOn)
+		return;
+	bDone = true;
+	static const struct { const char *szName; int nMin, nMax; } kCut[15] = {
+		{ "Invisible Lord", 36, 39 }, { "Wyrm", 9, 13 }, { "Cave Slug", 11, 15 }, { "Devil Wyrm", 13, 17 }, { "Devourer", 15, 19 },
+		{ "Red Death", 14, 18 }, { "Litch Demon", 16, 20 }, { "Undead Balrog", 20, 24 }, { "Incinerator", 40, 43 },
+		{ "Flame Lord", 42, 45 }, { "Doom Fire", 44, 47 }, { "Hell Burner", 46, 47 }, { "Hollow One", 34, 37 },
+		{ "Pain Master", 36, 39 }, { "Reality Weaver", 38, 39 },
+	};
+	for (int i = 0; i < NUM_MTYPES; i++)
+		for (const auto &t : kCut)
+			if (strcmp(monsterdata[i].mName, t.szName) == 0) {
+				monsterdata[i].mMinDLvl = t.nMin;
+				monsterdata[i].mMaxDLvl = t.nMax;
+				MonstAvailTbl[i] = 3;   // MAT_ALWAYS | MAT_RETAIL (monstdat.cpp)
+			}
+}
+
 /* pLevelPieces: the micros Diablo's ObjSetMicro copies for drawing, not used here (16 words a piece, Hell's size).
  * InitObjects calls ObjSetMicro too (AddL2Door and AddL3Door, for the Catacombs' and Caves' doors), so MakeLevel needs
  * it as much as a door's use does: without it, Catacombs 1, Caves 1 and Hell 1 crashed as they were made, reading
  * through a null pLevelPieces (2026-12-08). */
 static void MakeLevel(int nLevel, unsigned int nGameSeed, int nDifficulty, int *pnAfterMonsters, int *pnBeforeThemes)
 {
+	RestoreCutMonsters();
 	gtAi.nLevelId = -1;   // Diablo's globals are this level's now
 	gbMaxPlayers = 1;
 	gnDifficulty = nDifficulty;
@@ -1765,7 +1792,8 @@ extern "C" __declspec(dllexport) int DarkeningHellfireItem(const char *szName, i
 }
 #endif
 
-static const char *ItemCode(int nIndex)
+/* this library's item index as Hellfire's, which the pack's tables count; -1 for none */
+static int HellfireIndex(int nIndex)
 {
 #ifndef HELLFIRE
 	/* this library's index (Diablo 1.09's list) as Hellfire's, which item_rows.txt counts, through darkening.dll */
@@ -1777,17 +1805,23 @@ static const char *ItemCode(int nIndex)
 			pfnHellfire = hDarkening ? (HellfireItemFn)GetProcAddress(hDarkening, "DarkeningHellfireItem") : NULL;
 		}
 		if (nIndex < 0 || !pfnHellfire)
-			return NULL;
+			return -1;
 		int nNth = 0;
 		for (int i = 0; i < nIndex; i++)
 			if (AllItemsList[i].itype == AllItemsList[nIndex].itype && AllItemsList[i].iName && AllItemsList[nIndex].iName
 			    && strcmp(AllItemsList[i].iName, AllItemsList[nIndex].iName) == 0)
 				nNth++;
 		nIndex = pfnHellfire(AllItemsList[nIndex].iName, AllItemsList[nIndex].itype, nNth);
-		if (nIndex < 0)
-			return NULL;
 	}
 #endif
+	return nIndex;
+}
+
+static const char *ItemCode(int nIndex)
+{
+	nIndex = HellfireIndex(nIndex);
+	if (nIndex < 0)
+		return NULL;
 	static std::map<int, std::string> *pCodes;
 	if (!pCodes) {
 		pCodes = new std::map<int, std::string>();
@@ -1923,6 +1957,131 @@ extern "C" const char *DarkeningAffixKey(int bPrefix, int nIndex)
 	return it == pKeys->end() ? NULL : it->second.c_str();
 }
 
+const StrengthTables &Strength()
+{
+	static StrengthTables *pTables;
+	if (pTables)
+		return *pTables;
+	pTables = new StrengthTables();
+	unsigned int nSize = 0;
+	const char *pText = (const char *)gpEngine->ReadFile("data\\darkening\\strength.txt", &nSize);
+	for (unsigned int i = 0; pText && i < nSize;) {
+		std::vector<std::string> a(1);
+		for (; i < nSize && pText[i] != '\n'; i++)
+			if (pText[i] == '\t')
+				a.push_back("");
+			else if (pText[i] != '\r')
+				a.back() += pText[i];
+		i++;
+		if (a[0] == "base" && a.size() >= 5) {
+			std::map<int, StrengthTier> &aTier = pTables->aBase[atoi(a[2].c_str()) % 3];
+			if (!aTier.count(atoi(a[1].c_str())))   // the first row of an index is Diablo's own, as in item_rows.txt
+				aTier[atoi(a[1].c_str())] = { a[3], atoi(a[4].c_str()) };
+		} else if ((a[0] == "prefix" || a[0] == "suffix") && a.size() >= 4)
+			pTables->aAffix[a[0] == "prefix"][a[1]] = { atoi(a[2].c_str()), a[3] == "1" };
+		else if (a[0] == "unique" && a.size() >= 4)
+			pTables->aUnique[a[1]] = { a[3], atoi(a[2].c_str()) };
+		else if (a[0] == "area" && a.size() >= 5)
+			pTables->aArea[atoi(a[1].c_str())] = { atoi(a[2].c_str()), atoi(a[3].c_str()), atoi(a[4].c_str()) };
+		else
+			continue;
+		pTables->bOn = true;
+	}
+	return *pTables;
+}
+
+/* the level Diablo's base idx is of on Diablo II's scale, in a tier; 0 when the pack has none (a book) */
+static int StrengthBase(int idx, int nTier)
+{
+	const std::map<int, StrengthTier> &aTier = Strength().aBase[nTier];
+	const auto it = aTier.find(HellfireIndex(idx));
+	return it == aTier.end() ? 0 : it->second.nLevel;
+}
+
+/* the row of a unique of Diablo's: 19 share their name with one of Diablo II's, and are "Heirloom ..." here */
+static std::map<std::string, StrengthTier>::const_iterator StrengthUniqueRow(const char *szName)
+{
+	const auto it = Strength().aUnique.find(std::string("Heirloom ") + szName);
+	return it != Strength().aUnique.end() ? it : Strength().aUnique.find(szName);
+}
+
+/* Diablo's affixes by Diablo II's levels: index -> level and whether a rare may have it (level 0: not in the tables) */
+static const std::vector<StrengthAffix> &StrengthAffixes(BOOL bPrefix)
+{
+	static std::vector<StrengthAffix> aLevels[2];
+	std::vector<StrengthAffix> &a = aLevels[bPrefix ? 1 : 0];
+	const PLStruct *pTable = bPrefix ? PL_Prefix : PL_Suffix;
+	if (a.empty())
+		for (int j = 0; pTable[j].PLPower != IPL_INVALID; j++) {
+			const char *szKey = DarkeningAffixKey(bPrefix, j);
+			const auto it = szKey ? Strength().aAffix[bPrefix ? 1 : 0].find(szKey) : Strength().aAffix[0].end();
+			a.push_back(!szKey || it == Strength().aAffix[bPrefix ? 1 : 0].end() ? StrengthAffix{ 0, false } : it->second);
+		}
+	return a;
+}
+
+/* Diablo's roll of a prefix and a suffix (DropPower) with Diablo II's levels, or a rare's three to six different powers
+ * (their names with a tab between them, Iblis-Engine 0286) */
+static int StrengthPower(IblisMonsterDrop *pDrop, int nType, int nLevel, BOOL bGood, BOOL bRare)
+{
+	static std::string sPrefix, sSuffix;   // the drop is read before the next one is asked
+	sPrefix = sSuffix = "";
+	const int nMin = nLevel / 2 > 40 ? 40 : nLevel / 2;   // as Diablo's: half the item's level, up to a point
+	int nWant[2] = { 0, 0 };   // suffixes, prefixes
+	if (bRare) {
+		static const int kCounts[8] = { 3, 4, 4, 5, 5, 5, 6, 6 };   // Diablo II's
+		for (int n = kCounts[random_(23, 8)]; n > 0; n--) {
+			int k = random_(23, 2);
+			if (nWant[k] == 3)
+				k ^= 1;
+			nWant[k]++;
+		}
+	} else {
+		int pre = random_(23, 4), post = random_(23, 3);
+		if (pre != 0 && post == 0) {
+			if (random_(23, 2) != 0)
+				post = 1;
+			else
+				pre = 0;
+		}
+		nWant[1] = pre == 0;
+		nWant[0] = post != 0;
+	}
+	if (!bGood && random_(0, 3) != 0)
+		bGood = TRUE;
+	BYTE goe = GOE_ANY;
+	std::set<int> aPowers;
+	int nMade = 0;
+	for (int k = 1; k >= 0; k--) {
+		const PLStruct *pTable = k ? PL_Prefix : PL_Suffix;
+		const std::vector<StrengthAffix> &aLevels = StrengthAffixes(k);
+		for (int n = 0; n < nWant[k]; n++) {
+			std::vector<int> l;
+			for (int nLow = nMin; l.empty() && nLow >= 0; nLow = nLow > 0 ? nLow / 2 : -1)   // too few at this level: lower ones
+				for (int j = 0; j < (int)aLevels.size(); j++)
+					if ((pTable[j].PLIType & nType) && aLevels[j].nLevel > 0 && aLevels[j].nLevel <= nLevel && aLevels[j].nLevel >= nLow
+					    && (bRare ? aLevels[j].bRare : !bGood || pTable[j].PLOk) && !aPowers.count(pTable[j].PLPower)
+					    && (goe | pTable[j].PLGOE) != (GOE_GOOD | GOE_EVIL) && pTable[j].PLPower != IPL_CHARGES) {
+						l.push_back(j);
+						if (pTable[j].PLDouble)
+							l.push_back(j);
+					}
+			if (l.empty())
+				break;
+			const int i = l[random_(23, (int)l.size())];
+			aPowers.insert(pTable[i].PLPower);
+			if (pTable[i].PLGOE != GOE_ANY)
+				goe = pTable[i].PLGOE;
+			std::string &sNames = k ? sPrefix : sSuffix;
+			sNames += (sNames.empty() ? "" : "\t") + std::string(DarkeningAffixKey(k, i));
+			nMade++;
+		}
+	}
+	pDrop->szPrefix = sPrefix.empty() ? NULL : sPrefix.c_str();
+	pDrop->szSuffix = sSuffix.empty() ? NULL : sSuffix.c_str();
+	return nMade;
+}
+
 static int DropPower(int nType, int nMinLevel, int nMaxLevel, BOOL bGood, const char **pszPrefix, const char **pszSuffix)
 {
 	int pre = random_(23, 4);
@@ -1979,6 +2138,17 @@ extern "C" __declspec(dllexport) void DarkeningDropFor(unsigned int nPlayerId)
 extern "C" __declspec(dllexport) int DarkeningTypeItemFor(IblisMonsterDrop *pDrop, int nDlvl, unsigned int nSeed, BOOL bOnlyGood, int nItemType, int nMisc);
 extern "C" int DarkeningBrainOwed(unsigned int nPlayerId, int nDifficulty);   /* darkening_quests.cpp */
 
+/* a named unique on Diablo II's scale: its own row and base, and the monster's level */
+static void StrengthUnique(IblisMonsterDrop *pDrop)
+{
+	const auto it = Strength().bOn ? StrengthUniqueRow(pDrop->szUnique) : Strength().aUnique.end();
+	if (it == Strength().aUnique.end())
+		return;
+	pDrop->szUnique = it->first.c_str();
+	pDrop->szItem = it->second.sCode.c_str();
+	pDrop->nItemLevel = pDrop->nLevel > it->second.nLevel ? pDrop->nLevel : it->second.nLevel;
+}
+
 static int DropFor(IblisMonsterDrop *pDrop);
 static int Drop(IblisMonsterDrop *pDrop)
 {
@@ -2020,7 +2190,9 @@ static int DropFor(IblisMonsterDrop *pDrop)
 	}
 #endif
 	const MonsterData &tData = monsterdata[nType];
-	const int nLevel = pDrop->nLevel;
+	/* Diablo's level for its base lists: on Diablo II's scale (strength.h) the monster's own is another, so Diablo's is its
+	 * type's and the difficulty's step, and the list is StrengthDrop's to narrow */
+	const int nLevel = Strength().bOn ? tData.mLevel + 15 * pDrop->nDifficulty : pDrop->nLevel;
 	const auto itParam = gaLevelParams.find(pDrop->nLevelId);
 	int nDlvl = itParam == gaLevelParams.end() ? 1 : DungeonLevel(ParamLevel(itParam->second.c_str()));
 	if (nDlvl < 1)
@@ -2050,6 +2222,7 @@ static int DropFor(IblisMonsterDrop *pDrop)
 			pDrop->nItemLevel = tData.mLevel;
 			pDrop->nQuality = IBLIS_QUALITY_UNIQUE;
 			pDrop->szUnique = UniqueItemList[uid].UIName;
+			StrengthUnique(pDrop);
 			return 1;
 		}
 		int ril[512], ri = 0;
@@ -2077,6 +2250,7 @@ static int DropFor(IblisMonsterDrop *pDrop)
 			pDrop->nItemLevel = tData.mLevel;
 			pDrop->nQuality = IBLIS_QUALITY_UNIQUE;
 			pDrop->szUnique = UniqueItemList[uid].UIName;
+			StrengthUnique(pDrop);
 			return 1;
 		}
 		if ((tData.mTreasure & 0x4000) || random_(24, 100) > 40)
@@ -2104,9 +2278,114 @@ static int DropFor(IblisMonsterDrop *pDrop)
 
 /* SetupAllItems and GetItemAttrs for base idx: gold by the dungeon level, else the item at level lvl (uper: a unique's
  * odds, 15 or 1; bGood: Diablo's onlygood) */
+static int StrengthDrop(IblisMonsterDrop *pDrop, int idx, int uper, BOOL bGood, int nDlvl)
+{
+	int nLevel = pDrop->szMonster && pDrop->nLevel > 0 ? pDrop->nLevel : StrengthArea(nDlvl, pDrop->nDifficulty);
+	if (nLevel > 99)
+		nLevel = 99;
+	/* a spellbook, which this pack has none of: another base of the level in its place */
+	for (int nTry = 0; nTry < 30 && !StrengthBase(idx, 0); nTry++) {
+		std::vector<int> l;
+		for (int i = 0; AllItemsList[i].iLoc != ILOC_INVALID; i++)
+			if (AllItemsList[i].iRnd != IDROP_NEVER && StrengthBase(i, 0) && StrengthBase(i, 0) <= nLevel
+			    && (!bGood || (AllItemsList[i].itype != ITYPE_MISC && AllItemsList[i].itype != ITYPE_FOOD)) && AllItemsList[i].itype != ITYPE_GOLD)
+				l.push_back(i);
+		if (l.empty())
+			return 1;
+		idx = l[random_(24, (int)l.size())];
+	}
+	const ItemDataStruct &tItem = AllItemsList[idx];
+	pDrop->szItem = ItemCode(idx);
+	if (!pDrop->szItem)
+		return 1;
+	pDrop->nItemLevel = nLevel;
+	pDrop->nQuality = IBLIS_QUALITY_NORMAL;
+	int nPlt = 0;
+	switch (tItem.itype) {
+	case ITYPE_SWORD: case ITYPE_AXE: case ITYPE_MACE: nPlt = PLT_WEAP; break;
+	case ITYPE_BOW: nPlt = PLT_BOW; break;
+	case ITYPE_SHIELD: nPlt = PLT_SHLD; break;
+	case ITYPE_LARMOR: case ITYPE_HELM: case ITYPE_MARMOR: case ITYPE_HARMOR: nPlt = PLT_ARMO; break;
+	case ITYPE_RING: case ITYPE_AMULET: nPlt = PLT_MISC; break;
+	case ITYPE_STAFF: nPlt = PLT_STAFF; break;
+	}
+	if (!nPlt || tItem.iMiscId == IMISC_UNIQUE)
+		return 1;   // potions, scrolls, runes, oils and the quests' own things
+	/* the tier: the best its level reaches half the time, one below a third, the lowest the rest */
+	int aTiers[3], nTiers = 0;
+	for (int t = 2; t >= 0; t--)
+		if (StrengthBase(idx, t) && StrengthBase(idx, t) <= nLevel)
+			aTiers[nTiers++] = t;
+	const int nPick = random_(24, 6);
+	const int nTier = nTiers == 0 ? 0 : aTiers[nTiers == 1 || nPick < 3 ? 0 : nTiers == 2 || nPick < 5 ? 1 : 2];
+	const StrengthTier &tTier = Strength().aBase[nTier].find(HellfireIndex(idx))->second;
+	pDrop->szItem = tTier.sCode.c_str();
+	/* Diablo's chance of anything magic (SetupAllItems), its level as Diablo's in the three difficulties */
+	const int nD1Level = 2 * ItemLevel(nDlvl) + (pDrop->nDifficulty == 1 ? 15 : pDrop->nDifficulty == 2 ? 30 : 0);
+	const BOOL bAlways = nPlt == PLT_STAFF || nPlt == PLT_MISC || bGood || uper == 15;
+	const BOOL bMagic = random_(32, 100) <= 10 || random_(33, 100) <= nD1Level || bAlways;
+	if (bMagic) {
+		/* a unique at Diablo's odds (1 in 100, 15 from a unique monster), the stronger ones rarer, as Diablo II's */
+		std::vector<int> l;
+		for (int j = 0; UniqueItemList[j].UIItemId != UITYPE_INVALID; j++) {
+			const auto it = StrengthUniqueRow(UniqueItemList[j].UIName);
+			if (UniqueItemList[j].UIItemId == tItem.iItemId && it != Strength().aUnique.end() && it->second.nLevel <= nLevel)
+				l.push_back(j);
+		}
+		if (random_(28, 100) <= uper && !l.empty()) {
+			const auto itUnique = StrengthUniqueRow(UniqueItemList[l[random_(29, (int)l.size())]].UIName);
+			const StrengthTier &t = itUnique->second;
+			if (random_(29, t.nLevel > 60 ? 4 : t.nLevel > 30 ? 2 : 1) == 0) {
+				pDrop->nQuality = IBLIS_QUALITY_UNIQUE;
+				pDrop->szUnique = itUnique->first.c_str();
+				pDrop->szItem = t.sCode.c_str();
+				return 1;
+			}
+		}
+	}
+	/* Diablo II's item keeps an affix whose level is up to its own less half its base's: so its level here is that much
+	 * more, for the affixes chosen by nLevel */
+	const int nHalf = tTier.nLevel / 2;
+	pDrop->nItemLevel = nLevel + nHalf > 99 ? 99 : nLevel + nHalf;
+	const BOOL bRare = bMagic && random_(28, 100) < (uper == 15 ? 20 : bGood ? 8 : 3);
+	if (nPlt == PLT_STAFF) {   /* its spell, as Diablo's staves have (GetStaffSpell), and now and then more */
+		const int l = nD1Level / 2 < 1 ? 1 : nD1Level / 2;
+		std::vector<int> aSpells;
+		for (int s = SPL_FIREBOLT; s < MAX_SPELLS; s++)
+			if (s != SPL_RESURRECT && s != SPL_HEALOTHER && spelldata[s].sStaffLvl != -1 && l >= spelldata[s].sStaffLvl)
+				aSpells.push_back(s);
+		if (!aSpells.empty()) {
+			const int s = aSpells[random_(18, (int)aSpells.size())];
+			static char szSkill[64];
+			snprintf(szSkill, sizeof(szSkill), "darkening:%s", spelldata[s].sNameText);
+			pDrop->szChargedSkill = szSkill;
+			pDrop->nChargedLevel = 1 + nLevel / 12;
+			pDrop->nCharges = spelldata[s].sStaffMin + random_(19, spelldata[s].sStaffMax - spelldata[s].sStaffMin + 1);
+		}
+		if (!bRare && !bGood && random_(15, 3) != 0)
+			return 1;
+	} else if (!bMagic)
+		return 1;
+	const int nMade = StrengthPower(pDrop, nPlt, nLevel, bGood, bRare);
+	if (nMade)
+		pDrop->nQuality = bRare && nMade >= 3 ? IBLIS_QUALITY_RARE : IBLIS_QUALITY_MAGIC;
+	if (nMade && pDrop->nQuality == IBLIS_QUALITY_MAGIC && bRare) {   // too few powers for a rare: one of each kind
+		static std::string sOne[2];
+		sOne[0] = pDrop->szPrefix ? pDrop->szPrefix : "";
+		sOne[1] = pDrop->szSuffix ? pDrop->szSuffix : "";
+		for (std::string &t : sOne)
+			t = t.substr(0, t.find('\t'));
+		pDrop->szPrefix = sOne[0].empty() ? NULL : sOne[0].c_str();
+		pDrop->szSuffix = sOne[1].empty() ? NULL : sOne[1].c_str();
+	}
+	return 1;
+}
+
 static int SetupDrop(IblisMonsterDrop *pDrop, int idx, int lvl, int uper, BOOL bGood, int nDlvl)
 {
 	const ItemDataStruct &tItem = AllItemsList[idx];
+	if (Strength().bOn && tItem.itype != ITYPE_GOLD)
+		return StrengthDrop(pDrop, idx, uper, bGood, nDlvl);
 	if (tItem.itype == ITYPE_GOLD) {   /* GetItemAttrs: gold by the dungeon level (Hellfire's items_get_currlevel) */
 		int nItemLvl = nDlvl;
 		if (nDlvl >= 17 && nDlvl <= 20)

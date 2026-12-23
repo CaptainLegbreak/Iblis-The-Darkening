@@ -1,0 +1,36 @@
+Row	name	minac	maxac	reqstr	durability	level	cost
+1	Buckler	7	7	0	8	12	118
+4	The Undead Crown	34	34	0	40	11	23560
+7	Harlequin Crest	0	0	0	12	11	35
+10	Veil of Steel	41	41	0	48	11	0
+13	Arkaine's Valor	0	0	0	32	11	0
+16	Bovine Plate	0	0	59	32	11	0
+19	Cap	2	7	0	12	11	35
+22	Skull Cap	5	9	0	16	13	59
+25	Helm	9	14	29	24	15	94
+28	Full Helm	14	18	41	28	18	212
+31	Crown	18	28	0	32	20	471
+34	Great Helm	23	34	59	48	23	942
+37	Cape	2	11	0	10	11	24
+40	Rags	5	14	0	5	11	12
+43	Cloak	7	16	0	14	12	94
+46	Robe	9	16	0	19	12	177
+49	Quilted Armor	16	23	0	24	13	471
+52	Leather Armor	23	30	0	28	14	707
+55	Hard Leather Armor	25	32	0	32	15	1060
+58	Studded Leather Armor	34	39	23	36	16	1649
+61	Ring Mail	39	46	29	40	17	2120
+64	Chain Mail	41	51	35	44	18	2945
+67	Scale Mail	53	64	41	48	20	5419
+70	Breast Plate	46	55	47	64	20	6597
+73	Splint Mail	69	80	47	52	21	7657
+76	Plate Mail	97	115	70	60	22	10838
+79	Field Plate	92	103	76	64	23	13665
+82	Gothic Plate	115	138	94	80	25	18848
+85	Full Plate Mail	138	172	105	72	26	15314
+88	Buckler	2	11	0	13	11	71
+91	Small Shield	7	18	29	19	13	212
+94	Large Shield	11	23	47	26	16	471
+97	Kite Shield	18	34	59	32	19	942
+100	Tower Shield	28	46	70	40	23	2003
+103	Gothic Shield	32	41	94	48	25	5419

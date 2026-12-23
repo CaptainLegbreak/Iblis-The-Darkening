@@ -33,6 +33,7 @@ import re
 import os
 import shutil
 import sys
+import tempfile
 
 import item_looks
 import monster_fades
@@ -840,6 +841,61 @@ def voice_rows(out, d2_sounds, report):
     report.append("voices\t%d class sound rows (%d with Diablo's lines or footsteps, the rest silent)" % (len(rows), heard))
 
 
+# --classes diablo2: the numbers on Diablo II's scale (owner, 2026-12-22: "Yes 1"; the 2026-11-30 plan, rules/monsters.json and
+# rules/items.json): what 1.0's tools wrote over on 2026-12-07 and later (d1_monster_numbers.py, d1_item_numbers.py,
+# d1_affix_numbers.py), kept in mod/excel/<table>.d2.txt as the row's number in the table, its name and the columns
+STRENGTH_TABLES = ("monstats", "weapons", "armor", "misc", "magicprefix", "magicsuffix", "uniqueitems")
+
+
+def strength_tables(mod, report):
+    """A copy of mod/ with Diablo II's numbers in its tables; its path."""
+    out = os.path.join(tempfile.mkdtemp(prefix="darkening-"), "mod")
+    shutil.copytree(mod, out)
+    for table in STRENGTH_TABLES:
+        path = os.path.join(out, "excel", table + ".txt")
+        rows = list(csv.reader(open(path, encoding="latin-1", newline=""), delimiter="\t", quoting=csv.QUOTE_NONE))
+        over = list(csv.reader(open(os.path.join(mod, "excel", table + ".d2.txt"), encoding="latin-1", newline=""),
+                               delimiter="\t", quoting=csv.QUOTE_NONE))
+        at = [rows[0].index(c) for c in over[0][2:]]
+        for o in over[1:]:
+            r = rows[int(o[0])]
+            if r[0] != o[1]:
+                sys.exit("%s.d2.txt: row %s is %s, not %s" % (table, o[0], r[0], o[1]))
+            r += [""] * (len(rows[0]) - len(r))
+            for i, v in zip(at, o[2:]):
+                r[i] = v
+        with open(path, "w", encoding="latin-1", newline="") as f:
+            f.write("\r\n".join("\t".join(r) for r in rows) + "\r\n")
+        report.append("%s\t%d rows on Diablo II's scale (mod/excel/%s.d2.txt)" % (table, len(over) - 1, table))
+    return out
+
+
+def strength_rows(mod, out):
+    """data/darkening/strength.txt, which the native code's drops go by when it is there (native/src/strength.h): each
+    base's code and level in its three tiers by Diablo's item index, each affix's and unique's level (by the pack's own
+    keys), and the area level of each dungeon level in Normal, Nightmare and Hell."""
+    excel, base, lines = os.path.join(mod, "excel"), os.path.join(out, "patches", "base"), []
+    for t in ("weapons", "armor", "misc"):
+        (h, r), (dh, dr) = read(os.path.join(excel, t + ".txt")), read(os.path.join(excel, t + ".darkening.txt"))
+        for x, d in zip(r, dr):
+            i = d[dh.index("d1Index")]
+            tier = {"": 0, "Exceptional": 1, "Elite": 2}[d[dh.index("d1Tier")]] if "d1Tier" in dh else 0
+            if i.isdigit() and x[h.index("code")] not in BOOKS:
+                lines.append(("base", i, str(tier), x[h.index("code")], x[h.index("level")] or "1"))
+    for t, kind in (("magicprefix", "prefix"), ("magicsuffix", "suffix")):
+        h, r = read(os.path.join(base, t + ".patch.txt"))
+        lines += [(kind, x[h.index("Name")], x[h.index("level")] or "1", x[h.index("rare")] or "0") for x in r]
+    h, r = read(os.path.join(base, "uniqueitems.patch.txt"))
+    lines += [("unique", x[h.index("index")], x[h.index("lvl")] or "1", x[h.index("code")]) for x in r]
+    (h, r), (dh, dr) = read(os.path.join(excel, "levels.txt")), read(os.path.join(excel, "levels.darkening.txt"))
+    level = {x[0]: [x[h.index("MonLvl%dEx" % n)] for n in (1, 2, 3)] for x in r}
+    for d in dr:
+        n = d[dh.index("d1Level")]
+        if n.isdigit() and n != "0" and not d[dh.index("d1SetLevel")] and all(level.get(d[0], [""])):
+            lines.append(("area", n) + tuple(level[d[0]]))
+    return "".join("\t".join(x) + "\n" for x in lines)
+
+
 def item_rows(leave=()):
     """d1Index -> code, from mod/excel/weapons, armor and misc and their .darkening.txt side tables (row for row), as
     "d1Index\tcode" lines under a header. A base's first row is Diablo's own (its exceptional and elite tiers follow
@@ -1008,6 +1064,8 @@ def main():
     if os.path.isdir(a.out):
         shutil.rmtree(a.out)
     strings, deferred, report = {}, [], []
+    if trees:
+        a.mod = strength_tables(a.mod, report)
     # each Diablo affix the tables hold, by its name and which of that name it is (Diablo's "Fine" twice), and the
     # key its row has (a prefix whose name Diablo II uses gets a "darkening:" key): data/darkening/affix_keys.txt, for
     # the native drop and the stores. A deferred row isn't listed (the tables don't hold it)
@@ -1266,6 +1324,7 @@ def main():
     if a.d2_data and a.art and a.d2_pal:
         sys.path.insert(0, HERE)
         import monster_pack
+        monster_pack.MOD = a.mod
         if a.layer == "base":
             _, mrows = read(os.path.join(excel, "monstats.txt"))
             monster_pack.EXCLUDE = {r[0] for r in mrows if r[0].startswith("Uber ")}
@@ -1523,7 +1582,8 @@ def main():
             if a.native and not p.get("town"):
                 p["drop"] = "darkening.drop"
             # Diablo took nothing off resistances in Nightmare and Hell (docs/AUDIT.md 3.4; Iblis-Engine 0096)
-            p["resistPenalty"] = False
+            if not trees:   # (Diablo II's monsters, Diablo II's penalty)
+                p["resistPenalty"] = False
             # Diablo's light around the player in its dungeons: radius 10 (devilution's _pLightRad), not Diablo II's
             # 13 sub-tiles (owner, 2026-12-13; Iblis-Engine 0336). Diablo's light reaches full dark at the radius plus
             # one square (MakeLightTable: LightLvls[r][d] = 15 d / (8 (r + 1)), d in eighths of a square), so 11 squares
@@ -1653,6 +1713,10 @@ def main():
     if os.path.exists(os.path.join(a.out, "patches", "base", "monstats.patch.txt")):
         monster_fades.run(a.out)   # the fading monsters' fade out (Iblis-Engine 0429)
     native_only_items(a.out, report)
+    if trees:
+        with open(os.path.join(a.out, "data", "darkening", "strength.txt"), "w", encoding="utf-8", newline="") as fh:
+            fh.write(strength_rows(a.mod, a.out))
+        report.append("strength\tdrops with Diablo II's levels, tiers and rares (data/darkening/strength.txt)")
     if a.convert:
         convert_pack(a.out, a.convert, report)
     print("\n".join(report))

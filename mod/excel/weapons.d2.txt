@@ -1,0 +1,66 @@
+Row	name	mindam	maxdam	2handmindam	2handmaxdam	reqstr	reqdex	durability	level	cost
+1	Short Sword	2	7			21	0	16	12	118
+4	Club	1	7			0	0	16	11	47
+7	Short Bow	1	5			0	0	24	11	236
+8	Short Bow	6	25			0	0	24	30	1414
+9	Short Bow	18	72			0	0	24	55	49690
+10	Short Staff of Mana			2	5	0	0	20	11	1225
+13	Cleaver			5	30	0	0	8	17	4712
+16	Griswold's Edge	5	15			47	0	40	15	1767
+19	Short Staff			2	5	0	0	20	11	47
+22	Sword	1	6			18	16	6	12	47
+25	Dagger	1	5			0	0	13	11	47
+28	Dagger	1	5			0	0	13	11	141
+31	Short Sword	2	7			21	0	19	11	283
+34	Falchion	5	10			35	0	16	12	589
+37	Scimitar	4	9			27	19	22	13	471
+40	Claymore	1	15			41	0	29	13	1060
+43	Blade	4	10			29	25	24	13	660
+46	Sabre	1	10			20	0	36	11	401
+49	Long Sword	2	12			35	25	32	14	825
+52	Broad Sword	5	15			47	0	40	15	1767
+55	Bastard Sword	7	19			59	0	48	17	2356
+58	Two-Handed Sword			10	20	76	0	60	19	4241
+61	Great Sword			12	25	88	0	80	21	7068
+64	Small Axe			2	12	0	0	19	12	353
+67	Axe			5	15	26	0	26	13	1060
+70	Large Axe			7	20	35	0	32	14	1767
+73	Broad Axe			10	25	59	0	40	15	2356
+76	Battle Axe			12	31	76	0	48	17	3534
+79	Great Axe			15	37	94	0	60	18	5890
+82	Mace	1	10			19	0	26	12	471
+85	Morning Star	1	12			30	0	32	12	707
+88	War Hammer	6	11			47	0	40	13	1414
+91	Spiked Club	4	7			21	0	16	13	530
+94	Club	1	7			0	0	16	11	47
+97	Flail	2	15			35	0	29	15	1178
+100	Maul			7	25	64	0	40	17	2120
+103	Short Bow	1	5			0	0	24	11	236
+104	Short Bow	6	25			0	0	24	30	1414
+105	Short Bow	18	72			0	0	24	55	49690
+106	Hunter's Bow	2	6			23	29	32	12	825
+107	Hunter's Bow	9	23			46	64	32	33	3181
+108	Hunter's Bow	19	48			77	122	32	60	50301
+109	Long Bow	1	7			29	25	28	13	589
+110	Long Bow	4	22			71	64	28	35	2128
+111	Long Bow	7	42			69	244	28	63	30784
+112	Composite Bow	4	7			29	33	36	15	1414
+113	Composite Bow	11	23			68	69	36	39	4824
+114	Composite Bow	20	40			142	101	36	68	34500
+115	Short Battle Bow	4	9			35	41	36	16	1767
+116	Short Battle Bow	10	23			76	82	36	43	5808
+117	Short Battle Bow	17	40			104	136	36	72	41605
+118	Long Battle Bow	1	12			35	49	40	17	2356
+119	Long Battle Bow	3	31			70	94	40	46	7525
+120	Long Battle Bow	5	46			85	119	40	77	27609
+121	Short War Bow	5	10			41	58	44	20	3534
+122	Short War Bow	12	24			85	108	44	49	11026
+123	Short War Bow	18	36			84	153	44	80	21263
+124	Long War Bow	1	17			53	66	48	22	4712
+125	Long War Bow	3	40			100	120	48	52	14531
+126	Long War Bow	4	52			141	169	48	85	25537
+127	Short Staff			2	5	0	0	20	11	71
+130	Long Staff			5	10	0	0	28	13	236
+133	Composite Staff			6	12	0	0	36	14	1178
+136	Quarter Staff			7	15	23	0	44	16	2356
+139	War Staff			10	20	35	0	60	18	3534

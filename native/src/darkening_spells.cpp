@@ -14,6 +14,7 @@
 #include <mutex>
 #include <map>
 #include "IblisModApi.h"
+#include "strength.h"
 #include <cstdio>
 
 int DarkeningMonsterNoBerserk(const char *szClass);   /* darkening_native.cpp (Berserk) */
@@ -1041,6 +1042,8 @@ static int SpellRoll(const std::string &sName, int clvl, int sl, int mag, unsign
 
 static int SpellDamage(IblisSkillDamage *pDamage)
 {
+	if (Strength().bOn && pDamage->nCasterType != IBLIS_UNIT_MONSTER)
+		return 0;   /* Diablo II's strength: the spell's own row in skills.txt */
 	std::string sName = pDamage->szSkill ? pDamage->szSkill : "";
 	for (char &c : sName)
 		c = (char)tolower((unsigned char)c);

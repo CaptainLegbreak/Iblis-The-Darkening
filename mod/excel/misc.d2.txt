@@ -1,0 +1,85 @@
+Row	name	level	cost
+1	Gold	11	0
+2	Empyrean Band	11	18848
+3	Magic Rock	11	0
+4	Optic Amulet	11	11780
+5	Ring of Truth	11	2356
+6	Tavern Sign	11	0
+7	Golden Elixir	20	0
+8	Anvil of Fury	11	0
+9	Black Mushroom	11	0
+10	Brain	11	0
+11	Fungal Tome	11	0
+12	Spectral Elixir	20	0
+13	Blood Stone	11	0
+14	Cathedral Map	11	0
+15	Heart	11	0
+16	Potion of Healing	11	118
+17	Potion of Mana	11	118
+18	Scroll of Identify	11	471
+19	Scroll of Town Portal	13	471
+20	Potion of Full Healing	11	353
+21	Potion of Full Mana	11	353
+22	Staff of Lazarus	11	0
+23	Scroll of Resurrect	11	589
+24	Blacksmith Oil	11	236
+25	Rune Bomb	11	0
+26	Theodore	11	0
+27	Auric Amulet	11	236
+28	Torn Note 1	11	0
+29	Torn Note 2	11	0
+30	Torn Note 3	11	0
+31	Reconstructed Note	11	0
+32	Brown Suit	11	0
+33	Grey Suit	11	0
+34	Potion of Healing	11	118
+35	Potion of Full Healing	11	353
+36	Potion of Mana	11	118
+37	Potion of Full Mana	11	353
+38	Potion of Rejuvenation	12	283
+39	Potion of Full Rejuvenation	15	1414
+40	Blacksmith Oil	11	236
+41	Oil of Accuracy	11	1178
+42	Oil of Sharpness	11	1178
+43	Oil	17	0
+44	Elixir of Strength	20	11780
+45	Elixir of Magic	20	11780
+46	Elixir of Dexterity	20	11780
+47	Elixir of Vitality	23	11780
+48	Scroll of Healing	11	118
+49	Scroll of Search	11	118
+50	Scroll of Lightning	13	353
+51	Scroll of Identify	11	236
+52	Scroll of Resurrect	11	589
+53	Scroll of Fire Wall	13	942
+54	Scroll of Inferno	11	236
+55	Scroll of Town Portal	13	471
+56	Scroll of Flash	14	1178
+57	Scroll of Infravision	15	1414
+58	Scroll of Phasing	14	471
+59	Scroll of Mana Shield	15	2827
+60	Scroll of Flame Wave	17	1531
+61	Scroll of Fireball	15	707
+62	Scroll of Stone Curse	14	1885
+63	Scroll of Chain Lightning	17	1767
+64	Scroll of Guardian	18	2238
+65	Non Item	11	0
+66	Scroll of Nova	19	3063
+67	Scroll of Golem	17	2592
+68	Scroll of None	40	2356
+69	Scroll of Teleport	19	7068
+70	Scroll of Apocalypse	24	4712
+71	Book of 	12	128
+72	Book of 	15	128
+73	Book of 	19	128
+74	Book of 	23	128
+75	Ring	13	2356
+76	Ring	17	2356
+77	Ring	20	2356
+78	Amulet	15	2827
+79	Amulet	20	2827
+80	Rune of Fire	11	236
+81	Rune of Lightning	12	471
+82	Greater Rune of Fire	15	942
+83	Greater Rune of Lightning	15	1178
+84	Rune of Stone	15	707

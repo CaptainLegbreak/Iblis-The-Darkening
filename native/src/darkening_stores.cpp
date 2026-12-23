@@ -12,6 +12,7 @@
  * the damage's draw. */
 #include "all.h"
 #include "IblisModApi.h"
+#include "strength.h"
 #include <cstddef>
 #include <cstdio>
 #include <cstring>
@@ -527,6 +528,8 @@ bool BuyItem(PlayerStores &s, const IblisQuestEvent *pEvent)
 	tItem.nSize = sizeof(tItem);
 	tItem.szItem = DarkeningItemCode(it.IDidx);
 	tItem.nItemLevel = it._iCreateInfo & CF_LEVEL;
+	if (Strength().bOn)   /* Diablo's affixes have Diablo II's levels there: high enough to keep those he stocked */
+		tItem.nItemLevel = 99;
 	tItem.nQuality = it._iMagical == ITEM_QUALITY_MAGIC ? IBLIS_QUALITY_MAGIC : IBLIS_QUALITY_NORMAL;
 	bool bMissing = false;
 	if (tItem.nQuality == IBLIS_QUALITY_MAGIC) {
