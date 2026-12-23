@@ -1,0 +1,5 @@
+class	hpadd	LifePerVitality	ManaPerMagic
+Warrior	49	17	5
+Rogue	27	9	5
+Sorcerer	12	9	11
+Monk	27	9	5

@@ -1,0 +1,47 @@
+skill	manashift	mana	lvlmana	minmana
+darkening:Rage	8	5	0	
+darkening:Berserk	8	11	0	
+darkening:Reflect	8	11	0	
+darkening:Etherealize	8	31	0	
+darkening:Guardian	7	40	1	
+darkening:Rune of Fire	7	10	1	
+darkening:Lightning Wall	8	22	1	
+darkening:Rune of Light	7	16	1	
+darkening:Telekinesis	8	5	0	
+darkening:Rune of Stone	8	19	0	
+darkening:Ring of Fire	8	22	1	
+darkening:Rune of Nova	8	15	1	
+darkening:Rune of Immolation	7	10	1	
+darkening:Infravision	8	12	0	
+darkening:Identify	8	4	0	
+darkening:Mana Shield	8	10	0	
+darkening:Phasing	8	4	0	
+darkening:Teleport	8	11	0	
+darkening:Warp	8	11	0	
+darkening:Stone Curse	8	19	0	
+darkening:Elemental	3	352	35	
+darkening:Golem	8	31	0	
+darkening:Doom Serpents	8	1	0	
+darkening:Search	8	5	0	
+darkening:Healing	8	2	0	
+darkening:Heal Other	8	2	0	
+darkening:Holy Bolt	4	32	1	
+darkening:Resurrect	8	6	0	
+darkening:Flash	7	16	1	
+darkening:Blood Boil	8	5	0	
+darkening:Charged Bolt	7	6	1	
+darkening:Firebolt	8	2	0	
+darkening:Fire Wall	8	22	1	
+darkening:Inferno	8	1	0	
+darkening:Lightning	7	16	1	
+darkening:Town Portal	8	11	0	
+darkening:Blood Ritual	8	1	0	
+darkening:Bone Spirit	8	8	0	
+darkening:Chain Lightning	8	9	1	
+darkening:Fireball	7	10	1	
+darkening:Flame Wave	6	112	5	
+darkening:Invisibility	8	1	0	
+darkening:Blood Star	6	28	1	
+darkening:Immolation	5	152	15	
+darkening:Nova	8	15	1	
+darkening:Apocalypse	7	34	1	

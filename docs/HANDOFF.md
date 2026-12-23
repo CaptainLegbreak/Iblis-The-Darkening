@@ -14,6 +14,13 @@ pack against main's tools. Found: the cropped item pictures (restored the same d
 as #664). The raw sprites, reconverted from the owner's Diablo and Hellfire files, match the pack. Not covered: Iblis-64
 and Iblis-Codex, the PNG-made interface art, sounds and videos against their originals.
 
+## 2026-12-22: the classes as Diablo II classes, begun
+
+`tools/engine_pack.py --classes diablo2` (docs/CLASS_TREES.md: what it changes and what is left). Tested only on the Linux
+engine, with the places and the native code taken out of the manifest, so the native behaviours haven't run with it. The art
+pack's zips on the PC (`work\out\pack\*.zip`, 2026-12-13) are older than the folder: the 225 newer files were copied through
+`D:\Diablo II\_old\2026-12-22-art-transfer.zip`.
+
 ## Latest: 2026-12-18
 
 **Where it stands: v0.1.0, a public beta** (owner, 2026-12-18: "its version v0.1", "this is a public beta release";

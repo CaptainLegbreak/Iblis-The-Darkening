@@ -11,6 +11,10 @@ release"). "Version 1.0" below is where the beta is heading: the base build, fin
 
 The mod's design is `IBLIS_MODS_DESIGN_r5.md` §6.2 and `IBLIS_CLASS_SKILLS.md` on the owner's Drive.
 
+**The classes as Diablo II classes (owner, 2026-12-22):** work has started on "the d1 classes function as d2 classes", the
+first part of version 2.0: skill trees, skill points and Diablo II's combat, as a build switch that leaves 1.0 as it is
+(docs/CLASS_TREES.md).
+
 ## What is in this repository, and what the player brings
 
 The mod is **its own tables, text and settings**, in `mod/` (owner, 2026-12-03), the way DevilutionX ships its data
