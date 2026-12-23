@@ -25,6 +25,7 @@
  * _pLevel >= 10, & 2 || 15, & 4 || 20; owner's request 2026-12-18); the bits themselves are only ever set by the levels.
  * The bits are kept with the character, in the mod's state block of difficulty 0 (Diablo's pTownWarps is the
  * character's, whatever the game). */
+#include <string>
 #include "IblisModApi.h"
 #include <stdio.h>
 #include <string.h>
@@ -42,7 +43,12 @@ int DarkeningOpenPentagram(unsigned int nSeed, int aSquares[][4], int nMax);   /
 
 namespace {
 
-const char *const kModId = "iblis-darkening";
+/* the mod this library was loaded for: iblis-darkening, or the Diablo II classes' build under its own id beside it
+ * (tools/engine_pack.py), whose settings and kept state are its own */
+static const char *ModId()
+{
+	return gpEngine->szModId && *gpEngine->szModId ? gpEngine->szModId : "iblis-darkening";
+}
 
 /* The Hellfire switch (the manifest's setting "hellfire", Iblis-Engine 0435; the design: mod/manifest.json "hellfire",
  * owner 2026-12-03): off, a game leaves out Hellfire's quests (the quest log), its townsfolk (Lester, the Complete Nut,
@@ -54,7 +60,7 @@ bool HellfireOn()
 {
 	if (gpEngine->nSize < (int)(offsetof(IblisEngine, ModSetting) + sizeof(void *)) || !gpEngine->ModSetting)
 		return true;
-	return gpEngine->ModSetting("iblis-darkening:hellfire") != 0;
+	return gpEngine->ModSetting((std::string(ModId()) + ":hellfire").c_str()) != 0;
 }
 
 /* the character's quest state, as kept (its version first, so later quests can grow it): one block per difficulty;
@@ -121,7 +127,7 @@ void WriteState(unsigned int nPlayerId, int nDifficulty, const QuestState &tStat
 bool ReadState(unsigned int nPlayerId, int nDifficulty, QuestState &tState)
 {
 	memset(&tState, 0, sizeof(tState));
-	const int nSize = gpEngine->StateRead(kModId, nPlayerId, nDifficulty, &tState, sizeof(tState));
+	const int nSize = gpEngine->StateRead(ModId(), nPlayerId, nDifficulty, &tState, sizeof(tState));
 	if (nSize < 0)
 		return false;   // no such player
 	if (nSize < (int)(2 * sizeof(unsigned int)) || tState.nVersion < 1 || tState.nVersion > 4)
@@ -157,7 +163,7 @@ extern "C" int DarkeningUniqueTaken(unsigned int nPlayerId, int nDifficulty, int
 
 void WriteState(unsigned int nPlayerId, int nDifficulty, const QuestState &tState)
 {
-	gpEngine->StateWrite(kModId, nPlayerId, nDifficulty, &tState, sizeof(tState));
+	gpEngine->StateWrite(ModId(), nPlayerId, nDifficulty, &tState, sizeof(tState));
 }
 
 /* the Diablo square the player clicked to drop an item (Iblis-Engine 0339's nTargetX, nTargetY: Diablo's InvPutItem checks

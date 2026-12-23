@@ -1128,6 +1128,8 @@ def main():
                     "whole-sprite classes Diablo II's colours")
     ap.add_argument("--native", help="the folder holding the Darkening's built native libraries (darkening.dll and "
                     "darkening_diablo.dll, native/README.md): copied into the mod with its manifest's \"native\"")
+    ap.add_argument("--private", action="store_true", help="with --convert and --classes diablo2: the pictures the converter "
+                    "doesn't make (Diablo II's art) stay in the pack, which is for the owner's own PC and never given out")
     ap.add_argument("--convert", help="the folder holding the built converter (darkening_convert.dll, convert/): the "
                     "pack for players, without the files mod/convert/recipe.txt makes from the player's own Diablo and "
                     "Hellfire archives at the first start (docs/CONVERTER.md); leave it out for the maintainers' full "
@@ -1145,8 +1147,8 @@ def main():
     trees = a.classes == "diablo2"
     if trees and a.layer != "base":
         ap.error("--classes diablo2 is for the base layer")
-    if trees and a.convert:
-        ap.error("--classes diablo2 has no pack for players yet: convert/ doesn't make the tree pages (docs/CLASS_TREES.md)")
+    if trees and a.convert and not a.private:
+        ap.error("--classes diablo2 has no pack for players yet (--private: for the owner's own PC): convert/ doesn't make the tree pages (docs/CLASS_TREES.md)")
     old = json.load(open(os.path.join(a.mod, "manifest.json"), encoding="utf-8"))
     placeholders = {k: set(v) for k, v in old.get("engine_functions", {}).items()}
     charged_uniques = {}   # uniqueitems key -> the Darkening skills its charges name
@@ -1647,15 +1649,18 @@ def main():
     json.dump(strings, open(os.path.join(a.out, "strings", "darkening.json"), "w", encoding="utf-8"),
               ensure_ascii=False, indent=0, sort_keys=True)
     manifest = {
-        "id": "iblis-darkening",
-        "name": old["name"],
-        "version": "0.1.0",
+        # the Diablo II classes' build stands beside 1.0 in Mods, with its own profile and characters (2026-12-23)
+        "id": "iblis-darkening-2" if trees else "iblis-darkening",
+        "name": old["name"] + (" 2 (early build)" if trees else ""),
+        "version": "0.2.0" if trees else "0.1.0",
         "engine": ">=0.1 <0.2",
         "kind": "gameplay",
         # for the Mods screen (Iblis-Engine 0120), as Iblis: Resurrected gives them (the owner, 2026-12-16: one exe, the
         # mods chosen there)
         "author": "Iblis Engine",
-        "description": "Diablo I and Hellfire as they were, played in Diablo II: the Warrior, Rogue, Sorcerer and Monk, Tristram and its 24 "
+        "description": ("The four Diablo classes as Diablo II classes: skill trees, and Diablo II's strength for the monsters and items of "
+                        "Tristram's dungeons. An early build for testing.\nBuilt from your own Diablo and Hellfire: keep it to "
+                        "yourself.") if trees else "Diablo I and Hellfire as they were, played in Diablo II: the Warrior, Rogue, Sorcerer and Monk, Tristram and its 24 "
                        "dungeon levels, with Diablo's monsters, spells, items and quests.\nBuilt from your own Diablo and Hellfire: keep it to yourself.",
         "classes": classes,
         # the Hellfire switch (mod/manifest.json "hellfire", owner 2026-12-03; Iblis-Engine 0435's settings, turned on and
@@ -1855,6 +1860,14 @@ def convert_pack(out, convert_build, report):
         crc = zlib.crc32(data, crc)
         open(os.path.join(out, dst, name), "wb").write(data)
     left = 0
+    # a file this build has otherwise than 1.0's, which the converter makes (--classes diablo2's icons), stays in: the mod's
+    # own files come before the converted ones
+    expected = {}
+    for line in open(os.path.join(recipe_dir, "expected.txt"), encoding="latin-1"):
+        f = line.rstrip("\n").split("\t")
+        if len(f) == 3 and not line.startswith("#"):
+            expected[f[0].lower()] = int(f[2], 16)
+    kept = []
     # what only the build reads: the level steps' JSON (tools/convert_levels.py) and the menu step's report
     # (tools/convert_ui.py). The game reads the levels' DUN, TIL, SOL and AMP (native/src/darkening_native.cpp) and the
     # menu pictures, never these, and they hold Diablo's level layouts
@@ -1873,8 +1886,14 @@ def convert_pack(out, convert_build, report):
             continue
         path = os.path.join(out, *f[1].split("\\"))
         if os.path.exists(path):
+            want = expected.get(f[1].lower())
+            if want is not None and zlib.crc32(open(path, "rb").read()) & 0xFFFFFFFF != want:
+                kept.append(f[1])
+                continue
             os.remove(path)
             left += 1
+    if kept:
+        report.append("converter\t%d files kept, not 1.0's: %s" % (len(kept), ", ".join(sorted(kept)[:12])))
     mpath = os.path.join(out, "manifest.json")
     manifest = json.load(open(mpath, encoding="utf-8"))
     manifest["convert"] = {"library": "native\\darkening_convert.dll", "version": "%08x" % (crc & 0xFFFFFFFF),
