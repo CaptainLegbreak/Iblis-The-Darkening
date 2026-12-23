@@ -1340,7 +1340,9 @@ def main():
         if a.layer == "base":
             if not trees:
                 c["skillPoints"] = False   # 1.0: spells come from books (Iblis-Engine docs/MODDING.md, "Classes")
-            c["belt"] = 1   # Diablo has no belts: its eight slots always there (belts.txt row 1, the sash's 8; Iblis-Engine 0081)
+            c["male"] = d["name"] != "Rogue"   # the Sorcerer and the Monk are built on women's classes: their titles (Iblis-Engine 0289)
+            if not trees:   # a Diablo II class wears its belt
+                c["belt"] = 1   # Diablo has no belts: its eight slots always there (belts.txt row 1, the sash's 8; Iblis-Engine 0081)
             # in Old Tristram a run is Hellfire's town jog, drawn with the town walk (Iblis-Engine 0308, 0371)
             c["townWalk"] = True
             # Diablo's speeds in Diablo II's towns too, as in Old Tristram (owner, 2026-12-18: "D1 classes need to move at the same
@@ -1375,7 +1377,8 @@ def main():
             # Diablo's HUD (control panel, character sheet, inventory) wherever the class is, Diablo II's acts too; the
             # Diablo II classes keep Diablo II's everywhere (owner, 2026-12-15; docs/DECISIONS.md, "The interface by place";
             # Iblis-Engine 0374). The quest log, quest box and stores still come with the place ("ui" on each place)
-            c["ui"] = "diablo"
+            # (--classes diablo2: Diablo II's panel and belt, inventory and character sheet; owner, 2026-12-22)
+            c["ui"] = "d2" if trees else "diablo"
             c["art"].update({"spellBook": "Darkening\\SpellBook", "spellBookTabs": "Darkening\\SpellBookTabs",
                              "spellBookIcons": "Darkening\\SpellBookIcons"})
         # Diablo's experience table, to level 50 (owner, 2026-12-07; mod/excel/experience.darkening.txt, from devilution
@@ -1686,6 +1689,7 @@ def main():
             p["ui"] = "diablo"
             if trees:   # Diablo II's combat for the four too (Diablo's to-hit, block and damage are 1.0's: "hitRule", 0316)
                 p.pop("hitRule", None)
+                p.pop("walkOnly", None)   # and running in the dungeons (owner, 2026-12-22)
             # Diablo's stairs and town entrances, walked onto, with no portal drawn (owner, 2026-12-08; Iblis-Engine 0134)
             p["exitsAs"] = "stairs"
             # Diablo's drops in the dungeons (docs/AUDIT.md 3.3 step 3): the native monster.drop behaviour
