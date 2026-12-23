@@ -1,0 +1,99 @@
+Row	Name	level	levelreq
+1	quality	1	1
+2	maiming	18	13
+3	slaying	24	18
+4	gore	48	40
+5	carnage	57	49
+6	slaughter	76	68
+7	pain	13	0
+8	tears	12	0
+9	health	7	5
+10	protection	18	13
+11	absorption	26	19
+12	deflection	35	26
+13	osmosis	39	31
+14	frailty	12	0
+15	weakness	11	0
+16	strength	10	7
+17	might	18	13
+18	power	22	16
+19	giants	30	22
+20	titans	71	63
+21	paralysis	12	0
+22	atrophy	11	0
+23	dexterity	10	7
+24	skill	18	13
+25	accuracy	22	16
+26	precision	30	22
+27	perfection	72	64
+28	the fool	12	0
+29	dyslexia	11	0
+30	magic	5	2
+31	the mind	13	9
+32	brilliance	21	16
+33	sorcery	31	23
+34	wizardry	41	33
+35	illness	12	0
+36	disease	11	0
+37	vitality	10	7
+38	zest	18	13
+39	vim	22	16
+40	vigor	30	22
+41	life	71	63
+42	trouble	18	0
+43	the pit	13	0
+44	the sky	10	7
+45	the moon	21	15
+46	the stars	38	30
+47	the heavens	71	63
+48	the zodiac	90	80
+49	the vulture	13	0
+50	the jackal	11	0
+51	the fox	10	7
+52	the jaguar	14	10
+53	the eagle	20	15
+54	the wolf	24	18
+55	the tiger	27	20
+56	the lion	30	22
+57	the mammoth	40	30
+58	the whale	50	37
+59	fragility	12	0
+60	brittleness	11	0
+61	sturdiness	11	8
+62	craftsmanship	14	10
+63	structure	18	14
+64	the ages	26	20
+65	the dark	14	0
+66	the night	12	0
+67	light	6	4
+68	radiance	16	12
+69	darkening:flame	2	2
+70	darkening:fire	3	3
+71	burning	8	8
+72	shock	2	2
+73	lightning	3	3
+74	thunder	7	7
+75	many	12	9
+76	plenty	15	11
+77	thorns	14	10
+78	corruption	13	0
+79	thieves	17	13
+80	the bear	8	6
+81	the bat	6	4
+82	vampires	6	4
+83	the leech	6	4
+84	blood	6	4
+85	piercing	11	8
+86	puncturing	16	12
+87	bashing	21	16
+88	readiness	1	1
+89	swiftness	8	6
+90	speed	19	14
+91	haste	25	18
+92	balance	5	3
+93	stability	9	6
+94	harmony	24	17
+95	blocking	11	8
+96	devastation	11	8
+97	decay	46	38
+98	peril	13	10

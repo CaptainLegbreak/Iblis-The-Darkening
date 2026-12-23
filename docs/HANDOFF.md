@@ -14,6 +14,17 @@ pack against main's tools. Found: the cropped item pictures (restored the same d
 as #664). The raw sprites, reconverted from the owner's Diablo and Hellfire files, match the pack. Not covered: Iblis-64
 and Iblis-Codex, the PNG-made interface art, sounds and videos against their originals.
 
+## 2026-12-22: the classes as Diablo II classes, begun
+
+`tools/engine_pack.py --classes diablo2` (docs/CLASS_TREES.md: what it changes and what is left). Tested only on the Linux
+engine. The native code runs there since 2026-12-22: `native/linux/build.sh ENGINE/engine/include OUT` makes
+`darkening.so` and `darkening_diablo.so`, to stand beside the DLLs in the pack's `native/` (Iblis-Engine 0500's loader). On
+2026-12-23: Diablo II's strength and the cut monsters (docs/CLASS_TREES.md, "The strength"). The same day the owner had the Windows build set up in the cloud
+(msvc-wine, MSVC 14.44.35207, Windows SDK 26100, Wine 11): the native code and Iblis Engine build there, and both versions run. A
+character with the new version's items doesn't load in 1.0: it goes back to the menu. The art
+pack's zips on the PC (`work\out\pack\*.zip`, 2026-12-13) are older than the folder: the 225 newer files were copied through
+`D:\Diablo II\_old\2026-12-22-art-transfer.zip`.
+
 ## Latest: 2026-12-18
 
 **Where it stands: v0.1.0, a public beta** (owner, 2026-12-18: "its version v0.1", "this is a public beta release";

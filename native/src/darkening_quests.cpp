@@ -33,7 +33,9 @@
 #include <stdlib.h>
 #include <map>
 #include <set>
+#ifdef _WIN32   /* on Linux native/linux/windows.h has it */
 extern "C" __declspec(dllimport) unsigned long __stdcall GetTickCount(void);
+#endif
 
 extern const IblisEngine *gpEngine;
 int DarkeningOpenPentagram(unsigned int nSeed, int aSquares[][4], int nMax);   // darkening_native.cpp

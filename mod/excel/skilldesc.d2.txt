@@ -1,0 +1,45 @@
+skilldesc	text1	text2	charclass	SkillPage	SkillRow	SkillColumn	reqskill1	reqskill2
+darkening:Rage	increases strength, dexterity and vitality	for a time, then leaves him as much weaker						
+darkening:Berserk	turns a monster on whatever is near it	until it dies						
+darkening:Item Repair	repairs an item, at some cost	to its maximum durability						
+darkening:Reflect	turns part of monsters' blows	back on them, a number of times						
+darkening:Guardian	raises a fire-breathing guardian	that holds its ground						
+darkening:Trap Disarm	disarms trapped chests and doors							
+darkening:Rune of Fire	lays a rune that bursts into fire	under whatever steps on it						
+darkening:Lightning Wall	creates a wall of lightning							
+darkening:Rune of Light	lays a rune that bursts into lightning	under whatever steps on it						
+darkening:Telekinesis	uses the power of the mind	to pick up items and use objects						
+darkening:Rune of Stone	lays a rune that turns to stone	whatever steps on it						
+darkening:Ring of Fire	creates a ring of flame around her		drg	1	4	3	darkening:Fire Wall	
+darkening:Rune of Nova	lays a rune that throws out a ring	of lightning when stepped on						
+darkening:Rune of Immolation	lays a rune that engulfs in fire	whatever steps on it						
+darkening:Infravision	shows monsters in the dark							
+darkening:Mana Shield	damage drains mana before life							
+darkening:Staff Recharge	recharges a staff, at some cost	to its maximum charges						
+darkening:Phasing	teleports him a short way	in a random direction						
+darkening:Teleport	teleports him to a chosen spot							
+darkening:Warp	takes him to the nearest stairs							
+darkening:Stone Curse	turns a monster to stone for a time							
+darkening:Elemental	sends out an elemental	that seeks a target and explodes						
+darkening:Golem	raises a golem to fight for him							
+darkening:Search	shows items on the ground	on the automap						
+darkening:Healing	heals himself							
+darkening:Heal Other	heals another player							
+darkening:Holy Bolt	a bolt of holy light	that harms only the undead						
+darkening:Mana	restores some of his mana							
+darkening:the Magi	restores all of his mana							
+darkening:Flash	a burst of holy light around him							
+darkening:Firebolt	throws a bolt of fire		dsr	3	1	1		
+darkening:Inferno	a short jet of flame		dsr	3	2	2		
+darkening:Fire Wall	creates a wall of fire		drg	1	3	3	darkening:Lightning Wall	
+darkening:Fireball	throws a ball of fire that explodes	and burns everything near	dsr	3	3	1	darkening:Firebolt	
+darkening:Flame Wave	a wall of fire that rolls forward		dsr	3	4	2	darkening:Inferno	
+darkening:Immolation	throws a ring of fireballs outward		dsr	3	5	1	darkening:Fireball	
+darkening:Charged Bolt	sends out wandering sparks		dsr	3	1	3		
+darkening:Lightning	a bolt of lightning	that passes through all in its path	dsr	3	2	3	darkening:Charged Bolt	
+darkening:Chain Lightning	sends lightning at every monster near		dsr	3	4	3	darkening:Lightning	
+darkening:Nova	a ring of lightning in all directions		dsr	3	5	3	darkening:Chain Lightning	
+darkening:Apocalypse	explosions on every monster in sight		dsr	3	6	2	darkening:Immolation	darkening:Nova
+darkening:Town Portal	opens a portal to town		dmk	1	2	1	darkening:Search	
+darkening:Bone Spirit	takes a third of its target's life	costs 6 life	dmk	1	4	1	darkening:Hidden Paths	
+darkening:Blood Star	a bolt of his own blood	costs 5 life	dwr	1	5	1		

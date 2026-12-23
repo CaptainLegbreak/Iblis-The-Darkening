@@ -234,6 +234,9 @@ def read(text):
 
 # skills left out of the pack being built (tools/engine_pack.py sets it for the 1.0 base)
 EXCLUDE = set()
+# True for tools/engine_pack.py --classes diablo2: the spells keep the trees' prerequisites (the native ones' too), and the
+# mana of mod/excel/skills.d2.txt, the design's on Diablo II's scale, in place of 1.0's (Diablo's own)
+TREES = False
 
 def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_states=None):
     """-> (skills (head, rows), skilldesc (head, rows), missiles rows (in d2_missiles' columns), deferred lines,
@@ -247,6 +250,21 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
     dk_head, dk_rows = read(open(os.path.join(ex, "skills.txt"), encoding="latin-1").read())
     _, info = read(open(os.path.join(ex, "skills.darkening.txt"), encoding="latin-1").read())
     info = {r["skill"]: r for r in info}
+    if TREES:
+        _, d2rows = read(open(os.path.join(ex, "skills.d2.txt"), encoding="latin-1").read())
+        d2mana = {r["skill"]: r for r in d2rows}
+        for r in dk_rows:
+            if r["skill"] in d2mana:
+                r.update(d2mana[r["skill"]])
+                r.update({c: "" for c in ENGINE_COLS})
+        # the spells of 1.0's books as class skills (owner, 2026-12-22), with their row's level as every tree skill's
+        _, given = read(open(os.path.join(ex, "skilldesc.d2.txt"), encoding="latin-1").read())
+        given = {r["skilldesc"]: r for r in given if r["charclass"]}
+        for r in dk_rows:
+            g = given.get(r["skill"])
+            if g:
+                r.update({"charclass": g["charclass"], "reqskill1": g["reqskill1"], "reqskill2": g["reqskill2"],
+                          "reqskill3": "", "reqlevel": str((1, 6, 12, 18, 24, 30)[int(g["SkillRow"]) - 1])})
     sd_head, sd_rows = read(open(os.path.join(ex, "skilldesc.txt"), encoding="latin-1").read())
     sd = {r["skilldesc"]: r for r in sd_rows}
     _, dk_mis = read(open(os.path.join(ex, "missiles.txt"), encoding="latin-1").read())
@@ -297,6 +315,9 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
             for c in NATIVE_CLEAR + list(SKILL_MISSILES):
                 if c in m:
                     m[c] = ""
+            if TREES:
+                for c in ("reqskill1", "reqskill2", "reqskill3"):
+                    m[c] = dk.get(c, "")
             m["warp"] = "1" if name in ("Teleport", "Phasing") else ""
             if name in NATIVE_IN_TOWN:
                 m["InTown"] = "1"

@@ -43,5 +43,5 @@ void SetPlayerHitPoints(int pnum, int val) { }
 void SetPlrAnims(int pnum) { }
 void StripTopGold(int pnum) { }
 void doom_init() { }
-extern "C" int __stdcall SRegLoadData(const char *keyname, const char *valuename, int size, unsigned char *lpData, unsigned char flags, unsigned long *lpcbData) { return 0; }
-extern "C" int __stdcall SRegSaveData(const char *keyname, const char *valuename, int size, unsigned char *lpData, unsigned long cbData) { return 0; }
+extern "C" int __stdcall SRegLoadData(const char *keyname, const char *valuename, int size, unsigned char *lpData, unsigned char flags, DWORD *lpcbData) { return 0; }
+extern "C" int __stdcall SRegSaveData(const char *keyname, const char *valuename, int size, unsigned char *lpData, DWORD cbData) { return 0; }

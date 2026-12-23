@@ -1,0 +1,180 @@
+# The Diablo classes as Diablo II classes
+
+The owner, 2026-12-22: "I'd like to get started on integrating my plan for iblis the darkening where the d1 classes function
+as d2 classes." Later the same day: "I don't feel like doing spellbook skills lets allocate those spells to classes". So every
+spell is a class's, raised with skill points; there are no spellbooks. This replaces the design's shared spellbook
+(`IBLIS_CLASS_SKILLS.md` section 8.6, `rules/darkening/classes.json` "book") here; 1.0 keeps its books. The rest of the design's
+trees stand. This is version 2.0's work; 1.0 stays as it is.
+
+## Where the book's spells went (Claude, 2026-12-22; the owner left the allocation open)
+
+| Class | Tree | Spells (level) |
+|---|---|---|
+| Sorcerer | **Elements**, a third tree | Firebolt, Charged Bolt (1); Inferno, Lightning (6); Fireball (12); Flame Wave, Chain Lightning (18); Immolation, Nova (24); Apocalypse (30) |
+| Rogue | Traps | Fire Wall (12), between Lightning Wall and Ring of Fire |
+| Warrior | Arms | Blood Star (24): it costs life, which he has the most of |
+| Monk | Seeker | Town Portal (6), after Search; Bone Spirit (18) |
+
+Their squares, levels and prerequisites are in mod/excel/skilldesc.d2.txt; the levels follow the order of Diablo's book levels.
+Left out: Blood Boil (the Warrior's Rage is the same spell), Hellfire's Search book (Search is the Monk's), and the cut Blood
+Ritual and Invisibility, which aren't built (the Rogue's designed Unseen covers Invisibility).
+
+The Sorcerer has three trees; the Warrior, the Rogue and the Monk have two, with no third tab (Iblis-Engine 0287).
+
+## Building it
+
+    python3 tools/engine_pack.py ... --classes diablo2
+
+It is a switch on the 1.0 pack (Claude, 2026-12-22), not `--layer full`: that layer lacks what 1.0 has gained since 2026-12-06
+(Diablo's HUD, voices, quest log and stores, town speeds). Without the switch the pack is 1.0's, byte for byte. It needs
+Iblis-Engine 0287, 0285, 0286 and 0288. There is no pack for players yet: `convert/` doesn't make the tree pages.
+
+A character made in 1.0 and one made here aren't the same (skills, life, mana, experience): keep them in separate profiles.
+
+## What changes against 1.0
+
+| | 1.0 | `--classes diablo2` |
+|---|---|---|
+| Skill panel | Diablo's spellbook | Skill trees (tools/tree_art.py draws the pages from the player's Diablo II) |
+| Spells (44) | From books | Skill points, with levels and prerequisites |
+| Spellbooks | Drop, sold, quest rewards | None: their bases have no row in item_rows.txt, for which Diablo's drop gives nothing |
+| "+n to all spell levels" | Diablo's spells | +n to All Skills |
+| Skill points | None | Diablo II's |
+| Life and mana a point | Diablo's | The design's, on Diablo II's scale (mod/excel/charstats.d2.txt, the numbers before 9dd272c) |
+| Mana costs | Diablo's | The design's, on Diablo II's scale (mod/excel/skills.d2.txt, the numbers before 3a37a03) |
+| Experience | Diablo's table, to 50 | Diablo II's, to 99 |
+| To-hit, block, melee damage in Diablo's places | Diablo's | Diablo II's (the places' `hitRule` is left out) |
+| Right-hand picker | Diablo's spell list | Diablo II's |
+| Monsters | Diablo's numbers | Diablo II's scale (2026-11-30): level, life, damage, armour, experience, in all three difficulties (mod/excel/monstats.d2.txt) |
+| Items | Diablo's numbers and chances, one tier | Diablo II's scale: normal, exceptional and elite bases, level requirements, affix and unique levels (mod/excel/*.d2.txt), rares |
+| Spell damage | Diablo's formulas | skills.txt's, on Diablo II's scale; a trap's stay Diablo's |
+| Cut monsters | Out | Diablo's 16 cut families in the dungeons |
+| Resistance penalty in Nightmare and Hell | None | Diablo II's |
+
+Kept from 1.0: Diablo's HUD, character sheet and inventory, voices, town speeds, no dual wielding, bows without arrows, staves'
+charges, and Hellfire's rune items and Diablo's scrolls (each casts a copy of its spell that belongs to no class).
+
+On the trees now: Warrior 6, Rogue 11, Sorcerer 18, Monk 9. A skill added to the pack gets its square and arrows by itself.
+
+## The strength, built 2026-12-23
+
+`*.d2.txt` tables hold only the cells that differ from 1.0's, by row (`strength_tables`, tools/engine_pack.py). The pack writes
+`data/darkening/strength.txt`; the native code uses Diablo II's levels when that file is there (native/src/strength.h).
+
+**Drops** (`StrengthDrop`). Diablo decides whether a monster drops, and what kind of thing: 60 % nothing, 30 % gold, 10 % an
+item. Then, with the monster's level (or the area's, for a chest) as the item level (the odds are Claude's, open to change):
+- **Tier:** any the level reaches; the best of them half the time, the next a third, the lowest a sixth.
+- **Magic:** Diablo's chance, by dungeon level and difficulty; always for rings, amulets, and unique monsters.
+- **Rare:** 3 % of magic drops, 8 % where Diablo makes a good item, 20 % from a unique monster; three to six powers.
+- **Unique:** Diablo's 1 %, 15 % from a unique monster; half that above unique level 30, a quarter above 60. No limit of one
+  of each a player.
+- **Affixes:** up to the item's level, and not below half of it (to 40), as Diablo keeps weak ones off deep items.
+- A spellbook's drop is another item in its place.
+
+**Cut monsters** (`RestoreCutMonsters`): the Invisible Lord, the four Wyrms, Red Death's three, the Incinerator's four and the
+Hollow One's three, on the levels Hellfire's table gives (owner, 2026-12-01): dungeon levels 5 to 12 and 18 to 24. The sixteenth, the
+Bone Demon, is already in Hellfire's Crypt.
+
+**Area levels** (`area_levels`): in Nightmare and Hell Diablo II gives a monster its area's level, so the pack writes
+mod/excel/levels.txt's (Cathedral 1: 11, 40, 75; Hell 4: 28, 58, 85). Found 2026-12-23 on the first run in Hell: tools/d1_levels.py
+leaves them at 1, which 1.0 never reads, and the monsters there were level 1.
+
+**Checked** on the Linux build: 86,000 drops from the native library outside the game (Normal, Nightmare, Hell); monsters of 22
+dungeon levels, 40 seeds each; in the game, a rare staff and an elite unique bow identified with their powers, and the cut families
+drawn. On the Windows build under Wine: Nightmare (monsters of level 57) and Hell (85) in Hell 2, with exceptional and elite rares and
+a unique; rare hand wraps identified; two items bought from Griswold, with the powers he named. Not checked: a fight at each
+level's strength; multiplayer; real Windows.
+
+**The shops' lists show Diablo's base numbers** (Ring Mail: armour 19) and give the item on the new scale (defense 40), until they
+sell in Diablo II's trade window.
+
+## The Monk's hand wraps, built 2026-12-23
+
+`mod/excel/classitems.d2.txt` holds the classes' own bases (`class_items`, tools/engine_pack.py); so far the Monk's gloves, whose
+damage is his bare hands' (Iblis-Engine 0288):
+
+| Base | Level (required) | Damage | Defense |
+|---|---|---|---|
+| Hand Wraps | 7 (0) | 12 to 28 | 5-6 |
+| Knotted Wraps | 42 (25) | 24 to 58 | 33-39 |
+| Dragon Wraps | 72 (54) | 83 to 99 | 56-65 |
+
+Strength and Dexterity each add 75 %. They take Diablo's powers of armour, rings and amulets, and come in place of one weapon or
+piece of armour in thirty. Their picture is Diablo II's leather gloves, by name; none is in this repository.
+
+- **Diablo's inventory panel has no place for gloves.** They go on by themselves when picked up with the slot empty, and are drawn
+  above the panel. Diablo II's inventory (the next step) has the slot.
+- Not in the shops yet, and no bonuses to skills yet: both with the other classes' items.
+- A palm skill with a staff in hand should take the wraps' damage: when those skills are built.
+
+**The Cathedral is not for a new character.** On Diablo II's scale its first level is level 11, so a level 1 Monk hits 11 % of the
+time there. The open portal still lets one in.
+
+## Agreed, not built (owner, 2026-12-22)
+
+Discussed after the trees; the owner said yes to these and wants to talk more before the work starts. They are for this build
+only and set aside 1.0's rulings of 2026-12-15 (Diablo's panels on Diablo's classes) and 2026-12-10 (walking only in dungeons).
+
+- The rule: the character plays like Diablo II, the world stays Diablo.
+- **Shops:** Diablo's stock (Griswold's premium items too) sold in Diablo II's trade window, and gambling at Wirt. Talk and
+  gossip keep Diablo's voices and scrolling text.
+- **Panels:** Diablo II's control panel and belt, inventory, and character sheet, before the shops, as the trade window
+  opens beside the inventory.
+- **A stash** in Old Tristram; **running** in the dungeons; **mercenaries** allowed.
+- **No waypoint** in Old Tristram: Diablo's town entrances stay.
+- **Kept Diablo's:** the quest log, music, light and monsters' behaviour.
+
+Later the same day, the owner's yes to each:
+
+- **Strength:** back to the 2026-11-30 scale parallel to Diablo II (rules/monsters.json `level_map`, rules/items.json), with
+  rares and the exceptional and elite tiers. This build only; 1.0 keeps Diablo's numbers. Built: above.
+- **The way in:** the Black Reliquary, last; the open portal stays until then.
+- **The inventory:** Diablo II's own, not the classic panel of 2026-12-01.
+- **A replacement for the spellbooks as these classes' item:** wanted; which one is open.
+- **The designed skills stay the plan,** after an in-depth pass over them. Claude's proposal (merges, drops, changes) is with the
+  owner and not decided: `rules/darkening/classes.json` is unchanged.
+- **Cut content is a major part of this build** (owner): the cut monsters, spells, quests and Uber bosses
+  (rules/darkening/cut_quests.json), which 1.0 leaves out.
+
+And the same evening (owner): "I want diablo 1 items to drop only in diablo 1 areas and only be stocked in diablo 1 shops", the
+new class items and Wirt's gambling included; this ends the design's spellbooks in Diablo II's loot tables. And "i want all
+available d1 skills to have a place, cut skills to get added, and all to get balanced like d2 skill trees": no Diablo or Hellfire
+spell or class skill is dropped or merged away; only the design's own skills may be.
+
+**Class items** (owner, the same evening): yes to one item type a class. The Sorcerer's is a staff with an unused look (Claude's
+pick: picture 125, the skull staff; the errand's Crystal-Bound Staff shares it); the Monk uses ordinary staves too. The Warrior's is
+the flail, picture 130 (Diablo's one-handed mace sprites fit it). No bows or shields for the Rogue and the Warrior. Hand wraps have no
+art in either game. The invented skills must make each class feel unique and stay grounded in Diablo II.
+
+**Unused art** (owner): try to use all of Diablo's unused weapon and armour pictures (rules/unused_art.json) for new uniques and the
+like. The owner likes Claude's first ten and wants
+more ideas gathered from mods and players; the wider list is with him, not decided.
+
+**Settled on 2026-12-22, late** (owner): the flail keeps the mace animations; the Rogue's class item is the cloak, picture 94; the
+Monk's gloves give "a huge weapon like bonus to damage when carrying no weapon or using skills that perform an unarmed animation".
+The pattern to copy is Diablo II's kick, which reads the boots' mindam/maxdam and StrBonus/DexBonus from the item table
+(`SKILLS_CalculateKickDamage`, D2Common Skills.cpp; body location 9, gloves are 10). Diablo II's own gloves have none.
+
+**"All looks great. let's do it"** (owner, 2026-12-22, to the whole design): the 13 uniques from unused art, effects for Hellfire's
+25 cut uniques too, and the Grave Cudgel as the reward of the Butcher's old chamber.
+
+## Still to do
+
+1. **Native code** (native/src/), found by reading it:
+   - Healing, Mana, the Golem, Reflect and the other spells that aren't plain damage still use Diablo's formulas.
+   - Gold drops are Diablo's amounts by dungeon level and difficulty (5 to 14 in Cathedral 1, 300 to 750 in Hell 2 in Hell):
+     to settle with the shops' prices.
+   - `LayRune` asks the rune items' Magic of the Rogue's rune skills too (Rune of Stone 25, Nova and Immolation 42): it
+     should ask it of the items' copies only.
+   - Adria's stock is Devilution's, so she still lists books; buying one finds no base and gives nothing.
+   - Zhar's and Na-Krul's rewards lose their book, and the Ancient Tome raises Guardian, now the Warrior's, for any class: each
+     wants another reward.
+   - "-n to all spell levels" (Bovine Plate, BloodSlayer, Crackrust) touches only skills of no class, so it does nothing here
+     (the engine's 0328).
+2. **A playthrough** in Diablo's places. Seen and not fixed: a Monk or Sorcerer who has finished the game is titled
+   "Matriarch" on the character list (the engine's, in 1.0 too).
+3. **The skills not built:** the design's new, monster and inspired ones, and the spells held back (Etherealize, Identify,
+   Resurrect, Doom Serpents), one at a time.
+4. **Balance** of the four against the monsters' Diablo II-scale numbers. The Sorcerer has no attack spell until
+   his first skill point, at level 2.
+5. **The converter's recipe** for the tree pages, for a pack players can use.

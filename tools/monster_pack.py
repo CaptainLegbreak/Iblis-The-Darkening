@@ -38,6 +38,7 @@ import player_sprites as ps  # noqa: E402
 import missile_pack  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+MOD = os.path.join(HERE, "..", "mod")   # engine_pack.py sets its copy with Diablo II's numbers here (--classes diablo2)
 MONSTDAT = os.path.join(HERE, "..", "native", "devilution", "Source", "monstdat.cpp")
 # Diablo I's animations (Frames/Rate index, file letter) by Diablo II mode, and the hit frame's monsterdata field
 MODES = [("NU", 0, "n", None), ("WL", 1, "w", None), ("RN", 1, "w", None), ("A1", 2, "a", "mAFNum"),
@@ -369,8 +370,8 @@ def main(art, out, d2_tables, table, report, avoid=()):
     print("monsters: %d graphics as tokens, %d sprite files" % (len(graphics), written))
 
     # monstats: the Darkening's rows made whole
-    dk_head, dk_rows = read_table(open(os.path.join(HERE, "..", "mod", "excel", "monstats.txt"), encoding="latin-1").read())
-    ext_head, ext_rows = read_table(open(os.path.join(HERE, "..", "mod", "excel", "monstats.darkening.txt"),
+    dk_head, dk_rows = read_table(open(os.path.join(MOD, "excel", "monstats.txt"), encoding="latin-1").read())
+    ext_head, ext_rows = read_table(open(os.path.join(MOD, "excel", "monstats.darkening.txt"),
                                          encoding="latin-1").read())
     ext = {r[0]: dict(zip(ext_head, r)) for r in ext_rows}
     ms_out, ais, ids, missiles_used = [], {}, [], set()

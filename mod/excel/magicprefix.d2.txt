@@ -1,0 +1,87 @@
+Row	Name	level	levelreq	mod1code	mod1min	mod1max	mod2code	mod2min	mod2max
+1	Tin	12	0	att	-40	-24			
+2	Brass	11	0	att	-20	-4			
+3	Bronze	4	3	att	28	42			
+4	Iron	14	10	att	73	87			
+5	Steel	24	18	att	118	132			
+6	Silver	12	9	att	61	80			
+7	Gold	17	12	att	81	100			
+8	Platinum	22	16	att	101	120			
+9	Mithril	32	24	att	164	240			
+10	Meteoric	27	20	att	121	150			
+11	Weird	37	27	att	301	450			
+12	Strange	32	24	att	151	300			
+13	Useless	13	0	dmg%	-100	-100			
+14	Bent	12	0	dmg%	-75	-50			
+15	Weak	11	0	dmg%	-45	-25			
+16	Jagged	6	4	dmg%	20	35			
+17	Deadly	14	10	dmg%	36	50			
+18	Heavy	20	15	dmg%	51	65			
+19	Vicious	26	19	dmg%	66	80			
+20	Brutal	30	23	dmg%	81	95			
+21	Massive	34	26	dmg%	96	110			
+22	Savage	36	28	dmg%	111	125			
+23	Ruthless	41	33	dmg%	126	150			
+24	Merciless	41	33	dmg%	151	175			
+25	Clumsy	13	0	dmg%	-75	-50	att	-40	-24
+26	Dull	11	0	dmg%	-45	-25	att	-20	-4
+27	Sharp	11	0	dmg%	20	35	att	49	76
+28	Fine	14	10	dmg%	36	50	att	21	48
+29	Warrior's	20	15	dmg%	51	65	att	41	60
+30	Soldier's	26	19	dmg%	66	80	att	61	80
+31	Lord's	30	23	dmg%	81	95	att	101	120
+32	Knight's	34	26	dmg%	96	110	att	81	100
+33	Master's	36	28	dmg%	111	125	att	151	250
+34	Champion's	41	33	dmg%	126	150	att	204	300
+35	King's	41	33	dmg%	151	175	att	121	150
+36	Vulnerable	12	0	ac%	-100	-51			
+37	Rusted	11	0	ac%	-50	-25			
+38	Fine	4	3	ac%	20	30			
+39	Strong	9	6	ac%	31	40			
+40	Grand	21	15	ac%	41	55			
+41	Valiant	27	20	ac%	56	70			
+42	Glorious	34	25	ac%	71	90			
+43	Blessed	37	28	ac%	91	110			
+44	Saintly	39	30	ac%	111	130			
+45	Awesome	40	32	ac%	131	150			
+46	Holy	42	35	ac%	151	170			
+47	Godly	45	38	ac%	171	200			
+48	Red	12	9	res-fire	10	20			
+49	Crimson	18	13	res-fire	21	30			
+50	Crimson	25	18	res-fire	31	40			
+51	Garnet	32	23	res-fire	41	50			
+52	Ruby	39	28	res-fire	51	60			
+53	Blue	12	9	res-ltng	10	20			
+54	Azure	18	13	res-ltng	21	30			
+55	Lapis	25	18	res-ltng	31	40			
+56	Cobalt	32	23	res-ltng	41	50			
+57	Sapphire	39	28	res-ltng	51	60			
+58	White	13	10	res-mag	10	20			
+59	Pearl	17	13	res-mag	21	30			
+60	Ivory	20	15	res-mag	31	40			
+61	Crystal	23	17	res-mag	41	50			
+62	Diamond	26	20	res-mag	51	60			
+63	Topaz	28	21	res-all	10	15			
+64	Amber	39	31	res-all	16	20			
+65	Jade	50	42	res-all	21	30			
+66	Obsidian	69	59	res-all	31	40			
+67	Emerald	88	75	res-all	41	50			
+68	Hyena's	13	0	mana	-25	-11			
+69	Frog's	11	0	mana	-10	-1			
+70	Spider's	14	10	mana	10	15			
+71	Raven's	14	10	mana	15	20			
+72	Snake's	20	15	mana	21	30			
+73	Serpent's	24	18	mana	30	40			
+74	Drake's	27	20	mana	41	50			
+75	Dragon's	30	22	mana	51	60			
+76	Wyrm's	35	27	mana	61	80			
+77	Hydra's	40	32	mana	81	100			
+78	Angel's	20	15	skilltab	1	1			
+79	Arch-Angel's	26	20	skilltab	2	2			
+80	Plentiful	13	10						
+81	Bountiful	16	12						
+82	Flaming	5	5	dmg-fire	1	10			
+83	Lightning	7	7	dmg-ltng	2	20			
+84	Jester's	15	11	darkening:jesters	1	1			
+85	Crystalline	13	0	dmg%	200	280	dur%	-70	-30
+86	Doppelganger's	30	23	dmg%	81	95	att	84	120

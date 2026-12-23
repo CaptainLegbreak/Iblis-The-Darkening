@@ -23,6 +23,8 @@ Diablo I's monsters go in: their whole-sprite art, monstats, monstats2 and monai
 --layer base (the default) builds version 1.0, Diablo I and Hellfire as they were (docs/DECISIONS.md, "The base build"):
 without the skills the Darkening designed, the spells Diablo never let a player learn, the Uber bosses and the cut
 quests; --layer full builds everything, for version 2.0.
+--classes diablo2 (with the base layer) builds 1.0 with the four classes as Diablo II classes (docs/CLASS_TREES.md): their
+skill trees with every spell in them, skill points, Diablo II's combat, experience and mana; no spellbooks.
 """
 import argparse
 import csv
@@ -31,6 +33,7 @@ import re
 import os
 import shutil
 import sys
+import tempfile
 
 import item_looks
 import monster_fades
@@ -75,6 +78,14 @@ BASE_LEAVES_TABLES = ("cut_quests.txt", "cut_quest_speech.txt")
 # is part of a Caves level (its quest, step D8). The way in is Old Tristram's red portal there, open from the start.
 BASE_LEAVES_PLACES = ("anvil",)
 
+# --classes diablo2 (docs/CLASS_TREES.md): every spell is a class's (owner, 2026-12-22: "I don't feel like doing spellbook
+# skills lets allocate those spells to classes"), on the page, row and column mod/excel/skilldesc.d2.txt gives it, else
+# mod/excel/skilldesc.txt's. What no class has: Hellfire's Search book (Search is the Monk's), Blood Boil (the Warrior's
+# Rage is the same spell) and the cut Blood Ritual and Invisibility
+TREES_LEAVE = {"Search Spell", "Blood Boil", "Blood Ritual", "Invisibility"}
+# the skill tabs: the Sorcerer's third tree holds the fire and lightning spells; the others have two trees
+TREES_THIRD = {"Sorcerer": "Elements"}
+
 # the spellbooks (misc codes d72-d75, four level tiers): an item type of their own, always magic, whose suffix is the
 # spell the book carries ("Book of Firebolt"), as a property the book only names (item_singleskill: a book in the
 # backpack gives nothing); reading it is the book.use behaviour
@@ -87,9 +98,10 @@ RUNES = {"Rune of Fire": "Rune of Fire", "Rune of Lightning": "Rune of Light", "
          "Greater Rune of Lightning": "Rune of Nova", "Rune of Stone": "Rune of Stone"}
 
 
-def book_suffixes(a, excel, strings, report, packed, d2_itemtypes):
+def book_suffixes(a, excel, strings, report, packed, d2_itemtypes, teach=None):
     """Version 1.0's spellbooks: the itemtypes row, the misc rows' type and name, a magicsuffix row a book spell
-    (mod/darkening/books.txt: the dungeon level a book of it can drop from, normal difficulty)."""
+    (mod/darkening/books.txt: the dungeon level a book of it can drop from, normal difficulty). teach: the skills a book
+    may teach, when not every packed one (--classes diablo2: a tree's spell takes skill points, never a book)."""
     lines = [l.split("\t") for l in d2_itemtypes.split("\r\n") if l]
     head, book = lines[0], next(l for l in lines[1:] if len(l) > 1 and l[1] == "book")
     row = dict(zip(head, book + [""] * (len(head) - len(book))))
@@ -139,8 +151,8 @@ def book_suffixes(a, excel, strings, report, packed, d2_itemtypes):
           ["Namco", "Name", "Completed", "ScrollSpellCode", "pSpell", "SpellIcon", "ScrollSkill", "BaseCost", "CostPerCharge"],
           [["darkening scroll %s" % code, "unused", "1", code, pspell, icon, skill, "0", "0"]
            for code, pspell, icon, skill in scrolls] +
-          [["darkening rune %s" % code, "unused", "1", code, "0", "-1", "darkening:" + spell, "0", "0"]
-           for code, _, spell in runes])
+          [["darkening rune %s" % code, "unused", "1", code, "0", "-1", ("darkening:Scroll of " if teach is not None else "darkening:") + spell,
+            "0", "0"] for code, _, spell in runes])
     report.append("runes\t%d of Hellfire's runes as scrolls of their spell (books.txt), item type %s" % (len(runes), RUNE_TYPE))
     sh, srows = read(os.path.join(a.out, "patches", "base", "magicsuffix.patch.txt"))
     for c in ("version", "spawnable", "rare", "level", "frequency", "group", "mod1code", "mod1param", "mod1min",
@@ -152,7 +164,7 @@ def book_suffixes(a, excel, strings, report, packed, d2_itemtypes):
     n, books = 0, []
     for b in brows:
         spell = b[bh.index("spell")]
-        if "darkening:" + spell not in packed or not b[bh.index("fromLevel")]:
+        if "darkening:" + spell not in (packed if teach is None else teach) or not b[bh.index("fromLevel")]:
             continue
         key = "darkening:book:%s" % spell
         strings[key] = "of %s" % (b[bh.index("shown")] if "shown" in bh and b[bh.index("shown")] else
@@ -250,6 +262,87 @@ def spellbook_places(a, skh, skr, sdh, sdr, report):
             r[sdh.index("SkillPage")], r[sdh.index("SkillRow")], r[sdh.index("SkillColumn")] = str(p[0]), str(p[1]), "1"
             n += 1
     report.append("spellbook\t%d skills placed on Diablo's book pages" % n)
+
+
+def tree_places(a, skh, skr, sdh, sdr, report, strings):
+    """--classes diablo2: each spell on its class's tree (page, row and column from mod/excel/skilldesc.d2.txt, else
+    mod/excel/skilldesc.txt, from rules/darkening/classes.json), the scrolls' copies on none; and Diablo's
+    class skills costing no mana, as in 1.0. Each one's description (mod/excel/skilldesc.d2.txt) and mana cost show as Diablo
+    II's skills' do (Diablo II draws a description's lines from the last up)."""
+    xh, xrows = read(os.path.join(a.mod, "excel", "skilldesc.d2.txt"))
+    text = {r[0]: [t for t in r[1:3] if t] for r in xrows}
+    mh, mrows = read(os.path.join(a.mod, "excel", "skilldesc.txt"))
+    tree = {r[0]: [r[mh.index(c)] for c in ("SkillPage", "SkillRow", "SkillColumn")] for r in mrows}
+    tree.update({r[0]: [r[xh.index(c)] for c in ("SkillPage", "SkillRow", "SkillColumn")] for r in xrows
+                 if r[xh.index("charclass")]})
+    cls = {r[skh.index("skilldesc")]: r[skh.index("charclass")] for r in skr}
+    cells = {}
+    for r in sdr:
+        d = r[sdh.index("skilldesc")]
+        name = d[len("darkening:"):]
+        p = tree[d] if cls.get(d) else ["0", "0", "0"]
+        if p[0] != "0":
+            k = (cls.get(d, ""),) + tuple(p)
+            if "" in p or k in cells:
+                sys.exit("skill tree: %s has no square of its own (%s, taken by %s)" % (d, p, cells.get(k)))
+            cells[k] = d
+        for c, v in zip(("SkillPage", "SkillRow", "SkillColumn", "ListRow"), p + [p[0]]):
+            r[sdh.index(c)] = v
+        if p[0] != "0":
+            key = "darkening:tree:%s:long" % name
+            strings[key] = "\n".join(reversed(text[d]))
+            r[sdh.index("str long")] = key
+            if name not in OWN_SKILLS:   # they cost none
+                r[sdh.index("str mana")], r[sdh.index("descline1")] = "StrSkill3", "1"
+    for r in skr:
+        if r[skh.index("skill")][len("darkening:"):] in OWN_SKILLS:
+            for c in ("mana", "minmana", "lvlmana"):
+                r[skh.index(c)] = "0"
+    report.append("skill trees\t%s" % ", ".join("%s %d" % (c, sum(1 for k in cells if k[0] == c))
+                                                 for c in sorted({k[0] for k in cells})))
+
+
+def tree_pages(a, classes, skh, skr, sdh, sdr, report):
+    """--classes diablo2: each class's skill tree pages (tools/tree_art.py), from the player's Diablo II, with a square a
+    packed skill and an arrow a prerequisite; the manifest's "skillTree" art and "skillTreeClose"."""
+    import dc6
+    import tree_art
+    from mpq import MPQ
+    archs = [MPQ(os.path.join(a.d2_data, n)) for n in ("Patch_D2.mpq", "d2exp.mpq", "d2data.mpq")]
+
+    def table(t):
+        h, rows = read_text(read_first(archs, "data\\global\\excel\\%s.txt" % t).decode("latin-1"))
+        return [dict(zip(h, r)) for r in rows]
+    maker = tree_art.Maker(
+        lambda c: dc6.read(read_first(archs, "data\\global\\ui\\spells\\skltree_%s_back.dc6" % c))[0],
+        open(a.d2_pal, "rb").read(), table("skills"), table("skilldesc"))
+    ph, prow = read(os.path.join(a.mod, "excel", "playerclass.txt"))
+    codes = {r[ph.index("Player Class")]: r[ph.index("Code")] for r in prow}
+    at = {r[sdh.index("skilldesc")]: tuple(int(r[sdh.index(c)] or 0) for c in ("SkillPage", "SkillRow", "SkillColumn"))
+          for r in sdr}
+    for c in classes:
+        place = {}
+        for r in skr:
+            p = at.get(r[skh.index("skilldesc")])
+            if p and p[0] and r[skh.index("charclass")] == codes[c["name"]]:
+                place[r[skh.index("skill")]] = p
+        pages = [(set(), []) for _ in range(3)]
+        for r in skr:
+            p = place.get(r[skh.index("skill")])
+            if not p:
+                continue
+            pages[p[0] - 1][0].add(p[1:])
+            for q in ("reqskill1", "reqskill2", "reqskill3"):
+                q = place.get(r[skh.index(q)])
+                if q and q[0] == p[0]:
+                    pages[p[0] - 1][1].append((q[1:], p[1:]))
+        frames, closes = maker.make(pages, c["name"], third=c["name"] in TREES_THIRD)
+        name = "DkTree" + c["name"]
+        with open(os.path.join(a.out, "data", "global", "ui", "Spells", name + ".dc6"), "wb") as fh:
+            fh.write(dc6.write([frames], offset=lambda w, h: (0, 0)))
+        c["art"]["skillTree"] = "Spells\\" + name
+        c["skillTreeClose"] = closes
+    report.append("skill tree pages\t%d classes', from Diablo II's own stone" % len(classes))
 
 
 def read_scrolls_targeted(a):
@@ -428,7 +521,7 @@ def spell_icons(a, excel, art_root, mtable, skh, skr, sdh, sdr, report):
     # Diablo's item list (AllItemsList, Hellfire) to the Darkening's bases, for the native drop (darkening.drop,
     # docs/AUDIT.md 3.3 step 3): each base's d1Index in its side table, and its code
     with open(os.path.join(a.out, "data", "darkening", "item_rows.txt"), "w", encoding="latin-1", newline="") as fh:
-        fh.write(item_rows())
+        fh.write(item_rows(BOOKS if a.classes == "diablo2" else ()))
     with open(os.path.join(tables, "inventory_ui.txt"), "w", encoding="latin-1", newline="") as fh:
         fh.write("\n".join(rows))
     with open(os.path.join(book, "SpellBookIcons.dc6"), "wb") as fh:
@@ -748,10 +841,151 @@ def voice_rows(out, d2_sounds, report):
     report.append("voices\t%d class sound rows (%d with Diablo's lines or footsteps, the rest silent)" % (len(rows), heard))
 
 
-def item_rows():
+# --classes diablo2: the numbers on Diablo II's scale (owner, 2026-12-22: "Yes 1"; the 2026-11-30 plan, rules/monsters.json and
+# rules/items.json): what 1.0's tools wrote over on 2026-12-07 and later (d1_monster_numbers.py, d1_item_numbers.py,
+# d1_affix_numbers.py), kept in mod/excel/<table>.d2.txt as the row's number in the table, its name and the columns
+STRENGTH_TABLES = ("monstats", "weapons", "armor", "misc", "magicprefix", "magicsuffix", "uniqueitems")
+
+
+def strength_tables(mod, report):
+    """A copy of mod/ with Diablo II's numbers in its tables; its path."""
+    out = os.path.join(tempfile.mkdtemp(prefix="darkening-"), "mod")
+    shutil.copytree(mod, out)
+    for table in STRENGTH_TABLES:
+        path = os.path.join(out, "excel", table + ".txt")
+        rows = list(csv.reader(open(path, encoding="latin-1", newline=""), delimiter="\t", quoting=csv.QUOTE_NONE))
+        over = list(csv.reader(open(os.path.join(mod, "excel", table + ".d2.txt"), encoding="latin-1", newline=""),
+                               delimiter="\t", quoting=csv.QUOTE_NONE))
+        at = [rows[0].index(c) for c in over[0][2:]]
+        for o in over[1:]:
+            r = rows[int(o[0])]
+            if r[0] != o[1]:
+                sys.exit("%s.d2.txt: row %s is %s, not %s" % (table, o[0], r[0], o[1]))
+            r += [""] * (len(rows[0]) - len(r))
+            for i, v in zip(at, o[2:]):
+                r[i] = v
+        with open(path, "w", encoding="latin-1", newline="") as f:
+            f.write("\r\n".join("\t".join(r) for r in rows) + "\r\n")
+        report.append("%s\t%d rows on Diablo II's scale (mod/excel/%s.d2.txt)" % (table, len(over) - 1, table))
+    return out
+
+
+def class_items(mod, out, strings, d2_itemtypes, report):
+    """The classes' own items (owner, 2026-12-22; mod/excel/classitems.d2.txt): an itemtypes row for each kind, only its class's, and
+    its bases in armor.txt, one a tier. So far the Monk's hand wraps: gloves whose mindam and maxdam are his bare hands'
+    (Iblis-Engine 0288). Diablo's armour and jewellery affixes may be on them. The pictures are Diablo II's own, by name."""
+    ch, crows = read(os.path.join(mod, "excel", "classitems.d2.txt"))
+    crows = [dict(zip(ch, r)) for r in crows]
+    base = os.path.join(out, "patches", "base")
+    d2 = [l.split("\t") for l in d2_itemtypes.split("\r\n") if l]
+    glov = dict(zip(d2[0], next(l for l in d2[1:] if len(l) > 1 and l[1] == "glov")))
+    h, r = read(os.path.join(base, "itemtypes.patch.txt"))
+    h += [c for c in d2[0] if c.strip() and c not in h and (glov.get(c) or c == "Class")]
+    r = [x + [""] * (len(h) - len(x)) for x in r]
+    for code in dict.fromkeys(c["type"] for c in crows):
+        c = next(c for c in crows if c["type"] == code)
+        t = dict(glov, ItemType=c["itemtype"], Code=code, Equiv1="glov", Equiv2="", Class=c["class"])
+        r.append([t.get(k, "") for k in h])
+    write(os.path.join(base, "itemtypes.patch.txt"), h, r)
+    h, r = read(os.path.join(base, "armor.patch.txt"))
+    h += [c for c in ("mindam", "maxdam", "StrBonus", "DexBonus") if c not in h]
+    r = [x + [""] * (len(h) - len(x)) for x in r]
+    for c in crows:
+        tier = [k["code"] for k in sorted((k for k in crows if k["type"] == c["type"]), key=lambda k: k["tier"])]
+        d = dict(c, version="100", spawnable="0", namestr=c["code"], normcode=tier[0], ubercode=tier[1], ultracode=tier[2],
+                 component="16")
+        strings[c["code"]] = c["name"]
+        r.append([d.get(k, "") for k in h])
+    write(os.path.join(base, "armor.patch.txt"), h, r)
+    for t in ("magicprefix", "magicsuffix"):
+        h, r = read(os.path.join(base, t + ".patch.txt"))
+        kinds = [h.index("itype%d" % n) for n in range(1, 8)]
+        n = 0
+        for x in r:
+            have = [x[i] for i in kinds]
+            free = next((i for i in kinds if not x[i]), None)
+            if free is not None and ("tors" in have or "ring" in have):
+                x[free] = "dwrp"
+                n += 1
+        write(os.path.join(base, t + ".patch.txt"), h, r)
+        report.append("%s\t%d affixes on hand wraps" % (t, n))
+    strings["IblisUnarmedDamage"] = "Unarmed Damage:"   # the engine puts the numbers after a space
+    # "(Monk Only)" under such an item (Iblis-Engine 0053 reads it from the class's own row)
+    h, r = read(os.path.join(base, "charstats.patch.txt"))
+    if "StrClassOnly" not in h:
+        h, r = h + ["StrClassOnly"], [x + [""] for x in r]
+    for x in r:
+        key = "darkening:only:" + x[0].split(":")[-1].lower()
+        x[h.index("StrClassOnly")] = key
+        strings[key] = "(%s Only)" % x[0].split(":")[-1].capitalize()
+    write(os.path.join(base, "charstats.patch.txt"), h, r)
+    report.append("class items\t" + ", ".join(c["name"] for c in crows))
+
+
+# Diablo's set levels (enums.h _setlevels) as mod/excel/levels.txt names them
+SET_LEVELS = {"King Leoric's Tomb": "set_level_1", "Chamber of Bone": "set_level_2", "Poisoned Water Supply": "set_level_4",
+              "Lazarus' Lair": "set_level_5"}
+
+
+def area_levels(mod, out, report):
+    """The dungeons' area levels in Normal, Nightmare and Hell (mod/excel/levels.txt), which Diablo II gives a monster as its
+    level in the last two. tools/d1_levels.py leaves them at 1: 1.0's monsters have their own (monstats noRatio)."""
+    h, r = read(os.path.join(mod, "excel", "levels.txt"))
+    cols = ["MonLvl%dEx" % n for n in (1, 2, 3)]
+    level = {x[h.index("Name")]: [x[h.index(c)] for c in cols] for x in r}
+    path, n = os.path.join(out, "patches", "base", "levels.patch.txt"), 0
+    left = []
+    h, r = read(path)
+    for x in r:
+        # "Darkening - Cathedral 1" here is "darkening:cathedral_1" there
+        name = x[h.index("Name")]
+        key = name.split(" - ")[-1]
+        v = level.get("darkening:" + SET_LEVELS.get(key, key.lower().replace(" ", "_")))
+        if v and all(c.isdigit() for c in v):
+            for c, w in zip(cols, v):
+                x[h.index(c)] = x[h.index(c.replace("Ex", ""))] = w
+            n += 1
+        else:
+            left.append(name)
+    if left not in ([], ["Darkening - Old Tristram"]):   # the town has no monsters
+        sys.exit("levels: no area level for %s" % ", ".join(left))
+    write(path, h, r)
+    report.append("levels\t%d area levels on Diablo II's scale" % n)
+
+
+def strength_rows(mod, out):
+    """data/darkening/strength.txt, which the native code's drops go by when it is there (native/src/strength.h): each
+    base's code and level in its three tiers by Diablo's item index, each affix's and unique's level (by the pack's own
+    keys), and the area level of each dungeon level in Normal, Nightmare and Hell."""
+    excel, base, lines = os.path.join(mod, "excel"), os.path.join(out, "patches", "base"), []
+    for t in ("weapons", "armor", "misc"):
+        (h, r), (dh, dr) = read(os.path.join(excel, t + ".txt")), read(os.path.join(excel, t + ".darkening.txt"))
+        for x, d in zip(r, dr):
+            i = d[dh.index("d1Index")]
+            tier = {"": 0, "Exceptional": 1, "Elite": 2}[d[dh.index("d1Tier")]] if "d1Tier" in dh else 0
+            if i.isdigit() and x[h.index("code")] not in BOOKS:
+                lines.append(("base", i, str(tier), x[h.index("code")], x[h.index("level")] or "1"))
+    for t, kind in (("magicprefix", "prefix"), ("magicsuffix", "suffix")):
+        h, r = read(os.path.join(base, t + ".patch.txt"))
+        lines += [(kind, x[h.index("Name")], x[h.index("level")] or "1", x[h.index("rare")] or "0") for x in r]
+    h, r = read(os.path.join(base, "uniqueitems.patch.txt"))
+    lines += [("unique", x[h.index("index")], x[h.index("lvl")] or "1", x[h.index("code")]) for x in r]
+    h, r = read(os.path.join(excel, "classitems.d2.txt"))
+    lines += [("class", x[h.index("type")], x[h.index("tier")], x[h.index("code")], x[h.index("level")]) for x in r]
+    (h, r), (dh, dr) = read(os.path.join(excel, "levels.txt")), read(os.path.join(excel, "levels.darkening.txt"))
+    level = {x[0]: [x[h.index("MonLvl%dEx" % n)] for n in (1, 2, 3)] for x in r}
+    for d in dr:
+        n = d[dh.index("d1Level")]
+        if n.isdigit() and n != "0" and not d[dh.index("d1SetLevel")] and all(level.get(d[0], [""])):
+            lines.append(("area", n) + tuple(level[d[0]]))
+    return "".join("\t".join(x) + "\n" for x in lines)
+
+
+def item_rows(leave=()):
     """d1Index -> code, from mod/excel/weapons, armor and misc and their .darkening.txt side tables (row for row), as
     "d1Index\tcode" lines under a header. A base's first row is Diablo's own (its exceptional and elite tiers follow
-    with the same d1Index and don't spawn in 1.0), so the first code of each d1Index is taken."""
+    with the same d1Index and don't spawn in 1.0), so the first code of each d1Index is taken.
+    leave: codes left out: Diablo's drop gives nothing for a base without a row (--classes diablo2's books)."""
     import csv
     excel = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "mod", "excel")
     lines, seen = ["d1Index\tcode"], set()
@@ -766,7 +1000,7 @@ def item_rows():
         if len(body) != len(side_body) or any(a[0] != b[0] for a, b in zip(body, side_body)):
             sys.exit("%s: its side table's rows don't follow its own" % table)
         for r, sr in zip(body, side_body):
-            if len(sr) > di and sr[di].isdigit() and sr[di] not in seen:
+            if len(sr) > di and sr[di].isdigit() and sr[di] not in seen and r[ci] not in leave:
                 seen.add(sr[di])
                 lines.append("%s\t%s" % (sr[di], r[ci]))
     return "\n".join(lines) + "\n"
@@ -903,8 +1137,16 @@ def main():
     ap.add_argument("--layer", choices=("base", "full"), default="base",
                     help="base (the default): version 1.0, Diablo I and Hellfire as they were, nothing the Darkening "
                     "designed on top (docs/DECISIONS.md, 'The base build'); full: everything, for version 2.0")
+    ap.add_argument("--classes", choices=("diablo", "diablo2"), default="diablo",
+                    help="diablo (the default): 1.0's, spells from books alone; diablo2: the four as Diablo II classes, "
+                    "with skill trees and points (docs/CLASS_TREES.md), on the base layer")
     ap.add_argument("--d2-keys", help="JSON {table: [key column, [Diablo II keys]]} to check new keys against")
     a = ap.parse_args()
+    trees = a.classes == "diablo2"
+    if trees and a.layer != "base":
+        ap.error("--classes diablo2 is for the base layer")
+    if trees and a.convert:
+        ap.error("--classes diablo2 has no pack for players yet: convert/ doesn't make the tree pages (docs/CLASS_TREES.md)")
     old = json.load(open(os.path.join(a.mod, "manifest.json"), encoding="utf-8"))
     placeholders = {k: set(v) for k, v in old.get("engine_functions", {}).items()}
     charged_uniques = {}   # uniqueitems key -> the Darkening skills its charges name
@@ -923,6 +1165,8 @@ def main():
     if os.path.isdir(a.out):
         shutil.rmtree(a.out)
     strings, deferred, report = {}, [], []
+    if trees:
+        a.mod = strength_tables(a.mod, report)
     # each Diablo affix the tables hold, by its name and which of that name it is (Diablo's "Fine" twice), and the
     # key its row has (a prefix whose name Diablo II uses gets a "darkening:" key): data/darkening/affix_keys.txt, for
     # the native drop and the stores. A deferred row isn't listed (the tables don't hold it)
@@ -954,6 +1198,13 @@ def main():
         if table not in KEYS:
             continue
         head, rows = read(os.path.join(excel, fn))
+        if trees and table == "charstats":
+            # the design's life and mana a point, on Diablo II's scale (docs/PIPELINE.md, "layer 2 (translate), classes")
+            oh, orows = read(os.path.join(excel, "charstats.d2.txt"))
+            for r in rows:
+                o = next(x for x in orows if x[0] == r[0])
+                for c, v in zip(oh[1:], o[1:]):
+                    r[head.index(c)] = v
         if sprites and table == "weapons":
             item_looks.apply(table, head, rows)
         if sprites and table == "armor":
@@ -1039,7 +1290,7 @@ def main():
         for j in keep:
             if not ohead[j].strip():
                 sys.exit("%s: an unnamed column has values" % table)
-        if table == "uniqueitems":
+        if table == "uniqueitems" and not trees:   # the trees' pack drops the tiers themselves (strength_rows)
             report.append("uniqueitems\t%d on Diablo's one base, in place of a stronger tier's" % normal_bases(ohead, out))
         write(os.path.join(a.out, "patches", "base", "%s.patch.txt" % table),
               [ohead[j] for j in keep], [[r[j] for j in keep] for r in out])
@@ -1075,12 +1326,18 @@ def main():
         for t in (1, 2, 3):
             k = "darkening:tab:%s:%d" % (d["name"].lower(), t)
             strings[k] = d["tree%dStr" % t]
+            if trees and t == 3:   # an unnamed page has no tab (Iblis-Engine 0287)
+                strings[k] = TREES_THIRD.get(d["name"], "")
+                if not strings[k]:
+                    del strings[k]
+                    k = ""
             tabs.append(k)
         c = {"name": d["name"], "base": BASE[d["name"]][0], "skillTabs": tabs}
         c["chargesAtOwnLevel"] = True   # Diablo casts a staff's spell at the player's own level in it (Iblis-Engine 0325)
         c["bowsNeedNoArrows"] = True   # Diablo's bows need no arrows: none to buy, none spent (Iblis-Engine 0324)
         if a.layer == "base":
-            c["skillPoints"] = False   # 1.0: spells come from books (Iblis-Engine docs/MODDING.md, "Classes")
+            if not trees:
+                c["skillPoints"] = False   # 1.0: spells come from books (Iblis-Engine docs/MODDING.md, "Classes")
             c["belt"] = 1   # Diablo has no belts: its eight slots always there (belts.txt row 1, the sash's 8; Iblis-Engine 0081)
             # in Old Tristram a run is Hellfire's town jog, drawn with the town walk (Iblis-Engine 0308, 0371)
             c["townWalk"] = True
@@ -1093,7 +1350,7 @@ def main():
             # 2026-12-15: "d1 shields can be equipped on main hand when it should only be on offhand, and weapons should
             # not be equippable on offhand"; Iblis-Engine 0370)
             c["fixedHands"] = True
-            if d["name"] in SPELL_MANA_PERCENT:
+            if d["name"] in SPELL_MANA_PERCENT and not trees:
                 c["spellManaPercent"] = SPELL_MANA_PERCENT[d["name"]]   # Diablo's class share of a spell's mana (Iblis-Engine 0312)
             c["soundPrefix"] = VOICE[d["name"]]   # Diablo's voice and footsteps in place of the base's (voice_rows)
         if sprites:
@@ -1103,11 +1360,15 @@ def main():
         if a.layer == "base":
             c.setdefault("art", {})["skillIcons"] = SKILL_ICONS
             c["art"]["sharedSkillIcons"] = SHARED_SKILL_ICONS   # Iblis-Engine 0438
-            c["skillPanel"] = "spellbook"   # Iblis-Engine: the skill panel shows the spells the player has
-            c["ownSkill"] = "darkening:" + OWN_SKILL[d["name"]]   # Iblis-Engine 0067: first in the book, for this class
+            if trees:
+                c["skillPanel"] = "tree"
+            else:
+                c["skillPanel"] = "spellbook"   # Iblis-Engine: the skill panel shows the spells the player has
+                c["ownSkill"] = "darkening:" + OWN_SKILL[d["name"]]   # Iblis-Engine 0067: first in the book, for this class
             # Diablo's spell list for the right hand (docs/SPELL_LIST.md; Iblis-Engine 0349): the class's skill, then its
             # spells, scrolls and charges, from the right, ten to a row
-            c["skillPicker"] = "diablo"
+            if not trees:
+                c["skillPicker"] = "diablo"
             c["art"]["skillPickerFrames"] = "Darkening\\SpellPickerFrames"   # its hover frames
             # Diablo's HUD (control panel, character sheet, inventory) wherever the class is, Diablo II's acts too; the
             # Diablo II classes keep Diablo II's everywhere (owner, 2026-12-15; docs/DECISIONS.md, "The interface by place";
@@ -1117,9 +1378,10 @@ def main():
                              "spellBookIcons": "Darkening\\SpellBookIcons"})
         # Diablo's experience table, to level 50 (owner, 2026-12-07; mod/excel/experience.darkening.txt, from devilution
         # player.cpp ExpLvlsTbl; Iblis-Engine 0092): where each level starts, level 1's 0 first
-        c["experience"] = experience
-        c["experienceRule"] = "diablo"   # a kill's experience by Diablo's rule (devilution AddPlrExperience; Iblis-Engine 0093)
-        if float(mana_add.get(d["name"]) or 0):
+        if not trees:   # a Diablo II class levels to 99 by Diablo II's table and rule
+            c["experience"] = experience
+            c["experienceRule"] = "diablo"   # a kill's experience by Diablo's rule (devilution AddPlrExperience; Iblis-Engine 0093)
+        if float(mana_add.get(d["name"]) or 0) and not trees:
             # Diablo's starting mana is a share of Magic (a Sorcerer's twice it); Diablo II's is Energy: the rest on top
             # (mod/excel/charstats.darkening.txt, rules/classes.json; Iblis-Engine 0091)
             c["manaAdd"] = float(mana_add[d["name"]])
@@ -1165,6 +1427,7 @@ def main():
     if a.d2_data and a.art and a.d2_pal:
         sys.path.insert(0, HERE)
         import monster_pack
+        monster_pack.MOD = a.mod
         if a.layer == "base":
             _, mrows = read(os.path.join(excel, "monstats.txt"))
             monster_pack.EXCLUDE = {r[0] for r in mrows if r[0].startswith("Uber ")}
@@ -1199,6 +1462,9 @@ def main():
         if a.layer == "base":
             sh_, srows = read(os.path.join(excel, "skills.darkening.txt"))
             spell_pack.EXCLUDE = {r[sh_.index("skill")] for r in srows if r[sh_.index("kind")] not in ("spell", "trap")} | BASE_NEVER_LEARNED
+            if trees:
+                spell_pack.TREES = True
+                spell_pack.EXCLUDE = (spell_pack.EXCLUDE - BASE_NEVER_LEARNED) | TREES_LEAVE
             report.append("layer base: %d skills and %d monsters left out (version 2.0's)" % (
                 len(spell_pack.EXCLUDE), len(monster_pack.EXCLUDE)))
         (skh, skr), (sdh, sdr), smis, sdef, (sth, str_) = spell_pack.main(
@@ -1226,13 +1492,16 @@ def main():
               [[st.get(c, "") for c in ish] for st in ITEM_STATS])
         prh = read_text(d2t["properties"])[0]
         write(os.path.join(a.out, "patches", "base", "properties.patch.txt"), prh,
-              [[pr.get(c, "") for c in prh] for pr in PROPERTIES])
+              [[("item_allskills" if trees and c == "stat1" and pr["code"] == "darkening:spell-levels" else pr.get(c, ""))
+                for c in prh] for pr in PROPERTIES])   # --classes diablo2: "+n to all spell levels" is "+n to All Skills"
         strings.update(STAT_STRINGS)
         if a.layer == "base":
             # Diablo's way: a spell is no class's own and sits on no skill page; any of the four learns it from a
             # book (the book.use behaviour, native/src/darkening_items.cpp)
+            # (--classes diablo2: every spell stays its class's)
             for r in skr:
-                r[skh.index("charclass")] = ""
+                if not trees:
+                    r[skh.index("charclass")] = ""
             for r in sdr:
                 for c in ("SkillPage", "SkillRow", "SkillColumn"):
                     r[sdh.index(c)] = "0"
@@ -1242,14 +1511,23 @@ def main():
                     skh.append(c)
                     for r in skr:
                         r.append("")
-            for r in skr:
+            for r in list(skr):
                 if r[skh.index("skill")][len("darkening:"):] in RUNES.values():
+                    if trees:   # the rune skills are the Rogue's: Hellfire's rune items cast a copy of no class
+                        r = list(r)
+                        r[skh.index("skill")] = "darkening:Scroll of " + r[skh.index("skill")][len("darkening:"):]
+                        if "Id" in skh:
+                            r[skh.index("Id")] = r[skh.index("skill")]
+                        for c in ("charclass", "reqlevel", "reqskill1", "reqskill2", "reqskill3"):
+                            r[skh.index(c)] = ""
+                        skr.append(r)
                     r[skh.index("scroll")] = "1"
                     r[skh.index("checkfunc")] = "5"
                     for c in ("mana", "minmana", "lvlmana"):
                         if c in skh:
                             r[skh.index(c)] = "0"
-            book_suffixes(a, excel, strings, report, {r[skh.index("skill")] for r in skr}, d2_itemtypes)
+            book_suffixes(a, excel, strings, report, {r[skh.index("skill")] for r in skr}, d2_itemtypes,
+                          set() if trees else None)
             # Diablo's spell scrolls: each is a scroll of a "Scroll of <spell>" skill, a copy of the spell's row marked
             # scroll (Iblis-Engine's mod scroll skills: carrying them gives the skill with their count, each cast uses
             # one up), costing no mana and on no class; its books row comes after the others (a scroll keeps its row
@@ -1276,6 +1554,9 @@ def main():
                     if "Id" in skh:
                         row[skh.index("Id")] = key
                     row[skh.index("charclass")] = ""
+                    if trees:   # a scroll asks nothing of the trees
+                        for c in ("reqlevel", "reqskill1", "reqskill2", "reqskill3"):
+                            row[skh.index(c)] = ""
                     row[skh.index("scroll")] = "1"
                     row[skh.index("checkfunc")] = "5"
                     for c in ("mana", "minmana", "lvlmana"):
@@ -1305,14 +1586,18 @@ def main():
         for r in crows:
             cls = r[0].split(":")[-1].capitalize()
             skills = list(defaults)
-            if a.layer == "base" and "darkening:" + own.get(cls, "") in have:
+            if a.layer == "base" and not trees and "darkening:" + own.get(cls, "") in have:
                 skills.append("darkening:" + own[cls])
             for i, sk in enumerate(skills):
                 r[ch.index("Skill %d" % (i + 1))] = sk
         write(os.path.join(a.out, "patches", "base", "charstats.patch.txt"), ch, crows)
         if a.layer == "base":
             spell_icons(a, excel, art_root, mtable, skh, skr, sdh, sdr, report)
-            spellbook_places(a, skh, skr, sdh, sdr, report)
+            if not trees:
+                spellbook_places(a, skh, skr, sdh, sdr, report)
+            else:
+                tree_places(a, skh, skr, sdh, sdr, report, strings)
+                tree_pages(a, classes, skh, skr, sdh, sdr, report)
         # skills packed after characters were played go last (tools/spell_pack.py LATE), so the others keep their rows
         skr.sort(key=lambda r: spell_pack.LATE.index(r[skh.index("skill")]) + 1 if r[skh.index("skill")] in spell_pack.LATE else 0)
         write(os.path.join(a.out, "patches", "base", "skills.patch.txt"), skh, skr)
@@ -1357,6 +1642,8 @@ def main():
             deferred.append("monstats\t%s" % line)
 
     os.makedirs(os.path.join(a.out, "strings"), exist_ok=True)
+    if trees and d2t:
+        class_items(a.mod, a.out, strings, d2_itemtypes, report)
     json.dump(strings, open(os.path.join(a.out, "strings", "darkening.json"), "w", encoding="utf-8"),
               ensure_ascii=False, indent=0, sort_keys=True)
     manifest = {
@@ -1392,13 +1679,16 @@ def main():
         # Diablo's screens where Diablo has one (Iblis-Engine 0075: so far the character sheet)
         for p in places:
             p["ui"] = "diablo"
+            if trees:   # Diablo II's combat for the four too (Diablo's to-hit, block and damage are 1.0's: "hitRule", 0316)
+                p.pop("hitRule", None)
             # Diablo's stairs and town entrances, walked onto, with no portal drawn (owner, 2026-12-08; Iblis-Engine 0134)
             p["exitsAs"] = "stairs"
             # Diablo's drops in the dungeons (docs/AUDIT.md 3.3 step 3): the native monster.drop behaviour
             if a.native and not p.get("town"):
                 p["drop"] = "darkening.drop"
             # Diablo took nothing off resistances in Nightmare and Hell (docs/AUDIT.md 3.4; Iblis-Engine 0096)
-            p["resistPenalty"] = False
+            if not trees:   # (Diablo II's monsters, Diablo II's penalty)
+                p["resistPenalty"] = False
             # Diablo's light around the player in its dungeons: radius 10 (devilution's _pLightRad), not Diablo II's
             # 13 sub-tiles (owner, 2026-12-13; Iblis-Engine 0336). Diablo's light reaches full dark at the radius plus
             # one square (MakeLightTable: LightLvls[r][d] = 15 d / (8 (r + 1)), d in eighths of a square), so 11 squares
@@ -1528,6 +1818,11 @@ def main():
     if os.path.exists(os.path.join(a.out, "patches", "base", "monstats.patch.txt")):
         monster_fades.run(a.out)   # the fading monsters' fade out (Iblis-Engine 0429)
     native_only_items(a.out, report)
+    if trees:
+        area_levels(a.mod, a.out, report)
+        with open(os.path.join(a.out, "data", "darkening", "strength.txt"), "w", encoding="utf-8", newline="") as fh:
+            fh.write(strength_rows(a.mod, a.out))
+        report.append("strength\tdrops with Diablo II's levels, tiers and rares (data/darkening/strength.txt)")
     if a.convert:
         convert_pack(a.out, a.convert, report)
     print("\n".join(report))

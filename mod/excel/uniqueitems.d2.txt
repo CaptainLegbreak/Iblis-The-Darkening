@@ -1,0 +1,142 @@
+Row	index	lvl	lvl req	prop1	min1	max1	prop2	min2	max2	prop3	min3	max3	prop4	min4	max4
+1	The Butcher's Cleaver	25	19	str	10	10	dmg-min	0	0	dmg-max	0	0	dur	0	0
+2	The Undead Crown	51	44	lifesteal	3	5	ac	-69	-69						
+3	Empyrean Band	18	12	all-stats	2	2	light	2	2	balance2	10	10	darkening:half-trap-damage	1	1
+4	Optic Amulet	72	64	light	2	2	res-ltng	20	20	red-dmg	1	1	enr	5	5
+5	Ring of Truth	68	60	hp	10	10	red-dmg	1	1	res-all	10	10			
+6	Heirloom Harlequin Crest	24	18	ac	-3	-3	red-dmg	1	1	all-stats	2	2	hp	7	7
+7	Heirloom Veil of Steel	81	73	res-all	50	50	light	-2	-2	ac%	60	60	mana	-30	-30
+8	Heirloom Arkaine's Valor	72	64	ac	426	426	vit	10	10	red-dmg	3	3	balance2	30	30
+9	Griswold's Edge	78	70	dmg-fire	1	10	att	100	100	swing2	20	20	knock	1	1
+10	Bovine Plate	8	2	ac	345	345	indestruct	1	1	light	5	5	res-all	30	30
+11	The Rift Bow	11	5	darkening:random-arrow-speed	1	1	dmg-min	2	2	dmg-max	2	2	dex	-3	-3
+12	The Needler	41	34	att	200	200	dmg-min	0	0	dmg-max	-6	-6	swing2	20	20
+13	The Celestial Bow	6	0	ease	-100	-100	dmg-min	2	2	dmg-max	2	2	ac	11	11
+14	Deadly Hunter	40	33	dmg-demon	200	200	att	80	80	enr	-5	-5			
+15	Bow of the Dead	20	14	att	40	40	dex	4	4	vit	-3	-3	light	-2	-2
+16	The Blackoak Bow	21	15	dex	10	10	vit	-10	-10	dmg%	50	50	light	-1	-1
+17	Flamedart	46	39	dmg-fire	0	0	dmg-fire	1	6	att	80	80	res-fire	40	40
+18	Fleshstinger	48	41	dex	15	15	att	160	160	dmg%	80	80	dur%	6	6
+19	Heirloom Windforce	77	69	str	5	5	dmg%	200	200	knock	1	1	pierce	100	100
+20	Heirloom Eaglehorn	80	72	dex	20	20	att	200	200	dmg%	100	100	indestruct	1	1
+21	Gonnagal's Dirk	35	28	dex	-5	-5	dmg-min	4	4	dmg-max	4	4	swing2	20	20
+22	The Defender	13	7	ac	11	11	vit	5	5	att	-20	-20			
+23	Gryphons Claw	6	0	dmg%	100	100	enr	-2	-2	dex	-5	-5			
+24	Black Razor	15	9	dmg%	150	150	vit	2	2	dur	-9	-9			
+25	Gibbous Moon	34	27	all-stats	2	2	dmg%	25	25	mana	15	15	light	-3	-3
+26	Ice Shank	32	25	res-fire	40	40	dur	-20	-20	str	5	10			
+27	The Executioner's Blade	35	28	dmg%	150	150	hp	-10	-10	light	-1	-1	dur%	200	200
+28	The Bonesaw	29	22	dmg-min	10	10	dmg-max	10	10	str	10	10	enr	-5	-5
+29	Shadowhawk	45	38	light	-2	-2	lifesteal	5	5	att	60	60	res-all	5	5
+30	Heirloom Wizardspike	43	36	enr	15	15	mana	35	35	att	100	100	res-all	15	15
+31	Heirloom Lightsabre	49	42	light	2	2	dmg-ltng	1	10	att	80	80	res-ltng	50	50
+32	The Falcon's Talon	37	30	swing2	40	40	att	80	80	dmg%	-33	-33	dex	10	10
+33	Inferno	74	66	dmg-fire	2	12	light	3	3	mana	20	20	res-fire	80	80
+34	Heirloom Doombringer	48	41	att	100	100	dmg%	250	250	all-stats	-5	-5	hp	-25	-25
+35	The Grizzly	84	76	str	20	20	vit	-5	-5	dmg%	200	200	knock	1	1
+36	Heirloom The Grandfather	95	87	darkening:one-handed	1	1	all-stats	5	5	att	80	80	dmg%	70	70
+37	The Mangler	23	17	dmg%	200	200	dex	-5	-5	enr	-5	-5	mana	-10	-10
+38	Sharp Beak	25	19	hp	20	20	enr	-10	-10	mana	-10	-10			
+39	BloodSlayer	18	12	dmg%	100	100	dmg-demon	200	200	all-stats	-5	-5	skilltab	-1	-1
+40	The Celestial Axe	46	39	ease	-100	-100	att	60	60	hp	15	15	str	-15	-15
+41	Wicked Axe	72	64	att	120	120	dex	10	10	vit	-10	-10	red-dmg	1	6
+42	Stonecleaver	50	43	hp	30	30	att	80	80	dmg%	50	50	res-ltng	40	40
+43	Aguinara's Hatchet	51	44	skilltab	1	1	enr	10	10	res-mag	80	80			
+44	Heirloom Hellslayer	52	45	str	8	8	vit	8	8	dmg%	100	100	hp	25	25
+45	Heirloom Messerschmidt's Reaver	90	82	dmg%	200	200	dmg-min	15	15	dmg-max	15	15	all-stats	5	5
+46	Crackrust	43	36	all-stats	2	2	indestruct	1	1	res-all	15	15	dmg%	50	50
+47	Hammer of Jholm	38	31	dmg%	4	10	indestruct	1	1	str	3	3	att	60	60
+48	Civerb's Cudgel	15	9	dmg-demon	200	200	dex	-5	-5	enr	-2	-2			
+49	The Celestial Star	36	29	ease	-100	-100	light	2	2	dmg-min	10	10	dmg-max	10	10
+50	Heirloom Baranar's Star	34	27	att	48	48	dmg%	80	80	swing2	10	10	vit	4	4
+51	Gnarled Root	42	35	att	80	80	dmg%	300	300	dex	10	10	enr	5	5
+52	Heirloom The Cranium Basher	76	68	dmg-min	20	20	dmg-max	20	20	str	15	15	indestruct	1	1
+53	Heirloom Schaefer's Hammer	87	79	dmg%	-100	-100	dmg-ltng	1	50	hp	50	50	att	120	120
+54	Dreamflange	52	45	enr	30	30	mana	50	50	res-mag	50	50	light	2	2
+55	Staff of Shadows	10	4	enr	-10	-10	att	40	40	dmg%	60	60	light	-2	-2
+56	Immolator	27	21	res-fire	20	20	dmg-fire	4	4	mana	10	10	vit	-5	-5
+57	Storm Spire	49	42	res-ltng	50	50	dmg-ltng	2	8	str	10	10	enr	-10	-10
+58	Gleamsong	32	25	mana	25	25	str	-3	-3	vit	-3	-3	charged	76	1
+59	Thundercall	49	42	att	140	140	dmg-ltng	1	10	charged	76	1	res-ltng	30	30
+60	The Protector	48	41	vit	5	5	red-dmg	5	5	ac	395	395	charged	86	1
+61	Naj's Puzzler	73	65	enr	20	20	dex	10	10	res-all	20	20	charged	57	1
+62	Mindcry	77	69	enr	15	15	charged	69	1	res-all	15	15	skilltab	1	1
+63	Rod of Onan	83	75	charged	50	1	dmg%	100	100	all-stats	5	5			
+64	Helm of Sprits	36	29	lifesteal	5	5									
+65	Thinking Cap	18	12	mana	30	30	skilltab	2	2	res-all	20	20	dur	-15	-15
+66	OverLord's Helm	43	36	str	20	20	dex	15	15	vit	5	5	enr	-20	-20
+67	Fool's Crest	36	29	all-stats	-4	-4	hp	100	100	red-dmg	-6	-1	thorns	1	3
+68	Gotterdamerung	78	70	all-stats	20	20	ac	458	458	red-dmg	4	4	darkening:zero-resistances	1	1
+69	Royal Circlet	58	51	all-stats	10	10	mana	40	40	ac	189	189	light	1	1
+70	Torn Flesh of Souls	26	20	ac	9	9	vit	10	10	red-dmg	1	1	indestruct	1	1
+71	Heirloom The Gladiator's Bane	21	15	ac	21	21	red-dmg	2	2	dur%	200	200	all-stats	-3	-3
+72	The Rainbow Cloak	32	25	ac	50	50	all-stats	1	1	res-all	10	10	hp	5	5
+73	Leather of Aut	39	32	ac	62	62	str	5	5	enr	-5	-5	dex	5	5
+74	Wisdom's Wrap	35	28	enr	5	5	mana	10	10	res-ltng	25	25	ac	94	94
+75	Heirloom Sparking Mail	49	42	ac	65	65	dmg-ltng	1	10						
+76	Scavenger Carapace	49	42	red-dmg	15	15	ac	-30	-30	dex	5	5	res-ltng	40	40
+77	Nightscape	42	35	balance2	20	20	light	-4	-4	ac	119	119	dex	3	3
+78	Naj's Light Plate	83	75	ease	-100	-100	enr	5	5	mana	20	20	res-all	20	20
+79	Demonspike Coat	93	85	ac	241	241	red-dmg	6	6	str	10	10	indestruct	1	1
+80	The Deflector	13	7	ac	10	10	res-all	10	10	dmg%	-20	-20	att	-20	-20
+81	Split Skull Shield	20	14	ac	17	17	hp	10	10	str	2	2	light	-1	-1
+82	Dragon's Breach	55	48	res-fire	25	25	str	5	5	ac	72	72	enr	-5	-5
+83	Heirloom Blackoak Shield	35	28	dex	10	10	vit	-10	-10	ac	163	163	light	-1	-1
+84	Holy Defender	46	39	ac	76	76	red-dmg	2	2	res-fire	20	20	dur%	200	200
+85	Heirloom Stormshield	74	66	ac	360	360	red-dmg	-4	-4	str	10	10	indestruct	1	1
+86	Bramble	6	0	all-stats	-2	-2	dmg-min	3	3	dmg-max	3	3	mana	10	10
+87	Ring of Regha	14	8	enr	10	10	res-mag	10	10	light	1	1	str	-3	-3
+88	The Bleeder	67	59	res-mag	20	20	mana	30	30	hp	-10	-10			
+89	Heirloom Constricting Ring	89	81	res-all	75	75	regen	-5	-5	darkening:life-to-mana	20	20			
+90	Ring of Engagement	76	68	red-dmg	1	2	thorns	1	3	ac	11	11	reduce-ac	0	0
+91	Giant's Knuckle	21	15	str	60	60	dex	-30	-30						
+92	Mercurial Ring	31	24	dex	60	60	str	-30	-30						
+93	Xorine's Ring	39	32	enr	60	60	str	-30	-30						
+94	Karik's Ring	52	45	vit	60	60	enr	-30	-30						
+95	Ring of Magma	53	46	res-fire	60	60	res-ltng	-30	-30	res-mag	-30	-30			
+96	Ring of the Mystics	57	50	res-mag	60	60	res-fire	-30	-30	res-ltng	-30	-30			
+97	Ring of Thunder	58	51	res-ltng	60	60	res-fire	-30	-30	res-mag	-30	-30			
+98	Amulet of Warding	82	74	res-all	40	40	hp	-100	-100						
+99	Gnat Sting	70	62	darkening:multishot	3	3	dmg-min	-9	-9	dmg-max	-29	-29	swing2	10	10
+100	Flambeau	54	47	explosivearrow	1	1	dmg-fire	15	20	dmg-min	-11	-11	dmg-max	-23	-23
+101	Armor of Gloom	89	81	ease	-100	-100	ac	1168	1168	darkening:zero-resistances	1	1	light	-2	-2
+102	Blitzen	56	49	dmg-ltng	10	15	dmg-min	-11	-11	dmg-max	-23	-23	indestruct	1	1
+103	Thunderclap	68	60	hit-skill	100	1	str	20	20	res-ltng	30	30	light	2	2
+104	Shirotachi	75	67	darkening:one-handed	1	1	swing2	40	40	reduce-ac	50	50	dmg-ltng	6	6
+105	Eater of Souls	79	71	indestruct	1	1	hp	50	50	lifesteal	5	5	manasteal	5	5
+106	Diamondedge	78	70	dur	-24	-24	att	200	200	dmg%	100	100	res-ltng	50	50
+107	Bone Chain Armor	69	61	ac	284	284	darkening:ac-vs-undead	20	20						
+108	Demon Plate Armor	85	77	ac	93	93	darkening:ac-vs-demons	40	40						
+109	Acolyte's Amulet	73	65	darkening:mana-to-life	50	50									
+110	Gladiator's Ring	74	66	darkening:life-to-mana	40	40									
+111	Wellspring	69	61	mana	40	40	enr	10	10	hp	-10	-10			
+112	The Arcane Torc	78	70	enr	20	20	skilltab	1	1	mana	20	20	vit	-5	-5
+113	Heartsblood Pendant	78	70	hp	40	40	vit	10	10	mana	-20	-20			
+114	Grounding Band	68	60	res-ltng	50	50	red-dmg	2	2	dex	-5	-5			
+115	The Warding Pentacle	78	70	res-all	25	25	red-dmg	3	3	hp	10	10			
+116	Pendant of Truth	78	70	hp	20	20	res-all	15	15	red-dmg	2	2	light	1	1
+117	Coiled Copper	10	4	res-ltng	30	30	dmg-min	2	2	dmg-max	2	2	str	3	3
+118	Star of Purity	78	70	res-mag	40	40	darkening:ac-vs-demons	40	40	darkening:ac-vs-undead	20	20	res-fire	20	20
+119	The Glimmering Blade	50	43	light	3	3	att	120	120	dmg%	120	120	dmg-ltng	1	8
+120	The Sawtooth	43	36	dmg%	90	90	dmg-min	6	6	dmg-max	6	6	lifesteal	3	3
+121	The Jester's Rod	46	39	darkening:jesters	1	1	enr	10	10	light	1	1	dex	-5	-5
+122	Fount of Mana	53	46	mana	60	60	enr	15	15	charged	12	1	str	-5	-5
+123	The Ancient Edge	77	69	dmg%	150	150	str	10	10	indestruct	1	1	vit	-5	-5
+124	Carnage	45	38	dmg%	180	180	swing2	20	20	ac	-15	-15			
+125	Nightfall	49	42	dmg%	120	120	lifesteal	5	5	res-mag	20	20	light	-3	-3
+126	Grave Cudgel	32	25	dmg%	150	150	darkening:decay	5	5	vit	5	5	light	-1	-1
+127	Bonerot	46	39	dmg%	200	200	darkening:decay	5	5	hp	20	20	enr	-5	-5
+128	Spinecutter	49	42	dmg%	200	200	darkening:decay	5	5	att	80	80	lifesteal	3	3
+129	Marrowmaul	42	35	dmg%	175	175	darkening:decay	5	5	str	8	8	dex	-3	-3
+130	The Withered Staff	49	42	dmg%	150	150	darkening:decay	5	5	charged	30	1	enr	10	10
+131	The Ouch	25	19	dmg%	60	60	knock	1	1	thorns	1	3			
+132	Devastator	77	69	darkening:devastation	5	5	dmg%	150	150	att	80	80			
+133	Ruinbringer	72	64	darkening:devastation	5	5	dmg%	130	130	hp	20	20			
+134	Starfall	53	46	darkening:devastation	5	5	dmg%	140	140	swing2	10	10			
+135	Calamity	83	75	darkening:devastation	5	5	dmg%	160	160	str	10	10			
+136	Heirloom Shadowfang	51	44	dmg%	250	250	lifesteal	8	8	heal-kill	10	10	hp	-30	-30
+137	Lightforge	77	69	dmg%	150	150	dmg-demon	200	200	light	2	2	res-fire	30	30
+138	Heirloom Azurewrath	83	75	dmg-demon	200	200	dmg%	180	180	dmg-fire	2	12	res-all	15	15
+139	The Traveller's Axe	30	23	dmg%	60	60	att	40	40	str	5	5			
+140	Bloodsworn Axe	53	46	dmg%	180	180	att	120	120	str	15	15	lifesteal	5	5
+141	Crystal-Bound Staff	49	42	mana	40	40	skilltab	1	1	res-all	15	15	enr	10	10
