@@ -88,7 +88,13 @@ the flail, picture 130 (Diablo's one-handed mace sprites fit it). No bows or shi
 art in either game. The invented skills must make each class feel unique and stay grounded in Diablo II.
 
 **Unused art** (owner): try to use all of Diablo's unused weapon and armour pictures (rules/unused_art.json) for new uniques and the
-like. Claude's proposals for these, and cloaks (picture 94) for the Rogue, are with the owner, not decided.
+like. The owner likes Claude's first ten and wants
+more ideas gathered from mods and players; the wider list is with him, not decided.
+
+**Settled on 2026-12-22, late** (owner): the flail keeps the mace animations; the Rogue's class item is the cloak, picture 94; the
+Monk's gloves give "a huge weapon like bonus to damage when carrying no weapon or using skills that perform an unarmed animation".
+The pattern to copy is Diablo II's kick, which reads the boots' mindam/maxdam and StrBonus/DexBonus from the item table
+(`SKILLS_CalculateKickDamage`, D2Common Skills.cpp; body location 9, gloves are 10). Diablo II's own gloves have none.
 
 ## Still to do
 
