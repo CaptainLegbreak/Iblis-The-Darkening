@@ -201,6 +201,32 @@ MODEL_EXTRA = {"Mana Shield": ("Energy Shield", {"calc1": "100", "calc2": "16", 
                "Bone Spirit": ("Bone Spirit", {}),
                # sets off no missile (it stones the monster on it): Fire Ball's casting and its rune row only
                "Rune of Stone": ("Fire Ball", {})}
+# the design's own skills of the classes as Diablo II classes (docs/CLASS_TREES.md; only with TREES), one by one as they are
+# built: the Diablo II skill each is made from, its columns changed, its description's columns
+DESIGNED = {
+    # Critical Strike's numbers, only while she has stood still for a second (Iblis-Engine 0293's passive_still_critical)
+    "Steady Aim": ("Critical Strike", {"passivestate": "darkening_steadyaim", "passivestat1": "passive_still_critical"},
+                   {"descline1": "7", "desctexta1": "StrSkill24", "desccalca1": "dm12"}),
+    # her missiles' physical damage up by 17 % at the first rank, towards 60, on what is within five squares, less up to ten
+    # (Iblis-Engine 0293's passive_close_damage)
+    "Point Blank": ("Critical Strike", {"passivestate": "darkening_pointblank", "passivestat1": "passive_close_damage",
+                                        "Param1": "10", "Param2": "60"},
+                    {"descline1": "2", "desctexta1": "StrSkill4", "desctextb1": "StrSkill23", "desccalca1": "dm12"}),
+    # Multiple Shot kept at the three arrows of Hellfire's Gnat Sting, its ranks making each hit harder (8 % a rank; calc5,
+    # Iblis-Engine 0189) in place of more arrows; they set off her runes (native/src/darkening_spells.cpp)
+    "Goat Volley": ("Multiple Shot", {"calc1": "3", "calc5": "ln56", "Param1": "", "Param2": "", "Param5": "0", "Param6": "8"},
+                    {"descdam": "5", "ddam calc1": "ln56", "descatt": "1", "descline2": "2", "desctexta2": "StrSkill4",
+                     "desctextb2": "StrSkill23", "desccalca2": "ln56", "dsc2line1": "73", "dsc2texta1": "WeapDamsk",
+                     "dsc2calca1": "3", "dsc2calcb1": "4"}),
+}
+# built, but its preview is with the owner: packed only with tools/engine_pack.py --preview-skills
+WAITING = {"Goat Volley"}
+LATE += ["darkening:" + n for n in DESIGNED]
+DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190")]
+_PASSIVE = {"Signed": "1", "Send Bits": "9", "Divide": "1024", "1.09-Save Bits": "8", "1.09-Save Add": "0", "Save Bits": "8",
+            "Save Add": "0", "*eol": "0"}   # as passive_critical_strike's row
+DESIGNED_STATS = [dict(_PASSIVE, Stat="passive_still_critical", ID="382"), dict(_PASSIVE, Stat="passive_close_damage", ID="383")]
+SPELL_ART.update({("Goat Volley", "multipleshotarrow"): "arrows", ("Goat Volley", "multipleshotbolt"): "arrows"})
 NATIVE_CLEAR = ["srvstfunc", "srvdofunc", "srvprgfunc1", "srvprgfunc2", "srvprgfunc3", "prgcalc1", "prgcalc2",
                 "prgcalc3", "prgdam", "srvoverlay", "aurafilter", "aurastate", "auratargetstate", "auralencalc",
                 "aurarangecalc", "auraevent1", "auraeventfunc1", "auraevent2", "auraeventfunc2", "auraevent3",
@@ -223,6 +249,7 @@ DAMAGE = ["MinDam", "MaxDam", "DmgSymPerCalc", "EType", "EMin", "EMax", "EDmgSym
 # the model's own tree, class and prerequisites are not the Darkening's
 # the engine's own skills columns, which Diablo II's table lacks (Iblis-Engine 0312: Diablo's mana, tools/d1_spell_mana.py)
 ENGINE_COLS = ["ManaWhole", "ManaCharLevel"]
+DESIGNED_COLS = ["calc5"]   # Diablo II: Resurrected's, for DESIGNED's rows
 NOT_MODEL = ["skill", "Id", "charclass", "skilldesc", "reqlevel", "reqskill1", "reqskill2", "reqskill3",
              "reqstr", "reqdex", "reqint", "reqvit", "manashift", "mana", "lvlmana", "minmana", "HitShift"] + ENGINE_COLS
 
@@ -297,6 +324,8 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
         extra = None
         if not model and name in MODEL_EXTRA:
             model, extra = MODEL_EXTRA[name]
+        if TREES and name in DESIGNED:
+            model, extra = DESIGNED[name][:2]
         if name in HOLD or not model or model not in d2s:
             deferred.append("skills\t%s\t%s" % (dk["skill"], HOLD.get(name) or "no Diablo II model: D7 native behaviour"))
             continue
@@ -411,6 +440,8 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
         skills.append(m)
         if dk.get("skilldesc") in sd:
             descs.append(sd[dk["skilldesc"]])
+            if TREES and name in DESIGNED:
+                descs[-1].update(DESIGNED[name][2])
         report.append("spells: %s on %s%s (%s)" % (name, model, " (native behaviour)" if native or rune else "", ", ".join(ren[x] for x in closure) or "no missiles"))
     made = {m["skill"] for m in skills}
     for m in skills:   # a prerequisite that isn't packed (left out of this layer, or held) goes
@@ -420,9 +451,9 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
     if st_head:
         st_head = list(st_head) + sorted({c for st in STATES for c in (st[2] if len(st) > 2 else {}) if c not in st_head})
     states = [[dict({"state": st[0], "id": st[1]}, **(st[2] if len(st) > 2 else {})).get(c, "") for c in st_head]
-              for st in STATES] if st_head else []
+              for st in STATES + (DESIGNED_STATES if TREES else [])] if st_head else []
     print("spells: %d castable, %d held, %d missiles, %d art files" % (len(skills), len(deferred), len(missiles), len(made_art)))
-    sh = sh + [c for c in ENGINE_COLS if c not in sh]
+    sh = sh + [c for c in ENGINE_COLS + (DESIGNED_COLS if TREES else []) if c not in sh]
     return (sh, [[r.get(c, "") for c in sh] for r in skills]), \
         (sd_head, [[r.get(c, "") for c in sd_head] for r in descs]), \
         [[r.get(c, "") for c in mh] for r in missiles], deferred, (st_head, states)

@@ -495,7 +495,9 @@ void RuneWait(const IblisMissile *pMissile, const char *szSetsOff, int nRing)
 {
 	int nType, nX, nY;
 	unsigned int nId;
-	if (!gpSpells->MissileFindUnit(1, &nType, &nId, &nX, &nY))
+	/* or an arrow of the Goat Volley of whoever laid it, sent on the way it flies (the design's, no spell of Diablo's) */
+	if (!gpSpells->MissileFindUnit(1, &nType, &nId, &nX, &nY)
+	    && !gpSpells->MissileFindMissile("d1s_goatvolley_multipleshotarrow", 1, &nX, &nY))
 		return;
 	const int x = pMissile->nX, y = pMissile->nY;
 	if (nRing) {

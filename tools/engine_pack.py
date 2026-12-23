@@ -220,6 +220,7 @@ def spell_trans(kind):
     return t
 
 
+PASSIVES = ("Steady Aim", "Point Blank")
 OWN_SKILLS = ("Item Repair", "Trap Disarm", "Staff Recharge", "Search")
 # book spells shown under another name (skills.darkening.txt "shown"): Hellfire's Search book is its own row
 SHOWN = {"Search Spell": "Search"}
@@ -292,7 +293,9 @@ def tree_places(a, skh, skr, sdh, sdr, report, strings):
             key = "darkening:tree:%s:long" % name
             strings[key] = "\n".join(reversed(text[d]))
             r[sdh.index("str long")] = key
-            if name not in OWN_SKILLS:   # they cost none
+            if name in PASSIVES:   # none to cast
+                pass
+            elif name not in OWN_SKILLS:   # they cost none
                 r[sdh.index("str mana")], r[sdh.index("descline1")] = "StrSkill3", "1"
     for r in skr:
         if r[skh.index("skill")][len("darkening:"):] in OWN_SKILLS:
@@ -370,6 +373,7 @@ def spell_icons(a, excel, art_root, mtable, skh, skr, sdh, sdr, report):
     twice (normal and pressed); each skill's IconCel names its icon (skills.darkening.txt d1Icon). A scroll skill gets
     its own skilldesc row, its spell's with the scroll's icon."""
     import dc6
+    import emblems
     from mpq import MPQ
     d2 = dc6.read(MPQ(os.path.join(a.d2_data, "d2data.mpq")).read("data\\global\\ui\\spells\\Skillicon.dc6"))[0]
     d1 = dc6.read(open(os.path.join(art_root, "data", "spelicon.dc6"), "rb").read())[0]
@@ -383,13 +387,14 @@ def spell_icons(a, excel, art_root, mtable, skh, skr, sdh, sdr, report):
 
     def cel(icon, kind):
         if (icon, kind) not in made:
-            w, h, rows = d1[icon][0], d1[icon][1], d1[icon][2]
+            w, h, rows = emblems.draw(icon, d1[emblems.BLANK]) if icon in emblems.EMBLEMS else d1[icon][:3]
             t = spell_trans(kind)
             out = [[None if rows[y * h // 48][x * w // 48] is None else mtable[t[rows[y * h // 48][x * w // 48]]]
                     for x in range(48)] for y in range(48)]
             made[(icon, kind)] = len(frames)
             frames.extend([(48, 48, out), (48, 48, out)])
-            sw, sh_, srows = (d1s[icon][0], d1s[icon][1], d1s[icon][2]) if icon < len(d1s) else (w, h, rows)
+            sw, sh_, srows = emblems.draw(icon, d1s[emblems.BLANK]) if icon in emblems.EMBLEMS else \
+                d1s[icon][:3] if icon < len(d1s) else (w, h, rows)
             sout = [[None if v is None else mtable[t[v]] for v in row] for row in resize(sw, sh_, srows, 37, 38)]
             small.extend([(37, 38, sout), (37, 38, sout)])
         return made[(icon, kind)]
@@ -401,7 +406,8 @@ def spell_icons(a, excel, art_root, mtable, skh, skr, sdh, sdr, report):
         name = r[skh.index("skill")]
         scroll = name.startswith("darkening:Scroll of ")
         i = info.get(name.replace("darkening:Scroll of ", "darkening:"))
-        if not i or not i[ih.index("d1Icon")].strip():
+        own = name[len("darkening:"):] in emblems.EMBLEMS   # drawn in tools/emblems.py
+        if not i or not (own or i[ih.index("d1Icon")].strip()):
             continue
         if scroll or r[skh.index("scroll")] == "1":
             kind = "scroll"
@@ -417,7 +423,7 @@ def spell_icons(a, excel, art_root, mtable, skh, skr, sdh, sdr, report):
             d[sdh.index("skilldesc")] = name
             r[skh.index("skilldesc")] = name
             extra.append(d)
-        d[sdh.index("IconCel")] = str(cel(int(i[ih.index("d1Icon")]), kind))
+        d[sdh.index("IconCel")] = str(cel(name[len("darkening:"):] if own else int(i[ih.index("d1Icon")]), kind))
         n += 1
     sdr.extend(extra)
     out = os.path.join(a.out, "data", "global", "ui", "Spells")
@@ -1314,6 +1320,8 @@ def main():
     ap.add_argument("--classes", choices=("diablo", "diablo2"), default="diablo",
                     help="diablo (the default): 1.0's, spells from books alone; diablo2: the four as Diablo II classes, "
                     "with skill trees and points (docs/CLASS_TREES.md), on the base layer")
+    ap.add_argument("--preview-skills", action="store_true",
+                    help="with --classes diablo2: also the skills whose preview the owner hasn't approved (spell_pack.WAITING)")
     ap.add_argument("--d2-keys", help="JSON {table: [key column, [Diablo II keys]]} to check new keys against")
     a = ap.parse_args()
     trees = a.classes == "diablo2"
@@ -1644,7 +1652,9 @@ def main():
             spell_pack.EXCLUDE = {r[sh_.index("skill")] for r in srows if r[sh_.index("kind")] not in ("spell", "trap")} | BASE_NEVER_LEARNED
             if trees:
                 spell_pack.TREES = True
-                spell_pack.EXCLUDE = (spell_pack.EXCLUDE - BASE_NEVER_LEARNED) | TREES_LEAVE
+                spell_pack.EXCLUDE = (spell_pack.EXCLUDE - BASE_NEVER_LEARNED - set(spell_pack.DESIGNED)) | TREES_LEAVE
+                if not a.preview_skills:
+                    spell_pack.EXCLUDE |= spell_pack.WAITING
             report.append("layer base: %d skills and %d monsters left out (version 2.0's)" % (
                 len(spell_pack.EXCLUDE), len(monster_pack.EXCLUDE)))
         (skh, skr), (sdh, sdr), smis, sdef, (sth, str_) = spell_pack.main(
@@ -1669,7 +1679,7 @@ def main():
         # the Darkening's own item stats, which Iblis-Engine 0321 reads by name, and the properties that give them
         ish = read_text(d2t["itemstatcost"])[0]
         write(os.path.join(a.out, "patches", "base", "itemstatcost.patch.txt"), ish,
-              [[st.get(c, "") for c in ish] for st in ITEM_STATS])
+              [[st.get(c, "") for c in ish] for st in ITEM_STATS + (spell_pack.DESIGNED_STATS if trees else [])])
         prh = read_text(d2t["properties"])[0]
         write(os.path.join(a.out, "patches", "base", "properties.patch.txt"), prh,
               [[("item_allskills" if trees and c == "stat1" and pr["code"] == "darkening:spell-levels" else pr.get(c, ""))

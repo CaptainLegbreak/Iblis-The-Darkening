@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""The emblems of the skills Diablo has no spell icon for (Iblis: The Darkening's classes as Diablo II classes), drawn here, not
+taken from a game: white on the blank plate of the player's own spelicon.cel (icon 26), as Diablo's icons are. Called by
+engine_pack.py's spell_icons. Coordinates are the icon's 56 x 56."""
+import math
+
+BLANK = 26                     # spelicon.cel's plate without an emblem
+WHITE, EDGE, SHADOW = 240, 243, 0   # Diablo's palette: the emblem, its lower edge, its shadow
+
+
+def line(x0, y0, x1, y1, w=4.0, w1=None):
+    """a stroke, w wide at its start and w1 (else w) at its end"""
+    w1 = w if w1 is None else w1
+    dx, dy = x1 - x0, y1 - y0
+    n = dx * dx + dy * dy
+
+    def inside(x, y):
+        t = max(0.0, min(1.0, ((x - x0) * dx + (y - y0) * dy) / n))
+        return math.hypot(x - x0 - t * dx, y - y0 - t * dy) <= (w + (w1 - w) * t) / 2
+    return inside
+
+
+def ring(cx, cy, r, w):
+    return lambda x, y: abs(math.hypot(x - cx, y - cy) - r) <= w / 2
+
+
+def disc(cx, cy, r):
+    return lambda x, y: math.hypot(x - cx, y - cy) <= r
+
+
+def poly(*pts):
+    def inside(x, y):
+        c = False
+        for (ax, ay), (bx, by) in zip(pts, pts[1:] + pts[:1]):
+            if (ay > y) != (by > y) and x < (bx - ax) * (y - ay) / (by - ay) + ax:
+                c = not c
+        return c
+    return inside
+
+
+def arrow(x0, y0, x1, y1, w=2.6, head=8.0, feather=6.0):
+    """an arrow from (x0, y0) to its point (x1, y1)"""
+    a = math.atan2(y1 - y0, x1 - x0)
+    c, s = math.cos(a), math.sin(a)
+
+    def at(f, side):   # f along the arrow from the point back, side across it
+        return (x1 - f * c - side * s, y1 - f * s + side * c)
+    out = [line(x0, y0, x1 - 0.7 * head * c, y1 - 0.7 * head * s, w),
+           poly((x1, y1), at(head, head * 0.5), at(head * 0.7, 0), at(head, -head * 0.5))]
+    n = math.hypot(x1 - x0, y1 - y0)
+    if feather:
+        for k in (0.0, 4.0):
+            for side in (1, -1):
+                p, q = at(n - feather * 0.6 - k, 0), at(n - k + 1, side * feather * 0.55)
+                out.append(line(p[0], p[1], q[0], q[1], 1.7))
+    return out
+
+
+def fan(n, spread, x=28.0, y=47.0, length=36.0, **kw):
+    out = []
+    for k in range(n):
+        a = math.radians(-90 + spread * (k - (n - 1) / 2))
+        out += arrow(x + 7 * math.cos(a), y + 7 * math.sin(a), x + length * math.cos(a), y + length * math.sin(a), **kw)
+    return out
+
+
+EMBLEMS = {
+    # a sight
+    "Steady Aim": [ring(28, 28, 12.5, 3.2), disc(28, 28, 2.8), line(28, 9, 28, 20.5, 3), line(28, 35.5, 28, 47, 3),
+                   line(9, 28, 20.5, 28, 3), line(35.5, 28, 47, 28, 3)],
+    # three arrows
+    "Goat Volley": fan(3, 34),
+    # an arrow bursting on what is right before it
+    "Point Blank": arrow(9, 47, 30, 26, head=9.0, feather=7.0) +
+                   [line(33 + 5 * math.cos(math.radians(t)), 23 + 5 * math.sin(math.radians(t)),
+                         33 + 15 * math.cos(math.radians(t)), 23 + 15 * math.sin(math.radians(t)), 4.4, 1.0)
+                    for t in (-135, -100, -72, -45, -18, 10, 45)],
+}
+
+
+def draw(name, plate):
+    """-> the emblem on a plate ((w, h, rows) of palette numbers, 56 x 56 or smaller)"""
+    w, h, rows = plate[0], plate[1], [list(r) for r in plate[2]]
+    parts = EMBLEMS[name]
+    kx, ky = 56.0 / w, 56.0 / h
+
+    def cover(x, y):   # of 16 points in the pixel
+        return sum(any(p((x + (i + 0.5) / 4) * kx, (y + (j + 0.5) / 4) * ky) for p in parts) for i in range(4) for j in range(4))
+    on = [[cover(x, y) >= 8 for x in range(w)] for y in range(h)]
+    for y in range(h):
+        for x in range(w):
+            if on[y][x]:
+                below = y + 1 >= h or not on[y + 1][x] or x + 1 >= w or not on[y][x + 1]
+                rows[y][x] = EDGE if below and w > 40 else WHITE
+            elif (y and x and on[y - 1][x - 1]) or (y > 1 and x > 1 and on[y - 2][x - 2] and w > 40):
+                if rows[y][x] is not None:
+                    rows[y][x] = SHADOW
+    return w, h, rows

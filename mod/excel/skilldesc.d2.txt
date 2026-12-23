@@ -43,3 +43,6 @@ darkening:Apocalypse	explosions on every monster in sight		dsr	3	6	2	darkening:I
 darkening:Town Portal	opens a portal to town		dmk	1	2	1	darkening:Search	
 darkening:Bone Spirit	takes a third of its target's life	costs 6 life	dmk	1	4	1	darkening:Hidden Paths	
 darkening:Blood Star	a bolt of his own blood	costs 5 life	dwr	1	5	1		
+darkening:Steady Aim	passive - a chance to strike for double damage	after standing still for a moment						
+darkening:Point Blank	passive - arrows hit harder	the closer the target is						
+darkening:Goat Volley	shoots three arrows at once	that set off her runes as they pass						
