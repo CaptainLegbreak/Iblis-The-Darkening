@@ -502,6 +502,14 @@ From HANDOFF.md and PLAYTHROUGH.md, checked against the code on 2026-12-10.
   DECISIONS.md, "The interface by place").
 - **The automap** is kept between games in the character's own file since 2026-12-15, and Old Tristram has Diablo's
   town map (DevilutionX's); it has no scrolling or zoom.
+- **Uniques without their powers (found and fixed 2026-12-23).** A unique dropped by a monster or found in a chest is made
+  on Diablo's base (`d96`), and the engine gives a unique's powers only on the base its uniqueitems.txt row names. 65 of
+  the uniques Diablo drops, and the Undead Crown, named an exceptional or elite base there (`f96`, left from the Diablo
+  II-strength tables), so they came with their name and no powers; and 19 share their name with one of Diablo II's, so the
+  native code's drop got Diablo II's row (Windforce, required level 73). The pack now puts Diablo's uniques on Diablo's
+  base (`normal_bases` in tools/engine_pack.py; the Veil of Steel, Arkaine's Valor and Griswold's Edge keep the ones their
+  quests make them on), and the drop asks for the "Heirloom" rows (`DarkeningUniqueRow`), as the shops' value of one does.
+
 - **Seen and not fixed:**
   - a square of scrambled colours right of the spell button with the inventory open;
   - Catacombs 3's grid differs when entered directly and when made beside Catacombs 4;
