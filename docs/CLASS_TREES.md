@@ -75,9 +75,18 @@ item. Then, with the monster's level (or the area's, for a chest) as the item le
 Hollow One's three, on the levels Hellfire's table gives (owner, 2026-12-01): dungeon levels 5 to 12 and 18 to 24. The sixteenth, the
 Bone Demon, is already in Hellfire's Crypt.
 
+**Area levels** (`area_levels`): in Nightmare and Hell Diablo II gives a monster its area's level, so the pack writes
+mod/excel/levels.txt's (Cathedral 1: 11, 40, 75; Hell 4: 28, 58, 85). Found 2026-12-23 on the first run in Hell: tools/d1_levels.py
+leaves them at 1, which 1.0 never reads, and the monsters there were level 1.
+
 **Checked** on the Linux build: 86,000 drops from the native library outside the game (Normal, Nightmare, Hell); monsters of 22
 dungeon levels, 40 seeds each; in the game, a rare staff and an elite unique bow identified with their powers, and the cut families
-drawn. Not checked: a fight at each level's strength, Nightmare and Hell in the game, the stores' stock, Windows.
+drawn. On the Windows build under Wine: Nightmare (monsters of level 57) and Hell (85) in Hell 2, with exceptional and elite rares and
+a unique; rare hand wraps identified; two items bought from Griswold, with the powers he named. Not checked: a fight at each
+level's strength; multiplayer; real Windows.
+
+**The shops' lists show Diablo's base numbers** (Ring Mail: armour 19) and give the item on the new scale (defense 40), until they
+sell in Diablo II's trade window.
 
 ## The Monk's hand wraps, built 2026-12-23
 
@@ -153,7 +162,8 @@ The pattern to copy is Diablo II's kick, which reads the boots' mindam/maxdam an
 
 1. **Native code** (native/src/), found by reading it:
    - Healing, Mana, the Golem, Reflect and the other spells that aren't plain damage still use Diablo's formulas.
-   - Gold drops are Diablo's amounts, small beside Diablo II's prices: to settle with the shops.
+   - Gold drops are Diablo's amounts by dungeon level and difficulty (5 to 14 in Cathedral 1, 300 to 750 in Hell 2 in Hell):
+     to settle with the shops' prices.
    - `LayRune` asks the rune items' Magic of the Rogue's rune skills too (Rune of Stone 25, Nova and Immolation 42): it
      should ask it of the items' copies only.
    - Adria's stock is Devilution's, so she still lists books; buying one finds no base and gives nothing.
@@ -161,7 +171,8 @@ The pattern to copy is Diablo II's kick, which reads the boots' mindam/maxdam an
      wants another reward.
    - "-n to all spell levels" (Bovine Plate, BloodSlayer, Crackrust) touches only skills of no class, so it does nothing here
      (the engine's 0328).
-2. **A Windows build** of the engine and the native code, and a playthrough in Diablo's places.
+2. **A playthrough** in Diablo's places. Seen and not fixed: a Monk or Sorcerer who has finished the game is titled
+   "Matriarch" on the character list (the engine's, in 1.0 too).
 3. **The skills not built:** the design's new, monster and inspired ones, and the spells held back (Etherealize, Identify,
    Resurrect, Doom Serpents), one at a time.
 4. **Balance** of the four against the monsters' Diablo II-scale numbers. The Sorcerer has no attack spell until

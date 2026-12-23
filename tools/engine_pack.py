@@ -922,6 +922,37 @@ def class_items(mod, out, strings, d2_itemtypes, report):
     report.append("class items\t" + ", ".join(c["name"] for c in crows))
 
 
+# Diablo's set levels (enums.h _setlevels) as mod/excel/levels.txt names them
+SET_LEVELS = {"King Leoric's Tomb": "set_level_1", "Chamber of Bone": "set_level_2", "Poisoned Water Supply": "set_level_4",
+              "Lazarus' Lair": "set_level_5"}
+
+
+def area_levels(mod, out, report):
+    """The dungeons' area levels in Normal, Nightmare and Hell (mod/excel/levels.txt), which Diablo II gives a monster as its
+    level in the last two. tools/d1_levels.py leaves them at 1: 1.0's monsters have their own (monstats noRatio)."""
+    h, r = read(os.path.join(mod, "excel", "levels.txt"))
+    cols = ["MonLvl%dEx" % n for n in (1, 2, 3)]
+    level = {x[h.index("Name")]: [x[h.index(c)] for c in cols] for x in r}
+    path, n = os.path.join(out, "patches", "base", "levels.patch.txt"), 0
+    left = []
+    h, r = read(path)
+    for x in r:
+        # "Darkening - Cathedral 1" here is "darkening:cathedral_1" there
+        name = x[h.index("Name")]
+        key = name.split(" - ")[-1]
+        v = level.get("darkening:" + SET_LEVELS.get(key, key.lower().replace(" ", "_")))
+        if v and all(c.isdigit() for c in v):
+            for c, w in zip(cols, v):
+                x[h.index(c)] = x[h.index(c.replace("Ex", ""))] = w
+            n += 1
+        else:
+            left.append(name)
+    if left not in ([], ["Darkening - Old Tristram"]):   # the town has no monsters
+        sys.exit("levels: no area level for %s" % ", ".join(left))
+    write(path, h, r)
+    report.append("levels\t%d area levels on Diablo II's scale" % n)
+
+
 def strength_rows(mod, out):
     """data/darkening/strength.txt, which the native code's drops go by when it is there (native/src/strength.h): each
     base's code and level in its three tiers by Diablo's item index, each affix's and unique's level (by the pack's own
@@ -1788,6 +1819,7 @@ def main():
         monster_fades.run(a.out)   # the fading monsters' fade out (Iblis-Engine 0429)
     native_only_items(a.out, report)
     if trees:
+        area_levels(a.mod, a.out, report)
         with open(os.path.join(a.out, "data", "darkening", "strength.txt"), "w", encoding="utf-8", newline="") as fh:
             fh.write(strength_rows(a.mod, a.out))
         report.append("strength\tdrops with Diablo II's levels, tiers and rares (data/darkening/strength.txt)")
