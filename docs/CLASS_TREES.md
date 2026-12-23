@@ -65,6 +65,18 @@ only and set aside 1.0's rulings of 2026-12-15 (Diablo's panels on Diablo's clas
 - **No waypoint** in Old Tristram: Diablo's town entrances stay.
 - **Kept Diablo's:** the quest log, music, light and monsters' behaviour.
 
+Later the same day, the owner's yes to each:
+
+- **Strength:** back to the 2026-11-30 scale parallel to Diablo II (rules/monsters.json `level_map`, rules/items.json), with
+  rares and the exceptional and elite tiers. This build only; 1.0 keeps Diablo's numbers.
+- **The way in:** the Black Reliquary, last; the open portal stays until then.
+- **The inventory:** Diablo II's own, not the classic panel of 2026-12-01.
+- **A replacement for the spellbooks as these classes' item:** wanted; which one is open.
+- **The designed skills stay the plan,** after an in-depth pass over them. Claude's proposal (merges, drops, changes) is with the
+  owner and not decided: `rules/darkening/classes.json` is unchanged.
+- **Cut content is a major part of this build** (owner): the cut monsters, spells, quests and Uber bosses
+  (rules/darkening/cut_quests.json), which 1.0 leaves out.
+
 ## Still to do
 
 1. **Native code** (native/src/), found by reading it:
