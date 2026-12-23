@@ -1923,6 +1923,37 @@ extern "C" const char *DarkeningAffixKey(int bPrefix, int nIndex)
 	return it == pKeys->end() ? NULL : it->second.c_str();
 }
 
+/* the uniqueitems.txt row of one of Diablo's uniques: 19 have a name Diablo II's uniques have too, and are "Heirloom ..."
+ * there (tools/engine_pack.py, docs/PIPELINE.md); asked for by Diablo's name, the engine gives Diablo II's own */
+extern "C" const char *DarkeningUniqueRow(const char *szName)
+{
+	static const char *const kShared[] = {
+		"Heirloom Harlequin Crest",
+		"Heirloom Veil of Steel",
+		"Heirloom Arkaine's Valor",
+		"Heirloom Windforce",
+		"Heirloom Eaglehorn",
+		"Heirloom Wizardspike",
+		"Heirloom Lightsabre",
+		"Heirloom Doombringer",
+		"Heirloom The Grandfather",
+		"Heirloom Hellslayer",
+		"Heirloom Messerschmidt's Reaver",
+		"Heirloom Baranar's Star",
+		"Heirloom The Cranium Basher",
+		"Heirloom Schaefer's Hammer",
+		"Heirloom The Gladiator's Bane",
+		"Heirloom Sparking Mail",
+		"Heirloom Blackoak Shield",
+		"Heirloom Stormshield",
+		"Heirloom Constricting Ring",
+	};
+	for (const char *szRow : kShared)
+		if (strcmp(szRow + 9, szName) == 0)
+			return szRow;
+	return szName;
+}
+
 static int DropPower(int nType, int nMinLevel, int nMaxLevel, BOOL bGood, const char **pszPrefix, const char **pszSuffix)
 {
 	int pre = random_(23, 4);
@@ -2049,7 +2080,7 @@ static int DropFor(IblisMonsterDrop *pDrop)
 				}
 			pDrop->nItemLevel = tData.mLevel;
 			pDrop->nQuality = IBLIS_QUALITY_UNIQUE;
-			pDrop->szUnique = UniqueItemList[uid].UIName;
+			pDrop->szUnique = DarkeningUniqueRow(UniqueItemList[uid].UIName);
 			return 1;
 		}
 		int ril[512], ri = 0;
@@ -2076,7 +2107,7 @@ static int DropFor(IblisMonsterDrop *pDrop)
 				}
 			pDrop->nItemLevel = tData.mLevel;
 			pDrop->nQuality = IBLIS_QUALITY_UNIQUE;
-			pDrop->szUnique = UniqueItemList[uid].UIName;
+			pDrop->szUnique = DarkeningUniqueRow(UniqueItemList[uid].UIName);
 			return 1;
 		}
 		if ((tData.mTreasure & 0x4000) || random_(24, 100) > 40)
@@ -2179,7 +2210,7 @@ static int SetupDrop(IblisMonsterDrop *pDrop, int idx, int lvl, int uper, BOOL b
 		if (numu) {
 			random_(29, 10);
 			pDrop->nQuality = IBLIS_QUALITY_UNIQUE;
-			pDrop->szUnique = UniqueItemList[last].UIName;
+			pDrop->szUnique = DarkeningUniqueRow(UniqueItemList[last].UIName);
 			if (gnDropPlayer)
 				DarkeningUniqueTaken(gnDropPlayer, pDrop->nDifficulty, last, 1);
 			return 1;
