@@ -29,6 +29,10 @@ It is a switch on the 1.0 pack (Claude, 2026-12-22), not `--layer full`: that la
 (Diablo's HUD, voices, quest log and stores, town speeds). Without the switch the pack is 1.0's, byte for byte. It needs
 Iblis-Engine 0287, 0285, 0286 and 0288. There is no pack for players yet: `convert/` doesn't make the tree pages.
 
+Since 2026-12-23 it is its own mod, `iblis-darkening-2` ("Iblis: The Darkening 2 (early build)"), so both can be in Mods, each in its own
+profile. For the owner's PC, `--private --convert DIR` makes the zip as 1.0's: his machine converts the art, and the eight
+pictures the converter doesn't make (the tree pages and skill icons, Diablo II's art) are in the zip, which is never given out.
+
 A character made in 1.0 and one made here aren't the same (skills, life, mana, experience): keep them in separate profiles.
 
 ## What changes against 1.0
