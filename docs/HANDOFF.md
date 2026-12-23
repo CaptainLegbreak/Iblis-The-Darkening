@@ -17,7 +17,9 @@ and Iblis-Codex, the PNG-made interface art, sounds and videos against their ori
 ## 2026-12-22: the classes as Diablo II classes, begun
 
 `tools/engine_pack.py --classes diablo2` (docs/CLASS_TREES.md: what it changes and what is left). Tested only on the Linux
-engine, with the places and the native code taken out of the manifest, so the native behaviours haven't run with it. The art
+engine. The native code runs there since 2026-12-22: `native/linux/build.sh ENGINE/engine/include OUT` makes
+`darkening.so` and `darkening_diablo.so`, to stand beside the DLLs in the pack's `native/` (Iblis-Engine 0500's loader). On
+2026-12-23: Diablo II's strength and the cut monsters (docs/CLASS_TREES.md, "The strength"). The art
 pack's zips on the PC (`work\out\pack\*.zip`, 2026-12-13) are older than the folder: the 225 newer files were copied through
 `D:\Diablo II\_old\2026-12-22-art-transfer.zip`.
 

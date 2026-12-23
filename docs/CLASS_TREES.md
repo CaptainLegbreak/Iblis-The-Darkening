@@ -27,7 +27,7 @@ The Sorcerer has three trees; the Warrior, the Rogue and the Monk have two, with
 
 It is a switch on the 1.0 pack (Claude, 2026-12-22), not `--layer full`: that layer lacks what 1.0 has gained since 2026-12-06
 (Diablo's HUD, voices, quest log and stores, town speeds). Without the switch the pack is 1.0's, byte for byte. It needs
-Iblis-Engine 0284 and 0285. There is no pack for players yet: `convert/` doesn't make the tree pages.
+Iblis-Engine 0284, 0285 and 0286. There is no pack for players yet: `convert/` doesn't make the tree pages.
 
 A character made in 1.0 and one made here aren't the same (skills, life, mana, experience): keep them in separate profiles.
 
@@ -45,11 +45,39 @@ A character made in 1.0 and one made here aren't the same (skills, life, mana, e
 | Experience | Diablo's table, to 50 | Diablo II's, to 99 |
 | To-hit, block, melee damage in Diablo's places | Diablo's | Diablo II's (the places' `hitRule` is left out) |
 | Right-hand picker | Diablo's spell list | Diablo II's |
+| Monsters | Diablo's numbers | Diablo II's scale (2026-11-30): level, life, damage, armour, experience, in all three difficulties (mod/excel/monstats.d2.txt) |
+| Items | Diablo's numbers and chances, one tier | Diablo II's scale: normal, exceptional and elite bases, level requirements, affix and unique levels (mod/excel/*.d2.txt), rares |
+| Spell damage | Diablo's formulas | skills.txt's, on Diablo II's scale; a trap's stay Diablo's |
+| Cut monsters | Out | Diablo's 16 cut families in the dungeons |
+| Resistance penalty in Nightmare and Hell | None | Diablo II's |
 
 Kept from 1.0: Diablo's HUD, character sheet and inventory, voices, town speeds, no dual wielding, bows without arrows, staves'
 charges, and Hellfire's rune items and Diablo's scrolls (each casts a copy of its spell that belongs to no class).
 
 On the trees now: Warrior 6, Rogue 11, Sorcerer 18, Monk 9. A skill added to the pack gets its square and arrows by itself.
+
+## The strength, built 2026-12-23
+
+`*.d2.txt` tables hold only the cells that differ from 1.0's, by row (`strength_tables`, tools/engine_pack.py). The pack writes
+`data/darkening/strength.txt`; the native code uses Diablo II's levels when that file is there (native/src/strength.h).
+
+**Drops** (`StrengthDrop`). Diablo decides whether a monster drops, and what kind of thing: 60 % nothing, 30 % gold, 10 % an
+item. Then, with the monster's level (or the area's, for a chest) as the item level (the odds are Claude's, open to change):
+- **Tier:** any the level reaches; the best of them half the time, the next a third, the lowest a sixth.
+- **Magic:** Diablo's chance, by dungeon level and difficulty; always for rings, amulets, and unique monsters.
+- **Rare:** 3 % of magic drops, 8 % where Diablo makes a good item, 20 % from a unique monster; three to six powers.
+- **Unique:** Diablo's 1 %, 15 % from a unique monster; half that above unique level 30, a quarter above 60. No limit of one
+  of each a player.
+- **Affixes:** up to the item's level, and not below half of it (to 40), as Diablo keeps weak ones off deep items.
+- A spellbook's drop is another item in its place.
+
+**Cut monsters** (`RestoreCutMonsters`): the Invisible Lord, the four Wyrms, Red Death's three, the Incinerator's four and the
+Hollow One's three, on the levels Hellfire's table gives (owner, 2026-12-01): dungeon levels 5 to 12 and 18 to 24. The sixteenth, the
+Bone Demon, is already in Hellfire's Crypt.
+
+**Checked** on the Linux build: 86,000 drops from the native library outside the game (Normal, Nightmare, Hell); monsters of 22
+dungeon levels, 40 seeds each; in the game, a rare staff and an elite unique bow identified with their powers, and the cut families
+drawn. Not checked: a fight at each level's strength, Nightmare and Hell in the game, the stores' stock, Windows.
 
 ## Agreed, not built (owner, 2026-12-22)
 
@@ -68,7 +96,7 @@ only and set aside 1.0's rulings of 2026-12-15 (Diablo's panels on Diablo's clas
 Later the same day, the owner's yes to each:
 
 - **Strength:** back to the 2026-11-30 scale parallel to Diablo II (rules/monsters.json `level_map`, rules/items.json), with
-  rares and the exceptional and elite tiers. This build only; 1.0 keeps Diablo's numbers.
+  rares and the exceptional and elite tiers. This build only; 1.0 keeps Diablo's numbers. Built: above.
 - **The way in:** the Black Reliquary, last; the open portal stays until then.
 - **The inventory:** Diablo II's own, not the classic panel of 2026-12-01.
 - **A replacement for the spellbooks as these classes' item:** wanted; which one is open.
@@ -96,11 +124,14 @@ Monk's gloves give "a huge weapon like bonus to damage when carrying no weapon o
 The pattern to copy is Diablo II's kick, which reads the boots' mindam/maxdam and StrBonus/DexBonus from the item table
 (`SKILLS_CalculateKickDamage`, D2Common Skills.cpp; body location 9, gloves are 10). Diablo II's own gloves have none.
 
+**"All looks great. let's do it"** (owner, 2026-12-22, to the whole design): the 13 uniques from unused art, effects for Hellfire's
+25 cut uniques too, and the Grave Cudgel as the reward of the Butcher's old chamber.
+
 ## Still to do
 
 1. **Native code** (native/src/), found by reading it:
-   - Spells' damage still comes from Diablo's formulas (`SpellDamage`), not the tables' Diablo II-scale numbers, so the
-     descriptions don't show damage yet.
+   - Healing, Mana, the Golem, Reflect and the other spells that aren't plain damage still use Diablo's formulas.
+   - Gold drops are Diablo's amounts, small beside Diablo II's prices: to settle with the shops.
    - `LayRune` asks the rune items' Magic of the Rogue's rune skills too (Rune of Stone 25, Nova and Immolation 42): it
      should ask it of the items' copies only.
    - Adria's stock is Devilution's, so she still lists books; buying one finds no base and gives nothing.
@@ -111,6 +142,6 @@ The pattern to copy is Diablo II's kick, which reads the boots' mindam/maxdam an
 2. **A Windows build** of the engine and the native code, and a playthrough in Diablo's places.
 3. **The skills not built:** the design's new, monster and inspired ones, and the spells held back (Etherealize, Identify,
    Resurrect, Doom Serpents), one at a time.
-4. **Balance** of the four against Diablo's monsters, which keep Diablo's own numbers. The Sorcerer has no attack spell until
+4. **Balance** of the four against the monsters' Diablo II-scale numbers. The Sorcerer has no attack spell until
    his first skill point, at level 2.
 5. **The converter's recipe** for the tree pages, for a pack players can use.

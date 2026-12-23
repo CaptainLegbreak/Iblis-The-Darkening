@@ -1205,7 +1205,7 @@ def main():
         for j in keep:
             if not ohead[j].strip():
                 sys.exit("%s: an unnamed column has values" % table)
-        if table == "uniqueitems":
+        if table == "uniqueitems" and not trees:   # the trees' pack drops the tiers themselves (strength_rows)
             report.append("uniqueitems\t%d on Diablo's one base, in place of a stronger tier's" % normal_bases(ohead, out))
         write(os.path.join(a.out, "patches", "base", "%s.patch.txt" % table),
               [ohead[j] for j in keep], [[r[j] for j in keep] for r in out])

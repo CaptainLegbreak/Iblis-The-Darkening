@@ -78,8 +78,8 @@ Row	Name	level	levelreq	mod1code	mod1min	mod1max	mod2code	mod2min	mod2max
 77	Hydra's	40	32	mana	81	100			
 78	Angel's	20	15	skilltab	1	1			
 79	Arch-Angel's	26	20	skilltab	2	2			
-80	Plentiful	13	10	darkening:staff-charges	2	2			
-81	Bountiful	16	12	darkening:staff-charges	3	3			
+80	Plentiful	13	10						
+81	Bountiful	16	12						
 82	Flaming	5	5	dmg-fire	1	10			
 83	Lightning	7	7	dmg-ltng	2	20			
 84	Jester's	15	11	darkening:jesters	1	1			
