@@ -20,6 +20,7 @@
 
 extern const IblisEngine *gpEngine;
 extern "C" const char *DarkeningItemCode(int nIndex);   // darkening_native.cpp: Diablo's item index as the base's code
+extern "C" const char *DarkeningUniqueRow(const char *szName);   // darkening_native.cpp: a unique of Diablo's as its row's name
 extern "C" const char *DarkeningAffixKey(int bPrefix, int nIndex);   // darkening_native.cpp: Diablo's affix as its row's key
 extern "C" const char *DarkeningAffixByName(int bPrefix, const char *szKey);   // darkening_native.cpp: NULL when no row
 int PLVal(int pv, int p1, int p2, int minv, int maxv);   // items.cpp (no header declares it)
@@ -856,7 +857,7 @@ bool MakeItem(const IblisUserItem &u, ItemStruct &it, char *szWhy, size_t nWhy)
 	}
 	if (tInfo.szUnique[0]) {   /* a unique: Diablo's of that name (UniqueItemList), its value */
 		for (int k = 0; UniqueItemList[k].UIItemId != UITYPE_INVALID; k++)
-			if (_stricmp(UniqueItemList[k].UIName, tInfo.szUnique) == 0) {
+			if (_stricmp(DarkeningUniqueRow(UniqueItemList[k].UIName), tInfo.szUnique) == 0) {
 				it._iMagical = ITEM_QUALITY_UNIQUE;
 				strncpy(it._iIName, UniqueItemList[k].UIName, sizeof(it._iIName) - 1);
 				it._iIvalue = UniqueItemList[k].UIValue;

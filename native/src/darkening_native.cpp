@@ -1957,6 +1957,37 @@ extern "C" const char *DarkeningAffixKey(int bPrefix, int nIndex)
 	return it == pKeys->end() ? NULL : it->second.c_str();
 }
 
+/* the uniqueitems.txt row of one of Diablo's uniques: 19 have a name Diablo II's uniques have too, and are "Heirloom ..."
+ * there (tools/engine_pack.py, docs/PIPELINE.md); asked for by Diablo's name, the engine gives Diablo II's own */
+extern "C" const char *DarkeningUniqueRow(const char *szName)
+{
+	static const char *const kShared[] = {
+		"Heirloom Harlequin Crest",
+		"Heirloom Veil of Steel",
+		"Heirloom Arkaine's Valor",
+		"Heirloom Windforce",
+		"Heirloom Eaglehorn",
+		"Heirloom Wizardspike",
+		"Heirloom Lightsabre",
+		"Heirloom Doombringer",
+		"Heirloom The Grandfather",
+		"Heirloom Hellslayer",
+		"Heirloom Messerschmidt's Reaver",
+		"Heirloom Baranar's Star",
+		"Heirloom The Cranium Basher",
+		"Heirloom Schaefer's Hammer",
+		"Heirloom The Gladiator's Bane",
+		"Heirloom Sparking Mail",
+		"Heirloom Blackoak Shield",
+		"Heirloom Stormshield",
+		"Heirloom Constricting Ring",
+	};
+	for (const char *szRow : kShared)
+		if (strcmp(szRow + 9, szName) == 0)
+			return szRow;
+	return szName;
+}
+
 const StrengthTables &Strength()
 {
 	static StrengthTables *pTables;
@@ -1998,11 +2029,10 @@ static int StrengthBase(int idx, int nTier)
 	return it == aTier.end() ? 0 : it->second.nLevel;
 }
 
-/* the row of a unique of Diablo's: 19 share their name with one of Diablo II's, and are "Heirloom ..." here */
+/* the row of a unique of Diablo's */
 static std::map<std::string, StrengthTier>::const_iterator StrengthUniqueRow(const char *szName)
 {
-	const auto it = Strength().aUnique.find(std::string("Heirloom ") + szName);
-	return it != Strength().aUnique.end() ? it : Strength().aUnique.find(szName);
+	return Strength().aUnique.find(DarkeningUniqueRow(szName));
 }
 
 /* Diablo's affixes by Diablo II's levels: index -> level and whether a rare may have it (level 0: not in the tables) */
@@ -2221,7 +2251,7 @@ static int DropFor(IblisMonsterDrop *pDrop)
 				}
 			pDrop->nItemLevel = tData.mLevel;
 			pDrop->nQuality = IBLIS_QUALITY_UNIQUE;
-			pDrop->szUnique = UniqueItemList[uid].UIName;
+			pDrop->szUnique = DarkeningUniqueRow(UniqueItemList[uid].UIName);
 			StrengthUnique(pDrop);
 			return 1;
 		}
@@ -2249,7 +2279,7 @@ static int DropFor(IblisMonsterDrop *pDrop)
 				}
 			pDrop->nItemLevel = tData.mLevel;
 			pDrop->nQuality = IBLIS_QUALITY_UNIQUE;
-			pDrop->szUnique = UniqueItemList[uid].UIName;
+			pDrop->szUnique = DarkeningUniqueRow(UniqueItemList[uid].UIName);
 			StrengthUnique(pDrop);
 			return 1;
 		}
@@ -2458,7 +2488,7 @@ static int SetupDrop(IblisMonsterDrop *pDrop, int idx, int lvl, int uper, BOOL b
 		if (numu) {
 			random_(29, 10);
 			pDrop->nQuality = IBLIS_QUALITY_UNIQUE;
-			pDrop->szUnique = UniqueItemList[last].UIName;
+			pDrop->szUnique = DarkeningUniqueRow(UniqueItemList[last].UIName);
 			if (gnDropPlayer)
 				DarkeningUniqueTaken(gnDropPlayer, pDrop->nDifficulty, last, 1);
 			return 1;
