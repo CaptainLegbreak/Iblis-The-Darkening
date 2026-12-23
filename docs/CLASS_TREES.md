@@ -19,7 +19,7 @@ Their squares, levels and prerequisites are in mod/excel/skilldesc.d2.txt; the l
 Left out: Blood Boil (the Warrior's Rage is the same spell), Hellfire's Search book (Search is the Monk's), and the cut Blood
 Ritual and Invisibility, which aren't built (the Rogue's designed Unseen covers Invisibility).
 
-The Sorcerer has three trees; the Warrior, the Rogue and the Monk have two, with no third tab (Iblis-Engine 0284).
+The Sorcerer has three trees; the Warrior, the Rogue and the Monk have two, with no third tab (Iblis-Engine 0287).
 
 ## Building it
 
@@ -27,7 +27,7 @@ The Sorcerer has three trees; the Warrior, the Rogue and the Monk have two, with
 
 It is a switch on the 1.0 pack (Claude, 2026-12-22), not `--layer full`: that layer lacks what 1.0 has gained since 2026-12-06
 (Diablo's HUD, voices, quest log and stores, town speeds). Without the switch the pack is 1.0's, byte for byte. It needs
-Iblis-Engine 0284, 0285 and 0286. There is no pack for players yet: `convert/` doesn't make the tree pages.
+Iblis-Engine 0287, 0285, 0286 and 0288. There is no pack for players yet: `convert/` doesn't make the tree pages.
 
 A character made in 1.0 and one made here aren't the same (skills, life, mana, experience): keep them in separate profiles.
 
@@ -78,6 +78,28 @@ Bone Demon, is already in Hellfire's Crypt.
 **Checked** on the Linux build: 86,000 drops from the native library outside the game (Normal, Nightmare, Hell); monsters of 22
 dungeon levels, 40 seeds each; in the game, a rare staff and an elite unique bow identified with their powers, and the cut families
 drawn. Not checked: a fight at each level's strength, Nightmare and Hell in the game, the stores' stock, Windows.
+
+## The Monk's hand wraps, built 2026-12-23
+
+`mod/excel/classitems.d2.txt` holds the classes' own bases (`class_items`, tools/engine_pack.py); so far the Monk's gloves, whose
+damage is his bare hands' (Iblis-Engine 0288):
+
+| Base | Level (required) | Damage | Defense |
+|---|---|---|---|
+| Hand Wraps | 7 (0) | 12 to 28 | 5-6 |
+| Knotted Wraps | 42 (25) | 24 to 58 | 33-39 |
+| Dragon Wraps | 72 (54) | 83 to 99 | 56-65 |
+
+Strength and Dexterity each add 75 %. They take Diablo's powers of armour, rings and amulets, and come in place of one weapon or
+piece of armour in thirty. Their picture is Diablo II's leather gloves, by name; none is in this repository.
+
+- **Diablo's inventory panel has no place for gloves.** They go on by themselves when picked up with the slot empty, and are drawn
+  above the panel. Diablo II's inventory (the next step) has the slot.
+- Not in the shops yet, and no bonuses to skills yet: both with the other classes' items.
+- A palm skill with a staff in hand should take the wraps' damage: when those skills are built.
+
+**The Cathedral is not for a new character.** On Diablo II's scale its first level is level 11, so a level 1 Monk hits 11 % of the
+time there. The open portal still lets one in.
 
 ## Agreed, not built (owner, 2026-12-22)
 

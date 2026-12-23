@@ -2012,6 +2012,8 @@ const StrengthTables &Strength()
 			pTables->aAffix[a[0] == "prefix"][a[1]] = { atoi(a[2].c_str()), a[3] == "1" };
 		else if (a[0] == "unique" && a.size() >= 4)
 			pTables->aUnique[a[1]] = { a[3], atoi(a[2].c_str()) };
+		else if (a[0] == "class" && a.size() >= 5)
+			pTables->aClass[a[1]][atoi(a[2].c_str())] = { a[3], atoi(a[4].c_str()) };
 		else if (a[0] == "area" && a.size() >= 5)
 			pTables->aArea[atoi(a[1].c_str())] = { atoi(a[2].c_str()), atoi(a[3].c_str()), atoi(a[4].c_str()) };
 		else
@@ -2341,14 +2343,29 @@ static int StrengthDrop(IblisMonsterDrop *pDrop, int idx, int uper, BOOL bGood, 
 	}
 	if (!nPlt || tItem.iMiscId == IMISC_UNIQUE)
 		return 1;   // potions, scrolls, runes, oils and the quests' own things
+	/* a class's own item now and then in place of a weapon or armour: one in thirty for each kind there is */
+	const std::map<int, StrengthTier> *pClass = NULL;
+	if (nPlt != PLT_STAFF && nPlt != PLT_MISC && !Strength().aClass.empty()) {
+		int n = random_(24, 30);
+		if (n < (int)Strength().aClass.size()) {
+			auto it = Strength().aClass.begin();
+			std::advance(it, n);
+			if (it->second.count(0) && it->second.at(0).nLevel <= nLevel) {
+				pClass = &it->second;
+				nPlt = PLT_ARMO | PLT_MISC;   // hand wraps: Diablo's powers of armour and of rings and amulets
+			}
+		}
+	}
 	/* the tier: the best its level reaches half the time, one below a third, the lowest the rest */
 	int aTiers[3], nTiers = 0;
-	for (int t = 2; t >= 0; t--)
-		if (StrengthBase(idx, t) && StrengthBase(idx, t) <= nLevel)
+	for (int t = 2; t >= 0; t--) {
+		const int nBase = !pClass ? StrengthBase(idx, t) : pClass->count(t) ? pClass->at(t).nLevel : 0;
+		if (nBase && nBase <= nLevel)
 			aTiers[nTiers++] = t;
+	}
 	const int nPick = random_(24, 6);
 	const int nTier = nTiers == 0 ? 0 : aTiers[nTiers == 1 || nPick < 3 ? 0 : nTiers == 2 || nPick < 5 ? 1 : 2];
-	const StrengthTier &tTier = Strength().aBase[nTier].find(HellfireIndex(idx))->second;
+	const StrengthTier &tTier = pClass ? pClass->at(nTier) : Strength().aBase[nTier].find(HellfireIndex(idx))->second;
 	pDrop->szItem = tTier.sCode.c_str();
 	/* Diablo's chance of anything magic (SetupAllItems), its level as Diablo's in the three difficulties */
 	const int nD1Level = 2 * ItemLevel(nDlvl) + (pDrop->nDifficulty == 1 ? 15 : pDrop->nDifficulty == 2 ? 30 : 0);
@@ -2357,7 +2374,7 @@ static int StrengthDrop(IblisMonsterDrop *pDrop, int idx, int uper, BOOL bGood, 
 	if (bMagic) {
 		/* a unique at Diablo's odds (1 in 100, 15 from a unique monster), the stronger ones rarer, as Diablo II's */
 		std::vector<int> l;
-		for (int j = 0; UniqueItemList[j].UIItemId != UITYPE_INVALID; j++) {
+		for (int j = 0; !pClass && UniqueItemList[j].UIItemId != UITYPE_INVALID; j++) {
 			const auto it = StrengthUniqueRow(UniqueItemList[j].UIName);
 			if (UniqueItemList[j].UIItemId == tItem.iItemId && it != Strength().aUnique.end() && it->second.nLevel <= nLevel)
 				l.push_back(j);

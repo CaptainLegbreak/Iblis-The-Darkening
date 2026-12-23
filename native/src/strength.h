@@ -6,6 +6,7 @@
  *   base    d1Index  tier  code  level     (tier 0 normal, 1 exceptional, 2 elite; Diablo's item index as Hellfire counts it)
  *   prefix  key      level rare            (as magicprefix's; suffix the same)
  *   unique  name     level code
+ *   class   type     tier  code  level     (a class's own item, which Diablo has no index for)
  *   area    dungeon level  normal  nightmare  hell
  *
  * Part of the Darkening's native code: Sustainable Use License (native/LICENSE.md). */
@@ -29,6 +30,7 @@ struct StrengthTables {
 	std::map<std::string, StrengthAffix> aAffix[2];   // 0 suffixes, 1 prefixes
 	std::map<std::string, StrengthTier> aUnique;
 	std::map<int, std::vector<int> > aArea;
+	std::map<std::string, std::map<int, StrengthTier> > aClass;   // by type, then tier
 };
 const StrengthTables &Strength();   // darkening_native.cpp
 

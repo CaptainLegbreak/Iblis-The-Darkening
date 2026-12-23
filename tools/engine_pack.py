@@ -870,6 +870,58 @@ def strength_tables(mod, report):
     return out
 
 
+def class_items(mod, out, strings, d2_itemtypes, report):
+    """The classes' own items (owner, 2026-12-22; mod/excel/classitems.d2.txt): an itemtypes row for each kind, only its class's, and
+    its bases in armor.txt, one a tier. So far the Monk's hand wraps: gloves whose mindam and maxdam are his bare hands'
+    (Iblis-Engine 0288). Diablo's armour and jewellery affixes may be on them. The pictures are Diablo II's own, by name."""
+    ch, crows = read(os.path.join(mod, "excel", "classitems.d2.txt"))
+    crows = [dict(zip(ch, r)) for r in crows]
+    base = os.path.join(out, "patches", "base")
+    d2 = [l.split("\t") for l in d2_itemtypes.split("\r\n") if l]
+    glov = dict(zip(d2[0], next(l for l in d2[1:] if len(l) > 1 and l[1] == "glov")))
+    h, r = read(os.path.join(base, "itemtypes.patch.txt"))
+    h += [c for c in d2[0] if c.strip() and c not in h and (glov.get(c) or c == "Class")]
+    r = [x + [""] * (len(h) - len(x)) for x in r]
+    for code in dict.fromkeys(c["type"] for c in crows):
+        c = next(c for c in crows if c["type"] == code)
+        t = dict(glov, ItemType=c["itemtype"], Code=code, Equiv1="glov", Equiv2="", Class=c["class"])
+        r.append([t.get(k, "") for k in h])
+    write(os.path.join(base, "itemtypes.patch.txt"), h, r)
+    h, r = read(os.path.join(base, "armor.patch.txt"))
+    h += [c for c in ("mindam", "maxdam", "StrBonus", "DexBonus") if c not in h]
+    r = [x + [""] * (len(h) - len(x)) for x in r]
+    for c in crows:
+        tier = [k["code"] for k in sorted((k for k in crows if k["type"] == c["type"]), key=lambda k: k["tier"])]
+        d = dict(c, version="100", spawnable="0", namestr=c["code"], normcode=tier[0], ubercode=tier[1], ultracode=tier[2],
+                 component="16")
+        strings[c["code"]] = c["name"]
+        r.append([d.get(k, "") for k in h])
+    write(os.path.join(base, "armor.patch.txt"), h, r)
+    for t in ("magicprefix", "magicsuffix"):
+        h, r = read(os.path.join(base, t + ".patch.txt"))
+        kinds = [h.index("itype%d" % n) for n in range(1, 8)]
+        n = 0
+        for x in r:
+            have = [x[i] for i in kinds]
+            free = next((i for i in kinds if not x[i]), None)
+            if free is not None and ("tors" in have or "ring" in have):
+                x[free] = "dwrp"
+                n += 1
+        write(os.path.join(base, t + ".patch.txt"), h, r)
+        report.append("%s\t%d affixes on hand wraps" % (t, n))
+    strings["IblisUnarmedDamage"] = "Unarmed Damage:"   # the engine puts the numbers after a space
+    # "(Monk Only)" under such an item (Iblis-Engine 0053 reads it from the class's own row)
+    h, r = read(os.path.join(base, "charstats.patch.txt"))
+    if "StrClassOnly" not in h:
+        h, r = h + ["StrClassOnly"], [x + [""] for x in r]
+    for x in r:
+        key = "darkening:only:" + x[0].split(":")[-1].lower()
+        x[h.index("StrClassOnly")] = key
+        strings[key] = "(%s Only)" % x[0].split(":")[-1].capitalize()
+    write(os.path.join(base, "charstats.patch.txt"), h, r)
+    report.append("class items\t" + ", ".join(c["name"] for c in crows))
+
+
 def strength_rows(mod, out):
     """data/darkening/strength.txt, which the native code's drops go by when it is there (native/src/strength.h): each
     base's code and level in its three tiers by Diablo's item index, each affix's and unique's level (by the pack's own
@@ -887,6 +939,8 @@ def strength_rows(mod, out):
         lines += [(kind, x[h.index("Name")], x[h.index("level")] or "1", x[h.index("rare")] or "0") for x in r]
     h, r = read(os.path.join(base, "uniqueitems.patch.txt"))
     lines += [("unique", x[h.index("index")], x[h.index("lvl")] or "1", x[h.index("code")]) for x in r]
+    h, r = read(os.path.join(excel, "classitems.d2.txt"))
+    lines += [("class", x[h.index("type")], x[h.index("tier")], x[h.index("code")], x[h.index("level")]) for x in r]
     (h, r), (dh, dr) = read(os.path.join(excel, "levels.txt")), read(os.path.join(excel, "levels.darkening.txt"))
     level = {x[0]: [x[h.index("MonLvl%dEx" % n)] for n in (1, 2, 3)] for x in r}
     for d in dr:
@@ -1241,7 +1295,7 @@ def main():
         for t in (1, 2, 3):
             k = "darkening:tab:%s:%d" % (d["name"].lower(), t)
             strings[k] = d["tree%dStr" % t]
-            if trees and t == 3:   # an unnamed page has no tab (Iblis-Engine 0284)
+            if trees and t == 3:   # an unnamed page has no tab (Iblis-Engine 0287)
                 strings[k] = TREES_THIRD.get(d["name"], "")
                 if not strings[k]:
                     del strings[k]
@@ -1557,6 +1611,8 @@ def main():
             deferred.append("monstats\t%s" % line)
 
     os.makedirs(os.path.join(a.out, "strings"), exist_ok=True)
+    if trees and d2t:
+        class_items(a.mod, a.out, strings, d2_itemtypes, report)
     json.dump(strings, open(os.path.join(a.out, "strings", "darkening.json"), "w", encoding="utf-8"),
               ensure_ascii=False, indent=0, sort_keys=True)
     manifest = {
