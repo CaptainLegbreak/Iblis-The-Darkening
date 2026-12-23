@@ -17,6 +17,11 @@
 #include "strength.h"
 #include <cstdio>
 
+/* darkening_uniques.cpp */
+bool DarkeningWearsUnique(const char *szIndex);
+bool DarkeningCasterHasPenance();
+bool DarkeningStarIsBloodmail();
+
 int DarkeningMonsterNoBerserk(const char *szClass);   /* darkening_native.cpp (Berserk) */
 
 namespace {
@@ -175,6 +180,20 @@ int BloodBoil(const IblisSkillCast *pCast)
 	const int l = pCast->nCharLevel;
 	char szStats[96];
 	snprintf(szStats, sizeof(szStats), "strength=%d;dexterity=%d;vitality=%d", 2 * l, l + l / 2, 2 * l);
+	/* Penance, a unique of the classes as Diablo II classes (darkening_uniques.cpp): the rage has no end and no weariness after
+	 * it, and drains an eighth of a life a second for each character level until it is cast again */
+	const int nLeft = gpSpells->SkillStateLeft ? gpSpells->SkillStateLeft(pCast->nCasterType, pCast->nCasterId, "darkening_bloodboil") : 0;
+	if (nLeft > 25 * 60 * 60) {
+		const int nEnded = gpSpells->SkillStates(pCast->nCasterType, pCast->nCasterId, "darkening_bloodboil", 1, "", NULL, 0, 0);
+		Note(pCast, "ends the rage without end, frames left", nLeft, nEnded);
+		return nEnded;
+	}
+	if (DarkeningCasterHasPenance()) {
+		snprintf(szStats, sizeof(szStats), "strength=%d;dexterity=%d;vitality=%d;hpregen=%d", 2 * l, l + l / 2, 2 * l, -(l * 256 / 200 + 1));
+		const int nBegun = gpSpells->SkillStates(pCast->nCasterType, pCast->nCasterId, "darkening_bloodboil", 25 * 60 * 60 * 24, szStats, NULL, 0, 0);
+		Note(pCast, "rages without end, life drained a frame in 256ths", l * 256 / 200 + 1, nBegun);
+		return nBegun;
+	}
 	const int nFrames = (l + 10 * pCast->nSkillLevel + 245) * 25 / 20;
 	const int nDone = gpSpells->SkillStates(pCast->nCasterType, pCast->nCasterId, "darkening_bloodboil", nFrames, szStats,
 	    "darkening_fatigue", nFrames, 6 * l);
@@ -497,11 +516,22 @@ void RuneOfLight(const IblisMissile *p) { RuneWait(p, "d1s_runeoflight_lightning
 void RuneOfNova(const IblisMissile *p) { RuneWait(p, "d1s_runeofnova_nova", 32); }
 void RuneOfImmolation(const IblisMissile *p) { RuneWait(p, "d1s_runeofimmolation_fireball", 16); }
 
-/* Blood Star (AddFlare): its caster pays 5 life (320) as it leaves, on the server */
+/* Blood Star (AddFlare): its caster pays 5 life (320) as it leaves, on the server. With Bloodmail, a unique of the classes as
+ * Diablo II classes (darkening_uniques.cpp), it parts in two, some 16 degrees between them, for 2 life */
 void BloodStar(const IblisMissile *pMissile)
 {
-	if (pMissile->bFirst && pMissile->bServer)
-		gpSpells->SkillLifeCost(5);
+	if (!pMissile->bFirst)
+		return;
+	const bool bTwo = DarkeningStarIsBloodmail();
+	if (pMissile->bServer)
+		gpSpells->SkillLifeCost(bTwo ? 2 : 5);
+	const int nX = pMissile->nAimX - pMissile->nX, nY = pMissile->nAimY - pMissile->nY;
+	if (!bTwo || (!nX && !nY))
+		return;
+	/* the aim turned 8 degrees each way, eight times as far, for whole sub-tiles */
+	const int cx = pMissile->nX + 8 * nX, cy = pMissile->nY + 8 * nY, sx = -nY * 8 * 14 / 100, sy = nX * 8 * 14 / 100;
+	gpSpells->MissileTurn(cx + sx, cy + sy);
+	gpSpells->MissileSpawn("d1s_bloodstar_second", pMissile->nX, pMissile->nY, cx - sx, cy - sy);
 }
 
 /* Diablo's Guardian (MI_Guardian, Sentfire): every 16 ticks it fires a firebolt at the nearest monster within 23
@@ -880,6 +910,12 @@ int DrinkPotion(const IblisItemUse *pUse)
 		nAddLife = (nKind & POTION_FULL) ? nMostLife : PotionAmount(nMostLife, bWarrior, bHalfMore);
 	if (nKind & POTION_MANA)
 		nAddMana = (nKind & POTION_FULL) ? nMostMana : PotionAmount(nMostMana, bSorcerer, bHalfMore);
+	/* two uniques of the classes as Diablo II classes: Bloodmail halves the life a potion gives, and with the Heartsblood Pendant
+	 * one in five gives all of it */
+	if (nAddLife && DarkeningWearsUnique("Heartsblood Pendant") && PotionRoll(100) < 20)
+		nAddLife = nMostLife;
+	if (nAddLife && DarkeningWearsUnique("Bloodmail"))
+		nAddLife /= 2;
 	gpSpells->ItemUserHeal(nAddLife, nAddMana);
 	char szLine[120];
 	snprintf(szLine, sizeof(szLine), "a %s drank %s: life %d/%d +%d, mana %d/%d +%d", szClass, pUse->szCode, nLife,

@@ -1016,6 +1016,104 @@ def area_levels(mod, out, report):
     report.append("levels\t%d area levels on Diablo II's scale" % n)
 
 
+# The uniques' effects that Diablo II's properties haven't (native/src/darkening_uniques.cpp, Iblis-Engine 0292): the stat holds
+# which, and the manifest's "itemEffects" shows its text
+EFFECT_STAT = {"Stat": "item_d1effect", "ID": "381", "Send Bits": "8", "1.09-Save Bits": "6", "1.09-Save Add": "0", "Save Bits": "6",
+               "Save Add": "0", "descpriority": "20", "descfunc": "3", "descval": "0", "descstrpos": "DarkeningEffect1Text",
+               "descstrneg": "DarkeningEffect1Text", "*eol": "0"}
+EFFECT_PROPERTY = {"code": "darkening:effect", "*done": "1", "func1": "1", "stat1": "item_d1effect", "*eol": "0"}
+
+
+def uniques(mod, out, strings, d2_properties, report):
+    """mod/excel/uniques.d2.txt (owner, 2026-12-22): the uniques of Diablo's unused pictures, and new properties for Hellfire's 25 cut
+    ones. A property is "code[parameter]:min-max", or ":a@b" for a skill's chance or charges and its level."""
+    ch, crows = read(os.path.join(mod, "excel", "uniques.d2.txt"))
+    base = os.path.join(out, "patches", "base")
+    for table, row in (("itemstatcost", EFFECT_STAT), ("properties", EFFECT_PROPERTY)):
+        path = os.path.join(base, table + ".patch.txt")
+        h, r = read(path)
+        write(path, h, r + [[row.get(c, "") for c in h]])
+        if any(c not in h for c in row):
+            sys.exit("%s: no column for %s" % (table, [c for c in row if c not in h]))
+    path = os.path.join(base, "missiles.patch.txt")   # Bloodmail's second star: the first, without its missile.move behaviour
+    h, r = read(path)
+    write(path, h, r + [["d1s_bloodstar_second"] + x[1:] for x in r if x[0] == "d1s_bloodstar_bonespear"])
+    known = set(d2_properties) | {x[0] for x in read(os.path.join(base, "properties.patch.txt"))[1]}
+    skills = {x[0] for x in read(os.path.join(base, "skills.patch.txt"))[1]}
+    bases = {}
+    for t in ("weapons", "armor", "misc"):
+        h, r = read(os.path.join(base, t + ".patch.txt"))
+        bases.update((x[h.index("code")], {c: x[h.index(c)] for c in ("name", "flippyfile", "dropsound", "usesound") if c in h}) for x in r)
+    path = os.path.join(base, "uniqueitems.patch.txt")
+    h, r = read(path)
+    plain = [c for c in h if not re.fullmatch(r"(prop|par|min|max)\d+", c)]
+    slots = ["%s%d" % (c, n) for n in range(1, 13) for c in ("prop", "par", "min", "max")]
+    rows = {x[0]: dict(zip(h, x)) for x in r}
+    for c in (dict(zip(ch, x)) for x in crows):
+        if c["new"] == "1":
+            b, lvl = bases[c["code"]], int(c["level"])
+            if c["index"] in rows:
+                sys.exit("uniques.d2.txt: %s is there already" % c["index"])
+            rows[c["index"]] = {"index": c["index"], "version": "100", "enabled": "1", "rarity": "1", "lvl": c["level"],
+                                "lvl req": str(max(lvl - 8, 1)), "code": c["code"], "*type": b["name"], "cost mult": "5",
+                                "cost add": str(lvl * 900), "flippyfile": b["flippyfile"], "dropsound": b.get("dropsound", ""),
+                                "usesound": b.get("usesound", ""),
+                                "invfile": "darkening\\inv\\invd1_%03d" % (int(c["picture"]) + 12) if c["picture"] else ""}
+            strings[c["index"]] = c["index"]
+        d = rows[c["index"]]
+        if c["new"] != "1" and c["code"]:   # on a base as large as its picture
+            d.update({"code": c["code"], "*type": bases[c["code"]]["name"], "lvl": c["level"], "lvl req": str(int(c["level"]) - 8)})
+        for s in slots:
+            d.pop(s, None)
+        props = [p.strip() for p in c["properties"].split(";")]
+        if c["effect"]:
+            props.append("darkening:effect:" + c["effect"])
+            strings["DarkeningEffect%sText" % c["effect"]] = c["text"].replace("\\n", "\n")
+        if len(props) > 12:
+            sys.exit("uniques.d2.txt: %s has more than twelve properties" % c["index"])
+        for n, p in enumerate(props, 1):
+            m = re.fullmatch(r"(.+?)(?:\[(.+)\])?:(-?\d+)(?:([-@])(\d+))?", p)
+            code, par, lo, _, hi = m.groups() if m else ("",) * 5
+            if code not in known or (par and par.startswith("darkening:") and par not in skills):
+                sys.exit("uniques.d2.txt: %s: %s" % (c["index"], p))
+            d.update({"prop%d" % n: code, "par%d" % n: par or "", "min%d" % n: lo, "max%d" % n: hi or lo})
+    write(path, plain + slots, [[d.get(k, "") for k in plain + slots] for d in rows.values()])
+    report.append("uniques\t%d new, %d of Hellfire's cut ones with effects (mod/excel/uniques.d2.txt)" % (
+        sum(x[1] == "1" for x in crows), sum(x[1] != "1" for x in crows)))
+
+
+def unique_pictures(mod, out, report):
+    """Diablo's own picture for each unique that has one (mod/excel/uniqueitems.darkening.txt "uniqueinvfile"), which the pack never
+    named until 2026-12-23: every unique looked as its base. One of another size than its base keeps the base's, as Diablo II
+    takes an item's squares from its base."""
+    import dc6
+    base = os.path.join(out, "patches", "base")
+    size = {}
+    for t in ("weapons", "armor", "misc"):
+        h, r = read(os.path.join(base, t + ".patch.txt"))
+        size.update((x[h.index("code")], (x[h.index("invwidth")] or "1", x[h.index("invheight")] or "1")) for x in r)
+    h, r = read(os.path.join(mod, "excel", "uniqueitems.darkening.txt"))
+    own = {x[h.index("index")]: x[h.index("uniqueinvfile")] for x in r if len(x) > h.index("uniqueinvfile")}
+    path = os.path.join(base, "uniqueitems.patch.txt")
+    h, r = read(path)
+    if "invfile" not in h:
+        h, r = h + ["invfile"], [x + [""] for x in r]
+    n, other = 0, []
+    for x in r:
+        f = own.get(x[0], "")
+        p = os.path.join(out, "data", "global", "items", *f.split("\\")) + ".dc6"
+        if not f or x[h.index("invfile")] or not os.path.exists(p):
+            continue
+        wide, high = dc6.read(open(p, "rb").read())[0][0][:2]
+        if (str(wide // 28), str(high // 28)) == size.get(x[h.index("code")]):
+            x[h.index("invfile")] = f
+            n += 1
+        else:
+            other.append(x[0])
+    write(path, h, r)
+    report.append("unique pictures\t%d of Diablo's own; %d of another size than their base: %s" % (n, len(other), ", ".join(other)))
+
+
 def strength_rows(mod, out):
     """data/darkening/strength.txt, which the native code's drops go by when it is there (native/src/strength.h): each
     base's code and level in its three tiers by Diablo's item index, each affix's and unique's level (by the pack's own
@@ -1033,6 +1131,16 @@ def strength_rows(mod, out):
         lines += [(kind, x[h.index("Name")], x[h.index("level")] or "1", x[h.index("rare")] or "0") for x in r]
     h, r = read(os.path.join(base, "uniqueitems.patch.txt"))
     lines += [("unique", x[h.index("index")], x[h.index("lvl")] or "1", x[h.index("code")]) for x in r]
+    # those Diablo's own list hasn't, with Diablo's index of their base (the last of its name: the first of some, a club or a
+    # buckler, is what a new character starts with, and never drops) or the kind of class item they are
+    named = {}
+    for t in ("weapons", "armor", "misc"):
+        th, tr = read(os.path.join(excel, t + ".txt"))
+        named.update((x[th.index("code")], x[th.index("name")]) for x in tr)
+    last = {named[x[3]]: x[1] for x in lines if x[0] == "base"}
+    at = {x[3]: last[named[x[3]]] for x in lines if x[0] == "base"}
+    of = {x[0]: (x[h.index("lvl")], x[h.index("code")]) for x in r}
+    lines += [("own", x[0]) + of[x[0]] + (x[3] or at[of[x[0]][1]],) for x in read(os.path.join(excel, "uniques.d2.txt"))[1]]
     h, r = read(os.path.join(excel, "classitems.d2.txt"))
     lines += [("class", x[h.index("type")], x[h.index("tier")], x[h.index("code")], x[h.index("level")], x[h.index("kind")])
               for x in r]
@@ -1713,6 +1821,7 @@ def main():
     os.makedirs(os.path.join(a.out, "strings"), exist_ok=True)
     if trees and d2t:
         class_items(a.mod, a.out, strings, d2_itemtypes, report)
+        uniques(a.mod, a.out, strings, [l.split("\t")[0] for l in d2t["properties"].split("\r\n")[1:] if l], report)
         shops(a.out, strings, report)
     json.dump(strings, open(os.path.join(a.out, "strings", "darkening.json"), "w", encoding="utf-8"),
               ensure_ascii=False, indent=0, sort_keys=True)
@@ -1830,6 +1939,8 @@ def main():
         manifest["native"] = {"library": "native\\darkening.dll", "interface": 1}
     elif any("generate" in p.get("d1", {}) for p in places):
         sys.exit("the Diablo I dungeons need the native libraries: build native/ and pass --native")
+    if trees and d2t:
+        manifest["itemEffects"] = {"stat": "item_d1effect", "strings": "DarkeningEffect", "once": False}
     json.dump(manifest, open(os.path.join(a.out, "manifest.json"), "w", encoding="utf-8"), indent=2,
               ensure_ascii=False)
     open(os.path.join(a.out, "deferred.txt"), "w", encoding="utf-8").write(
@@ -1894,6 +2005,7 @@ def main():
     if os.path.exists(os.path.join(a.out, "patches", "base", "monstats.patch.txt")):
         monster_fades.run(a.out)   # the fading monsters' fade out (Iblis-Engine 0429)
     native_only_items(a.out, report)
+    unique_pictures(a.mod, a.out, report)
     if trees:
         area_levels(a.mod, a.out, report)
         with open(os.path.join(a.out, "data", "darkening", "strength.txt"), "w", encoding="utf-8", newline="") as fh:
