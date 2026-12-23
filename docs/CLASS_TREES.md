@@ -51,6 +51,20 @@ charges, and Hellfire's rune items and Diablo's scrolls (each casts a copy of it
 
 On the trees now: Warrior 6, Rogue 11, Sorcerer 18, Monk 9. A skill added to the pack gets its square and arrows by itself.
 
+## Agreed, not built (owner, 2026-12-22)
+
+Discussed after the trees; the owner said yes to these and wants to talk more before the work starts. They are for this build
+only and set aside 1.0's rulings of 2026-12-15 (Diablo's panels on Diablo's classes) and 2026-12-10 (walking only in dungeons).
+
+- The rule: the character plays like Diablo II, the world stays Diablo.
+- **Shops:** Diablo's stock (Griswold's premium items too) sold in Diablo II's trade window, and gambling at Wirt. Talk and
+  gossip keep Diablo's voices and scrolling text.
+- **Panels:** Diablo II's control panel and belt, inventory, and character sheet, before the shops, as the trade window
+  opens beside the inventory.
+- **A stash** in Old Tristram; **running** in the dungeons; **mercenaries** allowed.
+- **No waypoint** in Old Tristram: Diablo's town entrances stay.
+- **Kept Diablo's:** the quest log, music, light and monsters' behaviour.
+
 ## Still to do
 
 1. **Native code** (native/src/), found by reading it:
