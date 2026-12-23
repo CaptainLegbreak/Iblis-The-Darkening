@@ -27,7 +27,7 @@ The Sorcerer has three trees; the Warrior, the Rogue and the Monk have two, with
 
 It is a switch on the 1.0 pack (Claude, 2026-12-22), not `--layer full`: that layer lacks what 1.0 has gained since 2026-12-06
 (Diablo's HUD, voices, quest log and stores, town speeds). Without the switch the pack is 1.0's, byte for byte. It needs
-Iblis-Engine 0287, 0285, 0286 and 0288. There is no pack for players yet: `convert/` doesn't make the tree pages.
+Iblis-Engine 0287, 0285 to 0289. There is no pack for players yet: `convert/` doesn't make the tree pages.
 
 Since 2026-12-23 it is its own mod, `iblis-darkening-2` ("Iblis: The Darkening 2 (early build)"), so both can be in Mods, each in its own
 profile. For the owner's PC, `--private --convert DIR` makes the zip as 1.0's: his machine converts the art, and the eight
@@ -39,6 +39,8 @@ A character made in 1.0 and one made here aren't the same (skills, life, mana, e
 
 | | 1.0 | `--classes diablo2` |
 |---|---|---|
+| Control panel and belt, inventory, character sheet | Diablo's | Diablo II's (a belt is worn), since 2026-12-23 |
+| Dungeons | Walking only | Running |
 | Skill panel | Diablo's spellbook | Skill trees (tools/tree_art.py draws the pages from the player's Diablo II) |
 | Spells (44) | From books | Skill points, with levels and prerequisites |
 | Spellbooks | Drop, sold, quest rewards | None: their bases have no row in item_rows.txt, for which Diablo's drop gives nothing |
@@ -55,7 +57,7 @@ A character made in 1.0 and one made here aren't the same (skills, life, mana, e
 | Cut monsters | Out | Diablo's 16 cut families in the dungeons |
 | Resistance penalty in Nightmare and Hell | None | Diablo II's |
 
-Kept from 1.0: Diablo's HUD, character sheet and inventory, voices, town speeds, no dual wielding, bows without arrows, staves'
+Kept from 1.0: Diablo's quest log, quest box and stores, voices, town speeds, no dual wielding, bows without arrows, staves'
 charges, and Hellfire's rune items and Diablo's scrolls (each casts a copy of its spell that belongs to no class).
 
 On the trees now: Warrior 6, Rogue 11, Sorcerer 18, Monk 9. A skill added to the pack gets its square and arrows by itself.
@@ -106,8 +108,7 @@ damage is his bare hands' (Iblis-Engine 0288):
 Strength and Dexterity each add 75 %. They take Diablo's powers of armour, rings and amulets, and come in place of one weapon or
 piece of armour in thirty. Their picture is Diablo II's leather gloves, by name; none is in this repository.
 
-- **Diablo's inventory panel has no place for gloves.** They go on by themselves when picked up with the slot empty, and are drawn
-  above the panel. Diablo II's inventory (the next step) has the slot.
+- They go in Diablo II's glove slot.
 - Not in the shops yet, and no bonuses to skills yet: both with the other classes' items.
 - A palm skill with a staff in hand should take the wraps' damage: when those skills are built.
 
@@ -123,8 +124,8 @@ only and set aside 1.0's rulings of 2026-12-15 (Diablo's panels on Diablo's clas
 - **Shops:** Diablo's stock (Griswold's premium items too) sold in Diablo II's trade window, and gambling at Wirt. Talk and
   gossip keep Diablo's voices and scrolling text.
 - **Panels:** Diablo II's control panel and belt, inventory, and character sheet, before the shops, as the trade window
-  opens beside the inventory.
-- **A stash** in Old Tristram; **running** in the dungeons; **mercenaries** allowed.
+  opens beside the inventory. Built 2026-12-23, with running in the dungeons.
+- **A stash** in Old Tristram; **mercenaries** allowed.
 - **No waypoint** in Old Tristram: Diablo's town entrances stay.
 - **Kept Diablo's:** the quest log, music, light and monsters' behaviour.
 
@@ -175,8 +176,7 @@ The pattern to copy is Diablo II's kick, which reads the boots' mindam/maxdam an
      wants another reward.
    - "-n to all spell levels" (Bovine Plate, BloodSlayer, Crackrust) touches only skills of no class, so it does nothing here
      (the engine's 0328).
-2. **A playthrough** in Diablo's places. Seen and not fixed: a Monk or Sorcerer who has finished the game is titled
-   "Matriarch" on the character list (the engine's, in 1.0 too).
+2. **A playthrough** in Diablo's places.
 3. **The skills not built:** the design's new, monster and inspired ones, and the spells held back (Etherealize, Identify,
    Resurrect, Doom Serpents), one at a time.
 4. **Balance** of the four against the monsters' Diablo II-scale numbers. The Sorcerer has no attack spell until
