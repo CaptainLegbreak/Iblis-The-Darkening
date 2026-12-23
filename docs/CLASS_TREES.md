@@ -77,6 +77,11 @@ Later the same day, the owner's yes to each:
 - **Cut content is a major part of this build** (owner): the cut monsters, spells, quests and Uber bosses
   (rules/darkening/cut_quests.json), which 1.0 leaves out.
 
+And the same evening (owner): "I want diablo 1 items to drop only in diablo 1 areas and only be stocked in diablo 1 shops", the
+new class items and Wirt's gambling included; this ends the design's spellbooks in Diablo II's loot tables. And "i want all
+available d1 skills to have a place, cut skills to get added, and all to get balanced like d2 skill trees": no Diablo or Hellfire
+spell or class skill is dropped or merged away; only the design's own skills may be.
+
 ## Still to do
 
 1. **Native code** (native/src/), found by reading it:
