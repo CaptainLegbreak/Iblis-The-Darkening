@@ -29,8 +29,13 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-int __stdcall SRegLoadData(const char *keyname, const char *valuename, int size, unsigned char *lpData, unsigned char flags, unsigned long *lpcbData);
-int __stdcall SRegSaveData(const char *keyname, const char *valuename, int size, unsigned char *lpData, unsigned long cbData);
+#ifdef _WIN32
+#define D1_DWORD unsigned long   /* windows.h\'s DWORD, not yet included here */
+#else
+#define D1_DWORD unsigned int
+#endif
+int __stdcall SRegLoadData(const char *keyname, const char *valuename, int size, unsigned char *lpData, unsigned char flags, D1_DWORD *lpcbData);
+int __stdcall SRegSaveData(const char *keyname, const char *valuename, int size, unsigned char *lpData, D1_DWORD cbData);
 #ifdef __cplusplus
 }
 #endif
