@@ -257,6 +257,14 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
             if r["skill"] in d2mana:
                 r.update(d2mana[r["skill"]])
                 r.update({c: "" for c in ENGINE_COLS})
+        # the spells of 1.0's books as class skills (owner, 2026-12-22), with their row's level as every tree skill's
+        _, given = read(open(os.path.join(ex, "skilldesc.d2.txt"), encoding="latin-1").read())
+        given = {r["skilldesc"]: r for r in given if r["charclass"]}
+        for r in dk_rows:
+            g = given.get(r["skill"])
+            if g:
+                r.update({"charclass": g["charclass"], "reqskill1": g["reqskill1"], "reqskill2": g["reqskill2"],
+                          "reqskill3": "", "reqlevel": str((1, 6, 12, 18, 24, 30)[int(g["SkillRow"]) - 1])})
     sd_head, sd_rows = read(open(os.path.join(ex, "skilldesc.txt"), encoding="latin-1").read())
     sd = {r["skilldesc"]: r for r in sd_rows}
     _, dk_mis = read(open(os.path.join(ex, "missiles.txt"), encoding="latin-1").read())

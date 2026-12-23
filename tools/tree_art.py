@@ -131,9 +131,13 @@ class Maker:
                 elif abs(o) <= half + 1 and o < 0:
                     s[y][x] = min(255, s[y][x] + 22)
 
-    def make(self, pages, seed):
-        """pages: three of ({squares}, [(from, to)]); -> (the file's 16 frames, the close button's column on each page)"""
+    def make(self, pages, seed, third=True):
+        """pages: three of ({squares}, [(from, to)]); third: whether the class has a third tree, whose tab is else left out; -> (the file's 16 frames, the close button's column on each page)"""
         frames = [(f[0], f[1], [list(r) for r in f[2]]) for f in self.stock["sor"][:4]]
+        if not third:   # the third page's tab, rows 108 to 215 under the points' box: left clear
+            for f in (0, 1):
+                for row in frames[f][2][108:216]:
+                    row[:] = [None] * len(row)
         closes = []
         for k, (squares, arrows) in enumerate(pages, 1):
             g = page(self.stock["sor"], k)

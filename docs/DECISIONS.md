@@ -13,7 +13,8 @@ The mod's design is `IBLIS_MODS_DESIGN_r5.md` §6.2 and `IBLIS_CLASS_SKILLS.md` 
 
 **The classes as Diablo II classes (owner, 2026-12-22):** work has started on "the d1 classes function as d2 classes", the
 first part of version 2.0: skill trees, skill points and Diablo II's combat, as a build switch that leaves 1.0 as it is
-(docs/CLASS_TREES.md).
+(docs/CLASS_TREES.md). There are no spellbooks in it: "I don't feel like doing spellbook skills lets allocate those spells to
+classes" (owner, the same day).
 
 ## What is in this repository, and what the player brings
 
