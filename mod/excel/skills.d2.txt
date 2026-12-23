@@ -45,3 +45,6 @@ darkening:Blood Star	6	28	1
 darkening:Immolation	5	152	15	
 darkening:Nova	8	15	1	
 darkening:Apocalypse	7	34	1	
+darkening:Steady Aim	8	0	0	0
+darkening:Point Blank	8	0	0	0
+darkening:Goat Volley	6	16	1	1

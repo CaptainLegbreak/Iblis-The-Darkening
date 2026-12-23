@@ -222,6 +222,25 @@ the log read: Stormwall, The Twin Suns (the ring of fire), Moonsinew, Night's Ar
 Skull, The Warding Pentacle, The Glimmering Blade, The Ancient Edge, Carnage, The Jester's Rod, Grave Cudgel. All 36 come up in 180,000 drops outside
 the game. Not checked: the other effects in play, balance, several players, real Windows.
 
+## The Rogue's skills, one at a time (from 2026-12-23)
+
+Each is made from a Diablo II skill's row (tools/spell_pack.py `DESIGNED`) with its own square, text and an icon drawn in
+tools/emblems.py on Diablo's blank plate. A skill with something to see goes in once the owner has seen it from every direction.
+
+- **Steady Aim** (Marksman, level 1, passive): Critical Strike's chance, 16 % at the first rank and towards 80 %, counted only once she has
+  stood still for a second (Iblis-Engine 0293). It works for every blow, as Critical Strike does.
+- **Point Blank** (Marksman, level 18, passive): her missiles' physical damage up 17 % at the first rank, 52 % at the 20th, on what is within five
+  squares; it falls to nothing at ten (0293).
+- **Goat Volley** (Marksman, level 6, after Steady Aim): Multiple Shot kept at three of Diablo's arrows, each at 3/4 of the weapon's damage, plus
+  8 % a rank after the first in place of Diablo II's extra arrows; 4 mana, rising to 8.7. One of them passing a rune she
+  laid sets it off, and the fire or lightning goes the way the arrow flies. Rune of Stone waits for a monster still: it has nothing
+  to turn to stone. **The preview is with the owner; until he approves it, only `--preview-skills` packs it.**
+
+**Checked** on the Windows build under Wine with a log that wasn't kept: 30 of 40 arrows were critical at 68 %, standing still, and the
+chance was off 23 frames after a step; Point Blank's percent at 2, 7 and 13 sub-tiles; the volley in all 16 directions, and Rune of
+Immolation set off by it. The first round of volleys in one game flew as a single arrow the way she faced; three later rounds,
+one in a new game with the same clicks, were right, and the cause isn't known. Not checked: balance, several players, real Windows, the other runes.
+
 ## Agreed, not built (owner, 2026-12-22)
 
 Discussed after the trees; the owner said yes to these and wants to talk more before the work starts. They are for this build
