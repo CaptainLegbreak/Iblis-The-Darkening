@@ -220,7 +220,7 @@ def spell_trans(kind):
     return t
 
 
-PASSIVES = ("Steady Aim", "Point Blank")
+PASSIVES = ("Steady Aim", "Point Blank", "Weapon Master")
 OWN_SKILLS = ("Item Repair", "Trap Disarm", "Staff Recharge", "Search")
 # book spells shown under another name (skills.darkening.txt "shown"): Hellfire's Search book is its own row
 SHOWN = {"Search Spell": "Search"}
@@ -1721,6 +1721,8 @@ def main():
                             "DarkeningShots": " shots", "DarkeningSeenFrom": "Enemies see her from: ", "DarkeningSquares": " squares",
                             "Oil Coating": "Burning Oil", "DarkeningHolds": "Snares hold for: ",
                             "DarkeningManaPoint": "Mana with each Trap Point: ",
+                            "DarkeningRageHeal": "While he rages, life back a hit: ", "DarkeningSwordCrit": "Swords, critical strike: ",
+                            "DarkeningAxeWounds": "Axes, open wounds: ", "DarkeningBluntStun": "Blunt weapons, stun: ",
                             "darkening_trappoints": "to Most Trap Points Held"})
         if a.layer == "base":
             # Diablo's way: a spell is no class's own and sits on no skill page; any of the four learns it from a

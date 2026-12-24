@@ -305,17 +305,26 @@ don't show her, a rune does. Not checked: Trap Disarm and Telekinesis while unse
   twice the weapon's damage at the first rank and 15 % more a rank, and stuns as Diablo II's Stun does: 1.2 seconds at the first rank, 4.5 at 20; 4 mana.
   While he rages it strikes everyone in the half circle before him (the blow is Diablo II: Resurrected's Cleave's, whose arc Rage's own stat,
   `darkening_raging`, opens). It throws nobody back: Overlords don't. The numbers are Claude's.
+  In since 2026-12-24, after the owner had seen its preview and said to continue.
+- **Weapon Master** (Arms, level 1, in Weapon Training's old square; passive): the Barbarian's masteries in one. With every melee weapon 28 % damage at the first
+  rank and 5 % more a rank, 28 % attack and 8 % more a rank. Swords strike critically (5 % at the first rank, towards 35), axes open wounds (9 %, towards 60), and
+  maces, clubs, flails and staves stun for a second (5 %, towards 35) (Iblis-Engine 0605: `PassiveItype1` to `6`, event functions 60 and 61). The wounds' and stun's numbers are Claude's.
+- **Cleaver Frenzy** (Arms, level 6, after Rage): Diablo II's Zeal with the Butcher's grunt (fatca1): two chops at the first rank, one more a rank up to five; 6 % harder
+  a rank from the fifth, 10 % to hit a rank, 2 mana. After the first, each chop starts two fifths into his swing (`Param2` 60; Zeal's 100 made
+  five full swings of it). While he rages, each chop that lands gives him 1 % of his life, 2 % from the tenth rank and 3 % at the twentieth (`hitheals`). Those percents are Claude's.
   **The preview is with the owner; until he approves it, only `--preview-skills` packs it.**
 - **Horned Charge** (Arms, level 12): Diablo II's Charge, as Diablo's Horned Demons do it (MAI_Rhino, MissToMonst): he runs at an enemy in a clear line, Charge's
   images behind him, strikes it and throws it back. Twice the weapon's damage at the first rank and 25 % more a rank, 50 to hit and 15 a rank, 9
   mana: Charge's numbers, without Vigor's and Might's share. The Horned Demon's own cry at the start. His swing is taken about its own frame of
-  the blow (Iblis-Engine 0603). It asks no other skill until Overlord's Blow is built.
+  the blow (Iblis-Engine 0603). It asks for Overlord's Blow.
   In since 2026-12-24, after the owner had seen its preview and said to continue.
 - **Knockback moves Diablo's monsters** (2026-12-24): a blow that knocks back, by a skill or an item's power, only made them flinch, as their rows had no
   knockback mode. Now it throws them one square, as Diablo's does (M_GetKnockback), in their hit animation (Iblis-Engine 0603's
   `KnockDist`). 1.0 is unchanged, and an item's knockback there still moves none.
 
-**Checked** on the Windows build under Wine: Overlord's Blow by a trace: without Rage only the one aimed at was struck, with a skeleton on the other
+**Checked** on the Windows build under Wine: Weapon Master and Cleaver Frenzy by a trace at rank 20: with a sword 29 % critical, with a Cleaver none and 9 of
+22 blows opening wounds, with a club 8 of 29 stunning, the damage and attack with all three; five chops a cast; in Rage 54 of 1816 life for each that
+landed, none outside it; the flurry round one monster from all sides. Not checked: a flail or a staff in hand, several monsters around him, the ranks between. Overlord's Blow by a trace: without Rage only the one aimed at was struck, with a skeleton on the other
 side of him; in Rage one blow brought down several in front of him; the stun showing on the Cadaver; the swing in 16 directions. The charge at one stunned monster from 16 directions, the swing after it, the monster a square back each
 time, and in the Cathedral. With Horns of the Charger: the helm's text, picture and wear, a run through a Cadaver from both sides, struck once, and
 a skeleton beside him struck with it. Not checked: the helm's extra damage taken, a longer line, axes, maces, staves and the flail, a target that moves away, monsters larger than a man, knockback from an item, several

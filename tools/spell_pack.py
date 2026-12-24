@@ -208,6 +208,7 @@ POINT_STRENGTH = "15 + skill('darkening:Trap Disarm'.lvl) * 5"
 PIN_DAMAGE = "ln56 + min(1, stat('darkening_trappoints'.accr)) * (%s)" % POINT_STRENGTH
 DEADEYE_DAMAGE = "ln56 + stat('darkening_trappoints'.accr) * (%s)" % POINT_STRENGTH
 QUICKDRAW_SHOTS = "min(4 + lvl / 5, 8)"
+FRENZY_DAMAGE = "((lvl < 5) ? 0 : ((lvl-4) * par4) )"
 TRIP_ARROWS = "max(1, stat('darkening_trappoints'.accr))"
 DESIGNED = {
     # Critical Strike's numbers, only while she has stood still for a second (Iblis-Engine 0293's passive_still_critical)
@@ -282,6 +283,28 @@ DESIGNED = {
                                  "EType": "stun", "ELen": "30", "ELevLen1": "5", "ELevLen2": "5", "ELevLen3": "2"},
                         {"descatt": "1", "descline1": "1", "descline2": "2", "desctexta2": "StrSkill4", "desctextb2": "StrSkill23",
                          "desccalca2": "ln12", "descline3": "12", "desctexta3": "StrSkill20", "desccalca3": '"min(250,edln)"'}),
+    # The Butcher's flurry: Diablo II's Zeal (two blows at the first rank, one more a rank up to five; 6 % harder a rank from the fifth),
+    # without Sacrifice's share, with his grunt, each chop after the first from two fifths of his swing (Param2) and not its start; while he rages each blow that lands gives him 1 % of his life, 2 % from
+    # the tenth rank and 3 % at the twentieth (Iblis-Engine 0605's hitheals)
+    "Cleaver Frenzy": ("Zeal", {"calc2": FRENZY_DAMAGE, "Param2": "60", "Param8": "", "hitheals": "1",
+                                "calc6": "stat('darkening_raging'.accr) * (1 + lvl / 10)",
+                                "stsoundclass": "", "stsound": "darkening:fatca1", "HitShift": "8", "SrcDam": "128"},
+                       {"descatt": "2", "descdam": "7", "ddam calc1": FRENZY_DAMAGE, "descline1": "1", "descline2": "7", "desctexta2": "StrSkill11",
+                        "desccalca2": "min((par5 + lvl -1), par6)", "descline3": "2", "desctexta3": "StrSkill4", "desctextb3": "StrSkill23",
+                        "desccalca3": FRENZY_DAMAGE, "descline4": "2", "desctexta4": "DarkeningRageHeal", "desctextb4": "StrSkill23",
+                        "desccalca4": "1 + lvl / 10", "descline5": "2", "desctexta5": "StrSkill30", "desctextb5": "StrSkill23",
+                        "desccalca5": "toht"}),
+    # the Barbarian's masteries in one: their attack and damage with every melee weapon, the critical blow with swords; axes open
+    # wounds and blunt weapons stun for a second instead (Iblis-Engine 0605: a weapon for each stat, event functions 60 and 61)
+    "Weapon Master": ("Sword Mastery", {"passivestate": "darkening_weaponmaster", "passiveitype": "mele", "PassiveItype3": "swor",
+                                        "passivestat4": "passive_axe_wounds", "passivecalc4": "dm78", "PassiveItype4": "axe",
+                                        "passivestat5": "passive_blunt_stun", "passivecalc5": "dm56", "PassiveItype5": "blun",
+                                        "Param7": "0", "Param8": "60"},
+                      {"descline1": "2", "desctexta1": "DarkeningBluntStun", "desctextb1": "StrSkill23", "desccalca1": "dm56",
+                       "descline2": "2", "desctexta2": "DarkeningAxeWounds", "desctextb2": "StrSkill23", "desccalca2": "dm78",
+                       "descline3": "2", "desctexta3": "DarkeningSwordCrit", "desctextb3": "StrSkill23", "desccalca3": "dm56",
+                       "descline4": "2", "desctexta4": "StrSkill22", "desctextb4": "StrSkill23", "desccalca4": "ln12",
+                       "descline5": "2", "desctexta5": "StrSkill4", "desctextb5": "StrSkill23", "desccalca5": "ln34"}),
     # Diablo II's Charge, as Diablo's Horned Demons do (MAI_Rhino, MissToMonst): he runs at his target in a line, strikes it and throws it
     # back, which Charge does with its first enemy too. Its damage and its hit are Charge's, without Vigor's and Might's share
     "Horned Charge": ("Charge", {"calc1": "ln34", "Param8": "", "ThroughStat": "item_d1chargethrough", "stsound": "darkening:rhinos1", "HitShift": "8", "SrcDam": "128"},
@@ -290,7 +313,7 @@ DESIGNED = {
 }
 DESIGNED_NATIVE = {"Oil Coating", "Unseen"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"Overlord's Blow"}
+WAITING = {"Cleaver Frenzy"}
 WAITING_STATES = set()
 KEEPS_UNSEEN = {"Infravision", "Trap Disarm", "Telekinesis", "Oil Coating", "Unseen"}   # hurting no one, they don't show her
 PREVIEW = False   # --preview-skills
@@ -304,13 +327,16 @@ DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190
                                                     "setfunc": "1", "remfunc": "1"}),
                    ("darkening_pinned", "192"),
                    ("darkening_burningoil", "193", {"ArrowMissile": "d1s_oil_arrow"}),
+                   ("darkening_weaponmaster", "195"),
                    ("darkening_unseen", "194", {"Unseen": "1"})]   # held by Pinning Shot (native, with Iblis-Engine 0296's state_rooted)
 _PASSIVE = {"Signed": "1", "Send Bits": "9", "Divide": "1024", "1.09-Save Bits": "8", "1.09-Save Add": "0", "Save Bits": "8",
             "Save Add": "0", "*eol": "0"}   # as passive_critical_strike's row
+_WEAPON = dict(_PASSIVE, **{"Send Param Bits": "8", "fCallback": "1", "itemevent1": "domeleedamage"})   # bound to a kind of weapon, as a mastery's
 DESIGNED_STATS = [dict(_PASSIVE, Stat="passive_still_critical", ID="382"), dict(_PASSIVE, Stat="passive_close_damage", ID="383"),
                   {"Stat": "darkening_trappoints", "ID": "384", "Signed": "1", "Send Bits": "4", "Divide": "1024", "*eol": "0"},
                   {"Stat": "state_rooted", "ID": "385", "Signed": "1", "Send Bits": "2", "Divide": "1024", "*eol": "0"},
                   {"Stat": "state_unseen", "ID": "386", "Signed": "1", "Send Bits": "6", "Divide": "1024", "*eol": "0"},
+                  dict(_WEAPON, Stat="passive_axe_wounds", ID="390", itemeventfunc1="60"), dict(_WEAPON, Stat="passive_blunt_stun", ID="391", itemeventfunc1="61"),
                   {"Stat": "darkening_raging", "ID": "389", "Signed": "1", "Send Bits": "2", "Divide": "1024", "*eol": "0"}]   # while Rage lasts
 _STILL = {"Skill": "", "Vel": "0", "MaxVel": "0", "LevRange": "", "CollideType": "0", "CollideKill": "", "LastCollide": "",
          "ClientCol": "", "ClientSend": "1", "NextHit": "", "NextDelay": "", "TravelSound": "", "HitSound": "", "ReturnFire": "",
@@ -357,7 +383,8 @@ DAMAGE = ["MinDam", "MaxDam", "DmgSymPerCalc", "EType", "EMin", "EMax", "EDmgSym
 # the model's own tree, class and prerequisites are not the Darkening's
 # the engine's own skills columns, which Diablo II's table lacks (Iblis-Engine 0312: Diablo's mana, tools/d1_spell_mana.py)
 ENGINE_COLS = ["ManaWhole", "ManaCharLevel"]
-DESIGNED_COLS = ["calc5", "calc6", "calc7", "OneTarget", "ManaCut", "ManaCutStat", "ManaCutMost", "ThroughStat", "MissileSpread", "SureStat", "KeepsUnseen"]   # Diablo II: Resurrected's, and Iblis-Engine 0297's to 0604's
+DESIGNED_COLS = ["calc5", "calc6", "calc7", "OneTarget", "ManaCut", "ManaCutStat", "ManaCutMost", "ThroughStat", "MissileSpread", "SureStat", "KeepsUnseen", "hitheals",
+                "PassiveItype3", "PassiveItype4", "PassiveItype5"]   # Diablo II: Resurrected's, and Iblis-Engine 0297's to 0605's
 NOT_MODEL = ["skill", "Id", "charclass", "skilldesc", "reqlevel", "reqskill1", "reqskill2", "reqskill3",
              "reqstr", "reqdex", "reqint", "reqvit", "manashift", "mana", "lvlmana", "minmana", "HitShift"] + ENGINE_COLS
 

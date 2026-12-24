@@ -54,3 +54,5 @@ darkening:Oil Coating	for a time her arrows burst into fire	where they hit
 darkening:Unseen	no monster finds her until she attacks	or an enemy comes close						
 darkening:Horned Charge	runs at an enemy in a clear line	and throws it back with the blow						
 darkening:Overlord's Blow	one slow, heavy blow that stuns; in his rage	it strikes all in front of him						
+darkening:Cleaver Frenzy	a flurry of quick chops	at whatever stands near him						
+darkening:Weapon Master	every weapon hits harder and more surely	each kind has its own way to hurt	dwr	1	1	3		
