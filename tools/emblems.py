@@ -86,6 +86,9 @@ EMBLEMS = {
     # an arrow through an eye
     "Deadeye": [line(8, 30, 28, 17, 3.0), line(28, 17, 48, 30, 3.0), line(8, 30, 28, 43, 3.0), line(28, 43, 48, 30, 3.0), disc(28, 30, 6.0)] +
                arrow(12, 49, 45, 9, head=8.0, feather=5.0),
+    # a heavy club come down, the ground bursting under it
+    "Overlord's Blow": [line(46, 8, 32, 24, 3.6, 4.6), line(34, 22, 20, 36, 8.0, 15.0), line(6, 47, 50, 47, 2.6), line(15, 44, 6, 36, 2.6, 1.0),
+                        line(32, 44, 40, 36, 2.6, 1.0), line(36, 45, 48, 41, 2.6, 1.0), line(24, 51, 32, 51, 2.0)],
     # a horned skull at a run
     "Horned Charge": [disc(33, 30, 8.5), poly((27, 34), (39, 34), (36, 46), (30, 46)), line(26, 25, 17, 21, 5.5, 4.0), line(17, 21, 15, 10, 4.0, 1.0),
                       line(40, 25, 47, 21, 5.5, 4.0), line(47, 21, 48, 10, 4.0, 1.0), line(7, 30, 20, 30, 2.6, 1.0),

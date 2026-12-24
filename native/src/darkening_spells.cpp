@@ -179,8 +179,10 @@ int BloodBoil(const IblisSkillCast *pCast)
 		return 0;
 	}
 	const int l = pCast->nCharLevel;
-	char szStats[96];
-	snprintf(szStats, sizeof(szStats), "strength=%d;dexterity=%d;vitality=%d", 2 * l, l + l / 2, 2 * l);
+	char szStats[128];
+	/* the Warrior's Arms skills ask the stat, which 1.0 hasn't */
+	const char *szRaging = Strength().bOn ? ";darkening_raging=1" : "";
+	snprintf(szStats, sizeof(szStats), "strength=%d;dexterity=%d;vitality=%d%s", 2 * l, l + l / 2, 2 * l, szRaging);
 	/* Penance, a unique of the classes as Diablo II classes (darkening_uniques.cpp): the rage has no end and no weariness after
 	 * it, and drains an eighth of a life a second for each character level until it is cast again */
 	const int nLeft = gpSpells->SkillStateLeft ? gpSpells->SkillStateLeft(pCast->nCasterType, pCast->nCasterId, "darkening_bloodboil") : 0;
@@ -190,7 +192,7 @@ int BloodBoil(const IblisSkillCast *pCast)
 		return nEnded;
 	}
 	if (DarkeningCasterHasPenance()) {
-		snprintf(szStats, sizeof(szStats), "strength=%d;dexterity=%d;vitality=%d;hpregen=%d", 2 * l, l + l / 2, 2 * l, -(l * 256 / 200 + 1));
+		snprintf(szStats, sizeof(szStats), "strength=%d;dexterity=%d;vitality=%d;hpregen=%d%s", 2 * l, l + l / 2, 2 * l, -(l * 256 / 200 + 1), szRaging);
 		const int nBegun = gpSpells->SkillStates(pCast->nCasterType, pCast->nCasterId, "darkening_bloodboil", 25 * 60 * 60 * 24, szStats, NULL, 0, 0);
 		Note(pCast, "rages without end, life drained a frame in 256ths", l * 256 / 200 + 1, nBegun);
 		return nBegun;

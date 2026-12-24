@@ -301,6 +301,11 @@ don't show her, a rune does. Not checked: Trap Disarm and Telekinesis while unse
 
 ## The Warrior's skills, one at a time (from 2026-12-24)
 
+- **Overlord's Blow** (Arms, level 6, before Horned Charge): one slow, heavy blow, at 60 % of his attack's speed, with the Overlord's own grunt (fata1). It does
+  twice the weapon's damage at the first rank and 15 % more a rank, and stuns as Diablo II's Stun does: 1.2 seconds at the first rank, 4.5 at 20; 4 mana.
+  While he rages it strikes everyone in the half circle before him (the blow is Diablo II: Resurrected's Cleave's, whose arc Rage's own stat,
+  `darkening_raging`, opens). It throws nobody back: Overlords don't. The numbers are Claude's.
+  **The preview is with the owner; until he approves it, only `--preview-skills` packs it.**
 - **Horned Charge** (Arms, level 12): Diablo II's Charge, as Diablo's Horned Demons do it (MAI_Rhino, MissToMonst): he runs at an enemy in a clear line, Charge's
   images behind him, strikes it and throws it back. Twice the weapon's damage at the first rank and 25 % more a rank, 50 to hit and 15 a rank, 9
   mana: Charge's numbers, without Vigor's and Might's share. The Horned Demon's own cry at the start. His swing is taken about its own frame of
@@ -310,7 +315,8 @@ don't show her, a rune does. Not checked: Trap Disarm and Telekinesis while unse
   knockback mode. Now it throws them one square, as Diablo's does (M_GetKnockback), in their hit animation (Iblis-Engine 0603's
   `KnockDist`). 1.0 is unchanged, and an item's knockback there still moves none.
 
-**Checked** on the Windows build under Wine: the charge at one stunned monster from 16 directions, the swing after it, the monster a square back each
+**Checked** on the Windows build under Wine: Overlord's Blow by a trace: without Rage only the one aimed at was struck, with a skeleton on the other
+side of him; in Rage one blow brought down several in front of him; the stun showing on the Cadaver; the swing in 16 directions. The charge at one stunned monster from 16 directions, the swing after it, the monster a square back each
 time, and in the Cathedral. With Horns of the Charger: the helm's text, picture and wear, a run through a Cadaver from both sides, struck once, and
 a skeleton beside him struck with it. Not checked: the helm's extra damage taken, a longer line, axes, maces, staves and the flail, a target that moves away, monsters larger than a man, knockback from an item, several
 players, real Windows.
