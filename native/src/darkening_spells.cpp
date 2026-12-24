@@ -678,6 +678,20 @@ int InvisibilityCast(const IblisSkillCast *p)
 	return gpSpells->SkillState(p->nCasterType, p->nCasterId, "darkening_unseen", 25 * 600, "state_unseen", 2 * nSquares);
 }
 
+/* The Warrior's Blood Ritual, a spell Diablo has a name, an icon and a mana cost for (spelldat's SPL_BLODRIT, which casts nothing): he
+ * pays a tenth of his most life and has 60 percent of it as mana, 10 more a rank. Refused when he hasn't more than that, or no
+ * mana to fill */
+int BloodRitualCast(const IblisSkillCast *p)
+{
+	const int nPaid = p->nMaxLife / 10 > 0 ? p->nMaxLife / 10 : 1;
+	if (p->nCasterType != IBLIS_UNIT_PLAYER || p->nLife <= nPaid || p->nMana >= p->nMaxMana)
+		return 0;
+	const int nMana = nPaid * (50 + 10 * p->nSkillLevel) / 100;
+	gpSpells->SkillLifeCost(nPaid);
+	gpSpells->SkillHeal(p->nCasterType, p->nCasterId, 0, nMana > 0 ? nMana : 1);
+	return gpSpells->SkillMissile("d1s_ritual_burst", p->nX + 1, p->nY + 1, p->nX + 1, p->nY + 1);   /* before him, not behind */
+}
+
 /* MI_Rune: the first player or monster on the rune's square (a Diablo square is two sub-tiles: within one) sets off its
  * missile there, on each side (each side's own units), and the rune is gone. The fire rune's fireball and the light
  * rune's bolt go at whoever set it off; the nova rune's ring and the immolation rune's fireballs go all around */
@@ -1815,6 +1829,7 @@ void RegisterSpells(const IblisEngine *pEngine)
 	pEngine->Register("arrow.land", "darkening_burningoil", (void *)&BurningOilLand);
 	pEngine->Register("missile.move", "d1s_oil_burst", (void *)&BurningOilBurst);
 	RegisterSpell(pEngine, "darkening:Unseen", (void *)&InvisibilityCast);
+	RegisterSpell(pEngine, "darkening:Blood Ritual", (void *)&BloodRitualCast);
 	pEngine->Register("missile.move", "d1s_trip_snare", (void *)&TripwireSnare);
 	RegisterSpell(pEngine, "darkening:Rune of Fire", (void *)&RuneOfFireCast);
 	RegisterSpell(pEngine, "darkening:Rune of Light", (void *)&RuneOfLightCast);

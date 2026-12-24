@@ -35,7 +35,7 @@ darkening:Fire Wall	8	22	1
 darkening:Inferno	8	1	0	
 darkening:Lightning	7	16	1	
 darkening:Town Portal	8	11	0	
-darkening:Blood Ritual	8	1	0	
+darkening:Blood Ritual	8	0	0	0
 darkening:Bone Spirit	8	8	0	
 darkening:Chain Lightning	8	9	1	
 darkening:Fireball	7	10	1	
@@ -59,3 +59,5 @@ darkening:Overlord's Blow	8	4	0	1
 darkening:Cleaver Frenzy	8	2	0	1
 darkening:Weapon Master	8	0	0	0
 darkening:Sunder	8	4	0	1
+darkening:Arsenal	8	0	0	0
+darkening:Butcher's Reckoning	8	0	0	0
