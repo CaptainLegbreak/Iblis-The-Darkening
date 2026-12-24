@@ -302,6 +302,19 @@ DESIGNED = {
                {"descatt": "1", "descline1": "1", "descline2": "2", "desctexta2": "StrSkill4", "desctextb2": "StrSkill23", "desccalca2": "ln12",
                 "descline3": "3", "desctexta3": "StrSkill21", "desctextb3": "StrSkill23", "desccalca3": "ln34",
                 "descline4": "12", "desctexta4": "StrSkill20", "desccalca4": "ln56"}),
+    # the first blow after changing weapons, twice as hard at the first rank and 5 % more a rank (native/src/darkening_warrior.cpp, Iblis-Engine
+    # 0606's IBLIS_WORN_SWITCH): the stat holds the percent added
+    "Arsenal": ("Critical Strike", {"passivestate": "darkening_arsenal", "passivestat1": "darkening_arsenal", "passivecalc1": "ln12",
+                                    "Param1": "100", "Param2": "5"},
+                {"descline1": "18", "desctexta1": "DarkeningArsenalAgain", "descline2": "2", "desctexta2": "DarkeningArsenalBlow", "desctextb2": "StrSkill23", "desccalca2": "ln12"}),
+    # each kill in his Rage puts its end off: the stat holds the frames
+    "Butcher's Reckoning": ("Critical Strike", {"passivestate": "darkening_reckoning", "passivestat1": "darkening_reckoning", "passivecalc1": "ln12",
+                                                "Param1": "25", "Param2": "3"},
+                            {"descline1": "12", "desctexta1": "DarkeningKillsLengthen", "desccalca1": "ln12"}),
+    # the spell Diablo has a name and an icon for and no code: a tenth of his life for mana (native/src/darkening_spells.cpp BloodRitualCast)
+    "Blood Ritual": ("Frozen Armor", {"stsound": "darkening:cast2", "dosound": "", "castoverlay": "", "InTown": ""},
+                     {"descline3": "2", "desctexta3": "DarkeningRitualGives", "desctextb3": "StrSkill23", "desccalca3": "50 + lvl * 10",
+                      "descline2": "18", "desctexta2": "DarkeningRitualCost", "str mana": ""}),
     # the Barbarian's masteries in one: their attack and damage with every melee weapon, the critical blow with swords; axes open
     # wounds and blunt weapons stun for a second instead (Iblis-Engine 0605: a weapon for each stat, event functions 60 and 61)
     "Weapon Master": ("Sword Mastery", {"passivestate": "darkening_weaponmaster", "passiveitype": "mele", "PassiveItype3": "swor",
@@ -319,14 +332,14 @@ DESIGNED = {
                       {"descatt": "1", "descline1": "1", "descline2": "2", "desctexta2": "StrSkill4", "desctextb2": "StrSkill23",
                        "desccalca2": "ln34"}),
 }
-DESIGNED_NATIVE = {"Oil Coating", "Unseen"}   # their do function is a skill.cast behaviour, as NATIVE's
+DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"Sunder"}
-WAITING_STATES = {"darkening_sundered"}
+WAITING = {"Blood Ritual"}
+WAITING_STATES = set()
 KEEPS_UNSEEN = {"Infravision", "Trap Disarm", "Telekinesis", "Oil Coating", "Unseen"}   # hurting no one, they don't show her
 PREVIEW = False   # --preview-skills
 # their missiles' names, short: Diablo II keeps 31 letters of one
-TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil"}
+TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual"}
 LATE += ["darkening:" + n for n in DESIGNED]
 POINTS_GLOW = "progressive_fire_1"   # Diablo II's overlay.txt: Fists of Fire's, and the two after it for two and three points
 DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190"),
@@ -337,6 +350,9 @@ DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190
                    ("darkening_burningoil", "193", {"ArrowMissile": "d1s_oil_arrow"}),
                    ("darkening_weaponmaster", "195"),
                    ("darkening_sundered", "196", {"overlay1": "battlecry", "stat": "skill_armor_percent", "onsound": "darkening:armrfkd"}),
+                   ("darkening_arsenal", "197"), ("darkening_reckoning", "198"),
+                   # the weapon he changed to, until its first blow lands; a sword drawn is heard
+                   ("darkening_arsenalready", "199", {"onsound": "darkening:invsword"}),
                    ("darkening_unseen", "194", {"Unseen": "1"})]   # held by Pinning Shot (native, with Iblis-Engine 0296's state_rooted)
 _PASSIVE = {"Signed": "1", "Send Bits": "9", "Divide": "1024", "1.09-Save Bits": "8", "1.09-Save Add": "0", "Save Bits": "8",
             "Save Add": "0", "*eol": "0"}   # as passive_critical_strike's row
@@ -345,6 +361,7 @@ DESIGNED_STATS = [dict(_PASSIVE, Stat="passive_still_critical", ID="382"), dict(
                   {"Stat": "darkening_trappoints", "ID": "384", "Signed": "1", "Send Bits": "4", "Divide": "1024", "*eol": "0"},
                   {"Stat": "state_rooted", "ID": "385", "Signed": "1", "Send Bits": "2", "Divide": "1024", "*eol": "0"},
                   {"Stat": "state_unseen", "ID": "386", "Signed": "1", "Send Bits": "6", "Divide": "1024", "*eol": "0"},
+                  dict(_PASSIVE, Stat="darkening_arsenal", ID="392"), dict(_PASSIVE, Stat="darkening_reckoning", ID="393"),
                   dict(_WEAPON, Stat="passive_axe_wounds", ID="390", itemeventfunc1="60"), dict(_WEAPON, Stat="passive_blunt_stun", ID="391", itemeventfunc1="61"),
                   {"Stat": "darkening_raging", "ID": "389", "Signed": "1", "Send Bits": "2", "Divide": "1024", "*eol": "0"}]   # while Rage lasts
 _STILL = {"Skill": "", "Vel": "0", "MaxVel": "0", "LevRange": "", "CollideType": "0", "CollideKill": "", "LastCollide": "",
@@ -363,6 +380,8 @@ EXTRA_MISSILES["Tripwire Shot"] = [
 EXTRA_MISSILES["Oil Coating"] = [
     ("arrow", "multipleshotarrow", dict(_STILL, Range="10", LoopAnim="1"), "farrow"),
     ("burst", "multipleshotarrow", dict(_STILL, Range="12", Light="8", Red="255", Green="140", Blue="60", TravelSound="darkening:firimp2"), "magblos")]
+# the blood he gives: Diablo's own burst of it (MFILE_BLODBURS, which no spell of Diablo's uses)
+EXTRA_MISSILES["Blood Ritual"] = [("burst", "multipleshotarrow", dict(_STILL, Range="15", AnimSpeed="8", yoffset="-20"), "blodburs")]
 ROW_EDITS.update({("Deadeye", m): {"SrcDamage": "128"} for m in ("multipleshotarrow", "multipleshotbolt")})
 SPELL_ART.update({("Deadeye", m): "bigarrow" for m in ("multipleshotarrow", "multipleshotbolt")})
 ROW_EDITS.update({("Pinning Shot", m): {"SrcDamage": "128"} for m in ("multipleshotarrow", "multipleshotbolt")})
@@ -443,6 +462,7 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
 
     made_art = {}
     if TREES:
+        missile_pack.ART["blodburs"] = ("blodburs", 1, 8, 1)
         missile_pack.ART["pinarrow"] = ("pinarrow", 1, 1, 0)
         missile_pack.ART["bigarrow"] = ("bigarrow", 16, 1, 0)
         missile_pack.ART["snare"] = ("snare", 1, 10, 0)

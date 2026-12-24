@@ -5309,6 +5309,7 @@ extern "C" int DarkeningDungeonLevelOf(int nLevelId)
 
 void RegisterSpells(const IblisEngine *pEngine);
 void RegisterUniques(const IblisEngine *pEngine);
+void RegisterWarrior(const IblisEngine *pEngine);
 void RegisterQuests(const IblisEngine *pEngine);   // darkening_quests.cpp
 
 extern "C" IBLIS_MOD_EXPORT int IblisModInit(const IblisEngine *pEngine)
@@ -5349,6 +5350,7 @@ extern "C" IBLIS_MOD_EXPORT int IblisModInit(const IblisEngine *pEngine)
 	pEngine->Register("quest.event", "darkening.packs", (void *)&Died);
 #ifdef HELLFIRE
 	RegisterUniques(pEngine);   // darkening_uniques.cpp: only with strength.txt
+	RegisterWarrior(pEngine);   // darkening_warrior.cpp: the same
 	RegisterSpells(pEngine);   // darkening_spells.cpp: the spells in native code (darkening.dll only)
 	RegisterQuests(pEngine);   // darkening_quests.cpp: the quests and Old Tristram's people, darkening.dll only (the
 	                           // Diablo build's registrations are read by LoadDiablo: its level.populate is the dungeons')

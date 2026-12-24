@@ -316,6 +316,16 @@ don't show her, a rune does. Not checked: Trap Disarm and Telekinesis while unse
 - **Sunder** (Arms, level 18, after Horned Charge): one blow with half more damage and 5 % a rank, 15 % to hit and 5 a rank (Bash's), 4 mana. What it lands on loses
   defence as Battle Cry takes it: half at the first rank and 2 % more a rank (88 % at 20), for 12 seconds and 2.4 a rank, on that one enemy, with Battle Cry's
   sign over it and Diablo's own sound of armour breaking (armrfkd). It is no curse, so a curse laid on the enemy leaves it. Defence is only the chance to be hit in Diablo II, so it doesn't add damage.
+  In since 2026-12-24, after the owner had seen its preview and said to continue.
+- **Arsenal** (Arms, level 18, after Weapon Master; passive): after he changes to his other set of weapons, the first melee blow that lands within five seconds does
+  twice the damage, 5 % more a rank (195 % more at 20), and shows Concentrate's sign on whom it struck. A change readies it once in eight seconds, with the sound
+  of a sword drawn (Iblis-Engine 0606; native/src/darkening_warrior.cpp). The numbers are Claude's.
+- **Butcher's Reckoning** (Arms, level 30; passive): each kill while he rages puts off Rage's end, and the weakness after it, by a second, 0.12 more a rank (3.3 at 20),
+  to at most half a minute from then. It stands under Sunder and asks for it: from Cleaver Frenzy, as rules/classes.json had it, its arrow would run through three other squares.
+  The numbers are Claude's.
+- **Blood Ritual** (Arms, level 18, before Blood Star, which moved a square to the right under it): the spell Diablo has a name, an icon and a mana cost for and no code. He pays a tenth of his most
+  life and gets 60 % of it as mana, 10 more a rank (250 % at 20), in Diablo's cast with its own burst of blood (blodburs), which no spell of Diablo's uses. Not with
+  less life than that, or his mana full. The numbers are Claude's.
   **The preview is with the owner; until he approves it, only `--preview-skills` packs it.**
 - **Horned Charge** (Arms, level 12): Diablo II's Charge, as Diablo's Horned Demons do it (MAI_Rhino, MissToMonst): he runs at an enemy in a clear line, Charge's
   images behind him, strikes it and throws it back. Twice the weapon's damage at the first rank and 25 % more a rank, 50 to hit and 15 a rank, 9
@@ -326,7 +336,9 @@ don't show her, a rune does. Not checked: Trap Disarm and Telekinesis while unse
   knockback mode. Now it throws them one square, as Diablo's does (M_GetKnockback), in their hit animation (Iblis-Engine 0603's
   `KnockDist`). 1.0 is unchanged, and an item's knockback there still moves none.
 
-**Checked** on the Windows build under Wine: Sunder by a trace at rank 20: the Cadaver's defence 127 before, 16 after the blow, 127 again a minute later;
+**Checked** on the Windows build under Wine: Arsenal by a trace: the first blow after a change at 295 %, the next at 100, a second change within eight seconds readying nothing, one after them
+readying it again; Butcher's Reckoning by a trace: six kills in Rage put its end off by 82 frames each; Blood Ritual: 103 mana to 377 for a tenth of 1096 life, the cast in 16 directions, refused with his mana full. Not
+checked: the sounds by ear, Arsenal's with a bow, the half minute's limit reached. Sunder by a trace at rank 20: the Cadaver's defence 127 before, 16 after the blow, 127 again a minute later;
 the blow round it from all sides, the sign beside Battle Cry's own. Not checked: the sound by ear, a curse over it, champions. Weapon Master and Cleaver Frenzy by a trace at rank 20: with a sword 29 % critical, with a Cleaver none and 9 of
 22 blows opening wounds, with a club 8 of 29 stunning, the damage and attack with all three; five chops a cast; in Rage 54 of 1816 life for each that
 landed, none outside it; the flurry round one monster from all sides. Not checked: a flail or a staff in hand, several monsters around him, the ranks between. Overlord's Blow by a trace: without Rage only the one aimed at was struck, with a skeleton on the other

@@ -81,8 +81,8 @@ BASE_LEAVES_PLACES = ("anvil",)
 # --classes diablo2 (docs/CLASS_TREES.md): every spell is a class's (owner, 2026-12-22: "I don't feel like doing spellbook
 # skills lets allocate those spells to classes"), on the page, row and column mod/excel/skilldesc.d2.txt gives it, else
 # mod/excel/skilldesc.txt's. What no class has: Hellfire's Search book (Search is the Monk's), Blood Boil (the Warrior's
-# Rage is the same spell) and the cut Blood Ritual and Invisibility
-TREES_LEAVE = {"Search Spell", "Blood Boil", "Blood Ritual", "Invisibility"}
+# Rage is the same spell) and the cut Invisibility (the Rogue's is its own row)
+TREES_LEAVE = {"Search Spell", "Blood Boil", "Invisibility"}
 # the skill tabs: the Sorcerer's third tree holds the fire and lightning spells; the others have two trees
 TREES_THIRD = {"Sorcerer": "Elements"}
 
@@ -220,7 +220,7 @@ def spell_trans(kind):
     return t
 
 
-PASSIVES = ("Steady Aim", "Point Blank", "Weapon Master")
+PASSIVES = ("Steady Aim", "Point Blank", "Weapon Master", "Arsenal", "Butcher's Reckoning")
 OWN_SKILLS = ("Item Repair", "Trap Disarm", "Staff Recharge", "Search")
 # book spells shown under another name (skills.darkening.txt "shown"): Hellfire's Search book is its own row
 SHOWN = {"Search Spell": "Search"}
@@ -1723,6 +1723,9 @@ def main():
                             "DarkeningManaPoint": "Mana with each Trap Point: ",
                             "DarkeningRageHeal": "While he rages, life back a hit: ", "DarkeningSwordCrit": "Swords, critical strike: ",
                             "DarkeningAxeWounds": "Axes, open wounds: ", "DarkeningBluntStun": "Blunt weapons, stun: ",
+                            "DarkeningArsenalBlow": "First blow: ", "DarkeningArsenalAgain": "Once in 8 seconds",
+                            "DarkeningKillsLengthen": "Each kill lengthens Rage by: ", "DarkeningRitualGives": "Mana for the life paid: ",
+                            "DarkeningRitualCost": "Life Cost: 10 percent",
                             "darkening_trappoints": "to Most Trap Points Held"})
         if a.layer == "base":
             # Diablo's way: a spell is no class's own and sits on no skill page; any of the four learns it from a

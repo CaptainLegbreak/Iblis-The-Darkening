@@ -42,7 +42,7 @@ darkening:Nova	a ring of lightning in all directions		dsr	3	5	3	darkening:Chain 
 darkening:Apocalypse	explosions on every monster in sight		dsr	3	6	2	darkening:Immolation	darkening:Nova
 darkening:Town Portal	opens a portal to town		dmk	1	2	1	darkening:Search	
 darkening:Bone Spirit	takes a third of its target's life	costs 6 life	dmk	1	4	1	darkening:Hidden Paths	
-darkening:Blood Star	a bolt of his own blood	costs 5 life	dwr	1	5	1		
+darkening:Blood Star	a bolt of his own blood	costs 5 life	dwr	1	5	2	darkening:Blood Ritual	
 darkening:Steady Aim	passive - a chance to strike for double damage	after standing still for a moment						
 darkening:Point Blank	passive - arrows hit harder	the closer the target is						
 darkening:Goat Volley	shoots three arrows at once	that set off her runes as they pass						
@@ -57,3 +57,6 @@ darkening:Overlord's Blow	one slow, heavy blow that stuns; in his rage	it strike
 darkening:Cleaver Frenzy	a flurry of quick chops	at whatever stands near him						
 darkening:Weapon Master	every weapon hits harder and more surely	each kind has its own way to hurt	dwr	1	1	3		
 darkening:Sunder	a blow that breaks the enemy's armour	so that all blows land more surely						
+darkening:Arsenal	the first blow after he changes weapons	strikes much harder	dwr	1	4	3	darkening:Weapon Master	
+darkening:Butcher's Reckoning	while he rages each kill	puts off the weakness after it	dwr	1	6	1	darkening:Sunder	
+darkening:Blood Ritual	pays with his blood for mana		dwr	1	4	2		
