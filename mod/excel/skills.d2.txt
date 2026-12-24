@@ -50,3 +50,4 @@ darkening:Point Blank	8	0	0	0
 darkening:Goat Volley	6	16	1	1
 darkening:Pinning Shot	6	24	1	1
 darkening:Quickdraw	8	11	0	1
+darkening:Tripwire Shot	8	10	0	1

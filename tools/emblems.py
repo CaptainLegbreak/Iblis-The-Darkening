@@ -76,6 +76,10 @@ EMBLEMS = {
     # arrows close behind each other
     "Quickdraw": arrow(16, 45, 31, 13, head=7.5, feather=4.0) + arrow(25, 48, 40, 16, head=7.5, feather=4.0) +
                  [line(10, 34, 15, 23, 2.4, 1.0), line(37, 44, 42, 33, 2.4, 1.0)],
+    # an arrow stuck in the ground, a wire on it
+    "Tripwire Shot": arrow(36, 8, 28, 38, head=0.1, feather=7.0) + [line(8, 34, 28, 38, 2.4), line(28, 38, 48, 34, 2.4),
+                                                                   line(8, 27, 8, 42, 3.4), line(48, 27, 48, 42, 3.4),
+                                                                   line(16, 47, 40, 47, 2.4, 1.0)],
     # an arrow bursting on what is right before it
     "Point Blank": arrow(9, 47, 30, 26, head=9.0, feather=7.0) +
                    [line(33 + 5 * math.cos(math.radians(t)), 23 + 5 * math.sin(math.radians(t)),
