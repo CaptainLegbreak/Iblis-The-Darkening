@@ -408,6 +408,11 @@ int InfernoCast(const IblisSkillCast *p)
  * it the rune isn't laid and stays (a native result of 0 uses no scroll up) */
 int LayRune(const IblisSkillCast *pCast, const char *szRune, int nMagic = 0)
 {
+	/* with the classes as Diablo II classes the rune items cast "Scroll of" copies, and the Rogue's own rune skills ask no Magic */
+	const char *szName = strchr(pCast->szSkill, ':');
+	if (nMagic && szName && strncmp(szName + 1, "scroll of ", 10)
+	    && gpSpells->SkillIdByName((std::string("darkening:Scroll of ") + (szName + 1)).c_str()) >= 0)
+		nMagic = 0;
 	if (pCast->nCasterType == 0 && pCast->nEnergy < nMagic) {
 		Note(pCast, "rune refused, Magic", pCast->nEnergy, 0);
 		return 0;
@@ -488,6 +493,22 @@ int GuardianCast(const IblisSkillCast *p)
 	return nDone;
 }
 
+/* The Rogue's trap points, with the classes as Diablo II classes (the design's; docs/CLASS_TREES.md): one for each trap she disarms
+ * and each of her runes that an enemy sets off, three at most, all fading 15 seconds after the last (the Assassin's charges,
+ * 375 frames; Iblis-Engine 0294). Nothing in version 1.0, which has no such state, or for one without Trap Disarm */
+int TrapPoint()
+{
+	return gpSpells->SkillCharges("darkening_trappoints", "darkening:Trap Disarm", 1, 3, 375);
+}
+void TrapSetOff(const IblisMissile *pMissile, int nType, unsigned int nId)
+{
+	if (!pMissile->bServer || nType != IBLIS_UNIT_MONSTER)
+		return;
+	const int nFlags = gpSpells->SkillUnitMonster(nType, nId, 0);
+	if (nFlags >= 0 && !(nFlags & IBLIS_MONSTER_PLAYERS))
+		TrapPoint();
+}
+
 /* MI_Rune: the first player or monster on the rune's square (a Diablo square is two sub-tiles: within one) sets off its
  * missile there, on each side (each side's own units), and the rune is gone. The fire rune's fireball and the light
  * rune's bolt go at whoever set it off; the nova rune's ring and the immolation rune's fireballs go all around */
@@ -496,8 +517,9 @@ void RuneWait(const IblisMissile *pMissile, const char *szSetsOff, int nRing)
 	int nType, nX, nY;
 	unsigned int nId;
 	/* or an arrow of the Goat Volley of whoever laid it, sent on the way it flies (the design's, no spell of Diablo's) */
-	if (!gpSpells->MissileFindUnit(1, &nType, &nId, &nX, &nY)
-	    && !gpSpells->MissileFindMissile("d1s_goatvolley_multipleshotarrow", 1, &nX, &nY))
+	if (gpSpells->MissileFindUnit(1, &nType, &nId, &nX, &nY))
+		TrapSetOff(pMissile, nType, nId);
+	else if (!gpSpells->MissileFindMissile("d1s_goatvolley_multipleshotarrow", 1, &nX, &nY))
 		return;
 	const int x = pMissile->nX, y = pMissile->nY;
 	if (nRing) {
@@ -573,6 +595,7 @@ void RuneOfStone(const IblisMissile *pMissile)
 		if (nTicks > 15)
 			nTicks = 15;
 		gpSpells->SkillState(nType, nId, "stunned", (nTicks << 4) * 25 / 20, 0, 0);
+		TrapSetOff(pMissile, nType, nId);
 	}
 	gpSpells->MissileEnd();
 }
@@ -702,6 +725,8 @@ int TrapDisarm(const IblisSkillCast *pCast)
 			snprintf(szLine, sizeof(szLine), "Trap Disarm: Diablo's object at %d,%d, dungeon level %d, Dexterity %d: %s (rolled %d against %d)",
 			    nX, nY, nDlvl, pCast->nDexterity, nResult == 0 ? "not trapped" : nResult == 1 ? "disarmed" : "failed", nRoll, nChance);
 			gpSpells->Log(szLine);
+			if (nResult == 1)
+				TrapPoint();
 			return nResult == 1 ? 1 : 0;
 		}
 	}
@@ -721,6 +746,8 @@ int TrapDisarm(const IblisSkillCast *pCast)
 	    pCast->nTargetId, nTrap, nLevel, pCast->nDexterity, nRoll, nChance, bDisarmed ? "disarmed" : "failed",
 	    gpSpells->SkillObjectTrap(pCast->nTargetId));
 	gpSpells->Log(szLine);
+	if (bDisarmed)
+		TrapPoint();
 	return bDisarmed ? 1 : 0;
 }
 
