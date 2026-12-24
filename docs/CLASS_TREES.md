@@ -324,7 +324,7 @@ don't show her, a rune does. Not checked: Trap Disarm and Telekinesis while unse
   to at most half a minute from then. It stands under Sunder and asks for it: from Cleaver Frenzy, as rules/classes.json had it, its arrow would run through three other squares.
   The numbers are Claude's.
 - **Blood Ritual** (Arms, level 18, before Blood Star, which moved a square to the right under it): the spell Diablo has a name, an icon and a mana cost for and no code. He pays a tenth of his most
-  life and gets 60 % of it as mana, 10 more a rank (250 % at 20), in Diablo's cast with its own burst of blood (blodburs), which no spell of Diablo's uses. Not with
+  life and gets 60 % of it as mana, 10 more a rank (250 % at 20), in Diablo's cast with its own burst of blood (blodburs), which no spell of Diablo's uses. The blood is drawn behind him and lies on the floor round his feet for a second and a half (the owner, 2026-12-24: over his body it looked bad). Not with
   less life than that, or his mana full. The numbers are Claude's.
   **The preview is with the owner; until he approves it, only `--preview-skills` packs it.**
 - **Horned Charge** (Arms, level 12): Diablo II's Charge, as Diablo's Horned Demons do it (MAI_Rhino, MissToMonst): he runs at an enemy in a clear line, Charge's

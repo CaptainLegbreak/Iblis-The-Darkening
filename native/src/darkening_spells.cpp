@@ -689,7 +689,7 @@ int BloodRitualCast(const IblisSkillCast *p)
 	const int nMana = nPaid * (50 + 10 * p->nSkillLevel) / 100;
 	gpSpells->SkillLifeCost(nPaid);
 	gpSpells->SkillHeal(p->nCasterType, p->nCasterId, 0, nMana > 0 ? nMana : 1);
-	return gpSpells->SkillMissile("d1s_ritual_burst", p->nX + 1, p->nY + 1, p->nX + 1, p->nY + 1);   /* before him, not behind */
+	return gpSpells->SkillMissile("d1s_ritual_burst", p->nX - 1, p->nY - 1, p->nX - 1, p->nY - 1);   /* drawn before him, so never over his body */
 }
 
 /* MI_Rune: the first player or monster on the rune's square (a Diablo square is two sub-tiles: within one) sets off its
