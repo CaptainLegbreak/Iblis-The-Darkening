@@ -312,6 +312,10 @@ don't show her, a rune does. Not checked: Trap Disarm and Telekinesis while unse
 - **Cleaver Frenzy** (Arms, level 6, after Rage): Diablo II's Zeal with the Butcher's grunt (fatca1): two chops at the first rank, one more a rank up to five; 6 % harder
   a rank from the fifth, 10 % to hit a rank, 2 mana. After the first, each chop starts two fifths into his swing (`Param2` 60; Zeal's 100 made
   five full swings of it). While he rages, each chop that lands gives him 1 % of his life, 2 % from the tenth rank and 3 % at the twentieth (`hitheals`). Those percents are Claude's.
+  In since 2026-12-24, after the owner had seen its preview and said to continue.
+- **Sunder** (Arms, level 18, after Horned Charge): one blow with half more damage and 5 % a rank, 15 % to hit and 5 a rank (Bash's), 4 mana. What it lands on loses
+  defence as Battle Cry takes it: half at the first rank and 2 % more a rank (88 % at 20), for 12 seconds and 2.4 a rank, on that one enemy, with Battle Cry's
+  sign over it and Diablo's own sound of armour breaking (armrfkd). It is no curse, so a curse laid on the enemy leaves it. Defence is only the chance to be hit in Diablo II, so it doesn't add damage.
   **The preview is with the owner; until he approves it, only `--preview-skills` packs it.**
 - **Horned Charge** (Arms, level 12): Diablo II's Charge, as Diablo's Horned Demons do it (MAI_Rhino, MissToMonst): he runs at an enemy in a clear line, Charge's
   images behind him, strikes it and throws it back. Twice the weapon's damage at the first rank and 25 % more a rank, 50 to hit and 15 a rank, 9
@@ -322,7 +326,8 @@ don't show her, a rune does. Not checked: Trap Disarm and Telekinesis while unse
   knockback mode. Now it throws them one square, as Diablo's does (M_GetKnockback), in their hit animation (Iblis-Engine 0603's
   `KnockDist`). 1.0 is unchanged, and an item's knockback there still moves none.
 
-**Checked** on the Windows build under Wine: Weapon Master and Cleaver Frenzy by a trace at rank 20: with a sword 29 % critical, with a Cleaver none and 9 of
+**Checked** on the Windows build under Wine: Sunder by a trace at rank 20: the Cadaver's defence 127 before, 16 after the blow, 127 again a minute later;
+the blow round it from all sides, the sign beside Battle Cry's own. Not checked: the sound by ear, a curse over it, champions. Weapon Master and Cleaver Frenzy by a trace at rank 20: with a sword 29 % critical, with a Cleaver none and 9 of
 22 blows opening wounds, with a club 8 of 29 stunning, the damage and attack with all three; five chops a cast; in Rage 54 of 1816 life for each that
 landed, none outside it; the flurry round one monster from all sides. Not checked: a flail or a staff in hand, several monsters around him, the ranks between. Overlord's Blow by a trace: without Rage only the one aimed at was struck, with a skeleton on the other
 side of him; in Rage one blow brought down several in front of him; the stun showing on the Cadaver; the swing in 16 directions. The charge at one stunned monster from 16 directions, the swing after it, the monster a square back each

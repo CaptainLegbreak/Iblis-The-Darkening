@@ -58,3 +58,4 @@ darkening:Horned Charge	8	9	0	1
 darkening:Overlord's Blow	8	4	0	1
 darkening:Cleaver Frenzy	8	2	0	1
 darkening:Weapon Master	8	0	0	0
+darkening:Sunder	8	4	0	1

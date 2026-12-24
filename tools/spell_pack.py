@@ -294,6 +294,14 @@ DESIGNED = {
                         "desccalca3": FRENZY_DAMAGE, "descline4": "2", "desctexta4": "DarkeningRageHeal", "desctextb4": "StrSkill23",
                         "desccalca4": "1 + lvl / 10", "descline5": "2", "desctexta5": "StrSkill30", "desctextb5": "StrSkill23",
                         "desccalca5": "toht"}),
+    # a blow on the armour (Bash's half more damage and 5 % a rank, with Stun's way of striking): what it lands on loses defence as Battle
+    # Cry takes it, half and 2 % a rank for 12 seconds and 2.4 a rank, with Diablo's own sound of armour breaking. No curse: one laid on it leaves it
+    "Sunder": ("Stun", {"calc1": "ln12", "auratargetstate": "darkening_sundered", "auralencalc": "ln56", "aurastat1": "skill_armor_percent",
+                        "aurastatcalc1": "ln34", "Param1": "50", "Param2": "5", "Param3": "-50", "Param4": "-2", "Param5": "300", "Param6": "60",
+                        "Param7": "", "Param8": "", "ToHitCalc": "15 + lvl * 5", "HitClass": "", "ItemEffect": "", "stsoundclass": "", "HitShift": "8", "SrcDam": "128"},
+               {"descatt": "1", "descline1": "1", "descline2": "2", "desctexta2": "StrSkill4", "desctextb2": "StrSkill23", "desccalca2": "ln12",
+                "descline3": "3", "desctexta3": "StrSkill21", "desctextb3": "StrSkill23", "desccalca3": "ln34",
+                "descline4": "12", "desctexta4": "StrSkill20", "desccalca4": "ln56"}),
     # the Barbarian's masteries in one: their attack and damage with every melee weapon, the critical blow with swords; axes open
     # wounds and blunt weapons stun for a second instead (Iblis-Engine 0605: a weapon for each stat, event functions 60 and 61)
     "Weapon Master": ("Sword Mastery", {"passivestate": "darkening_weaponmaster", "passiveitype": "mele", "PassiveItype3": "swor",
@@ -313,8 +321,8 @@ DESIGNED = {
 }
 DESIGNED_NATIVE = {"Oil Coating", "Unseen"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"Cleaver Frenzy"}
-WAITING_STATES = set()
+WAITING = {"Sunder"}
+WAITING_STATES = {"darkening_sundered"}
 KEEPS_UNSEEN = {"Infravision", "Trap Disarm", "Telekinesis", "Oil Coating", "Unseen"}   # hurting no one, they don't show her
 PREVIEW = False   # --preview-skills
 # their missiles' names, short: Diablo II keeps 31 letters of one
@@ -328,6 +336,7 @@ DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190
                    ("darkening_pinned", "192"),
                    ("darkening_burningoil", "193", {"ArrowMissile": "d1s_oil_arrow"}),
                    ("darkening_weaponmaster", "195"),
+                   ("darkening_sundered", "196", {"overlay1": "battlecry", "stat": "skill_armor_percent", "onsound": "darkening:armrfkd"}),
                    ("darkening_unseen", "194", {"Unseen": "1"})]   # held by Pinning Shot (native, with Iblis-Engine 0296's state_rooted)
 _PASSIVE = {"Signed": "1", "Send Bits": "9", "Divide": "1024", "1.09-Save Bits": "8", "1.09-Save Add": "0", "Save Bits": "8",
             "Save Add": "0", "*eol": "0"}   # as passive_critical_strike's row

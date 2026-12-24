@@ -89,6 +89,9 @@ EMBLEMS = {
     # a heavy club come down, the ground bursting under it
     "Overlord's Blow": [line(46, 8, 32, 24, 3.6, 4.6), line(34, 22, 20, 36, 8.0, 15.0), line(6, 47, 50, 47, 2.6), line(15, 44, 6, 36, 2.6, 1.0),
                         line(32, 44, 40, 36, 2.6, 1.0), line(36, 45, 48, 41, 2.6, 1.0), line(24, 51, 32, 51, 2.0)],
+    # a shield split from top to foot
+    "Sunder": [poly((9, 11), (26, 7), (22, 18), (28, 25), (21, 33), (24, 48), (13, 38), (9, 26)),
+               poly((32, 7), (48, 11), (48, 26), (44, 38), (31, 48), (28, 34), (35, 26), (29, 17))],
     # a cleaver, the air cut three times behind it
     "Cleaver Frenzy": [poly((14, 24), (36, 7), (47, 21), (31, 34), (26, 29), (22, 32)), line(24, 31, 11, 45, 5.4),
                        line(20, 49, 42, 38, 1.4, 2.8), line(28, 51, 47, 41, 1.4, 2.8), line(36, 53, 50, 46, 1.4, 2.4)],
