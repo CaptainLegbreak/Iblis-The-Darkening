@@ -381,7 +381,7 @@ EXTRA_MISSILES["Oil Coating"] = [
     ("arrow", "multipleshotarrow", dict(_STILL, Range="10", LoopAnim="1"), "farrow"),
     ("burst", "multipleshotarrow", dict(_STILL, Range="12", Light="8", Red="255", Green="140", Blue="60", TravelSound="darkening:firimp2"), "magblos")]
 # the blood he gives: Diablo's own burst of it (MFILE_BLODBURS, which no spell of Diablo's uses)
-EXTRA_MISSILES["Blood Ritual"] = [("burst", "multipleshotarrow", dict(_STILL, Range="15", AnimSpeed="8", yoffset="-20"), "blodburs")]
+EXTRA_MISSILES["Blood Ritual"] = [("burst", "multipleshotarrow", dict(_STILL, Range="40", yoffset="16"), "blodburs")]
 ROW_EDITS.update({("Deadeye", m): {"SrcDamage": "128"} for m in ("multipleshotarrow", "multipleshotbolt")})
 SPELL_ART.update({("Deadeye", m): "bigarrow" for m in ("multipleshotarrow", "multipleshotbolt")})
 ROW_EDITS.update({("Pinning Shot", m): {"SrcDamage": "128"} for m in ("multipleshotarrow", "multipleshotbolt")})
