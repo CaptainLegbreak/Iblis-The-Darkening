@@ -56,3 +56,4 @@ darkening:Horned Charge	runs at an enemy in a clear line	and throws it back with
 darkening:Overlord's Blow	one slow, heavy blow that stuns; in his rage	it strikes all in front of him						
 darkening:Cleaver Frenzy	a flurry of quick chops	at whatever stands near him						
 darkening:Weapon Master	every weapon hits harder and more surely	each kind has its own way to hurt	dwr	1	1	3		
+darkening:Sunder	a blow that breaks the enemy's armour	so that all blows land more surely						
