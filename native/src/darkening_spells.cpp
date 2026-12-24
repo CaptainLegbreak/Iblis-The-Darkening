@@ -532,14 +532,14 @@ void PinningShotHit(const IblisMissileHit *pHit)
  * (its skills.txt calc1). Each comes down where it was aimed, or stops in what it hits, and one shot with points leaves a snare there.
  * Memory 0 on the server: 1 a plain arrow, 2 one that leaves a snare; 1: its points are spent; 2: its snare is laid. The points go four frames on, when each side
  * has made its arrows by their number, or when the first arrow lands */
-void TripwireSpend(int *m)
+void SpendPoints(int *m)
 {
 	if (m[1])
 		return;
 	m[1] = 1;
 	gpSpells->SkillCharges("darkening_trappoints", 0, -3, 3, 375);
 }
-bool TripwireSnares(int *m)
+bool HoldsPoints(int *m)
 {
 	if (!m[0])
 		m[0] = gpSpells->SkillCharges("darkening_trappoints", 0, 0, 3, 375) > 0 ? 2 : 1;
@@ -547,15 +547,15 @@ bool TripwireSnares(int *m)
 }
 void TripwireLay(int *m, int nX, int nY)
 {
-	TripwireSpend(m);
+	SpendPoints(m);
 	m[2] = 1;
 	gpSpells->SkillMissile("d1s_trip_snare", nX, nY, nX, nY);
 }
 void TripwireArrow(const IblisMissile *p)
 {
-	const bool bSnares = p->bServer && TripwireSnares(p->pMemory);
+	const bool bSnares = p->bServer && HoldsPoints(p->pMemory);
 	if (bSnares && p->nAge >= 4)
-		TripwireSpend(p->pMemory);
+		SpendPoints(p->pMemory);
 	const int dx = p->nAimX - p->nStartX, dy = p->nAimY - p->nStartY;
 	if ((p->nX - p->nStartX) * dx + (p->nY - p->nStartY) * dy < dx * dx + dy * dy)
 		return;
@@ -566,14 +566,14 @@ void TripwireArrow(const IblisMissile *p)
 /* stopped by a wall, or spent before it got there: the snare is where it stopped (what it hit has its own, below) */
 void TripwireStop(const IblisMissile *p)
 {
-	if (TripwireSnares(p->pMemory) && !p->pMemory[2])
+	if (HoldsPoints(p->pMemory) && !p->pMemory[2])
 		TripwireLay(p->pMemory, p->nX, p->nY);
 }
 void TripwireHit(const IblisMissileHit *pHit)
 {
 	int aNone[8] = { 0 };
 	int *m = pHit->nSize >= (int)sizeof(IblisMissileHit) && pHit->pMemory ? pHit->pMemory : aNone;
-	if (!TripwireSnares(m))
+	if (!HoldsPoints(m))
 		return;
 	TripwireLay(m, pHit->nTargetX, pHit->nTargetY);
 }
@@ -605,6 +605,26 @@ void TripwireSnare(const IblisMissile *p)
 		gpSpells->MissileEnd();
 		return;
 	}
+}
+
+/* The Rogue's Deadeye (the design's; Iblis-Engine 0299): one arrow; made while she holds trap points it is sure (its skills.txt SureStat)
+ * and carries each point's strength (calc5). The points go as Tripwire Shot's do, four frames on or as it first lands */
+void DeadeyeArrow(const IblisMissile *p)
+{
+	if (p->bServer && HoldsPoints(p->pMemory) && p->nAge >= 4)
+		SpendPoints(p->pMemory);
+}
+void DeadeyeStop(const IblisMissile *p)
+{
+	if (HoldsPoints(p->pMemory))
+		SpendPoints(p->pMemory);
+}
+void DeadeyeHit(const IblisMissileHit *pHit)
+{
+	int aNone[8] = { 0 };
+	int *m = pHit->nSize >= (int)sizeof(IblisMissileHit) && pHit->pMemory ? pHit->pMemory : aNone;
+	if (HoldsPoints(m))
+		SpendPoints(m);
 }
 
 /* MI_Rune: the first player or monster on the rune's square (a Diablo square is two sub-tiles: within one) sets off its
@@ -1735,6 +1755,11 @@ void RegisterSpells(const IblisEngine *pEngine)
 	pEngine->Register("missile.stop", "d1s_trip_multipleshotbolt", (void *)&TripwireStop);
 	pEngine->Register("missile.hit", "d1s_trip_multipleshotarrow", (void *)&TripwireHit);
 	pEngine->Register("missile.hit", "d1s_trip_multipleshotbolt", (void *)&TripwireHit);
+	for (const char *szRow : { "d1s_dead_multipleshotarrow", "d1s_dead_multipleshotbolt" }) {
+		pEngine->Register("missile.move", szRow, (void *)&DeadeyeArrow);
+		pEngine->Register("missile.stop", szRow, (void *)&DeadeyeStop);
+		pEngine->Register("missile.hit", szRow, (void *)&DeadeyeHit);
+	}
 	pEngine->Register("missile.move", "d1s_trip_snare", (void *)&TripwireSnare);
 	RegisterSpell(pEngine, "darkening:Rune of Fire", (void *)&RuneOfFireCast);
 	RegisterSpell(pEngine, "darkening:Rune of Light", (void *)&RuneOfLightCast);
