@@ -271,10 +271,15 @@ DESIGNED = {
     "Unseen": ("Frozen Armor", {"stsound": "darkening:invisibl", "dosound": "", "castoverlay": ""},
                {"str name": "Invisibility", "str short": "Invisibility", "descline1": "1", "descline2": "3",
                 "desctexta2": "DarkeningSeenFrom", "desctextb2": "DarkeningSquares", "desccalca2": "max(2, 5 - (lvl - 1) / 6)"}),
+    # Diablo II's Charge, as Diablo's Horned Demons do (MAI_Rhino, MissToMonst): he runs at his target in a line, strikes it and throws it
+    # back, which Charge does with its first enemy too. Its damage and its hit are Charge's, without Vigor's and Might's share
+    "Horned Charge": ("Charge", {"calc1": "ln34", "Param8": "", "stsound": "darkening:rhinos1", "HitShift": "8", "SrcDam": "128"},
+                      {"descatt": "1", "descline1": "1", "descline2": "2", "desctexta2": "StrSkill4", "desctextb2": "StrSkill23",
+                       "desccalca2": "ln34"}),
 }
 DESIGNED_NATIVE = {"Oil Coating", "Unseen"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = set()
+WAITING = {"Horned Charge"}
 WAITING_STATES = set()
 KEEPS_UNSEEN = {"Infravision", "Trap Disarm", "Telekinesis", "Oil Coating", "Unseen"}   # hurting no one, they don't show her
 PREVIEW = False   # --preview-skills

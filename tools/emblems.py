@@ -86,6 +86,10 @@ EMBLEMS = {
     # an arrow through an eye
     "Deadeye": [line(8, 30, 28, 17, 3.0), line(28, 17, 48, 30, 3.0), line(8, 30, 28, 43, 3.0), line(28, 43, 48, 30, 3.0), disc(28, 30, 6.0)] +
                arrow(12, 49, 45, 9, head=8.0, feather=5.0),
+    # a horned skull at a run
+    "Horned Charge": [disc(33, 30, 8.5), poly((27, 34), (39, 34), (36, 46), (30, 46)), line(26, 25, 17, 21, 5.5, 4.0), line(17, 21, 15, 10, 4.0, 1.0),
+                      line(40, 25, 47, 21, 5.5, 4.0), line(47, 21, 48, 10, 4.0, 1.0), line(7, 30, 20, 30, 2.6, 1.0),
+                      line(5, 37, 22, 37, 2.6, 1.0), line(9, 44, 24, 44, 2.6, 1.0)],
     # an arrow bursting on what is right before it
     "Point Blank": arrow(9, 47, 30, 26, head=9.0, feather=7.0) +
                    [line(33 + 5 * math.cos(math.radians(t)), 23 + 5 * math.sin(math.radians(t)),

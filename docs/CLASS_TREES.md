@@ -297,6 +297,21 @@ seconds and came when she shot; one saw her as she walked up; the cast in 16 dir
 Cutpurse's Mantle and gone by eleven; five snares from five points; Quickdraw's text at 2 mana with five; the Mantle worn again from a save. Infravision and Burning Oil
 don't show her, a rune does. Not checked: Trap Disarm and Telekinesis while unseen, a wall between, Quickdraw's next target after a kill, a crossbow, a champion on a snare, balance, several players, real Windows, the other runes, points from a disarmed trap, a unique held.
 
+## The Warrior's skills, one at a time (from 2026-12-24)
+
+- **Horned Charge** (Arms, level 12): Diablo II's Charge, as Diablo's Horned Demons do it (MAI_Rhino, MissToMonst): he runs at an enemy in a clear line, Charge's
+  images behind him, strikes it and throws it back. Twice the weapon's damage at the first rank and 25 % more a rank, 50 to hit and 15 a rank, 9
+  mana: Charge's numbers, without Vigor's and Might's share. The Horned Demon's own cry at the start. His swing is taken about its own frame of
+  the blow (Iblis-Engine 0603). It asks no other skill until Overlord's Blow is built. Horns of the Charger comes with it once it is in.
+  **The preview is with the owner; until he approves it, only `--preview-skills` packs it.**
+- **Knockback moves Diablo's monsters** (2026-12-24): a blow that knocks back, by a skill or an item's power, only made them flinch, as their rows had no
+  knockback mode. Now it throws them one square, as Diablo's does (M_GetKnockback), in their hit animation (Iblis-Engine 0603's
+  `KnockDist`). 1.0 is unchanged, and an item's knockback there still moves none.
+
+**Checked** on the Windows build under Wine: the charge at one stunned monster from 16 directions, the swing after it, the monster a square back each
+time, and in the Cathedral. Not checked: axes, maces, staves and the flail, a target that moves away, monsters larger than a man, knockback from an item, several
+players, real Windows.
+
 ## Agreed, not built (owner, 2026-12-22)
 
 Discussed after the trees; the owner said yes to these and wants to talk more before the work starts. They are for this build

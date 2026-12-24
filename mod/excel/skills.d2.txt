@@ -54,3 +54,4 @@ darkening:Tripwire Shot	8	10	0	1
 darkening:Deadeye	8	12	0	1
 darkening:Oil Coating	8	15	1	1
 darkening:Unseen	8	30	-1	1
+darkening:Horned Charge	8	9	0	1
