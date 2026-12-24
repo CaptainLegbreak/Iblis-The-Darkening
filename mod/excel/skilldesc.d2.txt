@@ -4,7 +4,7 @@ darkening:Berserk	turns a monster on whatever is near it	until it dies
 darkening:Item Repair	repairs an item, at some cost	to its maximum durability						
 darkening:Reflect	turns part of monsters' blows	back on them, a number of times						
 darkening:Guardian	raises a fire-breathing guardian	that holds its ground						
-darkening:Trap Disarm	disarms trapped chests and doors							
+darkening:Trap Disarm	disarms a trapped chest or door for a trap point	her runes earn one too when an enemy sets them off						
 darkening:Rune of Fire	lays a rune that bursts into fire	under whatever steps on it						
 darkening:Lightning Wall	creates a wall of lightning							
 darkening:Rune of Light	lays a rune that bursts into lightning	under whatever steps on it						
@@ -46,3 +46,4 @@ darkening:Blood Star	a bolt of his own blood	costs 5 life	dwr	1	5	1
 darkening:Steady Aim	passive - a chance to strike for double damage	after standing still for a moment						
 darkening:Point Blank	passive - arrows hit harder	the closer the target is						
 darkening:Goat Volley	shoots three arrows at once	that set off her runes as they pass						
+darkening:Pinning Shot	an arrow that spends a trap point	to pin what it hits for two seconds						

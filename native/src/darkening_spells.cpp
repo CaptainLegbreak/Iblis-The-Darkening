@@ -509,6 +509,25 @@ void TrapSetOff(const IblisMissile *pMissile, int nType, unsigned int nId)
 		TrapPoint();
 }
 
+/* The Rogue's Pinning Shot (the design's, no spell of Diablo's; Iblis-Engine 0296): the arrow lands, a trap point is spent and what it
+ * hit is held where it stands for 2 seconds, a champion or unique for 1, the arrow in its foot; it still turns and strikes. With
+ * no point it is an arrow */
+void PinningShotHit(const IblisMissileHit *pHit)
+{
+	if (pHit->bKilled || pHit->nTargetType != IBLIS_UNIT_MONSTER)
+		return;
+	if (gpSpells->SkillCharges("darkening_trappoints", 0, 0, 3, 375) <= 0)
+		return;
+	const int nFlags = gpSpells->SkillUnitMonster(pHit->nTargetType, pHit->nTargetId, 0);
+	const bool bShort = nFlags >= 0 && (nFlags & (IBLIS_MONSTER_UNIQUE | IBLIS_MONSTER_CHAMPION));
+	if (!gpSpells->SkillState(pHit->nTargetType, pHit->nTargetId, "darkening_pinned", bShort ? 25 : 50, "state_rooted", 1))
+		return;   /* nothing holds it (a state doesn't take): the point is kept */
+	gpSpells->SkillCharges("darkening_trappoints", 0, -1, 3, 375);
+	gpSpells->SkillMissile(bShort ? "d1s_pin_footshort" : "d1s_pin_foot", pHit->nTargetX + 2, pHit->nTargetY + 2,
+	    pHit->nTargetX + 2, pHit->nTargetY + 2);
+	gpSpells->Log("Pinning Shot: held");
+}
+
 /* MI_Rune: the first player or monster on the rune's square (a Diablo square is two sub-tiles: within one) sets off its
  * missile there, on each side (each side's own units), and the rune is gone. The fire rune's fireball and the light
  * rune's bolt go at whoever set it off; the nova rune's ring and the immolation rune's fireballs go all around */
@@ -519,7 +538,7 @@ void RuneWait(const IblisMissile *pMissile, const char *szSetsOff, int nRing)
 	/* or an arrow of the Goat Volley of whoever laid it, sent on the way it flies (the design's, no spell of Diablo's) */
 	if (gpSpells->MissileFindUnit(1, &nType, &nId, &nX, &nY))
 		TrapSetOff(pMissile, nType, nId);
-	else if (!gpSpells->MissileFindMissile("d1s_goatvolley_multipleshotarrow", 1, &nX, &nY))
+	else if (!gpSpells->MissileFindMissile("d1s_goat_multipleshotarrow", 1, &nX, &nY))
 		return;
 	const int x = pMissile->nX, y = pMissile->nY;
 	if (nRing) {
@@ -1628,6 +1647,7 @@ void RegisterSpells(const IblisEngine *pEngine)
 	RegisterSpell(pEngine, "darkening:Flame Wave", (void *)&FlameWaveCast);
 	pEngine->Register("missile.move", "d1s_flamewave_flame", (void *)&FlameWaveFlame);
 	RegisterSpell(pEngine, "darkening:Inferno", (void *)&InfernoCast);
+	pEngine->Register("missile.hit", "d1s_pin_multipleshotarrow", (void *)&PinningShotHit);
 	RegisterSpell(pEngine, "darkening:Rune of Fire", (void *)&RuneOfFireCast);
 	RegisterSpell(pEngine, "darkening:Rune of Light", (void *)&RuneOfLightCast);
 	RegisterSpell(pEngine, "darkening:Rune of Nova", (void *)&RuneOfNovaCast);

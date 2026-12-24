@@ -203,6 +203,9 @@ MODEL_EXTRA = {"Mana Shield": ("Energy Shield", {"calc1": "100", "calc2": "16", 
                "Rune of Stone": ("Fire Ball", {})}
 # the design's own skills of the classes as Diablo II classes (docs/CLASS_TREES.md; only with TREES), one by one as they are
 # built: the Diablo II skill each is made from, its columns changed, its description's columns
+# what a trap point adds to the shot that spends it, in percent: Trap Disarm's ranks make it stronger
+POINT_STRENGTH = "15 + skill('darkening:Trap Disarm'.lvl) * 5"
+PIN_DAMAGE = "ln56 + min(1, stat('darkening_trappoints'.accr)) * (%s)" % POINT_STRENGTH
 DESIGNED = {
     # Critical Strike's numbers, only while she has stood still for a second (Iblis-Engine 0293's passive_still_critical)
     "Steady Aim": ("Critical Strike", {"passivestate": "darkening_steadyaim", "passivestat1": "passive_still_critical"},
@@ -218,21 +221,39 @@ DESIGNED = {
                     {"descdam": "5", "ddam calc1": "ln56", "descatt": "1", "descline2": "2", "desctexta2": "StrSkill4",
                      "desctextb2": "StrSkill23", "desccalca2": "ln56", "dsc2line1": "73", "dsc2texta1": "WeapDamsk",
                      "dsc2calca1": "3", "dsc2calcb1": "4"}),
+    # one arrow (Multiple Shot's making of it, for its calc5: 10 % a rank, and with a trap point held 20 % and 5 % a rank of
+    # Trap Disarm more); where it lands it spends a point and holds what it hit for 2 seconds (the missile.hit behaviour,
+    # native/src/darkening_spells.cpp, Iblis-Engine 0296)
+    "Pinning Shot": ("Multiple Shot", {"calc1": "1", "calc3": "1", "calc5": PIN_DAMAGE, "Param1": "", "Param2": "",
+                                       "Param5": "10", "Param6": "10", "SrcDam": "128"},
+                     {"descatt": "1", "descline1": "1", "descline2": "2", "desctexta2": "StrSkill4", "desctextb2": "StrSkill23",
+                      "desccalca2": "ln56", "descline3": "2", "desctexta3": "DarkeningPinPoint", "desctextb3": "StrSkill23",
+                      "desccalca3": POINT_STRENGTH}),
 }
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = set()
-WAITING_STATES = {"darkening_trappoints"}   # without its state no trap point is gained
+WAITING = {"Pinning Shot"}
+WAITING_STATES = {"darkening_pinned"}
 PREVIEW = False   # --preview-skills
+# their missiles' names, short: Diablo II keeps 31 letters of one
+TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin"}
 LATE += ["darkening:" + n for n in DESIGNED]
 POINTS_GLOW = "progressive_fire_1"   # Diablo II's overlay.txt: Fists of Fire's, and the two after it for two and three points
 DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190"),
                    # the Rogue's trap points, counted and drawn as the Assassin's charges are (Iblis-Engine 0294)
                    ("darkening_trappoints", "191", {"pgsv": "1", "pgsvoverlay": POINTS_GLOW, "stat": "darkening_trappoints",
-                                                    "setfunc": "1", "remfunc": "1"})]
+                                                    "setfunc": "1", "remfunc": "1"}),
+                   ("darkening_pinned", "192")]   # held by Pinning Shot (native, with Iblis-Engine 0296's state_rooted)
 _PASSIVE = {"Signed": "1", "Send Bits": "9", "Divide": "1024", "1.09-Save Bits": "8", "1.09-Save Add": "0", "Save Bits": "8",
             "Save Add": "0", "*eol": "0"}   # as passive_critical_strike's row
 DESIGNED_STATS = [dict(_PASSIVE, Stat="passive_still_critical", ID="382"), dict(_PASSIVE, Stat="passive_close_damage", ID="383"),
-                  {"Stat": "darkening_trappoints", "ID": "384", "Signed": "1", "Send Bits": "4", "Divide": "1024", "*eol": "0"}]
+                  {"Stat": "darkening_trappoints", "ID": "384", "Signed": "1", "Send Bits": "4", "Divide": "1024", "*eol": "0"},
+                  {"Stat": "state_rooted", "ID": "385", "Signed": "1", "Send Bits": "2", "Divide": "1024", "*eol": "0"}]
+EXTRA_MISSILES["Pinning Shot"] = [
+    (name, "multipleshotarrow", {"Range": frames, "Skill": "", "Vel": "0", "MaxVel": "0", "LevRange": "", "CollideType": "0", "CollideKill": "", "LastCollide": "",
+         "ClientCol": "", "ClientSend": "1", "NextHit": "", "NextDelay": "", "TravelSound": "", "HitSound": "", "ReturnFire": "",
+         "GetHit": "", "CanSlow": "", "Pierce": "", "ToHit": "", "SrcDamage": "", "InitSteps": ""}, "pinarrow") for name, frames in (("foot", "50"), ("footshort", "25"))]
+ROW_EDITS.update({("Pinning Shot", m): {"SrcDamage": "128"} for m in ("multipleshotarrow", "multipleshotbolt")})
+SPELL_ART.update({("Pinning Shot", "multipleshotarrow"): "arrows", ("Pinning Shot", "multipleshotbolt"): "arrows"})
 SPELL_ART.update({("Goat Volley", "multipleshotarrow"): "arrows", ("Goat Volley", "multipleshotbolt"): "arrows"})
 NATIVE_CLEAR = ["srvstfunc", "srvdofunc", "srvprgfunc1", "srvprgfunc2", "srvprgfunc3", "prgcalc1", "prgcalc2",
                 "prgcalc3", "prgdam", "srvoverlay", "aurafilter", "aurastate", "auratargetstate", "auralencalc",
@@ -305,11 +326,25 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
     sounds = {r["Missile"][len("darkening:"):].lower(): r for r in dk_mis if r["Missile"].startswith("darkening:")}
 
     made_art = {}
+    if TREES:
+        missile_pack.ART["pinarrow"] = ("pinarrow", 1, 1, 0)
 
     def art_file(key):
         if key not in made_art:
             if key not in missile_pack.ART:
                 return None
+            if key == "pinarrow":   # Diablo's arrow flying down and left, twice its size, its point on the ground: one stuck
+                import dc6           # in a foot
+                w, h, rows = dc6.read(open(os.path.join(art, "missiles", "arrows.dc6"), "rb").read())[0][1][:3]
+                pale = {250: 243, 251: 245, 187: 247}   # the shaft's greys, lighter, to show on a dungeon floor
+                rows = [[pale.get(v, v) for v in row] for row in rows]
+                big = [[None if v is None else table[v] if table else v for v in row for _ in (0, 1)] for row in rows for _ in (0, 1)]
+                path = os.path.join(out, "data", "global", "missiles", "darkening", key + ".dc6")
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "wb") as fh:
+                    fh.write(dc6.write([[(2 * w, 2 * h, big)]], offset=lambda w_, h_: (2, -32)))   # laid two steps nearer, to draw before the monster
+                made_art[key] = (1, 1)
+                return made_art[key]
             nd, files = missile_pack.frames_of(ps, os.path.join(art, "missiles"), key, table)
             path = os.path.join(out, "data", "global", "missiles", "darkening", key + ".dc6")
             os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -373,7 +408,7 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
         if m.get("anim") == "SC":
             m["anim"] = m["seqtrans"] = {"fire": "S1", "ltng": "S2"}.get(elem, "SC")
         # the model's missiles and all they spawn, as the spell's own
-        tag = "d1s_" + name.lower().replace(" ", "").replace("'", "")
+        tag = TAGS.get(name) or "d1s_" + name.lower().replace(" ", "").replace("'", "")
         closure, todo = [], [(m_missiles if rune else m).get(c, "") for c in SKILL_MISSILES]
         while todo:
             x = todo.pop()
@@ -450,6 +485,9 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
             if TREES and name in DESIGNED:
                 descs[-1].update(DESIGNED[name][2])
         report.append("spells: %s on %s%s (%s)" % (name, model, " (native behaviour)" if native or rune else "", ", ".join(ren[x] for x in closure) or "no missiles"))
+    long = [r["Missile"] for r in missiles if TREES and len(r["Missile"]) > 31 and r["Missile"].split("_")[1] in ("goat", "pin")]
+    if long:
+        raise SystemExit("missile names past the 31 letters Diablo II keeps: %s" % ", ".join(long))
     made = {m["skill"] for m in skills}
     for m in skills:   # a prerequisite that isn't packed (left out of this layer, or held) goes
         for c in ("reqskill1", "reqskill2", "reqskill3"):

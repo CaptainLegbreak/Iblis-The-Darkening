@@ -70,6 +70,9 @@ EMBLEMS = {
                    line(9, 28, 20.5, 28, 3), line(35.5, 28, 47, 28, 3)],
     # three arrows
     "Goat Volley": fan(3, 34),
+    # an arrow through a paw print
+    "Pinning Shot": [disc(28, 37, 8.0), disc(16, 28, 4.2), disc(23, 21, 4.2), disc(33, 21, 4.2), disc(40, 28, 4.2)] +
+                    arrow(44, 9, 25, 42, head=0.1, feather=7.0),
     # an arrow bursting on what is right before it
     "Point Blank": arrow(9, 47, 30, 26, head=9.0, feather=7.0) +
                    [line(33 + 5 * math.cos(math.radians(t)), 23 + 5 * math.sin(math.radians(t)),
