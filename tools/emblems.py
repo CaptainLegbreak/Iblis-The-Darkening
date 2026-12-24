@@ -80,6 +80,9 @@ EMBLEMS = {
     "Tripwire Shot": arrow(36, 8, 28, 38, head=0.1, feather=7.0) + [line(8, 34, 28, 38, 2.4), line(28, 38, 48, 34, 2.4),
                                                                    line(8, 27, 8, 42, 3.4), line(48, 27, 48, 42, 3.4),
                                                                    line(16, 47, 40, 47, 2.4, 1.0)],
+    # a flame with an arrow in it
+    "Oil Coating": [disc(28, 36, 11.0), line(18, 33, 23, 15, 7.0, 1.0), line(28, 30, 31, 8, 9.0, 1.0), line(38, 33, 37, 18, 6.0, 1.0)] +
+                   arrow(10, 49, 46, 22, head=7.0, feather=5.0),
     # an arrow through an eye
     "Deadeye": [line(8, 30, 28, 17, 3.0), line(28, 17, 48, 30, 3.0), line(8, 30, 28, 43, 3.0), line(28, 43, 48, 30, 3.0), disc(28, 30, 6.0)] +
                arrow(12, 49, 45, 9, head=8.0, feather=5.0),

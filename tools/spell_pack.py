@@ -257,20 +257,30 @@ DESIGNED = {
                 {"descatt": "1", "descline1": "1", "descline2": "2", "desctexta2": "StrSkill4", "desctextb2": "StrSkill23",
                  "desccalca2": "ln56", "descline3": "2", "desctexta3": "DarkeningPointStrength", "desctextb3": "StrSkill23",
                  "desccalca3": POINT_STRENGTH}),
+    # the design's Burning Oil (the row keeps its first name): a state on herself for 30 seconds and 3 a rank (native,
+    # native/src/darkening_spells.cpp); while it lasts her shots are drawn as Diablo's fire arrows and burst where they land, for this fire
+    # damage (about half of Diablo II's Exploding Arrow, as every arrow of every skill does it; Iblis-Engine 0600)
+    "Oil Coating": ("Frozen Armor", {"EType": "fire", "HitShift": "8", "EMin": "3", "EMinLev1": "2", "EMinLev2": "3", "EMinLev3": "5",
+                                     "EMinLev4": "8", "EMinLev5": "12", "EMax": "8", "EMaxLev1": "3", "EMaxLev2": "4", "EMaxLev3": "7",
+                                     "EMaxLev4": "11", "EMaxLev5": "16", "stsound": "sorceress_cast_fire", "dosound": "sorceress_enchant",
+                                     "castoverlay": "fire_cast_1", "anim": "S1", "seqtrans": "S1"},   # S1: Diablo's fire casting (tools/player_sprites.py)
+                    {"descline1": "1", "descline2": "10", "descline3": "12", "desctexta3": "StrSkill20", "desccalca3": "675 + lvl * 75"}),
 }
+DESIGNED_NATIVE = {"Oil Coating"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"Deadeye"}
-WAITING_STATES = set()
+WAITING = {"Oil Coating"}
+WAITING_STATES = {"darkening_burningoil"}
 PREVIEW = False   # --preview-skills
 # their missiles' names, short: Diablo II keeps 31 letters of one
-TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead"}
+TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil"}
 LATE += ["darkening:" + n for n in DESIGNED]
 POINTS_GLOW = "progressive_fire_1"   # Diablo II's overlay.txt: Fists of Fire's, and the two after it for two and three points
 DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190"),
                    # the Rogue's trap points, counted and drawn as the Assassin's charges are (Iblis-Engine 0294)
                    ("darkening_trappoints", "191", {"pgsv": "1", "pgsvoverlay": POINTS_GLOW, "stat": "darkening_trappoints",
                                                     "setfunc": "1", "remfunc": "1"}),
-                   ("darkening_pinned", "192")]   # held by Pinning Shot (native, with Iblis-Engine 0296's state_rooted)
+                   ("darkening_pinned", "192"),
+                   ("darkening_burningoil", "193", {"ArrowMissile": "d1s_oil_arrow"})]   # held by Pinning Shot (native, with Iblis-Engine 0296's state_rooted)
 _PASSIVE = {"Signed": "1", "Send Bits": "9", "Divide": "1024", "1.09-Save Bits": "8", "1.09-Save Add": "0", "Save Bits": "8",
             "Save Add": "0", "*eol": "0"}   # as passive_critical_strike's row
 DESIGNED_STATS = [dict(_PASSIVE, Stat="passive_still_critical", ID="382"), dict(_PASSIVE, Stat="passive_close_damage", ID="383"),
@@ -288,6 +298,10 @@ EXTRA_MISSILES["Tripwire Shot"] = [
     ("foot", "multipleshotarrow", dict(_STILL, Range="48", LevRange="2"), "pinarrow"),
     ("footshort", "multipleshotarrow", dict(_STILL, Range="24", LevRange="1"), "pinarrow"),
     ("gone", "multipleshotarrow", dict(_STILL, Range="10"), None)]
+# Burning Oil's fire arrow (only its picture is used, for whatever she shoots) and its burst, Diablo's (MIS_FARROW, MFILE_MAGBLOS)
+EXTRA_MISSILES["Oil Coating"] = [
+    ("arrow", "multipleshotarrow", dict(_STILL, Range="10", LoopAnim="1"), "farrow"),
+    ("burst", "multipleshotarrow", dict(_STILL, Range="12", Light="8", Red="255", Green="140", Blue="60", TravelSound="darkening:firimp2"), "magblos")]
 ROW_EDITS.update({("Deadeye", m): {"SrcDamage": "128"} for m in ("multipleshotarrow", "multipleshotbolt")})
 SPELL_ART.update({("Deadeye", m): "bigarrow" for m in ("multipleshotarrow", "multipleshotbolt")})
 ROW_EDITS.update({("Pinning Shot", m): {"SrcDamage": "128"} for m in ("multipleshotarrow", "multipleshotbolt")})
@@ -449,6 +463,8 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
             model, extra = MODEL_EXTRA[name]
         if TREES and name in DESIGNED:
             model, extra = DESIGNED[name][:2]
+            if name in DESIGNED_NATIVE:
+                native = model
         if name in HOLD or not model or model not in d2s:
             deferred.append("skills\t%s\t%s" % (dk["skill"], HOLD.get(name) or "no Diablo II model: D7 native behaviour"))
             continue
@@ -579,7 +595,7 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
             if m.get(c) and m[c] not in made:
                 m[c] = ""
     if st_head:
-        st_head = list(st_head) + sorted({c for st in STATES for c in (st[2] if len(st) > 2 else {}) if c not in st_head})   # DESIGNED_STATES use Diablo II's columns
+        st_head = list(st_head) + sorted({c for st in STATES + (DESIGNED_STATES if TREES else []) for c in (st[2] if len(st) > 2 else {}) if c not in st_head})   # and Iblis-Engine 0600's ArrowMissile
     states = [[dict({"state": st[0], "id": st[1]}, **(st[2] if len(st) > 2 else {})).get(c, "") for c in st_head]
               for st in STATES + ([d for d in DESIGNED_STATES if PREVIEW or d[0] not in WAITING_STATES] if TREES else [])] if st_head else []
     print("spells: %d castable, %d held, %d missiles, %d art files" % (len(skills), len(deferred), len(missiles), len(made_art)))

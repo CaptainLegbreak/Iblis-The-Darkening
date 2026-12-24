@@ -627,6 +627,31 @@ void DeadeyeHit(const IblisMissileHit *pHit)
 		SpendPoints(m);
 }
 
+/* The Rogue's Burning Oil (the design's, on Diablo's fire arrows; Iblis-Engine 0600): for 30 seconds, and 3 more a rank, every shot of hers
+ * bursts into fire where it lands. Diablo's fire arrow does that by itself (MIS_FARROW: MI_LArrow turns it into MFILE_MAGBLOS, which burns
+ * what is on its square). The burst's damage is this skill's own, at her rank, once, to each enemy within two sub-tiles */
+int BurningOilCast(const IblisSkillCast *p)
+{
+	return gpSpells->SkillState(p->nCasterType, p->nCasterId, "darkening_burningoil", 675 + 75 * p->nSkillLevel, 0, 0);
+}
+void BurningOilLand(const IblisArrowLand *p)
+{
+	if (gpSpells->SkillAs("darkening:Oil Coating", 0) > 0)
+		gpSpells->SkillMissile("d1s_oil_burst", p->nX, p->nY, p->nX, p->nY);
+}
+void BurningOilBurst(const IblisMissile *p)
+{
+	if (!p->bFirst || !p->bServer)
+		return;
+	IblisFoundUnit aUnits[16];
+	const int nFound = gpSpells->MissileFindUnits(2, 2, 1, aUnits, 16);
+	for (int i = 0; i < nFound; i++) {
+		const int nFlags = gpSpells->SkillUnitMonster(aUnits[i].nUnitType, aUnits[i].nUnitId, 0);
+		if (nFlags >= 0 && !(nFlags & IBLIS_MONSTER_PLAYERS))
+			gpSpells->SkillHit(aUnits[i].nUnitType, aUnits[i].nUnitId, 100);
+	}
+}
+
 /* MI_Rune: the first player or monster on the rune's square (a Diablo square is two sub-tiles: within one) sets off its
  * missile there, on each side (each side's own units), and the rune is gone. The fire rune's fireball and the light
  * rune's bolt go at whoever set it off; the nova rune's ring and the immolation rune's fireballs go all around */
@@ -1760,6 +1785,9 @@ void RegisterSpells(const IblisEngine *pEngine)
 		pEngine->Register("missile.stop", szRow, (void *)&DeadeyeStop);
 		pEngine->Register("missile.hit", szRow, (void *)&DeadeyeHit);
 	}
+	RegisterSpell(pEngine, "darkening:Oil Coating", (void *)&BurningOilCast);
+	pEngine->Register("arrow.land", "darkening_burningoil", (void *)&BurningOilLand);
+	pEngine->Register("missile.move", "d1s_oil_burst", (void *)&BurningOilBurst);
 	pEngine->Register("missile.move", "d1s_trip_snare", (void *)&TripwireSnare);
 	RegisterSpell(pEngine, "darkening:Rune of Fire", (void *)&RuneOfFireCast);
 	RegisterSpell(pEngine, "darkening:Rune of Light", (void *)&RuneOfLightCast);
