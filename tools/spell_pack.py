@@ -273,13 +273,13 @@ DESIGNED = {
                 "desctexta2": "DarkeningSeenFrom", "desctextb2": "DarkeningSquares", "desccalca2": "max(2, 5 - (lvl - 1) / 6)"}),
     # Diablo II's Charge, as Diablo's Horned Demons do (MAI_Rhino, MissToMonst): he runs at his target in a line, strikes it and throws it
     # back, which Charge does with its first enemy too. Its damage and its hit are Charge's, without Vigor's and Might's share
-    "Horned Charge": ("Charge", {"calc1": "ln34", "Param8": "", "stsound": "darkening:rhinos1", "HitShift": "8", "SrcDam": "128"},
+    "Horned Charge": ("Charge", {"calc1": "ln34", "Param8": "", "ThroughStat": "item_d1chargethrough", "stsound": "darkening:rhinos1", "HitShift": "8", "SrcDam": "128"},
                       {"descatt": "1", "descline1": "1", "descline2": "2", "desctexta2": "StrSkill4", "desctextb2": "StrSkill23",
                        "desccalca2": "ln34"}),
 }
 DESIGNED_NATIVE = {"Oil Coating", "Unseen"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"Horned Charge"}
+WAITING = set()
 WAITING_STATES = set()
 KEEPS_UNSEEN = {"Infravision", "Trap Disarm", "Telekinesis", "Oil Coating", "Unseen"}   # hurting no one, they don't show her
 PREVIEW = False   # --preview-skills
@@ -345,7 +345,7 @@ DAMAGE = ["MinDam", "MaxDam", "DmgSymPerCalc", "EType", "EMin", "EMax", "EDmgSym
 # the model's own tree, class and prerequisites are not the Darkening's
 # the engine's own skills columns, which Diablo II's table lacks (Iblis-Engine 0312: Diablo's mana, tools/d1_spell_mana.py)
 ENGINE_COLS = ["ManaWhole", "ManaCharLevel"]
-DESIGNED_COLS = ["calc5", "OneTarget", "ManaCut", "ManaCutStat", "ManaCutMost", "MissileSpread", "SureStat", "KeepsUnseen"]   # Diablo II: Resurrected's, and Iblis-Engine 0297's to 0602's
+DESIGNED_COLS = ["calc5", "OneTarget", "ManaCut", "ManaCutStat", "ManaCutMost", "ThroughStat", "MissileSpread", "SureStat", "KeepsUnseen"]   # Diablo II: Resurrected's, and Iblis-Engine 0297's to 0604's
 NOT_MODEL = ["skill", "Id", "charclass", "skilldesc", "reqlevel", "reqskill1", "reqskill2", "reqskill3",
              "reqstr", "reqdex", "reqint", "reqvit", "manashift", "mana", "lvlmana", "minmana", "HitShift"] + ENGINE_COLS
 

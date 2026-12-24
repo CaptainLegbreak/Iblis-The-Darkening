@@ -1043,6 +1043,10 @@ def area_levels(mod, out, report):
 EFFECT_STAT = {"Stat": "item_d1effect", "ID": "381", "Send Bits": "8", "1.09-Save Bits": "6", "1.09-Save Add": "0", "Save Bits": "6",
                "Save Add": "0", "descpriority": "20", "descfunc": "3", "descval": "0", "descstrpos": "DarkeningEffect1Text",
                "descstrneg": "DarkeningEffect1Text", "*eol": "0"}
+# Horns of the Charger: how far past his target the Warrior's Horned Charge runs, in sub-tiles (Iblis-Engine 0604's ThroughStat)
+THROUGH_STAT = {"Stat": "item_d1chargethrough", "ID": "388", "Signed": "1", "Send Bits": "6", "1.09-Save Bits": "5", "1.09-Save Add": "0",
+                "Save Bits": "5", "Save Add": "0", "*eol": "0"}
+THROUGH_PROPERTY = {"code": "darkening:charge-through", "*done": "1", "func1": "1", "stat1": "item_d1chargethrough", "*eol": "0"}
 EFFECT_PROPERTY = {"code": "darkening:effect", "*done": "1", "func1": "1", "stat1": "item_d1effect", "*eol": "0"}
 
 
@@ -1060,7 +1064,8 @@ def uniques(mod, out, strings, d2_properties, report):
     ones. A property is "code[parameter]:min-max", or ":a@b" for a skill's chance or charges and its level."""
     ch, crows = read(os.path.join(mod, "excel", "uniques.d2.txt"))
     base = os.path.join(out, "patches", "base")
-    for table, row in (("itemstatcost", EFFECT_STAT), ("properties", EFFECT_PROPERTY)):
+    for table, row in (("itemstatcost", EFFECT_STAT), ("properties", EFFECT_PROPERTY),
+                       ("itemstatcost", THROUGH_STAT), ("properties", THROUGH_PROPERTY)):
         path = os.path.join(base, table + ".patch.txt")
         h, r = read(path)
         write(path, h, r + [[row.get(c, "") for c in h]])

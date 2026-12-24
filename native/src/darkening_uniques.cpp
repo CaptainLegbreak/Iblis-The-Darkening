@@ -19,7 +19,7 @@ static const IblisEngine *gpEngine;
 enum {
 	FX_STORMWALL = 1, FX_TWIN_SUNS, FX_MOONSINEW, FX_NIGHTS_ARC, FX_BLOODMAIL, FX_LONG_BONE, FX_GRAVEDIGGER, FX_PENANCE, FX_WHISPERING_SKULL,
 	FX_BEASTS_PAW, FX_WELLSPRING, FX_HEARTSBLOOD, FX_PENTACLE, FX_TRUTH, FX_PURITY, FX_GLIMMERING, FX_JESTER, FX_ANCIENT, FX_CARNAGE,
-	FX_GRAVE_CUDGEL, FX_BONEROT, FX_SPINECUTTER, FX_MARROWMAUL, FX_WITHERED, FX_OUCH, FX_CUTPURSE
+	FX_GRAVE_CUDGEL, FX_BONEROT, FX_SPINECUTTER, FX_MARROWMAUL, FX_WITHERED, FX_OUCH, FX_CUTPURSE, FX_CHARGER
 };
 static const char *const kEffect = "item_d1effect";
 
@@ -146,6 +146,13 @@ static void Effect(IblisWornEffect *p)
 	case FX_GRAVE_CUDGEL: case FX_BONEROT: case FX_SPINECUTTER: case FX_MARROWMAUL: case FX_WITHERED:   /* what each kill feeds */
 		if (nEvent == IBLIS_WORN_KILL)
 			gpEngine->WornEnhance(30, DecayMost(p->nEffect), -1000);
+		break;
+	case FX_CHARGER:   /* his charge runs on through all of them (item_d1chargethrough); a quarter more damage for three seconds after its last blow */
+		if (nEvent == IBLIS_WORN_HIT && gpEngine->nSize >= (int)(offsetof(IblisEngine, WornSkill) + sizeof(void *))
+		    && gpEngine->WornSkill("darkening:Horned Charge"))
+			m[0] = nNow;
+		else if (nEvent == IBLIS_WORN_STRUCK && m[0] && nNow - m[0] < 75)
+			p->nPercent = 125;
 		break;
 	case FX_OUCH:
 		if (nEvent == IBLIS_WORN_STRUCK && !p->bMissile && Chance(25))
