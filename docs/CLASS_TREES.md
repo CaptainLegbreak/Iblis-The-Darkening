@@ -256,6 +256,11 @@ tools/emblems.py on Diablo's blank plate. A skill with something to see goes in 
   held as Pinning Shot holds, 2 seconds at the first rank and 2 frames a rank more (3.5 at 20), a champion or unique half that, and
   the snare is gone. A snare gives no trap point (it was made of one). Without a point it is one arrow and no snare. 10 mana. The design names
   the snare, not its numbers or picture, which are Claude's (Iblis-Engine 0298).
+  In since 2026-12-23, after the owner had seen its preview and said to continue.
+- **Deadeye** (Marksman, level 30, after Quickdraw): spends every trap point she holds on one arrow, at the weapon's full damage, 20 % more at the
+  first rank and 10 % a rank after, with each point's strength on top (three points at 20 ranks of both: 555 % more). With any point held it can't
+  miss or be blocked, is a critical hit, and goes through everything in its way but a wall (Iblis-Engine 0299). Without one it is an
+  ordinary arrow. 12 mana. It flies as Diablo's arrow at twice its size. The numbers and the size are Claude's.
   **The preview is with the owner; until he approves it, only `--preview-skills` packs it.**
 - Pinning Shot holds, and Goat Volley sets off runes, with a crossbow's bolts too (2026-12-23; only a bow's arrows did).
 - Her own rune skills ask no Magic any more, only the rune items do (Nova and Immolation asked 42).
@@ -269,7 +274,8 @@ one in a new game with the same clicks, were right, and the cause isn't known. T
 after five, faded, and seen in eight directions; every rune went off and none stayed drawn. Pinning Shot: a walking monster held for two
 seconds, then on again, one point spent; the shot in 16 directions. Quickdraw: eight arrows at one monster in under two seconds, the string in 16 directions at empty ground, 11 mana once
 a string by a trace, 2 shown with three points held and the points still there after it. (Moonsinew's 4 mana an arrow comes on top.) Tripwire Shot: three snares in 16 directions, one laid at a pillar in the
-way, a walking monster and a skeleton each held by a snare they stepped on, the snare gone after; one monster can walk from one snare into the next. Not checked: Quickdraw's next target after a kill, a crossbow, a champion on a snare, balance, several players, real Windows, the other runes, points from a disarmed trap, a unique held.
+way, a walking monster and a skeleton each held by a snare they stepped on, the snare gone after; one monster can walk from one snare into the next. Deadeye, by a trace: 21 of 21 shots with points landed, every one looked at a
+critical, one arrow through four monsters; 16 directions. Not checked: Quickdraw's next target after a kill, a crossbow, a champion on a snare, balance, several players, real Windows, the other runes, points from a disarmed trap, a unique held.
 
 ## Agreed, not built (owner, 2026-12-22)
 

@@ -49,3 +49,4 @@ darkening:Goat Volley	shoots three arrows at once	that set off her runes as they
 darkening:Pinning Shot	an arrow that spends a trap point	to pin what it hits for two seconds						
 darkening:Quickdraw	a string of quick shots at one target	cheaper with trap points held						
 darkening:Tripwire Shot	spends every trap point, an arrow for each	that leaves a snare where it comes down						
+darkening:Deadeye	spends every trap point on one sure shot	a critical hit that goes through everything						
