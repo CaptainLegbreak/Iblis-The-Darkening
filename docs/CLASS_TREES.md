@@ -17,7 +17,7 @@ trees stand. This is version 2.0's work; 1.0 stays as it is.
 
 Their squares, levels and prerequisites are in mod/excel/skilldesc.d2.txt; the levels follow the order of Diablo's book levels.
 Left out: Blood Boil (the Warrior's Rage is the same spell), Hellfire's Search book (Search is the Monk's), and the cut Blood
-Ritual and Invisibility, which aren't built (the Rogue's designed Unseen covers Invisibility).
+Ritual, which isn't built, and Invisibility (the Rogue's Unseen, below).
 
 The Sorcerer has three trees; the Warrior, the Rogue and the Monk have two, with no third tab (Iblis-Engine 0287).
 
@@ -266,6 +266,13 @@ tools/emblems.py on Diablo's blank plate. A skill with something to see goes in 
   the first. While it lasts every shot of hers, plain or by a skill, flies as Diablo's fire arrow (MIS_FARROW) and bursts where it
   lands, on a monster, at a wall or on the floor, as his does (MFILE_MAGBLOS): 3 to 8 fire damage at the first rank, 61 to 89 at 20, to each enemy within
   two sub-tiles, about half of Diablo II's Exploding Arrow (Iblis-Engine 0600). 15 mana, 1 a rank more. The numbers are Claude's.
+  In since 2026-12-23, after the owner had seen its preview and said to continue.
+- **Invisibility** (Marksman, level 12, after Infravision; the row keeps its first name, Unseen, and Diablo's own row of the cut spell stays unused):
+  no monster finds her and those hunting her lose her, until she attacks or an enemy with nothing in the way comes close: five squares, four from
+  the 7th rank, three from the 13th, two from the 19th, the distances at which Diablo shows its Hidden, Stalkers, Unseen and Illusion
+  Weavers (MAI_Sneak, 5 less _mint; they hide again when he is off, she casts it again). Ten minutes at the most. Infravision, Trap Disarm,
+  Telekinesis and Burning Oil don't show her; anything else she does with her hands does (Iblis-Engine 0601). 30 mana, one less a rank. The
+  icon and the sound are the cut spell's own (spelicon.cel, Sfx\Misc\Invisibl.wav). The mana is Claude's.
   **The preview is with the owner; until he approves it, only `--preview-skills` packs it.**
 - Pinning Shot holds, and Goat Volley sets off runes, with a crossbow's bolts too (2026-12-23; only a bow's arrows did).
 - Her own rune skills ask no Magic any more, only the rune items do (Nova and Immolation asked 42).
@@ -281,7 +288,8 @@ seconds, then on again, one point spent; the shot in 16 directions. Quickdraw: e
 a string by a trace, 2 shown with three points held and the points still there after it. (Moonsinew's 4 mana an arrow comes on top.) Tripwire Shot: three snares in 16 directions, one laid at a pillar in the
 way, a walking monster and a skeleton each held by a snare they stepped on, the snare gone after; one monster can walk from one snare into the next. Deadeye, by a trace: 21 of 21 shots with points landed, every one looked at a
 critical, one arrow through four monsters; 16 directions. Burning Oil: 16 directions, 12 arrows and 12 bursts of 62 to
-84 on one monster by a log, a burst at a pillar. Not checked: Quickdraw's next target after a kill, a crossbow, a champion on a snare, balance, several players, real Windows, the other runes, points from a disarmed trap, a unique held.
+84 on one monster by a log, a burst at a pillar. Invisibility: an awake cadaver lost her, stood for six
+seconds and came when she shot; one saw her as she walked up; the cast in 16 directions. Not checked: the skills that don't show her, a wall between, Quickdraw's next target after a kill, a crossbow, a champion on a snare, balance, several players, real Windows, the other runes, points from a disarmed trap, a unique held.
 
 ## Agreed, not built (owner, 2026-12-22)
 

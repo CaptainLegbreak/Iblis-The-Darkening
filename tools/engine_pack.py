@@ -412,6 +412,8 @@ def spell_icons(a, excel, art_root, mtable, skh, skr, sdh, sdr, report):
         scroll = name.startswith("darkening:Scroll of ")
         i = info.get(name.replace("darkening:Scroll of ", "darkening:"))
         own = name[len("darkening:"):] in emblems.EMBLEMS   # drawn in tools/emblems.py
+        if name == "darkening:Unseen":
+            i = info["darkening:Invisibility"]   # Diablo's icon for the cut spell
         if not i or not (own or i[ih.index("d1Icon")].strip()):
             continue
         if scroll or r[skh.index("scroll")] == "1":
@@ -1693,7 +1695,8 @@ def main():
         strings.update(STAT_STRINGS)
         if trees:
             strings.update({"DarkeningPinPoint": "With a Trap Point: ", "DarkeningPointStrength": "Each Trap Point: ",
-                            "DarkeningShots": " shots", "Oil Coating": "Burning Oil", "DarkeningHolds": "Snares hold for: ",
+                            "DarkeningShots": " shots", "DarkeningSeenFrom": "Enemies see her from: ", "DarkeningSquares": " squares",
+                            "Oil Coating": "Burning Oil", "DarkeningHolds": "Snares hold for: ",
                             "DarkeningManaPoint": "Mana with each Trap Point: "})
         if a.layer == "base":
             # Diablo's way: a spell is no class's own and sits on no skill page; any of the four learns it from a
