@@ -51,3 +51,4 @@ darkening:Quickdraw	a string of quick shots at one target	cheaper with trap poin
 darkening:Tripwire Shot	spends every trap point, an arrow for each	that leaves a snare where it comes down						
 darkening:Deadeye	spends every trap point on one sure shot	a critical hit that goes through everything						
 darkening:Oil Coating	for a time her arrows burst into fire	where they hit						
+darkening:Unseen	no monster finds her until she attacks	or an enemy comes close						

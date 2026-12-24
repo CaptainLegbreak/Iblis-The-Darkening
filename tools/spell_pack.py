@@ -265,11 +265,18 @@ DESIGNED = {
                                      "EMaxLev4": "11", "EMaxLev5": "16", "stsound": "sorceress_cast_fire", "dosound": "sorceress_enchant",
                                      "castoverlay": "fire_cast_1", "anim": "S1", "seqtrans": "S1"},   # S1: Diablo's fire casting (tools/player_sprites.py)
                     {"descline1": "1", "descline2": "10", "descline3": "12", "desctexta3": "StrSkill20", "desccalca3": "675 + lvl * 75"}),
+    # the design's Invisibility, Diablo's cut spell's name, sound and icon, on the Hidden's ways (the row keeps its first name, Unseen):
+    # no monster finds her until she attacks or one comes within five squares, four from the 7th rank, three from the 13th, two from
+    # the 19th (MAI_Sneak: 5 less the Hidden's _mint, 0 to 3; Iblis-Engine 0601)
+    "Unseen": ("Frozen Armor", {"stsound": "darkening:invisibl", "dosound": "", "castoverlay": ""},
+               {"str name": "Invisibility", "str short": "Invisibility", "descline1": "1", "descline2": "3",
+                "desctexta2": "DarkeningSeenFrom", "desctextb2": "DarkeningSquares", "desccalca2": "max(2, 5 - (lvl - 1) / 6)"}),
 }
-DESIGNED_NATIVE = {"Oil Coating"}   # their do function is a skill.cast behaviour, as NATIVE's
+DESIGNED_NATIVE = {"Oil Coating", "Unseen"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"Oil Coating"}
-WAITING_STATES = {"darkening_burningoil"}
+WAITING = {"Unseen"}
+WAITING_STATES = {"darkening_unseen"}
+KEEPS_UNSEEN = {"Infravision", "Trap Disarm", "Telekinesis", "Oil Coating", "Unseen"}   # hurting no one, they don't show her
 PREVIEW = False   # --preview-skills
 # their missiles' names, short: Diablo II keeps 31 letters of one
 TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil"}
@@ -280,12 +287,14 @@ DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190
                    ("darkening_trappoints", "191", {"pgsv": "1", "pgsvoverlay": POINTS_GLOW, "stat": "darkening_trappoints",
                                                     "setfunc": "1", "remfunc": "1"}),
                    ("darkening_pinned", "192"),
-                   ("darkening_burningoil", "193", {"ArrowMissile": "d1s_oil_arrow"})]   # held by Pinning Shot (native, with Iblis-Engine 0296's state_rooted)
+                   ("darkening_burningoil", "193", {"ArrowMissile": "d1s_oil_arrow"}),
+                   ("darkening_unseen", "194", {"Unseen": "1"})]   # held by Pinning Shot (native, with Iblis-Engine 0296's state_rooted)
 _PASSIVE = {"Signed": "1", "Send Bits": "9", "Divide": "1024", "1.09-Save Bits": "8", "1.09-Save Add": "0", "Save Bits": "8",
             "Save Add": "0", "*eol": "0"}   # as passive_critical_strike's row
 DESIGNED_STATS = [dict(_PASSIVE, Stat="passive_still_critical", ID="382"), dict(_PASSIVE, Stat="passive_close_damage", ID="383"),
                   {"Stat": "darkening_trappoints", "ID": "384", "Signed": "1", "Send Bits": "4", "Divide": "1024", "*eol": "0"},
-                  {"Stat": "state_rooted", "ID": "385", "Signed": "1", "Send Bits": "2", "Divide": "1024", "*eol": "0"}]
+                  {"Stat": "state_rooted", "ID": "385", "Signed": "1", "Send Bits": "2", "Divide": "1024", "*eol": "0"},
+                  {"Stat": "state_unseen", "ID": "386", "Signed": "1", "Send Bits": "6", "Divide": "1024", "*eol": "0"}]
 _STILL = {"Skill": "", "Vel": "0", "MaxVel": "0", "LevRange": "", "CollideType": "0", "CollideKill": "", "LastCollide": "",
          "ClientCol": "", "ClientSend": "1", "NextHit": "", "NextDelay": "", "TravelSound": "", "HitSound": "", "ReturnFire": "",
          "GetHit": "", "CanSlow": "", "Pierce": "", "ToHit": "", "SrcDamage": "", "InitSteps": ""}
@@ -331,7 +340,7 @@ DAMAGE = ["MinDam", "MaxDam", "DmgSymPerCalc", "EType", "EMin", "EMax", "EDmgSym
 # the model's own tree, class and prerequisites are not the Darkening's
 # the engine's own skills columns, which Diablo II's table lacks (Iblis-Engine 0312: Diablo's mana, tools/d1_spell_mana.py)
 ENGINE_COLS = ["ManaWhole", "ManaCharLevel"]
-DESIGNED_COLS = ["calc5", "OneTarget", "ManaCut", "ManaCutStat", "MissileSpread", "SureStat"]   # Diablo II: Resurrected's, and Iblis-Engine 0297's to 0299's
+DESIGNED_COLS = ["calc5", "OneTarget", "ManaCut", "ManaCutStat", "MissileSpread", "SureStat", "KeepsUnseen"]   # Diablo II: Resurrected's, and Iblis-Engine 0297's to 0601's
 NOT_MODEL = ["skill", "Id", "charclass", "skilldesc", "reqlevel", "reqskill1", "reqskill2", "reqskill3",
              "reqstr", "reqdex", "reqint", "reqvit", "manashift", "mana", "lvlmana", "minmana", "HitShift"] + ENGINE_COLS
 
@@ -580,6 +589,8 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
                       "Trans": "0", "RandStart": "", "SubStart": "", "SubStop": "", "SubLoop": "",
                       "LoopAnim": "1" if key == "lghning" else r.get("LoopAnim", "")})
             missiles.append(r)
+        if TREES and name in KEEPS_UNSEEN:
+            m["KeepsUnseen"] = "1"
         skills.append(m)
         if dk.get("skilldesc") in sd:
             descs.append(sd[dk["skilldesc"]])

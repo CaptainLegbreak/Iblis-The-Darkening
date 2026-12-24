@@ -652,6 +652,17 @@ void BurningOilBurst(const IblisMissile *p)
 	}
 }
 
+/* The Rogue's Invisibility (the design's: the name of a spell Diablo cut, on the Hidden's ways; Iblis-Engine 0601): no monster finds her
+ * until she attacks or one with nothing in the way is within five squares, four from the 7th rank, three from the 13th and two from the
+ * 19th (MAI_Sneak shows a Hidden within 5 - _mint squares, _mint 0 to 3). Ten minutes at the most */
+int InvisibilityCast(const IblisSkillCast *p)
+{
+	int nSquares = 5 - (p->nSkillLevel - 1) / 6;
+	if (nSquares < 2)
+		nSquares = 2;
+	return gpSpells->SkillState(p->nCasterType, p->nCasterId, "darkening_unseen", 25 * 600, "state_unseen", 2 * nSquares);
+}
+
 /* MI_Rune: the first player or monster on the rune's square (a Diablo square is two sub-tiles: within one) sets off its
  * missile there, on each side (each side's own units), and the rune is gone. The fire rune's fireball and the light
  * rune's bolt go at whoever set it off; the nova rune's ring and the immolation rune's fireballs go all around */
@@ -1788,6 +1799,7 @@ void RegisterSpells(const IblisEngine *pEngine)
 	RegisterSpell(pEngine, "darkening:Oil Coating", (void *)&BurningOilCast);
 	pEngine->Register("arrow.land", "darkening_burningoil", (void *)&BurningOilLand);
 	pEngine->Register("missile.move", "d1s_oil_burst", (void *)&BurningOilBurst);
+	RegisterSpell(pEngine, "darkening:Unseen", (void *)&InvisibilityCast);
 	pEngine->Register("missile.move", "d1s_trip_snare", (void *)&TripwireSnare);
 	RegisterSpell(pEngine, "darkening:Rune of Fire", (void *)&RuneOfFireCast);
 	RegisterSpell(pEngine, "darkening:Rune of Light", (void *)&RuneOfLightCast);
