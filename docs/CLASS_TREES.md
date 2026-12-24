@@ -234,12 +234,22 @@ tools/emblems.py on Diablo's blank plate. A skill with something to see goes in 
 - **Goat Volley** (Marksman, level 6, after Steady Aim): Multiple Shot kept at three of Diablo's arrows, each at 3/4 of the weapon's damage, plus
   8 % a rank after the first in place of Diablo II's extra arrows; 4 mana, rising to 8.7. One of them passing a rune she
   laid sets it off, and the fire or lightning goes the way the arrow flies. Rune of Stone waits for a monster still: it has nothing
-  to turn to stone. **The preview is with the owner; until he approves it, only `--preview-skills` packs it.**
+  to turn to stone. In since 2026-12-23, after the owner had seen its
+  preview and said to continue.
+- **Trap points** (Trap Disarm, changed; it takes Sprung's place): one for each trap she disarms and each of her runes that an enemy sets
+  off, three at most, all fading 15 seconds after the last one, as the Assassin's charges do (Iblis-Engine 0294). They show as the
+  lights of Fists of Fire's charges round her, and beside the mana globe. A rune set off by her own arrow gives none. Nothing spends them yet: Pinning Shot,
+  Quickdraw, Tripwire Shot and Deadeye will, and Trap Disarm's ranks are to make each point stronger there. **The preview is with the
+  owner; until he approves it, only `--preview-skills` packs it.**
+- Her own rune skills ask no Magic any more, only the rune items do (Nova and Immolation asked 42).
+- **Runes work again after the first** (Iblis-Engine 0295; in 1.0 too): once one had gone off, one laid later could be drawn and do nothing,
+  and the picture of one that had gone off stayed on the floor.
 
 **Checked** on the Windows build under Wine with a log that wasn't kept: 30 of 40 arrows were critical at 68 %, standing still, and the
 chance was off 23 frames after a step; Point Blank's percent at 2, 7 and 13 sub-tiles; the volley in all 16 directions, and Rune of
 Immolation set off by it. The first round of volleys in one game flew as a single arrow the way she faced; three later rounds,
-one in a new game with the same clicks, were right, and the cause isn't known. Not checked: balance, several players, real Windows, the other runes.
+one in a new game with the same clicks, were right, and the cause isn't known. Trap points: gained from three Runes of Fire set off by a monster, held at three
+after five, faded, and seen in eight directions; every rune went off and none stayed drawn. Not checked: balance, several players, real Windows, the other runes, points from a disarmed trap.
 
 ## Agreed, not built (owner, 2026-12-22)
 
@@ -297,8 +307,6 @@ The pattern to copy is Diablo II's kick, which reads the boots' mindam/maxdam an
    - Healing, Mana, the Golem, Reflect and the other spells that aren't plain damage still use Diablo's formulas.
    - Gold drops are Diablo's amounts by dungeon level and difficulty (5 to 14 in Cathedral 1, 300 to 750 in Hell 2 in Hell):
      to settle with the shops' prices.
-   - `LayRune` asks the rune items' Magic of the Rogue's rune skills too (Rune of Stone 25, Nova and Immolation 42): it
-     should ask it of the items' copies only.
    - Zhar's and Na-Krul's rewards lose their book, and the Ancient Tome raises Guardian, now the Warrior's, for any class: each
      wants another reward.
    - "-n to all spell levels" (Bovine Plate, BloodSlayer, Crackrust) touches only skills of no class, so it does nothing here

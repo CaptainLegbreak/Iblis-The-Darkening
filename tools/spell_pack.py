@@ -219,13 +219,20 @@ DESIGNED = {
                      "desctextb2": "StrSkill23", "desccalca2": "ln56", "dsc2line1": "73", "dsc2texta1": "WeapDamsk",
                      "dsc2calca1": "3", "dsc2calcb1": "4"}),
 }
-# built, but its preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"Goat Volley"}
+# built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
+WAITING = set()
+WAITING_STATES = {"darkening_trappoints"}   # without its state no trap point is gained
+PREVIEW = False   # --preview-skills
 LATE += ["darkening:" + n for n in DESIGNED]
-DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190")]
+POINTS_GLOW = "progressive_fire_1"   # Diablo II's overlay.txt: Fists of Fire's, and the two after it for two and three points
+DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190"),
+                   # the Rogue's trap points, counted and drawn as the Assassin's charges are (Iblis-Engine 0294)
+                   ("darkening_trappoints", "191", {"pgsv": "1", "pgsvoverlay": POINTS_GLOW, "stat": "darkening_trappoints",
+                                                    "setfunc": "1", "remfunc": "1"})]
 _PASSIVE = {"Signed": "1", "Send Bits": "9", "Divide": "1024", "1.09-Save Bits": "8", "1.09-Save Add": "0", "Save Bits": "8",
             "Save Add": "0", "*eol": "0"}   # as passive_critical_strike's row
-DESIGNED_STATS = [dict(_PASSIVE, Stat="passive_still_critical", ID="382"), dict(_PASSIVE, Stat="passive_close_damage", ID="383")]
+DESIGNED_STATS = [dict(_PASSIVE, Stat="passive_still_critical", ID="382"), dict(_PASSIVE, Stat="passive_close_damage", ID="383"),
+                  {"Stat": "darkening_trappoints", "ID": "384", "Signed": "1", "Send Bits": "4", "Divide": "1024", "*eol": "0"}]
 SPELL_ART.update({("Goat Volley", "multipleshotarrow"): "arrows", ("Goat Volley", "multipleshotbolt"): "arrows"})
 NATIVE_CLEAR = ["srvstfunc", "srvdofunc", "srvprgfunc1", "srvprgfunc2", "srvprgfunc3", "prgcalc1", "prgcalc2",
                 "prgcalc3", "prgdam", "srvoverlay", "aurafilter", "aurastate", "auratargetstate", "auralencalc",
@@ -449,9 +456,9 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
             if m.get(c) and m[c] not in made:
                 m[c] = ""
     if st_head:
-        st_head = list(st_head) + sorted({c for st in STATES for c in (st[2] if len(st) > 2 else {}) if c not in st_head})
+        st_head = list(st_head) + sorted({c for st in STATES for c in (st[2] if len(st) > 2 else {}) if c not in st_head})   # DESIGNED_STATES use Diablo II's columns
     states = [[dict({"state": st[0], "id": st[1]}, **(st[2] if len(st) > 2 else {})).get(c, "") for c in st_head]
-              for st in STATES + (DESIGNED_STATES if TREES else [])] if st_head else []
+              for st in STATES + ([d for d in DESIGNED_STATES if PREVIEW or d[0] not in WAITING_STATES] if TREES else [])] if st_head else []
     print("spells: %d castable, %d held, %d missiles, %d art files" % (len(skills), len(deferred), len(missiles), len(made_art)))
     sh = sh + [c for c in ENGINE_COLS + (DESIGNED_COLS if TREES else []) if c not in sh]
     return (sh, [[r.get(c, "") for c in sh] for r in skills]), \

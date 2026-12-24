@@ -1652,6 +1652,7 @@ def main():
             spell_pack.EXCLUDE = {r[sh_.index("skill")] for r in srows if r[sh_.index("kind")] not in ("spell", "trap")} | BASE_NEVER_LEARNED
             if trees:
                 spell_pack.TREES = True
+                spell_pack.PREVIEW = a.preview_skills
                 spell_pack.EXCLUDE = (spell_pack.EXCLUDE - BASE_NEVER_LEARNED - set(spell_pack.DESIGNED)) | TREES_LEAVE
                 if not a.preview_skills:
                     spell_pack.EXCLUDE |= spell_pack.WAITING
