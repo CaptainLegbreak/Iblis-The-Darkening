@@ -174,11 +174,13 @@ item_d1effect (native/src/darkening_uniques.cpp, Iblis-Engine 0292); its text sh
 | Beast's Paw | Dragon Wraps | 84 | Double damage with bare hands |
 | The Plain Band | Ring | 13 | Life, mana, attack rating and magic find, each growing with his level |
 | Cutpurse's Mantle | Stalker's Cloak | 52 | Five trap points in place of three, which fade after ten seconds in place of fifteen |
+| Horns of the Charger | exceptional Great Helm | 56 | Horned Charge runs through all in its way; for three seconds after, 25% more damage taken |
 | Penance | Templar Flail | 55 | Rage lasts until it is cast again, and drains your life the whole time |
 | The Whispering Skull | Grave Staff | 54 | Each kill gives back a charge |
 
-One of the thirteen waits for the skill it changes: **Horns of the Charger** (Horned Charge). **Cutpurse's Mantle** is in since 2026-12-24, with
-the Rogue's trap points; it looks as the cloak it is made on, as Diablo has no other picture like it to spare. The Grave Cudgel becomes the Butcher's Old Chamber's reward when that quest is built.
+**Cutpurse's Mantle** and **Horns of the Charger** are in since 2026-12-24, with the skills they change, so all thirteen are. The charge with the helm
+runs straight over everything but walls to five squares past the one he aims at, strikes each enemy in reach once and throws it back, and has no swing at its end (Iblis-Engine 0604).
+The Mantle looks as the cloak it is made on, as Diablo has no other picture like it to spare. The Grave Cudgel becomes the Butcher's Old Chamber's reward when that quest is built.
 
 Hellfire's 25 cut uniques never dropped here, as Diablo's own list hasn't them; they do now, on their base like Diablo's own.
 Nine are on another base, as large as their picture (a unique takes its squares from its base): Carnage and Grave Cudgel on a
@@ -302,14 +304,15 @@ don't show her, a rune does. Not checked: Trap Disarm and Telekinesis while unse
 - **Horned Charge** (Arms, level 12): Diablo II's Charge, as Diablo's Horned Demons do it (MAI_Rhino, MissToMonst): he runs at an enemy in a clear line, Charge's
   images behind him, strikes it and throws it back. Twice the weapon's damage at the first rank and 25 % more a rank, 50 to hit and 15 a rank, 9
   mana: Charge's numbers, without Vigor's and Might's share. The Horned Demon's own cry at the start. His swing is taken about its own frame of
-  the blow (Iblis-Engine 0603). It asks no other skill until Overlord's Blow is built. Horns of the Charger comes with it once it is in.
-  **The preview is with the owner; until he approves it, only `--preview-skills` packs it.**
+  the blow (Iblis-Engine 0603). It asks no other skill until Overlord's Blow is built.
+  In since 2026-12-24, after the owner had seen its preview and said to continue.
 - **Knockback moves Diablo's monsters** (2026-12-24): a blow that knocks back, by a skill or an item's power, only made them flinch, as their rows had no
   knockback mode. Now it throws them one square, as Diablo's does (M_GetKnockback), in their hit animation (Iblis-Engine 0603's
   `KnockDist`). 1.0 is unchanged, and an item's knockback there still moves none.
 
 **Checked** on the Windows build under Wine: the charge at one stunned monster from 16 directions, the swing after it, the monster a square back each
-time, and in the Cathedral. Not checked: axes, maces, staves and the flail, a target that moves away, monsters larger than a man, knockback from an item, several
+time, and in the Cathedral. With Horns of the Charger: the helm's text, picture and wear, a run through a Cadaver from both sides, struck once, and
+a skeleton beside him struck with it. Not checked: the helm's extra damage taken, a longer line, axes, maces, staves and the flail, a target that moves away, monsters larger than a man, knockback from an item, several
 players, real Windows.
 
 ## Agreed, not built (owner, 2026-12-22)
