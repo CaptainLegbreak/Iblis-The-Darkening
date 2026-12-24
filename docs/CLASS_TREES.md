@@ -248,7 +248,16 @@ tools/emblems.py on Diablo's blank plate. A skill with something to see goes in 
 - **Quickdraw** (Marksman, level 18, after Pinning Shot): Strafe kept on the one she aims at: 4 quick arrows, one more every 5 ranks, 8 at
   most, five a second, each at 3/4 of the weapon's damage and 5 % more, 5 % a rank after. When the target dies, the rest go at the next in
   range; aimed at the ground, they all fly there (Iblis-Engine 0297). 11 mana, a quarter less for each trap point she holds; the points stay hers.
+  In since 2026-12-23, after the owner had seen its preview and said to continue.
+- **Tripwire Shot** (Marksman, level 24, after Pinning Shot): spends every trap point she holds for an arrow each, three at most, laid in
+  a line across the shot, four sub-tiles apart, one of them where she aims. Each does 3/4 of the weapon's damage, 8 % a rank more and its
+  point's strength, and comes down at that distance, or in what it hits, or at a wall in its way. There it leaves a snare for 15 seconds:
+  Diablo's arrow in the floor with the light of Hellfire's runes at its point. The first enemy within two sub-tiles that nothing holds yet is
+  held as Pinning Shot holds, 2 seconds at the first rank and 2 frames a rank more (3.5 at 20), a champion or unique half that, and
+  the snare is gone. A snare gives no trap point (it was made of one). Without a point it is one arrow and no snare. 10 mana. The design names
+  the snare, not its numbers or picture, which are Claude's (Iblis-Engine 0298).
   **The preview is with the owner; until he approves it, only `--preview-skills` packs it.**
+- Pinning Shot holds, and Goat Volley sets off runes, with a crossbow's bolts too (2026-12-23; only a bow's arrows did).
 - Her own rune skills ask no Magic any more, only the rune items do (Nova and Immolation asked 42).
 - **Runes work again after the first** (Iblis-Engine 0295; in 1.0 too): once one had gone off, one laid later could be drawn and do nothing,
   and the picture of one that had gone off stayed on the floor.
@@ -259,7 +268,8 @@ Immolation set off by it. The first round of volleys in one game flew as a singl
 one in a new game with the same clicks, were right, and the cause isn't known. Trap points: gained from three Runes of Fire set off by a monster, held at three
 after five, faded, and seen in eight directions; every rune went off and none stayed drawn. Pinning Shot: a walking monster held for two
 seconds, then on again, one point spent; the shot in 16 directions. Quickdraw: eight arrows at one monster in under two seconds, the string in 16 directions at empty ground, 11 mana once
-a string by a trace, 2 shown with three points held and the points still there after it. (Moonsinew's 4 mana an arrow comes on top.) Not checked: its next target after a kill, balance, several players, real Windows, the other runes, points from a disarmed trap, a unique held.
+a string by a trace, 2 shown with three points held and the points still there after it. (Moonsinew's 4 mana an arrow comes on top.) Tripwire Shot: three snares in 16 directions, one laid at a pillar in the
+way, a walking monster and a skeleton each held by a snare they stepped on, the snare gone after; one monster can walk from one snare into the next. Not checked: Quickdraw's next target after a kill, a crossbow, a champion on a snare, balance, several players, real Windows, the other runes, points from a disarmed trap, a unique held.
 
 ## Agreed, not built (owner, 2026-12-22)
 

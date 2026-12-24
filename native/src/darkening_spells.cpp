@@ -528,6 +528,85 @@ void PinningShotHit(const IblisMissileHit *pHit)
 	gpSpells->Log("Pinning Shot: held");
 }
 
+/* The Rogue's Tripwire Shot (the design's, no spell of Diablo's; Iblis-Engine 0298): an arrow for each trap point held, one without
+ * (its skills.txt calc1). Each comes down where it was aimed, or stops in what it hits, and one shot with points leaves a snare there.
+ * Memory 0 on the server: 1 a plain arrow, 2 one that leaves a snare; 1: its points are spent; 2: its snare is laid. The points go four frames on, when each side
+ * has made its arrows by their number, or when the first arrow lands */
+void TripwireSpend(int *m)
+{
+	if (m[1])
+		return;
+	m[1] = 1;
+	gpSpells->SkillCharges("darkening_trappoints", 0, -3, 3, 375);
+}
+bool TripwireSnares(int *m)
+{
+	if (!m[0])
+		m[0] = gpSpells->SkillCharges("darkening_trappoints", 0, 0, 3, 375) > 0 ? 2 : 1;
+	return m[0] == 2;
+}
+void TripwireLay(int *m, int nX, int nY)
+{
+	TripwireSpend(m);
+	m[2] = 1;
+	gpSpells->SkillMissile("d1s_trip_snare", nX, nY, nX, nY);
+}
+void TripwireArrow(const IblisMissile *p)
+{
+	const bool bSnares = p->bServer && TripwireSnares(p->pMemory);
+	if (bSnares && p->nAge >= 4)
+		TripwireSpend(p->pMemory);
+	const int dx = p->nAimX - p->nStartX, dy = p->nAimY - p->nStartY;
+	if ((p->nX - p->nStartX) * dx + (p->nY - p->nStartY) * dy < dx * dx + dy * dy)
+		return;
+	if (bSnares)
+		TripwireLay(p->pMemory, p->nX, p->nY);
+	gpSpells->MissileEnd();
+}
+/* stopped by a wall, or spent before it got there: the snare is where it stopped (what it hit has its own, below) */
+void TripwireStop(const IblisMissile *p)
+{
+	if (TripwireSnares(p->pMemory) && !p->pMemory[2])
+		TripwireLay(p->pMemory, p->nX, p->nY);
+}
+void TripwireHit(const IblisMissileHit *pHit)
+{
+	int aNone[8] = { 0 };
+	int *m = pHit->nSize >= (int)sizeof(IblisMissileHit) && pHit->pMemory ? pHit->pMemory : aNone;
+	if (!TripwireSnares(m))
+		return;
+	TripwireLay(m, pHit->nTargetX, pHit->nTargetY);
+}
+/* The snare: the first enemy within two sub-tiles that nothing holds yet is held as Pinning Shot holds, 2 seconds and 2 frames a rank,
+ * a champion or unique half that, and the snare is gone. It gives no trap point: it was made of one. A client can't tell a friend's
+ * monster, so it waits for the server's unseen sign on the snare's own spot */
+void TripwireSnare(const IblisMissile *p)
+{
+	int nX, nY;
+	if (!p->bServer) {
+		if (gpSpells->MissileFindMissile("d1s_trip_gone", 1, &nX, &nY))
+			gpSpells->MissileEnd();
+		return;
+	}
+	IblisFoundUnit aUnits[16];
+	const int nFound = gpSpells->MissileFindUnits(2, 2, 1, aUnits, 16);
+	for (int i = 0; i < nFound; i++) {
+		const IblisFoundUnit &t = aUnits[i];
+		const int nFlags = gpSpells->SkillUnitMonster(t.nUnitType, t.nUnitId, 0);
+		if (nFlags < 0 || (nFlags & IBLIS_MONSTER_PLAYERS) || gpSpells->SkillStateLeft(t.nUnitType, t.nUnitId, "darkening_pinned") > 0)
+			continue;
+		const bool bShort = (nFlags & (IBLIS_MONSTER_UNIQUE | IBLIS_MONSTER_CHAMPION)) != 0;
+		const int nHold = 48 + 2 * p->nSkillLevel;
+		if (!gpSpells->SkillState(t.nUnitType, t.nUnitId, "darkening_pinned", bShort ? nHold / 2 : nHold, "state_rooted", 1))
+			continue;
+		gpSpells->SkillMissile(bShort ? "d1s_trip_footshort" : "d1s_trip_foot", t.nX + 2, t.nY + 2, t.nX + 2, t.nY + 2);
+		gpSpells->SkillMissile("d1s_trip_gone", p->nX, p->nY, p->nX, p->nY);
+		gpSpells->Log("Tripwire Shot: held");
+		gpSpells->MissileEnd();
+		return;
+	}
+}
+
 /* MI_Rune: the first player or monster on the rune's square (a Diablo square is two sub-tiles: within one) sets off its
  * missile there, on each side (each side's own units), and the rune is gone. The fire rune's fireball and the light
  * rune's bolt go at whoever set it off; the nova rune's ring and the immolation rune's fireballs go all around */
@@ -538,7 +617,8 @@ void RuneWait(const IblisMissile *pMissile, const char *szSetsOff, int nRing)
 	/* or an arrow of the Goat Volley of whoever laid it, sent on the way it flies (the design's, no spell of Diablo's) */
 	if (gpSpells->MissileFindUnit(1, &nType, &nId, &nX, &nY))
 		TrapSetOff(pMissile, nType, nId);
-	else if (!gpSpells->MissileFindMissile("d1s_goat_multipleshotarrow", 1, &nX, &nY))
+	else if (!gpSpells->MissileFindMissile("d1s_goat_multipleshotarrow", 1, &nX, &nY)
+	    && !gpSpells->MissileFindMissile("d1s_goat_multipleshotbolt", 1, &nX, &nY))
 		return;
 	const int x = pMissile->nX, y = pMissile->nY;
 	if (nRing) {
@@ -1648,6 +1728,14 @@ void RegisterSpells(const IblisEngine *pEngine)
 	pEngine->Register("missile.move", "d1s_flamewave_flame", (void *)&FlameWaveFlame);
 	RegisterSpell(pEngine, "darkening:Inferno", (void *)&InfernoCast);
 	pEngine->Register("missile.hit", "d1s_pin_multipleshotarrow", (void *)&PinningShotHit);
+	pEngine->Register("missile.hit", "d1s_pin_multipleshotbolt", (void *)&PinningShotHit);
+	pEngine->Register("missile.move", "d1s_trip_multipleshotarrow", (void *)&TripwireArrow);
+	pEngine->Register("missile.move", "d1s_trip_multipleshotbolt", (void *)&TripwireArrow);
+	pEngine->Register("missile.stop", "d1s_trip_multipleshotarrow", (void *)&TripwireStop);
+	pEngine->Register("missile.stop", "d1s_trip_multipleshotbolt", (void *)&TripwireStop);
+	pEngine->Register("missile.hit", "d1s_trip_multipleshotarrow", (void *)&TripwireHit);
+	pEngine->Register("missile.hit", "d1s_trip_multipleshotbolt", (void *)&TripwireHit);
+	pEngine->Register("missile.move", "d1s_trip_snare", (void *)&TripwireSnare);
 	RegisterSpell(pEngine, "darkening:Rune of Fire", (void *)&RuneOfFireCast);
 	RegisterSpell(pEngine, "darkening:Rune of Light", (void *)&RuneOfLightCast);
 	RegisterSpell(pEngine, "darkening:Rune of Nova", (void *)&RuneOfNovaCast);

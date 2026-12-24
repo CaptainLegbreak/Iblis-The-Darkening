@@ -207,6 +207,7 @@ MODEL_EXTRA = {"Mana Shield": ("Energy Shield", {"calc1": "100", "calc2": "16", 
 POINT_STRENGTH = "15 + skill('darkening:Trap Disarm'.lvl) * 5"
 PIN_DAMAGE = "ln56 + min(1, stat('darkening_trappoints'.accr)) * (%s)" % POINT_STRENGTH
 QUICKDRAW_SHOTS = "min(4 + lvl / 5, 8)"
+TRIP_ARROWS = "max(1, stat('darkening_trappoints'.accr))"
 DESIGNED = {
     # Critical Strike's numbers, only while she has stood still for a second (Iblis-Engine 0293's passive_still_critical)
     "Steady Aim": ("Critical Strike", {"passivestate": "darkening_steadyaim", "passivestat1": "passive_still_critical"},
@@ -239,13 +240,22 @@ DESIGNED = {
                    "desccalca2": "ln12", "descline3": "7", "desctexta3": "DarkeningShots", "desccalca3": QUICKDRAW_SHOTS,
                    "descline4": "2", "desctexta4": "DarkeningManaPoint", "desctextb4": "StrSkill23",
                    "desccalca4": "0 - 25", "dsc2line1": "73", "dsc2texta1": "WeapDamsk", "dsc2calca1": "3", "dsc2calcb1": "4"}),
+    # an arrow for each trap point held (one without), laid four sub-tiles apart (Iblis-Engine 0298's MissileSpread), each at 3/4
+    # of the weapon's damage, 8 % a rank and its point's strength; the points go, and each arrow leaves a snare where it hits or comes
+    # down (native/src/darkening_spells.cpp), which holds the first enemy on it for 2 seconds and 2 frames a rank
+    "Tripwire Shot": ("Multiple Shot", {"calc1": TRIP_ARROWS, "calc3": TRIP_ARROWS, "MissileSpread": "4", "calc5": PIN_DAMAGE,
+                                        "Param1": "", "Param2": "", "Param5": "0", "Param6": "8"},
+                      {"descatt": "1", "descline1": "1", "descline2": "2", "desctexta2": "StrSkill4", "desctextb2": "StrSkill23",
+                       "desccalca2": "ln56", "descline3": "2", "desctexta3": "DarkeningPinPoint", "desctextb3": "StrSkill23",
+                       "desccalca3": POINT_STRENGTH, "descline4": "12", "desctexta4": "DarkeningHolds", "desccalca4": "48 + lvl * 2",
+                       "dsc2line1": "73", "dsc2texta1": "WeapDamsk", "dsc2calca1": "3", "dsc2calcb1": "4"}),
 }
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"Quickdraw"}
+WAITING = {"Tripwire Shot"}
 WAITING_STATES = set()
 PREVIEW = False   # --preview-skills
 # their missiles' names, short: Diablo II keeps 31 letters of one
-TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick"}
+TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip"}
 LATE += ["darkening:" + n for n in DESIGNED]
 POINTS_GLOW = "progressive_fire_1"   # Diablo II's overlay.txt: Fists of Fire's, and the two after it for two and three points
 DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190"),
@@ -258,12 +268,21 @@ _PASSIVE = {"Signed": "1", "Send Bits": "9", "Divide": "1024", "1.09-Save Bits":
 DESIGNED_STATS = [dict(_PASSIVE, Stat="passive_still_critical", ID="382"), dict(_PASSIVE, Stat="passive_close_damage", ID="383"),
                   {"Stat": "darkening_trappoints", "ID": "384", "Signed": "1", "Send Bits": "4", "Divide": "1024", "*eol": "0"},
                   {"Stat": "state_rooted", "ID": "385", "Signed": "1", "Send Bits": "2", "Divide": "1024", "*eol": "0"}]
-EXTRA_MISSILES["Pinning Shot"] = [
-    (name, "multipleshotarrow", {"Range": frames, "Skill": "", "Vel": "0", "MaxVel": "0", "LevRange": "", "CollideType": "0", "CollideKill": "", "LastCollide": "",
+_STILL = {"Skill": "", "Vel": "0", "MaxVel": "0", "LevRange": "", "CollideType": "0", "CollideKill": "", "LastCollide": "",
          "ClientCol": "", "ClientSend": "1", "NextHit": "", "NextDelay": "", "TravelSound": "", "HitSound": "", "ReturnFire": "",
-         "GetHit": "", "CanSlow": "", "Pierce": "", "ToHit": "", "SrcDamage": "", "InitSteps": ""}, "pinarrow") for name, frames in (("foot", "50"), ("footshort", "25"))]
+         "GetHit": "", "CanSlow": "", "Pierce": "", "ToHit": "", "SrcDamage": "", "InitSteps": ""}
+EXTRA_MISSILES["Pinning Shot"] = [(name, "multipleshotarrow", dict(_STILL, Range=frames), "pinarrow") for name, frames in
+                                  (("foot", "50"), ("footshort", "25"))]
+# the snare (the arrow stuck in the floor, a rune's light at its point) for 15 seconds; the arrow in the foot while it holds; and the
+# unseen sign that a snare has gone off, by which a client takes it away
+EXTRA_MISSILES["Tripwire Shot"] = [
+    ("snare", "multipleshotarrow", dict(_STILL, Range="375", LoopAnim="1", Light="3", Red="255", Green="70", Blue="40"), "snare"),
+    ("foot", "multipleshotarrow", dict(_STILL, Range="48", LevRange="2"), "pinarrow"),
+    ("footshort", "multipleshotarrow", dict(_STILL, Range="24", LevRange="1"), "pinarrow"),
+    ("gone", "multipleshotarrow", dict(_STILL, Range="10"), None)]
 ROW_EDITS.update({("Pinning Shot", m): {"SrcDamage": "128"} for m in ("multipleshotarrow", "multipleshotbolt")})
 SPELL_ART.update({("Pinning Shot", "multipleshotarrow"): "arrows", ("Pinning Shot", "multipleshotbolt"): "arrows"})
+SPELL_ART.update({("Tripwire Shot", m): "arrows" for m in ("multipleshotarrow", "multipleshotbolt")})
 SPELL_ART.update({("Quickdraw", m): "arrows" for m in ("strafearrow", "strafebolt", "multipleshotarrow", "multipleshotbolt")})
 SPELL_ART.update({("Goat Volley", "multipleshotarrow"): "arrows", ("Goat Volley", "multipleshotbolt"): "arrows"})
 NATIVE_CLEAR = ["srvstfunc", "srvdofunc", "srvprgfunc1", "srvprgfunc2", "srvprgfunc3", "prgcalc1", "prgcalc2",
@@ -288,7 +307,7 @@ DAMAGE = ["MinDam", "MaxDam", "DmgSymPerCalc", "EType", "EMin", "EMax", "EDmgSym
 # the model's own tree, class and prerequisites are not the Darkening's
 # the engine's own skills columns, which Diablo II's table lacks (Iblis-Engine 0312: Diablo's mana, tools/d1_spell_mana.py)
 ENGINE_COLS = ["ManaWhole", "ManaCharLevel"]
-DESIGNED_COLS = ["calc5", "OneTarget", "ManaCut", "ManaCutStat"]   # Diablo II: Resurrected's, and Iblis-Engine 0297's
+DESIGNED_COLS = ["calc5", "OneTarget", "ManaCut", "ManaCutStat", "MissileSpread"]   # Diablo II: Resurrected's, and Iblis-Engine 0297's and 0298's
 NOT_MODEL = ["skill", "Id", "charclass", "skilldesc", "reqlevel", "reqskill1", "reqskill2", "reqskill3",
              "reqstr", "reqdex", "reqint", "reqvit", "manashift", "mana", "lvlmana", "minmana", "HitShift"] + ENGINE_COLS
 
@@ -339,11 +358,37 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
     made_art = {}
     if TREES:
         missile_pack.ART["pinarrow"] = ("pinarrow", 1, 1, 0)
+        missile_pack.ART["snare"] = ("snare", 1, 10, 0)
 
     def art_file(key):
         if key not in made_art:
             if key not in missile_pack.ART:
                 return None
+            if key == "snare":   # the same arrow in the floor where it came down, the light of Hellfire's runes at its point
+                import dc6
+                w, h, rows = dc6.read(open(os.path.join(art, "missiles", "arrows.dc6"), "rb").read())[0][1][:3]
+                pale = {250: 243, 251: 245, 187: 247}
+                arrow = [[pale.get(v, v) for v in row for _ in (0, 1)] for row in rows for _ in (0, 1)]
+                frames = []
+                for gw, gh, glow in [f[:3] for f in dc6.read(open(os.path.join(art, "missiles", "rglows1.dc6"), "rb").read())[0]]:
+                    left, below = 8, 8   # of the arrow's point, which is on the spot
+                    big = [[None] * (left + 2 * w + 2) for _ in range(2 * h + below)]
+                    for y, row in enumerate(arrow):
+                        for x, v in enumerate(row):
+                            if v is not None:
+                                big[y][left + x] = v
+                    for y, row in enumerate(glow):
+                        for x, v in enumerate(row):
+                            if v is not None:
+                                big[2 * h - 1 - gh // 2 + y][left + 1 - gw // 2 + x] = v
+                    big = [[None if v is None else table[v] if table else v for v in row] for row in big]
+                    frames.append((len(big[0]), len(big), big, -left, below))
+                path = os.path.join(out, "data", "global", "missiles", "darkening", key + ".dc6")
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "wb") as fh:
+                    fh.write(dc6.write([frames]))
+                made_art[key] = (1, len(frames))
+                return made_art[key]
             if key == "pinarrow":   # Diablo's arrow flying down and left, twice its size, its point on the ground: one stuck
                 import dc6           # in a foot
                 w, h, rows = dc6.read(open(os.path.join(art, "missiles", "arrows.dc6"), "rb").read())[0][1][:3]
@@ -484,6 +529,10 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
             r = dict(d2m[base])
             r.update({"Missile": "%s_%s" % (tag, suffix), "Id": "", "Skill": dk["skill"]})
             r.update(cols)
+            if key is None:   # unseen
+                r.update({"CelFile": "null", "NumDirections": "1", "AnimLen": "1", "LoopAnim": "1", "Light": ""})
+                missiles.append(r)
+                continue
             nd, nf = art_file(key)
             r.update({"CelFile": "darkening\\" + key, "NumDirections": str(nd), "AnimLen": str(nf),
                       "animrate": str(round(1024 * 20 / (25 * (missile_pack.ART[key][3] + 1)))), "AnimSpeed": "16",

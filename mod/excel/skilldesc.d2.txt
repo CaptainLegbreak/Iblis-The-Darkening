@@ -48,3 +48,4 @@ darkening:Point Blank	passive - arrows hit harder	the closer the target is
 darkening:Goat Volley	shoots three arrows at once	that set off her runes as they pass						
 darkening:Pinning Shot	an arrow that spends a trap point	to pin what it hits for two seconds						
 darkening:Quickdraw	a string of quick shots at one target	cheaper with trap points held						
+darkening:Tripwire Shot	spends every trap point, an arrow for each	that leaves a snare where it comes down						
