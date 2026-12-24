@@ -985,6 +985,15 @@ def class_items(mod, out, strings, d2_itemtypes, report):
                 n += 1
         write(os.path.join(base, t + ".patch.txt"), h, r)
         report.append("%s\t%d affixes on hand wraps" % (t, n))
+    # a Rogue's cloak holds one more trap point (the design's), as an automatic affix of Diablo II's: on every one but a unique
+    for table, row in (("itemstatcost", TRAPS_STAT), ("properties", TRAPS_PROPERTY)):
+        path = os.path.join(base, table + ".patch.txt")
+        h, r = read(path)
+        write(path, h, r + [[row.get(c, "") for c in h]])
+    write(os.path.join(base, "automagic.patch.txt"), list(TRAPS_AFFIX), [list(TRAPS_AFFIX.values())])
+    path = os.path.join(base, "armor.patch.txt")
+    h, r = read(path)
+    write(path, h + ["auto prefix"], [x + [TRAPS_AFFIX["group"] if x[h.index("type")] == "dclk" else ""] for x in r])
     strings["IblisUnarmedDamage"] = "Unarmed Damage:"   # the engine puts the numbers after a space
     # "(Monk Only)" under such an item (Iblis-Engine 0053 reads it from the class's own row)
     h, r = read(os.path.join(base, "charstats.patch.txt"))
@@ -1035,6 +1044,15 @@ EFFECT_STAT = {"Stat": "item_d1effect", "ID": "381", "Send Bits": "8", "1.09-Sav
                "Save Add": "0", "descpriority": "20", "descfunc": "3", "descval": "0", "descstrpos": "DarkeningEffect1Text",
                "descstrneg": "DarkeningEffect1Text", "*eol": "0"}
 EFFECT_PROPERTY = {"code": "darkening:effect", "*done": "1", "func1": "1", "stat1": "item_d1effect", "*eol": "0"}
+
+
+# more trap points for the Rogue (native/src/darkening_spells.cpp TrapPoint): her cloaks' one and Cutpurse's Mantle's two
+TRAPS_STAT = {"Stat": "item_d1trappoints", "ID": "387", "Signed": "1", "Send Bits": "4", "1.09-Save Bits": "3", "1.09-Save Add": "0",
+              "Save Bits": "3", "Save Add": "0", "descpriority": "21", "descfunc": "1", "descval": "1",
+              "descstrpos": "darkening_trappoints", "descstrneg": "darkening_trappoints", "*eol": "0"}
+TRAPS_PROPERTY = {"code": "darkening:trap-points", "*done": "1", "func1": "1", "stat1": "item_d1trappoints", "*eol": "0"}
+TRAPS_AFFIX = {"Name": "darkening:trappers", "version": "100", "spawnable": "1", "rare": "1", "level": "1", "frequency": "1", "group": "900",
+               "mod1code": "darkening:trap-points", "mod1param": "", "mod1min": "1", "mod1max": "1", "itype1": "dclk"}
 
 
 def uniques(mod, out, strings, d2_properties, report):
@@ -1697,7 +1715,8 @@ def main():
             strings.update({"DarkeningPinPoint": "With a Trap Point: ", "DarkeningPointStrength": "Each Trap Point: ",
                             "DarkeningShots": " shots", "DarkeningSeenFrom": "Enemies see her from: ", "DarkeningSquares": " squares",
                             "Oil Coating": "Burning Oil", "DarkeningHolds": "Snares hold for: ",
-                            "DarkeningManaPoint": "Mana with each Trap Point: "})
+                            "DarkeningManaPoint": "Mana with each Trap Point: ",
+                            "darkening_trappoints": "to Most Trap Points Held"})
         if a.layer == "base":
             # Diablo's way: a spell is no class's own and sits on no skill page; any of the four learns it from a
             # book (the book.use behaviour, native/src/darkening_items.cpp)

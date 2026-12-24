@@ -8,6 +8,7 @@ The Long Bone	1	d03		16	69	6	dmg-undead:150; att-undead:100; dmg-max:3; str:5	Un
 Gravedigger's Pick	1	e8b		36	71	7	dmg-undead:50; mag%:25-40; light:2; vit:10	Undead it kills have a 30% chance\nto drop a second time
 Beast's Paw	1	fw1	dwrp	84		10	ac%:80-120; str:15; dex:15; swing2:20; lifesteal:5-8	Double damage with bare hands
 The Plain Band	1	d9c		13	7		hp/lvl[4]:0; mana/lvl[4]:0; att/lvl[4]:0; mag%/lvl[4]:0	
+Cutpurse's Mantle	1	ew3	dclk	52		26	ac%:100-130; darkening:trap-points:2; skill[darkening:Trap Disarm]:2; swing2:20; dex:15; move2:15	Trap points fade after ten seconds
 Penance	1	ew2	dfla	55	130	8	dmg%:170-200; skill[darkening:Rage]:2; str:15; lifesteal:5-7	Rage lasts until it is cast again,\nand drains your life the whole time
 The Whispering Skull	1	ew4	dsks	54	125	9	charged[darkening:Bone Spirit]:12@8; allskills:1; mana:50-70; cast2:20; res-mag:20-30	Each kill gives back a charge
 Wellspring	0			0		11	mana:60-80; enr:10; hp:-10	Each kill gives back 3% of your mana

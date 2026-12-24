@@ -20,6 +20,7 @@
 /* darkening_uniques.cpp */
 bool DarkeningWearsUnique(const char *szIndex);
 bool DarkeningCasterHasPenance();
+bool DarkeningCasterHasMantle();
 bool DarkeningStarIsBloodmail();
 
 int DarkeningMonsterNoBerserk(const char *szClass);   /* darkening_native.cpp (Berserk) */
@@ -493,12 +494,24 @@ int GuardianCast(const IblisSkillCast *p)
 	return nDone;
 }
 
+const int kMostPoints = 6;   /* more than any cloak lets her hold */
+/* whether this engine tells what a skill's caster wears (Iblis-Engine 0292) */
+bool HasWears()
+{
+	return gpSpells->nSize >= (int)(offsetof(IblisEngine, SkillWears) + sizeof(void *));
+}
+
 /* The Rogue's trap points, with the classes as Diablo II classes (the design's; docs/CLASS_TREES.md): one for each trap she disarms
  * and each of her runes that an enemy sets off, three at most, all fading 15 seconds after the last (the Assassin's charges,
- * 375 frames; Iblis-Engine 0294). Nothing in version 1.0, which has no such state, or for one without Trap Disarm */
+ * 375 frames; Iblis-Engine 0294); her cloaks hold more. Nothing in version 1.0, which has no such state, or for one without Trap Disarm */
 int TrapPoint()
 {
-	return gpSpells->SkillCharges("darkening_trappoints", "darkening:Trap Disarm", 1, 3, 375);
+	/* a Trapper's cloak holds one more, Cutpurse's Mantle two (item_d1trappoints), whose points go after ten seconds */
+	int nMost = 3;
+	for (int n = 1; n <= 3; n++)
+		if (HasWears() && gpSpells->SkillWears("item_d1trappoints", n))
+			nMost = 3 + n;
+	return gpSpells->SkillCharges("darkening_trappoints", "darkening:Trap Disarm", 1, nMost, DarkeningCasterHasMantle() ? 250 : 375);
 }
 void TrapSetOff(const IblisMissile *pMissile, int nType, unsigned int nId)
 {
@@ -537,7 +550,7 @@ void SpendPoints(int *m)
 	if (m[1])
 		return;
 	m[1] = 1;
-	gpSpells->SkillCharges("darkening_trappoints", 0, -3, 3, 375);
+	gpSpells->SkillCharges("darkening_trappoints", 0, -kMostPoints, kMostPoints, 375);
 }
 bool HoldsPoints(int *m)
 {
