@@ -238,9 +238,13 @@ tools/emblems.py on Diablo's blank plate. A skill with something to see goes in 
   preview and said to continue.
 - **Trap points** (Trap Disarm, changed; it takes Sprung's place): one for each trap she disarms and each of her runes that an enemy sets
   off, three at most, all fading 15 seconds after the last one, as the Assassin's charges do (Iblis-Engine 0294). They show as the
-  lights of Fists of Fire's charges round her, and beside the mana globe. A rune set off by her own arrow gives none. Nothing spends them yet: Pinning Shot,
-  Quickdraw, Tripwire Shot and Deadeye will, and Trap Disarm's ranks are to make each point stronger there. **The preview is with the
-  owner; until he approves it, only `--preview-skills` packs it.**
+  lights of Fists of Fire's charges round her, and beside the mana globe. A rune set off by her own arrow gives none. Trap Disarm's ranks make each one stronger: 20 % more
+  damage on the shot that spends it at the first rank, 5 % a rank after. In since 2026-12-23, after the owner had seen its preview and said to
+  continue.
+- **Pinning Shot** (Marksman, level 12, after Goat Volley): one arrow at the weapon's full damage and 10 % a rank, stronger with a point held;
+  where it lands it spends the point, and what it hit stands held for 2 seconds (a champion or unique for 1), Diablo's arrow, twice its
+  size, through its foot. It starts no step but still turns and strikes what it can reach (Iblis-Engine 0296). Without a point it is an arrow. 6
+  mana, rising to 10.7. **The preview is with the owner; until he approves it, only `--preview-skills` packs it.**
 - Her own rune skills ask no Magic any more, only the rune items do (Nova and Immolation asked 42).
 - **Runes work again after the first** (Iblis-Engine 0295; in 1.0 too): once one had gone off, one laid later could be drawn and do nothing,
   and the picture of one that had gone off stayed on the floor.
@@ -249,7 +253,8 @@ tools/emblems.py on Diablo's blank plate. A skill with something to see goes in 
 chance was off 23 frames after a step; Point Blank's percent at 2, 7 and 13 sub-tiles; the volley in all 16 directions, and Rune of
 Immolation set off by it. The first round of volleys in one game flew as a single arrow the way she faced; three later rounds,
 one in a new game with the same clicks, were right, and the cause isn't known. Trap points: gained from three Runes of Fire set off by a monster, held at three
-after five, faded, and seen in eight directions; every rune went off and none stayed drawn. Not checked: balance, several players, real Windows, the other runes, points from a disarmed trap.
+after five, faded, and seen in eight directions; every rune went off and none stayed drawn. Pinning Shot: a walking monster held for two
+seconds, then on again, one point spent; the shot in 16 directions. Not checked: balance, several players, real Windows, the other runes, points from a disarmed trap, a unique held.
 
 ## Agreed, not built (owner, 2026-12-22)
 

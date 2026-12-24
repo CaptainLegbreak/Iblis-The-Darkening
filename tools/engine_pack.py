@@ -297,6 +297,11 @@ def tree_places(a, skh, skr, sdh, sdr, report, strings):
                 pass
             elif name not in OWN_SKILLS:   # they cost none
                 r[sdh.index("str mana")], r[sdh.index("descline1")] = "StrSkill3", "1"
+    for r in sdr:   # what its ranks are for (spell_pack.POINT_STRENGTH)
+        if r[sdh.index("skilldesc")] == "darkening:Trap Disarm":
+            for c, v in (("descline1", "2"), ("desctexta1", "DarkeningPointStrength"), ("desctextb1", "StrSkill23"),
+                         ("desccalca1", "15 + lvl * 5")):
+                r[sdh.index(c)] = v
     for r in skr:
         if r[skh.index("skill")][len("darkening:"):] in OWN_SKILLS:
             for c in ("mana", "minmana", "lvlmana"):
@@ -1686,6 +1691,8 @@ def main():
               [[("item_allskills" if trees and c == "stat1" and pr["code"] == "darkening:spell-levels" else pr.get(c, ""))
                 for c in prh] for pr in PROPERTIES])   # --classes diablo2: "+n to all spell levels" is "+n to All Skills"
         strings.update(STAT_STRINGS)
+        if trees:
+            strings.update({"DarkeningPinPoint": "With a Trap Point: ", "DarkeningPointStrength": "Each Trap Point: "})
         if a.layer == "base":
             # Diablo's way: a spell is no class's own and sits on no skill page; any of the four learns it from a
             # book (the book.use behaviour, native/src/darkening_items.cpp)
