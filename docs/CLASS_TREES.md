@@ -261,6 +261,11 @@ tools/emblems.py on Diablo's blank plate. A skill with something to see goes in 
   first rank and 10 % a rank after, with each point's strength on top (three points at 20 ranks of both: 555 % more). With any point held it can't
   miss or be blocked, is a critical hit, and goes through everything in its way but a wall (Iblis-Engine 0299). Without one it is an
   ordinary arrow. 12 mana. It flies as Diablo's arrow at twice its size. The numbers and the size are Claude's.
+  In since 2026-12-23, after the owner had seen its preview and said to continue.
+- **Burning Oil** (Marksman, level 6, beside Goat Volley; the row keeps its first name, Oil Coating): cast on herself, for 30 seconds and 3 more a rank after
+  the first. While it lasts every shot of hers, plain or by a skill, flies as Diablo's fire arrow (MIS_FARROW) and bursts where it
+  lands, on a monster, at a wall or on the floor, as his does (MFILE_MAGBLOS): 3 to 8 fire damage at the first rank, 61 to 89 at 20, to each enemy within
+  two sub-tiles, about half of Diablo II's Exploding Arrow (Iblis-Engine 0600). 15 mana, 1 a rank more. The numbers are Claude's.
   **The preview is with the owner; until he approves it, only `--preview-skills` packs it.**
 - Pinning Shot holds, and Goat Volley sets off runes, with a crossbow's bolts too (2026-12-23; only a bow's arrows did).
 - Her own rune skills ask no Magic any more, only the rune items do (Nova and Immolation asked 42).
@@ -275,7 +280,8 @@ after five, faded, and seen in eight directions; every rune went off and none st
 seconds, then on again, one point spent; the shot in 16 directions. Quickdraw: eight arrows at one monster in under two seconds, the string in 16 directions at empty ground, 11 mana once
 a string by a trace, 2 shown with three points held and the points still there after it. (Moonsinew's 4 mana an arrow comes on top.) Tripwire Shot: three snares in 16 directions, one laid at a pillar in the
 way, a walking monster and a skeleton each held by a snare they stepped on, the snare gone after; one monster can walk from one snare into the next. Deadeye, by a trace: 21 of 21 shots with points landed, every one looked at a
-critical, one arrow through four monsters; 16 directions. Not checked: Quickdraw's next target after a kill, a crossbow, a champion on a snare, balance, several players, real Windows, the other runes, points from a disarmed trap, a unique held.
+critical, one arrow through four monsters; 16 directions. Burning Oil: 16 directions, 12 arrows and 12 bursts of 62 to
+84 on one monster by a log, a burst at a pillar. Not checked: Quickdraw's next target after a kill, a crossbow, a champion on a snare, balance, several players, real Windows, the other runes, points from a disarmed trap, a unique held.
 
 ## Agreed, not built (owner, 2026-12-22)
 
