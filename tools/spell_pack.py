@@ -236,7 +236,7 @@ DESIGNED = {
     # ranks, 8 at most, each at 3/4 of the weapon's damage and 5 % a rank; a quarter less mana for each trap point held (ManaCut),
     # which stays held
     "Quickdraw": ("Strafe", {"calc1": QUICKDRAW_SHOTS, "calc3": QUICKDRAW_SHOTS, "Param6": "60", "OneTarget": "1", "ManaCut": "25",
-                             "ManaCutStat": "darkening_trappoints", "stsound": "", "dosound a": "", "dosound b": "", "dosound": ""},
+                             "ManaCutStat": "darkening_trappoints", "ManaCutMost": "75", "stsound": "", "dosound a": "", "dosound b": "", "dosound": ""},
                   {"descatt": "1", "descline1": "1", "descline2": "2", "desctexta2": "StrSkill4", "desctextb2": "StrSkill23",
                    "desccalca2": "ln12", "descline3": "7", "desctexta3": "DarkeningShots", "desccalca3": QUICKDRAW_SHOTS,
                    "descline4": "2", "desctexta4": "DarkeningManaPoint", "desctextb4": "StrSkill23",
@@ -274,8 +274,8 @@ DESIGNED = {
 }
 DESIGNED_NATIVE = {"Oil Coating", "Unseen"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"Unseen"}
-WAITING_STATES = {"darkening_unseen"}
+WAITING = set()
+WAITING_STATES = set()
 KEEPS_UNSEEN = {"Infravision", "Trap Disarm", "Telekinesis", "Oil Coating", "Unseen"}   # hurting no one, they don't show her
 PREVIEW = False   # --preview-skills
 # their missiles' names, short: Diablo II keeps 31 letters of one
@@ -340,7 +340,7 @@ DAMAGE = ["MinDam", "MaxDam", "DmgSymPerCalc", "EType", "EMin", "EMax", "EDmgSym
 # the model's own tree, class and prerequisites are not the Darkening's
 # the engine's own skills columns, which Diablo II's table lacks (Iblis-Engine 0312: Diablo's mana, tools/d1_spell_mana.py)
 ENGINE_COLS = ["ManaWhole", "ManaCharLevel"]
-DESIGNED_COLS = ["calc5", "OneTarget", "ManaCut", "ManaCutStat", "MissileSpread", "SureStat", "KeepsUnseen"]   # Diablo II: Resurrected's, and Iblis-Engine 0297's to 0601's
+DESIGNED_COLS = ["calc5", "OneTarget", "ManaCut", "ManaCutStat", "ManaCutMost", "MissileSpread", "SureStat", "KeepsUnseen"]   # Diablo II: Resurrected's, and Iblis-Engine 0297's to 0602's
 NOT_MODEL = ["skill", "Id", "charclass", "skilldesc", "reqlevel", "reqskill1", "reqskill2", "reqskill3",
              "reqstr", "reqdex", "reqint", "reqvit", "manashift", "mana", "lvlmana", "minmana", "HitShift"] + ENGINE_COLS
 

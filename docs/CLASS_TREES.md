@@ -108,6 +108,8 @@ item's (Iblis-Engine 0291). The powers, names and numbers are Claude's, open to 
   a skull staff. Griswold has one of each plain and one magic, and Wirt gambles with them.
 - **Powers:** Diablo's for the kind of thing it is; the wraps take armour's and jewellery's. A skull staff has skills in the place
   of a Diablo staff's charges.
+- **A cloak holds one more trap point** (since 2026-12-24, the design's): "+1 to Most Trap Points Held" on every one, plain ones too, as an automatic affix of
+  Diablo II's (`TRAPS_AFFIX`). One found before then hasn't it. Cutpurse's Mantle has two in its place.
 - **The wraps** are gloves whose damage is the Monk's bare hands' (Iblis-Engine 0288); Strength and Dexterity each add 75 %. None of
   Diablo II's art is in this repository. A palm skill with a staff in hand should take their damage: when those skills are built.
 - **Prices:** a skill adds what Diablo II's skills of its level add, so a good staff is dear.
@@ -171,11 +173,12 @@ item_d1effect (native/src/darkening_uniques.cpp, Iblis-Engine 0292); its text sh
 | Gravedigger's Pick | exceptional Spiked Club | 36 | Undead it kills have a 30% chance to drop a second time |
 | Beast's Paw | Dragon Wraps | 84 | Double damage with bare hands |
 | The Plain Band | Ring | 13 | Life, mana, attack rating and magic find, each growing with his level |
+| Cutpurse's Mantle | Stalker's Cloak | 52 | Five trap points in place of three, which fade after ten seconds in place of fifteen |
 | Penance | Templar Flail | 55 | Rage lasts until it is cast again, and drains your life the whole time |
 | The Whispering Skull | Grave Staff | 54 | Each kill gives back a charge |
 
-Two of the thirteen wait for the skill they change: **Horns of the Charger** (Horned Charge) and **Cutpurse's Mantle** (the Rogue's trap
-points). The Grave Cudgel becomes the Butcher's Old Chamber's reward when that quest is built.
+One of the thirteen waits for the skill it changes: **Horns of the Charger** (Horned Charge). **Cutpurse's Mantle** is in since 2026-12-24, with
+the Rogue's trap points; it looks as the cloak it is made on, as Diablo has no other picture like it to spare. The Grave Cudgel becomes the Butcher's Old Chamber's reward when that quest is built.
 
 Hellfire's 25 cut uniques never dropped here, as Diablo's own list hasn't them; they do now, on their base like Diablo's own.
 Nine are on another base, as large as their picture (a unique takes its squares from its base): Carnage and Grave Cudgel on a
@@ -238,7 +241,8 @@ tools/emblems.py on Diablo's blank plate. A skill with something to see goes in 
   preview and said to continue.
 - **Trap points** (Trap Disarm, changed; it takes Sprung's place): one for each trap she disarms and each of her runes that an enemy sets
   off, three at most, all fading 15 seconds after the last one, as the Assassin's charges do (Iblis-Engine 0294). They show as the
-  lights of Fists of Fire's charges round her, and beside the mana globe. A rune set off by her own arrow gives none. Trap Disarm's ranks make each one stronger: 20 % more
+  lights of Fists of Fire's charges round her. With a cloak that holds more than three, the number held stands over the right skill's picture from four on
+  (Iblis-Engine 0602). A rune set off by her own arrow gives none. Trap Disarm's ranks make each one stronger: 20 % more
   damage on the shot that spends it at the first rank, 5 % a rank after. In since 2026-12-23, after the owner had seen its preview and said to
   continue.
 - **Pinning Shot** (Marksman, level 12, after Goat Volley): one arrow at the weapon's full damage and 10 % a rank, stronger with a point held;
@@ -247,9 +251,9 @@ tools/emblems.py on Diablo's blank plate. A skill with something to see goes in 
   mana, rising to 10.7. In since 2026-12-23, after the owner had seen its preview and said to continue.
 - **Quickdraw** (Marksman, level 18, after Pinning Shot): Strafe kept on the one she aims at: 4 quick arrows, one more every 5 ranks, 8 at
   most, five a second, each at 3/4 of the weapon's damage and 5 % more, 5 % a rank after. When the target dies, the rest go at the next in
-  range; aimed at the ground, they all fly there (Iblis-Engine 0297). 11 mana, a quarter less for each trap point she holds; the points stay hers.
+  range; aimed at the ground, they all fly there (Iblis-Engine 0297). 11 mana, a quarter less for each trap point she holds, three quarters at the most; the points stay hers.
   In since 2026-12-23, after the owner had seen its preview and said to continue.
-- **Tripwire Shot** (Marksman, level 24, after Pinning Shot): spends every trap point she holds for an arrow each, three at most, laid in
+- **Tripwire Shot** (Marksman, level 24, after Pinning Shot): spends every trap point she holds for an arrow each (three; four or five with a cloak), laid in
   a line across the shot, four sub-tiles apart, one of them where she aims. Each does 3/4 of the weapon's damage, 8 % a rank more and its
   point's strength, and comes down at that distance, or in what it hits, or at a wall in its way. There it leaves a snare for 15 seconds:
   Diablo's arrow in the floor with the light of Hellfire's runes at its point. The first enemy within two sub-tiles that nothing holds yet is
@@ -273,7 +277,7 @@ tools/emblems.py on Diablo's blank plate. A skill with something to see goes in 
   Weavers (MAI_Sneak, 5 less _mint; they hide again when he is off, she casts it again). Ten minutes at the most. Infravision, Trap Disarm,
   Telekinesis and Burning Oil don't show her; anything else she does with her hands does (Iblis-Engine 0601). 30 mana, one less a rank. The
   icon and the sound are the cut spell's own (spelicon.cel, Sfx\Misc\Invisibl.wav). The mana is Claude's.
-  **The preview is with the owner; until he approves it, only `--preview-skills` packs it.**
+  In since 2026-12-24, after the owner had seen its preview and said to continue.
 - Pinning Shot holds, and Goat Volley sets off runes, with a crossbow's bolts too (2026-12-23; only a bow's arrows did).
 - Her own rune skills ask no Magic any more, only the rune items do (Nova and Immolation asked 42).
 - **Runes work again after the first** (Iblis-Engine 0295; in 1.0 too): once one had gone off, one laid later could be drawn and do nothing,
@@ -289,7 +293,9 @@ a string by a trace, 2 shown with three points held and the points still there a
 way, a walking monster and a skeleton each held by a snare they stepped on, the snare gone after; one monster can walk from one snare into the next. Deadeye, by a trace: 21 of 21 shots with points landed, every one looked at a
 critical, one arrow through four monsters; 16 directions. Burning Oil: 16 directions, 12 arrows and 12 bursts of 62 to
 84 on one monster by a log, a burst at a pillar. Invisibility: an awake cadaver lost her, stood for six
-seconds and came when she shot; one saw her as she walked up; the cast in 16 directions. Not checked: the skills that don't show her, a wall between, Quickdraw's next target after a kill, a crossbow, a champion on a snare, balance, several players, real Windows, the other runes, points from a disarmed trap, a unique held.
+seconds and came when she shot; one saw her as she walked up; the cast in 16 directions. The cloaks, by eye: four points with a plain Shadow Cloak after six runes and still there at nine seconds, five with
+Cutpurse's Mantle and gone by eleven; five snares from five points; Quickdraw's text at 2 mana with five; the Mantle worn again from a save. Infravision and Burning Oil
+don't show her, a rune does. Not checked: Trap Disarm and Telekinesis while unseen, a wall between, Quickdraw's next target after a kill, a crossbow, a champion on a snare, balance, several players, real Windows, the other runes, points from a disarmed trap, a unique held.
 
 ## Agreed, not built (owner, 2026-12-22)
 

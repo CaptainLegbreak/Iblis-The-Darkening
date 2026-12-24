@@ -19,7 +19,7 @@ static const IblisEngine *gpEngine;
 enum {
 	FX_STORMWALL = 1, FX_TWIN_SUNS, FX_MOONSINEW, FX_NIGHTS_ARC, FX_BLOODMAIL, FX_LONG_BONE, FX_GRAVEDIGGER, FX_PENANCE, FX_WHISPERING_SKULL,
 	FX_BEASTS_PAW, FX_WELLSPRING, FX_HEARTSBLOOD, FX_PENTACLE, FX_TRUTH, FX_PURITY, FX_GLIMMERING, FX_JESTER, FX_ANCIENT, FX_CARNAGE,
-	FX_GRAVE_CUDGEL, FX_BONEROT, FX_SPINECUTTER, FX_MARROWMAUL, FX_WITHERED, FX_OUCH
+	FX_GRAVE_CUDGEL, FX_BONEROT, FX_SPINECUTTER, FX_MARROWMAUL, FX_WITHERED, FX_OUCH, FX_CUTPURSE
 };
 static const char *const kEffect = "item_d1effect";
 
@@ -208,6 +208,10 @@ bool DarkeningWearsUnique(const char *szIndex)
 bool DarkeningCasterHasPenance()
 {
 	return Strength().bOn && gpEngine->SkillWears(kEffect, FX_PENANCE) != 0;
+}
+bool DarkeningCasterHasMantle()
+{
+	return Strength().bOn && gpEngine->SkillWears(kEffect, FX_CUTPURSE) != 0;
 }
 bool DarkeningStarIsBloodmail()
 {
