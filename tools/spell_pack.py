@@ -206,6 +206,7 @@ MODEL_EXTRA = {"Mana Shield": ("Energy Shield", {"calc1": "100", "calc2": "16", 
 # what a trap point adds to the shot that spends it, in percent: Trap Disarm's ranks make it stronger
 POINT_STRENGTH = "15 + skill('darkening:Trap Disarm'.lvl) * 5"
 PIN_DAMAGE = "ln56 + min(1, stat('darkening_trappoints'.accr)) * (%s)" % POINT_STRENGTH
+QUICKDRAW_SHOTS = "min(4 + lvl / 5, 8)"
 DESIGNED = {
     # Critical Strike's numbers, only while she has stood still for a second (Iblis-Engine 0293's passive_still_critical)
     "Steady Aim": ("Critical Strike", {"passivestate": "darkening_steadyaim", "passivestat1": "passive_still_critical"},
@@ -229,13 +230,22 @@ DESIGNED = {
                      {"descatt": "1", "descline1": "1", "descline2": "2", "desctexta2": "StrSkill4", "desctextb2": "StrSkill23",
                       "desccalca2": "ln56", "descline3": "2", "desctexta3": "DarkeningPinPoint", "desctextb3": "StrSkill23",
                       "desccalca3": POINT_STRENGTH}),
+    # Strafe kept on one target (Iblis-Engine 0297's OneTarget; the next near one once it is dead): 4 shots, one more every 5
+    # ranks, 8 at most, each at 3/4 of the weapon's damage and 5 % a rank; a quarter less mana for each trap point held (ManaCut),
+    # which stays held
+    "Quickdraw": ("Strafe", {"calc1": QUICKDRAW_SHOTS, "calc3": QUICKDRAW_SHOTS, "Param6": "60", "OneTarget": "1", "ManaCut": "25",
+                             "ManaCutStat": "darkening_trappoints", "stsound": "", "dosound a": "", "dosound b": "", "dosound": ""},
+                  {"descatt": "1", "descline1": "1", "descline2": "2", "desctexta2": "StrSkill4", "desctextb2": "StrSkill23",
+                   "desccalca2": "ln12", "descline3": "7", "desctexta3": "DarkeningShots", "desccalca3": QUICKDRAW_SHOTS,
+                   "descline4": "2", "desctexta4": "DarkeningManaPoint", "desctextb4": "StrSkill23",
+                   "desccalca4": "0 - 25", "dsc2line1": "73", "dsc2texta1": "WeapDamsk", "dsc2calca1": "3", "dsc2calcb1": "4"}),
 }
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"Pinning Shot"}
-WAITING_STATES = {"darkening_pinned"}
+WAITING = {"Quickdraw"}
+WAITING_STATES = set()
 PREVIEW = False   # --preview-skills
 # their missiles' names, short: Diablo II keeps 31 letters of one
-TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin"}
+TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick"}
 LATE += ["darkening:" + n for n in DESIGNED]
 POINTS_GLOW = "progressive_fire_1"   # Diablo II's overlay.txt: Fists of Fire's, and the two after it for two and three points
 DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190"),
@@ -254,6 +264,7 @@ EXTRA_MISSILES["Pinning Shot"] = [
          "GetHit": "", "CanSlow": "", "Pierce": "", "ToHit": "", "SrcDamage": "", "InitSteps": ""}, "pinarrow") for name, frames in (("foot", "50"), ("footshort", "25"))]
 ROW_EDITS.update({("Pinning Shot", m): {"SrcDamage": "128"} for m in ("multipleshotarrow", "multipleshotbolt")})
 SPELL_ART.update({("Pinning Shot", "multipleshotarrow"): "arrows", ("Pinning Shot", "multipleshotbolt"): "arrows"})
+SPELL_ART.update({("Quickdraw", m): "arrows" for m in ("strafearrow", "strafebolt", "multipleshotarrow", "multipleshotbolt")})
 SPELL_ART.update({("Goat Volley", "multipleshotarrow"): "arrows", ("Goat Volley", "multipleshotbolt"): "arrows"})
 NATIVE_CLEAR = ["srvstfunc", "srvdofunc", "srvprgfunc1", "srvprgfunc2", "srvprgfunc3", "prgcalc1", "prgcalc2",
                 "prgcalc3", "prgdam", "srvoverlay", "aurafilter", "aurastate", "auratargetstate", "auralencalc",
@@ -277,7 +288,7 @@ DAMAGE = ["MinDam", "MaxDam", "DmgSymPerCalc", "EType", "EMin", "EMax", "EDmgSym
 # the model's own tree, class and prerequisites are not the Darkening's
 # the engine's own skills columns, which Diablo II's table lacks (Iblis-Engine 0312: Diablo's mana, tools/d1_spell_mana.py)
 ENGINE_COLS = ["ManaWhole", "ManaCharLevel"]
-DESIGNED_COLS = ["calc5"]   # Diablo II: Resurrected's, for DESIGNED's rows
+DESIGNED_COLS = ["calc5", "OneTarget", "ManaCut", "ManaCutStat"]   # Diablo II: Resurrected's, and Iblis-Engine 0297's
 NOT_MODEL = ["skill", "Id", "charclass", "skilldesc", "reqlevel", "reqskill1", "reqskill2", "reqskill3",
              "reqstr", "reqdex", "reqint", "reqvit", "manashift", "mana", "lvlmana", "minmana", "HitShift"] + ENGINE_COLS
 
@@ -485,7 +496,7 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
             if TREES and name in DESIGNED:
                 descs[-1].update(DESIGNED[name][2])
         report.append("spells: %s on %s%s (%s)" % (name, model, " (native behaviour)" if native or rune else "", ", ".join(ren[x] for x in closure) or "no missiles"))
-    long = [r["Missile"] for r in missiles if TREES and len(r["Missile"]) > 31 and r["Missile"].split("_")[1] in ("goat", "pin")]
+    long = [r["Missile"] for r in missiles if TREES and len(r["Missile"]) > 31 and r["Missile"].split("_")[1] in [t[4:] for t in TAGS.values()]]
     if long:
         raise SystemExit("missile names past the 31 letters Diablo II keeps: %s" % ", ".join(long))
     made = {m["skill"] for m in skills}

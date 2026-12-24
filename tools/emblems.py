@@ -73,6 +73,9 @@ EMBLEMS = {
     # an arrow through a paw print
     "Pinning Shot": [disc(28, 37, 8.0), disc(16, 28, 4.2), disc(23, 21, 4.2), disc(33, 21, 4.2), disc(40, 28, 4.2)] +
                     arrow(44, 9, 25, 42, head=0.1, feather=7.0),
+    # arrows close behind each other
+    "Quickdraw": arrow(16, 45, 31, 13, head=7.5, feather=4.0) + arrow(25, 48, 40, 16, head=7.5, feather=4.0) +
+                 [line(10, 34, 15, 23, 2.4, 1.0), line(37, 44, 42, 33, 2.4, 1.0)],
     # an arrow bursting on what is right before it
     "Point Blank": arrow(9, 47, 30, 26, head=9.0, feather=7.0) +
                    [line(33 + 5 * math.cos(math.radians(t)), 23 + 5 * math.sin(math.radians(t)),
