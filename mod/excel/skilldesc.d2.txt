@@ -52,3 +52,4 @@ darkening:Tripwire Shot	spends every trap point, an arrow for each	that leaves a
 darkening:Deadeye	spends every trap point on one sure shot	a critical hit that goes through everything						
 darkening:Oil Coating	for a time her arrows burst into fire	where they hit						
 darkening:Unseen	no monster finds her until she attacks	or an enemy comes close						
+darkening:Horned Charge	runs at an enemy in a clear line	and throws it back with the blow						

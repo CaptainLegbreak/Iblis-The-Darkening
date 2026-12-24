@@ -1853,6 +1853,15 @@ def main():
                         "Code": golem[msh.index("Code")]})
             msr.append([pet.get(c, "") for c in msh])
             report.append("monstats\tdarkening_golem_pet: Diablo's golem as the Golem spell's pet")
+        if trees:
+            # a blow that knocks back throws Diablo's monsters one square, as his do (M_GetKnockback), in their hit animation
+            # (Iblis-Engine 0603's KnockDist); without the mode they only flinched (found 2026-12-24; 1.0 still so)
+            hit, inert = m2h.index("mGH"), m2h.index("inert")
+            m2r = [x + ["2" if x[hit] == "1" and x[inert] != "1" else ""] for x in m2r]
+            for x in m2r:
+                if x[-1]:
+                    x[m2h.index("mKB")], x[m2h.index("dKB")] = "1", "8"
+            m2h = m2h + ["KnockDist"]
         for t, (h, rr) in (("monstats", (msh, msr)), ("monstats2", (m2h, m2r)), ("monai", (aih, air))):
             write(os.path.join(a.out, "patches", "base", "%s.patch.txt" % t), h, rr)
             report.append("%s\t%d rows (Diablo I's monsters)" % (t, len(rr)))
