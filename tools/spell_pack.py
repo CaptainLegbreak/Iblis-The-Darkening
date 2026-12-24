@@ -271,6 +271,17 @@ DESIGNED = {
     "Unseen": ("Frozen Armor", {"stsound": "darkening:invisibl", "dosound": "", "castoverlay": ""},
                {"str name": "Invisibility", "str short": "Invisibility", "descline1": "1", "descline2": "3",
                 "desctexta2": "DarkeningSeenFrom", "desctextb2": "DarkeningSquares", "desccalca2": "max(2, 5 - (lvl - 1) / 6)"}),
+    # one slow, heavy blow that stuns, at 60 % of his attack's speed with the Overlord's own grunt: Stun's hit and length on the blow that
+    # Cleave strikes (Diablo II: Resurrected's, its start 68 and do 164: calc3 and cltcalc1 the swing's speed, calc5 of calc6 parts of the
+    # circle its arc): the one he aims at, and while he rages (native/src/darkening_spells.cpp BloodBoil) all in
+    # the half circle before him
+    "Overlord's Blow": ("Stun", {"srvstfunc": "68", "srvdofunc": "164", "cltstfunc": "27", "calc1": "ln12", "calc3": "-40", "cltcalc1": "-40",
+                                 "calc5": "3 + stat('darkening_raging'.accr) * 29", "calc6": "64",
+                                 "aurafilter": "42883", "Param1": "100", "Param2": "15", "Param6": "", "Param7": "", "Param8": "",
+                                 "ToHitCalc": "10 + lvl * 5", "stsoundclass": "", "stsound": "darkening:fata1", "HitShift": "8", "SrcDam": "128",
+                                 "EType": "stun", "ELen": "30", "ELevLen1": "5", "ELevLen2": "5", "ELevLen3": "2"},
+                        {"descatt": "1", "descline1": "1", "descline2": "2", "desctexta2": "StrSkill4", "desctextb2": "StrSkill23",
+                         "desccalca2": "ln12", "descline3": "12", "desctexta3": "StrSkill20", "desccalca3": '"min(250,edln)"'}),
     # Diablo II's Charge, as Diablo's Horned Demons do (MAI_Rhino, MissToMonst): he runs at his target in a line, strikes it and throws it
     # back, which Charge does with its first enemy too. Its damage and its hit are Charge's, without Vigor's and Might's share
     "Horned Charge": ("Charge", {"calc1": "ln34", "Param8": "", "ThroughStat": "item_d1chargethrough", "stsound": "darkening:rhinos1", "HitShift": "8", "SrcDam": "128"},
@@ -279,7 +290,7 @@ DESIGNED = {
 }
 DESIGNED_NATIVE = {"Oil Coating", "Unseen"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = set()
+WAITING = {"Overlord's Blow"}
 WAITING_STATES = set()
 KEEPS_UNSEEN = {"Infravision", "Trap Disarm", "Telekinesis", "Oil Coating", "Unseen"}   # hurting no one, they don't show her
 PREVIEW = False   # --preview-skills
@@ -299,7 +310,8 @@ _PASSIVE = {"Signed": "1", "Send Bits": "9", "Divide": "1024", "1.09-Save Bits":
 DESIGNED_STATS = [dict(_PASSIVE, Stat="passive_still_critical", ID="382"), dict(_PASSIVE, Stat="passive_close_damage", ID="383"),
                   {"Stat": "darkening_trappoints", "ID": "384", "Signed": "1", "Send Bits": "4", "Divide": "1024", "*eol": "0"},
                   {"Stat": "state_rooted", "ID": "385", "Signed": "1", "Send Bits": "2", "Divide": "1024", "*eol": "0"},
-                  {"Stat": "state_unseen", "ID": "386", "Signed": "1", "Send Bits": "6", "Divide": "1024", "*eol": "0"}]
+                  {"Stat": "state_unseen", "ID": "386", "Signed": "1", "Send Bits": "6", "Divide": "1024", "*eol": "0"},
+                  {"Stat": "darkening_raging", "ID": "389", "Signed": "1", "Send Bits": "2", "Divide": "1024", "*eol": "0"}]   # while Rage lasts
 _STILL = {"Skill": "", "Vel": "0", "MaxVel": "0", "LevRange": "", "CollideType": "0", "CollideKill": "", "LastCollide": "",
          "ClientCol": "", "ClientSend": "1", "NextHit": "", "NextDelay": "", "TravelSound": "", "HitSound": "", "ReturnFire": "",
          "GetHit": "", "CanSlow": "", "Pierce": "", "ToHit": "", "SrcDamage": "", "InitSteps": ""}
@@ -345,7 +357,7 @@ DAMAGE = ["MinDam", "MaxDam", "DmgSymPerCalc", "EType", "EMin", "EMax", "EDmgSym
 # the model's own tree, class and prerequisites are not the Darkening's
 # the engine's own skills columns, which Diablo II's table lacks (Iblis-Engine 0312: Diablo's mana, tools/d1_spell_mana.py)
 ENGINE_COLS = ["ManaWhole", "ManaCharLevel"]
-DESIGNED_COLS = ["calc5", "OneTarget", "ManaCut", "ManaCutStat", "ManaCutMost", "ThroughStat", "MissileSpread", "SureStat", "KeepsUnseen"]   # Diablo II: Resurrected's, and Iblis-Engine 0297's to 0604's
+DESIGNED_COLS = ["calc5", "calc6", "calc7", "OneTarget", "ManaCut", "ManaCutStat", "ManaCutMost", "ThroughStat", "MissileSpread", "SureStat", "KeepsUnseen"]   # Diablo II: Resurrected's, and Iblis-Engine 0297's to 0604's
 NOT_MODEL = ["skill", "Id", "charclass", "skilldesc", "reqlevel", "reqskill1", "reqskill2", "reqskill3",
              "reqstr", "reqdex", "reqint", "reqvit", "manashift", "mana", "lvlmana", "minmana", "HitShift"] + ENGINE_COLS
 
