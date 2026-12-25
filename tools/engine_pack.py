@@ -1742,7 +1742,7 @@ def main():
                             "DarkeningManaPoint": "Mana with each Trap Point: ",
                             "DarkeningRageHeal": "While he rages, life back a hit: ", "DarkeningSwordCrit": "Swords, critical strike: ",
                             "DarkeningAxeWounds": "Axes, open wounds: ", "DarkeningBluntStun": "Blunt weapons, stun: ",
-                            "DarkeningLoreDamage": "Spell Damage: ", "DarkeningLoreMana": "Mana Cost Reduced by: ", "DarkeningIdentifies": "Items: ", "DarkeningAtMost": " at most", "DarkeningBastionBlock": "Damage Reduced by 5 percent a block", "DarkeningBastionMost": "At most: ", "DarkeningArsenalBlow": "First blow: ", "DarkeningArsenalAgain": "Once in 8 seconds",
+                            "DarkeningLoreDamage": "Spell Damage: ", "DarkeningLoreMana": "Mana Cost Reduced by: ", "DarkeningIdentifies": "Items: ", "DarkeningAtMost": " at most", "DarkeningBats": "Bats: ", "DarkeningBatBolts": "Firebolts: ", "DarkeningEach": " each", "DarkeningBastionBlock": "Damage Reduced by 5 percent a block", "DarkeningBastionMost": "At most: ", "DarkeningArsenalBlow": "First blow: ", "DarkeningArsenalAgain": "Once in 8 seconds",
                             "DarkeningKillsLengthen": "Each kill lengthens Rage by: ", "DarkeningRitualGives": "Mana for the life paid: ",
                             "DarkeningRitualCost": "Life Cost: 10 percent",
                             "DarkeningSlowerWear": "His gear wears less often: ",
@@ -1888,6 +1888,42 @@ def main():
                         "Code": golem[msh.index("Code")]})
             msr.append([pet.get(c, "") for c in msh])
             report.append("monstats\tdarkening_golem_pet: Diablo's golem as the Golem spell's pet")
+        if trees and any(r[skh.index("skill")] == "darkening:Firebat Swarm" for r in skr):
+            # Hellfire's Firebat as the Firebat Swarm's pet: the Druid's raven (its flight, the player's side, no body to stand in the way or be
+            # struck) drawn, heard and named as the Firebat, spitting its bolt from 20 sub-tiles (Iblis-Engine 0617) where the raven pecks
+            hawk = next(r for r in cr if r and r[0] == "druidhawk")
+            bat = dict(zip(msh, next(r for r in msr if r[msh.index("Id")] == "Firebat")))
+            missing = [c for c in ("Skill2", "Sk2mode", "Sk2lvl", "aip6") if c not in msh]
+            msh, msr = msh + missing, [r + [""] * len(missing) for r in msr]
+            pet = dict(zip(ch, hawk + [""] * (len(ch) - len(hawk))))
+            pet.update({"Id": "darkening_firebat_pet", "BaseId": "darkening_firebat_pet", "NextInClass": "", "hcIdx": "", "MonStatsEx": "darkening_firebat_pet",
+                        "Skill1": "darkening:Firebat Swarm", "Skill2": "darkening:Firebat Spit", "Sk2mode": "A2", "Sk2lvl": "1", "SkillDamage": ""})
+            pet.update({c: bat[c] for c in ("NameStr", "MonSound", "UMonSound", "Code")})
+            pet.update({"aip6" + x: "20" for x in ("", "(N)", "(H)")})
+            msr.append([pet.get(c, "") for c in msh])
+            body = dict(zip(m2h, next(r for r in m2r if r[0] == bat["MonStatsEx"])))
+            body.update({c: "" for c in ("SizeX", "SizeY", "isSel", "corpseSel", "isAtt", "revive", "soft", "Bleed", "localBlood")})
+            body.update({"Id": "darkening_firebat_pet", "small": "1", "noOvly": "1"})
+            m2r.append([body[c] for c in m2h])
+            # their own count in the corner: Raven's row with their name, and a picture made of Raven's gilt frame and the bat's head
+            import dc6
+            icons = [MPQ(os.path.join(a.d2_data, n)) for n in ("Patch_D2.mpq", "d2exp.mpq", "d2data.mpq")]
+            eh, er = read_text(read_first(icons, "data\\global\\excel\\pettype.txt").decode("latin-1"))
+            row = dict(zip(eh, next(x for x in er if x[0] == "raven")))
+            row.update({"pet type": "darkening_firebat", "name": pet["NameStr"], "baseicon": "darkening_firebat", "idx": ""})
+            write(os.path.join(a.out, "patches", "base", "pettype.patch.txt"), eh, [[row.get(c, "") for c in eh]])
+            w, h, frame = dc6.read(read_first(icons, "data\\global\\ui\\hireables\\raven.dc6"))[0][0][:3]
+            stands = os.path.join(a.out, "data", "global", "monsters", pet["Code"], "TR", pet["Code"] + "TRLITNUHTH.dc6")
+            bw, bh, head = dc6.read(open(stands, "rb").read())[4][0][:3]   # facing out of the screen
+            BLACK, LEFT, TOP = 172, bw // 2 - w // 2, bh * 36 // 100 - h // 2
+            frame = [[v if not (4 <= x < w - 3 and 4 <= y < h - 4) else
+                      (head[y + TOP][x + LEFT] if 0 <= y + TOP < bh and 0 <= x + LEFT < bw else None) or BLACK
+                      for x, v in enumerate(line)] for y, line in enumerate(frame)]
+            path = os.path.join(a.out, "data", "global", "ui", "hireables", "darkening_firebat.dc6")
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "wb") as fh:
+                fh.write(dc6.write([[(w, h, frame)]], offset=lambda w_, h_: (0, 0)))
+            report.append("monstats\tdarkening_firebat_pet: Hellfire's Firebat as the Firebat Swarm's pet")
         if trees:
             # a blow that knocks back throws Diablo's monsters one square, as his do (M_GetKnockback), in their hit animation
             # (Iblis-Engine 0603's KnockDist); without the mode they only flinched (found 2026-12-24; 1.0 still so)

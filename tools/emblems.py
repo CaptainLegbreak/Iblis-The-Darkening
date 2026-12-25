@@ -108,6 +108,11 @@ EMBLEMS = {
     "Mind Mace": [disc(28, 28, 8.5), *[line(28 + 6 * math.cos(a), 28 + 6 * math.sin(a), 28 + 16 * math.cos(a), 28 + 16 * math.sin(a), 4.4, 0.8) for a in ((k + 0.5) * math.pi / 4 for k in range(8))],
                   *[line(28 + (18 + k * 0.3) * math.cos(k / 5), 28 + (18 + k * 0.3) * math.sin(k / 5), 28 + (18.3 + k * 0.3) * math.cos((k + 1) / 5), 28 + (18.3 + k * 0.3) * math.sin((k + 1) / 5), 1 + k / 10, 1.1 + k / 10)
                     for k in range(24)]],
+    # a bat with its wings spread, and the bolt it spits
+    "Firebat Swarm": [disc(28, 24, 5.0), poly((24, 20), (22, 11), (28, 18)), poly((32, 20), (34, 11), (28, 18)),
+                      poly((25, 22), (14, 12), (4, 22), (6, 34), (12, 29), (17, 35), (21, 29), (26, 31)),
+                      poly((31, 22), (42, 12), (52, 22), (50, 34), (44, 29), (39, 35), (35, 29), (30, 31)),
+                      line(28, 36, 28, 42, 1.4, 3.0), disc(28, 46, 4.6)],
     # a ball coming down in an arc, the splash under it
     "Magma Spit": [disc(36, 21, 7.5), line(27, 14, 17, 17, 2.8, 2.2), line(14, 20, 9, 30, 2.2, 1.2), poly((12, 44), (20, 40), (36, 38), (48, 41), (50, 45), (40, 49), (18, 49)),
                    line(22, 36, 17, 29, 2.8, 1.4), line(47, 36, 51, 30, 2.8, 1.4)],
