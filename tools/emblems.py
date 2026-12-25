@@ -113,6 +113,10 @@ EMBLEMS = {
                       poly((25, 22), (14, 12), (4, 22), (6, 34), (12, 29), (17, 35), (21, 29), (26, 31)),
                       poly((31, 22), (42, 12), (52, 22), (50, 34), (44, 29), (39, 35), (35, 29), (30, 31)),
                       line(28, 36, 28, 42, 1.4, 3.0), disc(28, 46, 4.6)],
+    # a spark with its rays, and a bolt from it
+    "Familiar": [disc(24, 22, 7.0), *[line(24 + 9 * math.cos(a), 22 + 9 * math.sin(a), 24 + 17 * math.cos(a), 22 + 17 * math.sin(a), 3.4, 0.8)
+                                      for a in (k * math.pi / 4 + 0.2 for k in range(8) if k != 1)],
+                 poly((33, 28), (44, 35), (39, 38), (50, 50), (35, 41), (40, 37))],
     # a hole, and arrows into it from four sides
     "Void Rift": [ring(28, 28, 9.5, 3.4), *[p for x, y in ((5, 5), (51, 5), (5, 51), (51, 51)) for p in arrow(x, y, 28 + (x - 28) * 0.5, 28 + (y - 28) * 0.5, 3.0, 8.0, 0)]],
     # an open eye over a flame
