@@ -99,6 +99,9 @@ EMBLEMS = {
     # a man cut from a block of stone
     "Stone Skin": [disc(28, 13, 6.5), poly((14, 23), (42, 23), (45, 33), (39, 48), (17, 48), (11, 33)),
                    line(8, 52, 48, 52, 3.4)],
+    # a sword raised, and the shout going out to both sides
+    "Challenge": [line(28, 6, 28, 34, 3.6, 5.0), line(20, 35, 36, 35, 3.6), line(28, 36, 28, 46, 4.4), disc(28, 49, 3.2),
+                  line(16, 18, 16, 30, 3.2), line(9, 13, 9, 35, 3.2), line(40, 18, 40, 30, 3.2), line(47, 13, 47, 35, 3.2)],
     # a shield before a wall
     "Shield Wall": [line(5, y, 12, y, 2.4) for y in (13, 24, 35, 46)] + [line(44, y, 51, y, 2.4) for y in (13, 24, 35, 46)] +
                    [line(9, 13, 9, 24, 2.4), line(6, 24, 6, 35, 2.4), line(9, 35, 9, 46, 2.4), line(47, 13, 47, 24, 2.4), line(50, 24, 50, 35, 2.4),

@@ -64,3 +64,4 @@ darkening:Shield Wall	blocks more often and faster	for a short time, with a shie
 darkening:Shield Glare	a flash off his shield that blinds	the enemies in front of him						
 darkening:Stone Skin	turns to stone: he cannot move,	and heals fast until he is whole						
 darkening:Etherealize	no blow and no arrow touches him,	though spells still do						
+darkening:Challenge	dares the enemies around him:	they come at him, and strike worse						

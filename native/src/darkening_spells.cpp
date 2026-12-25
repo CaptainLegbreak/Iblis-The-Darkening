@@ -752,6 +752,15 @@ int EtherealizeCast(const IblisSkillCast *p)
 	return nDone;
 }
 
+/* The Warrior's Challenge (the design's own): Diablo II's Taunt on every enemy within 12 sub-tiles of him, half a one more a rank */
+int ChallengeCast(const IblisSkillCast *p)
+{
+	if (gpSpells->nSize < (int)(offsetof(IblisEngine, SkillTauntAround) + sizeof(void *)))
+		return 0;
+	Note(p, "challenges, monsters", gpSpells->SkillTauntAround(12 + p->nSkillLevel / 2), 1);
+	return 1;
+}
+
 /* MI_Rune: the first player or monster on the rune's square (a Diablo square is two sub-tiles: within one) sets off its
  * missile there, on each side (each side's own units), and the rune is gone. The fire rune's fireball and the light
  * rune's bolt go at whoever set it off; the nova rune's ring and the immolation rune's fireballs go all around */
@@ -1893,6 +1902,7 @@ void RegisterSpells(const IblisEngine *pEngine)
 	RegisterSpell(pEngine, "darkening:Shield Glare", (void *)&ShieldGlareCast);
 	RegisterSpell(pEngine, "darkening:Stone Skin", (void *)&StoneSkinCast);
 	RegisterSpell(pEngine, "darkening:Etherealize", (void *)&EtherealizeCast);
+	RegisterSpell(pEngine, "darkening:Challenge", (void *)&ChallengeCast);
 	pEngine->Register("missile.move", "d1s_trip_snare", (void *)&TripwireSnare);
 	RegisterSpell(pEngine, "darkening:Rune of Fire", (void *)&RuneOfFireCast);
 	RegisterSpell(pEngine, "darkening:Rune of Light", (void *)&RuneOfLightCast);

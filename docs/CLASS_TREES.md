@@ -339,12 +339,16 @@ don't show her, a rune does. Not checked: Trap Disarm and Telekinesis while unse
   (a gargoyle draws between the two), until he is whole, a second at least. A blow does nothing but wake him, as it wakes a gargoyle; every four
   ranks the stone takes one more (6 at 20). It cuts what is left of Rage's weakness by 27 % at the first rank, 75 at 20. 10 mana, 15 seconds before he can
   again. The ranks' blows, the cut, the mana and the 15 seconds are Claude's. The engine's 0610 holds him still and draws him standing.
-- **Etherealize** (Bulwark, level 12, after Stone Skin; built 2026-12-24, its preview is with the owner): the spell Diablo finished and gave no book
+- **Etherealize** (Bulwark, level 12, after Stone Skin; in since 2026-12-24, after the owner had seen its preview and said to continue): the spell Diablo finished and gave no book
   (devilution's `AddEtherealize`, `MI_Etherealize`, `M_TryH2HHit`, `PlayerMHit`): for its length no melee blow and no arrow touches him, while every spell
   does, under Diablo's own ring for it (`Ethrshld`, never shown in Diablo), with its own sound and icon and its 31 mana. Its length in Diablo is
   8 ticks a character level and an eighth more for each spell level, compounded, which would keep a high character safe for minutes; here it is
   that of a level 12 character, the level it is learned at, with the eighth added, not compounded: 5.4 seconds at the first rank, 16.8 at 20, and not again
   within 30 seconds. That and the 30 seconds are Claude's (the engine's 0611).
+- **Challenge** (Bulwark, level 12, after Shield Glare; built 2026-12-24, its preview is with the owner): Diablo II's Taunt on every enemy within 12 sub-tiles
+  that he sees, half a one more a rank (the engine's 0612): each comes at him and strikes, those that shoot too, with Taunt's sign over it, under Battle Cry's
+  ring and with the Warrior's own "Time to die" (Diablo's `Warior60`). Their blows are 5 % weaker and 5 % surer to miss, 1 more a rank (Taunt's is 2). 10 seconds and 1
+  more a rank, where Taunt lasts for good. 8 mana. Bosses don't take it. The reach, the length, the 1 % a rank and the mana are Claude's.
 - **The succubi's flares** (2026-12-24, this build only): the four succubi's did no damage on Normal, as their least damage came to under one point and
   Diablo II's missiles then do none. The packer now keeps such a least at one point.
 - **Diablo's monsters and such skills** (2026-12-24, this build only): 134 of Diablo's monsters may now be blinded, taunted, frightened and
@@ -384,6 +388,10 @@ The statue in 16 directions. Not checked: arrows and spells on the stone, poison
 **Checked** on the Windows build under Wine: Etherealize by a trace at rank 20, his defence set far down: in Cathedral 4 82 blows missed and none landed, in the
 Catacombs 26 blows and 32 arrows, and in Hell 27 of the succubi's flares reached him, with their damage; before and after it he was hit by all. The ring in 16
 directions, and under Shield Wall's sign. Not checked: another player's blows, traps, its sound by ear.
+
+**Checked** on the Windows build under Wine: Challenge by a trace at rank 20: 16, 15 and 6 monsters taunted in Cathedral 4, the Catacombs and Hell, gathering on
+him; in Hell the signs gone after its 29 seconds, and the succubi shooting again. The ring in 16 directions, on the floor round him. Not checked: bosses refusing it, other
+players, the line by ear (a speech recogniser read it).
 
 ## Agreed, not built (owner, 2026-12-22)
 
