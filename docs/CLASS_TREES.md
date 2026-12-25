@@ -355,7 +355,7 @@ don't show her, a rune does. Not checked: Trap Disarm and Telekinesis while unse
   struck with the shield's own damage as Smite strikes, without the stun, 15 % harder a rank. Until it is back he is drawn without it and can't throw it again; it
   still blocks. 9 mana. The throw is his own blocking motion. Diablo's shields take their damage from the Diablo II shields they match. The numbers and the
   motion are Claude's (the engine's 0613).
-- **Bastion** (Bulwark, level 30, after Shield Wall and Stone Skin; built 2026-12-25, its preview with the owner, so the installed game doesn't have it yet): a
+- **Bastion** (Bulwark, level 30, after Shield Wall and Stone Skin; in since 2026-12-25, after the owner had seen its preview and said to continue): a
   passive. While Shield Wall is up each blow or missile he blocks takes 5 % more off the physical damage he takes (Fade's stat, `damageresist`, which Diablo II
   stops at 50 % in all), to at most 15 % at the first rank and 1 more a rank (34 at 20). It ends with Shield Wall; if he casts Shield Wall again before that, it
   goes on. No bar on the screen: a second Armor Shrine shield beside Shield Wall's shows that half is built up, a third that all is. The numbers and the signs are Claude's.
@@ -411,6 +411,25 @@ directions. Not checked: his walking away meanwhile, death or a change of weapon
 the signs gone with it; at rank 1 to 15 % by the Catacombs' archers and goats. That the damage falls: with 40 % set, blows of 5 to 10 points (5 of them) where
 without it they were 6 to 18 (8). A crowd of Cathedral 4 lands few blows on a strong character, so all of it takes most of a Shield Wall there. Not checked: a change of
 weapons meanwhile, bosses, other players.
+
+## The Sorcerer's skills, one at a time (from 2026-12-25)
+
+- **Identify** (Lore, level 1; in since 2026-12-25, nothing to preview): Hellfire's spell, never finished: `AddIdentify` takes the mana and shows the cursor, as here. The item he
+  picks is identified, and with each rank after the first one more of those he wears or carries. 6 mana, in town too. The ranks' use and the mana are Claude's. The
+  design's other half, the ranges an item can roll, isn't built.
+- **Staff Lore** (Lore, level 6; in since 2026-12-25, nothing to preview): a passive. While he holds a staff his fire, lightning and magic hit 10 % harder and 4 more a rank (86 at
+  20), by Diablo II's masteries, and his spells take 5 % less mana at the first rank and 34 at 20. A state while the staff is in his hands (the engine's 0615), as Diablo II keeps a
+  mastery bound to a weapon where only that weapon's blows find it. The skill's text doesn't show the lower mana in the other skills' costs. The numbers are Claude's.
+- **Magma Spit** (Arcana, level 1; built 2026-12-25, its preview with the owner, so the installed game doesn't have it yet): the Magma Demons' own ball (`MIS_MAGMABALL`,
+  `Magball`) at twice its size, thrown in an arc (the engine's 0614) to the place he points at, over whoever is between; there, or at a wall on the way, it bursts (`Magblos`)
+  on every enemy within three sub-tiles and leaves a pool that burns for three seconds, as the Acid Beasts' spit leaves its puddle: that puddle's shape at twice its
+  size in the ball's colours, on the floor under everyone. The burst does about four fifths of a Fire Bolt's damage, the pool about 2 to 3 a second at the first rank and 24
+  to 27 at 20, before Staff Lore. 3 mana. The Magma Demons throw it straight and it leaves nothing; the arc, the pool and the numbers are Claude's, for the design's "lobs molten fire".
+
+**Checked** on the Windows build under Wine: Identify on a ring and an amulet dropped unidentified: both identified by one cast at rank 20. Staff Lore by a trace at rank 20: Magma
+Spit's burst 72 to 105 with a staff and 35 to 51 without, for 66 % of its mana with it. Magma Spit by a trace: every ball down on the place aimed at, 16 sides round him; three monsters struck at
+once in the Caves; stopped by a wall beside him in the Cathedral and the Catacombs, with its pool there. On a dummy that resists fire, a throw at rank 20 did 38 to 52 at once and
+about 58 over its pool's three seconds. Not checked: other players, bosses, the sounds by ear, Identify at the ranks between, Staff Lore on lightning and magic.
 
 ## Agreed, not built (owner, 2026-12-22)
 
@@ -472,6 +491,7 @@ The pattern to copy is Diablo II's kick, which reads the boots' mindam/maxdam an
      to settle with the shops' prices.
    - Zhar's and Na-Krul's rewards lose their book, and the Ancient Tome raises Guardian, now the Warrior's, for any class: each
      wants another reward.
+   - Identify doesn't show the ranges an item can roll (the design's; the item's text is the engine's).
    - "-n to all spell levels" (Bovine Plate, BloodSlayer, Crackrust) touches only skills of no class, so it does nothing here
      (the engine's 0328).
 2. **A playthrough** in Diablo's places.

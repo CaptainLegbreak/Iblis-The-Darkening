@@ -67,3 +67,6 @@ darkening:Etherealize	no blow and no arrow touches him,	though spells still do
 darkening:Challenge	dares the enemies around him:	they come at him, and strike worse						
 darkening:Ricochet Shield	throws his shield, which goes from	enemy to enemy and comes back						
 darkening:Bastion	each block under Shield Wall	takes more off the damage he takes						
+darkening:Identify	identifies the item he picks	and, by rank, others he carries						
+darkening:Staff Lore	while he holds a staff his spells	are stronger and cost less mana						
+darkening:Magma Spit	throws magma in an arc: it bursts	where it lands and burns there						

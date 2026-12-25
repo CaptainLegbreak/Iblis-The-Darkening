@@ -761,6 +761,101 @@ int ChallengeCast(const IblisSkillCast *p)
 	return 1;
 }
 
+/* The Sorcerer's Identify (Hellfire's spell, never finished: AddIdentify shows the cursor and takes the mana, as here): the item he picks,
+ * and with each rank after the first one more of those he wears or carries */
+int IdentifyCast(const IblisSkillCast *p)
+{
+	if (p->nTargetType != 4   /* an item */)
+		return gpSpells->SkillTargetItem(0);
+	IblisUserItem aItems[160];
+	const int nAll = gpSpells->UserItems(aItems, 160), nItems = nAll < 160 ? nAll : 160;
+	int nDone = 0;
+	for (int nPass = 0; nPass < 2; nPass++)   /* the one he picked first */
+		for (int i = 0; i < nItems && nDone < p->nSkillLevel; i++)
+			if (!aItems[i].bIdentified && (aItems[i].nItemId == p->nTargetId) == !nPass && (!nPass || aItems[i].nPlace < 3))
+				nDone += gpSpells->UserIdentifyItem(aItems[i].nItemId) != 0;
+	Note(p, "items identified", nDone, 1);
+	return 1;
+}
+
+/* Staff Lore: while he holds a staff, asked each second and as he pays for a spell, a state with Diablo II's masteries of fire, lightning
+ * and magic, 10 percent and 4 more a rank, and each spell for less mana, 5 percent at the first rank towards 40 (Diablo II's dm); the
+ * stat is the rank. (Bound to the staff by the passive's own passiveitype, Diablo II keeps a mastery where only a weapon's blow finds it.)
+ * pMemory[0]: the rank the state was given at */
+static void StaffLore(IblisWornEffect *p)
+{
+	static const char *const kHeld = "darkening_stafflored";
+	if (p->nEvent != IBLIS_WORN_CAST && p->nEvent != IBLIS_WORN_SECOND && p->nEvent != IBLIS_WORN_SWITCH)
+		return;
+	const int nRank = p->nEffect, nLeft = gpSpells->WornStateLeft(kHeld);
+	if (!gpSpells->WornItemType("staf")) {
+		if (nLeft > 0)
+			gpSpells->WornState(kHeld, 0, 0);
+		return;
+	}
+	if (nLeft < 25 * 60 || p->pMemory[0] != nRank) {
+		const int nMore = 10 + 4 * (nRank - 1);
+		char szStats[112];
+		snprintf(szStats, sizeof(szStats), "passive_fire_mastery=%d;passive_ltng_mastery=%d;passive_mag_mastery=%d", nMore, nMore, nMore);
+		gpSpells->WornState(kHeld, 25 * 3600, szStats);
+		p->pMemory[0] = nRank;
+	}
+	if (p->nEvent == IBLIS_WORN_CAST)
+		p->nPercent = 100 - (5 + 35 * (110 * nRank / (nRank + 6)) / 100);
+}
+
+/* The Sorcerer's Magma Spit (the design's, the Magma Demons' own ball): thrown in an arc to the place he points at, over whoever is between;
+ * there, or at a wall on the way, it bursts on every enemy within three sub-tiles, once, and a pool of it burns for three seconds. Each side
+ * flies its own ball; the server makes the burst and the pool, and its clients are sent them. pMemory[0]: how far it was from the place a
+ * frame ago, squared, and 1; [1] and [2]: where it was then, the last open place before a wall */
+int MagmaCast(const IblisSkillCast *p)
+{
+	if (gpSpells->nSize < (int)(offsetof(IblisEngine, MissileLob) + sizeof(void *)))
+		return 0;
+	return gpSpells->SkillMissile("d1s_magma_ball", p->nX, p->nY, p->nTargetX, p->nTargetY);
+}
+void MagmaLand(const IblisMissile *p)
+{
+	if (!p->bServer)
+		return;
+	IblisFoundUnit aUnits[32];
+	const int nFound = gpSpells->MissileFindUnits(3, 2, 1, aUnits, 32);
+	int nHit = 0;
+	for (int i = 0; i < nFound; i++) {
+		const int nFlags = gpSpells->SkillUnitMonster(aUnits[i].nUnitType, aUnits[i].nUnitId, 0);
+		if (nFlags >= 0 && !(nFlags & IBLIS_MONSTER_PLAYERS)) {
+			gpSpells->SkillHit(aUnits[i].nUnitType, aUnits[i].nUnitId, 100);
+			nHit++;
+		}
+	}
+	const bool bWall = p->pMemory[1] && (p->nX != p->nAimX || p->nY != p->nAimY);
+	const int nX = bWall ? p->pMemory[1] : p->nX, nY = bWall ? p->pMemory[2] : p->nY;
+	gpSpells->SkillMissile("d1s_magma_burst", nX, nY, nX, nY);
+	gpSpells->SkillMissile("d1s_magma_pool", nX, nY, nX, nY);
+	static const int kFires[5][2] = { { 0, 0 }, { 2, 0 }, { -2, 0 }, { 0, 2 }, { 0, -2 } };   /* one alone as wide as the pool goes out beside a wall */
+	for (const auto &a : kFires)
+		gpSpells->SkillMissile("d1s_magma_ember", nX + a[0], nY + a[1], nX + a[0], nY + a[1]);
+	char szLine[96];
+	snprintf(szLine, sizeof(szLine), "Magma Spit: lands at %d,%d (aimed at %d,%d) after %d frames, on %d", nX, nY, p->nAimX, p->nAimY, p->nAge, nHit);
+	gpSpells->Log(szLine);
+}
+void MagmaFly(const IblisMissile *p)
+{
+	const int nX = p->nAimX - p->nX, nY = p->nAimY - p->nY, nWay = nX * nX + nY * nY;
+	if (p->bFirst) {
+		const int nHigh = 24 + 4 * (abs(nX) > abs(nY) ? abs(nX) : abs(nY));
+		gpSpells->MissileLob(nHigh < 110 ? nHigh : 110);
+	}
+	if (nWay > 0 && (!p->pMemory[0] || nWay < p->pMemory[0]) && p->nAge < p->nFrames - 2) {
+		p->pMemory[0] = nWay + 1;
+		p->pMemory[1] = p->nX;
+		p->pMemory[2] = p->nY;
+		return;
+	}
+	MagmaLand(p);
+	gpSpells->MissileEnd();
+}
+
 /* The Warrior's Ricochet Shield (the design's own): his shield thrown at the cursor, on from each enemy it strikes to the one Chain Lightning
  * would go to, 3 of them and one more every four ranks, each struck as Smite strikes and 15 percent harder a rank, and back to him from
  * the last, from a wall or from the end of its way. While it is in the air (the state) he can't throw it again. The server flies it:
@@ -2028,6 +2123,12 @@ void RegisterSpells(const IblisEngine *pEngine)
 	RegisterSpell(pEngine, "darkening:Etherealize", (void *)&EtherealizeCast);
 	RegisterSpell(pEngine, "darkening:Challenge", (void *)&ChallengeCast);
 	RegisterSpell(pEngine, "darkening:Ricochet Shield", (void *)&RicochetCast);
+	RegisterSpell(pEngine, "darkening:Identify", (void *)&IdentifyCast);
+	RegisterSpell(pEngine, "darkening:Magma Spit", (void *)&MagmaCast);
+	pEngine->Register("missile.move", "d1s_magma_ball", (void *)&MagmaFly);
+	pEngine->Register("missile.stop", "d1s_magma_ball", (void *)&MagmaLand);   /* at a wall */
+	if (pEngine->nSize >= (int)(offsetof(IblisEngine, WornItemType) + sizeof(void *)))
+		pEngine->Register("worn.effect", "worn:darkening_stafflore", (void *)&StaffLore);
 	pEngine->Register("missile.move", "d1s_ricochet_out", (void *)&RicochetFly);
 	pEngine->Register("missile.hit", "d1s_ricochet_out", (void *)&RicochetHit);
 	pEngine->Register("missile.stop", "d1s_ricochet_out", (void *)&RicochetStop);
