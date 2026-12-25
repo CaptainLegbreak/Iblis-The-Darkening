@@ -548,6 +548,7 @@ EXTRA_MISSILES["Familiar"] = [
     ("strike", "fireexplode", {"Skill": "", "Range": "10", "Light": "12", "Red": "150", "Green": "170", "Blue": "255", "TravelSound": "", "HitSound": ""}, "lghning")]
 # the rift, flat on the floor under everyone, and its end
 EXTRA_MISSILES["Void Rift"] = [
+    ("seed", "multipleshotarrow", dict(_STILL, Vel="30", MaxVel="30", CollideType="6", CollideKill="1", LastCollide="1", ClientCol="1", Range="60"), None),
     ("rift", "multipleshotarrow", dict(_STILL, Range="80", pSrvDoFunc="51", Param2="3", Light="6", Red="90", Green="110", Blue="255", iblisfloor="1"), "voidrift"),
     ("half", "multipleshotarrow", dict(_STILL, Range="80", iblisfloor="1"), "voidrift2"),   # Diablo II draws no picture wider than 256: its right half
     ("crush", "multipleshotarrow", dict(_STILL, Range="12", Light="12", Red="150", Green="160", Blue="255", TravelSound="darkening:flash", Trans="1"), "voidcrush")]
