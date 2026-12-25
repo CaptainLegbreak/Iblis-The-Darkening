@@ -315,6 +315,11 @@ DESIGNED = {
     "Blood Ritual": ("Frozen Armor", {"stsound": "darkening:cast2", "dosound": "", "castoverlay": "", "InTown": ""},
                      {"descline3": "2", "desctexta3": "DarkeningRitualGives", "desctextb3": "StrSkill23", "desccalca3": "50 + lvl * 10",
                       "descline2": "18", "desctexta2": "DarkeningRitualCost", "str mana": ""}),
+    # a flash off his shield: Dim Vision's blindness, its time and its rules, on the enemies in the quarter circle before him that he
+    # sees (native/src/darkening_spells.cpp ShieldGlareCast, Iblis-Engine 0608's SkillBlindFront); Diablo's own Flash's sound
+    "Shield Glare": ("Frozen Armor", {"stsound": "darkening:flash", "dosound": "", "castoverlay": "", "InTown": "", "itypea1": "shld"},
+                     {"descline1": "1", "descline2": "19", "desctexta2": "StrSkill18", "desccalca2": "10 + lvl / 2",
+                      "descline3": "31", "desctexta3": "StrSkill20", "desccalca3": "175 + (lvl - 1) * 50"}),
     # Holy Shield's share of blocked blows (14 % more at the first rank, towards 40) and its faster block, for a short time, with a shield
     # only; no defence and no smite. Diablo II's sign of its Armor Shrine stands over him meanwhile
     "Shield Wall": ("Holy Shield", {"aurastate": "darkening_shieldwall", "auralencalc": "ln12", "aurastatcalc1": "dm56",
@@ -342,14 +347,14 @@ DESIGNED = {
 # what a rank adds to one of Diablo's own class skills: the Warrior's gear wears less often (Iblis-Engine 0607)
 TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat1": "skill_slowerwear_percent", "passivecalc1": "dm12",
                               "Param1": "5", "Param2": "60"}}
-DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual"}   # their do function is a skill.cast behaviour, as NATIVE's
+DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"Shield Wall"}
-WAITING_STATES = {"darkening_shieldwall"}
+WAITING = {"Shield Glare"}
+WAITING_STATES = set()
 KEEPS_UNSEEN = {"Infravision", "Trap Disarm", "Telekinesis", "Oil Coating", "Unseen"}   # hurting no one, they don't show her
 PREVIEW = False   # --preview-skills
 # their missiles' names, short: Diablo II keeps 31 letters of one
-TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual"}
+TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare"}
 LATE += ["darkening:" + n for n in DESIGNED]
 POINTS_GLOW = "progressive_fire_1"   # Diablo II's overlay.txt: Fists of Fire's, and the two after it for two and three points
 DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190"),
@@ -392,6 +397,9 @@ EXTRA_MISSILES["Tripwire Shot"] = [
 EXTRA_MISSILES["Oil Coating"] = [
     ("arrow", "multipleshotarrow", dict(_STILL, Range="10", LoopAnim="1"), "farrow"),
     ("burst", "multipleshotarrow", dict(_STILL, Range="12", Light="8", Red="255", Green="140", Blue="60", TravelSound="darkening:firimp2"), "magblos")]
+# the flash: Diablo's burst of a Holy Bolt at under half its pace, so the flash is seen, before his shield, drawn as
+# Diablo II draws its own flashes (added light, never shaded), and a white light round it
+EXTRA_MISSILES["Shield Glare"] = [("flash", "multipleshotarrow", dict(_STILL, Range="20", AnimSpeed="6", Trans="1", yoffset="14", Light="18", Red="255", Green="255", Blue="255"), "holyexpl")]
 # the blood he gives: Diablo's own burst of it (MFILE_BLODBURS, which no spell of Diablo's uses)
 EXTRA_MISSILES["Blood Ritual"] = [("burst", "multipleshotarrow", dict(_STILL, Range="40", yoffset="16"), "blodburs")]
 ROW_EDITS.update({("Deadeye", m): {"SrcDamage": "128"} for m in ("multipleshotarrow", "multipleshotbolt")})
@@ -675,6 +683,8 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
                       "animrate": str(round(1024 * 20 / (25 * (missile_pack.ART[key][3] + 1)))), "AnimSpeed": "16",
                       "Trans": "0", "RandStart": "", "SubStart": "", "SubStop": "", "SubLoop": "",
                       "LoopAnim": "1" if key == "lghning" else r.get("LoopAnim", "")})
+            # its own pace (sixteenths of a frame each of Diablo II's 25 a second: what the client draws by) and its own blending
+            r.update({c: cols[c] for c in ("AnimSpeed", "Trans") if c in cols})
             missiles.append(r)
         if TREES and name in KEEPS_UNSEEN:
             m["KeepsUnseen"] = "1"
