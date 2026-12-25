@@ -423,6 +423,13 @@ DESIGNED.update({
                                               "EMax": "18", "EMaxLev1": "8", "EMaxLev2": "13", "EMaxLev3": "16", "EMaxLev4": "16", "EMaxLev5": "16"},
                                              **{c: "" for n in "2345" for c in ("sumskill" + n, "sumsk%scalc" % n)}),
                  {"descline1": "1", "descline2": "10", "descline3": "3", "desctexta3": "DarkeningEyeBalls", "desccalca3": SENTINEL_BALLS, "desctextb3": "DarkeningEyeOne"}),
+    # a hole torn in the floor where he points (native/src/darkening_spells.cpp VoidRift): for three seconds it draws in what stands within ten
+    # sub-tiles (Iblis-Engine's missile server do 51 with Param2, 0472), crushing it once a second, and then falls in on itself
+    "Void Rift": ("Frozen Armor", {"stsound": "darkening:portal", "dosound": "", "castoverlay": "", "InTown": "", "anim": "SC", "seqtrans": "SC", "delay": "125",
+                                   "auratargetstate": "darkening_voidrift", "aurarangecalc": "10", "calc1": "60", "HitShift": "8", "EType": "mag", "enhanceable": "1",
+                                   "EMin": "24", "EMinLev1": "10", "EMinLev2": "14", "EMinLev3": "18", "EMinLev4": "22", "EMinLev5": "26",
+                                   "EMax": "36", "EMaxLev1": "12", "EMaxLev2": "16", "EMaxLev3": "20", "EMaxLev4": "24", "EMaxLev5": "28"},
+                  {"descline1": "1", "descline2": "10", "descline3": "3", "desctexta3": "DarkeningRiftTicks", "desctextb3": "DarkeningRiftEach", "desccalca3": "25"}),
 })
 # skills only a summon has, no one's to learn: the Diablo II skill each is made from, and its columns (packed with the skill named first)
 SUMMON_SKILLS = {"Firebat Swarm": [("darkening:Firebat Spit", "HydraMissile", {"srvmissile": "d1s_firebat_spit", "cltmissile": "d1s_firebat_spit"})],
@@ -431,14 +438,14 @@ SUMMON_SKILLS = {"Firebat Swarm": [("darkening:Firebat Spit", "HydraMissile", {"
 # what a rank adds to one of Diablo's own class skills: the Warrior's gear wears less often (Iblis-Engine 0607)
 TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat1": "skill_slowerwear_percent", "passivecalc1": "dm12",
                               "Param1": "5", "Param2": "60"}}
-DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit"}   # their do function is a skill.cast behaviour, as NATIVE's
+DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"Sentinel"}
-WAITING_STATES = set()
+WAITING = {"Void Rift"}
+WAITING_STATES = {"darkening_voidrift"}
 KEEPS_UNSEEN = {"Infravision", "Trap Disarm", "Telekinesis", "Oil Coating", "Unseen"}   # hurting no one, they don't show her
 PREVIEW = False   # --preview-skills
 # their missiles' names, short: Diablo II keeps 31 letters of one
-TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat", "Sentinel": "d1s_sentinel"}
+TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat", "Sentinel": "d1s_sentinel", "Void Rift": "d1s_void"}
 LATE += ["darkening:" + n for n in DESIGNED]
 LATE += [own for rows in SUMMON_SKILLS.values() for own, _, _ in rows]   # last of all: no save holds them
 # overlays of the design's, drawn from Diablo's missile art as Diablo II's are from its own: overlay.txt rows, and the art
@@ -472,6 +479,7 @@ DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190
                    ("darkening_bastion", "205"), ("darkening_bastionup", "206", {"stat": "damageresist"}),
                    ("darkening_bastionhalf", "207", {"overlay1": "darkening_bastionhalf"}), ("darkening_bastionfull", "208", {"overlay1": "darkening_bastionfull"}),
                    ("darkening_stafflore", "209"), ("darkening_stafflored", "210", {"stat": "passive_fire_mastery"}),   # the passive, and the staff in his hands
+                   ("darkening_voidrift", "211", {"curse": "1", "stat": "velocitypercent"}),   # what the rift holds is slowed
                    ("darkening_unseen", "194", {"Unseen": "1"})]   # held by Pinning Shot (native, with Iblis-Engine 0296's state_rooted)
 _PASSIVE = {"Signed": "1", "Send Bits": "9", "Divide": "1024", "1.09-Save Bits": "8", "1.09-Save Add": "0", "Save Bits": "8",
             "Save Add": "0", "*eol": "0"}   # as passive_critical_strike's row
@@ -523,6 +531,11 @@ EXTRA_MISSILES["Magma Spit"] = [
     ("ember", "meteorfire", {"Skill": "", "Range": "70", "LevRange": "", "Size": "1", "SrcTown": "", "CltSrcTown": "", "pCltDoFunc": "1", "TravelSound": "", "Flicker": "",
                              "HitShift": "2", "EDmgSymPerCalc": "", "EMin": "6", "MinELev1": "3", "MinELev2": "3", "MinELev3": "3", "MinELev4": "6", "MinELev5": "6",
                              "Emax": "9", "MaxELev1": "3", "MaxELev2": "3", "MaxELev3": "3", "MaxELev4": "6", "MaxELev5": "6"}, None)]
+# the rift, flat on the floor under everyone, and its end
+EXTRA_MISSILES["Void Rift"] = [
+    ("rift", "multipleshotarrow", dict(_STILL, Range="80", pSrvDoFunc="51", Param2="3", Light="6", Red="90", Green="110", Blue="255", iblisfloor="1"), "voidrift"),
+    ("half", "multipleshotarrow", dict(_STILL, Range="80", iblisfloor="1"), "voidrift2"),   # Diablo II draws no picture wider than 256: its right half
+    ("crush", "multipleshotarrow", dict(_STILL, Range="12", Light="12", Red="150", Green="160", Blue="255", TravelSound="darkening:flash", Trans="1"), "voidcrush")]
 # a Firebat's bolt as the monster spits it, and its burst
 EXTRA_MISSILES["Firebat Swarm"] = [
     ("spit", "hydra", {"Vel": "20", "MaxVel": "20", "Range": "50", "Light": "8", "Red": "255", "Green": "178", "Blue": "64", "Trans": "", "TravelSound": "darkening:fbolt1",
@@ -638,6 +651,72 @@ def magma_pool(art, frames=38):
     return out
 
 
+def void_rift(art, crush, frames=80, width=452):
+    """Void Rift: Diablo's own Town Portal (portal2) laid flat on the floor and turning, with streams in the
+    colours of his Flash's ring (bluexbk and bluexfr) winding in to it from as far as it pulls; in the last frames it closes. crush: Flash's burst at
+    nearly twice its size, from its ring inward. -> [(w, h, rows of Diablo's colours)]"""
+    import dc6
+    import math
+    load = lambda n: dc6.read(open(os.path.join(art, "missiles", n + ".dc6"), "rb").read())[0]
+    back, front = load("bluexbk"), load("bluexfr")
+
+    def flash(k):   # one frame of Flash whole, as {(x, y from its middle): colour}
+        got = {}
+        for w, h, rows, ox, oy in (back[k][:5], front[k][:5]):
+            for y, row in enumerate(rows):
+                for x, v in enumerate(row):
+                    if v is not None:
+                        got[ox + x, oy - h + y + 42] = v   # its middle is 42 above the floor's point
+        return got
+    if crush:
+        out = []
+        for k in (6, 5, 4, 3, 9, 10, 11, 12, 13, 14, 15, 16):   # the ring back in, and the burst
+            got = flash(k)
+            pic = [[got.get((int((X - 127.5) / 1.8 + 200.5) - 200, int((Y - 74.5) / 1.8 + 200.5) - 200)) for X in range(256)] for Y in range(150)]
+            out.append((256, 150, pic))
+        return out
+    pal = open(os.path.join(art, "pal", "levels_l1data_l1_1.dat"), "rb").read()   # blue, green, red
+    blues = sorted({v for v in flash(7).values() if pal[3 * v] > pal[3 * v + 2] + 20}, key=lambda v: pal[3 * v] + pal[3 * v + 1] + pal[3 * v + 2])   # its ring's, from dark to light
+    stands = load("portal2")
+    height, holes = width // 2, 84.0
+    cx, cy = width / 2, height / 2
+    polar = [[(math.hypot(x + 0.5 - cx, 2 * (y + 0.5 - cy)), math.atan2(2 * (y + 0.5 - cy), x + 0.5 - cx)) for x in range(width)] for y in range(height)]
+    out = []
+    for t in range(frames):
+        size = min(1.0, (t + 1) / 9.0, (frames - t) / 7.0) * holes
+        w, h, rows = (stands[t % 16])[:3]
+        pull = min(1.0, (t - 3) / 8.0, (frames - 6 - t) / 5.0)   # the streams come and go with it
+        pic = [[None] * width for _ in range(height)]
+        for y in range(height):
+            for x in range(width):
+                d, a = polar[y][x]
+                if d < size:   # the portal's own oval, 27 by 47 about (41, 47), turned a little each frame; its foot is cut off, so its upper half twice
+                    b = a + t * 0.16
+                    px, py = math.cos(b) * d / size, math.sin(b) * d / size
+                    if py > 0:
+                        px, py = -px, -py
+                    v = rows[max(0, min(h - 1, int(47 + py * 46)))][max(14, min(w - 1, int(40.5 + px * 27)))]
+                    pic[y][x] = 0 if v is None else v
+                    continue
+                far = (d - size) / (width / 2 - 2 - size)
+                if pull <= 0 or far >= 1:
+                    continue
+                turn = (a + t * 0.16 + 1.9 * math.log(d / holes)) * 7 / (2 * math.pi)   # seven streams winding in, as the hole turns
+                arm, wide = turn % 1.0, 0.42 - 0.26 * far
+                if arm > wide:
+                    continue
+                # a grain of each shows far off and more of it nearer, in clots that ride in with it
+                clot = math.sin(6.0 * math.log(d / holes) * 3.1 + t * 0.55 + 2.4 * int(turn % 7))
+                k = (x * 374761393 + y * 668265263 + t * 97) & 0xFFFFFFFF
+                k = (((k ^ (k >> 13)) * 1274126177) >> 7) & 255
+                show = pull * (1.0 - far) ** 0.8 * (0.62 + 0.38 * clot)
+                if k < 256 * show:
+                    light = (1 - abs(arm / wide - 0.5) * 2) * (1.1 - far)
+                    pic[y][x] = blues[max(0, min(len(blues) - 1, int(light * len(blues))))]
+        out.append((width, height, pic))
+    return out
+
+
 def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_states=None):
     """-> (skills (head, rows), skilldesc (head, rows), missiles rows (in d2_missiles' columns), deferred lines,
     states (head, rows))."""
@@ -678,6 +757,9 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
         missile_pack.ART["flyshield"] = ("flyshield", 1, 8, 0)
         missile_pack.ART["snare"] = ("snare", 1, 10, 0)
         missile_pack.ART["magmapool"] = ("magmapool", 1, 38, 0)
+        missile_pack.ART["voidrift"] = ("voidrift", 1, 80, 0)
+        missile_pack.ART["voidrift2"] = ("voidrift2", 1, 80, 0)
+        missile_pack.ART["voidcrush"] = ("voidcrush", 1, 12, 0)
         missile_pack.ART["bigmagma"] = ("magball", 8, 16, 1)
         missile_pack.ART["bigburst"] = ("magblos", 1, 10, 1)
 
@@ -751,6 +833,22 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
                 with open(path, "wb") as fh:
                     fh.write(dc6.write([f[:nf] for f in files]))
                 made_art[key] = (nd, nf)
+                return made_art[key]
+            if key in ("voidrift", "voidrift2", "voidcrush"):
+                import dc6
+                crush, made = key == "voidcrush", {}
+                frames = [(w, h, [[None if v is None else table[v] or 172 if table else v for v in r] for r in rows]) for w, h, rows in void_rift(art, crush)]
+                if crush:   # flat about the spot
+                    made["voidcrush"] = [(w, h, rows, -(w // 2), h // 2) for w, h, rows in frames]
+                else:       # its left half and its right
+                    made["voidrift"] = [(w // 2, h, [r[:w // 2] for r in rows], -(w // 2), h // 2) for w, h, rows in frames]
+                    made["voidrift2"] = [(w // 2, h, [r[w // 2:] for r in rows], 0, h // 2) for w, h, rows in frames]
+                for k, cel in made.items():
+                    path = os.path.join(out, "data", "global", "missiles", "darkening", k + ".dc6")
+                    os.makedirs(os.path.dirname(path), exist_ok=True)
+                    with open(path, "wb") as fh:
+                        fh.write(dc6.write([cel]))
+                    made_art[k] = (1, len(cel))
                 return made_art[key]
             if key == "magmapool":
                 import dc6

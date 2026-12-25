@@ -436,15 +436,23 @@ weapons meanwhile, bosses, other players.
   after 13 bolts at the first rank and 32 at 20. A bolt does 5 to 10 at the first rank and 43 to 68 at rank 21, with Staff Lore's bonus as his own fire has it; 6 mana. Its count is
   in the corner under its own picture (Raven's gilt frame, the bat's head). Lich Orb, which the design has before it, isn't built, so nothing is needed first yet. The numbers of
   bolts and bats are Raven's; the damage is Claude's.
-- **Sentinel** (Arcana, level 12, after Elemental; built 2026-12-25, its preview with the owner, so the installed game doesn't have it yet): a spell Diablo never finished; its eye
+- **Sentinel** (Arcana, level 12, after Elemental; in since 2026-12-25, after the owner had seen its previews and said to continue): a spell Diablo never finished; its eye
   (`missiles\sentup`, `sentout`, `sentfr`) is what is left. Diablo II's Assassin's sentry with that eye for the trap: it grows out of a point where he aims, looks about it, flares red
   as it hurls a Fireball at the nearest enemy within 23 sub-tiles in its sight, and shrinks away when its count is spent: 6 at the first rank and 16 at 20, about one a second.
   One stands at a time, a new one in place of the old; nothing can strike it or is stopped by it. A ball bursts as Fireball's does, at about half its strength: 4 to 9 at the first
   rank, 104 to 129 at rank 21, with Staff Lore's bonus; 14 mana and 1 more a rank. The design says "Hydra": one eye that is raised once and counts its shots is the sentry's way,
   and the picture is one eye, not three heads. The numbers are Claude's.
+- **Void Rift** (Arcana, level 18, after Golem; built 2026-12-25, its preview with the owner, so the installed game doesn't have it yet): new, after Diablo III's Black Hole. A hole
+  opens in the floor where he points, for three seconds: Diablo's own Town Portal (`portal2`) laid flat and turning, with streams in the colours of his Flash's ring winding in.
+  What stands within ten sub-tiles is drawn to it, a sub-tile every three frames, and slowed by 60 % (Iblis-Engine's quicksand that draws in, 0456 and 0472, made for Scions' Bell
+  Trap: nothing is drawn through a wall or over lava; uniques, champions and bosses are slowed by 50 % and not drawn). After each of its first two seconds it crushes them for a
+  quarter of its damage, and as it closes for all of it on what is within five sub-tiles, with Flash's burst. Magic, 24 to 36 at the first rank and 296 to 348 at rank 21, with Staff
+  Lore's bonus; 20 mana and 1 more a rank; five seconds between casts, which in Diablo II hold up his other skills with a delay too. The numbers are Claude's.
 - **Staff Lore's magic** (2026-12-25): its bonus did nothing for magic, as 1.14d has the mastery's stat and never reads it; the engine's 0616 does.
 
-**Checked** on the Windows build under Wine: Sentinel by a trace at rank 21 with a staff: 34 balls of 198 to 245, where its text says 197 to 245; raised to 8 sides of him; a new one
+**Checked** on the Windows build under Wine: Void Rift by a trace at rank 21 with a staff: 142 to 166 for each second and 565 to 661 as it closes, where its text says 562 to 661; by
+another of where the monsters stood, in the Caves with its damage turned down: from up to 7 sub-tiles off to 2 to 4 within 15 frames, those over the lava left where they were; opened to 8 sides of him.
+Sentinel by a trace at rank 21 with a staff: 34 balls of 198 to 245, where its text says 197 to 245; raised to 8 sides of him; a new one
 taking the old one's place; one fading once its balls were spent; a crowd in the Caves, and shots through the Cathedral's arches. Firebat Swarm by a trace at rank 21 with a staff: 100 bolts of 83 to 130, where its text says 81 to 129; five bats at most, the oldest
 falling for a sixth; one falling once its bolts were spent; crowds in the Caves and the Cathedral, on every side of him. That test found that pets of every kind saw only enemies
 one step away in the 64-bit engine: fixed in Iblis-64 (0065), and the Golem was seen going from one enemy to the next in the Caves (not compared with how it did before). Mind Mace by a trace at rank 20: 107 to 121 a blow with a staff and 56 to 60 without; its spiral cast to 16 sides; a crowd in the

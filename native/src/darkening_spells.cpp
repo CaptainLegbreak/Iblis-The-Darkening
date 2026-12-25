@@ -856,6 +856,44 @@ void MagmaFly(const IblisMissile *p)
 	gpSpells->MissileEnd();
 }
 
+/* The Sorcerer's Void Rift (the design's own): a hole opened in the floor where he points. The engine draws in what stands within ten sub-tiles
+ * and slows it (missile server do 51); here it crushes them, a quarter of the skill's damage once a second, and all of it within five as it falls
+ * in on itself at the end */
+int VoidCast(const IblisSkillCast *p)
+{
+	gpSpells->SkillMissile("d1s_void_half", p->nTargetX, p->nTargetY, p->nTargetX, p->nTargetY);   /* the picture's other half */
+	return gpSpells->SkillMissile("d1s_void_rift", p->nTargetX, p->nTargetY, p->nTargetX, p->nTargetY);
+}
+int VoidCrush(int nRadius, int nPercent)
+{
+	IblisFoundUnit aUnits[48];
+	const int nFound = gpSpells->MissileFindUnits(nRadius, 2, 1, aUnits, 48);
+	int nHit = 0;
+	for (int i = 0; i < nFound; i++) {
+		const int nFlags = gpSpells->SkillUnitMonster(aUnits[i].nUnitType, aUnits[i].nUnitId, 0);
+		if (nFlags >= 0 && !(nFlags & IBLIS_MONSTER_PLAYERS)) {
+			gpSpells->SkillHit(aUnits[i].nUnitType, aUnits[i].nUnitId, nPercent);
+			nHit++;
+		}
+	}
+	return nHit;
+}
+void VoidRift(const IblisMissile *p)
+{
+	if (!p->bServer || p->pMemory[0])
+		return;
+	if (p->nAge && p->nAge % 25 == 0 && p->nAge < p->nFrames - 6)
+		VoidCrush(10, 25);
+	if (p->nAge < p->nFrames - 6)
+		return;
+	p->pMemory[0] = 1;   /* as it closes */
+	const int nHit = VoidCrush(5, 100);
+	gpSpells->SkillMissile("d1s_void_crush", p->nX, p->nY, p->nX, p->nY);
+	char szLine[96];
+	snprintf(szLine, sizeof(szLine), "Void Rift: falls in at %d,%d after %d frames, on %d", p->nX, p->nY, p->nAge, nHit);
+	gpSpells->Log(szLine);
+}
+
 /* The Warrior's Ricochet Shield (the design's own): his shield thrown at the cursor, on from each enemy it strikes to the one Chain Lightning
  * would go to, 3 of them and one more every four ranks, each struck as Smite strikes and 15 percent harder a rank, and back to him from
  * the last, from a wall or from the end of its way. While it is in the air (the state) he can't throw it again. The server flies it:
@@ -2126,6 +2164,8 @@ void RegisterSpells(const IblisEngine *pEngine)
 	RegisterSpell(pEngine, "darkening:Identify", (void *)&IdentifyCast);
 	RegisterSpell(pEngine, "darkening:Magma Spit", (void *)&MagmaCast);
 	pEngine->Register("missile.move", "d1s_magma_ball", (void *)&MagmaFly);
+	RegisterSpell(pEngine, "darkening:Void Rift", (void *)&VoidCast);
+	pEngine->Register("missile.move", "d1s_void_rift", (void *)&VoidRift);
 	pEngine->Register("missile.stop", "d1s_magma_ball", (void *)&MagmaLand);   /* at a wall */
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, WornItemType) + sizeof(void *)))
 		pEngine->Register("worn.effect", "worn:darkening_stafflore", (void *)&StaffLore);
