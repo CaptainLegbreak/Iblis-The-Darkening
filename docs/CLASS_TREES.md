@@ -329,7 +329,14 @@ don't show her, a rune does. Not checked: Trap Disarm and Telekinesis while unse
   In since 2026-12-24: the owner said it looks fine.
 - **Shield Wall** (Bulwark, level 1): Holy Shield's chance to block (14 % more at the first rank, 35 at 20, to Diablo II's 75 at most) and its 50 % faster block, for 10 seconds
   and one more a rank, 10 mana, only with a shield. No defence and no smite, which are the Paladin's. The sign over him is Diablo II's Armor Shrine's. The time and mana are Claude's.
-  **The preview is with the owner; until he approves it, only `--preview-skills` packs it.**
+  In since 2026-12-24, after the owner had seen its preview and said to continue.
+- **Shield Glare** (Bulwark, level 1; built 2026-12-24, its preview is with the owner): a flash off his shield that blinds the enemies in the
+  quarter circle before him, as Diablo II's Dim Vision blinds and with its sign: 7 seconds at the first rank and 2 more a rank (Dim Vision's
+  time), to 10 sub-tiles and half a one more a rank, 6 mana, with a shield only (the engine's 0608). The flash is Diablo's own burst of a Holy Bolt with Diablo's Flash's
+  sound, set as far from him on the screen every way he faces, so it is never over his body.
+- **Diablo's monsters and such skills** (2026-12-24, this build only): 134 of Diablo's monsters may now be blinded, taunted, frightened and
+  confused (monstats' `switchai`), as Diablo II's common monsters may. The rows marked as bosses may not, nor the Butcher, the Skeleton King,
+  the Arch-Lich and Diablo, as Diablo II's act bosses may not. 1.0 stays as it was.
 - **Item Repair** (Bulwark, level 1): as Diablo's, and each rank makes his gear wear less often, 13 % at the first and 51 at 20 (Iblis-Engine 0607's `skill_slowerwear_percent`;
   the numbers are Claude's).
 - **Horned Charge** (Arms, level 12): Diablo II's Charge, as Diablo's Horned Demons do it (MAI_Rhino, MissToMonst): he runs at an enemy in a clear line, Charge's
@@ -352,6 +359,10 @@ side of him; in Rage one blow brought down several in front of him; the stun sho
 time, and in the Cathedral. With Horns of the Charger: the helm's text, picture and wear, a run through a Cadaver from both sides, struck once, and
 a skeleton beside him struck with it. Not checked: the helm's extra damage taken, a longer line, axes, maces, staves and the flail, a target that moves away, monsters larger than a man, knockback from an item, several
 players, real Windows.
+
+**Checked** on the Windows build under Wine: Shield Glare by a trace at rank 20 in a crowd of Cathedral 1: 6 and 10 monsters blinded in two casts, with
+Dim Vision's sign over them; monsters behind him weren't, the blind ones wandered, and after the time they came at him again. The flash seen from all 16
+directions, whole each time and off his body. Not checked: bosses refusing it, other players, its sound by ear.
 
 ## Agreed, not built (owner, 2026-12-22)
 
@@ -405,6 +416,8 @@ The pattern to copy is Diablo II's kick, which reads the boots' mindam/maxdam an
 
 0. "Doppelganger's" and the extra armour against demons and undead do nothing in this build (they are part of Diablo's blow).
 0. The Rogue's bow is drawn red in both hands in Diablo II's inventory, though she can use it (seen 2026-12-23).
+0. Diablo's spell art is drawn at one frame for each of Diablo II's 25 a second (missiles.txt's `AnimSpeed` 16), quicker than Diablo's 20 a second and
+   than the slower art's own delay: the packer sets that pace in `animrate`, which the client doesn't draw by (seen 2026-12-24, in 1.0 too).
 1. **Native code** (native/src/), found by reading it:
    - Healing, Mana, the Golem, Reflect and the other spells that aren't plain damage still use Diablo's formulas.
    - Gold drops are Diablo's amounts by dungeon level and difficulty (5 to 14 in Cathedral 1, 300 to 750 in Hell 2 in Hell):

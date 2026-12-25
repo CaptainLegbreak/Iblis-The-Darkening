@@ -692,6 +692,30 @@ int BloodRitualCast(const IblisSkillCast *p)
 	return gpSpells->SkillMissile("d1s_ritual_burst", p->nX - 1, p->nY - 1, p->nX - 1, p->nY - 1);   /* drawn before him, so never over his body */
 }
 
+/* The Warrior's Shield Glare (the design's own): the enemies in the quarter circle before him, to 10 sub-tiles and half a one more a rank,
+ * blinded as Diablo II's Dim Vision blinds and for its time, 7 seconds and 2 a rank; the flash before him */
+int ShieldGlareCast(const IblisSkillCast *p)
+{
+	if (gpSpells->nSize < (int)(offsetof(IblisEngine, SkillBlindFront) + sizeof(void *)))
+		return 0;
+	int nX = p->nTargetX, nY = p->nTargetY;
+	if (nX == p->nX && nY == p->nY)
+		nX++, nY++;   /* at his own feet: before him as he is drawn */
+	const int nDx = nX - p->nX, nDy = nY - p->nY;
+	/* the flash as far from him on the screen every way he faces, so it is never over his body: a sub-tile is 16 pixels across and 8 down */
+	const int nU = 16 * (nDx - nDy), nV = 8 * (nDx + nDy);
+	int nLen = 1;
+	while (nLen * nLen < nU * nU + nV * nV)
+		nLen++;
+	const int nAway = 64 + (nV > 0 ? 12 * nV : 24 * -nV) / nLen;
+	const int nAtU = nU * nAway / nLen, nAtV = nV * nAway / nLen;
+	const int nTwoX = nAtU + 2 * nAtV, nTwoY = 2 * nAtV - nAtU;   /* 32nds of a sub-tile */
+	const int nAtX = p->nX + (nTwoX + (nTwoX > 0 ? 16 : -16)) / 32, nAtY = p->nY + (nTwoY + (nTwoY > 0 ? 16 : -16)) / 32;
+	const int nBlind = gpSpells->SkillBlindFront(nX, nY, 10 + p->nSkillLevel / 2, 16, 175 + 50 * (p->nSkillLevel - 1));
+	Note(p, "blinds before him, monsters", nBlind, 1);
+	return gpSpells->SkillMissile("d1s_glare_flash", nAtX, nAtY, nAtX, nAtY);
+}
+
 /* MI_Rune: the first player or monster on the rune's square (a Diablo square is two sub-tiles: within one) sets off its
  * missile there, on each side (each side's own units), and the rune is gone. The fire rune's fireball and the light
  * rune's bolt go at whoever set it off; the nova rune's ring and the immolation rune's fireballs go all around */
@@ -1830,6 +1854,7 @@ void RegisterSpells(const IblisEngine *pEngine)
 	pEngine->Register("missile.move", "d1s_oil_burst", (void *)&BurningOilBurst);
 	RegisterSpell(pEngine, "darkening:Unseen", (void *)&InvisibilityCast);
 	RegisterSpell(pEngine, "darkening:Blood Ritual", (void *)&BloodRitualCast);
+	RegisterSpell(pEngine, "darkening:Shield Glare", (void *)&ShieldGlareCast);
 	pEngine->Register("missile.move", "d1s_trip_snare", (void *)&TripwireSnare);
 	RegisterSpell(pEngine, "darkening:Rune of Fire", (void *)&RuneOfFireCast);
 	RegisterSpell(pEngine, "darkening:Rune of Light", (void *)&RuneOfLightCast);

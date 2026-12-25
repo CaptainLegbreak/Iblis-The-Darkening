@@ -220,6 +220,8 @@ def spell_trans(kind):
     return t
 
 
+# the AIs of his bosses whose rows have no boss flag (the Butcher's, the Skeleton King's, Diablo's, the Arch-Lich's)
+BOSS_AIS = ("d1skelking", "d1cleaver", "d1diablo", "d1archlich", "NpcStationary")
 PASSIVES = ("Steady Aim", "Point Blank", "Weapon Master", "Arsenal", "Butcher's Reckoning")
 OWN_SKILLS = ("Item Repair", "Trap Disarm", "Staff Recharge", "Search")
 # book spells shown under another name (skills.darkening.txt "shown"): Hellfire's Search book is its own row
@@ -1876,6 +1878,16 @@ def main():
                 if x[-1]:
                     x[m2h.index("mKB")], x[m2h.index("dKB")] = "1", "8"
             m2h = m2h + ["KnockDist"]
+            # Diablo's common monsters can be blinded, taunted, frightened and confused as Diablo II's can; his bosses can't, as
+            # Andariel, Duriel, Mephisto, Diablo and Baal can't
+            sw, ai = msh.index("switchai"), msh.index("AI")
+            fixed = [msh.index(c) for c in ("boss", "primeevil", "npc")]
+            n = 0
+            for x in msr:
+                if x[msh.index("killable")] == "1" and not any(x[i] == "1" for i in fixed) and x[ai] not in BOSS_AIS:
+                    x[sw] = "1"
+                    n += 1
+            report.append("monstats\t%d of Diablo's monsters with switchai 1" % n)
         for t, (h, rr) in (("monstats", (msh, msr)), ("monstats2", (m2h, m2r)), ("monai", (aih, air))):
             write(os.path.join(a.out, "patches", "base", "%s.patch.txt" % t), h, rr)
             report.append("%s\t%d rows (Diablo I's monsters)" % (t, len(rr)))
