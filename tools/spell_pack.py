@@ -383,7 +383,7 @@ DESIGNED = {
 DESIGNED.update({
     # Hellfire's spell on the item he picks, and with each rank on one more he carries (native/src/darkening_spells.cpp IdentifyCast)
     "Identify": ("Frozen Armor", {"stsound": "darkening:cast2", "dosound": "", "castoverlay": ""},
-                 {"descline1": "1", "descline2": "3", "desctexta2": "DarkeningIdentifies", "desccalca2": "lvl"}),
+                 {"descline1": "1", "descline2": "3", "desctexta2": "DarkeningIdentifies", "desctextb2": "DarkeningAtMost", "desccalca2": "lvl"}),
     # while he holds a staff his fire, lightning and magic hit 10 % harder and 4 more a rank, as Fire Mastery has it, and his spells take less
     # mana (native/src/darkening_spells.cpp StaffLore, which has these numbers too; the stat is the rank)
     "Staff Lore": ("Fire Mastery", {"passivestate": "darkening_stafflore", "passivestat1": "darkening_stafflore", "passivecalc1": "lvl", "EType": "", "Param1": "10", "Param2": "4", "Param3": "5", "Param4": "40"},

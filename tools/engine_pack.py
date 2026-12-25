@@ -1742,7 +1742,7 @@ def main():
                             "DarkeningManaPoint": "Mana with each Trap Point: ",
                             "DarkeningRageHeal": "While he rages, life back a hit: ", "DarkeningSwordCrit": "Swords, critical strike: ",
                             "DarkeningAxeWounds": "Axes, open wounds: ", "DarkeningBluntStun": "Blunt weapons, stun: ",
-                            "DarkeningLoreDamage": "Spell Damage: ", "DarkeningLoreMana": "Mana Cost Reduced by: ", "DarkeningIdentifies": "Items: ", "DarkeningBastionBlock": "Damage Reduced by 5 percent a block", "DarkeningBastionMost": "At most: ", "DarkeningArsenalBlow": "First blow: ", "DarkeningArsenalAgain": "Once in 8 seconds",
+                            "DarkeningLoreDamage": "Spell Damage: ", "DarkeningLoreMana": "Mana Cost Reduced by: ", "DarkeningIdentifies": "Items: ", "DarkeningAtMost": " at most", "DarkeningBastionBlock": "Damage Reduced by 5 percent a block", "DarkeningBastionMost": "At most: ", "DarkeningArsenalBlow": "First blow: ", "DarkeningArsenalAgain": "Once in 8 seconds",
                             "DarkeningKillsLengthen": "Each kill lengthens Rage by: ", "DarkeningRitualGives": "Mana for the life paid: ",
                             "DarkeningRitualCost": "Life Cost: 10 percent",
                             "DarkeningSlowerWear": "His gear wears less often: ",
