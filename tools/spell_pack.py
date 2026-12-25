@@ -402,19 +402,32 @@ DESIGNED.update({
                                      "HitShift": "8", "EMin": "3", "EMinLev1": "2", "EMinLev2": "3", "EMinLev3": "3", "EMinLev4": "4", "EMinLev5": "5",
                                      "EMax": "6", "EMaxLev1": "2", "EMaxLev2": "3", "EMaxLev3": "4", "EMaxLev4": "5", "EMaxLev5": "6"},
                   {"descline1": "1", "descline2": "10"}),
+    # Raven with Hellfire's Firebats for the birds (tools/engine_pack.py's darkening_firebat_pet): each keeps near him and spits firebolts from
+    # afar (Iblis-Engine 0617) until its count of them is spent; the numbers are the bolt's (the spit's level is this skill's)
+    "Firebat Swarm": ("Raven", {"summon": "darkening_firebat_pet", "pettype": "darkening_firebat", "summode": "NU", "stsound": "darkening:helbata1", "anim": "S1", "seqtrans": "S1",
+                                "sumskill1": "darkening:Firebat Spit", "sumsk1calc": "lvl",
+                                "passivestat1": "passive_fire_mastery", "passivecalc1": "stat('passive_fire_mastery'.accr)",
+                                "passivestat2": "passive_fire_pierce", "passivecalc2": "stat('passive_fire_pierce'.accr)",
+                                "HitShift": "8", "EType": "fire", "EMin": "5", "EMinLev1": "1", "EMinLev2": "2", "EMinLev3": "3", "EMinLev4": "4", "EMinLev5": "5",
+                                "EMax": "10", "EMaxLev1": "2", "EMaxLev2": "3", "EMaxLev3": "4", "EMaxLev4": "5", "EMaxLev5": "6"},
+                      {"descline1": "1", "descline2": "10", "descline3": "3", "desctexta3": "DarkeningBats", "desctextb3": "DarkeningAtMost", "desccalca3": "min(lvl,par2)",
+                       "descline4": "3", "desctexta4": "DarkeningBatBolts", "desctextb4": "DarkeningEach", "desccalca4": "ln56"}),
 })
+# skills only a summon has, no one's to learn: the Diablo II skill each is made from, and its columns (packed with the skill named first)
+SUMMON_SKILLS = {"Firebat Swarm": [("darkening:Firebat Spit", "HydraMissile", {"srvmissile": "d1s_firebat_spit", "cltmissile": "d1s_firebat_spit"})]}
 # what a rank adds to one of Diablo's own class skills: the Warrior's gear wears less often (Iblis-Engine 0607)
 TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat1": "skill_slowerwear_percent", "passivecalc1": "dm12",
                               "Param1": "5", "Param2": "60"}}
 DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"Mind Mace"}
+WAITING = {"Firebat Swarm"}
 WAITING_STATES = set()
 KEEPS_UNSEEN = {"Infravision", "Trap Disarm", "Telekinesis", "Oil Coating", "Unseen"}   # hurting no one, they don't show her
 PREVIEW = False   # --preview-skills
 # their missiles' names, short: Diablo II keeps 31 letters of one
-TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace"}
+TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat"}
 LATE += ["darkening:" + n for n in DESIGNED]
+LATE += [own for rows in SUMMON_SKILLS.values() for own, _, _ in rows]   # last of all: no save holds them
 # overlays of the design's, drawn from Diablo's missile art as Diablo II's are from its own: overlay.txt rows, and the art
 DESIGNED_OVERLAYS = [("darkening_etherealize", "ethrshld", {"Frames": "1", "Character": "all", "1ofN": "1", "Open": "1", "Beta": "1", "AnimRate": "8",
                                                             "Trans": "5", "Red": "255", "Green": "255", "Blue": "255", "NumDirections": "1"})]
@@ -497,6 +510,11 @@ EXTRA_MISSILES["Magma Spit"] = [
     ("ember", "meteorfire", {"Skill": "", "Range": "70", "LevRange": "", "Size": "1", "SrcTown": "", "CltSrcTown": "", "pCltDoFunc": "1", "TravelSound": "", "Flicker": "",
                              "HitShift": "2", "EDmgSymPerCalc": "", "EMin": "6", "MinELev1": "3", "MinELev2": "3", "MinELev3": "3", "MinELev4": "6", "MinELev5": "6",
                              "Emax": "9", "MaxELev1": "3", "MaxELev2": "3", "MaxELev3": "3", "MaxELev4": "6", "MaxELev5": "6"}, None)]
+# a Firebat's bolt as the monster spits it, and its burst
+EXTRA_MISSILES["Firebat Swarm"] = [
+    ("spit", "hydra", {"Vel": "20", "MaxVel": "20", "Range": "50", "Light": "8", "Red": "255", "Green": "178", "Blue": "64", "Trans": "", "TravelSound": "darkening:fbolt1",
+                       "HitSound": "darkening:firimp2", "ExplosionMissile": "d1s_firebat_burst"}, "fireba"),
+    ("burst", "fireexplode", {"Skill": "", "Range": "12", "Light": "13", "Red": "255", "Green": "178", "Blue": "64", "TravelSound": "", "HitSound": ""}, "magblos")]
 # the blood he gives: Diablo's own burst of it (MFILE_BLODBURS, which no spell of Diablo's uses)
 EXTRA_MISSILES["Blood Ritual"] = [("burst", "multipleshotarrow", dict(_STILL, Range="40", yoffset="16"), "blodburs")]
 ROW_EDITS.update({("Deadeye", m): {"SrcDamage": "128"} for m in ("multipleshotarrow", "multipleshotbolt")})
@@ -745,7 +763,7 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
             made_art[key] = (nd, len(files[0]))
         return made_art[key]
 
-    skills, descs, missiles, deferred = [], [], [], []
+    skills, descs, missiles, deferred, summoned = [], [], [], [], []
     for dk in dk_rows:
         name = dk["skill"][len("darkening:"):] if dk["skill"].startswith("darkening:") else dk["skill"]
         if name in EXCLUDE:   # not in this layer (tools/engine_pack.py --layer)
@@ -885,6 +903,9 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
         if TREES and name in KEEPS_UNSEEN:
             m["KeepsUnseen"] = "1"
         skills.append(m)
+        if TREES:
+            for own, base, cols in SUMMON_SKILLS.get(name, []):
+                summoned.append(dict(d2s[base], **dict({"skill": own, "Id": own}, **cols)))
         if dk.get("skilldesc") in sd:
             descs.append(sd[dk["skilldesc"]])
             if TREES and name in DESIGNED:
@@ -893,6 +914,7 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
     long = [r["Missile"] for r in missiles if TREES and len(r["Missile"]) > 31 and r["Missile"].split("_")[1] in [t[4:] for t in TAGS.values()]]
     if long:
         raise SystemExit("missile names past the 31 letters Diablo II keeps: %s" % ", ".join(long))
+    skills += summoned   # last, so that they move no one's number
     made = {m["skill"] for m in skills}
     for m in skills:   # a prerequisite that isn't packed (left out of this layer, or held) goes
         for c in ("reqskill1", "reqskill2", "reqskill3"):

@@ -426,13 +426,21 @@ weapons meanwhile, bosses, other players.
   size in the ball's colours, on the floor under everyone. The burst does about four fifths of a Fire Bolt's damage, the pool about 2 to 3 a second at the first rank and 24
   to 27 at 20, before Staff Lore. 3 mana. The Magma Demons throw it straight and it leaves nothing; the arc, the pool and the numbers are Claude's, for the design's "lobs molten fire".
 
-- **Mind Mace** (Arcana, level 1; built 2026-12-25, its preview with the owner, so the installed game doesn't have it yet): a spell Diablo never finished; its spinning mace
+- **Mind Mace** (Arcana, level 1; in since 2026-12-25, after the owner had seen its previews and said to continue): a spell Diablo never finished; its spinning mace
   (`missiles\mindmace.cel`, 8 frames) is all that is left. Diablo II's Blessed Hammer with that mace: the same spiral, whichever way he aims, through all it passes until a
   wall or its time ends it, drawn translucent as the hammer is; without the paladin's parts (more against the undead and demons, Concentration, synergies). Magic damage, 3 to 6
   at the first rank as a Firebolt, 56 to 64 at rank 21; 4 mana. It is taken as twice as wide as the hammer, as it is drawn. The numbers are Claude's.
+- **Firebat Swarm** (Arcana, level 12; built 2026-12-25, its preview with the owner, so the installed game doesn't have it yet): Diablo II's Raven with Hellfire's Firebats
+  (`Helbat`) for the birds. A cast calls one, up to one a rank and five at most; each circles him as a raven does, with no body to stand in the way or be struck, and spits
+  Hellfire's firebolt (`MIS_FIREBOLT`, as `MAI_Firebat` has it) at an enemy within 20 sub-tiles that no wall hides, where the raven flies up and pecks (the engine's 0617). It falls
+  after 13 bolts at the first rank and 32 at 20. A bolt does 5 to 10 at the first rank and 43 to 68 at rank 21, with Staff Lore's bonus as his own fire has it; 6 mana. Its count is
+  in the corner under its own picture (Raven's gilt frame, the bat's head). Lich Orb, which the design has before it, isn't built, so nothing is needed first yet. The numbers of
+  bolts and bats are Raven's; the damage is Claude's.
 - **Staff Lore's magic** (2026-12-25): its bonus did nothing for magic, as 1.14d has the mastery's stat and never reads it; the engine's 0616 does.
 
-**Checked** on the Windows build under Wine: Mind Mace by a trace at rank 20: 107 to 121 a blow with a staff and 56 to 60 without; its spiral cast to 16 sides; a crowd in the
+**Checked** on the Windows build under Wine: Firebat Swarm by a trace at rank 21 with a staff: 100 bolts of 83 to 130, where its text says 81 to 129; five bats at most, the oldest
+falling for a sixth; one falling once its bolts were spent; crowds in the Caves and the Cathedral, on every side of him. That test found that pets of every kind saw only enemies
+one step away in the 64-bit engine: fixed in Iblis-64 (0065), and the Golem was seen going from one enemy to the next in the Caves (not compared with how it did before). Mind Mace by a trace at rank 20: 107 to 121 a blow with a staff and 56 to 60 without; its spiral cast to 16 sides; a crowd in the
 Caves; stopped by a wall in the Catacombs. Identify on a ring and an amulet dropped unidentified: both identified by one cast at rank 20. Staff Lore by a trace at rank 20: Magma
 Spit's burst 72 to 105 with a staff and 35 to 51 without, for 66 % of its mana with it. Magma Spit by a trace: every ball down on the place aimed at, 16 sides round him; three monsters struck at
 once in the Caves; stopped by a wall beside him in the Cathedral and the Catacombs, with its pool there. On a dummy that resists fire, a throw at rank 20 did 38 to 52 at once and
