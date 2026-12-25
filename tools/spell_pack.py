@@ -430,9 +430,19 @@ DESIGNED.update({
                                    "EMin": "24", "EMinLev1": "10", "EMinLev2": "14", "EMinLev3": "18", "EMinLev4": "22", "EMinLev5": "26",
                                    "EMax": "36", "EMaxLev1": "12", "EMaxLev2": "16", "EMaxLev3": "20", "EMaxLev4": "24", "EMaxLev5": "28"},
                   {"descline1": "1", "descline2": "10", "descline3": "3", "desctexta3": "DarkeningRiftTicks", "desctextb3": "DarkeningRiftEach", "desccalca3": "25"}),
+    # Raven again, but one that stays (no Param5 or 6: Iblis-Engine 0474), Diablo II's unused familiar (tools/engine_pack.py's darkening_familiar_pet): it
+    # flies at an enemy as Diablo's Familiars do, lightning strikes the enemy, and it draws back
+    "Familiar": ("Raven", {"summon": "darkening_familiar_pet", "pettype": "darkening_familiar", "petmax": "1", "summode": "NU", "stsound": "darkening:elementl",
+                           "anim": "S2", "seqtrans": "S2", "sumskill1": "darkening:Familiar Strike", "sumsk1calc": "lvl", "Param2": "", "Param5": "", "Param6": "",
+                           "passivestat1": "passive_ltng_mastery", "passivecalc1": "stat('passive_ltng_mastery'.accr)",
+                           "passivestat2": "passive_ltng_pierce", "passivecalc2": "stat('passive_ltng_pierce'.accr)",
+                           "HitShift": "8", "EType": "ltng", "EMin": "1", "EMinLev1": "", "EMinLev2": "", "EMinLev3": "", "EMinLev4": "", "EMinLev5": "",
+                           "EMax": "48", "EMaxLev1": "12", "EMaxLev2": "16", "EMaxLev3": "20", "EMaxLev4": "24", "EMaxLev5": "28"},
+                 {"descline1": "1", "descline2": "10"}),
 })
 # skills only a summon has, no one's to learn: the Diablo II skill each is made from, and its columns (packed with the skill named first)
 SUMMON_SKILLS = {"Firebat Swarm": [("darkening:Firebat Spit", "HydraMissile", {"srvmissile": "d1s_firebat_spit", "cltmissile": "d1s_firebat_spit"})],
+                 "Familiar": [("darkening:Familiar Strike", "HydraMissile", {"srvmissile": "d1s_familiar_bolt", "cltmissile": "d1s_familiar_bolt"})],
                  "Sentinel": [("darkening:Sentinel Fireball", "HydraMissile", {"srvmissile": "d1s_sentinel_ball", "cltmissile": "d1s_sentinel_ball",
                                                                               "calc4": SENTINEL_BALLS, "Param1": "6", "Param2": "2"})]}
 # what a rank adds to one of Diablo's own class skills: the Warrior's gear wears less often (Iblis-Engine 0607)
@@ -440,12 +450,12 @@ TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat
                               "Param1": "5", "Param2": "60"}}
 DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"Void Rift"}
-WAITING_STATES = {"darkening_voidrift"}
+WAITING = {"Familiar"}
+WAITING_STATES = set()
 KEEPS_UNSEEN = {"Infravision", "Trap Disarm", "Telekinesis", "Oil Coating", "Unseen"}   # hurting no one, they don't show her
 PREVIEW = False   # --preview-skills
 # their missiles' names, short: Diablo II keeps 31 letters of one
-TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat", "Sentinel": "d1s_sentinel", "Void Rift": "d1s_void"}
+TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat", "Sentinel": "d1s_sentinel", "Void Rift": "d1s_void", "Familiar": "d1s_familiar"}
 LATE += ["darkening:" + n for n in DESIGNED]
 LATE += [own for rows in SUMMON_SKILLS.values() for own, _, _ in rows]   # last of all: no save holds them
 # overlays of the design's, drawn from Diablo's missile art as Diablo II's are from its own: overlay.txt rows, and the art
@@ -531,6 +541,11 @@ EXTRA_MISSILES["Magma Spit"] = [
     ("ember", "meteorfire", {"Skill": "", "Range": "70", "LevRange": "", "Size": "1", "SrcTown": "", "CltSrcTown": "", "pCltDoFunc": "1", "TravelSound": "", "Flicker": "",
                              "HitShift": "2", "EDmgSymPerCalc": "", "EMin": "6", "MinELev1": "3", "MinELev2": "3", "MinELev3": "3", "MinELev4": "6", "MinELev5": "6",
                              "Emax": "9", "MaxELev1": "3", "MaxELev2": "3", "MaxELev3": "3", "MaxELev4": "6", "MaxELev5": "6"}, None)]
+# Diablo's lightning, from the familiar to who it strikes, and on him (MAI_Bat's MIS_LIGHTNING)
+EXTRA_MISSILES["Familiar"] = [
+    ("bolt", "hydra", {"Vel": "24", "MaxVel": "24", "Range": "16", "Light": "8", "Red": "150", "Green": "170", "Blue": "255", "Trans": "", "TravelSound": "darkening:lning1",
+                       "HitSound": "darkening:elecimp1", "ExplosionMissile": "d1s_familiar_strike", "HitShift": ""}, "lghning"),
+    ("strike", "fireexplode", {"Skill": "", "Range": "10", "Light": "12", "Red": "150", "Green": "170", "Blue": "255", "TravelSound": "", "HitSound": ""}, "lghning")]
 # the rift, flat on the floor under everyone, and its end
 EXTRA_MISSILES["Void Rift"] = [
     ("rift", "multipleshotarrow", dict(_STILL, Range="80", pSrvDoFunc="51", Param2="3", Light="6", Red="90", Green="110", Blue="255", iblisfloor="1"), "voidrift"),

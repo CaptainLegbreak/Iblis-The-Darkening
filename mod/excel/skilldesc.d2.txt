@@ -74,3 +74,4 @@ darkening:Mind Mace	a mace of force spins out round him	and through all that it 
 darkening:Firebat Swarm	calls a bat to fly with him	and spit firebolts at his enemies						
 darkening:Sentinel	raises an eye that hurls	fireballs at his enemies						
 darkening:Void Rift	opens a hole that draws in his	enemies and falls in on them						
+darkening:Familiar	calls a spirit that stays with him	and strikes his enemies with lightning						

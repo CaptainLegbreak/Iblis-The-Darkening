@@ -1946,6 +1946,45 @@ def main():
             m2r.append([body.get(c, "") for c in m2h])
             pet_types.append(("darkening_sentinel", "Sentinel", eye["sentout"][0][:3], 52, {"warp": "", "range": "1"}))   # it stays where it stands, as the Assassin's traps do
             report.append("monstats\tdarkening_sentinel_pet: Diablo's unused eye as the Sentinel")
+        if trees and any(r[skh.index("skill")] == "darkening:Familiar" for r in skr):
+            # Diablo II's familiar, which it never used: a spirit of lightning, drawn standing alone, in sixteen directions. The Druid's raven with that
+            # picture for all it does (its files under the names of its flying, its blow and its end), from the player's own Diablo II
+            import dcc
+            icons = [MPQ(os.path.join(a.d2_data, n)) for n in ("Patch_D2.mpq", "d2exp.mpq", "d2data.mpq")]
+            home = "data\\global\\monsters\\FI\\"
+            looks, frames = read_first(icons, home + "TR\\FITRLITNUHTH.dcc"), read_first(icons, home + "COF\\FINUHTH.cof")
+            count, dirs, layers = frames[1], frames[2], frames[0]
+            for mode, event in (("WL", 0), ("A1", 4), ("DT", 0)):
+                cof = bytearray(frames)
+                cof[28 + 9 * layers:28 + 9 * layers + count] = bytes(1 if k + 1 == event else 0 for k in range(count))
+                for path, data in ((("TR", "FITRLIT%sHTH.dcc" % mode), looks), (("COF", "FI%sHTH.cof" % mode), bytes(cof))):
+                    path = os.path.join(a.out, "data", "global", "monsters", "FI", *path)
+                    os.makedirs(os.path.dirname(path), exist_ok=True)
+                    with open(path, "wb") as fh:
+                        fh.write(data)
+                arecs.append(["FI%sHTH" % mode, count, 512 if mode == "DT" else 256] + [1 if k + 1 == event else 0 for k in range(count)])
+            with open(os.path.join(a.out, "data", "global", "monsters", "FI", "TR", "FITRLITDDHTH.dc6"), "wb") as fh:   # nothing of it is left
+                fh.write(dc6.write([[(1, 1, [[None]])]] * 8))
+            ps_mod.write_cof(os.path.join(a.out, "data", "global", "monsters", "FI", "COF", "FIDDHTH.cof"), "hth", 1, [0], (-8, 8, -8, 8), 256)
+            arecs.append(["FIDDHTH", 1, 256, 0])
+            hawk = next(r for r in cr if r and r[0] == "druidhawk")
+            missing = [c for c in ("Skill2", "Sk2mode", "Sk2lvl", "aip6") if c not in msh]
+            msh, msr = msh + missing, [r + [""] * len(missing) for r in msr]
+            pet = dict(zip(ch, hawk + [""] * (len(ch) - len(hawk))))
+            pet.update({"Id": "darkening_familiar_pet", "BaseId": "darkening_familiar_pet", "NextInClass": "", "hcIdx": "", "MonStatsEx": "darkening_familiar_pet",
+                        "NameStr": "Familiar", "Code": "FI", "MonSound": "", "UMonSound": "", "Skill1": "darkening:Familiar", "Skill2": "darkening:Familiar Strike",
+                        "Sk2mode": "A1", "Sk2lvl": "1", "SkillDamage": ""})
+            # it strikes from five sub-tiles, is seldom put off, and draws back for a second and a fifth
+            pet.update({c + x: v for c, v in (("aip3", "3"), ("aip4", "95"), ("aip5", "30"), ("aip6", "5")) for x in ("", "(N)", "(H)")})
+            msr.append([pet.get(c, "") for c in msh])
+            body = dict(zip(m2h, next(r for r in m2r if r[0] == next(x for x in msr if x[0] == "Firebat")[msh.index("MonStatsEx")])))
+            body.update({c: "" for c in m2h if c in ("SizeX", "SizeY", "isSel", "corpseSel", "isAtt", "revive", "soft", "Bleed", "localBlood", "KnockDist") or re.fullmatch("m[A-Z][A-Z0-9]", c)})
+            body.update({"Id": "darkening_familiar_pet", "small": "1", "noOvly": "1", "Light": "5", "light-r": "150", "light-g": "170", "light-b": "255", "pixHeight": "96"})
+            body.update({"m" + m: "1" for m in ("NU", "WL", "A1", "DT", "DD")})
+            body.update({"d" + m: str(dirs) for m in ("NU", "WL", "A1", "DT")})
+            m2r.append([body.get(c, "") for c in m2h])
+            pet_types.append(("darkening_familiar", "Familiar", dcc.frame(looks, 4, 0), 50, {}))
+            report.append("monstats\tdarkening_familiar_pet: Diablo II's unused familiar as the Familiar")
         if pet_types:   # Raven's row with their name, and a picture in Raven's gilt frame
             icons = [MPQ(os.path.join(a.d2_data, n)) for n in ("Patch_D2.mpq", "d2exp.mpq", "d2data.mpq")]
             eh, er = read_text(read_first(icons, "data\\global\\excel\\pettype.txt").decode("latin-1"))
