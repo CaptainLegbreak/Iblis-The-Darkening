@@ -380,17 +380,34 @@ DESIGNED = {
                       {"descatt": "1", "descline1": "1", "descline2": "2", "desctexta2": "StrSkill4", "desctextb2": "StrSkill23",
                        "desccalca2": "ln34"}),
 }
+DESIGNED.update({
+    # Hellfire's spell on the item he picks, and with each rank on one more he carries (native/src/darkening_spells.cpp IdentifyCast)
+    "Identify": ("Frozen Armor", {"stsound": "darkening:cast2", "dosound": "", "castoverlay": ""},
+                 {"descline1": "1", "descline2": "3", "desctexta2": "DarkeningIdentifies", "desccalca2": "lvl"}),
+    # while he holds a staff his fire, lightning and magic hit 10 % harder and 4 more a rank, as Fire Mastery has it, and his spells take less
+    # mana (native/src/darkening_spells.cpp StaffLore, which has these numbers too; the stat is the rank)
+    "Staff Lore": ("Fire Mastery", {"passivestate": "darkening_stafflore", "passivestat1": "darkening_stafflore", "passivecalc1": "lvl", "EType": "", "Param1": "10", "Param2": "4", "Param3": "5", "Param4": "40"},
+                   {"descline1": "2", "desctexta1": "DarkeningLoreDamage", "desctextb1": "StrSkill23", "desccalca1": "ln12",
+                    "descline2": "3", "desctexta2": "DarkeningLoreMana", "desctextb2": "StrSkill23", "desccalca2": "dm34"}),
+    # the Magma Demons' ball (MIS_MAGMABALL) thrown in an arc at the place he points to, over whoever is between: it bursts there on all within
+    # three sub-tiles and leaves a pool that burns for three seconds, as the Acid Beasts' spit leaves its puddle
+    # (native/src/darkening_spells.cpp MagmaLob, Iblis-Engine 0614). The burst about four fifths of a Fire Bolt's damage
+    "Magma Spit": ("Frozen Armor", {"stsound": "darkening:magmas1", "dosound": "", "castoverlay": "", "InTown": "", "anim": "S1", "seqtrans": "S1",
+                                    "HitShift": "7", "EType": "fire", "EMin": "5", "EMinLev1": "2", "EMinLev2": "3", "EMinLev3": "6", "EMinLev4": "6", "EMinLev5": "6",
+                                    "EMax": "10", "EMaxLev1": "3", "EMaxLev2": "5", "EMaxLev3": "8", "EMaxLev4": "8", "EMaxLev5": "8", "enhanceable": "1"},
+                   {"descmissile1": "d1s_magma_pool", "descline1": "1", "descline2": "22", "descline3": "10"}),
+})
 # what a rank adds to one of Diablo's own class skills: the Warrior's gear wears less often (Iblis-Engine 0607)
 TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat1": "skill_slowerwear_percent", "passivecalc1": "dm12",
                               "Param1": "5", "Param2": "60"}}
-DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield"}   # their do function is a skill.cast behaviour, as NATIVE's
+DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"Bastion"}
-WAITING_STATES = {"darkening_bastion", "darkening_bastionup", "darkening_bastionhalf", "darkening_bastionfull"}
+WAITING = {"Magma Spit"}
+WAITING_STATES = set()
 KEEPS_UNSEEN = {"Infravision", "Trap Disarm", "Telekinesis", "Oil Coating", "Unseen"}   # hurting no one, they don't show her
 PREVIEW = False   # --preview-skills
 # their missiles' names, short: Diablo II keeps 31 letters of one
-TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet"}
+TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma"}
 LATE += ["darkening:" + n for n in DESIGNED]
 # overlays of the design's, drawn from Diablo's missile art as Diablo II's are from its own: overlay.txt rows, and the art
 DESIGNED_OVERLAYS = [("darkening_etherealize", "ethrshld", {"Frames": "1", "Character": "all", "1ofN": "1", "Open": "1", "Beta": "1", "AnimRate": "8",
@@ -422,6 +439,7 @@ DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190
                    # Bastion: the passive, what the blocks have built up, and the sign of half of it and of all of it
                    ("darkening_bastion", "205"), ("darkening_bastionup", "206", {"stat": "damageresist"}),
                    ("darkening_bastionhalf", "207", {"overlay1": "darkening_bastionhalf"}), ("darkening_bastionfull", "208", {"overlay1": "darkening_bastionfull"}),
+                   ("darkening_stafflore", "209"), ("darkening_stafflored", "210", {"stat": "passive_fire_mastery"}),   # the passive, and the staff in his hands
                    ("darkening_unseen", "194", {"Unseen": "1"})]   # held by Pinning Shot (native, with Iblis-Engine 0296's state_rooted)
 _PASSIVE = {"Signed": "1", "Send Bits": "9", "Divide": "1024", "1.09-Save Bits": "8", "1.09-Save Add": "0", "Save Bits": "8",
             "Save Add": "0", "*eol": "0"}   # as passive_critical_strike's row
@@ -431,7 +449,7 @@ DESIGNED_STATS = [dict(_PASSIVE, Stat="passive_still_critical", ID="382"), dict(
                   {"Stat": "state_rooted", "ID": "385", "Signed": "1", "Send Bits": "2", "Divide": "1024", "*eol": "0"},
                   {"Stat": "state_unseen", "ID": "386", "Signed": "1", "Send Bits": "6", "Divide": "1024", "*eol": "0"},
                   dict(_PASSIVE, Stat="skill_slowerwear_percent", ID="394"), dict(_PASSIVE, Stat="darkening_arsenal", ID="392"), dict(_PASSIVE, Stat="darkening_reckoning", ID="393"),
-                  dict(_PASSIVE, Stat="darkening_bastion", ID="397"),
+                  dict(_PASSIVE, Stat="darkening_bastion", ID="397"), dict(_PASSIVE, Stat="darkening_stafflore", ID="398"),
                   dict(_WEAPON, Stat="passive_axe_wounds", ID="390", itemeventfunc1="60"), dict(_WEAPON, Stat="passive_blunt_stun", ID="391", itemeventfunc1="61"),
                   {"Stat": "state_untouched", "ID": "396", "Signed": "1", "Send Bits": "2", "Divide": "1024", "*eol": "0"},
                   {"Stat": "darkening_stone", "ID": "395", "Signed": "1", "Send Bits": "4", "Divide": "1024", "*eol": "0"},   # the blows the stone takes
@@ -456,11 +474,23 @@ EXTRA_MISSILES["Oil Coating"] = [
 # Diablo II draws its own flashes (added light, never shaded), and a white light round it
 EXTRA_MISSILES["Shield Glare"] = [("flash", "multipleshotarrow", dict(_STILL, Range="20", AnimSpeed="6", Trans="1", yoffset="14", Light="18", Red="255", Green="255", Blue="255"), "holyexpl")]
 # his shield, tumbling as Diablo's does when it drops (items\\Shield.CEL), twice its size: out at an enemy, and back over everything to him
+MISSILE_COLS = ["iblisfloor"]   # Iblis-Engine 0274: drawn with the floor, under everyone
 _SHIELD = dict(_STILL, Vel="16", MaxVel="16", LoopAnim="1", Range="45")
 EXTRA_MISSILES["Ricochet Shield"] = [
     ("out", "multipleshotarrow", dict(_SHIELD, CollideType="3", CollideKill="1", LastCollide="1", ClientCol="1", NextHit="1", NextDelay="8", Size="2"), "flyshield"),
     ("hop", "multipleshotarrow", _SHIELD, "flyshield"),
     ("back", "multipleshotarrow", dict(_SHIELD, Range="150", Vel="20", MaxVel="20"), "flyshield")]
+# the ball in flight (only walls stop it: it strikes where it lands), its burst, the pool as it is seen, and the five unseen fires that burn in it as Meteor's do
+EXTRA_MISSILES["Magma Spit"] = [
+    ("ball", "multipleshotarrow", dict(_STILL, Vel="16", MaxVel="16", CollideType="6", CollideKill="1", LastCollide="1", ClientCol="1", LoopAnim="1", Range="100", Light="7", Red="255", Green="178", Blue="64"), "bigmagma"),
+    ("burst", "multipleshotarrow", dict(_STILL, Range="20", Light="13", Red="255", Green="178", Blue="64", TravelSound="darkening:firimp2"), "bigburst"),
+    ("pool", "multipleshotarrow", dict(_STILL, Range="75", AnimSpeed="8", Light="5", Red="255", Green="178", Blue="64", TravelSound="object_fire_loop_magic", iblisfloor="1",
+     # its damage is only read by the skill's text, which counts a body in three flames at once, as in a Fire Wall: a third of a fire's
+     EType="fire", ApplyMastery="1", HitShift="2", EMin="2", MinELev1="1", MinELev2="1", MinELev3="1", MinELev4="2", MinELev5="2",
+     Emax="3", MaxELev1="1", MaxELev2="1", MaxELev3="1", MaxELev4="2", MaxELev5="2"), "magmapool"),
+    ("ember", "meteorfire", {"Skill": "", "Range": "70", "LevRange": "", "Size": "1", "SrcTown": "", "CltSrcTown": "", "pCltDoFunc": "1", "TravelSound": "", "Flicker": "",
+                             "HitShift": "2", "EDmgSymPerCalc": "", "EMin": "6", "MinELev1": "3", "MinELev2": "3", "MinELev3": "3", "MinELev4": "6", "MinELev5": "6",
+                             "Emax": "9", "MaxELev1": "3", "MaxELev2": "3", "MaxELev3": "3", "MaxELev4": "6", "MaxELev5": "6"}, None)]
 # the blood he gives: Diablo's own burst of it (MFILE_BLODBURS, which no spell of Diablo's uses)
 EXTRA_MISSILES["Blood Ritual"] = [("burst", "multipleshotarrow", dict(_STILL, Range="40", yoffset="16"), "blodburs")]
 ROW_EDITS.update({("Deadeye", m): {"SrcDamage": "128"} for m in ("multipleshotarrow", "multipleshotbolt")})
@@ -526,6 +556,46 @@ def twice(rows):
     return big
 
 
+def magma_pool(art, frames=38):
+    """the pool of Magma Spit: the shape of the Acid Beasts' puddle (acidpud1) at twice its size in the colours of the Magma Demons' ball, spreading
+    in four frames, seething, and in the last ten crusting over and going. -> [(w, h, rows of Diablo's colours)]"""
+    import dc6
+    import math
+    pal = open(os.path.join(art, "pal", "levels_l1data_l1_1.dat"), "rb").read()
+    got = sorted((v for d in range(1, 9) for f in dc6.read(open(os.path.join(art, "missiles", "magball%d.dc6" % d), "rb").read())[0] for r in f[2] for v in r
+                  if v is not None and v >= 128), key=lambda v: (3 * pal[3 * v] + 4 * pal[3 * v + 1] + pal[3 * v + 2], v))
+    ramp = [got[(len(got) - 1) * k // 15] for k in range(16)]
+    w, h, rows = dc6.read(open(os.path.join(art, "missiles", "acidpud1.dc6"), "rb").read())[0][0][:3]
+    mask = twice(twice([[None if v is None else 1 for v in r] for r in rows]))
+    W, H = 2 * w, 2 * h
+
+    def on(x, y):   # in units of the doubled picture
+        x, y = int(2 * x + 0.5), int(2 * y + 0.5)
+        return 0 <= y < 2 * H and 0 <= x < 2 * W and mask[y][x] is not None
+    out = []
+    for t in range(frames):
+        g, cool = min(1.0, (t + 1.5) / 4.5), max(0.0, (t - (frames - 11)) / 10.0)
+        pic = [[None] * W for _ in range(H)]
+        for y in range(H):
+            for x in range(W):
+                u, v = W / 2 + (x + 0.5 - W / 2) / g, H / 2 + (y + 0.5 - H / 2) / g
+                if not on(u, v):
+                    continue
+                edge = 0
+                while edge < 5 and all(on(u + dx * (edge + 1), v + dy * (edge + 1) / 2) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                    edge += 1
+                s = (math.sin(u * 0.31 + t * 0.21 + 2.1 * math.sin(v * 0.33 - t * 0.09)) + math.sin(v * 0.62 - t * 0.17 + 1.7 * math.sin(u * 0.19 + t * 0.13))) / 4 + 0.5
+                heat = (0.25 + 0.15 * edge) * (0.35 + 0.65 * s) - 0.75 * cool
+                k = (x * 374761393 + y * 668265263) & 0xFFFFFFFF
+                k = ((k ^ (k >> 13)) * 1274126177) & 0xFFFFFFFF
+                grain = ((k ^ (k >> 16)) & 1023) / 1024.0
+                if cool > 0.4 and grain < (cool - 0.4) / 0.6:
+                    continue
+                pic[y][x] = ramp[max(0, min(15, int(heat * 15 + grain * 0.8)))]
+        out.append((W, H, pic))
+    return out
+
+
 def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_states=None):
     """-> (skills (head, rows), skilldesc (head, rows), missiles rows (in d2_missiles' columns), deferred lines,
     states (head, rows))."""
@@ -565,6 +635,9 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
         missile_pack.ART["bigarrow"] = ("bigarrow", 16, 1, 0)
         missile_pack.ART["flyshield"] = ("flyshield", 1, 8, 0)
         missile_pack.ART["snare"] = ("snare", 1, 10, 0)
+        missile_pack.ART["magmapool"] = ("magmapool", 1, 38, 0)
+        missile_pack.ART["bigmagma"] = ("magball", 8, 16, 1)
+        missile_pack.ART["bigburst"] = ("magblos", 1, 10, 1)
 
     def art_file(key):
         if key not in made_art:
@@ -620,6 +693,31 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
                 with open(path, "wb") as fh:
                     fh.write(dc6.write([[(2 * w, 2 * h, big)]], offset=lambda w_, h_: (2, -32)))   # laid two steps nearer, to draw before the monster
                 made_art[key] = (1, 1)
+                return made_art[key]
+            if key in ("bigmagma", "bigburst"):   # the Magma Demons' ball and its burst at twice their size, for Magma Spit
+                import dc6
+                stem, nd, nf = missile_pack.ART[key][:3]
+                files = [None] * nd
+                for d in range(nd):
+                    frames = dc6.read(open(os.path.join(art, "missiles", stem + (str(d + 1) if nd > 1 else "") + ".dc6"), "rb").read())[0][:nf]
+                    files[missile_pack.D2_ORDER[nd][d]] = [
+                        (2 * w, 2 * h, [[None if v is None else table[v] if table else v for v in r] for r in twice(rows)], ox - w // 2, oy + 16 + h // 2)
+                        for w, h, rows, ox, oy in (f[:5] for f in frames)]   # about its middle
+                nf = min(len(f) for f in files)
+                path = os.path.join(out, "data", "global", "missiles", "darkening", key + ".dc6")
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "wb") as fh:
+                    fh.write(dc6.write([f[:nf] for f in files]))
+                made_art[key] = (nd, nf)
+                return made_art[key]
+            if key == "magmapool":
+                import dc6
+                frames = [(w, h, [[None if v is None else table[v] if table else v for v in r] for r in rows]) for w, h, rows in magma_pool(art)]
+                path = os.path.join(out, "data", "global", "missiles", "darkening", key + ".dc6")
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "wb") as fh:
+                    fh.write(dc6.write([frames], offset=lambda w_, h_: (-(w_ // 2), h_ // 2)))   # flat about the spot
+                made_art[key] = (1, len(frames))
                 return made_art[key]
             if key == "flyshield":
                 import dc6
@@ -800,4 +898,4 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
     sh = sh + [c for c in ENGINE_COLS + (DESIGNED_COLS if TREES else []) if c not in sh]
     return (sh, [[r.get(c, "") for c in sh] for r in skills]), \
         (sd_head, [[r.get(c, "") for c in sd_head] for r in descs]), \
-        [[r.get(c, "") for c in mh] for r in missiles], deferred, (st_head, states)
+        [[r.get(c, "") for c in mh + (MISSILE_COLS if TREES else [])] for r in missiles], deferred, (st_head, states)

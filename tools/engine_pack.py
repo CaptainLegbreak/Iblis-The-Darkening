@@ -222,7 +222,7 @@ def spell_trans(kind):
 
 # the AIs of his bosses whose rows have no boss flag (the Butcher's, the Skeleton King's, Diablo's, the Arch-Lich's)
 BOSS_AIS = ("d1skelking", "d1cleaver", "d1diablo", "d1archlich", "NpcStationary")
-PASSIVES = ("Steady Aim", "Point Blank", "Weapon Master", "Arsenal", "Butcher's Reckoning", "Bastion")
+PASSIVES = ("Steady Aim", "Point Blank", "Weapon Master", "Arsenal", "Butcher's Reckoning", "Bastion", "Staff Lore")
 OWN_SKILLS = ("Item Repair", "Trap Disarm", "Staff Recharge", "Search")
 # book spells shown under another name (skills.darkening.txt "shown"): Hellfire's Search book is its own row
 SHOWN = {"Search Spell": "Search"}
@@ -1742,7 +1742,7 @@ def main():
                             "DarkeningManaPoint": "Mana with each Trap Point: ",
                             "DarkeningRageHeal": "While he rages, life back a hit: ", "DarkeningSwordCrit": "Swords, critical strike: ",
                             "DarkeningAxeWounds": "Axes, open wounds: ", "DarkeningBluntStun": "Blunt weapons, stun: ",
-                            "DarkeningBastionBlock": "Damage Reduced by 5 percent a block", "DarkeningBastionMost": "At most: ", "DarkeningArsenalBlow": "First blow: ", "DarkeningArsenalAgain": "Once in 8 seconds",
+                            "DarkeningLoreDamage": "Spell Damage: ", "DarkeningLoreMana": "Mana Cost Reduced by: ", "DarkeningIdentifies": "Items: ", "DarkeningBastionBlock": "Damage Reduced by 5 percent a block", "DarkeningBastionMost": "At most: ", "DarkeningArsenalBlow": "First blow: ", "DarkeningArsenalAgain": "Once in 8 seconds",
                             "DarkeningKillsLengthen": "Each kill lengthens Rage by: ", "DarkeningRitualGives": "Mana for the life paid: ",
                             "DarkeningRitualCost": "Life Cost: 10 percent",
                             "DarkeningSlowerWear": "His gear wears less often: ",
@@ -1860,6 +1860,8 @@ def main():
         report.append("skills\t%d rows (Diablo I's spells with a model)" % len(skr))
         deferred += sdef
         if mis:
+            if trees:   # the engine's columns (spell_pack.MISSILE_COLS)
+                mis = (mis[0] + spell_pack.MISSILE_COLS, [r + [""] * len(spell_pack.MISSILE_COLS) for r in mis[1]])
             mis = (mis[0], mis[1] + smis)
             write(os.path.join(a.out, "patches", "base", "missiles.patch.txt"), mis[0], mis[1])
             report.append("missiles\t%d rows (Diablo I's monster missiles)" % len(mis[1]))

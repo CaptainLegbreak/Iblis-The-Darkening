@@ -62,6 +62,9 @@ darkening:Sunder	8	4	0	1
 darkening:Arsenal	8	0	0	0
 darkening:Butcher's Reckoning	8	0	0	0
 darkening:Bastion	8	0	0	0
+darkening:Identify	8	6	0	0
+darkening:Staff Lore	8	0	0	0
+darkening:Magma Spit	8	3	0	0
 darkening:Shield Wall	8	10	0	1
 darkening:Shield Glare	8	6	0	1
 darkening:Stone Skin	8	10	0	1
