@@ -1697,6 +1697,17 @@ def main():
             ps_mod, monster_pack.missile_pack, art_root, a.out, d2t["skills"], d2t["missiles"], mtable, mreport, d2t["states"])
         if sth:
             write(os.path.join(a.out, "patches", "base", "states.patch.txt"), sth, str_)
+            overlays = [o for o in spell_pack.DESIGNED_OVERLAYS if trees and (a.preview_skills or o[0] not in spell_pack.WAITING_STATES)]
+            if overlays:
+                oh = arch.read("data\\global\\excel\\overlay.txt").decode("latin-1").splitlines()[0].split("\t")
+                write(os.path.join(a.out, "patches", "base", "overlay.patch.txt"), oh,
+                      [[dict({"overlay": n, "Filename": "darkening\\" + art_}, **cols).get(c, "0" if c != "LocalBlood" else "") for c in oh] for n, art_, cols in overlays])
+                for n, art_, cols in overlays:
+                    monster_pack.missile_pack.ART[art_] = (art_, 1, 1, 0)
+                    nd, files = monster_pack.missile_pack.frames_of(ps_mod, os.path.join(art_root, "missiles"), art_, mtable)
+                    path = os.path.join(a.out, "data", "global", "overlays", "darkening", art_ + ".dc6")
+                    os.makedirs(os.path.dirname(path), exist_ok=True)
+                    ps_mod.write_dc6(path, nd, files)
         # the uniques with a charged Darkening skill (above): out when the skill isn't packed in this layer
         packed = {r[skh.index("skill")] for r in skr}
         up = os.path.join(a.out, "patches", "base", "uniqueitems.patch.txt")
@@ -1891,6 +1902,19 @@ def main():
                     x[sw] = "1"
                     n += 1
             report.append("monstats\t%d of Diablo's monsters with switchai 1" % n)
+            # a missile whose least damage comes to 0 does none at all (Diablo II's MISSMODE_RollDamageValue), so the least percent that
+            # comes to a whole point: the four succubi's flares did nothing on Normal
+            ml = [l.split("\t") for l in arch.read("data\\global\\excel\\monlvl.txt").decode("latin-1").splitlines()]
+            for x in msr:
+                g = lambda c: x[msh.index(c)] if c in msh else ""
+                for i in ("1", "2", "3"):
+                    for suf in ("", "(N)", "(H)"):
+                        lo = "El%sMinD%s" % (i, suf)
+                        if g("noRatio") == "1" or not g("El%sMode" % i) or not g(lo) or not float(g("El%sMaxD%s" % (i, suf)) or 0):
+                            continue
+                        dm = float(ml[1 + int(g("Level" + suf) or g("Level"))][ml[0].index("L-DM" + suf)])
+                        if dm * float(g(lo)) < 100 <= dm * float(g("El%sMaxD%s" % (i, suf))):
+                            x[msh.index(lo)] = str(-int(-100 // dm))
         for t, (h, rr) in (("monstats", (msh, msr)), ("monstats2", (m2h, m2r)), ("monai", (aih, air))):
             write(os.path.join(a.out, "patches", "base", "%s.patch.txt" % t), h, rr)
             report.append("%s\t%d rows (Diablo I's monsters)" % (t, len(rr)))

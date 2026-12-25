@@ -328,6 +328,12 @@ DESIGNED = {
                     "descline3": "3", "desctexta3": "DarkeningStoneCrash", "desctextb3": "StrSkill23", "desccalca3": "min(75, 25 + lvl * 5 / 2)",
                     "descline4": "3", "desctexta4": "DarkeningStoneTakes", "desctextb4": "DarkeningStoneBlows", "desccalca4": "1 + lvl / 4",
                     "descline5": "3", "desctexta5": "DarkeningStoneHeals", "desctextb5": "StrSkill23", "desccalca5": "2000 / max(64, 132 - lvl * 4)"}),
+    # the spell Diablo finished and never gave a book (missiles.cpp AddEtherealize, MI_Etherealize): for its length no blow and no arrow
+    # touches him and spells do, with its own sound and its ring over his head. Its length is Diablo's for a character of level 12, whose
+    # skill it is, with Diablo's eighth more a rank, added and not compounded (native/src/darkening_spells.cpp EtherealizeCast)
+    "Etherealize": ("Frozen Armor", {"stsound": "darkening:ethereal", "dosound": "", "castoverlay": "", "InTown": "", "delay": "750"},
+                    {"descline1": "1", "descline2": "12", "desctexta2": "DarkeningCastDelay", "desccalca2": "750",
+                     "descline3": "12", "desctexta3": "StrSkill20", "desccalca3": "120 + lvl * 15"}),
     # Holy Shield's share of blocked blows (14 % more at the first rank, towards 40) and its faster block, for a short time, with a shield
     # only; no defence and no smite. Diablo II's sign of its Armor Shrine stands over him meanwhile
     "Shield Wall": ("Holy Shield", {"aurastate": "darkening_shieldwall", "auralencalc": "ln12", "aurastatcalc1": "dm56",
@@ -355,15 +361,18 @@ DESIGNED = {
 # what a rank adds to one of Diablo's own class skills: the Warrior's gear wears less often (Iblis-Engine 0607)
 TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat1": "skill_slowerwear_percent", "passivecalc1": "dm12",
                               "Param1": "5", "Param2": "60"}}
-DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin"}   # their do function is a skill.cast behaviour, as NATIVE's
+DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"Stone Skin"}
-WAITING_STATES = {"darkening_stoneskin"}
+WAITING = {"Etherealize"}
+WAITING_STATES = {"darkening_etherealize"}
 KEEPS_UNSEEN = {"Infravision", "Trap Disarm", "Telekinesis", "Oil Coating", "Unseen"}   # hurting no one, they don't show her
 PREVIEW = False   # --preview-skills
 # their missiles' names, short: Diablo II keeps 31 letters of one
-TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone"}
+TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal"}
 LATE += ["darkening:" + n for n in DESIGNED]
+# overlays of the design's, drawn from Diablo's missile art as Diablo II's are from its own: overlay.txt rows, and the art
+DESIGNED_OVERLAYS = [("darkening_etherealize", "ethrshld", {"Frames": "1", "Character": "all", "1ofN": "1", "Open": "1", "Beta": "1", "AnimRate": "8",
+                                                            "Trans": "5", "Red": "255", "Green": "255", "Blue": "255", "NumDirections": "1"})]
 POINTS_GLOW = "progressive_fire_1"   # Diablo II's overlay.txt: Fists of Fire's, and the two after it for two and three points
 DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190"),
                    # the Rogue's trap points, counted and drawn as the Assassin's charges are (Iblis-Engine 0294)
@@ -377,6 +386,8 @@ DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190
                    # the weapon he changed to, until its first blow lands; a sword drawn is heard
                    ("darkening_arsenalready", "199", {"onsound": "darkening:invsword"}),
                    ("darkening_itemcare", "201"),
+                   # no blow touches him (Iblis-Engine 0611's state_untouched), under Diablo's own ring for it
+                   ("darkening_etherealize", "203", {"overlay1": "darkening_etherealize", "stat": "state_untouched"}),
                    # a statue (Iblis-Engine 0610's Statue) in the palette's own grey
                    ("darkening_stoneskin", "202", {"Statue": "1", "colorpri": "110", "colorshift": "73", "light-r": "200", "light-g": "200",
                                                    "light-b": "200", "stat": "darkening_stone", "onsound": "darkening:scurimp"}),
@@ -391,6 +402,7 @@ DESIGNED_STATS = [dict(_PASSIVE, Stat="passive_still_critical", ID="382"), dict(
                   {"Stat": "state_unseen", "ID": "386", "Signed": "1", "Send Bits": "6", "Divide": "1024", "*eol": "0"},
                   dict(_PASSIVE, Stat="skill_slowerwear_percent", ID="394"), dict(_PASSIVE, Stat="darkening_arsenal", ID="392"), dict(_PASSIVE, Stat="darkening_reckoning", ID="393"),
                   dict(_WEAPON, Stat="passive_axe_wounds", ID="390", itemeventfunc1="60"), dict(_WEAPON, Stat="passive_blunt_stun", ID="391", itemeventfunc1="61"),
+                  {"Stat": "state_untouched", "ID": "396", "Signed": "1", "Send Bits": "2", "Divide": "1024", "*eol": "0"},
                   {"Stat": "darkening_stone", "ID": "395", "Signed": "1", "Send Bits": "4", "Divide": "1024", "*eol": "0"},   # the blows the stone takes
                   {"Stat": "darkening_raging", "ID": "389", "Signed": "1", "Send Bits": "2", "Divide": "1024", "*eol": "0"}]   # while Rage lasts
 _STILL = {"Skill": "", "Vel": "0", "MaxVel": "0", "LevRange": "", "CollideType": "0", "CollideKill": "", "LastCollide": "",
