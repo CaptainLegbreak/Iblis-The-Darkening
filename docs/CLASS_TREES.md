@@ -420,16 +420,23 @@ weapons meanwhile, bosses, other players.
 - **Staff Lore** (Lore, level 6; in since 2026-12-25, nothing to preview): a passive. While he holds a staff his fire, lightning and magic hit 10 % harder and 4 more a rank (86 at
   20), by Diablo II's masteries, and his spells take 5 % less mana at the first rank and 34 at 20. A state while the staff is in his hands (the engine's 0615), as Diablo II keeps a
   mastery bound to a weapon where only that weapon's blows find it. The skill's text doesn't show the lower mana in the other skills' costs. The numbers are Claude's.
-- **Magma Spit** (Arcana, level 1; built 2026-12-25, its preview with the owner, so the installed game doesn't have it yet): the Magma Demons' own ball (`MIS_MAGMABALL`,
+- **Magma Spit** (Arcana, level 1; in since 2026-12-25, after the owner had seen its previews and said to continue): the Magma Demons' own ball (`MIS_MAGMABALL`,
   `Magball`) at twice its size, thrown in an arc (the engine's 0614) to the place he points at, over whoever is between; there, or at a wall on the way, it bursts (`Magblos`)
   on every enemy within three sub-tiles and leaves a pool that burns for three seconds, as the Acid Beasts' spit leaves its puddle: that puddle's shape at twice its
   size in the ball's colours, on the floor under everyone. The burst does about four fifths of a Fire Bolt's damage, the pool about 2 to 3 a second at the first rank and 24
   to 27 at 20, before Staff Lore. 3 mana. The Magma Demons throw it straight and it leaves nothing; the arc, the pool and the numbers are Claude's, for the design's "lobs molten fire".
 
-**Checked** on the Windows build under Wine: Identify on a ring and an amulet dropped unidentified: both identified by one cast at rank 20. Staff Lore by a trace at rank 20: Magma
+- **Mind Mace** (Arcana, level 1; built 2026-12-25, its preview with the owner, so the installed game doesn't have it yet): a spell Diablo never finished; its spinning mace
+  (`missiles\mindmace.cel`, 8 frames) is all that is left. Diablo II's Blessed Hammer with that mace: the same spiral, whichever way he aims, through all it passes until a
+  wall or its time ends it, drawn translucent as the hammer is; without the paladin's parts (more against the undead and demons, Concentration, synergies). Magic damage, 3 to 6
+  at the first rank as a Firebolt, 56 to 64 at rank 21; 4 mana. It is taken as twice as wide as the hammer, as it is drawn. The numbers are Claude's.
+- **Staff Lore's magic** (2026-12-25): its bonus did nothing for magic, as 1.14d has the mastery's stat and never reads it; the engine's 0616 does.
+
+**Checked** on the Windows build under Wine: Mind Mace by a trace at rank 20: 107 to 121 a blow with a staff and 56 to 60 without; its spiral cast to 16 sides; a crowd in the
+Caves; stopped by a wall in the Catacombs. Identify on a ring and an amulet dropped unidentified: both identified by one cast at rank 20. Staff Lore by a trace at rank 20: Magma
 Spit's burst 72 to 105 with a staff and 35 to 51 without, for 66 % of its mana with it. Magma Spit by a trace: every ball down on the place aimed at, 16 sides round him; three monsters struck at
 once in the Caves; stopped by a wall beside him in the Cathedral and the Catacombs, with its pool there. On a dummy that resists fire, a throw at rank 20 did 38 to 52 at once and
-about 58 over its pool's three seconds. Not checked: other players, bosses, the sounds by ear, Identify at the ranks between, Staff Lore on lightning and magic.
+about 58 over its pool's three seconds. Not checked: other players, bosses, the sounds by ear, Identify at the ranks between, Staff Lore on lightning.
 
 ## Agreed, not built (owner, 2026-12-22)
 
