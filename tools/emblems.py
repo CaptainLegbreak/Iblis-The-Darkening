@@ -113,6 +113,9 @@ EMBLEMS = {
                       poly((25, 22), (14, 12), (4, 22), (6, 34), (12, 29), (17, 35), (21, 29), (26, 31)),
                       poly((31, 22), (42, 12), (52, 22), (50, 34), (44, 29), (39, 35), (35, 29), (30, 31)),
                       line(28, 36, 28, 42, 1.4, 3.0), disc(28, 46, 4.6)],
+    # a serpent reared, its tongue out
+    "Doom Serpents": [*[line(28 + 11 * math.sin(k * 0.42), 50 - k * 2.6, 28 + 11 * math.sin((k + 1) * 0.42), 50 - (k + 1) * 2.6, 2.2 + k * 0.32, 2.5 + k * 0.32) for k in range(13)],
+                      poly((14, 14), (22, 7), (34, 9), (38, 14), (33, 20), (20, 21)), line(37, 14, 45, 11, 1.8, 1.2), line(45, 11, 50, 7, 1.4, 1.0), line(45, 11, 51, 13, 1.4, 1.0)],
     # a spark with its rays, and a bolt from it
     "Familiar": [disc(24, 22, 7.0), *[line(24 + 9 * math.cos(a), 22 + 9 * math.sin(a), 24 + 17 * math.cos(a), 22 + 17 * math.sin(a), 3.4, 0.8)
                                       for a in (k * math.pi / 4 + 0.2 for k in range(8) if k != 1)],

@@ -75,3 +75,4 @@ darkening:Firebat Swarm	8	6	0	0
 darkening:Sentinel	8	14	1	0
 darkening:Void Rift	8	20	1	0
 darkening:Familiar	8	25	1	0
+darkening:Doom Serpents	8	24	1	0
