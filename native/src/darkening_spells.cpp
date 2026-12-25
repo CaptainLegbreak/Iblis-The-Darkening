@@ -761,6 +761,130 @@ int ChallengeCast(const IblisSkillCast *p)
 	return 1;
 }
 
+/* The Warrior's Ricochet Shield (the design's own): his shield thrown at the cursor, on from each enemy it strikes to the one Chain Lightning
+ * would go to, 3 of them and one more every four ranks, each struck as Smite strikes and 15 percent harder a rank, and back to him from
+ * the last, from a wall or from the end of its way. While it is in the air (the state) he can't throw it again. The server flies it:
+ * the throw, each hop and the way back are missiles of their own, sent to the clients */
+struct ShieldFlight {
+	int nLeft;        /* enemies it may still strike */
+	bool bTurned;     /* the throw that ends now has struck one: it has gone on already */
+	int nTargetType;  /* who the hop is for */
+	unsigned int nTargetId;
+};
+static std::map<unsigned int, ShieldFlight> gShields;   /* by the thrower */
+
+static void ShieldHome(int nX, int nY)
+{
+	gpSpells->SkillMissile("d1s_ricochet_back", nX, nY, nX, nY);
+}
+/* on from (nX, nY), where the last it struck stands: a hop to the next, over whoever is between, or home */
+static void ShieldOn(ShieldFlight &f, int nX, int nY)
+{
+	int nToX, nToY;
+	if (f.nLeft > 0 && gpSpells->SkillNextEnemy(nX, nY, 20, f.nTargetId, &f.nTargetType, &f.nTargetId, &nToX, &nToY))
+		gpSpells->SkillMissile("d1s_ricochet_hop", nX, nY, nToX, nToY);
+	else
+		ShieldHome(nX, nY);
+}
+static void ShieldStrike(ShieldFlight &f, int nRank)
+{
+	const int nDamage = gpSpells->SkillShieldHit(f.nTargetType, f.nTargetId, 15 * nRank);
+	f.nLeft--;
+	char szLine[96];
+	snprintf(szLine, sizeof(szLine), "Ricochet Shield: strikes %u for %d, %d more", f.nTargetId, nDamage, f.nLeft);
+	gpSpells->Log(szLine);
+}
+int RicochetCast(const IblisSkillCast *p)
+{
+	if (gpSpells->nSize < (int)(offsetof(IblisEngine, SkillNextEnemy) + sizeof(void *)) || p->nCasterType != IBLIS_UNIT_PLAYER
+	    || gpSpells->SkillStateLeft(p->nCasterType, p->nCasterId, "darkening_shieldthrown") > 0)
+		return 0;
+	gShields[p->nCasterId] = { 3 + p->nSkillLevel / 4, false, 0, 0 };
+	gpSpells->SkillState(p->nCasterType, p->nCasterId, "darkening_shieldthrown", 250, 0, 0);
+	Note(p, "throws his shield, for enemies", 3 + p->nSkillLevel / 4, 1);
+	return gpSpells->SkillMissile("d1s_ricochet_out", p->nX, p->nY, p->nTargetX, p->nTargetY);
+}
+void RicochetHit(const IblisMissileHit *pHit)
+{
+	auto it = gShields.find(pHit->nOwnerId);
+	if (it == gShields.end())
+		return;
+	ShieldFlight &f = it->second;
+	f.nTargetType = pHit->nTargetType;
+	f.nTargetId = pHit->nTargetId;
+	f.bTurned = true;
+	ShieldStrike(f, pHit->nSkillLevel);
+	ShieldOn(f, pHit->nTargetX, pHit->nTargetY);
+}
+/* a hop: on the server after the one it is for, wherever he goes, and at him it strikes; a client flies its copy to where he stood */
+void RicochetHop(const IblisMissile *p)
+{
+	int nX = p->nAimX, nY = p->nAimY;
+	auto it = gShields.end();
+	bool bThere = true;
+	if (p->bServer) {
+		it = gShields.find(p->nOwnerId);
+		if (it == gShields.end()) {
+			gpSpells->MissileEnd();
+			return;
+		}
+		IblisFoundUnit aUnits[64];
+		const int nFound = gpSpells->MissileFindUnits(30, 3, 1, aUnits, 64);
+		int i = 0;
+		while (i < nFound && (aUnits[i].nUnitId != it->second.nTargetId || aUnits[i].nUnitType != it->second.nTargetType))
+			i++;
+		bThere = i < nFound;   /* he has died meanwhile: on from here */
+		if (bThere) {
+			nX = aUnits[i].nX;
+			nY = aUnits[i].nY;
+		}
+	}
+	if (bThere && p->nAge < p->nFrames - 2 && (abs(nX - p->nX) > 1 || abs(nY - p->nY) > 1)) {
+		gpSpells->MissileTurn(nX, nY);
+		return;
+	}
+	if (p->bServer) {
+		if (bThere)
+			ShieldStrike(it->second, p->nSkillLevel);
+		ShieldOn(it->second, p->nX, p->nY);
+	}
+	gpSpells->MissileEnd();
+}
+void RicochetStop(const IblisMissile *p)
+{
+	auto it = gShields.find(p->nOwnerId);
+	if (!p->bServer || it == gShields.end())
+		return;
+	if (it->second.bTurned)
+		it->second.bTurned = false;
+	else
+		ShieldHome(p->nX, p->nY);
+}
+/* the way out needs a missile.move behaviour for missile.stop to know it */
+void RicochetFly(const IblisMissile *)
+{
+}
+/* the way back, on each side: after him wherever he goes */
+void RicochetBack(const IblisMissile *p)
+{
+	IblisFoundUnit aUnits[16];
+	const int nFound = gpSpells->MissileFindUnits(60, 1, 0, aUnits, 16);
+	for (int i = 0; i < nFound; i++) {
+		if (aUnits[i].nUnitId != p->nOwnerId)
+			continue;
+		if (abs(aUnits[i].nX - p->nX) > 1 || abs(aUnits[i].nY - p->nY) > 1) {
+			gpSpells->MissileTurn(aUnits[i].nX, aUnits[i].nY);
+			return;
+		}
+		break;
+	}
+	if (p->bServer) {   /* in his hand, or he is gone */
+		gShields.erase(p->nOwnerId);
+		gpSpells->SkillState(p->nOwnerType, p->nOwnerId, "darkening_shieldthrown", 1, 0, 0);
+	}
+	gpSpells->MissileEnd();
+}
+
 /* MI_Rune: the first player or monster on the rune's square (a Diablo square is two sub-tiles: within one) sets off its
  * missile there, on each side (each side's own units), and the rune is gone. The fire rune's fireball and the light
  * rune's bolt go at whoever set it off; the nova rune's ring and the immolation rune's fireballs go all around */
@@ -1903,6 +2027,12 @@ void RegisterSpells(const IblisEngine *pEngine)
 	RegisterSpell(pEngine, "darkening:Stone Skin", (void *)&StoneSkinCast);
 	RegisterSpell(pEngine, "darkening:Etherealize", (void *)&EtherealizeCast);
 	RegisterSpell(pEngine, "darkening:Challenge", (void *)&ChallengeCast);
+	RegisterSpell(pEngine, "darkening:Ricochet Shield", (void *)&RicochetCast);
+	pEngine->Register("missile.move", "d1s_ricochet_out", (void *)&RicochetFly);
+	pEngine->Register("missile.hit", "d1s_ricochet_out", (void *)&RicochetHit);
+	pEngine->Register("missile.stop", "d1s_ricochet_out", (void *)&RicochetStop);
+	pEngine->Register("missile.move", "d1s_ricochet_hop", (void *)&RicochetHop);
+	pEngine->Register("missile.move", "d1s_ricochet_back", (void *)&RicochetBack);
 	pEngine->Register("missile.move", "d1s_trip_snare", (void *)&TripwireSnare);
 	RegisterSpell(pEngine, "darkening:Rune of Fire", (void *)&RuneOfFireCast);
 	RegisterSpell(pEngine, "darkening:Rune of Light", (void *)&RuneOfLightCast);

@@ -1526,6 +1526,7 @@ def main():
         sys.argv = ["player_sprites.py", plrgfx, a.out]
         if a.d2_pal:
             sys.argv += ["--d1-pal", os.path.join(plrgfx, "..", "pal", "levels_towndata_town.dat"), "--d2-pal", a.d2_pal]
+        player_sprites.WITH_BASH = trees
         tokens = player_sprites.main()
     write(os.path.join(a.out, "patches", "base", "plrtype.patch.txt"), ["Name", "Token"],
           [[n, tokens[n]] for n in names])
@@ -1744,7 +1745,7 @@ def main():
                             "DarkeningRitualCost": "Life Cost: 10 percent",
                             "DarkeningSlowerWear": "His gear wears less often: ",
                             "DarkeningStoneHeals": "Life Healed Per Second: ", "DarkeningStoneTakes": "The stone takes: ", "DarkeningStoneBlows": " blows",
-                            "DarkeningCastDelay": "Casting Delay: ",
+                            "DarkeningCastDelay": "Casting Delay: ", "DarkeningStrikes": "Strikes: ", "DarkeningEnemies": " enemies",
                             "DarkeningStoneCrash": "Weakness after Rage shortened by: ",
                             "darkening_trappoints": "to Most Trap Points Held"})
         if a.layer == "base":
@@ -1902,6 +1903,22 @@ def main():
                     x[sw] = "1"
                     n += 1
             report.append("monstats\t%d of Diablo's monsters with switchai 1" % n)
+            # what a blow with each shield does, for Ricochet Shield: its Diablo II match's, which Smite uses (armor.txt, the first mindam and maxdam)
+            dh, *dr = [l.split("\t") for l in arch.read("data\\global\\excel\\armor.txt").decode("latin-1").splitlines()]
+            d2 = {x[dh.index("code")]: x for x in dr if len(x) > 1}
+            match = {"Buckler": "buc", "Small Shield": "sml", "Large Shield": "lrg", "Kite Shield": "kit", "Tower Shield": "tow", "Gothic Shield": "gts"}
+            ah, ar = read(os.path.join(a.out, "patches", "base", "armor.patch.txt"))
+            for c in ("mindam", "maxdam", "StrBonus"):
+                if c not in ah:
+                    ah = ah + [c]
+                    ar = [x + [""] for x in ar]
+            for x in ar:
+                tier = next((t for t in ("ubercode", "ultracode") if x[ah.index("code")] == x[ah.index(t)]), "normcode")
+                if x[ah.index("type")] == "shie" and x[ah.index("name")] in match:
+                    m = d2[d2[match[x[ah.index("name")]]][dh.index(tier)]]
+                    for c in ("mindam", "maxdam", "StrBonus"):
+                        x[ah.index(c)] = m[dh.index(c)]
+            write(os.path.join(a.out, "patches", "base", "armor.patch.txt"), ah, ar)
             # a missile whose least damage comes to 0 does none at all (Diablo II's MISSMODE_RollDamageValue), so the least percent that
             # comes to a whole point: the four succubi's flares did nothing on Normal
             ml = [l.split("\t") for l in arch.read("data\\global\\excel\\monlvl.txt").decode("latin-1").splitlines()]
