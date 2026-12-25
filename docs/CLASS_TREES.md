@@ -349,12 +349,16 @@ don't show her, a rune does. Not checked: Trap Disarm and Telekinesis while unse
   that he sees, half a one more a rank (the engine's 0612): each comes at him and strikes, those that shoot too, with Taunt's sign over it, under Battle Cry's
   ring and with the Warrior's own "Time to die" (Diablo's `Warior60`). Their blows are 5 % weaker and 5 % surer to miss, 1 more a rank (Taunt's is 2). 10 seconds and 1
   more a rank, where Taunt lasts for good. 8 mana. Bosses don't take it. The reach, the length, the 1 % a rank and the mana are Claude's.
-- **Ricochet Shield** (Bulwark, level 24; built 2026-12-24, its preview with the owner, so the installed game doesn't have it yet): he throws the shield he holds,
+- **Ricochet Shield** (Bulwark, level 24; in since 2026-12-25, after the owner had seen its preview and said to continue): he throws the shield he holds,
   tumbling as Diablo's shields do when they drop (`items\Shield.CEL`, twice its size). From each enemy it strikes it goes on to the one Chain Lightning would go
   to, over whoever stands between, and from the last, a wall or the end of its way back to his arm. 3 enemies and one more every four ranks (8 at 20), each
   struck with the shield's own damage as Smite strikes, without the stun, 15 % harder a rank. Until it is back he is drawn without it and can't throw it again; it
   still blocks. 9 mana. The throw is his own blocking motion. Diablo's shields take their damage from the Diablo II shields they match. The numbers and the
   motion are Claude's (the engine's 0613).
+- **Bastion** (Bulwark, level 30, after Shield Wall and Stone Skin; built 2026-12-25, its preview with the owner, so the installed game doesn't have it yet): a
+  passive. While Shield Wall is up each blow or missile he blocks takes 5 % more off the physical damage he takes (Fade's stat, `damageresist`, which Diablo II
+  stops at 50 % in all), to at most 15 % at the first rank and 1 more a rank (34 at 20). It ends with Shield Wall; if he casts Shield Wall again before that, it
+  goes on. No bar on the screen: a second Armor Shrine shield beside Shield Wall's shows that half is built up, a third that all is. The numbers and the signs are Claude's.
 - **The succubi's flares** (2026-12-24, this build only): the four succubi's did no damage on Normal, as their least damage came to under one point and
   Diablo II's missiles then do none. The packer now keeps such a least at one point.
 - **Diablo's monsters and such skills** (2026-12-24, this build only): 134 of Diablo's monsters may now be blinded, taunted, frightened and
@@ -402,6 +406,11 @@ players, the line by ear (a speech recogniser read it).
 **Checked** on the Windows build under Wine: Ricochet Shield by a trace: at rank 20 eight enemies struck one after another in Cathedral 4, for 47 to 96 each, at rank 1
 three in the Catacombs; thrown at a wall it struck none and came back; the shield off his arm meanwhile and on it again. The throw and the return in 16
 directions. Not checked: his walking away meanwhile, death or a change of weapons with it in the air, bosses, other players, its sounds by ear.
+
+**Checked** on the Windows build under Wine: Bastion by a trace, his defence set far down: in Cathedral 4 at rank 20 seven blocks to 34 %, through a second cast of Shield Wall, and
+the signs gone with it; at rank 1 to 15 % by the Catacombs' archers and goats. That the damage falls: with 40 % set, blows of 5 to 10 points (5 of them) where
+without it they were 6 to 18 (8). A crowd of Cathedral 4 lands few blows on a strong character, so all of it takes most of a Shield Wall there. Not checked: a change of
+weapons meanwhile, bosses, other players.
 
 ## Agreed, not built (owner, 2026-12-22)
 

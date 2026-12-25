@@ -311,6 +311,11 @@ DESIGNED = {
     "Butcher's Reckoning": ("Critical Strike", {"passivestate": "darkening_reckoning", "passivestat1": "darkening_reckoning", "passivecalc1": "ln12",
                                                 "Param1": "25", "Param2": "3"},
                             {"descline1": "12", "desctexta1": "DarkeningKillsLengthen", "desccalca1": "ln12"}),
+    # while Shield Wall is up each block takes 5 percent more off the damage he takes, as Fade takes some, to at most the stat's percent
+    # (native/src/darkening_warrior.cpp)
+    "Bastion": ("Critical Strike", {"passivestate": "darkening_bastion", "passivestat1": "darkening_bastion", "passivecalc1": "ln12",
+                                    "Param1": "15", "Param2": "1"},
+                {"descline1": "18", "desctexta1": "DarkeningBastionBlock", "descline2": "3", "desctexta2": "DarkeningBastionMost", "desctextb2": "StrSkill23", "desccalca2": "ln12"}),
     # the spell Diablo has a name and an icon for and no code: a tenth of his life for mana (native/src/darkening_spells.cpp BloodRitualCast)
     "Blood Ritual": ("Frozen Armor", {"stsound": "darkening:cast2", "dosound": "", "castoverlay": "", "InTown": ""},
                      {"descline3": "2", "desctexta3": "DarkeningRitualGives", "desctextb3": "StrSkill23", "desccalca3": "50 + lvl * 10",
@@ -380,8 +385,8 @@ TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat
                               "Param1": "5", "Param2": "60"}}
 DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"Ricochet Shield"}
-WAITING_STATES = {"darkening_shieldthrown"}
+WAITING = {"Bastion"}
+WAITING_STATES = {"darkening_bastion", "darkening_bastionup", "darkening_bastionhalf", "darkening_bastionfull"}
 KEEPS_UNSEEN = {"Infravision", "Trap Disarm", "Telekinesis", "Oil Coating", "Unseen"}   # hurting no one, they don't show her
 PREVIEW = False   # --preview-skills
 # their missiles' names, short: Diablo II keeps 31 letters of one
@@ -390,6 +395,10 @@ LATE += ["darkening:" + n for n in DESIGNED]
 # overlays of the design's, drawn from Diablo's missile art as Diablo II's are from its own: overlay.txt rows, and the art
 DESIGNED_OVERLAYS = [("darkening_etherealize", "ethrshld", {"Frames": "1", "Character": "all", "1ofN": "1", "Open": "1", "Beta": "1", "AnimRate": "8",
                                                             "Trans": "5", "Red": "255", "Green": "255", "Blue": "255", "NumDirections": "1"})]
+# Bastion's: Diablo II's Armor Shrine again, to the left of Shield Wall's and then to the right of it
+DESIGNED_OVERLAYS += [(n, None, {"Filename": "ShrineArmor", "Frames": "15", "Character": "all", "1ofN": "1", "Open": "1", "Beta": "1", "Xoffset": x, "Yoffset": "6",
+                                 "Height1": "14", "Height3": "-14", "Height4": "-60", "AnimRate": "8", "Trans": "3", "Red": "255", "Green": "255", "Blue": "255",
+                                 "NumDirections": "1"}) for n, x in (("darkening_bastionhalf", "-32"), ("darkening_bastionfull", "32"))]
 POINTS_GLOW = "progressive_fire_1"   # Diablo II's overlay.txt: Fists of Fire's, and the two after it for two and three points
 DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190"),
                    # the Rogue's trap points, counted and drawn as the Assassin's charges are (Iblis-Engine 0294)
@@ -410,6 +419,9 @@ DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190
                    ("darkening_stoneskin", "202", {"Statue": "1", "colorpri": "110", "colorshift": "73", "light-r": "200", "light-g": "200",
                                                    "light-b": "200", "stat": "darkening_stone", "onsound": "darkening:scurimp"}),
                    ("darkening_shieldwall", "200", {"overlay1": "shrine_armor", "stat": "toblock"}),
+                   # Bastion: the passive, what the blocks have built up, and the sign of half of it and of all of it
+                   ("darkening_bastion", "205"), ("darkening_bastionup", "206", {"stat": "damageresist"}),
+                   ("darkening_bastionhalf", "207", {"overlay1": "darkening_bastionhalf"}), ("darkening_bastionfull", "208", {"overlay1": "darkening_bastionfull"}),
                    ("darkening_unseen", "194", {"Unseen": "1"})]   # held by Pinning Shot (native, with Iblis-Engine 0296's state_rooted)
 _PASSIVE = {"Signed": "1", "Send Bits": "9", "Divide": "1024", "1.09-Save Bits": "8", "1.09-Save Add": "0", "Save Bits": "8",
             "Save Add": "0", "*eol": "0"}   # as passive_critical_strike's row
@@ -419,6 +431,7 @@ DESIGNED_STATS = [dict(_PASSIVE, Stat="passive_still_critical", ID="382"), dict(
                   {"Stat": "state_rooted", "ID": "385", "Signed": "1", "Send Bits": "2", "Divide": "1024", "*eol": "0"},
                   {"Stat": "state_unseen", "ID": "386", "Signed": "1", "Send Bits": "6", "Divide": "1024", "*eol": "0"},
                   dict(_PASSIVE, Stat="skill_slowerwear_percent", ID="394"), dict(_PASSIVE, Stat="darkening_arsenal", ID="392"), dict(_PASSIVE, Stat="darkening_reckoning", ID="393"),
+                  dict(_PASSIVE, Stat="darkening_bastion", ID="397"),
                   dict(_WEAPON, Stat="passive_axe_wounds", ID="390", itemeventfunc1="60"), dict(_WEAPON, Stat="passive_blunt_stun", ID="391", itemeventfunc1="61"),
                   {"Stat": "state_untouched", "ID": "396", "Signed": "1", "Send Bits": "2", "Divide": "1024", "*eol": "0"},
                   {"Stat": "darkening_stone", "ID": "395", "Signed": "1", "Send Bits": "4", "Divide": "1024", "*eol": "0"},   # the blows the stone takes

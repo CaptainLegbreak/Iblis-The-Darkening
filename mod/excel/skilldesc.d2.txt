@@ -66,3 +66,4 @@ darkening:Stone Skin	turns to stone: he cannot move,	and heals fast until he is 
 darkening:Etherealize	no blow and no arrow touches him,	though spells still do						
 darkening:Challenge	dares the enemies around him:	they come at him, and strike worse						
 darkening:Ricochet Shield	throws his shield, which goes from	enemy to enemy and comes back						
+darkening:Bastion	each block under Shield Wall	takes more off the damage he takes						
