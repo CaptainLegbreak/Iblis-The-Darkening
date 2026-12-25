@@ -334,11 +334,19 @@ don't show her, a rune does. Not checked: Trap Disarm and Telekinesis while unse
   quarter circle before him, as Diablo II's Dim Vision blinds and with its sign: 7 seconds at the first rank and 2 more a rank (Dim Vision's
   time), to 10 sub-tiles and half a one more a rank, 6 mana, with a shield only (the engine's 0608). The flash is Diablo's own burst of a Holy Bolt with Diablo's Flash's
   sound, set as far from him on the screen every way he faces, so it is never over his body.
-- **Stone Skin** (Bulwark, level 6; built 2026-12-24, its preview is with the owner): the Gargoyles' stone (devilution's `M_StartHeal`, `M_DoHeal`,
+- **Stone Skin** (Bulwark, level 6; in since 2026-12-24, after the owner had seen its preview and said to continue): the Gargoyles' stone (devilution's `M_StartHeal`, `M_DoHeal`,
   `CheckMonsterHit`): he stands as a grey statue, can do nothing, and heals 1/128 of his life each Diablo tick at the first rank, 1/64 from the 17th
   (a gargoyle draws between the two), until he is whole, a second at least. A blow does nothing but wake him, as it wakes a gargoyle; every four
   ranks the stone takes one more (6 at 20). It cuts what is left of Rage's weakness by 27 % at the first rank, 75 at 20. 10 mana, 15 seconds before he can
   again. The ranks' blows, the cut, the mana and the 15 seconds are Claude's. The engine's 0610 holds him still and draws him standing.
+- **Etherealize** (Bulwark, level 12, after Stone Skin; built 2026-12-24, its preview is with the owner): the spell Diablo finished and gave no book
+  (devilution's `AddEtherealize`, `MI_Etherealize`, `M_TryH2HHit`, `PlayerMHit`): for its length no melee blow and no arrow touches him, while every spell
+  does, under Diablo's own ring for it (`Ethrshld`, never shown in Diablo), with its own sound and icon and its 31 mana. Its length in Diablo is
+  8 ticks a character level and an eighth more for each spell level, compounded, which would keep a high character safe for minutes; here it is
+  that of a level 12 character, the level it is learned at, with the eighth added, not compounded: 5.4 seconds at the first rank, 16.8 at 20, and not again
+  within 30 seconds. That and the 30 seconds are Claude's (the engine's 0611).
+- **The succubi's flares** (2026-12-24, this build only): the four succubi's did no damage on Normal, as their least damage came to under one point and
+  Diablo II's missiles then do none. The packer now keeps such a least at one point.
 - **Diablo's monsters and such skills** (2026-12-24, this build only): 134 of Diablo's monsters may now be blinded, taunted, frightened and
   confused (monstats' `switchai`), as Diablo II's common monsters may. The rows marked as bosses may not, nor the Butcher, the Skeleton King,
   the Arch-Lich and Diablo, as Diablo II's act bosses may not. 1.0 stays as it was.
@@ -372,6 +380,10 @@ directions, whole each time and off his body. Not checked: bosses refusing it, o
 **Checked** on the Windows build under Wine: Stone Skin by a trace: at rank 20 462 of 1111 life to whole in 47 frames, and Rage's weakness from 448 frames
 to 112; at rank 1 the first blow woke him and took no life. In a crowd of Cathedral 1 he stood through blows and clicks to walk, and walked once awake.
 The statue in 16 directions. Not checked: arrows and spells on the stone, poison, other players, its sound by ear.
+
+**Checked** on the Windows build under Wine: Etherealize by a trace at rank 20, his defence set far down: in Cathedral 4 82 blows missed and none landed, in the
+Catacombs 26 blows and 32 arrows, and in Hell 27 of the succubi's flares reached him, with their damage; before and after it he was hit by all. The ring in 16
+directions, and under Shield Wall's sign. Not checked: another player's blows, traps, its sound by ear.
 
 ## Agreed, not built (owner, 2026-12-22)
 

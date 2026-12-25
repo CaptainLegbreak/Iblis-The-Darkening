@@ -741,6 +741,17 @@ int StoneSkinCast(const IblisSkillCast *p)
 	return nDone;
 }
 
+/* The Warrior's Etherealize, the spell Diablo finished and gave no book (AddEtherealize: 8 ticks a character level, an eighth more for each
+ * spell level, compounded, its ring over him; M_TryH2HHit and PlayerMHit: no blow and no arrow lands). Here its length is a level 12
+ * character's, the level it is learned at, and a rank adds an eighth of that: 5.4 seconds at the first, 16.8 at the 20th */
+int EtherealizeCast(const IblisSkillCast *p)
+{
+	const int nFrames = 8 * 12 * 25 / 20 * (8 + p->nSkillLevel) / 8;
+	const int nDone = gpSpells->SkillState(p->nCasterType, p->nCasterId, "darkening_etherealize", nFrames, "state_untouched", 1);
+	Note(p, "is untouched for, frames", nFrames, nDone);
+	return nDone;
+}
+
 /* MI_Rune: the first player or monster on the rune's square (a Diablo square is two sub-tiles: within one) sets off its
  * missile there, on each side (each side's own units), and the rune is gone. The fire rune's fireball and the light
  * rune's bolt go at whoever set it off; the nova rune's ring and the immolation rune's fireballs go all around */
@@ -1881,6 +1892,7 @@ void RegisterSpells(const IblisEngine *pEngine)
 	RegisterSpell(pEngine, "darkening:Blood Ritual", (void *)&BloodRitualCast);
 	RegisterSpell(pEngine, "darkening:Shield Glare", (void *)&ShieldGlareCast);
 	RegisterSpell(pEngine, "darkening:Stone Skin", (void *)&StoneSkinCast);
+	RegisterSpell(pEngine, "darkening:Etherealize", (void *)&EtherealizeCast);
 	pEngine->Register("missile.move", "d1s_trip_snare", (void *)&TripwireSnare);
 	RegisterSpell(pEngine, "darkening:Rune of Fire", (void *)&RuneOfFireCast);
 	RegisterSpell(pEngine, "darkening:Rune of Light", (void *)&RuneOfLightCast);
