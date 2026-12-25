@@ -334,6 +334,17 @@ DESIGNED = {
     "Etherealize": ("Frozen Armor", {"stsound": "darkening:ethereal", "dosound": "", "castoverlay": "", "InTown": "", "delay": "750"},
                     {"descline1": "1", "descline2": "12", "desctexta2": "DarkeningCastDelay", "desccalca2": "750",
                      "descline3": "12", "desctexta3": "StrSkill20", "desccalca3": "120 + lvl * 15"}),
+    # Taunt on every enemy round him (Iblis-Engine 0612's SkillTauntAround), under Battle Cry's ring, with one of the Warrior's own lines,
+    # "Time to die": what Taunt takes from a monster's blows, half of its growth with the ranks,
+    # and for a time, where Taunt lasts for good
+    "Challenge": ("Taunt", {"aurafilter": "34179", "auratargetstate": "taunt", "aurastat1": "item_tohit_percent", "aurastatcalc1": "ln12",
+                            "aurastat2": "damagepercent", "aurastatcalc2": "ln34", "stsoundclass": "", "stsound": "darkening:warior60",
+                            "cltdofunc": "25", "cltmissilea": "battlecry", "Param1": "-5", "Param2": "-1", "Param3": "-5", "Param4": "-1",
+                            "auralencalc": "ln56", "Param5": "250", "Param6": "25", "InTown": ""},
+                  {"descline1": "1", "descline5": "12", "desctexta5": "StrSkill20", "desccalca5": "ln56",
+                   "descline2": "3", "desctexta2": "StrSkill57", "desctextb2": "StrSkill23", "desccalca2": "ln12",
+                   "descline3": "3", "desctexta3": "StrSkill38", "desctextb3": "StrSkill23", "desccalca3": "ln34",
+                   "descline4": "19", "desctexta4": "StrSkill18", "desccalca4": "12 + lvl / 2"}),
     # Holy Shield's share of blocked blows (14 % more at the first rank, towards 40) and its faster block, for a short time, with a shield
     # only; no defence and no smite. Diablo II's sign of its Armor Shrine stands over him meanwhile
     "Shield Wall": ("Holy Shield", {"aurastate": "darkening_shieldwall", "auralencalc": "ln12", "aurastatcalc1": "dm56",
@@ -361,14 +372,14 @@ DESIGNED = {
 # what a rank adds to one of Diablo's own class skills: the Warrior's gear wears less often (Iblis-Engine 0607)
 TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat1": "skill_slowerwear_percent", "passivecalc1": "dm12",
                               "Param1": "5", "Param2": "60"}}
-DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize"}   # their do function is a skill.cast behaviour, as NATIVE's
+DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"Etherealize"}
-WAITING_STATES = {"darkening_etherealize"}
+WAITING = {"Challenge"}
+WAITING_STATES = set()
 KEEPS_UNSEEN = {"Infravision", "Trap Disarm", "Telekinesis", "Oil Coating", "Unseen"}   # hurting no one, they don't show her
 PREVIEW = False   # --preview-skills
 # their missiles' names, short: Diablo II keeps 31 letters of one
-TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal"}
+TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge"}
 LATE += ["darkening:" + n for n in DESIGNED]
 # overlays of the design's, drawn from Diablo's missile art as Diablo II's are from its own: overlay.txt rows, and the art
 DESIGNED_OVERLAYS = [("darkening_etherealize", "ethrshld", {"Frames": "1", "Character": "all", "1ofN": "1", "Open": "1", "Beta": "1", "AnimRate": "8",
