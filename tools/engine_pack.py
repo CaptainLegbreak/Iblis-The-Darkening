@@ -222,7 +222,7 @@ def spell_trans(kind):
 
 # the AIs of his bosses whose rows have no boss flag (the Butcher's, the Skeleton King's, Diablo's, the Arch-Lich's)
 BOSS_AIS = ("d1skelking", "d1cleaver", "d1diablo", "d1archlich", "NpcStationary")
-PASSIVES = ("Steady Aim", "Point Blank", "Weapon Master", "Arsenal", "Butcher's Reckoning")
+PASSIVES = ("Steady Aim", "Point Blank", "Weapon Master", "Arsenal", "Butcher's Reckoning", "Bastion")
 OWN_SKILLS = ("Item Repair", "Trap Disarm", "Staff Recharge", "Search")
 # book spells shown under another name (skills.darkening.txt "shown"): Hellfire's Search book is its own row
 SHOWN = {"Search Spell": "Search"}
@@ -1702,8 +1702,10 @@ def main():
             if overlays:
                 oh = arch.read("data\\global\\excel\\overlay.txt").decode("latin-1").splitlines()[0].split("\t")
                 write(os.path.join(a.out, "patches", "base", "overlay.patch.txt"), oh,
-                      [[dict({"overlay": n, "Filename": "darkening\\" + art_}, **cols).get(c, "0" if c != "LocalBlood" else "") for c in oh] for n, art_, cols in overlays])
+                      [[dict({"overlay": n, "Filename": "darkening\\" + str(art_)}, **cols).get(c, "0" if c != "LocalBlood" else "") for c in oh] for n, art_, cols in overlays])
                 for n, art_, cols in overlays:
+                    if not art_:   # Diablo II's own art, which the row names
+                        continue
                     monster_pack.missile_pack.ART[art_] = (art_, 1, 1, 0)
                     nd, files = monster_pack.missile_pack.frames_of(ps_mod, os.path.join(art_root, "missiles"), art_, mtable)
                     path = os.path.join(a.out, "data", "global", "overlays", "darkening", art_ + ".dc6")
@@ -1740,7 +1742,7 @@ def main():
                             "DarkeningManaPoint": "Mana with each Trap Point: ",
                             "DarkeningRageHeal": "While he rages, life back a hit: ", "DarkeningSwordCrit": "Swords, critical strike: ",
                             "DarkeningAxeWounds": "Axes, open wounds: ", "DarkeningBluntStun": "Blunt weapons, stun: ",
-                            "DarkeningArsenalBlow": "First blow: ", "DarkeningArsenalAgain": "Once in 8 seconds",
+                            "DarkeningBastionBlock": "Damage Reduced by 5 percent a block", "DarkeningBastionMost": "At most: ", "DarkeningArsenalBlow": "First blow: ", "DarkeningArsenalAgain": "Once in 8 seconds",
                             "DarkeningKillsLengthen": "Each kill lengthens Rage by: ", "DarkeningRitualGives": "Mana for the life paid: ",
                             "DarkeningRitualCost": "Life Cost: 10 percent",
                             "DarkeningSlowerWear": "His gear wears less often: ",

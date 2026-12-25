@@ -55,6 +55,38 @@ static void Stone(IblisWornEffect *p)
 	}
 }
 
+/* Bastion: each blow he blocks under Shield Wall takes 5 percent more off the damage he takes (Fade's stat), to at most the skill's, until
+ * Shield Wall ends; cast again before that, it goes on. Half of it and all of it show beside Shield Wall's sign. pMemory[0]: the percent */
+static void Bastion(IblisWornEffect *p)
+{
+	static const char *const kUp = "darkening_bastionup";
+	static const char *const kSigns[2] = { "darkening_bastionhalf", "darkening_bastionfull" };
+	if (p->nEvent != IBLIS_WORN_BLOCK && p->nEvent != IBLIS_WORN_SECOND)
+		return;
+	const int nLeft = gpEngine->WornStateLeft("darkening_shieldwall");
+	if (p->nEvent == IBLIS_WORN_SECOND) {   /* Shield Wall cast again: what he has built up lasts as long */
+		if (nLeft > gpEngine->WornStateLeft(kUp) && gpEngine->WornStateLonger(kUp, nLeft, nLeft) > 0)
+			for (const char *szSign : kSigns)
+				gpEngine->WornStateLonger(szSign, nLeft, nLeft);
+		return;
+	}
+	if (nLeft <= 0)
+		return;
+	const int nOld = gpEngine->WornStateLeft(kUp) > 0 ? p->pMemory[0] : 0;
+	const int nNow = nOld + 5 < p->nEffect ? nOld + 5 : p->nEffect;
+	p->pMemory[0] = nNow;
+	char szText[96];
+	snprintf(szText, sizeof(szText), "damageresist=%d", nNow);
+	gpEngine->WornState(kUp, nLeft, szText);
+	for (int i = 0; i < 2; i++)
+		if (nNow * 2 >= p->nEffect * (i + 1) && gpEngine->WornStateLonger(kSigns[i], nLeft, nLeft) <= 0)
+			gpEngine->WornState(kSigns[i], nLeft, 0);
+	if (nNow != nOld) {
+		snprintf(szText, sizeof(szText), "Bastion: %d percent of %d, for %d frames", nNow, p->nEffect, nLeft);
+		gpEngine->Log(szText);
+	}
+}
+
 /* called from IblisModInit */
 void RegisterWarrior(const IblisEngine *pEngine)
 {
@@ -64,4 +96,5 @@ void RegisterWarrior(const IblisEngine *pEngine)
 	pEngine->Register("worn.effect", "worn:darkening_arsenal", (void *)&Arsenal);
 	pEngine->Register("worn.effect", "worn:darkening_reckoning", (void *)&Reckoning);
 	pEngine->Register("worn.effect", "worn:darkening_stone", (void *)&Stone);
+	pEngine->Register("worn.effect", "worn:darkening_bastion", (void *)&Bastion);
 }
