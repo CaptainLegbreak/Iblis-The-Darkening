@@ -345,10 +345,16 @@ don't show her, a rune does. Not checked: Trap Disarm and Telekinesis while unse
   8 ticks a character level and an eighth more for each spell level, compounded, which would keep a high character safe for minutes; here it is
   that of a level 12 character, the level it is learned at, with the eighth added, not compounded: 5.4 seconds at the first rank, 16.8 at 20, and not again
   within 30 seconds. That and the 30 seconds are Claude's (the engine's 0611).
-- **Challenge** (Bulwark, level 12, after Shield Glare; built 2026-12-24, its preview is with the owner): Diablo II's Taunt on every enemy within 12 sub-tiles
+- **Challenge** (Bulwark, level 12, after Shield Glare; in since 2026-12-24, after the owner had seen its preview and said to continue): Diablo II's Taunt on every enemy within 12 sub-tiles
   that he sees, half a one more a rank (the engine's 0612): each comes at him and strikes, those that shoot too, with Taunt's sign over it, under Battle Cry's
   ring and with the Warrior's own "Time to die" (Diablo's `Warior60`). Their blows are 5 % weaker and 5 % surer to miss, 1 more a rank (Taunt's is 2). 10 seconds and 1
   more a rank, where Taunt lasts for good. 8 mana. Bosses don't take it. The reach, the length, the 1 % a rank and the mana are Claude's.
+- **Ricochet Shield** (Bulwark, level 24; built 2026-12-24, its preview with the owner, so the installed game doesn't have it yet): he throws the shield he holds,
+  tumbling as Diablo's shields do when they drop (`items\Shield.CEL`, twice its size). From each enemy it strikes it goes on to the one Chain Lightning would go
+  to, over whoever stands between, and from the last, a wall or the end of its way back to his arm. 3 enemies and one more every four ranks (8 at 20), each
+  struck with the shield's own damage as Smite strikes, without the stun, 15 % harder a rank. Until it is back he is drawn without it and can't throw it again; it
+  still blocks. 9 mana. The throw is his own blocking motion. Diablo's shields take their damage from the Diablo II shields they match. The numbers and the
+  motion are Claude's (the engine's 0613).
 - **The succubi's flares** (2026-12-24, this build only): the four succubi's did no damage on Normal, as their least damage came to under one point and
   Diablo II's missiles then do none. The packer now keeps such a least at one point.
 - **Diablo's monsters and such skills** (2026-12-24, this build only): 134 of Diablo's monsters may now be blinded, taunted, frightened and
@@ -392,6 +398,10 @@ directions, and under Shield Wall's sign. Not checked: another player's blows, t
 **Checked** on the Windows build under Wine: Challenge by a trace at rank 20: 16, 15 and 6 monsters taunted in Cathedral 4, the Catacombs and Hell, gathering on
 him; in Hell the signs gone after its 29 seconds, and the succubi shooting again. The ring in 16 directions, on the floor round him. Not checked: bosses refusing it, other
 players, the line by ear (a speech recogniser read it).
+
+**Checked** on the Windows build under Wine: Ricochet Shield by a trace: at rank 20 eight enemies struck one after another in Cathedral 4, for 47 to 96 each, at rank 1
+three in the Catacombs; thrown at a wall it struck none and came back; the shield off his arm meanwhile and on it again. The throw and the return in 16
+directions. Not checked: his walking away meanwhile, death or a change of weapons with it in the air, bosses, other players, its sounds by ear.
 
 ## Agreed, not built (owner, 2026-12-22)
 

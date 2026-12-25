@@ -102,6 +102,9 @@ EMBLEMS = {
     # a sword raised, and the shout going out to both sides
     "Challenge": [line(28, 6, 28, 34, 3.6, 5.0), line(20, 35, 36, 35, 3.6), line(28, 36, 28, 46, 4.4), disc(28, 49, 3.2),
                   line(16, 18, 16, 30, 3.2), line(9, 13, 9, 35, 3.2), line(40, 18, 40, 30, 3.2), line(47, 13, 47, 35, 3.2)],
+    # a shield, and the way it takes from one to the next
+    "Ricochet Shield": [poly((6, 8), (15, 4), (24, 8), (24, 19), (20, 26), (15, 31), (10, 26), (6, 19)),
+                        line(27, 30, 38, 42, 3.4), line(38, 42, 48, 24, 3.4), line(48, 24, 42, 27, 3.0), line(48, 24, 50, 31, 3.0)],
     # a shield before a wall
     "Shield Wall": [line(5, y, 12, y, 2.4) for y in (13, 24, 35, 46)] + [line(44, y, 51, y, 2.4) for y in (13, 24, 35, 46)] +
                    [line(9, 13, 9, 24, 2.4), line(6, 24, 6, 35, 2.4), line(9, 35, 9, 46, 2.4), line(47, 13, 47, 24, 2.4), line(50, 24, 50, 35, 2.4),

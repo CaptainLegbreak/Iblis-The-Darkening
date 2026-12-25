@@ -345,6 +345,12 @@ DESIGNED = {
                    "descline2": "3", "desctexta2": "StrSkill57", "desctextb2": "StrSkill23", "desccalca2": "ln12",
                    "descline3": "3", "desctexta3": "StrSkill38", "desctextb3": "StrSkill23", "desccalca3": "ln34",
                    "descline4": "19", "desctexta4": "StrSkill18", "desccalca4": "12 + lvl / 2"}),
+    # his shield thrown: it goes from enemy to enemy as Chain Lightning does (its next target, its 20 sub-tiles), strikes each as Smite does
+    # and with Smite's growth, and comes back; he can't throw it again before (native/src/darkening_spells.cpp RicochetCast, Iblis-Engine 0613)
+    "Ricochet Shield": ("Frozen Armor", {"stsound": "darkening:flipshld", "dosound": "", "castoverlay": "", "InTown": "", "itypea1": "shld",
+                                         "anim": "S3", "seqtrans": "S3", "monanim": "xx"},
+                        {"descline1": "1", "descline2": "3", "desctexta2": "DarkeningStrikes", "desctextb2": "DarkeningEnemies", "desccalca2": "3 + lvl / 4",
+                         "descline3": "2", "desctexta3": "StrSkill4", "desctextb3": "StrSkill23", "desccalca3": "lvl * 15"}),
     # Holy Shield's share of blocked blows (14 % more at the first rank, towards 40) and its faster block, for a short time, with a shield
     # only; no defence and no smite. Diablo II's sign of its Armor Shrine stands over him meanwhile
     "Shield Wall": ("Holy Shield", {"aurastate": "darkening_shieldwall", "auralencalc": "ln12", "aurastatcalc1": "dm56",
@@ -372,14 +378,14 @@ DESIGNED = {
 # what a rank adds to one of Diablo's own class skills: the Warrior's gear wears less often (Iblis-Engine 0607)
 TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat1": "skill_slowerwear_percent", "passivecalc1": "dm12",
                               "Param1": "5", "Param2": "60"}}
-DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge"}   # their do function is a skill.cast behaviour, as NATIVE's
+DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"Challenge"}
-WAITING_STATES = set()
+WAITING = {"Ricochet Shield"}
+WAITING_STATES = {"darkening_shieldthrown"}
 KEEPS_UNSEEN = {"Infravision", "Trap Disarm", "Telekinesis", "Oil Coating", "Unseen"}   # hurting no one, they don't show her
 PREVIEW = False   # --preview-skills
 # their missiles' names, short: Diablo II keeps 31 letters of one
-TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge"}
+TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet"}
 LATE += ["darkening:" + n for n in DESIGNED]
 # overlays of the design's, drawn from Diablo's missile art as Diablo II's are from its own: overlay.txt rows, and the art
 DESIGNED_OVERLAYS = [("darkening_etherealize", "ethrshld", {"Frames": "1", "Character": "all", "1ofN": "1", "Open": "1", "Beta": "1", "AnimRate": "8",
@@ -397,6 +403,7 @@ DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190
                    # the weapon he changed to, until its first blow lands; a sword drawn is heard
                    ("darkening_arsenalready", "199", {"onsound": "darkening:invsword"}),
                    ("darkening_itemcare", "201"),
+                   ("darkening_shieldthrown", "204", {"ShieldAway": "1", "offsound": "darkening:invshiel"}),   # his shield is in the air, not on his arm; caught
                    # no blow touches him (Iblis-Engine 0611's state_untouched), under Diablo's own ring for it
                    ("darkening_etherealize", "203", {"overlay1": "darkening_etherealize", "stat": "state_untouched"}),
                    # a statue (Iblis-Engine 0610's Statue) in the palette's own grey
@@ -435,6 +442,12 @@ EXTRA_MISSILES["Oil Coating"] = [
 # the flash: Diablo's burst of a Holy Bolt at under half its pace, so the flash is seen, before his shield, drawn as
 # Diablo II draws its own flashes (added light, never shaded), and a white light round it
 EXTRA_MISSILES["Shield Glare"] = [("flash", "multipleshotarrow", dict(_STILL, Range="20", AnimSpeed="6", Trans="1", yoffset="14", Light="18", Red="255", Green="255", Blue="255"), "holyexpl")]
+# his shield, tumbling as Diablo's does when it drops (items\\Shield.CEL), twice its size: out at an enemy, and back over everything to him
+_SHIELD = dict(_STILL, Vel="16", MaxVel="16", LoopAnim="1", Range="45")
+EXTRA_MISSILES["Ricochet Shield"] = [
+    ("out", "multipleshotarrow", dict(_SHIELD, CollideType="3", CollideKill="1", LastCollide="1", ClientCol="1", NextHit="1", NextDelay="8", Size="2"), "flyshield"),
+    ("hop", "multipleshotarrow", _SHIELD, "flyshield"),
+    ("back", "multipleshotarrow", dict(_SHIELD, Range="150", Vel="20", MaxVel="20"), "flyshield")]
 # the blood he gives: Diablo's own burst of it (MFILE_BLODBURS, which no spell of Diablo's uses)
 EXTRA_MISSILES["Blood Ritual"] = [("burst", "multipleshotarrow", dict(_STILL, Range="40", yoffset="16"), "blodburs")]
 ROW_EDITS.update({("Deadeye", m): {"SrcDamage": "128"} for m in ("multipleshotarrow", "multipleshotbolt")})
@@ -483,6 +496,23 @@ EXCLUDE = set()
 # mana of mod/excel/skills.d2.txt, the design's on Diablo II's scale, in place of 1.0's (Diablo's own)
 TREES = False
 
+def twice(rows):
+    """a picture at twice its size, its edges kept (Scale2x: no colour that wasn't there)"""
+    h, w = len(rows), len(rows[0])
+
+    def at(y, x):
+        return rows[y][x] if 0 <= y < h and 0 <= x < w else None
+    big = [[None] * (2 * w) for _ in range(2 * h)]
+    for y in range(h):
+        for x in range(w):
+            p, a, b, c, d = at(y, x), at(y - 1, x), at(y, x + 1), at(y, x - 1), at(y + 1, x)
+            big[2 * y][2 * x] = a if c == a and c != d and a != b else p
+            big[2 * y][2 * x + 1] = b if a == b and a != c and b != d else p
+            big[2 * y + 1][2 * x] = c if d == c and d != b and c != a else p
+            big[2 * y + 1][2 * x + 1] = d if b == d and b != a and d != c else p
+    return big
+
+
 def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_states=None):
     """-> (skills (head, rows), skilldesc (head, rows), missiles rows (in d2_missiles' columns), deferred lines,
     states (head, rows))."""
@@ -520,6 +550,7 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
         missile_pack.ART["blodburs"] = ("blodburs", 1, 8, 1)
         missile_pack.ART["pinarrow"] = ("pinarrow", 1, 1, 0)
         missile_pack.ART["bigarrow"] = ("bigarrow", 16, 1, 0)
+        missile_pack.ART["flyshield"] = ("flyshield", 1, 8, 0)
         missile_pack.ART["snare"] = ("snare", 1, 10, 0)
 
     def art_file(key):
@@ -576,6 +607,17 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
                 with open(path, "wb") as fh:
                     fh.write(dc6.write([[(2 * w, 2 * h, big)]], offset=lambda w_, h_: (2, -32)))   # laid two steps nearer, to draw before the monster
                 made_art[key] = (1, 1)
+                return made_art[key]
+            if key == "flyshield":
+                import dc6
+                frames = []
+                for w, h, rows in [f[:3] for f in dc6.read(open(os.path.join(art, "items", "shield.dc6"), "rb").read())[0][5:]]:
+                    frames.append((2 * w, 2 * h, [[None if v is None else table[v] if table else v for v in r] for r in twice(rows)]))
+                path = os.path.join(out, "data", "global", "missiles", "darkening", key + ".dc6")
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "wb") as fh:
+                    fh.write(dc6.write([frames], offset=lambda w_, h_: (-(w_ // 2), h_ // 2 - 34)))   # turning about a point at his chest
+                made_art[key] = (1, len(frames))
                 return made_art[key]
             nd, files = missile_pack.frames_of(ps, os.path.join(art, "missiles"), key, table)
             path = os.path.join(out, "data", "global", "missiles", "darkening", key + ".dc6")
