@@ -23,7 +23,7 @@ native/src/darkening_spells.cpp): their rows take a Diablo II row's targeting an
 Held back (deferred.txt) until the native behaviours of D7 (the engine running Diablo's own Add/MI code by name):
 spells without a model, and these whose model is not their behaviour: the Runes (traps that wait for a monster),
 Guardian and Sentinel (Diablo's Guardian is not a summoned Hydra), Apocalypse (explosions on everything in sight,
-not a Meteor), Blood Star (its art), and Mind Mace (the Darkening's row has no damage yet).
+not a Meteor), Blood Star (its art), and Mind Mace (no damage in the row; Darkening 2 designs it).
 
 Checked with Iblis Engine's -testuse (each spell cast for real at a dummy, -modlog listing each hit).
 """
@@ -396,18 +396,24 @@ DESIGNED.update({
                                     "HitShift": "7", "EType": "fire", "EMin": "5", "EMinLev1": "2", "EMinLev2": "3", "EMinLev3": "6", "EMinLev4": "6", "EMinLev5": "6",
                                     "EMax": "10", "EMaxLev1": "3", "EMaxLev2": "5", "EMaxLev3": "8", "EMaxLev4": "8", "EMaxLev5": "8", "enhanceable": "1"},
                    {"descmissile1": "d1s_magma_pool", "descline1": "1", "descline2": "22", "descline3": "10"}),
+    # Blessed Hammer's flight with the cut spell's mace, at a level 1 spell's strength (a Firebolt's, but on all it passes) and without the
+    # paladin's parts: more against the undead and demons (the missile's pSrvDmgFunc), Concentration, the synergies
+    "Mind Mace": ("Blessed Hammer", {"stsound": "darkening:cast4", "ItemCastSound": "", "castoverlay": "", "Param1": "", "Param8": "", "EDmgSymPerCalc": "", "leftskill": "1", "EType": "mag",
+                                     "HitShift": "8", "EMin": "3", "EMinLev1": "2", "EMinLev2": "3", "EMinLev3": "3", "EMinLev4": "4", "EMinLev5": "5",
+                                     "EMax": "6", "EMaxLev1": "2", "EMaxLev2": "3", "EMaxLev3": "4", "EMaxLev4": "5", "EMaxLev5": "6"},
+                  {"descline1": "1", "descline2": "10"}),
 })
 # what a rank adds to one of Diablo's own class skills: the Warrior's gear wears less often (Iblis-Engine 0607)
 TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat1": "skill_slowerwear_percent", "passivecalc1": "dm12",
                               "Param1": "5", "Param2": "60"}}
 DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"Magma Spit"}
+WAITING = {"Mind Mace"}
 WAITING_STATES = set()
 KEEPS_UNSEEN = {"Infravision", "Trap Disarm", "Telekinesis", "Oil Coating", "Unseen"}   # hurting no one, they don't show her
 PREVIEW = False   # --preview-skills
 # their missiles' names, short: Diablo II keeps 31 letters of one
-TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma"}
+TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace"}
 LATE += ["darkening:" + n for n in DESIGNED]
 # overlays of the design's, drawn from Diablo's missile art as Diablo II's are from its own: overlay.txt rows, and the art
 DESIGNED_OVERLAYS = [("darkening_etherealize", "ethrshld", {"Frames": "1", "Character": "all", "1ofN": "1", "Open": "1", "Beta": "1", "AnimRate": "8",
@@ -499,6 +505,8 @@ ROW_EDITS.update({("Pinning Shot", m): {"SrcDamage": "128"} for m in ("multiples
 SPELL_ART.update({("Pinning Shot", "multipleshotarrow"): "arrows", ("Pinning Shot", "multipleshotbolt"): "arrows"})
 SPELL_ART.update({("Tripwire Shot", m): "arrows" for m in ("multipleshotarrow", "multipleshotbolt")})
 SPELL_ART.update({("Quickdraw", m): "arrows" for m in ("strafearrow", "strafebolt", "multipleshotarrow", "multipleshotbolt")})
+# translucent as the hammer is, and as wide as the mace is drawn
+ROW_EDITS[("Mind Mace", "blessedhammer")] = {"Trans": "1", "Size": "2", "pSrvDmgFunc": "", "dParam1": "", "dParam2": "", "LoopAnim": "1"}
 SPELL_ART.update({("Goat Volley", "multipleshotarrow"): "arrows", ("Goat Volley", "multipleshotbolt"): "arrows"})
 NATIVE_CLEAR = ["srvstfunc", "srvdofunc", "srvprgfunc1", "srvprgfunc2", "srvprgfunc3", "prgcalc1", "prgcalc2",
                 "prgcalc3", "prgdam", "srvoverlay", "aurafilter", "aurastate", "auratargetstate", "auralencalc",
@@ -755,7 +763,7 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
             model, extra = DESIGNED[name][:2]
             if name in DESIGNED_NATIVE:
                 native = model
-        if name in HOLD or not model or model not in d2s:
+        if (name in HOLD and not (TREES and name in DESIGNED)) or not model or model not in d2s:
             deferred.append("skills\t%s\t%s" % (dk["skill"], HOLD.get(name) or "no Diablo II model: D7 native behaviour"))
             continue
         m = dict(d2s[model])

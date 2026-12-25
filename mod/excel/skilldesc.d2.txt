@@ -70,3 +70,4 @@ darkening:Bastion	each block under Shield Wall	takes more off the damage he take
 darkening:Identify	identifies the item he picks	and, by rank, others he carries						
 darkening:Staff Lore	while he holds a staff his spells	are stronger and cost less mana						
 darkening:Magma Spit	throws magma in an arc: it bursts	where it lands and burns there						
+darkening:Mind Mace	a mace of force spins out round him	and through all that it passes						
