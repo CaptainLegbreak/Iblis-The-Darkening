@@ -96,6 +96,9 @@ EMBLEMS = {
     # light thrown off a shield
     "Shield Glare": [poly((7, 14), (18, 9), (29, 14), (29, 29), (25, 38), (18, 45), (11, 38), (7, 29)),
                      line(33, 17, 50, 7, 1.4, 4.4), line(34, 27, 52, 27, 1.4, 4.4), line(33, 37, 50, 47, 1.4, 4.4)],
+    # a man cut from a block of stone
+    "Stone Skin": [disc(28, 13, 6.5), poly((14, 23), (42, 23), (45, 33), (39, 48), (17, 48), (11, 33)),
+                   line(8, 52, 48, 52, 3.4)],
     # a shield before a wall
     "Shield Wall": [line(5, y, 12, y, 2.4) for y in (13, 24, 35, 46)] + [line(44, y, 51, y, 2.4) for y in (13, 24, 35, 46)] +
                    [line(9, 13, 9, 24, 2.4), line(6, 24, 6, 35, 2.4), line(9, 35, 9, 46, 2.4), line(47, 13, 47, 24, 2.4), line(50, 24, 50, 35, 2.4),

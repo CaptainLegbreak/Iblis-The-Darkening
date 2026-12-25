@@ -716,6 +716,31 @@ int ShieldGlareCast(const IblisSkillCast *p)
 	return gpSpells->SkillMissile("d1s_glare_flash", nAtX, nAtY, nAtX, nAtY);
 }
 
+/* The Warrior's Stone Skin, the Gargoyles' stone (monster.cpp M_StartHeal and M_DoHeal: a gargoyle heals between 1/64 and 1/128 of its most
+ * life a tick, and wakes when it is whole): he stands as a statue until he is whole, a second at least, healing 1/128 of his life a tick
+ * at the first rank to 1/64 at the 17th. The state's stat is how many blows the stone takes (darkening_warrior.cpp's Stone): one, as a
+ * gargoyle's (CheckMonsterHit), and one more every four ranks. What is left of Rage's weakness is cut by 27 to 75 percent */
+int StoneSkinCast(const IblisSkillCast *p)
+{
+	if (p->nCasterType != IBLIS_UNIT_PLAYER || p->nMaxLife <= 0 || gpSpells->nSize < (int)(offsetof(IblisEngine, SkillStateSooner) + sizeof(void *)))
+		return 0;
+	const int nPart = p->nSkillLevel >= 17 ? 64 : 132 - 4 * p->nSkillLevel;
+	const int nHeal = p->nMaxLife * 256 / nPart * 20 / 25 + 1;   /* 256ths a frame */
+	int nFrames = ((p->nMaxLife - p->nLife) * 256 + nHeal - 1) / nHeal;
+	if (nFrames < 25)
+		nFrames = 25;
+	const int nWeary = gpSpells->SkillStateLeft(p->nCasterType, p->nCasterId, "darkening_fatigue");
+	if (nWeary > 0) {
+		const int nCut = p->nSkillLevel >= 20 ? 75 : 25 + p->nSkillLevel * 5 / 2;
+		Note(p, "is weary for, frames", gpSpells->SkillStateSooner(p->nCasterType, p->nCasterId, "darkening_fatigue", nWeary * nCut / 100), 1);
+	}
+	char szStats[64];
+	snprintf(szStats, sizeof(szStats), "hpregen=%d;darkening_stone=%d", nHeal, 1 + p->nSkillLevel / 4);
+	const int nDone = gpSpells->SkillStates(p->nCasterType, p->nCasterId, "darkening_stoneskin", nFrames, szStats, NULL, 0, 0);
+	Note(p, "is stone for, frames", nFrames, nDone);
+	return nDone;
+}
+
 /* MI_Rune: the first player or monster on the rune's square (a Diablo square is two sub-tiles: within one) sets off its
  * missile there, on each side (each side's own units), and the rune is gone. The fire rune's fireball and the light
  * rune's bolt go at whoever set it off; the nova rune's ring and the immolation rune's fireballs go all around */
@@ -1855,6 +1880,7 @@ void RegisterSpells(const IblisEngine *pEngine)
 	RegisterSpell(pEngine, "darkening:Unseen", (void *)&InvisibilityCast);
 	RegisterSpell(pEngine, "darkening:Blood Ritual", (void *)&BloodRitualCast);
 	RegisterSpell(pEngine, "darkening:Shield Glare", (void *)&ShieldGlareCast);
+	RegisterSpell(pEngine, "darkening:Stone Skin", (void *)&StoneSkinCast);
 	pEngine->Register("missile.move", "d1s_trip_snare", (void *)&TripwireSnare);
 	RegisterSpell(pEngine, "darkening:Rune of Fire", (void *)&RuneOfFireCast);
 	RegisterSpell(pEngine, "darkening:Rune of Light", (void *)&RuneOfLightCast);

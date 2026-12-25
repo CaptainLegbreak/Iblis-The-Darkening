@@ -1732,6 +1732,9 @@ def main():
                             "DarkeningKillsLengthen": "Each kill lengthens Rage by: ", "DarkeningRitualGives": "Mana for the life paid: ",
                             "DarkeningRitualCost": "Life Cost: 10 percent",
                             "DarkeningSlowerWear": "His gear wears less often: ",
+                            "DarkeningStoneHeals": "Life Healed Per Second: ", "DarkeningStoneTakes": "The stone takes: ", "DarkeningStoneBlows": " blows",
+                            "DarkeningCastDelay": "Casting Delay: ",
+                            "DarkeningStoneCrash": "Weakness after Rage shortened by: ",
                             "darkening_trappoints": "to Most Trap Points Held"})
         if a.layer == "base":
             # Diablo's way: a spell is no class's own and sits on no skill page; any of the four learns it from a
