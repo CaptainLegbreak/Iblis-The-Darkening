@@ -430,15 +430,22 @@ weapons meanwhile, bosses, other players.
   (`missiles\mindmace.cel`, 8 frames) is all that is left. Diablo II's Blessed Hammer with that mace: the same spiral, whichever way he aims, through all it passes until a
   wall or its time ends it, drawn translucent as the hammer is; without the paladin's parts (more against the undead and demons, Concentration, synergies). Magic damage, 3 to 6
   at the first rank as a Firebolt, 56 to 64 at rank 21; 4 mana. It is taken as twice as wide as the hammer, as it is drawn. The numbers are Claude's.
-- **Firebat Swarm** (Arcana, level 12; built 2026-12-25, its preview with the owner, so the installed game doesn't have it yet): Diablo II's Raven with Hellfire's Firebats
+- **Firebat Swarm** (Arcana, level 12; in since 2026-12-25, after the owner had seen its previews and said to continue): Diablo II's Raven with Hellfire's Firebats
   (`Helbat`) for the birds. A cast calls one, up to one a rank and five at most; each circles him as a raven does, with no body to stand in the way or be struck, and spits
   Hellfire's firebolt (`MIS_FIREBOLT`, as `MAI_Firebat` has it) at an enemy within 20 sub-tiles that no wall hides, where the raven flies up and pecks (the engine's 0617). It falls
   after 13 bolts at the first rank and 32 at 20. A bolt does 5 to 10 at the first rank and 43 to 68 at rank 21, with Staff Lore's bonus as his own fire has it; 6 mana. Its count is
   in the corner under its own picture (Raven's gilt frame, the bat's head). Lich Orb, which the design has before it, isn't built, so nothing is needed first yet. The numbers of
   bolts and bats are Raven's; the damage is Claude's.
+- **Sentinel** (Arcana, level 12, after Elemental; built 2026-12-25, its preview with the owner, so the installed game doesn't have it yet): a spell Diablo never finished; its eye
+  (`missiles\sentup`, `sentout`, `sentfr`) is what is left. Diablo II's Assassin's sentry with that eye for the trap: it grows out of a point where he aims, looks about it, flares red
+  as it hurls a Fireball at the nearest enemy within 23 sub-tiles in its sight, and shrinks away when its count is spent: 6 at the first rank and 16 at 20, about one a second.
+  One stands at a time, a new one in place of the old; nothing can strike it or is stopped by it. A ball bursts as Fireball's does, at about half its strength: 4 to 9 at the first
+  rank, 104 to 129 at rank 21, with Staff Lore's bonus; 14 mana and 1 more a rank. The design says "Hydra": one eye that is raised once and counts its shots is the sentry's way,
+  and the picture is one eye, not three heads. The numbers are Claude's.
 - **Staff Lore's magic** (2026-12-25): its bonus did nothing for magic, as 1.14d has the mastery's stat and never reads it; the engine's 0616 does.
 
-**Checked** on the Windows build under Wine: Firebat Swarm by a trace at rank 21 with a staff: 100 bolts of 83 to 130, where its text says 81 to 129; five bats at most, the oldest
+**Checked** on the Windows build under Wine: Sentinel by a trace at rank 21 with a staff: 34 balls of 198 to 245, where its text says 197 to 245; raised to 8 sides of him; a new one
+taking the old one's place; one fading once its balls were spent; a crowd in the Caves, and shots through the Cathedral's arches. Firebat Swarm by a trace at rank 21 with a staff: 100 bolts of 83 to 130, where its text says 81 to 129; five bats at most, the oldest
 falling for a sixth; one falling once its bolts were spent; crowds in the Caves and the Cathedral, on every side of him. That test found that pets of every kind saw only enemies
 one step away in the 64-bit engine: fixed in Iblis-64 (0065), and the Golem was seen going from one enemy to the next in the Caves (not compared with how it did before). Mind Mace by a trace at rank 20: 107 to 121 a blow with a staff and 56 to 60 without; its spiral cast to 16 sides; a crowd in the
 Caves; stopped by a wall in the Catacombs. Identify on a ring and an amulet dropped unidentified: both identified by one cast at rank 20. Staff Lore by a trace at rank 20: Magma

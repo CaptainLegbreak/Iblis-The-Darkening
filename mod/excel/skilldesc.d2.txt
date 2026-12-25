@@ -72,3 +72,4 @@ darkening:Staff Lore	while he holds a staff his spells	are stronger and cost les
 darkening:Magma Spit	throws magma in an arc: it bursts	where it lands and burns there						
 darkening:Mind Mace	a mace of force spins out round him	and through all that it passes						
 darkening:Firebat Swarm	calls a bat to fly with him	and spit firebolts at his enemies						
+darkening:Sentinel	raises an eye that hurls	fireballs at his enemies						

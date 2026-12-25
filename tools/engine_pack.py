@@ -1671,13 +1671,17 @@ def main():
         oh_, orows_ = read_text(d2o["objects"])
         d2_object_tokens = {r[oh_.index("Token")].strip() for r in orows_ if len(r) > oh_.index("Token") and r[oh_.index("Token")].strip()}
         (msh, msr), (m2h, m2r), (aih, air), arecs, mis, msounds = monster_pack.main(art_root, a.out, d2t, mtable, mreport, d2_object_tokens)
+        # the Sentinel's eye (below): a token no monster or object has, the last of those tools/monster_pack.py takes from
+        codes = {r[msh.index("Code")].upper() for r in msr} | {t.upper() for t in d2_object_tokens}
+        codes |= {x[d2t_ms.index("Code")].upper() for d2t_ms, d2t_mr in [read_text(d2t["monstats"])] for x in d2t_mr if len(x) > d2t_ms.index("Code")}
+        SENTINEL_TOKEN = next(t for t in (a_ + b_ for a_ in reversed(monster_pack.TOKEN_FIRST) for b_ in "ZYXWVUTSRQPONMLKJIHGFEDCBA9876543210") if t not in codes)
         # Diablo I's objects (tools/object_pack.py; docs/AUDIT.md 2.1 step 2): rows from 583, their art, objtype.txt.
         # Keyed by the unread description column, as Name repeats (the spawners' places are all "dummy").
         import object_pack
         obh, obr = read(os.path.join(excel, "objects.txt"))
         oxh, oxr = read(os.path.join(excel, "objects.darkening.txt"))
         orows = object_pack.main(art_root, a.out, d2o["objects"], d2o["objtype"], obh, obr, oxh, oxr, a.d2_pal, report, deferred,
-                                 {r[msh.index("Code")] for r in msr})
+                                 {r[msh.index("Code")] for r in msr} | {SENTINEL_TOKEN})
         ocols = ["description - not loaded"] + [c for c in obh if c != "description - not loaded"]
         write(os.path.join(a.out, "patches", "base", "objects.patch.txt"), ocols,
               [[r[obh.index(c)] for c in ocols] for r in orows])
@@ -1742,7 +1746,7 @@ def main():
                             "DarkeningManaPoint": "Mana with each Trap Point: ",
                             "DarkeningRageHeal": "While he rages, life back a hit: ", "DarkeningSwordCrit": "Swords, critical strike: ",
                             "DarkeningAxeWounds": "Axes, open wounds: ", "DarkeningBluntStun": "Blunt weapons, stun: ",
-                            "DarkeningLoreDamage": "Spell Damage: ", "DarkeningLoreMana": "Mana Cost Reduced by: ", "DarkeningIdentifies": "Items: ", "DarkeningAtMost": " at most", "DarkeningBats": "Bats: ", "DarkeningBatBolts": "Firebolts: ", "DarkeningEach": " each", "DarkeningBastionBlock": "Damage Reduced by 5 percent a block", "DarkeningBastionMost": "At most: ", "DarkeningArsenalBlow": "First blow: ", "DarkeningArsenalAgain": "Once in 8 seconds",
+                            "DarkeningLoreDamage": "Spell Damage: ", "DarkeningLoreMana": "Mana Cost Reduced by: ", "DarkeningIdentifies": "Items: ", "DarkeningAtMost": " at most", "DarkeningBats": "Bats: ", "DarkeningBatBolts": "Firebolts: ", "DarkeningEach": " each", "DarkeningEyeBalls": "Fireballs: ", "DarkeningEyeOne": ", then it fades", "DarkeningBastionBlock": "Damage Reduced by 5 percent a block", "DarkeningBastionMost": "At most: ", "DarkeningArsenalBlow": "First blow: ", "DarkeningArsenalAgain": "Once in 8 seconds",
                             "DarkeningKillsLengthen": "Each kill lengthens Rage by: ", "DarkeningRitualGives": "Mana for the life paid: ",
                             "DarkeningRitualCost": "Life Cost: 10 percent",
                             "DarkeningSlowerWear": "His gear wears less often: ",
@@ -1888,6 +1892,8 @@ def main():
                         "Code": golem[msh.index("Code")]})
             msr.append([pet.get(c, "") for c in msh])
             report.append("monstats\tdarkening_golem_pet: Diablo's golem as the Golem spell's pet")
+        import dc6
+        pet_types = []   # a summon's own count in the corner: its row, its name, its picture how far down that its middle is, in percent, and other columns
         if trees and any(r[skh.index("skill")] == "darkening:Firebat Swarm" for r in skr):
             # Hellfire's Firebat as the Firebat Swarm's pet: the Druid's raven (its flight, the player's side, no body to stand in the way or be
             # struck) drawn, heard and named as the Firebat, spitting its bolt from 20 sub-tiles (Iblis-Engine 0617) where the raven pecks
@@ -1905,25 +1911,59 @@ def main():
             body.update({c: "" for c in ("SizeX", "SizeY", "isSel", "corpseSel", "isAtt", "revive", "soft", "Bleed", "localBlood")})
             body.update({"Id": "darkening_firebat_pet", "small": "1", "noOvly": "1"})
             m2r.append([body[c] for c in m2h])
-            # their own count in the corner: Raven's row with their name, and a picture made of Raven's gilt frame and the bat's head
-            import dc6
+            stands = os.path.join(a.out, "data", "global", "monsters", pet["Code"], "TR", pet["Code"] + "TRLITNUHTH.dc6")
+            pet_types.append(("darkening_firebat", pet["NameStr"], dc6.read(open(stands, "rb").read())[4][0][:3], 36, {}))   # facing out of the screen
+            report.append("monstats\tdarkening_firebat_pet: Hellfire's Firebat as the Firebat Swarm's pet")
+        if trees and any(r[skh.index("skill")] == "darkening:Sentinel" for r in skr):
+            # the Sentinel's eye, which Diablo never used (missiles\\sentup, sentout, sentfr): the Assassin's sentry (no body, no one's to strike;
+            # AssassinSentry's mind) drawn as it: it grows out of a point, looks about it, flares as it fires, and shrinks away
+            eye = {}
+            for part in ("sentup", "sentout", "sentfr"):
+                eye[part] = [(w, h, [[None if v is None else mtable[v] if mtable else v for v in line] for line in rows], ox, oy + 16)
+                             for w, h, rows, ox, oy in (f[:5] for f in dc6.read(open(os.path.join(art_root, "missiles", part + ".dc6"), "rb").read())[0])]
+            flare = [eye["sentfr"][k] for k in (0, 0, 1, 1, 1, 2, 2, 0, 0)]
+            tk = SENTINEL_TOKEN
+            for mode, frames, event, pace in (("S1", eye["sentup"], 0, 256), ("NU", eye["sentout"], 0, 80), ("A1", flare, 4, 256), ("DT", eye["sentup"][::-1], 0, 256),
+                                              ("DD", [(1, 1, [[None]], 0, 0)], 0, 256)):
+                path = os.path.join(a.out, "data", "global", "monsters", tk, "TR", "%sTRLIT%sHTH.dc6" % (tk, mode))
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "wb") as fh:
+                    fh.write(dc6.write([frames] * 8))
+                events = [1 if k + 1 == event else 0 for k in range(len(frames))]
+                path = os.path.join(a.out, "data", "global", "monsters", tk, "COF", "%s%sHTH.cof" % (tk, mode))
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                ps_mod.write_cof(path, "hth", len(frames), events, (-60, 60, -110, 20), 256)
+                arecs.append(["%s%sHTH" % (tk, mode), len(frames), pace] + events)
+            sentry = next(r for r in cr if r and r[0] == "wakeofdestruction")
+            pet = dict(zip(ch, sentry + [""] * (len(ch) - len(sentry))))
+            pet.update({"Id": "darkening_sentinel_pet", "BaseId": "darkening_sentinel_pet", "NextInClass": "", "hcIdx": "", "MonStatsEx": "darkening_sentinel_pet",
+                        "NameStr": "Sentinel", "Code": tk, "Skill1": "darkening:Sentinel Fireball", "Sk1mode": "A1", "Sk1lvl": "1", "El1MinD": "", "El1MaxD": ""})
+            pet.update({"aip4" + x: "23" for x in ("", "(N)", "(H)")})   # it sees as far as a Hydra does, or nearly
+            msr.append([pet.get(c, "") for c in msh])
+            body = dict(zip(m2h, next(r for r in m2r if r[0] == next(x for x in msr if x[0] == "Firebat")[msh.index("MonStatsEx")])))
+            body.update({c: "" for c in m2h if c in ("SizeX", "SizeY", "isSel", "corpseSel", "isAtt", "revive", "soft", "Bleed", "localBlood", "KnockDist") or re.fullmatch("m[A-Z][A-Z0-9]", c)})
+            body.update({"Id": "darkening_sentinel_pet", "small": "1", "noOvly": "1", "mDT": "1", "mNU": "1", "mA1": "1", "mS1": "1", "mDD": "1", "dS1": "8", "Light": "4", "pixHeight": "90"})
+            m2r.append([body.get(c, "") for c in m2h])
+            pet_types.append(("darkening_sentinel", "Sentinel", eye["sentout"][0][:3], 52, {"warp": "", "range": "1"}))   # it stays where it stands, as the Assassin's traps do
+            report.append("monstats\tdarkening_sentinel_pet: Diablo's unused eye as the Sentinel")
+        if pet_types:   # Raven's row with their name, and a picture in Raven's gilt frame
             icons = [MPQ(os.path.join(a.d2_data, n)) for n in ("Patch_D2.mpq", "d2exp.mpq", "d2data.mpq")]
             eh, er = read_text(read_first(icons, "data\\global\\excel\\pettype.txt").decode("latin-1"))
-            row = dict(zip(eh, next(x for x in er if x[0] == "raven")))
-            row.update({"pet type": "darkening_firebat", "name": pet["NameStr"], "baseicon": "darkening_firebat", "idx": ""})
-            write(os.path.join(a.out, "patches", "base", "pettype.patch.txt"), eh, [[row.get(c, "") for c in eh]])
-            w, h, frame = dc6.read(read_first(icons, "data\\global\\ui\\hireables\\raven.dc6"))[0][0][:3]
-            stands = os.path.join(a.out, "data", "global", "monsters", pet["Code"], "TR", pet["Code"] + "TRLITNUHTH.dc6")
-            bw, bh, head = dc6.read(open(stands, "rb").read())[4][0][:3]   # facing out of the screen
-            BLACK, LEFT, TOP = 172, bw // 2 - w // 2, bh * 36 // 100 - h // 2
-            frame = [[v if not (4 <= x < w - 3 and 4 <= y < h - 4) else
-                      (head[y + TOP][x + LEFT] if 0 <= y + TOP < bh and 0 <= x + LEFT < bw else None) or BLACK
-                      for x, v in enumerate(line)] for y, line in enumerate(frame)]
-            path = os.path.join(a.out, "data", "global", "ui", "hireables", "darkening_firebat.dc6")
-            os.makedirs(os.path.dirname(path), exist_ok=True)
-            with open(path, "wb") as fh:
-                fh.write(dc6.write([[(w, h, frame)]], offset=lambda w_, h_: (0, 0)))
-            report.append("monstats\tdarkening_firebat_pet: Hellfire's Firebat as the Firebat Swarm's pet")
+            w, h, gilt = dc6.read(read_first(icons, "data\\global\\ui\\hireables\\raven.dc6"))[0][0][:3]
+            BLACK, rows_ = 172, []
+            for key, label, (bw, bh, picture), middle, cols in pet_types:
+                row = dict(zip(eh, next(x for x in er if x[0] == "raven")))
+                row.update(dict({"pet type": key, "name": label, "baseicon": key, "idx": ""}, **cols))
+                rows_.append([row.get(c, "") for c in eh])
+                left, top = bw // 2 - w // 2, bh * middle // 100 - h // 2
+                frame = [[v if not (4 <= x < w - 3 and 4 <= y < h - 4) else
+                          (picture[y + top][x + left] if 0 <= y + top < bh and 0 <= x + left < bw else None) or BLACK
+                          for x, v in enumerate(line)] for y, line in enumerate(gilt)]
+                path = os.path.join(a.out, "data", "global", "ui", "hireables", key + ".dc6")
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "wb") as fh:
+                    fh.write(dc6.write([[(w, h, frame)]], offset=lambda w_, h_: (0, 0)))
+            write(os.path.join(a.out, "patches", "base", "pettype.patch.txt"), eh, rows_)
         if trees:
             # a blow that knocks back throws Diablo's monsters one square, as his do (M_GetKnockback), in their hit animation
             # (Iblis-Engine 0603's KnockDist); without the mode they only flinched (found 2026-12-24; 1.0 still so)
