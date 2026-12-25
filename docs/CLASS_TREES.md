@@ -330,10 +330,15 @@ don't show her, a rune does. Not checked: Trap Disarm and Telekinesis while unse
 - **Shield Wall** (Bulwark, level 1): Holy Shield's chance to block (14 % more at the first rank, 35 at 20, to Diablo II's 75 at most) and its 50 % faster block, for 10 seconds
   and one more a rank, 10 mana, only with a shield. No defence and no smite, which are the Paladin's. The sign over him is Diablo II's Armor Shrine's. The time and mana are Claude's.
   In since 2026-12-24, after the owner had seen its preview and said to continue.
-- **Shield Glare** (Bulwark, level 1; built 2026-12-24, its preview is with the owner): a flash off his shield that blinds the enemies in the
+- **Shield Glare** (Bulwark, level 1; in since 2026-12-24, after the owner had seen its preview and said to continue): a flash off his shield that blinds the enemies in the
   quarter circle before him, as Diablo II's Dim Vision blinds and with its sign: 7 seconds at the first rank and 2 more a rank (Dim Vision's
   time), to 10 sub-tiles and half a one more a rank, 6 mana, with a shield only (the engine's 0608). The flash is Diablo's own burst of a Holy Bolt with Diablo's Flash's
   sound, set as far from him on the screen every way he faces, so it is never over his body.
+- **Stone Skin** (Bulwark, level 6; built 2026-12-24, its preview is with the owner): the Gargoyles' stone (devilution's `M_StartHeal`, `M_DoHeal`,
+  `CheckMonsterHit`): he stands as a grey statue, can do nothing, and heals 1/128 of his life each Diablo tick at the first rank, 1/64 from the 17th
+  (a gargoyle draws between the two), until he is whole, a second at least. A blow does nothing but wake him, as it wakes a gargoyle; every four
+  ranks the stone takes one more (6 at 20). It cuts what is left of Rage's weakness by 27 % at the first rank, 75 at 20. 10 mana, 15 seconds before he can
+  again. The ranks' blows, the cut, the mana and the 15 seconds are Claude's. The engine's 0610 holds him still and draws him standing.
 - **Diablo's monsters and such skills** (2026-12-24, this build only): 134 of Diablo's monsters may now be blinded, taunted, frightened and
   confused (monstats' `switchai`), as Diablo II's common monsters may. The rows marked as bosses may not, nor the Butcher, the Skeleton King,
   the Arch-Lich and Diablo, as Diablo II's act bosses may not. 1.0 stays as it was.
@@ -363,6 +368,10 @@ players, real Windows.
 **Checked** on the Windows build under Wine: Shield Glare by a trace at rank 20 in a crowd of Cathedral 1: 6 and 10 monsters blinded in two casts, with
 Dim Vision's sign over them; monsters behind him weren't, the blind ones wandered, and after the time they came at him again. The flash seen from all 16
 directions, whole each time and off his body. Not checked: bosses refusing it, other players, its sound by ear.
+
+**Checked** on the Windows build under Wine: Stone Skin by a trace: at rank 20 462 of 1111 life to whole in 47 frames, and Rage's weakness from 448 frames
+to 112; at rank 1 the first blow woke him and took no life. In a crowd of Cathedral 1 he stood through blows and clicks to walk, and walked once awake.
+The statue in 16 directions. Not checked: arrows and spells on the stone, poison, other players, its sound by ear.
 
 ## Agreed, not built (owner, 2026-12-22)
 

@@ -3,6 +3,7 @@
  *
  * Part of the Darkening's native code: Sustainable Use License (native/LICENSE.md). */
 #include <stddef.h>
+#include <stdio.h>
 
 #include "IblisModApi.h"
 #include "strength.h"
@@ -34,6 +35,26 @@ static void Reckoning(IblisWornEffect *p)
 		gpEngine->WornStateLonger("darkening_bloodboil", p->nEffect, 30 * 25);
 }
 
+/* Stone Skin: a blow on the stone does nothing, and the last it takes (the stat) wakes him, as the first does a gargoyle (monster.cpp
+ * CheckMonsterHit). pMemory[0]: the blows this stone has taken; [1]: the frame of the first, none later than ten seconds before now */
+static void Stone(IblisWornEffect *p)
+{
+	if (p->nEvent != IBLIS_WORN_STRUCK || gpEngine->WornStateLeft("darkening_stoneskin") <= 0)
+		return;
+	p->nPercent = 0;
+	if (!p->pMemory[0] || (int)p->nFrame > p->pMemory[1] + 250) {
+		p->pMemory[0] = 0;
+		p->pMemory[1] = (int)p->nFrame;
+	}
+	if (++p->pMemory[0] >= p->nEffect) {
+		char szLine[96];
+		snprintf(szLine, sizeof(szLine), "Stone Skin: blow %d wakes him, life %d of %d", p->pMemory[0], p->nLife / 256, p->nMaxLife / 256);
+		gpEngine->Log(szLine);
+		gpEngine->WornState("darkening_stoneskin", 0, 0);
+		p->pMemory[0] = 0;
+	}
+}
+
 /* called from IblisModInit */
 void RegisterWarrior(const IblisEngine *pEngine)
 {
@@ -42,4 +63,5 @@ void RegisterWarrior(const IblisEngine *pEngine)
 		return;
 	pEngine->Register("worn.effect", "worn:darkening_arsenal", (void *)&Arsenal);
 	pEngine->Register("worn.effect", "worn:darkening_reckoning", (void *)&Reckoning);
+	pEngine->Register("worn.effect", "worn:darkening_stone", (void *)&Stone);
 }
