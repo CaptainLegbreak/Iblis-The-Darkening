@@ -861,8 +861,32 @@ void MagmaFly(const IblisMissile *p)
  * in on itself at the end */
 int VoidCast(const IblisSkillCast *p)
 {
-	gpSpells->SkillMissile("d1s_void_half", p->nTargetX, p->nTargetY, p->nTargetX, p->nTargetY);   /* the picture's other half */
-	return gpSpells->SkillMissile("d1s_void_rift", p->nTargetX, p->nTargetY, p->nTargetX, p->nTargetY);
+	return gpSpells->SkillMissile("d1s_void_seed", p->nX, p->nY, p->nTargetX, p->nTargetY);
+}
+/* what opens it: unseen, it flies to the place he points at, and the hole is there, or at the last open floor before a wall. pMemory as Magma Spit's */
+void VoidOpen(const IblisMissile *p)
+{
+	if (!p->bServer)
+		return;
+	const bool bWall = p->pMemory[1] && (p->nX != p->nAimX || p->nY != p->nAimY);
+	const int nX = bWall ? p->pMemory[1] : p->nX, nY = bWall ? p->pMemory[2] : p->nY;
+	gpSpells->SkillMissile("d1s_void_half", nX, nY, nX, nY);   /* the picture's other half */
+	gpSpells->SkillMissile("d1s_void_rift", nX, nY, nX, nY);
+	char szLine[96];
+	snprintf(szLine, sizeof(szLine), "Void Rift: opens at %d,%d (aimed at %d,%d)", nX, nY, p->nAimX, p->nAimY);
+	gpSpells->Log(szLine);
+}
+void VoidFly(const IblisMissile *p)
+{
+	const int nX = p->nAimX - p->nX, nY = p->nAimY - p->nY, nWay = nX * nX + nY * nY;
+	if (nWay > 0 && (!p->pMemory[0] || nWay < p->pMemory[0]) && p->nAge < p->nFrames - 2) {
+		p->pMemory[0] = nWay + 1;
+		p->pMemory[1] = p->nX;
+		p->pMemory[2] = p->nY;
+		return;
+	}
+	VoidOpen(p);
+	gpSpells->MissileEnd();
 }
 int VoidCrush(int nRadius, int nPercent)
 {
@@ -2166,6 +2190,8 @@ void RegisterSpells(const IblisEngine *pEngine)
 	pEngine->Register("missile.move", "d1s_magma_ball", (void *)&MagmaFly);
 	RegisterSpell(pEngine, "darkening:Void Rift", (void *)&VoidCast);
 	pEngine->Register("missile.move", "d1s_void_rift", (void *)&VoidRift);
+	pEngine->Register("missile.move", "d1s_void_seed", (void *)&VoidFly);
+	pEngine->Register("missile.stop", "d1s_void_seed", (void *)&VoidOpen);   /* at a wall */
 	pEngine->Register("missile.stop", "d1s_magma_ball", (void *)&MagmaLand);   /* at a wall */
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, WornItemType) + sizeof(void *)))
 		pEngine->Register("worn.effect", "worn:darkening_stafflore", (void *)&StaffLore);

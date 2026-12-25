@@ -444,6 +444,7 @@ weapons meanwhile, bosses, other players.
   and the picture is one eye, not three heads. The numbers are Claude's.
 - **Void Rift** (Arcana, level 18, after Golem; in since 2026-12-25, after the owner had seen its previews and said to continue): new, after Diablo III's Black Hole. A hole
   opens in the floor where he points, for three seconds: Diablo's own Town Portal (`portal2`) laid flat and turning, with streams in the colours of his Flash's ring winding in.
+  Pointed at or past a wall, it opens on the last open floor before it (an unseen missile flies there first, as Magma Spit's ball does; found 2026-12-25 in the Catacombs).
   What stands within ten sub-tiles is drawn to it, a sub-tile every three frames, and slowed by 60 % (Iblis-Engine's quicksand that draws in, 0456 and 0472, made for Scions' Bell
   Trap: nothing is drawn through a wall or over lava; uniques, champions and bosses are slowed by 50 % and not drawn). After each of its first two seconds it crushes them for a
   quarter of its damage, and as it closes for all of it on what is within five sub-tiles, with Flash's burst. Magic, 24 to 36 at the first rank and 296 to 348 at rank 21, with Staff
