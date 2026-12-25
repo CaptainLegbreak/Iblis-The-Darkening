@@ -60,3 +60,4 @@ darkening:Sunder	a blow that breaks the enemy's armour	so that all blows land mo
 darkening:Arsenal	the first blow after he changes weapons	strikes much harder	dwr	1	4	3	darkening:Weapon Master	
 darkening:Butcher's Reckoning	while he rages each kill	puts off the weakness after it	dwr	1	6	1	darkening:Sunder	
 darkening:Blood Ritual	pays with his blood for mana		dwr	1	4	2		
+darkening:Shield Wall	blocks more often and faster	for a short time, with a shield						

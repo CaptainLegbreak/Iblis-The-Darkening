@@ -302,6 +302,9 @@ def tree_places(a, skh, skr, sdh, sdr, report, strings):
             for c, v in (("descline1", "2"), ("desctexta1", "DarkeningPointStrength"), ("desctextb1", "StrSkill23"),
                          ("desccalca1", "15 + lvl * 5")):
                 r[sdh.index(c)] = v
+        if r[sdh.index("skilldesc")] == "darkening:Item Repair":   # spell_pack.TREE_EXTRA
+            for c, v in (("descline1", "2"), ("desctexta1", "DarkeningSlowerWear"), ("desctextb1", "StrSkill23"), ("desccalca1", "dm12")):
+                r[sdh.index(c)] = v
     for r in skr:
         if r[skh.index("skill")][len("darkening:"):] in OWN_SKILLS:
             for c in ("mana", "minmana", "lvlmana"):
@@ -1726,6 +1729,7 @@ def main():
                             "DarkeningArsenalBlow": "First blow: ", "DarkeningArsenalAgain": "Once in 8 seconds",
                             "DarkeningKillsLengthen": "Each kill lengthens Rage by: ", "DarkeningRitualGives": "Mana for the life paid: ",
                             "DarkeningRitualCost": "Life Cost: 10 percent",
+                            "DarkeningSlowerWear": "His gear wears less often: ",
                             "darkening_trappoints": "to Most Trap Points Held"})
         if a.layer == "base":
             # Diablo's way: a spell is no class's own and sits on no skill page; any of the four learns it from a

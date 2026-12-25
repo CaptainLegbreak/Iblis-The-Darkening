@@ -61,3 +61,4 @@ darkening:Weapon Master	8	0	0	0
 darkening:Sunder	8	4	0	1
 darkening:Arsenal	8	0	0	0
 darkening:Butcher's Reckoning	8	0	0	0
+darkening:Shield Wall	8	10	0	1

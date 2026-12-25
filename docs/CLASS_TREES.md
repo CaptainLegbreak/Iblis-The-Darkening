@@ -326,7 +326,12 @@ don't show her, a rune does. Not checked: Trap Disarm and Telekinesis while unse
 - **Blood Ritual** (Arms, level 18, before Blood Star, which moved a square to the right under it): the spell Diablo has a name, an icon and a mana cost for and no code. He pays a tenth of his most
   life and gets 60 % of it as mana, 10 more a rank (250 % at 20), in Diablo's cast with its own burst of blood (blodburs), which no spell of Diablo's uses. The blood is drawn behind him and lies on the floor round his feet for a second and a half (the owner, 2026-12-24: over his body it looked bad). Not with
   less life than that, or his mana full. The numbers are Claude's.
+  In since 2026-12-24: the owner said it looks fine.
+- **Shield Wall** (Bulwark, level 1): Holy Shield's chance to block (14 % more at the first rank, 35 at 20, to Diablo II's 75 at most) and its 50 % faster block, for 10 seconds
+  and one more a rank, 10 mana, only with a shield. No defence and no smite, which are the Paladin's. The sign over him is Diablo II's Armor Shrine's. The time and mana are Claude's.
   **The preview is with the owner; until he approves it, only `--preview-skills` packs it.**
+- **Item Repair** (Bulwark, level 1): as Diablo's, and each rank makes his gear wear less often, 13 % at the first and 51 at 20 (Iblis-Engine 0607's `skill_slowerwear_percent`;
+  the numbers are Claude's).
 - **Horned Charge** (Arms, level 12): Diablo II's Charge, as Diablo's Horned Demons do it (MAI_Rhino, MissToMonst): he runs at an enemy in a clear line, Charge's
   images behind him, strikes it and throws it back. Twice the weapon's damage at the first rank and 25 % more a rank, 50 to hit and 15 a rank, 9
   mana: Charge's numbers, without Vigor's and Might's share. The Horned Demon's own cry at the start. His swing is taken about its own frame of
@@ -336,7 +341,8 @@ don't show her, a rune does. Not checked: Trap Disarm and Telekinesis while unse
   knockback mode. Now it throws them one square, as Diablo's does (M_GetKnockback), in their hit animation (Iblis-Engine 0603's
   `KnockDist`). 1.0 is unchanged, and an item's knockback there still moves none.
 
-**Checked** on the Windows build under Wine: Arsenal by a trace: the first blow after a change at 295 %, the next at 100, a second change within eight seconds readying nothing, one after them
+**Checked** on the Windows build under Wine: Shield Wall by a trace at rank 20: the chance to block 42 % before and 69 with it, the block's speed 17 before and 50 with it (with
+Stormwall's 20 % slower block); the sign gone when its time was up; the cast in 16 directions; a block during the cast stops it, as in Diablo II. Item Repair by a trace: 19 of 37 wears spared at 51 %. Arsenal by a trace: the first blow after a change at 295 %, the next at 100, a second change within eight seconds readying nothing, one after them
 readying it again; Butcher's Reckoning by a trace: six kills in Rage put its end off by 82 frames each; Blood Ritual: 103 mana to 377 for a tenth of 1096 life, the cast in 16 directions, refused with his mana full. Not
 checked: the sounds by ear, Arsenal's with a bow, the half minute's limit reached. Sunder by a trace at rank 20: the Cadaver's defence 127 before, 16 after the blow, 127 again a minute later;
 the blow round it from all sides, the sign beside Battle Cry's own. Not checked: the sound by ear, a curse over it, champions. Weapon Master and Cleaver Frenzy by a trace at rank 20: with a sword 29 % critical, with a Cleaver none and 9 of
