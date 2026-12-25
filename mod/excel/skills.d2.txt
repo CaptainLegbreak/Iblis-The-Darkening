@@ -72,3 +72,4 @@ darkening:Stone Skin	8	10	0	1
 darkening:Challenge	8	8	0	1
 darkening:Ricochet Shield	8	9	0	1
 darkening:Firebat Swarm	8	6	0	0
+darkening:Sentinel	8	14	1	0

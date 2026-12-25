@@ -210,6 +210,7 @@ DEADEYE_DAMAGE = "ln56 + stat('darkening_trappoints'.accr) * (%s)" % POINT_STREN
 QUICKDRAW_SHOTS = "min(4 + lvl / 5, 8)"
 FRENZY_DAMAGE = "((lvl < 5) ? 0 : ((lvl-4) * par4) )"
 TRIP_ARROWS = "max(1, stat('darkening_trappoints'.accr))"
+SENTINEL_BALLS = "par1 + lvl / par2"
 DESIGNED = {
     # Critical Strike's numbers, only while she has stood still for a second (Iblis-Engine 0293's passive_still_critical)
     "Steady Aim": ("Critical Strike", {"passivestate": "darkening_steadyaim", "passivestat1": "passive_still_critical"},
@@ -412,20 +413,32 @@ DESIGNED.update({
                                 "EMax": "10", "EMaxLev1": "2", "EMaxLev2": "3", "EMaxLev3": "4", "EMaxLev4": "5", "EMaxLev5": "6"},
                       {"descline1": "1", "descline2": "10", "descline3": "3", "desctexta3": "DarkeningBats", "desctextb3": "DarkeningAtMost", "desccalca3": "min(lvl,par2)",
                        "descline4": "3", "desctexta4": "DarkeningBatBolts", "desctextb4": "DarkeningEach", "desccalca4": "ln56"}),
+    # the Assassin's sentry with Diablo's unused eye for the trap (tools/engine_pack.py's darkening_sentinel_pet), hurling Fireballs of about half
+    # a Fireball's strength until its count of them is spent; one at a time
+    "Sentinel": ("Wake of Fire Sentry", dict({"summon": "darkening_sentinel_pet", "pettype": "darkening_sentinel", "petmax": "1", "stsound": "darkening:sentinel", "anim": "S1", "seqtrans": "S1",
+                                              "monanim": "xx", "range": "none", "sumskill1": "darkening:Sentinel Fireball", "sumsk1calc": "lvl", "sumumod": "", "aitype": "", "EDmgSymPerCalc": "",
+                                              "passivestat1": "passive_fire_mastery", "passivecalc1": "stat('passive_fire_mastery'.accr)",
+                                              "passivestat2": "passive_fire_pierce", "passivecalc2": "stat('passive_fire_pierce'.accr)", "Param1": "6", "Param2": "2", "Param8": "",
+                                              "HitShift": "7", "EType": "fire", "EMin": "8", "EMinLev1": "6", "EMinLev2": "11", "EMinLev3": "14", "EMinLev4": "14", "EMinLev5": "14",
+                                              "EMax": "18", "EMaxLev1": "8", "EMaxLev2": "13", "EMaxLev3": "16", "EMaxLev4": "16", "EMaxLev5": "16"},
+                                             **{c: "" for n in "2345" for c in ("sumskill" + n, "sumsk%scalc" % n)}),
+                 {"descline1": "1", "descline2": "10", "descline3": "3", "desctexta3": "DarkeningEyeBalls", "desccalca3": SENTINEL_BALLS, "desctextb3": "DarkeningEyeOne"}),
 })
 # skills only a summon has, no one's to learn: the Diablo II skill each is made from, and its columns (packed with the skill named first)
-SUMMON_SKILLS = {"Firebat Swarm": [("darkening:Firebat Spit", "HydraMissile", {"srvmissile": "d1s_firebat_spit", "cltmissile": "d1s_firebat_spit"})]}
+SUMMON_SKILLS = {"Firebat Swarm": [("darkening:Firebat Spit", "HydraMissile", {"srvmissile": "d1s_firebat_spit", "cltmissile": "d1s_firebat_spit"})],
+                 "Sentinel": [("darkening:Sentinel Fireball", "HydraMissile", {"srvmissile": "d1s_sentinel_ball", "cltmissile": "d1s_sentinel_ball",
+                                                                              "calc4": SENTINEL_BALLS, "Param1": "6", "Param2": "2"})]}
 # what a rank adds to one of Diablo's own class skills: the Warrior's gear wears less often (Iblis-Engine 0607)
 TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat1": "skill_slowerwear_percent", "passivecalc1": "dm12",
                               "Param1": "5", "Param2": "60"}}
 DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"Firebat Swarm"}
+WAITING = {"Sentinel"}
 WAITING_STATES = set()
 KEEPS_UNSEEN = {"Infravision", "Trap Disarm", "Telekinesis", "Oil Coating", "Unseen"}   # hurting no one, they don't show her
 PREVIEW = False   # --preview-skills
 # their missiles' names, short: Diablo II keeps 31 letters of one
-TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat"}
+TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat", "Sentinel": "d1s_sentinel"}
 LATE += ["darkening:" + n for n in DESIGNED]
 LATE += [own for rows in SUMMON_SKILLS.values() for own, _, _ in rows]   # last of all: no save holds them
 # overlays of the design's, drawn from Diablo's missile art as Diablo II's are from its own: overlay.txt rows, and the art
@@ -515,6 +528,9 @@ EXTRA_MISSILES["Firebat Swarm"] = [
     ("spit", "hydra", {"Vel": "20", "MaxVel": "20", "Range": "50", "Light": "8", "Red": "255", "Green": "178", "Blue": "64", "Trans": "", "TravelSound": "darkening:fbolt1",
                        "HitSound": "darkening:firimp2", "ExplosionMissile": "d1s_firebat_burst"}, "fireba"),
     ("burst", "fireexplode", {"Skill": "", "Range": "12", "Light": "13", "Red": "255", "Green": "178", "Blue": "64", "TravelSound": "", "HitSound": ""}, "magblos")]
+# the eye's ball: Fireball's, with Fireball's own bursts, at one speed
+EXTRA_MISSILES["Sentinel"] = [("ball", "fireball", {"Vel": "20", "MaxVel": "20", "VelLev": "", "Light": "7", "Red": "255", "Green": "178", "Blue": "64", "TravelSound": "darkening:fbolt1",
+                                                    "HitSound": "darkening:firimp2", "ExplosionMissile": "d1s_fireball_explodingarrowexp", "CltHitSubMissile1": "d1s_fireball_fireexplosion2"}, "fireba")]
 # the blood he gives: Diablo's own burst of it (MFILE_BLODBURS, which no spell of Diablo's uses)
 EXTRA_MISSILES["Blood Ritual"] = [("burst", "multipleshotarrow", dict(_STILL, Range="40", yoffset="16"), "blodburs")]
 ROW_EDITS.update({("Deadeye", m): {"SrcDamage": "128"} for m in ("multipleshotarrow", "multipleshotbolt")})
