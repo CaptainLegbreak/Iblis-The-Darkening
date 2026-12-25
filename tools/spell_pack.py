@@ -315,6 +315,13 @@ DESIGNED = {
     "Blood Ritual": ("Frozen Armor", {"stsound": "darkening:cast2", "dosound": "", "castoverlay": "", "InTown": ""},
                      {"descline3": "2", "desctexta3": "DarkeningRitualGives", "desctextb3": "StrSkill23", "desccalca3": "50 + lvl * 10",
                       "descline2": "18", "desctexta2": "DarkeningRitualCost", "str mana": ""}),
+    # Holy Shield's share of blocked blows (14 % more at the first rank, towards 40) and its faster block, for a short time, with a shield
+    # only; no defence and no smite. Diablo II's sign of its Armor Shrine stands over him meanwhile
+    "Shield Wall": ("Holy Shield", {"aurastate": "darkening_shieldwall", "auralencalc": "ln12", "aurastatcalc1": "dm56",
+                                    "aurastat2": "item_fasterblockrate", "aurastatcalc2": "50", "calc1": "", "Param1": "250", "Param2": "25",
+                                    "Param3": "", "Param4": "", "Param8": "", "InTown": ""},
+                    {"descline1": "1", "descline2": "2", "desctexta2": "StrSkill110", "desctextb2": "StrSkill23", "desccalca2": "dm56",
+                     "descline3": "12", "desctexta3": "StrSkill20", "desccalca3": "ln12"}),
     # the Barbarian's masteries in one: their attack and damage with every melee weapon, the critical blow with swords; axes open
     # wounds and blunt weapons stun for a second instead (Iblis-Engine 0605: a weapon for each stat, event functions 60 and 61)
     "Weapon Master": ("Sword Mastery", {"passivestate": "darkening_weaponmaster", "passiveitype": "mele", "PassiveItype3": "swor",
@@ -332,10 +339,13 @@ DESIGNED = {
                       {"descatt": "1", "descline1": "1", "descline2": "2", "desctexta2": "StrSkill4", "desctextb2": "StrSkill23",
                        "desccalca2": "ln34"}),
 }
+# what a rank adds to one of Diablo's own class skills: the Warrior's gear wears less often (Iblis-Engine 0607)
+TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat1": "skill_slowerwear_percent", "passivecalc1": "dm12",
+                              "Param1": "5", "Param2": "60"}}
 DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"Blood Ritual"}
-WAITING_STATES = set()
+WAITING = {"Shield Wall"}
+WAITING_STATES = {"darkening_shieldwall"}
 KEEPS_UNSEEN = {"Infravision", "Trap Disarm", "Telekinesis", "Oil Coating", "Unseen"}   # hurting no one, they don't show her
 PREVIEW = False   # --preview-skills
 # their missiles' names, short: Diablo II keeps 31 letters of one
@@ -353,6 +363,8 @@ DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190
                    ("darkening_arsenal", "197"), ("darkening_reckoning", "198"),
                    # the weapon he changed to, until its first blow lands; a sword drawn is heard
                    ("darkening_arsenalready", "199", {"onsound": "darkening:invsword"}),
+                   ("darkening_itemcare", "201"),
+                   ("darkening_shieldwall", "200", {"overlay1": "shrine_armor", "stat": "toblock"}),
                    ("darkening_unseen", "194", {"Unseen": "1"})]   # held by Pinning Shot (native, with Iblis-Engine 0296's state_rooted)
 _PASSIVE = {"Signed": "1", "Send Bits": "9", "Divide": "1024", "1.09-Save Bits": "8", "1.09-Save Add": "0", "Save Bits": "8",
             "Save Add": "0", "*eol": "0"}   # as passive_critical_strike's row
@@ -361,7 +373,7 @@ DESIGNED_STATS = [dict(_PASSIVE, Stat="passive_still_critical", ID="382"), dict(
                   {"Stat": "darkening_trappoints", "ID": "384", "Signed": "1", "Send Bits": "4", "Divide": "1024", "*eol": "0"},
                   {"Stat": "state_rooted", "ID": "385", "Signed": "1", "Send Bits": "2", "Divide": "1024", "*eol": "0"},
                   {"Stat": "state_unseen", "ID": "386", "Signed": "1", "Send Bits": "6", "Divide": "1024", "*eol": "0"},
-                  dict(_PASSIVE, Stat="darkening_arsenal", ID="392"), dict(_PASSIVE, Stat="darkening_reckoning", ID="393"),
+                  dict(_PASSIVE, Stat="skill_slowerwear_percent", ID="394"), dict(_PASSIVE, Stat="darkening_arsenal", ID="392"), dict(_PASSIVE, Stat="darkening_reckoning", ID="393"),
                   dict(_WEAPON, Stat="passive_axe_wounds", ID="390", itemeventfunc1="60"), dict(_WEAPON, Stat="passive_blunt_stun", ID="391", itemeventfunc1="61"),
                   {"Stat": "darkening_raging", "ID": "389", "Signed": "1", "Send Bits": "2", "Divide": "1024", "*eol": "0"}]   # while Rage lasts
 _STILL = {"Skill": "", "Vel": "0", "MaxVel": "0", "LevRange": "", "CollideType": "0", "CollideKill": "", "LastCollide": "",
@@ -573,6 +585,8 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
                 m["InTown"] = "1"
         if extra:
             m.update(extra)
+        if TREES:
+            m.update(TREE_EXTRA.get(name, {}))
         # cast in town only where Diablo lets a spell be (spelldata's sTownSpell, d1TownSpell), not wherever Diablo II's
         # model can be (its buffs' InTown); the Warrior's and Sorcerer's own item skills too (NATIVE_IN_TOWN)
         if "d1TownSpell" in i:
