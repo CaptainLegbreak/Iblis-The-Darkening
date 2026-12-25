@@ -211,6 +211,7 @@ QUICKDRAW_SHOTS = "min(4 + lvl / 5, 8)"
 FRENZY_DAMAGE = "((lvl < 5) ? 0 : ((lvl-4) * par4) )"
 TRIP_ARROWS = "max(1, stat('darkening_trappoints'.accr))"
 SENTINEL_BALLS = "par1 + lvl / par2"
+SERPENTS = "par1 + lvl / par2"
 DESIGNED = {
     # Critical Strike's numbers, only while she has stood still for a second (Iblis-Engine 0293's passive_still_critical)
     "Steady Aim": ("Critical Strike", {"passivestate": "darkening_steadyaim", "passivestat1": "passive_still_critical"},
@@ -439,6 +440,11 @@ DESIGNED.update({
                            "HitShift": "8", "EType": "ltng", "EMin": "1", "EMinLev1": "", "EMinLev2": "", "EMinLev3": "", "EMinLev4": "", "EMinLev5": "",
                            "EMax": "48", "EMaxLev1": "12", "EMaxLev2": "16", "EMaxLev3": "20", "EMaxLev4": "24", "EMaxLev5": "28"},
                  {"descline1": "1", "descline2": "10"}),
+    # serpents of lightning, each hunting on its own (native/src/darkening_spells.cpp SerpentHunt): three and one more every ten ranks, two bites each
+    "Doom Serpents": ("Frozen Armor", {"stsound": "darkening:dserp", "dosound": "", "castoverlay": "", "InTown": "", "anim": "S2", "seqtrans": "S2", "calc1": SERPENTS, "Param1": "3", "Param2": "10",
+                                       "HitShift": "8", "EType": "ltng", "enhanceable": "1", "EMin": "5", "EMinLev1": "1", "EMinLev2": "1", "EMinLev3": "2", "EMinLev4": "2", "EMinLev5": "3",
+                                       "EMax": "35", "EMaxLev1": "4", "EMaxLev2": "5", "EMaxLev3": "6", "EMaxLev4": "7", "EMaxLev5": "8"},
+                      {"descline1": "1", "descline2": "10", "descline3": "3", "desctexta3": "DarkeningSerpents", "desctextb3": "DarkeningSerpentBites", "desccalca3": SERPENTS}),
 })
 # skills only a summon has, no one's to learn: the Diablo II skill each is made from, and its columns (packed with the skill named first)
 SUMMON_SKILLS = {"Firebat Swarm": [("darkening:Firebat Spit", "HydraMissile", {"srvmissile": "d1s_firebat_spit", "cltmissile": "d1s_firebat_spit"})],
@@ -448,14 +454,14 @@ SUMMON_SKILLS = {"Firebat Swarm": [("darkening:Firebat Spit", "HydraMissile", {"
 # what a rank adds to one of Diablo's own class skills: the Warrior's gear wears less often (Iblis-Engine 0607)
 TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat1": "skill_slowerwear_percent", "passivecalc1": "dm12",
                               "Param1": "5", "Param2": "60"}}
-DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift"}   # their do function is a skill.cast behaviour, as NATIVE's
+DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"Familiar"}
+WAITING = {"Doom Serpents"}
 WAITING_STATES = set()
 KEEPS_UNSEEN = {"Infravision", "Trap Disarm", "Telekinesis", "Oil Coating", "Unseen"}   # hurting no one, they don't show her
 PREVIEW = False   # --preview-skills
 # their missiles' names, short: Diablo II keeps 31 letters of one
-TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat", "Sentinel": "d1s_sentinel", "Void Rift": "d1s_void", "Familiar": "d1s_familiar"}
+TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat", "Sentinel": "d1s_sentinel", "Void Rift": "d1s_void", "Familiar": "d1s_familiar", "Doom Serpents": "d1s_serpent"}
 LATE += ["darkening:" + n for n in DESIGNED]
 LATE += [own for rows in SUMMON_SKILLS.values() for own, _, _ in rows]   # last of all: no save holds them
 # overlays of the design's, drawn from Diablo's missile art as Diablo II's are from its own: overlay.txt rows, and the art
@@ -541,6 +547,15 @@ EXTRA_MISSILES["Magma Spit"] = [
     ("ember", "meteorfire", {"Skill": "", "Range": "70", "LevRange": "", "Size": "1", "SrcTown": "", "CltSrcTown": "", "pCltDoFunc": "1", "TravelSound": "", "Flicker": "",
                              "HitShift": "2", "EDmgSymPerCalc": "", "EMin": "6", "MinELev1": "3", "MinELev2": "3", "MinELev3": "3", "MinELev4": "6", "MinELev5": "6",
                              "Emax": "9", "MaxELev1": "3", "MaxELev2": "3", "MaxELev3": "3", "MaxELev4": "6", "MaxELev5": "6"}, None)]
+# a serpent: the one that hunts, unseen and the server's alone; each stretch of its way as a still picture, its head running down it and its body lying along
+# it until the tail has gone by; and its bite
+SERPENT_WAYS = [(3, 0), (3, 1), (2, 2), (1, 3), (0, 3), (-1, 3), (-2, 2), (-3, 1), (-3, 0), (-3, -1), (-2, -2), (-1, -3), (0, -3), (1, -3), (2, -2), (3, -1)]   # in sub-tiles; the native code's too
+SERPENT_STEP, SERPENT_LONG = 4, 24   # frames a stretch takes it, and frames its body takes to pass
+EXTRA_MISSILES["Doom Serpents"] = [
+    ("hunt", "multipleshotarrow", dict(_STILL, Vel="16", MaxVel="16", CollideType="6", CollideKill="1", LastCollide="1", ClientSend="", Range="125"), None),
+    ("bite", "fireexplode", {"Skill": "", "Range": "8", "Light": "10", "Red": "150", "Green": "170", "Blue": "255", "TravelSound": "darkening:elecimp1", "HitSound": ""}, "lghning")] + [
+    ("way%d" % k, "multipleshotarrow", dict(_STILL, Range=str(SERPENT_STEP + SERPENT_LONG), Trans="1", Light="5", Red="120", Green="150", Blue="255"), "serpent%d" % k)
+    for k in range(len(SERPENT_WAYS))]
 # Diablo's lightning, from the familiar to who it strikes, and on him (MAI_Bat's MIS_LIGHTNING)
 EXTRA_MISSILES["Familiar"] = [
     ("bolt", "hydra", {"Vel": "24", "MaxVel": "24", "Range": "16", "Light": "8", "Red": "150", "Green": "170", "Blue": "255", "Trans": "", "TravelSound": "darkening:lning1",
@@ -667,6 +682,53 @@ def magma_pool(art, frames=38):
     return out
 
 
+def serpent_way(art, way):
+    """one stretch of a Doom Serpent's way, from a point to the point way (in sub-tiles) from it, in the colours of Diablo's lightning: its head runs down it in the
+    first SERPENT_STEP frames, and the body lies where the head has been, thick or thin by how long ago that was, so that one stretch goes on into the next. Drawn
+    to be blended: its dark is clear. -> [(w, h, rows of Diablo's colours, x, y of its corner from the first point)]"""
+    import math
+    pal = open(os.path.join(art, "pal", "levels_l1data_l1_1.dat"), "rb").read()   # blue, green, red
+    want = [(min(255, k * 26), min(250, max(0, k * 24 - 70)), min(245, max(0, k * 26 - 110))) for k in range(1, 11)]
+    ramp = [min(range(256), key=lambda v: sum((pal[3 * v + c] - w[c]) ** 2 for c in range(3))) for w in want]
+    ex, ey = (way[0] - way[1]) * 16.0, (way[0] + way[1]) * 8.0   # its end on the screen
+    far = math.hypot(ex, ey)
+    fx, fy = ex / far, ey / far
+    squash = max(0.5, far / (math.hypot(*way) * 16 * math.sqrt(2)))   # foreshortened, as the floor is
+    X0, Y0, X1, Y1 = int(min(0, ex)) - 34, int(min(0, ey)) - 30, int(max(0, ex)) + 34, int(max(0, ey)) + 30
+    out = []
+    for t in range(SERPENT_STEP + SERPENT_LONG):
+        pic = [[None] * (X1 - X0) for _ in range(Y1 - Y0)]
+        at = far * (t + 1) / SERPENT_STEP   # its head
+        for y in range(Y0, Y1):
+            for x in range(X0, X1):
+                along, side = (x + 0.5) * fx + (y + 0.5) * fy, abs((x + 0.5) * -fy + (y + 0.5) * fx)
+                light = 0
+                if t < SERPENT_STEP:   # the head: broad at the jaws, narrow at the snout, with two eyes and a forked tongue
+                    u = (along - at) / squash
+                    half = 9.0 * math.sin(math.pi * min(1.0, max(0.0, (u + 15) / 30.0)) ** 0.8) + 1.5 if -15 < u < 15 else 0
+                    light = max(0, 1.4 - side / half) if half else 0
+                    if math.hypot(u - 3, side - 4.2) < 2.1:
+                        light = 0
+                    elif 14 <= u < 23 and abs(side - max(0.0, (u - 18) * 0.7)) < 0.9:
+                        light = 0.8
+                    if -9 < u < 15:
+                        if light > 0.05:
+                            pic[y - Y0][x - X0] = ramp[max(0, min(9, int(light * 9.5)))]
+                        continue
+                if 0 <= along < far:
+                    ago = (at - min(far, max(0.0, along))) / far * SERPENT_STEP   # frames since the head was here
+                    if ago > 0:
+                        left = 1 - ago / (SERPENT_LONG + 1)
+                        thick = min(5.5 + ago * 1.3, 11.5 * max(0.0, left) ** 0.8 + 0.6)
+                        d = side / thick
+                        body = max(0, 1.2 - d) * (0.85 if int(ago * 2) % 2 else 0.6) if left > 0 else 0   # its scales, light and dark by turns
+                        light = max(light, body)
+                if light > 0.05:
+                    pic[y - Y0][x - X0] = ramp[max(0, min(9, int(light * 9.5)))]
+        out.append((X1 - X0, Y1 - Y0, pic, X0, Y0))
+    return out
+
+
 def void_rift(art, crush, frames=80, width=452):
     """Void Rift: Diablo's own Town Portal (portal2) laid flat on the floor and turning, with streams in the
     colours of his Flash's ring (bluexbk and bluexfr) winding in to it from as far as it pulls; in the last frames it closes. crush: Flash's burst at
@@ -773,6 +835,8 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
         missile_pack.ART["flyshield"] = ("flyshield", 1, 8, 0)
         missile_pack.ART["snare"] = ("snare", 1, 10, 0)
         missile_pack.ART["magmapool"] = ("magmapool", 1, 38, 0)
+        for k in range(len(SERPENT_WAYS)):
+            missile_pack.ART["serpent%d" % k] = ("serpent%d" % k, 1, SERPENT_STEP + SERPENT_LONG, 0)
         missile_pack.ART["voidrift"] = ("voidrift", 1, 80, 0)
         missile_pack.ART["voidrift2"] = ("voidrift2", 1, 80, 0)
         missile_pack.ART["voidcrush"] = ("voidcrush", 1, 12, 0)
@@ -849,6 +913,16 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
                 with open(path, "wb") as fh:
                     fh.write(dc6.write([f[:nf] for f in files]))
                 made_art[key] = (nd, nf)
+                return made_art[key]
+            if key.startswith("serpent"):
+                import dc6
+                cel = [(w, h, [[None if v is None else table[v] or 172 if table else v for v in r] for r in rows], x, y + h - 20)   # at his chest
+                       for w, h, rows, x, y in serpent_way(art, SERPENT_WAYS[int(key[7:])])]
+                path = os.path.join(out, "data", "global", "missiles", "darkening", key + ".dc6")
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "wb") as fh:
+                    fh.write(dc6.write([cel]))
+                made_art[key] = (1, len(cel))
                 return made_art[key]
             if key in ("voidrift", "voidrift2", "voidcrush"):
                 import dc6

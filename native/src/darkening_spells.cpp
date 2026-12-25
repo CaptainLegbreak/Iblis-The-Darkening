@@ -918,6 +918,84 @@ void VoidRift(const IblisMissile *p)
 	gpSpells->Log(szLine);
 }
 
+/* The Sorcerer's Doom Serpents (the spell Diablo cut, which its table has as lightning): each of them hunts on its own, winding from side to side, for
+ * the enemy nearest it, bites it, and goes on to another, or back to that one when it is alone; after two bites it is gone. The server alone knows
+ * who is an enemy and flies them, unseen (d1s_serpent_hunt), from one whole sub-tile to another by one of sixteen ways, four frames each; each such
+ * stretch is a still missile, the picture of a serpent passing down it (d1s_serpent_way0 to 15, tools/spell_pack.py serpent_way). pMemory: 0 the way it
+ * heads, 1 the stretches made, by which it winds, 2 bites done, 3 and 4 the last it bit and frames until it bites again, 5 frames to its next stretch,
+ * 6 and 7 where that is from */
+const int kSerpentBites = 2, kSerpentStep = 4;
+const int kSerpentWays[16][2] = { { 3, 0 }, { 3, 1 }, { 2, 2 }, { 1, 3 }, { 0, 3 }, { -1, 3 }, { -2, 2 }, { -3, 1 }, { -3, 0 }, { -3, -1 }, { -2, -2 }, { -1, -3 }, { 0, -3 }, { 1, -3 }, { 2, -2 }, { 3, -1 } };
+int SerpentWay(int nX, int nY)
+{
+	return (int)lround(atan2((double)nY, (double)nX) * 8 / 3.14159265) & 15;
+}
+int SerpentsCast(const IblisSkillCast *p)
+{
+	const int nSerpents = 3 + p->nSkillLevel / 10;   /* as its text says (skills.txt calc1) */
+	const double fAim = atan2((double)(p->nTargetY - p->nY), (double)(p->nTargetX - p->nX));
+	int nDone = 0;
+	for (int i = 0; i < nSerpents && i < 12; i++) {
+		const double f = fAim + (nSerpents > 1 ? (i - (nSerpents - 1) / 2.0) * (nSerpents > 5 ? 3.0 / nSerpents : 0.6) : 0);
+		nDone += gpSpells->SkillMissile("d1s_serpent_hunt", p->nX, p->nY, p->nX + (int)lround(20 * cos(f)), p->nY + (int)lround(20 * sin(f)));
+	}
+	return nDone > 0;
+}
+void SerpentHunt(const IblisMissile *p)
+{
+	if (!p->bServer)
+		return;
+	int *m = p->pMemory;
+	if (p->bFirst) {
+		m[0] = SerpentWay(p->nAimX - p->nX, p->nAimY - p->nY);
+		m[1] = p->nSeed % 6;
+		m[5] = 3;   /* clear of him first */
+	}
+	IblisFoundUnit aUnits[48], *pPrey = NULL;
+	const int nFound = gpSpells->MissileFindUnits(22, 2, 1, aUnits, 48);
+	for (int i = 0; i < nFound; i++) {   /* the nearest first; the one just bitten last */
+		const int nFlags = gpSpells->SkillUnitMonster(aUnits[i].nUnitType, aUnits[i].nUnitId, 0);
+		if (nFlags < 0 || (nFlags & IBLIS_MONSTER_PLAYERS))
+			continue;
+		if (!pPrey || (int)pPrey->nUnitId == m[3])
+			pPrey = pPrey && (int)aUnits[i].nUnitId == m[3] ? pPrey : &aUnits[i];
+		if ((int)pPrey->nUnitId != m[3])
+			break;
+	}
+	const int nDX = pPrey ? pPrey->nX - p->nX : 0, nDY = pPrey ? pPrey->nY - p->nY : 0, nFar = pPrey ? nDX * nDX + nDY * nDY : 0;
+	if (m[4] > 0)
+		m[4]--;
+	else if (pPrey && nFar <= 5) {
+		gpSpells->SkillHit(pPrey->nUnitType, pPrey->nUnitId, 100);
+		gpSpells->SkillMissile("d1s_serpent_bite", pPrey->nX, pPrey->nY, pPrey->nX, pPrey->nY);
+		m[3] = (int)pPrey->nUnitId;
+		m[4] = 14;   /* on past it, and round */
+		if (++m[2] >= kSerpentBites) {
+			gpSpells->MissileEnd();
+			return;
+		}
+	}
+	if (--m[5] > 0)
+		return;
+	m[5] = kSerpentStep;
+	if (pPrey && nFar && m[4] <= 5) {   /* past what it has just bitten it goes straight on */
+		const int nTurn = ((SerpentWay(nDX, nDY) - m[0] + 8) & 15) - 8, nMost = nFar < 64 ? 4 : 2;
+		m[0] = (m[0] + (nTurn > nMost ? nMost : nTurn < -nMost ? -nMost : nTurn)) & 15;
+	}
+	static const int kWind[6] = { 0, 2, 2, 0, -2, -2 };
+	const int nWind = kWind[m[1]++ % 6], nWay = (m[0] + (!pPrey || nFar > 30 ? nWind : nFar > 9 ? nWind / 2 : 0)) & 15;
+	if (!m[6]) {
+		m[6] = p->nX;
+		m[7] = p->nY;
+	}
+	char szWay[32];
+	snprintf(szWay, sizeof(szWay), "d1s_serpent_way%d", nWay);
+	gpSpells->SkillMissile(szWay, m[6], m[7], m[6], m[7]);
+	m[6] += kSerpentWays[nWay][0];
+	m[7] += kSerpentWays[nWay][1];
+	gpSpells->MissileTurn(m[6], m[7]);
+}
+
 /* The Warrior's Ricochet Shield (the design's own): his shield thrown at the cursor, on from each enemy it strikes to the one Chain Lightning
  * would go to, 3 of them and one more every four ranks, each struck as Smite strikes and 15 percent harder a rank, and back to him from
  * the last, from a wall or from the end of its way. While it is in the air (the state) he can't throw it again. The server flies it:
@@ -2191,6 +2269,8 @@ void RegisterSpells(const IblisEngine *pEngine)
 	RegisterSpell(pEngine, "darkening:Void Rift", (void *)&VoidCast);
 	pEngine->Register("missile.move", "d1s_void_rift", (void *)&VoidRift);
 	pEngine->Register("missile.move", "d1s_void_seed", (void *)&VoidFly);
+	RegisterSpell(pEngine, "darkening:Doom Serpents", (void *)&SerpentsCast);
+	pEngine->Register("missile.move", "d1s_serpent_hunt", (void *)&SerpentHunt);
 	pEngine->Register("missile.stop", "d1s_void_seed", (void *)&VoidOpen);   /* at a wall */
 	pEngine->Register("missile.stop", "d1s_magma_ball", (void *)&MagmaLand);   /* at a wall */
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, WornItemType) + sizeof(void *)))

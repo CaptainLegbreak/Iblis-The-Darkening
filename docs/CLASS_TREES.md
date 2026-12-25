@@ -449,14 +449,22 @@ weapons meanwhile, bosses, other players.
   Trap: nothing is drawn through a wall or over lava; uniques, champions and bosses are slowed by 50 % and not drawn). After each of its first two seconds it crushes them for a
   quarter of its damage, and as it closes for all of it on what is within five sub-tiles, with Flash's burst. Magic, 24 to 36 at the first rank and 296 to 348 at rank 21, with Staff
   Lore's bonus; 20 mana and 1 more a rank; five seconds between casts, which in Diablo II hold up his other skills with a delay too. The numbers are Claude's.
-- **Familiar** (Arcana, level 24; built 2026-12-25, its preview with the owner, so the installed game doesn't have it yet): Diablo's Familiars, which fly at a man, strike him with
+- **Familiar** (Arcana, level 24; in since 2026-12-25, after the owner had seen its previews and said to continue): Diablo's Familiars, which fly at a man, strike him with
   lightning (`MAI_Bat`'s `MIS_LIGHTNING`) and draw back, on the player's side, as Diablo II's unused familiar (`monsters\FI`, a spirit of lightning that 1.14d has standing and in no
   game). Raven's pet that stays (0474) and strikes from five sub-tiles (0617), about every second and a half; one of them, that nothing can strike, until a new one is called. The
   pack takes its picture from the player's own Diablo II, and uses the one animation it has for its flying and its blow too. Lightning, 1 to 48 at the first rank and 1 to 360 at rank
   21, with Staff Lore's bonus; 25 mana and 1 more a rank. The older plan had Searing Ray before it, which the design dropped, so nothing is needed first. The numbers are Claude's.
+- **Doom Serpents** (Arcana, level 30, after Firebat Swarm; built 2026-12-25, its preview with the owner, so the installed game doesn't have it yet): the spell Diablo cut. Its table
+  still has it (`SPL_DOOMSERP`), as lightning, and so has its sound (`DSerp.wav`), which is heard here; no picture of it is left. Serpents of lightning, 3 and one more every ten
+  ranks, each hunting on its own (native, not Guided Arrow's: a client can't tell his pets from his enemies, so the server flies them): it winds towards the nearest enemy within 22
+  sub-tiles, bites it, goes on to another, or comes round to the same one when it is alone, and is gone after two bites, five seconds, or at a wall. Its picture is made by the pack:
+  each stretch of its way is a still missile (`serpent_way`, sixteen ways of four frames) with the head running down it and the body lying where the head has been, in the colours of
+  Diablo's lightning. 5 to 35 a bite at the first rank and 30 to 133 at rank 21, with Staff Lore's bonus; 24 mana and 1 more a rank. The numbers are Claude's. With it the Arcana
+  tree is whole.
 - **Staff Lore's magic** (2026-12-25): its bonus did nothing for magic, as 1.14d has the mastery's stat and never reads it; the engine's 0616 does.
 
-**Checked** on the Windows build under Wine: Familiar by a trace at rank 21 with a staff: 57 strikes of 3 to 684, where its text says 1 to 684; a new one in place of the old; against a
+**Checked** on the Windows build under Wine: Doom Serpents by a trace at rank 21 with a staff: bites from 66, where its text says 57 to 252 (several in one frame are one number in the
+trace, up to 999); loosed to 8 sides in a field, at a crowd in the Caves, and through the Cathedral's arches. Familiar goes with him by Teleport and down the stairs. Familiar by a trace at rank 21 with a staff: 57 strikes of 3 to 684, where its text says 1 to 684; a new one in place of the old; against a
 stunned skeleton in a field and a crowd in the Caves. Void Rift by a trace at rank 21 with a staff: 142 to 166 for each second and 565 to 661 as it closes, where its text says 562 to 661; by
 another of where the monsters stood, in the Caves with its damage turned down: from up to 7 sub-tiles off to 2 to 4 within 15 frames, those over the lava left where they were; opened to 8 sides of him.
 Sentinel by a trace at rank 21 with a staff: 34 balls of 198 to 245, where its text says 197 to 245; raised to 8 sides of him; a new one
