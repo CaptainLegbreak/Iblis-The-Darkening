@@ -28,7 +28,7 @@ it: the owner's decisions, each skill's numbers, what was checked and what wasn'
 | Monk, Fists | Open Hand, Sweeping Palm, Storm Palm, Gloom Rush, Acid Touch, Cyclone Palm, Bursting Palm |
 
 **Waiting for the owner:** Spirit of the Order, built and shown to him from every side. It is in a pack only with `--preview-skills`. When he says yes, take
-it out of `WAITING` (and its state out of `WAITING_STATES`) in tools/spell_pack.py, and change its two notes in docs/CLASS_TREES.md.
+it out of `WAITING` in tools/spell_pack.py, and change its two notes in docs/CLASS_TREES.md.
 
 **Next, in the owner's order:**
 1. The Monk: Staff Sweep and Epiphany, then Prayer (Serenity, Resurrect, Bell of Light) and Shrines.
