@@ -79,3 +79,5 @@ darkening:Doom Serpents	looses serpents of lightning	that hunt his enemies
 darkening:Enchantment	hit, his staff's spell may cast	itself, using one of its charges						
 darkening:Jester's Gambit	burns his staff's charges to cast	any one of his trees' spells						
 darkening:Arcane Form	becomes arcane power for a time	and it leaps at his enemies						
+darkening:Open Hand	stronger and faster with a staff	or bare hands, safer in no armor						
+darkening:Sweeping Palm	strikes everything before him	and slows it						

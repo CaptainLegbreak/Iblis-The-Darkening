@@ -472,7 +472,7 @@ weapons meanwhile, bosses, other players.
   rank in it, and one more every two ranks. Those that call someone to his side are left out, as they would take the place of what is there. Without three charges nothing happens.
   Different: Hellfire's draws from nine (devilution's `missiles_jester`: Firebolt twice as often, Fireball, Fire Wall, Guardian, Chain Lightning, Town Portal, Teleport,
   Apocalypse, Stone Curse) at the spell's own level, and could send him through a portal. The numbers are Claude's.
-- **Arcane Form** (Lore, level 30, after Enchantment; built 2026-12-25, its preview with the owner, so the installed game doesn't have it yet): after Diablo III's Archon. For 15 seconds and
+- **Arcane Form** (Lore, level 30, after Enchantment; in since 2026-12-25, after the owner had seen its previews and said yes): after Diablo III's Archon. For 15 seconds and
   half a one more a rank he is arcane power himself: his own picture, in whatever he wears, drawn as light in the hues of Hellfire's blue stars, with waves running through it and a glow
   about its edge (the engine's 0619; no Druid's shape, so he casts all his spells and Diablo's animations stay). His fire, lightning and magic hit 20 % harder and 2 more a rank, he takes
   20 % less from anything and 1 more a rank, and once a second it leaps from him at the nearest enemies within 16 sub-tiles, one and one more every five ranks: Hellfire's blue star
@@ -498,6 +498,23 @@ Caves; stopped by a wall in the Catacombs. Identify on a ring and an amulet drop
 Spit's burst 72 to 105 with a staff and 35 to 51 without, for 66 % of its mana with it. Magma Spit by a trace: every ball down on the place aimed at, 16 sides round him; three monsters struck at
 once in the Caves; stopped by a wall beside him in the Cathedral and the Catacombs, with its pool there. On a dummy that resists fire, a throw at rank 20 did 38 to 52 at once and
 about 58 over its pool's three seconds. Not checked: other players, bosses, the sounds by ear, Identify at the ranks between, Staff Lore on lightning.
+
+## The Monk's skills, one at a time (from 2026-12-25)
+
+A palm's blow takes the damage of his wraps whatever he holds, as the owner settled on 2026-12-22 (the engine's 0620), with his Strength, Dexterity and Open Hand in it; a unique whose bare
+hands do double does so for a palm too. The skills are in native/src/darkening_monk.cpp.
+
+- **Open Hand** (Fists, level 1; in since 2026-12-25: a passive, with no picture to show first): Hellfire's Monk, further. In Hellfire he has twice his level more armour without body armour
+  and strikes best with a staff or bare hands (devilution's `CalcPlrItemVals`). With a staff or nothing in his hands: 20 % more damage and 6 more a rank, and 14 % more attack speed at the
+  first rank, 35 at 20. Without body armour: half his level more defence for each rank (900 at rank 20 and level 90). Hellfire's half share for medium armour is left out. The numbers
+  are Claude's.
+- **Sweeping Palm** (Fists, level 1; built 2026-12-25, its preview with the owner, so the installed game doesn't have it yet): his attack with whatever he holds, by which his open hand takes
+  in every enemy in the half circle before him, five sub-tiles out. The wraps' damage, 12 % more a rank after the first; 10 % surer to hit and 5 more a rank; what it hits moves and strikes
+  slower for three seconds, by 24 % at the first rank and 45 at 20. 3 mana. The sweep on the floor is drawn by the pack (`sweep_arc`), sixteen sides, under everyone. The numbers are Claude's.
+
+**Checked** on the Windows build under Wine: Sweeping Palm at rank 20 by a trace: 665 to 792 a blow, where his wraps, strength and dexterity and the two skills make 658 to 792; 1329 to
+1580 once Beast's Paw's double counted. To 8 sides with bare hands and with a staff; in a crowd in the Caves it struck two of four at once. Open Hand's 900 defence in the skill's text and on
+his sheet. Not checked: how much slower what it hits is, his attack speed by a count of frames, Open Hand going as he puts on armour or a sword, other players, bosses.
 
 ## Agreed, not built (owner, 2026-12-22)
 
