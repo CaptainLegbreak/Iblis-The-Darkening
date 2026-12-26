@@ -495,7 +495,10 @@ SUMMON_SKILLS = {"Arcane Form": [("darkening:Arcane Bolts", "HydraMissile", {"sr
                                                                               "calc4": SENTINEL_BALLS, "Param1": "6", "Param2": "2"})]}
 # what a rank adds to one of Diablo's own class skills: the Warrior's gear wears less often (Iblis-Engine 0607)
 TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat1": "skill_slowerwear_percent", "passivecalc1": "dm12",
-                              "Param1": "5", "Param2": "60"}}
+                              "Param1": "5", "Param2": "60"},
+              # sooner than they were (the trees of 2026-12-25), so weaker at the first ranks and the same at the 20th
+              "Blood Star": {"EMin": "8", "EMinLev1": "8", "EMinLev2": "10", "EMax": "16", "EMaxLev1": "8", "EMaxLev2": "10"},
+              "Holy Bolt": {"EMin": "5", "EMinLev1": "5", "EMinLev2": "13", "EMax": "10", "EMaxLev1": "10", "EMaxLev2": "10"}}
 DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents", "Jester's Gambit", "Arcane Form", "Sweeping Palm", "Storm Palm"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
 WAITING = {"Flurry"}
@@ -1220,6 +1223,17 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
         raise SystemExit("missile names past the 31 letters Diablo II keeps: %s" % ", ".join(long))
     skills += summoned   # last, so that they move no one's number
     made = {m["skill"] for m in skills}
+    if TREES:   # a prerequisite that isn't built yet: the nearest one above it that is (mod/excel/skilldesc.d2.txt has them all)
+        for m in skills:
+            todo, have = [m.get(c) for c in ("reqskill1", "reqskill2", "reqskill3")], []
+            while todo:
+                q = todo.pop(0)
+                if q in made:
+                    if q not in have:
+                        have.append(q)
+                elif q in given:
+                    todo += [given[q]["reqskill1"], given[q]["reqskill2"]]
+            m.update({"reqskill%d" % (n + 1): q for n, q in enumerate((have + ["", "", ""])[:3])})
     for m in skills:   # a prerequisite that isn't packed (left out of this layer, or held) goes
         for c in ("reqskill1", "reqskill2", "reqskill3"):
             if m.get(c) and m[c] not in made:

@@ -6,6 +6,214 @@ spell is a class's, raised with skill points; there are no spellbooks. This repl
 (`IBLIS_CLASS_SKILLS.md` section 8.6, `rules/darkening/classes.json` "book") here; 1.0 keeps its books. The rest of the design's
 trees stand. This is version 2.0's work; 1.0 stays as it is.
 
+## Three trees each (owner, 2026-12-25)
+
+The owner, after asking whether every tree is full: "Feel free to reorganize, rearrange, rebalance the existing skills into trees that
+make more sense and rewrite these new skills to fit in", and to the trees below, "Yes looks good". Four classes, three trees of ten:
+81 skills that were in the game, the Monk's 12 still planned that day, and 27 new ones. No skill changed class and none was dropped. **This is
+where each skill stands now**; the places named in the older sections below are as they were when each skill was built.
+
+- **mod/excel/skilldesc.d2.txt holds every one of the 120**, unbuilt ones too: page, row, column and prerequisites. A skill that is built takes its
+  level, square and arrows from there by itself. Until a prerequisite is built, its own prerequisite stands in for it (tools/spell_pack.py), so
+  Butcher's Reckoning asks for Cleaver Frenzy until Rout is in.
+- **Tabs:** `TREE_NAMES`, tools/engine_pack.py. Blood Crown's says "Crown": the whole name is wider than the tab.
+- **Rows keep their numbers,** so a character made before keeps the points in every skill.
+- **Weaker at the first ranks, as strong from the 16th on,** since they come sooner: Blood Star (8 to 16 at the first rank, was 16 to 24), Holy Bolt (5 to
+  10, was 8 to 16). Flash and Blood Ritual are as they were: Flash's 1 to 10 is already low, and what Blood Ritual gives is a share of his life.
+- **The new skills' numbers are Claude's,** first rank to 20th, to be tuned in play. A new skill with something to see still goes in only once the owner has
+  seen it from every direction.
+- **No dual wielding** (kept from 1.0), so Shadows is made for one blade. One of the Monk's blessings works at a time, as a Paladin's auras do.
+- Build order proposed: the Monk's planned skills, Shrines, Blood Crown, Shadows, then Rout, Headsman's Blow, Iron Skin, Arrow Trap, Bone Arrow, Fall
+  Back and Staff Sweep.
+
+### Warrior
+
+**Arms**
+
+| Level | Column | Skill | After | |
+|---|---|---|---|---|
+| 1 | 1 | Rage |  |  |
+| 1 | 3 | Weapon Master |  |  |
+| 6 | 1 | Cleaver Frenzy | Rage |  |
+| 6 | 2 | Overlord's Blow |  |  |
+| 12 | 1 | Rout | Cleaver Frenzy | **New.** Passive. A kill can send enemies within four squares running: 20% chance for 2 seconds, up to 58% for 5. From: Fallen Ones, who bolt when one of them dies. |
+| 12 | 2 | Horned Charge | Overlord's Blow |  |
+| 18 | 2 | Sunder | Horned Charge |  |
+| 18 | 3 | Arsenal | Weapon Master |  |
+| 24 | 2 | Headsman's Blow | Sunder | **New.** One blow for 60% more damage, up to 288%. Doubled on an enemy under a quarter life, but not on bosses. |
+| 30 | 1 | Butcher's Reckoning | Rout |  |
+
+**Bulwark**
+
+| Level | Column | Skill | After | |
+|---|---|---|---|---|
+| 1 | 1 | Shield Wall |  |  |
+| 1 | 2 | Shield Glare |  |  |
+| 1 | 3 | Item Repair |  |  |
+| 6 | 1 | Reflect | Shield Wall |  |
+| 6 | 3 | Iron Skin | Item Repair | **New.** Passive. 30% more defense, up to 220%, and 5% to 24% to all resistances. From: Hellfire's cut Barbarian. |
+| 12 | 2 | Challenge | Shield Glare |  |
+| 12 | 3 | Stone Skin | Iron Skin |  |
+| 18 | 3 | Etherealize | Stone Skin |  |
+| 24 | 2 | Ricochet Shield | Challenge |  |
+| 30 | 1 | Bastion | Reflect |  |
+
+**Blood Crown**
+
+| Level | Column | Skill | After | |
+|---|---|---|---|---|
+| 1 | 1 | Rallying Yell |  | **New.** Heals him and his allies for 3% to 12% of their life and speeds their attacks by 10% to 30% for 12 seconds. From: Fallen Ones' cry. |
+| 1 | 2 | King's Guard |  | **New.** Raises a skeleton soldier from a corpse. One at rank 1, up to five at rank 16. From: The Skeleton King's skeletons. |
+| 6 | 2 | Oath of Service | King's Guard | **New.** Passive. His dead have 15% more life and damage, up to 130%. |
+| 6 | 3 | Blood Ritual |  |  |
+| 12 | 1 | Berserk | Rallying Yell |  |
+| 12 | 3 | Blood Star | Blood Ritual |  |
+| 18 | 1 | Guardian |  |  |
+| 18 | 2 | Fallen Knight | Oath of Service | **New.** Raises one black knight, worth about four guards. One at a time. From: Lachdanan. |
+| 24 | 3 | Warlord's Due | Blood Star | **New.** Pays 15% of his life. He and his dead do 40% to 135% more damage for 10 seconds. From: The Warlord of Blood. |
+| 30 | 2 | The Mad King | Fallen Knight | **New.** Calls Leoric to fight for 20 to 39 seconds. He raises skeletons of his own. 90 seconds between calls. From: The Skeleton King. |
+
+### Rogue
+
+**Traps**
+
+| Level | Column | Skill | After | |
+|---|---|---|---|---|
+| 1 | 1 | Arrow Trap |  | **New.** Sets one of the dungeon's own arrow traps on the floor. It fires 5 to 15 arrows, and its first hit earns a trap point. From: Diablo's wall traps. |
+| 1 | 2 | Trap Disarm |  |  |
+| 6 | 1 | Rune of Fire | Arrow Trap |  |
+| 6 | 3 | Lightning Wall |  |  |
+| 12 | 1 | Rune of Light | Rune of Fire |  |
+| 12 | 3 | Fire Wall | Lightning Wall |  |
+| 18 | 2 | Rune of Stone | Trap Disarm |  |
+| 18 | 3 | Ring of Fire | Fire Wall |  |
+| 24 | 1 | Rune of Nova | Rune of Light |  |
+| 30 | 1 | Rune of Immolation | Rune of Nova |  |
+
+**Marksman**
+
+| Level | Column | Skill | After | |
+|---|---|---|---|---|
+| 1 | 1 | Steady Aim |  |  |
+| 1 | 3 | Bone Arrow |  | **New.** An arrow for 10% to 105% more damage that ignores 10% to 48% of the target's defense. From: Skeleton archers. |
+| 6 | 1 | Goat Volley | Steady Aim |  |
+| 6 | 3 | Burning Oil | Bone Arrow |  |
+| 12 | 1 | Pinning Shot | Goat Volley |  |
+| 12 | 2 | Fall Back |  | **New.** Fires at full damage, up to 95% more, and leaps back four squares. 2 seconds between uses. |
+| 18 | 1 | Quickdraw | Pinning Shot |  |
+| 18 | 2 | Point Blank | Fall Back |  |
+| 24 | 2 | Tripwire Shot | Point Blank |  |
+| 30 | 1 | Deadeye | Quickdraw |  |
+
+**Shadows**
+
+| Level | Column | Skill | After | |
+|---|---|---|---|---|
+| 1 | 1 | Quick Cut |  | **New.** Two fast cuts, each at 75% to 170% of her weapon's damage. |
+| 1 | 3 | Infravision |  |  |
+| 6 | 1 | Venom Edge | Quick Cut | **New.** Poisons her blade for 30 seconds: 10 to 300 damage over 4 seconds. |
+| 6 | 3 | Telekinesis | Infravision |  |
+| 12 | 1 | Backstab | Venom Edge | **New.** Passive. 50% to 240% more damage from behind or from Invisibility. A kill with one earns a trap point. From: The Hidden. |
+| 12 | 2 | Invisibility |  |  |
+| 18 | 2 | Fade | Invisibility | **New.** Vanishes and reappears 6 to 12 squares away, where she can see. From: Counselors. |
+| 18 | 3 | Succubus' Kiss |  | **New.** Passive. Her blade steals 4% to 14% of its damage as life. From: Succubi. |
+| 24 | 1 | Bat Dance | Backstab | **New.** Strikes for 60% to 250% more damage and springs three squares away. From: Winged Fiends. |
+| 30 | 2 | Thousand Cuts | Fade | **New.** Spends every trap point to dash from enemy to enemy: one cut, and one more a point, each 20% to 210% harder. |
+
+### Sorcerer
+
+**Fire**
+
+| Level | Column | Skill | After | |
+|---|---|---|---|---|
+| 1 | 1 | Firebolt |  |  |
+| 1 | 3 | Magma Spit |  |  |
+| 6 | 2 | Inferno |  |  |
+| 6 | 3 | Elemental | Magma Spit |  |
+| 12 | 1 | Fireball | Firebolt |  |
+| 12 | 3 | Firebat Swarm | Elemental |  |
+| 18 | 2 | Flame Wave | Inferno |  |
+| 18 | 3 | Sentinel | Firebat Swarm |  |
+| 24 | 1 | Immolation | Fireball |  |
+| 30 | 2 | Apocalypse | Immolation, Flame Wave |  |
+
+**Storm**
+
+| Level | Column | Skill | After | |
+|---|---|---|---|---|
+| 1 | 1 | Charged Bolt |  |  |
+| 1 | 3 | Mind Mace |  |  |
+| 6 | 1 | Lightning | Charged Bolt |  |
+| 6 | 2 | Stone Curse |  |  |
+| 12 | 2 | Golem | Stone Curse |  |
+| 18 | 1 | Chain Lightning | Lightning |  |
+| 18 | 3 | Void Rift | Mind Mace |  |
+| 24 | 1 | Nova | Chain Lightning |  |
+| 24 | 2 | Familiar | Golem |  |
+| 30 | 1 | Doom Serpents | Nova |  |
+
+**Lore**
+
+| Level | Column | Skill | After | |
+|---|---|---|---|---|
+| 1 | 1 | Identify |  |  |
+| 1 | 2 | Mana Shield |  |  |
+| 6 | 1 | Staff Recharge | Identify |  |
+| 6 | 2 | Phasing |  |  |
+| 6 | 3 | Staff Lore |  |  |
+| 12 | 2 | Teleport | Phasing |  |
+| 18 | 2 | Warp | Teleport |  |
+| 18 | 3 | Enchantment | Staff Lore |  |
+| 24 | 1 | Jester's Gambit | Staff Recharge |  |
+| 30 | 3 | Arcane Form | Enchantment |  |
+
+### Monk
+
+**Fists**
+
+| Level | Column | Skill | After | |
+|---|---|---|---|---|
+| 1 | 1 | Open Hand |  |  |
+| 1 | 3 | Sweeping Palm |  | Built. |
+| 6 | 1 | Gloom Rush | Open Hand | Built, its preview with the owner. It has Flurry's row and place: Flurry became part of Storm Palm. |
+| 6 | 3 | Storm Palm | Sweeping Palm | Built. |
+| 12 | 2 | Staff Sweep |  | **New.** Passive. Staff blows also hit the enemies on either side, at 40% to 97% damage. From: Hellfire's Monk. |
+| 12 | 3 | Acid Touch | Storm Palm | Planned. Strikes that eat away armor. |
+| 18 | 1 | Cyclone Palm | Gloom Rush | Planned. Pulls nearby enemies to him with a spinning palm. |
+| 18 | 3 | Bursting Palm | Acid Touch | Planned. The target bleeds, and bursts when it dies. |
+| 24 | 2 | Spirit of the Order | Staff Sweep | Planned. A spirit monk fights beside him for a while. |
+| 30 | 1 | Epiphany | Cyclone Palm | Planned. For a while each strike dashes him to his target and restores mana. |
+
+**Prayer**
+
+| Level | Column | Skill | After | |
+|---|---|---|---|---|
+| 1 | 1 | Healing |  |  |
+| 1 | 3 | Holy Bolt |  |  |
+| 6 | 1 | Heal Other | Healing |  |
+| 6 | 3 | Flash | Holy Bolt |  |
+| 12 | 2 | Mana |  |  |
+| 18 | 1 | Resurrect | Heal Other | Planned. Brings back a dead player where they fell. |
+| 18 | 2 | the Magi | Mana |  |
+| 18 | 3 | Bone Spirit | Flash |  |
+| 24 | 2 | Serenity | the Magi | Planned. A moment when nothing can hurt or hold him. |
+| 30 | 3 | Bell of Light | Bone Spirit | Planned. Brings a great bell of light down on the enemies in front of him. |
+
+**Shrines**
+
+| Level | Column | Skill | After | |
+|---|---|---|---|---|
+| 1 | 1 | Search |  |  |
+| 1 | 2 | Weird Blessing |  | **New.** Aura. 20% to 115% more damage for his party. From: Weird Shrine. |
+| 1 | 3 | Gloomy Blessing |  | **New.** Aura. 35% to 130% more defense for his party. From: Gloomy Shrine. |
+| 6 | 1 | Town Portal | Search |  |
+| 6 | 3 | Quiet Blessing | Gloomy Blessing | **New.** Aura. 8% to 27% more life for his party. From: Quiet Shrine. |
+| 12 | 1 | Hidden Paths | Town Portal | Planned. Reveals the map around him. |
+| 12 | 3 | Holy Blessing | Quiet Blessing | **New.** Aura. When he is hit below a third of his life, a 20% to 58% chance to blink away. Once in 8 seconds at most. From: Holy Shrine. |
+| 18 | 2 | Cryptic Blessing | Weird Blessing | **New.** Aura. Sends out a Nova every 3 seconds, at two thirds of the Sorcerer's damage. From: Cryptic Shrine. |
+| 24 | 3 | Spooky Blessing | Holy Blessing | **New.** Aura. Heals everyone in his party but him, 2% to 7% of their life every 2 seconds. From: Spooky Shrine. |
+| 30 | 2 | Murphy's Curse | Cryptic Blessing | **New.** Aura. Nearby enemies miss 5% to 24% more often, stumble, and drop 25% to 120% more gold. From: Murphy's Shrine. |
+
 ## Where the book's spells went (Claude, 2026-12-22; the owner left the allocation open)
 
 | Class | Tree | Spells (level) |
@@ -19,7 +227,7 @@ Their squares, levels and prerequisites are in mod/excel/skilldesc.d2.txt; the l
 Left out: Blood Boil (the Warrior's Rage is the same spell), Hellfire's Search book (Search is the Monk's), and the cut Blood
 Ritual, which isn't built, and Invisibility (the Rogue's Unseen, below).
 
-The Sorcerer has three trees; the Warrior, the Rogue and the Monk have two, with no third tab (Iblis-Engine 0287).
+Until 2026-12-25 the Sorcerer had three trees and the others two; the trees in this table are those (now: "Three trees each", above).
 
 ## Building it
 
@@ -60,7 +268,7 @@ A character made in 1.0 and one made here aren't the same (skills, life, mana, e
 Kept from 1.0: Diablo's quest log, quest box and stores, voices, town speeds, no dual wielding, bows without arrows, staves'
 charges, and Hellfire's rune items and Diablo's scrolls (each casts a copy of its spell that belongs to no class).
 
-On the trees now: Warrior 6, Rogue 11, Sorcerer 18, Monk 9. A skill added to the pack gets its square and arrows by itself.
+On the trees on 2026-12-25: Warrior 21, Rogue 20, Sorcerer 30, Monk 12. A skill added to the pack gets its square and arrows by itself.
 
 ## The strength, built 2026-12-23
 
