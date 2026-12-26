@@ -122,6 +122,9 @@ EMBLEMS = {
     "Sweeping Palm": [disc(23, 38, 7.0), line(18, 36, 16, 23, 3.6, 3.0), line(22, 34, 22, 20, 3.8, 3.2), line(26, 34, 28, 21, 3.8, 3.2), line(29, 37, 33, 26, 3.6, 3.0), line(18, 41, 10, 35, 3.8, 3.0),
                       *[line(26 + 24 * math.cos(a), 34 + 26 * math.sin(a), 26 + 24 * math.cos(a + 0.12), 34 + 26 * math.sin(a + 0.12), 1.5 + k * 0.28, 1.5 + (k + 1) * 0.28)
                         for k, a in ((k, -2.4 + k * 0.12) for k in range(20))]],
+    # two hands, one behind the other, and the bolt in the second
+    "Storm Palm": [disc(17, 34, 6.0), line(13, 32, 11, 21, 3.2, 2.6), line(17, 30, 17, 18, 3.4, 2.8), line(21, 31, 23, 20, 3.2, 2.6), line(12, 37, 5, 32, 3.2, 2.6),
+                   poly((42, 5), (29, 27), (37, 27), (30, 51), (51, 21), (41, 21), (50, 5))],
     # a man of light, its rays about him
     "Arcane Form": [disc(28, 16, 5.0), poly((20, 23), (36, 23), (40, 36), (34, 34), (35, 50), (29, 50), (28, 40), (27, 50), (21, 50), (22, 34), (16, 36)),
                     *[line(28 + 17 * math.cos(a), 27 + 17 * math.sin(a), 28 + 25 * math.cos(a), 27 + 25 * math.sin(a), 3.0, 0.8) for a in (k * math.pi / 5 + math.pi / 2 + math.pi / 5 for k in range(9))]],

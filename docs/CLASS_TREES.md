@@ -508,12 +508,21 @@ hands do double does so for a palm too. The skills are in native/src/darkening_m
   and strikes best with a staff or bare hands (devilution's `CalcPlrItemVals`). With a staff or nothing in his hands: 20 % more damage and 6 more a rank, and 14 % more attack speed at the
   first rank, 35 at 20. Without body armour: half his level more defence for each rank (900 at rank 20 and level 90). Hellfire's half share for medium armour is left out. The numbers
   are Claude's.
-- **Sweeping Palm** (Fists, level 1; built 2026-12-25, its preview with the owner, so the installed game doesn't have it yet): his attack with whatever he holds, by which his open hand takes
+- **Sweeping Palm** (Fists, level 1; in since 2026-12-25, after the owner had seen its previews and said to continue): his attack with whatever he holds, by which his open hand takes
   in every enemy in the half circle before him, five sub-tiles out. The wraps' damage, 12 % more a rank after the first; 10 % surer to hit and 5 more a rank; what it hits moves and strikes
   slower for three seconds, by 24 % at the first rank and 45 at 20. 3 mana. The sweep on the floor is drawn by the pack (`sweep_arc`), sixteen sides, under everyone. The numbers are Claude's.
 
-**Checked** on the Windows build under Wine: Sweeping Palm at rank 20 by a trace: 665 to 792 a blow, where his wraps, strength and dexterity and the two skills make 658 to 792; 1329 to
-1580 once Beast's Paw's double counted. To 8 sides with bare hands and with a staff; in a crowd in the Caves it struck two of four at once. Open Hand's 900 defence in the skill's text and on
+- **Storm Palm** (Fists, level 6, after Open Hand; built 2026-12-25, its preview with the owner, so the installed game doesn't have it yet): the Storm Demons' way of striking (devilution's
+  `M_DoAttack`: a second blow four Diablo ticks after the first, harder). One enemy struck twice in one motion with the wraps' damage: the first blow 10 % more a rank after the first, the second
+  100 % and 15 more a rank, and with lightning in it, 1 to 18 at the first rank and 1 to 203 at 20, seen on him as the Storm Demons' own (`thinlght`). If the first blow kills, the second goes to
+  who is beside him. 15 % surer to hit and 5 more a rank; 4 mana. Where the Storm Demons' second blow is less sure to hit, his isn't. The design's sure critical on a marked enemy comes with
+  Search's marks, which aren't built. The numbers are Claude's.
+- **The bite of the Doom Serpents** (2026-12-25): its flash and its sound were never sent to the player's screen, as Storm Palm's lightning wasn't at first (a burst's row has no `ClientSend`); now they are.
+
+**Checked** on the Windows build under Wine: Storm Palm at rank 20 by a trace: the first blow 631 to 739 and the second 794 to 931, twice that with Beast's Paw; the text's numbers make 626 to
+753 and 790 to 950. The lightning to 8 sides with bare hands and a staff in a test build that struck with no enemy there; a crowd in the Caves. Sweeping Palm at rank 20 by a trace: 665 to 792 a blow, where his wraps, strength and dexterity and the two skills make 658 to 792; 1329 to
+1580 once Beast's Paw's double counted. To 8 sides with bare hands and with a staff; in a crowd in the Caves it struck three of three at once, and two of two (an earlier two of four was the
+test character's: with a level given him and no experience, a kill made him level 1 for a moment; a test needs `-teststat 13` too). Open Hand's 900 defence in the skill's text and on
 his sheet. Not checked: how much slower what it hits is, his attack speed by a count of frames, Open Hand going as he puts on armour or a sword, other players, bosses.
 
 ## Agreed, not built (owner, 2026-12-22)
