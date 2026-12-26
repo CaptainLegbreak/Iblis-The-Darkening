@@ -81,3 +81,4 @@ darkening:Jester's Gambit	8	0	0	0
 darkening:Arcane Form	8	40	0	0
 darkening:Open Hand	8	0	0	0
 darkening:Sweeping Palm	8	3	0	0
+darkening:Storm Palm	8	4	0	0

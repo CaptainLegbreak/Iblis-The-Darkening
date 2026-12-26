@@ -62,6 +62,52 @@ static int SweepingPalm(const IblisSkillCast *p)
 	return 1;
 }
 
+/* Storm Palm: the Storm Demons' way of striking (devilution's M_DoAttack: a second blow 4 Diablo ticks after the first, harder), one enemy struck twice in one
+ * motion with his gloves' damage whatever he holds, the first 10 percent harder a rank, the second 100 percent and 15 more a rank and with lightning in it (the
+ * skill's row). The second is an unseen missile's, where the enemy stands: it falls on him, or on who is next to where he fell */
+static int StormRank(int nRank) { return 10 * (nRank - 1); }
+static int StormPalm(const IblisSkillCast *p)
+{
+	int nType = p->nTargetType, nX = p->nTargetX, nY = p->nTargetY;
+	unsigned int nId = p->nTargetId;
+	if (nType != IBLIS_UNIT_MONSTER && nType != IBLIS_UNIT_PLAYER) {
+		IblisFoundUnit tUnit[1];
+		if (gpEngine->SkillFront(nX, nY, 4, 16, tUnit, 1) < 1)
+			return 0;
+		nType = tUnit[0].nUnitType, nId = tUnit[0].nUnitId, nX = tUnit[0].nX, nY = tUnit[0].nY;
+	}
+	const int nDamage = gpEngine->SkillPalmHit(nType, nId, StormRank(p->nSkillLevel), 15 + 5 * p->nSkillLevel);
+	gpEngine->SkillMissile("d1s_storm_second", nX, nY, nX, nY);
+	char szText[80];
+	snprintf(szText, sizeof(szText), "Storm Palm: the first blow %d", nDamage);
+	gpEngine->Log(szText);
+	return 1;
+}
+static void StormSecond(const IblisMissile *p)
+{
+	if (!p->bServer || p->nAge < 5 || p->pMemory[0])
+		return;
+	p->pMemory[0] = 1;
+	IblisFoundUnit aUnits[16];
+	const int nFound = gpEngine->MissileFindUnits(4, 2, 1, aUnits, 16);
+	for (int i = 0; i < nFound; i++) {
+		const int nFlags = gpEngine->SkillUnitMonster(aUnits[i].nUnitType, aUnits[i].nUnitId, 0);
+		int nLife = 0, nMost = 0;
+		if (nFlags < 0 || (nFlags & IBLIS_MONSTER_PLAYERS) || (gpEngine->SkillUnitLife(aUnits[i].nUnitType, aUnits[i].nUnitId, &nLife, &nMost) && nLife <= 0))
+			continue;   /* his own side, or falling */
+		const int nDamage = gpEngine->SkillPalmHit(aUnits[i].nUnitType, aUnits[i].nUnitId, 100 + 15 * (p->nSkillLevel - 1), 15 + 5 * p->nSkillLevel);
+		if (nDamage >= 0) {
+			gpEngine->SkillMissile("d1s_storm_strike", aUnits[i].nX, aUnits[i].nY, aUnits[i].nX, aUnits[i].nY);
+			gpEngine->SkillHit(aUnits[i].nUnitType, aUnits[i].nUnitId, 100);
+		}
+		char szText[80];
+		snprintf(szText, sizeof(szText), "Storm Palm: the second blow %d", nDamage);
+		gpEngine->Log(szText);
+		break;
+	}
+	gpEngine->MissileEnd();
+}
+
 /* called from IblisModInit */
 void RegisterMonk(const IblisEngine *pEngine)
 {
@@ -70,4 +116,6 @@ void RegisterMonk(const IblisEngine *pEngine)
 		return;
 	pEngine->Register("worn.effect", "worn:darkening_openhand", (void *)&OpenHand);
 	pEngine->Register("skill.cast", "darkening:Sweeping Palm", (void *)&SweepingPalm);
+	pEngine->Register("skill.cast", "darkening:Storm Palm", (void *)&StormPalm);
+	pEngine->Register("missile.move", "d1s_storm_second", (void *)&StormSecond);
 }

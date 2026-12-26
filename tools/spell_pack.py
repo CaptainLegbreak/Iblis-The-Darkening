@@ -414,10 +414,18 @@ DESIGNED.update({
                    "descline2": "2", "desctexta2": "DarkeningStrikesFaster", "desctextb2": "StrSkill23", "desccalca2": "dm34",
                    "descline3": "2", "desctexta3": "DarkeningBareDefence", "desctextb3": "DarkeningBareArmour", "desccalca3": "lvl*ulvl/2"}),
     # his open hand across all that is before him (darkening_monk.cpp SweepingPalm, which has these numbers too)
-    "Sweeping Palm": ("Frozen Armor", {"stsound": "darkening:swing", "dosound": "", "castoverlay": "", "InTown": "", "anim": "A1", "seqtrans": "A1", "monanim": "xx", "leftskill": "1", "Param3": "20", "Param4": "50"},
+    "Sweeping Palm": ("Frozen Armor", {"stsound": "darkening:swing", "dosound": "", "castoverlay": "", "InTown": "", "anim": "A1", "seqtrans": "A1", "monanim": "xx", "leftskill": "1", "UseAttackRate": "1", "Param3": "20", "Param4": "50"},
                       {"descline1": "1", "descline2": "2", "desctexta2": "StrSkill4", "desctextb2": "StrSkill23", "desccalca2": "(lvl-1)*12",
                        "descline3": "2", "desctexta3": "DarkeningPalmHits", "desctextb3": "StrSkill23", "desccalca3": "5+lvl*5",
                        "descline4": "3", "desctexta4": "DarkeningPalmSlows", "desctextb4": "StrSkill23", "desccalca4": "dm34", "descline5": "18", "desctexta5": "DarkeningPalmDamage"}),
+    # the Storm Demons' two blows (darkening_monk.cpp StormPalm, which has these numbers too); the second's lightning is the row's
+    "Storm Palm": ("Stun", {"itypea1": "", "stsoundclass": "", "stsound": "darkening:swing", "stsounddelay": "", "calc1": "", "ToHitCalc": "", "SrcDam": "", "HitClass": "", "ItemEffect": "", "ELenSymPerCalc": "",
+                            "Param1": "", "Param2": "", "Param6": "", "Param7": "", "Param8": "", "HitShift": "8", "EType": "ltng", "ELen": "", "ELevLen1": "", "ELevLen2": "", "ELevLen3": "",
+                            "EMin": "1", "EMinLev1": "", "EMinLev2": "", "EMinLev3": "", "EMinLev4": "", "EMinLev5": "",
+                            "EMax": "18", "EMaxLev1": "7", "EMaxLev2": "10", "EMaxLev3": "14", "EMaxLev4": "17", "EMaxLev5": "20"},
+                   {"descline1": "1", "descline2": "10", "descline3": "2", "desctexta3": "DarkeningStormSecond", "desctextb3": "StrSkill23", "desccalca3": "85+lvl*15",
+                    "descline4": "2", "desctexta4": "DarkeningStormFirst", "desctextb4": "StrSkill23", "desccalca4": "(lvl-1)*10",
+                    "descline5": "2", "desctexta5": "DarkeningPalmHits", "desctextb5": "StrSkill23", "desccalca5": "15+lvl*5", "descline6": "18", "desctexta6": "DarkeningPalmDamage"}),
     # the Magma Demons' ball (MIS_MAGMABALL) thrown in an arc at the place he points to, over whoever is between: it bursts there on all within
     # three sub-tiles and leaves a pool that burns for three seconds, as the Acid Beasts' spit leaves its puddle
     # (native/src/darkening_spells.cpp MagmaLob, Iblis-Engine 0614). The burst about four fifths of a Fire Bolt's damage
@@ -482,9 +490,9 @@ SUMMON_SKILLS = {"Arcane Form": [("darkening:Arcane Bolts", "HydraMissile", {"sr
 # what a rank adds to one of Diablo's own class skills: the Warrior's gear wears less often (Iblis-Engine 0607)
 TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat1": "skill_slowerwear_percent", "passivecalc1": "dm12",
                               "Param1": "5", "Param2": "60"}}
-DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents", "Jester's Gambit", "Arcane Form", "Sweeping Palm"}   # their do function is a skill.cast behaviour, as NATIVE's
+DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents", "Jester's Gambit", "Arcane Form", "Sweeping Palm", "Storm Palm"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"Sweeping Palm"}
+WAITING = {"Storm Palm"}
 WAITING_STATES = set()
 # Diablo's and the design's own spells that a staff may cast by itself (Enchantment) or Jester's Gambit may (skills.txt's ItemEffect: an item's cast); those
 # made from a Diablo II skill that has it have it already. Nova's and Flash's is the Assassin's there, a ring round the enemy: here round himself
@@ -492,7 +500,7 @@ ITEM_CASTS = {"Nova", "Flash", "Stone Curse", "Flame Wave", "Inferno", "Guardian
 KEEPS_UNSEEN = {"Infravision", "Trap Disarm", "Telekinesis", "Oil Coating", "Unseen"}   # hurting no one, they don't show her
 PREVIEW = False   # --preview-skills
 # their missiles' names, short: Diablo II keeps 31 letters of one
-TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat", "Sentinel": "d1s_sentinel", "Void Rift": "d1s_void", "Familiar": "d1s_familiar", "Doom Serpents": "d1s_serpent", "Jester's Gambit": "d1s_jester", "Arcane Form": "d1s_arcane", "Open Hand": "d1s_openhand", "Sweeping Palm": "d1s_sweep"}
+TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat", "Sentinel": "d1s_sentinel", "Void Rift": "d1s_void", "Familiar": "d1s_familiar", "Doom Serpents": "d1s_serpent", "Jester's Gambit": "d1s_jester", "Arcane Form": "d1s_arcane", "Open Hand": "d1s_openhand", "Sweeping Palm": "d1s_sweep", "Storm Palm": "d1s_storm"}
 LATE += ["darkening:" + n for n in DESIGNED]
 LATE += [own for rows in SUMMON_SKILLS.values() for own, _, _ in rows]   # last of all: no save holds them
 # overlays of the design's, drawn from Diablo's missile art as Diablo II's are from its own: overlay.txt rows, and the art
@@ -590,7 +598,7 @@ SERPENT_WAYS = [(3, 0), (3, 1), (2, 2), (1, 3), (0, 3), (-1, 3), (-2, 2), (-3, 1
 SERPENT_STEP, SERPENT_LONG = 4, 24   # frames a stretch takes it, and frames its body takes to pass
 EXTRA_MISSILES["Doom Serpents"] = [
     ("hunt", "multipleshotarrow", dict(_STILL, Vel="16", MaxVel="16", CollideType="6", CollideKill="1", LastCollide="1", ClientSend="", Range="125"), None),
-    ("bite", "fireexplode", {"Skill": "", "Range": "8", "Light": "10", "Red": "150", "Green": "170", "Blue": "255", "TravelSound": "darkening:elecimp1", "HitSound": ""}, "lghning")] + [
+    ("bite", "multipleshotarrow", dict(_STILL, Range="8", yoffset="-28", Light="10", Red="150", Green="170", Blue="255", TravelSound="darkening:elecimp1"), "lghning")] + [
     ("way%d" % k, "multipleshotarrow", dict(_STILL, Range=str(SERPENT_STEP + SERPENT_LONG), Trans="1", Light="5", Red="120", Green="150", Blue="255"), "serpent%d" % k)
     for k in range(len(SERPENT_WAYS))]
 # Diablo's lightning, from the familiar to who it strikes, and on him (MAI_Bat's MIS_LIGHTNING)
@@ -606,6 +614,10 @@ EXTRA_MISSILES["Arcane Form"] = [
     ("burst", "fireexplode", {"Skill": "", "Range": "8", "Light": "8", "Red": "150", "Green": "160", "Blue": "255", "TravelSound": "", "HitSound": ""}, "scbsexpb")]
 # the sweep of Sweeping Palm, on the floor round him, to each of sixteen sides (sweep_arc)
 EXTRA_MISSILES["Sweeping Palm"] = [("arc%d" % k, "multipleshotarrow", dict(_STILL, Range="9", Trans="1", iblisfloor="1"), "sweep%d" % k) for k in range(16)]
+# Storm Palm's second blow, unseen, and the Storm Demons' lightning where it lands
+EXTRA_MISSILES["Storm Palm"] = [
+    ("second", "multipleshotarrow", dict(_STILL, Range="8", ClientSend=""), None),
+    ("strike", "multipleshotarrow", dict(_STILL, Range="8", yoffset="-14", Light="10", Red="150", Green="170", Blue="255", TravelSound="darkening:elecimp1"), "thinlght")]
 # the rift, flat on the floor under everyone, and its end
 EXTRA_MISSILES["Void Rift"] = [
     ("seed", "multipleshotarrow", dict(_STILL, Vel="30", MaxVel="30", CollideType="6", CollideKill="1", LastCollide="1", ClientCol="1", Range="60"), None),
