@@ -83,8 +83,10 @@ BASE_LEAVES_PLACES = ("anvil",)
 # mod/excel/skilldesc.txt's. What no class has: Hellfire's Search book (Search is the Monk's), Blood Boil (the Warrior's
 # Rage is the same spell) and the cut Invisibility (the Rogue's is its own row)
 TREES_LEAVE = {"Search Spell", "Blood Boil", "Invisibility"}
-# the skill tabs: the Sorcerer's third tree holds the fire and lightning spells; the others have two trees
-TREES_THIRD = {"Sorcerer": "Elements"}
+# the skill tabs, pages 1 to 3 (owner, 2026-12-25, to the trees of docs/CLASS_TREES.md, "Three trees each"; Blood Crown's
+# tab says Crown, as the whole name doesn't fit it and a second line isn't centred)
+TREE_NAMES = {"Warrior": ("Arms", "Bulwark", "Crown"), "Rogue": ("Traps", "Marksman", "Shadows"),
+              "Sorcerer": ("Fire", "Storm", "Lore"), "Monk": ("Fists", "Prayer", "Shrines")}
 
 # the spellbooks (misc codes d72-d75, four level tiers): an item type of their own, always magic, whose suffix is the
 # spell the book carries ("Book of Firebolt"), as a property the book only names (item_singleskill: a book in the
@@ -349,7 +351,7 @@ def tree_pages(a, classes, skh, skr, sdh, sdr, report):
                 q = place.get(r[skh.index(q)])
                 if q and q[0] == p[0]:
                     pages[p[0] - 1][1].append((q[1:], p[1:]))
-        frames, closes = maker.make(pages, c["name"], third=c["name"] in TREES_THIRD)
+        frames, closes = maker.make(pages, c["name"])
         name = "DkTree" + c["name"]
         with open(os.path.join(a.out, "data", "global", "ui", "Spells", name + ".dc6"), "wb") as fh:
             fh.write(dc6.write([frames], offset=lambda w, h: (0, 0)))
@@ -1544,11 +1546,8 @@ def main():
         for t in (1, 2, 3):
             k = "darkening:tab:%s:%d" % (d["name"].lower(), t)
             strings[k] = d["tree%dStr" % t]
-            if trees and t == 3:   # an unnamed page has no tab (Iblis-Engine 0287)
-                strings[k] = TREES_THIRD.get(d["name"], "")
-                if not strings[k]:
-                    del strings[k]
-                    k = ""
+            if trees:
+                strings[k] = TREE_NAMES[d["name"]][t - 1]
             tabs.append(k)
         c = {"name": d["name"], "base": BASE[d["name"]][0], "skillTabs": tabs}
         if not trees:
