@@ -161,6 +161,37 @@ static void AcidPool(const IblisMissile *p)
 	}
 }
 
+/* Cyclone Palm: a wind about him draws in all within eight sub-tiles, one more every four ranks (the engine's pull, as Void Rift's, a sub-tile a frame; uniques,
+ * champions and bosses only slow), and twelve frames on his palm strikes everyone it has brought within six, with his gloves' damage, 30 percent harder and 12
+ * more a rank */
+static int CyclonePalm(const IblisSkillCast *p)
+{
+	gpEngine->SkillMissile("d1s_cyclone_half", p->nX, p->nY, p->nX, p->nY);
+	return gpEngine->SkillMissile("d1s_cyclone_pull", p->nX, p->nY, p->nX, p->nY);
+}
+static void CyclonePull(const IblisMissile *p)
+{
+	IblisFoundUnit aUnits[48];
+	if (p->bServer && p->bFirst)
+		p->pMemory[1] = gpEngine->MissileFindUnits(6, 2, 1, aUnits, 48);   /* near him before, for the log */
+	if (!p->bServer || p->nAge < 12 || p->pMemory[0])
+		return;
+	p->pMemory[0] = 1;
+	const int nFound = gpEngine->MissileFindUnits(6, 2, 1, aUnits, 48);
+	int nNear = 0, nHit = 0;
+	for (int i = 0; i < nFound; i++) {
+		const int nFlags = gpEngine->SkillUnitMonster(aUnits[i].nUnitType, aUnits[i].nUnitId, 0);
+		int nLife = 0, nMost = 0;
+		if ((nFlags >= 0 && (nFlags & IBLIS_MONSTER_PLAYERS)) || (gpEngine->SkillUnitLife(aUnits[i].nUnitType, aUnits[i].nUnitId, &nLife, &nMost) && nLife <= 0))
+			continue;   /* his own side, or falling */
+		nNear++;
+		nHit += gpEngine->SkillPalmHit(aUnits[i].nUnitType, aUnits[i].nUnitId, 30 + 12 * (p->nSkillLevel - 1), 15 + 5 * p->nSkillLevel) >= 0;
+	}
+	char szText[80];
+	snprintf(szText, sizeof(szText), "Cyclone Palm: %d hit of %d, where %d were near before", nHit, nNear, p->pMemory[1]);
+	gpEngine->Log(szText);
+}
+
 /* called from IblisModInit */
 void RegisterMonk(const IblisEngine *pEngine)
 {
@@ -173,4 +204,6 @@ void RegisterMonk(const IblisEngine *pEngine)
 	pEngine->Register("missile.move", "d1s_storm_second", (void *)&StormSecond);
 	pEngine->Register("skill.cast", "darkening:Acid Touch", (void *)&AcidTouch);
 	pEngine->Register("missile.move", "d1s_acid_pool", (void *)&AcidPool);
+	pEngine->Register("skill.cast", "darkening:Cyclone Palm", (void *)&CyclonePalm);
+	pEngine->Register("missile.move", "d1s_cyclone_pull", (void *)&CyclonePull);
 }
