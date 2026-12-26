@@ -108,7 +108,8 @@ static void StormSecond(const IblisMissile *p)
 	gpEngine->MissileEnd();
 }
 
-/* Acid Touch: one blow with his gloves' damage whatever he holds, 10 percent harder a rank, that poisons for four seconds (the skill's row). One that dies
+/* Acid Touch: one blow with his gloves' damage whatever he holds, 10 percent harder a rank, that poisons for four seconds (the skill's row) and eats 20 percent of its
+ * defence and one more a rank meanwhile. One that dies
  * with the acid on it, of this very blow too, bursts into a pool, as the Acid Beasts do as they die (devilution's M2MStartKill: MIS_ACIDPUD; the state's
  * DeathMissile, Iblis-Engine 0622). The pool lies for four seconds and poisons as his palm does who stands in it, but those don't burst for it */
 static int AcidTouch(const IblisSkillCast *p)
@@ -123,13 +124,14 @@ static int AcidTouch(const IblisSkillCast *p)
 	}
 	/* on it before the blow, which may kill; a miss puts back what it had */
 	const int nHad = gpEngine->SkillStateLeft(nType, nId, "darkening_acid");
-	gpEngine->SkillStates(nType, nId, "darkening_acid", 100, "", 0, 0, 0);
+	char szText[80];
+	snprintf(szText, sizeof(szText), "skill_armor_percent=-%d", 19 + p->nSkillLevel);
+	gpEngine->SkillStates(nType, nId, "darkening_acid", 100, szText, 0, 0, 0);
 	const int nDamage = gpEngine->SkillPalmHit(nType, nId, 10 * (p->nSkillLevel - 1), 15 + 5 * p->nSkillLevel);
 	if (nDamage >= 0)
 		gpEngine->SkillHit(nType, nId, 100);
 	else
 		gpEngine->SkillStateSooner(nType, nId, "darkening_acid", 100 - nHad);
-	char szText[80];
 	snprintf(szText, sizeof(szText), "Acid Touch: %d", nDamage);
 	gpEngine->Log(szText);
 	return 1;

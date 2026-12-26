@@ -432,14 +432,14 @@ DESIGNED.update({
                    {"descline1": "1", "descline2": "10", "descline3": "2", "desctexta3": "DarkeningStormSecond", "desctextb3": "StrSkill23", "desccalca3": "85+lvl*15",
                     "descline4": "2", "desctexta4": "DarkeningStormFirst", "desctextb4": "StrSkill23", "desccalca4": "(lvl-1)*10",
                     "descline5": "2", "desctexta5": "DarkeningPalmHits", "desctextb5": "StrSkill23", "desccalca5": "15+lvl*5", "descline6": "18", "desctexta6": "DarkeningPalmDamage"}),
-    # the Acid Beasts' acid (darkening_monk.cpp AcidTouch, which has these numbers too): his palm poisons for four seconds, the row's poison, and one that dies of it
+    # the Acid Beasts' acid (darkening_monk.cpp AcidTouch, which has these numbers too): his palm poisons for four seconds, the row's poison, and eats its armour meanwhile, and one that dies of it
     # or with it on it bursts into a pool, as they do (Iblis-Engine 0622, the state's DeathMissile), which poisons who stands in it
     "Acid Touch": ("Stun", {"itypea1": "", "stsoundclass": "", "stsound": "darkening:swing", "stsounddelay": "", "calc1": "", "ToHitCalc": "", "SrcDam": "", "HitClass": "", "ItemEffect": "", "ELenSymPerCalc": "",
-                            "Param1": "", "Param2": "", "Param6": "", "Param7": "", "Param8": "", "HitShift": "3", "EType": "pois", "ELen": "100", "ELevLen1": "", "ELevLen2": "", "ELevLen3": "",
+                            "Param1": "", "Param2": "", "Param3": "-20", "Param4": "-1", "Param6": "", "Param7": "", "Param8": "", "HitShift": "3", "EType": "pois", "ELen": "100", "ELevLen1": "", "ELevLen2": "", "ELevLen3": "",
                             "EMin": "8", "EMinLev1": "4", "EMinLev2": "14", "EMinLev3": "20", "EMinLev4": "26", "EMinLev5": "32",
                             "EMax": "12", "EMaxLev1": "5", "EMaxLev2": "15", "EMaxLev3": "21", "EMaxLev4": "27", "EMaxLev5": "33"},
                    {"descline1": "1", "descline2": "14", "descline3": "2", "desctexta3": "StrSkill4", "desctextb3": "StrSkill23", "desccalca3": "(lvl-1)*10",
-                    "descline4": "2", "desctexta4": "DarkeningPalmHits", "desctextb4": "StrSkill23", "desccalca4": "15+lvl*5", "descline5": "18", "desctexta5": "DarkeningPalmDamage"}),
+                    "descline4": "2", "desctexta4": "DarkeningPalmHits", "desctextb4": "StrSkill23", "desccalca4": "15+lvl*5", "descline5": "3", "desctexta5": "StrSkill21", "desctextb5": "StrSkill23", "desccalca5": "ln34", "descline6": "18", "desctexta6": "DarkeningPalmDamage"}),
     # the Magma Demons' ball (MIS_MAGMABALL) thrown in an arc at the place he points to, over whoever is between: it bursts there on all within
     # three sub-tiles and leaves a pool that burns for three seconds, as the Acid Beasts' spit leaves its puddle
     # (native/src/darkening_spells.cpp MagmaLob, Iblis-Engine 0614). The burst about four fifths of a Fire Bolt's damage
@@ -503,7 +503,10 @@ SUMMON_SKILLS = {"Arcane Form": [("darkening:Arcane Bolts", "HydraMissile", {"sr
                                                                               "calc4": SENTINEL_BALLS, "Param1": "6", "Param2": "2"})]}
 # what a rank adds to one of Diablo's own class skills: the Warrior's gear wears less often (Iblis-Engine 0607)
 TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat1": "skill_slowerwear_percent", "passivecalc1": "dm12",
-                              "Param1": "5", "Param2": "60"}}
+                              "Param1": "5", "Param2": "60"},
+              # sooner than they were (the trees of 2026-12-25), so weaker at the first ranks and the same at the 20th
+              "Blood Star": {"EMin": "8", "EMinLev1": "8", "EMinLev2": "10", "EMax": "16", "EMaxLev1": "8", "EMaxLev2": "10"},
+              "Holy Bolt": {"EMin": "5", "EMinLev1": "5", "EMinLev2": "13", "EMax": "10", "EMaxLev1": "10", "EMaxLev2": "10"}}
 DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents", "Jester's Gambit", "Arcane Form", "Sweeping Palm", "Storm Palm", "Acid Touch"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
 WAITING = {"Acid Touch"}
@@ -1238,6 +1241,17 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
         raise SystemExit("missile names past the 31 letters Diablo II keeps: %s" % ", ".join(long))
     skills += summoned   # last, so that they move no one's number
     made = {m["skill"] for m in skills}
+    if TREES:   # a prerequisite that isn't built yet: the nearest one above it that is (mod/excel/skilldesc.d2.txt has them all)
+        for m in skills:
+            todo, have = [m.get(c) for c in ("reqskill1", "reqskill2", "reqskill3")], []
+            while todo:
+                q = todo.pop(0)
+                if q in made:
+                    if q not in have:
+                        have.append(q)
+                elif q in given:
+                    todo += [given[q]["reqskill1"], given[q]["reqskill2"]]
+            m.update({"reqskill%d" % (n + 1): q for n, q in enumerate((have + ["", "", ""])[:3])})
     for m in skills:   # a prerequisite that isn't packed (left out of this layer, or held) goes
         for c in ("reqskill1", "reqskill2", "reqskill3"):
             if m.get(c) and m[c] not in made:

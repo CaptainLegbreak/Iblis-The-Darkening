@@ -1,86 +1,121 @@
 skilldesc	text1	text2	charclass	SkillPage	SkillRow	SkillColumn	reqskill1	reqskill2
-darkening:Rage	increases strength, dexterity and vitality	for a time, then leaves him as much weaker						
-darkening:Berserk	turns a monster on whatever is near it	until it dies						
-darkening:Item Repair	repairs an item, at some cost	to its maximum durability						
-darkening:Reflect	turns part of monsters' blows	back on them, a number of times						
-darkening:Guardian	raises a fire-breathing guardian	that holds its ground						
-darkening:Trap Disarm	disarms a trapped chest or door for a trap point	her runes earn one too when an enemy sets them off						
-darkening:Rune of Fire	lays a rune that bursts into fire	under whatever steps on it						
-darkening:Lightning Wall	creates a wall of lightning							
-darkening:Rune of Light	lays a rune that bursts into lightning	under whatever steps on it						
-darkening:Telekinesis	uses the power of the mind	to pick up items and use objects						
-darkening:Rune of Stone	lays a rune that turns to stone	whatever steps on it						
+darkening:Rage	increases strength, dexterity and vitality	for a time, then leaves him as much weaker	dwr	1	1	1		
+darkening:Berserk	turns a monster on whatever is near it	until it dies	dwr	3	3	1	darkening:Rallying Yell	
+darkening:Item Repair	repairs an item, at some cost	to its maximum durability	dwr	2	1	3		
+darkening:Reflect	turns part of monsters' blows	back on them, a number of times	dwr	2	2	1	darkening:Shield Wall	
+darkening:Guardian	raises a fire-breathing guardian	that holds its ground	dwr	3	4	1		
+darkening:Trap Disarm	disarms a trapped chest or door for a trap point	her runes earn one too when an enemy sets them off	drg	1	1	2		
+darkening:Rune of Fire	lays a rune that bursts into fire	under whatever steps on it	drg	1	2	1	darkening:Arrow Trap	
+darkening:Lightning Wall	creates a wall of lightning		drg	1	2	3		
+darkening:Rune of Light	lays a rune that bursts into lightning	under whatever steps on it	drg	1	3	1	darkening:Rune of Fire	
+darkening:Telekinesis	uses the power of the mind	to pick up items and use objects	drg	3	2	3	darkening:Infravision	
+darkening:Rune of Stone	lays a rune that turns to stone	whatever steps on it	drg	1	4	2	darkening:Trap Disarm	
 darkening:Ring of Fire	creates a ring of flame around her		drg	1	4	3	darkening:Fire Wall	
-darkening:Rune of Nova	lays a rune that throws out a ring	of lightning when stepped on						
-darkening:Rune of Immolation	lays a rune that engulfs in fire	whatever steps on it						
-darkening:Infravision	shows monsters in the dark							
-darkening:Mana Shield	damage drains mana before life							
-darkening:Staff Recharge	recharges a staff, at some cost	to its maximum charges						
-darkening:Phasing	teleports him a short way	in a random direction						
-darkening:Teleport	teleports him to a chosen spot							
-darkening:Warp	takes him to the nearest stairs							
-darkening:Stone Curse	turns a monster to stone for a time							
-darkening:Elemental	sends out an elemental	that seeks a target and explodes						
-darkening:Golem	raises a golem to fight for him							
-darkening:Search	shows items on the ground	on the automap						
-darkening:Healing	heals himself							
-darkening:Heal Other	heals another player							
-darkening:Holy Bolt	a bolt of holy light	that harms only the undead						
-darkening:Mana	restores some of his mana							
-darkening:the Magi	restores all of his mana							
-darkening:Flash	a burst of holy light around him							
-darkening:Firebolt	throws a bolt of fire		dsr	3	1	1		
-darkening:Inferno	a short jet of flame		dsr	3	2	2		
+darkening:Rune of Nova	lays a rune that throws out a ring	of lightning when stepped on	drg	1	5	1	darkening:Rune of Light	
+darkening:Rune of Immolation	lays a rune that engulfs in fire	whatever steps on it	drg	1	6	1	darkening:Rune of Nova	
+darkening:Infravision	shows monsters in the dark		drg	3	1	3		
+darkening:Mana Shield	damage drains mana before life		dsr	3	1	2		
+darkening:Staff Recharge	recharges a staff, at some cost	to its maximum charges	dsr	3	2	1	darkening:Identify	
+darkening:Phasing	teleports him a short way	in a random direction	dsr	3	2	2		
+darkening:Teleport	teleports him to a chosen spot		dsr	3	3	2	darkening:Phasing	
+darkening:Warp	takes him to the nearest stairs		dsr	3	4	2	darkening:Teleport	
+darkening:Stone Curse	turns a monster to stone for a time		dsr	2	2	2		
+darkening:Elemental	sends out an elemental	that seeks a target and explodes	dsr	1	2	3	darkening:Magma Spit	
+darkening:Golem	raises a golem to fight for him		dsr	2	3	2	darkening:Stone Curse	
+darkening:Search	shows items on the ground	on the automap	dmk	3	1	1		
+darkening:Healing	heals himself		dmk	2	1	1		
+darkening:Heal Other	heals another player		dmk	2	2	1	darkening:Healing	
+darkening:Holy Bolt	a bolt of holy light	that harms only the undead	dmk	2	1	3		
+darkening:Mana	restores some of his mana		dmk	2	3	2		
+darkening:the Magi	restores all of his mana		dmk	2	4	2	darkening:Mana	
+darkening:Flash	a burst of holy light around him		dmk	2	2	3	darkening:Holy Bolt	
+darkening:Firebolt	throws a bolt of fire		dsr	1	1	1		
+darkening:Inferno	a short jet of flame		dsr	1	2	2		
 darkening:Fire Wall	creates a wall of fire		drg	1	3	3	darkening:Lightning Wall	
-darkening:Fireball	throws a ball of fire that explodes	and burns everything near	dsr	3	3	1	darkening:Firebolt	
-darkening:Flame Wave	a wall of fire that rolls forward		dsr	3	4	2	darkening:Inferno	
-darkening:Immolation	throws a ring of fireballs outward		dsr	3	5	1	darkening:Fireball	
-darkening:Charged Bolt	sends out wandering sparks		dsr	3	1	3		
-darkening:Lightning	a bolt of lightning	that passes through all in its path	dsr	3	2	3	darkening:Charged Bolt	
-darkening:Chain Lightning	sends lightning at every monster near		dsr	3	4	3	darkening:Lightning	
-darkening:Nova	a ring of lightning in all directions		dsr	3	5	3	darkening:Chain Lightning	
-darkening:Apocalypse	explosions on every monster in sight		dsr	3	6	2	darkening:Immolation	darkening:Nova
-darkening:Town Portal	opens a portal to town		dmk	1	2	1	darkening:Search	
-darkening:Bone Spirit	takes a third of its target's life	costs 6 life	dmk	1	4	1	darkening:Hidden Paths	
-darkening:Blood Star	a bolt of his own blood	costs 5 life	dwr	1	5	2	darkening:Blood Ritual	
-darkening:Steady Aim	passive - a chance to strike for double damage	after standing still for a moment						
-darkening:Point Blank	passive - arrows hit harder	the closer the target is						
-darkening:Goat Volley	shoots three arrows at once	that set off her runes as they pass						
-darkening:Pinning Shot	an arrow that spends a trap point	to pin what it hits for two seconds						
-darkening:Quickdraw	a string of quick shots at one target	cheaper with trap points held						
-darkening:Tripwire Shot	spends every trap point, an arrow for each	that leaves a snare where it comes down						
-darkening:Deadeye	spends every trap point on one sure shot	a critical hit that goes through everything						
-darkening:Oil Coating	for a time her arrows burst into fire	where they hit						
-darkening:Unseen	no monster finds her until she attacks	or an enemy comes close						
-darkening:Horned Charge	runs at an enemy in a clear line	and throws it back with the blow						
-darkening:Overlord's Blow	one slow, heavy blow that stuns; in his rage	it strikes all in front of him						
-darkening:Cleaver Frenzy	a flurry of quick chops	at whatever stands near him						
+darkening:Fireball	throws a ball of fire that explodes	and burns everything near	dsr	1	3	1	darkening:Firebolt	
+darkening:Flame Wave	a wall of fire that rolls forward		dsr	1	4	2	darkening:Inferno	
+darkening:Immolation	throws a ring of fireballs outward		dsr	1	5	1	darkening:Fireball	
+darkening:Charged Bolt	sends out wandering sparks		dsr	2	1	1		
+darkening:Lightning	a bolt of lightning	that passes through all in its path	dsr	2	2	1	darkening:Charged Bolt	
+darkening:Chain Lightning	sends lightning at every monster near		dsr	2	4	1	darkening:Lightning	
+darkening:Nova	a ring of lightning in all directions		dsr	2	5	1	darkening:Chain Lightning	
+darkening:Apocalypse	explosions on every monster in sight		dsr	1	6	2	darkening:Immolation	darkening:Flame Wave
+darkening:Town Portal	opens a portal to town		dmk	3	2	1	darkening:Search	
+darkening:Bone Spirit	takes a third of its target's life	costs 6 life	dmk	2	4	3	darkening:Flash	
+darkening:Blood Star	a bolt of his own blood	costs 5 life	dwr	3	3	3	darkening:Blood Ritual	
+darkening:Steady Aim	passive - a chance to strike for double damage	after standing still for a moment	drg	2	1	1		
+darkening:Point Blank	passive - arrows hit harder	the closer the target is	drg	2	4	2	darkening:Fall Back	
+darkening:Goat Volley	shoots three arrows at once	that set off her runes as they pass	drg	2	2	1	darkening:Steady Aim	
+darkening:Pinning Shot	an arrow that spends a trap point	to pin what it hits for two seconds	drg	2	3	1	darkening:Goat Volley	
+darkening:Quickdraw	a string of quick shots at one target	cheaper with trap points held	drg	2	4	1	darkening:Pinning Shot	
+darkening:Tripwire Shot	spends every trap point, an arrow for each	that leaves a snare where it comes down	drg	2	5	2	darkening:Point Blank	
+darkening:Deadeye	spends every trap point on one sure shot	a critical hit that goes through everything	drg	2	6	1	darkening:Quickdraw	
+darkening:Oil Coating	for a time her arrows burst into fire	where they hit	drg	2	2	3	darkening:Bone Arrow	
+darkening:Unseen	no monster finds her until she attacks	or an enemy comes close	drg	3	3	2		
+darkening:Horned Charge	runs at an enemy in a clear line	and throws it back with the blow	dwr	1	3	2	darkening:Overlord's Blow	
+darkening:Overlord's Blow	one slow, heavy blow that stuns; in his rage	it strikes all in front of him	dwr	1	2	2		
+darkening:Cleaver Frenzy	a flurry of quick chops	at whatever stands near him	dwr	1	2	1	darkening:Rage	
 darkening:Weapon Master	every weapon hits harder and more surely	each kind has its own way to hurt	dwr	1	1	3		
-darkening:Sunder	a blow that breaks the enemy's armour	so that all blows land more surely						
+darkening:Sunder	a blow that breaks the enemy's armour	so that all blows land more surely	dwr	1	4	2	darkening:Horned Charge	
 darkening:Arsenal	the first blow after he changes weapons	strikes much harder	dwr	1	4	3	darkening:Weapon Master	
-darkening:Butcher's Reckoning	while he rages each kill	puts off the weakness after it	dwr	1	6	1	darkening:Sunder	
-darkening:Blood Ritual	pays with his blood for mana		dwr	1	4	2		
-darkening:Shield Wall	blocks more often and faster	for a short time, with a shield						
-darkening:Shield Glare	a flash off his shield that blinds	the enemies in front of him						
-darkening:Stone Skin	turns to stone: he cannot move,	and heals fast until he is whole						
-darkening:Etherealize	no blow and no arrow touches him,	though spells still do						
-darkening:Challenge	dares the enemies around him:	they come at him, and strike worse						
-darkening:Ricochet Shield	throws his shield, which goes from	enemy to enemy and comes back						
-darkening:Bastion	each block under Shield Wall	takes more off the damage he takes						
-darkening:Identify	identifies the item he picks	and, by rank, others he carries						
-darkening:Staff Lore	while he holds a staff his spells	are stronger and cost less mana						
-darkening:Magma Spit	throws magma in an arc: it bursts	where it lands and burns there						
-darkening:Mind Mace	a mace of force spins out round him	and through all that it passes						
-darkening:Firebat Swarm	calls a bat to fly with him	and spit firebolts at his enemies						
-darkening:Sentinel	raises an eye that hurls	fireballs at his enemies						
-darkening:Void Rift	opens a hole that draws in his	enemies and falls in on them						
-darkening:Familiar	calls a spirit that stays with him	and strikes his enemies with lightning						
-darkening:Doom Serpents	looses serpents of lightning	that hunt his enemies						
-darkening:Enchantment	hit, his staff's spell may cast	itself, using one of its charges						
-darkening:Jester's Gambit	burns his staff's charges to cast	any one of his trees' spells						
-darkening:Arcane Form	becomes arcane power for a time	and it leaps at his enemies						
-darkening:Open Hand	stronger and faster with a staff	or bare hands, safer in no armor						
-darkening:Sweeping Palm	strikes everything before him	and slows it						
-darkening:Storm Palm	strikes twice, the second blow	harder and with lightning in it						
-darkening:Flurry	rushes at an enemy in a clear line	and strikes it with his palm						
-darkening:Acid Touch	poisons with his palm, and who dies	with it bursts into a pool of acid						
+darkening:Butcher's Reckoning	while he rages each kill	puts off the weakness after it	dwr	1	6	1	darkening:Rout	
+darkening:Blood Ritual	pays with his blood for mana		dwr	3	2	3		
+darkening:Shield Wall	blocks more often and faster	for a short time, with a shield	dwr	2	1	1		
+darkening:Shield Glare	a flash off his shield that blinds	the enemies in front of him	dwr	2	1	2		
+darkening:Stone Skin	turns to stone: he cannot move,	and heals fast until he is whole	dwr	2	3	3	darkening:Iron Skin	
+darkening:Etherealize	no blow and no arrow touches him,	though spells still do	dwr	2	4	3	darkening:Stone Skin	
+darkening:Challenge	dares the enemies around him:	they come at him, and strike worse	dwr	2	3	2	darkening:Shield Glare	
+darkening:Ricochet Shield	throws his shield, which goes from	enemy to enemy and comes back	dwr	2	5	2	darkening:Challenge	
+darkening:Bastion	each block under Shield Wall	takes more off the damage he takes	dwr	2	6	1	darkening:Reflect	
+darkening:Identify	identifies the item he picks	and, by rank, others he carries	dsr	3	1	1		
+darkening:Staff Lore	while he holds a staff his spells	are stronger and cost less mana	dsr	3	2	3		
+darkening:Magma Spit	throws magma in an arc: it bursts	where it lands and burns there	dsr	1	1	3		
+darkening:Mind Mace	a mace of force spins out round him	and through all that it passes	dsr	2	1	3		
+darkening:Firebat Swarm	calls a bat to fly with him	and spit firebolts at his enemies	dsr	1	3	3	darkening:Elemental	
+darkening:Sentinel	raises an eye that hurls	fireballs at his enemies	dsr	1	4	3	darkening:Firebat Swarm	
+darkening:Void Rift	opens a hole that draws in his	enemies and falls in on them	dsr	2	4	3	darkening:Mind Mace	
+darkening:Familiar	calls a spirit that stays with him	and strikes his enemies with lightning	dsr	2	5	2	darkening:Golem	
+darkening:Doom Serpents	looses serpents of lightning	that hunt his enemies	dsr	2	6	1	darkening:Nova	
+darkening:Enchantment	hit, his staff's spell may cast	itself, using one of its charges	dsr	3	4	3	darkening:Staff Lore	
+darkening:Jester's Gambit	burns his staff's charges to cast	any one of his trees' spells	dsr	3	5	1	darkening:Staff Recharge	
+darkening:Arcane Form	becomes arcane power for a time	and it leaps at his enemies	dsr	3	6	3	darkening:Enchantment	
+darkening:Open Hand	stronger and faster with a staff	or bare hands, safer in no armor	dmk	1	1	1		
+darkening:Sweeping Palm	strikes everything before him	and slows it	dmk	1	1	3		
+darkening:Storm Palm	strikes twice, the second blow	harder and with lightning in it	dmk	1	2	3	darkening:Sweeping Palm	
+darkening:Rout			dwr	1	3	1	darkening:Cleaver Frenzy	
+darkening:Headsman's Blow			dwr	1	5	2	darkening:Sunder	
+darkening:Iron Skin			dwr	2	2	3	darkening:Item Repair	
+darkening:Rallying Yell			dwr	3	1	1		
+darkening:King's Guard			dwr	3	1	2		
+darkening:Oath of Service			dwr	3	2	2	darkening:King's Guard	
+darkening:Fallen Knight			dwr	3	4	2	darkening:Oath of Service	
+darkening:Warlord's Due			dwr	3	5	3	darkening:Blood Star	
+darkening:The Mad King			dwr	3	6	2	darkening:Fallen Knight	
+darkening:Arrow Trap			drg	1	1	1		
+darkening:Bone Arrow			drg	2	1	3		
+darkening:Fall Back			drg	2	3	2		
+darkening:Quick Cut			drg	3	1	1		
+darkening:Venom Edge			drg	3	2	1	darkening:Quick Cut	
+darkening:Backstab			drg	3	3	1	darkening:Venom Edge	
+darkening:Fade			drg	3	4	2	darkening:Unseen	
+darkening:Succubus' Kiss			drg	3	4	3		
+darkening:Bat Dance			drg	3	5	1	darkening:Backstab	
+darkening:Thousand Cuts			drg	3	6	2	darkening:Fade	
+darkening:Flurry	rushes at an enemy in a clear line	and strikes it with his palm	dmk	1	2	1	darkening:Open Hand	
+darkening:Staff Sweep			dmk	1	3	2		
+darkening:Acid Touch	poisons and eats armor; who dies	with it bursts into a pool of acid	dmk	1	3	3	darkening:Storm Palm	
+darkening:Cyclone Palm			dmk	1	4	1	darkening:Flurry	
+darkening:Bursting Palm			dmk	1	4	3	darkening:Acid Touch	
+darkening:Spirit of the Order			dmk	1	5	2	darkening:Staff Sweep	
+darkening:Epiphany			dmk	1	6	1	darkening:Cyclone Palm	
+darkening:Resurrect			dmk	2	4	1	darkening:Heal Other	
+darkening:Serenity			dmk	2	5	2	darkening:the Magi	
+darkening:Bell of Light			dmk	2	6	3	darkening:Bone Spirit	
+darkening:Weird Blessing			dmk	3	1	2		
+darkening:Gloomy Blessing			dmk	3	1	3		
+darkening:Quiet Blessing			dmk	3	2	3	darkening:Gloomy Blessing	
+darkening:Hidden Paths			dmk	3	3	1	darkening:Town Portal	
+darkening:Holy Blessing			dmk	3	3	3	darkening:Quiet Blessing	
+darkening:Cryptic Blessing			dmk	3	4	2	darkening:Weird Blessing	
+darkening:Spooky Blessing			dmk	3	5	3	darkening:Holy Blessing	
+darkening:Murphy's Curse			dmk	3	6	2	darkening:Cryptic Blessing	
