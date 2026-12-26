@@ -25,10 +25,10 @@ it: the owner's decisions, each skill's numbers, what was checked and what wasn'
 | Class | Skills |
 |---|---|
 | Rogue, Warrior, Sorcerer | the design's, done on 2026-12-23, 24 and 25 |
-| Monk, Fists | Open Hand, Sweeping Palm, Storm Palm, Gloom Rush, Acid Touch, Cyclone Palm, Bursting Palm |
+| Monk, Fists | Open Hand, Sweeping Palm, Storm Palm, Gloom Rush, Acid Touch, Cyclone Palm, Bursting Palm, Spirit of the Order |
 
-**Waiting for the owner:** Spirit of the Order, built and shown to him from every side. It is in a pack only with `--preview-skills`. When he says yes, take
-it out of `WAITING` in tools/spell_pack.py, and change its two notes in docs/CLASS_TREES.md.
+**Waiting for the owner:** nothing. A skill whose preview is with him goes in `WAITING` in tools/spell_pack.py, so that only a pack made with
+`--preview-skills` has it; when he says yes, it comes out of there and its notes in docs/CLASS_TREES.md change.
 
 **Next, in the owner's order:**
 1. The Monk: Staff Sweep and Epiphany, then Prayer (Serenity, Resurrect, Bell of Light) and Shrines.
@@ -41,7 +41,7 @@ into his game; a passive goes straight in. Its art must not cover the character 
 **The engine side:** Iblis-Engine's patches 0600 to 0623, all on its main and in its docs/DIFFERENCES.md. The next free number in this work's block is 0624.
 
 **On the owner's PC** (`D:\Diablo II`, md5s read there 2026-12-26): `IblisEngine64-Darkening2.exe` 604f500a89ce0b06293571e3a9931ba8 and
-`Mods\iblis-darkening-2.zip` 2b9f42869c6700d30fa6ab9b339f9476, played with `Profiles\darkening2.txt`. They hold everything above but Spirit of the Order. Each one
+`Mods\iblis-darkening-2.zip` 7b33a0bc4d8d7d533b7e7ba4309462c3, played with `Profiles\darkening2.txt`. They hold everything above. Each one
 replaced is in `_old\DATE-darkening2-before-SKILL`. Other sessions install there too: compare the md5s first, and if they differ look at main before
 putting anything over them. 1.0's own copy there hasn't been updated by this work.
 
