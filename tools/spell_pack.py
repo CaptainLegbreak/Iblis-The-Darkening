@@ -408,6 +408,16 @@ DESIGNED.update({
                      "descline4": "3", "desctexta4": "DarkeningArcaneTakes", "desctextb4": "StrSkill23", "desccalca4": "19+lvl",
                      "descline5": "2", "desctexta5": "DarkeningLoreDamage", "desctextb5": "StrSkill23", "desccalca5": "18+lvl*2",
                      "descline6": "12", "desctexta6": "StrSkill20", "desccalca6": "(30+lvl)*25/2"}),
+    # Hellfire's Monk, further (native/src/darkening_monk.cpp OpenHand, which has these numbers too; the stat is the rank)
+    "Open Hand": ("Fire Mastery", {"passivestate": "darkening_openhand", "passivestat1": "darkening_openhand", "passivecalc1": "lvl", "EType": "", "Param1": "20", "Param2": "6", "Param3": "10", "Param4": "40"},
+                  {"descline1": "2", "desctexta1": "StrSkill4", "desctextb1": "StrSkill23", "desccalca1": "ln12",
+                   "descline2": "2", "desctexta2": "DarkeningStrikesFaster", "desctextb2": "StrSkill23", "desccalca2": "dm34",
+                   "descline3": "2", "desctexta3": "DarkeningBareDefence", "desctextb3": "DarkeningBareArmour", "desccalca3": "lvl*ulvl/2"}),
+    # his open hand across all that is before him (darkening_monk.cpp SweepingPalm, which has these numbers too)
+    "Sweeping Palm": ("Frozen Armor", {"stsound": "darkening:swing", "dosound": "", "castoverlay": "", "InTown": "", "anim": "A1", "seqtrans": "A1", "monanim": "xx", "leftskill": "1", "Param3": "20", "Param4": "50"},
+                      {"descline1": "1", "descline2": "2", "desctexta2": "StrSkill4", "desctextb2": "StrSkill23", "desccalca2": "(lvl-1)*12",
+                       "descline3": "2", "desctexta3": "DarkeningPalmHits", "desctextb3": "StrSkill23", "desccalca3": "5+lvl*5",
+                       "descline4": "3", "desctexta4": "DarkeningPalmSlows", "desctextb4": "StrSkill23", "desccalca4": "dm34", "descline5": "18", "desctexta5": "DarkeningPalmDamage"}),
     # the Magma Demons' ball (MIS_MAGMABALL) thrown in an arc at the place he points to, over whoever is between: it bursts there on all within
     # three sub-tiles and leaves a pool that burns for three seconds, as the Acid Beasts' spit leaves its puddle
     # (native/src/darkening_spells.cpp MagmaLob, Iblis-Engine 0614). The burst about four fifths of a Fire Bolt's damage
@@ -472,17 +482,17 @@ SUMMON_SKILLS = {"Arcane Form": [("darkening:Arcane Bolts", "HydraMissile", {"sr
 # what a rank adds to one of Diablo's own class skills: the Warrior's gear wears less often (Iblis-Engine 0607)
 TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat1": "skill_slowerwear_percent", "passivecalc1": "dm12",
                               "Param1": "5", "Param2": "60"}}
-DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents", "Jester's Gambit", "Arcane Form"}   # their do function is a skill.cast behaviour, as NATIVE's
+DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents", "Jester's Gambit", "Arcane Form", "Sweeping Palm"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"Arcane Form"}
-WAITING_STATES = {"darkening_arcaneform"}
+WAITING = {"Sweeping Palm"}
+WAITING_STATES = set()
 # Diablo's and the design's own spells that a staff may cast by itself (Enchantment) or Jester's Gambit may (skills.txt's ItemEffect: an item's cast); those
 # made from a Diablo II skill that has it have it already. Nova's and Flash's is the Assassin's there, a ring round the enemy: here round himself
 ITEM_CASTS = {"Nova", "Flash", "Stone Curse", "Flame Wave", "Inferno", "Guardian", "Apocalypse", "Healing", "Mana", "the Magi", "Mana Shield", "Reflect", "Magma Spit", "Void Rift", "Doom Serpents"}
 KEEPS_UNSEEN = {"Infravision", "Trap Disarm", "Telekinesis", "Oil Coating", "Unseen"}   # hurting no one, they don't show her
 PREVIEW = False   # --preview-skills
 # their missiles' names, short: Diablo II keeps 31 letters of one
-TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat", "Sentinel": "d1s_sentinel", "Void Rift": "d1s_void", "Familiar": "d1s_familiar", "Doom Serpents": "d1s_serpent", "Jester's Gambit": "d1s_jester", "Arcane Form": "d1s_arcane"}
+TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat", "Sentinel": "d1s_sentinel", "Void Rift": "d1s_void", "Familiar": "d1s_familiar", "Doom Serpents": "d1s_serpent", "Jester's Gambit": "d1s_jester", "Arcane Form": "d1s_arcane", "Open Hand": "d1s_openhand", "Sweeping Palm": "d1s_sweep"}
 LATE += ["darkening:" + n for n in DESIGNED]
 LATE += [own for rows in SUMMON_SKILLS.values() for own, _, _ in rows]   # last of all: no save holds them
 # overlays of the design's, drawn from Diablo's missile art as Diablo II's are from its own: overlay.txt rows, and the art
@@ -520,6 +530,8 @@ DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190
                    # made of light: Iblis-Engine 0619's ramp, from his picture's darkest colour to its brightest, in the hues of Diablo's blue stars
                    ("darkening_arcaneform", "213", {"LightRamp": "4,12,76;50,60,200;120,130,250;195,210,255;255,255,255", "light-r": "150", "light-g": "160", "light-b": "255",
                                                     "stat": "darkening_arcane"}),
+                   ("darkening_openhand", "214"), ("darkening_openhanded", "215", {"stat": "attackrate"}),   # the passive, and what it gives him as he is
+                   ("darkening_swept", "216", {"curse": "1", "stat": "velocitypercent"}),
                    ("darkening_voidrift", "211", {"curse": "1", "stat": "velocitypercent"}),   # what the rift holds is slowed
                    ("darkening_unseen", "194", {"Unseen": "1"})]   # held by Pinning Shot (native, with Iblis-Engine 0296's state_rooted)
 _PASSIVE = {"Signed": "1", "Send Bits": "9", "Divide": "1024", "1.09-Save Bits": "8", "1.09-Save Add": "0", "Save Bits": "8",
@@ -530,7 +542,7 @@ DESIGNED_STATS = [dict(_PASSIVE, Stat="passive_still_critical", ID="382"), dict(
                   {"Stat": "state_rooted", "ID": "385", "Signed": "1", "Send Bits": "2", "Divide": "1024", "*eol": "0"},
                   {"Stat": "state_unseen", "ID": "386", "Signed": "1", "Send Bits": "6", "Divide": "1024", "*eol": "0"},
                   dict(_PASSIVE, Stat="skill_slowerwear_percent", ID="394"), dict(_PASSIVE, Stat="darkening_arsenal", ID="392"), dict(_PASSIVE, Stat="darkening_reckoning", ID="393"),
-                  dict(_PASSIVE, Stat="darkening_bastion", ID="397"), dict(_PASSIVE, Stat="darkening_stafflore", ID="398"), dict(_PASSIVE, Stat="darkening_enchantment", ID="399"), dict(_PASSIVE, Stat="darkening_arcane", ID="400"),
+                  dict(_PASSIVE, Stat="darkening_bastion", ID="397"), dict(_PASSIVE, Stat="darkening_stafflore", ID="398"), dict(_PASSIVE, Stat="darkening_enchantment", ID="399"), dict(_PASSIVE, Stat="darkening_arcane", ID="400"), dict(_PASSIVE, Stat="darkening_openhand", ID="401"),
                   dict(_WEAPON, Stat="passive_axe_wounds", ID="390", itemeventfunc1="60"), dict(_WEAPON, Stat="passive_blunt_stun", ID="391", itemeventfunc1="61"),
                   {"Stat": "state_untouched", "ID": "396", "Signed": "1", "Send Bits": "2", "Divide": "1024", "*eol": "0"},
                   {"Stat": "darkening_stone", "ID": "395", "Signed": "1", "Send Bits": "4", "Divide": "1024", "*eol": "0"},   # the blows the stone takes
@@ -592,6 +604,8 @@ EXTRA_MISSILES["Arcane Form"] = [
     ("bolt", "hydra", {"Vel": "22", "MaxVel": "22", "Range": "40", "Light": "7", "Red": "150", "Green": "160", "Blue": "255", "Trans": "", "ClientSend": "1", "TravelSound": "",
                        "HitSound": "", "ExplosionMissile": "d1s_arcane_burst", "HitShift": ""}, "scubmisb"),
     ("burst", "fireexplode", {"Skill": "", "Range": "8", "Light": "8", "Red": "150", "Green": "160", "Blue": "255", "TravelSound": "", "HitSound": ""}, "scbsexpb")]
+# the sweep of Sweeping Palm, on the floor round him, to each of sixteen sides (sweep_arc)
+EXTRA_MISSILES["Sweeping Palm"] = [("arc%d" % k, "multipleshotarrow", dict(_STILL, Range="9", Trans="1", iblisfloor="1"), "sweep%d" % k) for k in range(16)]
 # the rift, flat on the floor under everyone, and its end
 EXTRA_MISSILES["Void Rift"] = [
     ("seed", "multipleshotarrow", dict(_STILL, Vel="30", MaxVel="30", CollideType="6", CollideKill="1", LastCollide="1", ClientCol="1", Range="60"), None),
@@ -760,6 +774,37 @@ def serpent_way(art, way):
     return out
 
 
+def sweep_arc(art, side, frames=9):
+    """Sweeping Palm's sweep, flat on the floor round him: the air his hand drives before it, from his right to his left across the half circle about the
+    side-th of sixteen sides, between two and five sub-tiles out, thickest where the hand is and thinning behind it. Greys, to be added to what is under
+    them. -> [(w, h, rows of Diablo's colours, x, y of its corner from him)]"""
+    import math
+    pal = open(os.path.join(art, "pal", "levels_l1data_l1_1.dat"), "rb").read()   # blue, green, red
+    ramp = [min(range(128, 255), key=lambda v: sum((pal[3 * v + c] - g) ** 2 for c, g in enumerate((k * 21, k * 21, k * 20)))) for k in range(1, 11)]   # of the colours every place shares
+    W, H, out = 118, 60, []
+    for t in range(frames):
+        hand, pic = -100 + 200 * min(1.0, (t + 1) / 5.0), [[None] * (2 * W) for _ in range(2 * H)]
+        fade = 1.0 if t < 5 else 1 - (t - 4) / 5.0
+        for y in range(-H, H):
+            for x in range(-W, W):
+                dx, dy = ((x + 0.5) / 16 + (y + 0.5) / 8) / 2, ((y + 0.5) / 8 - (x + 0.5) / 16) / 2
+                far = math.hypot(dx, dy)
+                if not 2.0 < far < 5.0:
+                    continue
+                at = (math.degrees(math.atan2(dy, dx)) - side * 22.5 + 180) % 360 - 180
+                behind = hand - at
+                if behind < 0 or abs(at) > 92:
+                    continue
+                trail = max(0.0, 1 - behind / 130.0)
+                middle, half = 4.1 - 0.3 * (1 - trail), 0.15 + 0.85 * trail
+                light = max(0.0, 1 - abs(far - middle) / half) * trail * fade * (0.75 + 0.25 * math.sin(far * 9 + at * 0.02)) * min(1.0, (92 - abs(at)) / 12.0)
+                k = int(light * 10)
+                if k > 0:
+                    pic[y + H][x + W] = ramp[min(9, k)]
+        out.append((2 * W, 2 * H, pic, -W, -H))
+    return out
+
+
 def void_rift(art, crush, frames=80, width=452):
     """Void Rift: Diablo's own Town Portal (portal2) laid flat on the floor and turning, with streams in the
     colours of his Flash's ring (bluexbk and bluexfr) winding in to it from as far as it pulls; in the last frames it closes. crush: Flash's burst at
@@ -868,6 +913,8 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
         missile_pack.ART["magmapool"] = ("magmapool", 1, 38, 0)
         for k in range(len(SERPENT_WAYS)):
             missile_pack.ART["serpent%d" % k] = ("serpent%d" % k, 1, SERPENT_STEP + SERPENT_LONG, 0)
+        for k in range(16):
+            missile_pack.ART["sweep%d" % k] = ("sweep%d" % k, 1, 9, 0)
         missile_pack.ART["voidrift"] = ("voidrift", 1, 80, 0)
         missile_pack.ART["voidrift2"] = ("voidrift2", 1, 80, 0)
         missile_pack.ART["voidcrush"] = ("voidcrush", 1, 12, 0)
@@ -945,10 +992,11 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
                     fh.write(dc6.write([f[:nf] for f in files]))
                 made_art[key] = (nd, nf)
                 return made_art[key]
-            if key.startswith("serpent"):
+            if key.startswith("serpent") or key.startswith("sweep"):
                 import dc6
-                cel = [(w, h, [[None if v is None else table[v] or 172 if table else v for v in r] for r in rows], x, y + h - 20)   # at his chest
-                       for w, h, rows, x, y in serpent_way(art, SERPENT_WAYS[int(key[7:])])]
+                way, up = (sweep_arc(art, int(key[5:])), 0) if key.startswith("sweep") else (serpent_way(art, SERPENT_WAYS[int(key[7:])]), 20)   # on the floor; at his chest
+                cel = [(w, h, [[None if v is None else table[v] or 172 if table else v for v in r] for r in rows], x, y + h - up)
+                       for w, h, rows, x, y in way]
                 path = os.path.join(out, "data", "global", "missiles", "darkening", key + ".dc6")
                 os.makedirs(os.path.dirname(path), exist_ok=True)
                 with open(path, "wb") as fh:
