@@ -14,6 +14,12 @@ pack against main's tools. Found: the cropped item pictures (restored the same d
 as #664). The raw sprites, reconverted from the owner's Diablo and Hellfire files, match the pack. Not covered: Iblis-64
 and Iblis-Codex, the PNG-made interface art, sounds and videos against their originals.
 
+## 2026-12-25: three trees of ten for each class (Darkening 2)
+
+The owner said yes to a new layout of all four classes' trees. docs/CLASS_TREES.md, "Three trees each", has where each of the 120 skills stands and
+what the 27 new ones do; mod/excel/skilldesc.d2.txt has all their squares, the unbuilt ones' too. Building a planned or new skill needs no
+square chosen: fill in its text there and it takes its place.
+
 ## 2026-12-22: the classes as Diablo II classes, begun
 
 `tools/engine_pack.py --classes diablo2` (docs/CLASS_TREES.md: what it changes and what is left). Tested only on the Linux
