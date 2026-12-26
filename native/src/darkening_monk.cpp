@@ -108,6 +108,14 @@ static void StormSecond(const IblisMissile *p)
 	gpEngine->MissileEnd();
 }
 
+/* neither of his own side nor falling already */
+static bool Stands(const IblisFoundUnit &t)
+{
+	const int nFlags = gpEngine->SkillUnitMonster(t.nUnitType, t.nUnitId, 0);
+	int nLife = 0, nMost = 0;
+	return !(nFlags >= 0 && (nFlags & IBLIS_MONSTER_PLAYERS)) && !(gpEngine->SkillUnitLife(t.nUnitType, t.nUnitId, &nLife, &nMost) && nLife <= 0);
+}
+
 /* Acid Touch: one blow with his gloves' damage whatever he holds, 10 percent harder a rank, that poisons for four seconds (the skill's row) and eats 20 percent of its
  * defence and one more a rank meanwhile. One that dies
  * with the acid on it, of this very blow too, bursts into a pool, as the Acid Beasts do as they die (devilution's M2MStartKill: MIS_ACIDPUD; the state's
@@ -148,10 +156,8 @@ static void AcidPool(const IblisMissile *p)
 	const int nFound = gpEngine->MissileFindUnits(3, 2, 1, aUnits, 32);
 	int nIn = 0;
 	for (int i = 0; i < nFound; i++) {
-		const int nFlags = gpEngine->SkillUnitMonster(aUnits[i].nUnitType, aUnits[i].nUnitId, 0);
-		int nLife = 0, nMost = 0;
-		if ((nFlags >= 0 && (nFlags & IBLIS_MONSTER_PLAYERS)) || (gpEngine->SkillUnitLife(aUnits[i].nUnitType, aUnits[i].nUnitId, &nLife, &nMost) && nLife <= 0))
-			continue;   /* his own side, or falling */
+		if (!Stands(aUnits[i]))
+			continue;
 		nIn += gpEngine->SkillHit(aUnits[i].nUnitType, aUnits[i].nUnitId, 100);
 	}
 	if (p->bFirst || nIn) {
@@ -180,15 +186,60 @@ static void CyclonePull(const IblisMissile *p)
 	const int nFound = gpEngine->MissileFindUnits(6, 2, 1, aUnits, 48);
 	int nNear = 0, nHit = 0;
 	for (int i = 0; i < nFound; i++) {
-		const int nFlags = gpEngine->SkillUnitMonster(aUnits[i].nUnitType, aUnits[i].nUnitId, 0);
-		int nLife = 0, nMost = 0;
-		if ((nFlags >= 0 && (nFlags & IBLIS_MONSTER_PLAYERS)) || (gpEngine->SkillUnitLife(aUnits[i].nUnitType, aUnits[i].nUnitId, &nLife, &nMost) && nLife <= 0))
-			continue;   /* his own side, or falling */
+		if (!Stands(aUnits[i]))
+			continue;
 		nNear++;
 		nHit += gpEngine->SkillPalmHit(aUnits[i].nUnitType, aUnits[i].nUnitId, 30 + 12 * (p->nSkillLevel - 1), 15 + 5 * p->nSkillLevel) >= 0;
 	}
 	char szText[80];
 	snprintf(szText, sizeof(szText), "Cyclone Palm: %d hit of %d, where %d were near before", nHit, nNear, p->pMemory[1]);
+	gpEngine->Log(szText);
+}
+
+/* Bursting Palm: one blow with his gloves' damage, 20 percent harder and 10 more a rank, that leaves its mark for five seconds: it bleeds, 40 points and 40
+ * more a rank in all (Diablo II's open wounds, half on a unique, a champion or a boss as there), and when it dies, of this very blow too, it bursts (the
+ * state's DeathMissile): 40 percent of its most life and 2 more a rank, physical, to every enemy within five sub-tiles */
+static int BurstingPalm(const IblisSkillCast *p)
+{
+	int nType = p->nTargetType;
+	unsigned int nId = p->nTargetId;
+	if (nType != IBLIS_UNIT_MONSTER && nType != IBLIS_UNIT_PLAYER) {
+		IblisFoundUnit tUnit[1];
+		if (gpEngine->SkillFront(p->nTargetX, p->nTargetY, 4, 16, tUnit, 1) < 1)
+			return 0;
+		nType = tUnit[0].nUnitType, nId = tUnit[0].nUnitId;
+	}
+	/* on it before the blow, which may kill; a miss puts back what it had */
+	const int nHad = gpEngine->SkillStateLeft(nType, nId, "darkening_bursting");
+	gpEngine->SkillStates(nType, nId, "darkening_bursting", 125, "", 0, 0, 0);
+	const int nDamage = gpEngine->SkillPalmHit(nType, nId, 20 + 10 * (p->nSkillLevel - 1), 15 + 5 * p->nSkillLevel);
+	char szText[80];
+	if (nDamage >= 0) {
+		const int nFlags = gpEngine->SkillUnitMonster(nType, nId, 0);
+		const int nBleed = 40 * p->nSkillLevel * 256 / 125 / (nFlags < 0 || (nFlags & (IBLIS_MONSTER_UNIQUE | IBLIS_MONSTER_CHAMPION)) ? 2 : 1);
+		snprintf(szText, sizeof(szText), "hpregen=-%d", nBleed);
+		gpEngine->SkillStates(nType, nId, "openwounds", 125, szText, 0, 0, 0);
+	} else
+		gpEngine->SkillStateSooner(nType, nId, "darkening_bursting", 125 - nHad);
+	snprintf(szText, sizeof(szText), "Bursting Palm: %d", nDamage);
+	gpEngine->Log(szText);
+	return 1;
+}
+static void BurstingBlast(const IblisMissile *p)
+{
+	if (!p->bServer || p->pMemory[0])
+		return;
+	p->pMemory[0] = 1;
+	gpEngine->SkillMissile("d1s_burst_ring", p->nX, p->nY, p->nX, p->nY);
+	const int nMost = p->nSize >= (int)sizeof(IblisMissile) ? p->nDeadLife : 0, nBurst = nMost * (40 + 2 * (p->nSkillLevel - 1)) / 100;
+	IblisFoundUnit aUnits[48];
+	const int nFound = gpEngine->MissileFindUnits(5, 2, 1, aUnits, 48);
+	int nHit = 0;
+	for (int i = 0; i < nFound && nBurst > 0; i++)
+		if (Stands(aUnits[i]))
+			nHit += gpEngine->SkillDamage(aUnits[i].nUnitType, aUnits[i].nUnitId, nBurst, "phys");
+	char szText[96];
+	snprintf(szText, sizeof(szText), "Bursting Palm: bursts for %d of its %d, on %d", nBurst, nMost, nHit);
 	gpEngine->Log(szText);
 }
 
@@ -206,4 +257,6 @@ void RegisterMonk(const IblisEngine *pEngine)
 	pEngine->Register("missile.move", "d1s_acid_pool", (void *)&AcidPool);
 	pEngine->Register("skill.cast", "darkening:Cyclone Palm", (void *)&CyclonePalm);
 	pEngine->Register("missile.move", "d1s_cyclone_pull", (void *)&CyclonePull);
+	pEngine->Register("skill.cast", "darkening:Bursting Palm", (void *)&BurstingPalm);
+	pEngine->Register("missile.move", "d1s_burst_blast", (void *)&BurstingBlast);
 }

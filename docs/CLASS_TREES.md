@@ -179,8 +179,8 @@ where each skill stands now**; the places named in the older sections below are 
 | 6 | 3 | Storm Palm | Sweeping Palm | Built. |
 | 12 | 2 | Staff Sweep |  | **New.** Passive. Staff blows also hit the enemies on either side, at 40% to 97% damage. From: Hellfire's Monk. |
 | 12 | 3 | Acid Touch | Storm Palm | Built. Poisons and eats away armor; one that dies with it on bursts into a pool of acid. |
-| 18 | 1 | Cyclone Palm | Gloom Rush | Built, its preview with the owner. Draws in the enemies around him and strikes them all. |
-| 18 | 3 | Bursting Palm | Acid Touch | Planned. The target bleeds, and bursts when it dies. |
+| 18 | 1 | Cyclone Palm | Gloom Rush | Built. Draws in the enemies around him and strikes them all. |
+| 18 | 3 | Bursting Palm | Acid Touch | Built, its preview with the owner. The target bleeds, and bursts when it dies. |
 | 24 | 2 | Spirit of the Order | Staff Sweep | Planned. A spirit monk fights beside him for a while. |
 | 30 | 1 | Epiphany | Cyclone Palm | Planned. For a while each strike dashes him to his target and restores mana. |
 
@@ -737,14 +737,21 @@ hands do double does so for a palm too. The skills are in native/src/darkening_m
   does; those don't burst for it, so it doesn't run through a whole crowd by itself. Diablo's puddle does a little harm at every tick and lies for two seconds or more, by the beast. 15 % surer to hit and 5 more a rank; 5 mana.
   The pool is the puddle's shape, larger (`magma_pool`'s drawing), in greens. Bursting Palm, which the first design made part of it, is a skill of its own
   in the trees of 2026-12-25. The numbers are Claude's.
-- **Cyclone Palm** (Fists, level 18, after Gloom Rush; built 2026-12-25, its preview with the owner, so the installed game doesn't have it yet): Void Rift's pull about himself, after Diablo III's Cyclone
+- **Cyclone Palm** (Fists, level 18, after Gloom Rush; in since 2026-12-26, after the owner had seen its previews and said to continue): Void Rift's pull about himself, after Diablo III's Cyclone
   Strike. All within eight sub-tiles, one more every four ranks (13 at 20), are drawn to him a sub-tile a frame, slowed by 60 % meanwhile, and half a second on his palm strikes everyone within six: the wraps'
   damage, 30 % more and 12 more a rank; 15 % surer to hit and 5 more a rank; 10 mana. As with the Rift, only what he has a clear line to comes, bodies and barrels stand in the way, and uniques, champions and
   bosses are slowed and not drawn, though the palm strikes them. The wind on the floor and the ring of the blow are drawn by the pack (`cyclone`), under everyone. The design's drawing of marked enemies
   from much farther comes with Search's marks. The numbers are Claude's.
+- **Bursting Palm** (Fists, level 18, after Acid Touch; built 2026-12-26, its preview with the owner, so the installed game doesn't have it yet): Diablo III's Exploding Palm. One blow with the wraps'
+  damage, 20 % more and 10 more a rank, that leaves its mark for five seconds: it bleeds 40 points and 40 more a rank in all (Diablo II's open wounds, half on uniques, champions and players), and if it dies
+  meanwhile, of the blow, the bleeding or anything else, it bursts: 40 % of its most life and 2 more a rank, physical, on every enemy within five sub-tiles (Iblis-Engine 0622 and 0623). Where Acid
+  Touch's pool is a fixed poison, this grows with the monsters. Those the burst kills don't burst for it, unless they had the mark. 15 % surer to hit and 5 more a rank; 8 mana. The blood is Diablo's own burst of
+  it (`blodbur0`) at twice its size, drawn under everyone so that it never covers him (the owner, of the Warrior's: "blood overlaps his body, looks bad"), with a ring on the floor as wide as it
+  reaches. The numbers are Claude's.
 - **The bite of the Doom Serpents** (2026-12-25): its flash and its sound were never sent to the player's screen, as Storm Palm's lightning wasn't at first (a burst's row has no `ClientSend`); now they are.
 
-**Checked** on the Windows build under Wine: Cyclone Palm at rank 20 by a trace of where each enemy stood: in the Caves five of five struck where two had been within six, in the Catacombs four of four where two
+**Checked** on the Windows build under Wine: Bursting Palm at rank 20: a dummy bled 6.4 a frame, 800 in five seconds; with his wraps off two palms of 11 each and the two bursts (170 of 218, 191 of 245) cleared a
+group in the Caves; his blow from around the enemy with bare hands and with a staff. Cyclone Palm at rank 20 by a trace of where each enemy stood: in the Caves five of five struck where two had been within six, in the Catacombs four of four where two
 had; gargoyles behind barrels stayed until he had a clear line to them; a dummy lost 1369 to 1618, where the text's numbers make 1366 to 1640 with Beast's Paw's double; to 8 sides with bare hands and with a
 staff. Acid Touch at rank 20: a dummy that resists 70 % of poison lost 2.3 a frame, where the text's numbers make 2.1 to 2.4; gargoyles in the Catacombs killed by the blow and,
 with his wraps off, by the poison alone, each leaving its pool; two beside one poisoned by it; his blow from around the enemy with bare hands and with a staff. Gloom Rush at rank 20 to 8 sides with bare hands and with a staff; two rushes took 1519 and 1608 from a dummy, where the text's numbers make 1496 to
