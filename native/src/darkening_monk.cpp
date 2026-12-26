@@ -132,7 +132,7 @@ static int AcidTouch(const IblisSkillCast *p)
 		gpEngine->SkillHit(nType, nId, 100);
 	else
 		gpEngine->SkillStateSooner(nType, nId, "darkening_acid", 100 - nHad);
-	snprintf(szText, sizeof(szText), "Acid Touch: %d", nDamage);
+	snprintf(szText, sizeof(szText), "Acid Touch: %d, its defence %d percent", nDamage, gpEngine->SkillUnitStat(nType, nId, "skill_armor_percent"));
 	gpEngine->Log(szText);
 	return 1;
 }
