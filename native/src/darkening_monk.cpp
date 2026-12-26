@@ -108,6 +108,59 @@ static void StormSecond(const IblisMissile *p)
 	gpEngine->MissileEnd();
 }
 
+/* Acid Touch: one blow with his gloves' damage whatever he holds, 10 percent harder a rank, that poisons for four seconds (the skill's row) and eats 20 percent of its
+ * defence and one more a rank meanwhile. One that dies
+ * with the acid on it, of this very blow too, bursts into a pool, as the Acid Beasts do as they die (devilution's M2MStartKill: MIS_ACIDPUD; the state's
+ * DeathMissile, Iblis-Engine 0622). The pool lies for four seconds and poisons as his palm does who stands in it, but those don't burst for it */
+static int AcidTouch(const IblisSkillCast *p)
+{
+	int nType = p->nTargetType;
+	unsigned int nId = p->nTargetId;
+	if (nType != IBLIS_UNIT_MONSTER && nType != IBLIS_UNIT_PLAYER) {
+		IblisFoundUnit tUnit[1];
+		if (gpEngine->SkillFront(p->nTargetX, p->nTargetY, 4, 16, tUnit, 1) < 1)
+			return 0;
+		nType = tUnit[0].nUnitType, nId = tUnit[0].nUnitId;
+	}
+	/* on it before the blow, which may kill; a miss puts back what it had */
+	const int nHad = gpEngine->SkillStateLeft(nType, nId, "darkening_acid");
+	char szText[80];
+	snprintf(szText, sizeof(szText), "skill_armor_percent=-%d", 19 + p->nSkillLevel);
+	gpEngine->SkillStates(nType, nId, "darkening_acid", 100, szText, 0, 0, 0);
+	const int nDamage = gpEngine->SkillPalmHit(nType, nId, 10 * (p->nSkillLevel - 1), 15 + 5 * p->nSkillLevel);
+	if (nDamage >= 0)
+		gpEngine->SkillHit(nType, nId, 100);
+	else
+		gpEngine->SkillStateSooner(nType, nId, "darkening_acid", 100 - nHad);
+	snprintf(szText, sizeof(szText), "Acid Touch: %d, its defence %d percent", nDamage, gpEngine->SkillUnitStat(nType, nId, "skill_armor_percent"));
+	gpEngine->Log(szText);
+	return 1;
+}
+static void AcidPool(const IblisMissile *p)
+{
+	if (!p->bServer)
+		return;
+	if (p->bFirst)
+		gpEngine->SkillMissile("d1s_acid_splash", p->nX, p->nY, p->nX, p->nY);
+	else if (p->nAge % 10)
+		return;
+	IblisFoundUnit aUnits[32];
+	const int nFound = gpEngine->MissileFindUnits(3, 2, 1, aUnits, 32);
+	int nIn = 0;
+	for (int i = 0; i < nFound; i++) {
+		const int nFlags = gpEngine->SkillUnitMonster(aUnits[i].nUnitType, aUnits[i].nUnitId, 0);
+		int nLife = 0, nMost = 0;
+		if ((nFlags >= 0 && (nFlags & IBLIS_MONSTER_PLAYERS)) || (gpEngine->SkillUnitLife(aUnits[i].nUnitType, aUnits[i].nUnitId, &nLife, &nMost) && nLife <= 0))
+			continue;   /* his own side, or falling */
+		nIn += gpEngine->SkillHit(aUnits[i].nUnitType, aUnits[i].nUnitId, 100);
+	}
+	if (p->bFirst || nIn) {
+		char szText[80];
+		snprintf(szText, sizeof(szText), "Acid Touch: the pool at %d has %d in it", p->nAge, nIn);
+		gpEngine->Log(szText);
+	}
+}
+
 /* called from IblisModInit */
 void RegisterMonk(const IblisEngine *pEngine)
 {
@@ -118,4 +171,6 @@ void RegisterMonk(const IblisEngine *pEngine)
 	pEngine->Register("skill.cast", "darkening:Sweeping Palm", (void *)&SweepingPalm);
 	pEngine->Register("skill.cast", "darkening:Storm Palm", (void *)&StormPalm);
 	pEngine->Register("missile.move", "d1s_storm_second", (void *)&StormSecond);
+	pEngine->Register("skill.cast", "darkening:Acid Touch", (void *)&AcidTouch);
+	pEngine->Register("missile.move", "d1s_acid_pool", (void *)&AcidPool);
 }

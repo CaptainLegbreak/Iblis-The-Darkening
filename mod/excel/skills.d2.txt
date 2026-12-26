@@ -83,3 +83,4 @@ darkening:Open Hand	8	0	0	0
 darkening:Sweeping Palm	8	3	0	0
 darkening:Storm Palm	8	4	0	0
 darkening:Flurry	8	6	0	0
+darkening:Acid Touch	8	5	0	0

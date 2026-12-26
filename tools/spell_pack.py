@@ -432,6 +432,14 @@ DESIGNED.update({
                    {"descline1": "1", "descline2": "10", "descline3": "2", "desctexta3": "DarkeningStormSecond", "desctextb3": "StrSkill23", "desccalca3": "85+lvl*15",
                     "descline4": "2", "desctexta4": "DarkeningStormFirst", "desctextb4": "StrSkill23", "desccalca4": "(lvl-1)*10",
                     "descline5": "2", "desctexta5": "DarkeningPalmHits", "desctextb5": "StrSkill23", "desccalca5": "15+lvl*5", "descline6": "18", "desctexta6": "DarkeningPalmDamage"}),
+    # the Acid Beasts' acid (darkening_monk.cpp AcidTouch, which has these numbers too): his palm poisons for four seconds, the row's poison, and eats its armour meanwhile, and one that dies of it
+    # or with it on it bursts into a pool, as they do (Iblis-Engine 0622, the state's DeathMissile), which poisons who stands in it
+    "Acid Touch": ("Stun", {"itypea1": "", "stsoundclass": "", "stsound": "darkening:swing", "stsounddelay": "", "calc1": "", "ToHitCalc": "", "SrcDam": "", "HitClass": "", "ItemEffect": "", "ELenSymPerCalc": "",
+                            "Param1": "", "Param2": "", "Param3": "-20", "Param4": "-1", "Param6": "", "Param7": "", "Param8": "", "HitShift": "3", "EType": "pois", "ELen": "100", "ELevLen1": "", "ELevLen2": "", "ELevLen3": "",
+                            "EMin": "8", "EMinLev1": "4", "EMinLev2": "14", "EMinLev3": "20", "EMinLev4": "26", "EMinLev5": "32",
+                            "EMax": "12", "EMaxLev1": "5", "EMaxLev2": "15", "EMaxLev3": "21", "EMaxLev4": "27", "EMaxLev5": "33"},
+                   {"descline1": "1", "descline2": "14", "descline3": "2", "desctexta3": "StrSkill4", "desctextb3": "StrSkill23", "desccalca3": "(lvl-1)*10",
+                    "descline4": "2", "desctexta4": "DarkeningPalmHits", "desctextb4": "StrSkill23", "desccalca4": "15+lvl*5", "descline5": "3", "desctexta5": "StrSkill21", "desctextb5": "StrSkill23", "desccalca5": "ln34", "descline6": "18", "desctexta6": "DarkeningPalmDamage"}),
     # the Magma Demons' ball (MIS_MAGMABALL) thrown in an arc at the place he points to, over whoever is between: it bursts there on all within
     # three sub-tiles and leaves a pool that burns for three seconds, as the Acid Beasts' spit leaves its puddle
     # (native/src/darkening_spells.cpp MagmaLob, Iblis-Engine 0614). The burst about four fifths of a Fire Bolt's damage
@@ -499,9 +507,9 @@ TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat
               # sooner than they were (the trees of 2026-12-25), so weaker at the first ranks and the same at the 20th
               "Blood Star": {"EMin": "8", "EMinLev1": "8", "EMinLev2": "10", "EMax": "16", "EMaxLev1": "8", "EMaxLev2": "10"},
               "Holy Bolt": {"EMin": "5", "EMinLev1": "5", "EMinLev2": "13", "EMax": "10", "EMaxLev1": "10", "EMaxLev2": "10"}}
-DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents", "Jester's Gambit", "Arcane Form", "Sweeping Palm", "Storm Palm"}   # their do function is a skill.cast behaviour, as NATIVE's
+DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents", "Jester's Gambit", "Arcane Form", "Sweeping Palm", "Storm Palm", "Acid Touch"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"Flurry"}
+WAITING = {"Acid Touch"}
 WAITING_STATES = set()
 # Diablo's and the design's own spells that a staff may cast by itself (Enchantment) or Jester's Gambit may (skills.txt's ItemEffect: an item's cast); those
 # made from a Diablo II skill that has it have it already. Nova's and Flash's is the Assassin's there, a ring round the enemy: here round himself
@@ -509,7 +517,7 @@ ITEM_CASTS = {"Nova", "Flash", "Stone Curse", "Flame Wave", "Inferno", "Guardian
 KEEPS_UNSEEN = {"Infravision", "Trap Disarm", "Telekinesis", "Oil Coating", "Unseen"}   # hurting no one, they don't show her
 PREVIEW = False   # --preview-skills
 # their missiles' names, short: Diablo II keeps 31 letters of one
-TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat", "Sentinel": "d1s_sentinel", "Void Rift": "d1s_void", "Familiar": "d1s_familiar", "Doom Serpents": "d1s_serpent", "Jester's Gambit": "d1s_jester", "Arcane Form": "d1s_arcane", "Open Hand": "d1s_openhand", "Sweeping Palm": "d1s_sweep", "Storm Palm": "d1s_storm", "Flurry": "d1s_gloomrush"}
+TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat", "Sentinel": "d1s_sentinel", "Void Rift": "d1s_void", "Familiar": "d1s_familiar", "Doom Serpents": "d1s_serpent", "Jester's Gambit": "d1s_jester", "Arcane Form": "d1s_arcane", "Open Hand": "d1s_openhand", "Sweeping Palm": "d1s_sweep", "Storm Palm": "d1s_storm", "Flurry": "d1s_gloomrush", "Acid Touch": "d1s_acid"}
 LATE += ["darkening:" + n for n in DESIGNED]
 LATE += [own for rows in SUMMON_SKILLS.values() for own, _, _ in rows]   # last of all: no save holds them
 # overlays of the design's, drawn from Diablo's missile art as Diablo II's are from its own: overlay.txt rows, and the art
@@ -548,6 +556,7 @@ DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190
                    ("darkening_arcaneform", "213", {"LightRamp": "4,12,76;50,60,200;120,130,250;195,210,255;255,255,255", "light-r": "150", "light-g": "160", "light-b": "255",
                                                     "stat": "darkening_arcane"}),
                    ("darkening_openhand", "214"), ("darkening_openhanded", "215", {"stat": "attackrate"}),   # the passive, and what it gives him as he is
+                   ("darkening_acid", "217", {"curse": "1", "DeathMissile": "d1s_acid_pool"}),   # Acid Touch's, for as long as it poisons
                    ("darkening_swept", "216", {"curse": "1", "stat": "velocitypercent"}),
                    ("darkening_voidrift", "211", {"curse": "1", "stat": "velocitypercent"}),   # what the rift holds is slowed
                    ("darkening_unseen", "194", {"Unseen": "1"})]   # held by Pinning Shot (native, with Iblis-Engine 0296's state_rooted)
@@ -627,6 +636,10 @@ EXTRA_MISSILES["Sweeping Palm"] = [("arc%d" % k, "multipleshotarrow", dict(_STIL
 EXTRA_MISSILES["Storm Palm"] = [
     ("second", "multipleshotarrow", dict(_STILL, Range="8", ClientSend=""), None),
     ("strike", "multipleshotarrow", dict(_STILL, Range="8", yoffset="-14", Light="10", Red="150", Green="170", Blue="255", TravelSound="darkening:elecimp1"), "thinlght")]
+# Acid Touch's pool, and what flies up as the dead one bursts
+EXTRA_MISSILES["Acid Touch"] = [
+    ("pool", "multipleshotarrow", dict(_STILL, Range="100", AnimSpeed="8", Light="4", Red="190", Green="220", Blue="60", TravelSound="darkening:puddle", iblisfloor="1"), "acidpool"),
+    ("splash", "multipleshotarrow", dict(_STILL, Range="8", yoffset="-14", Light="6", Red="190", Green="220", Blue="60", TravelSound="darkening:acid/acids1"), "acidspla")]
 # the rift, flat on the floor under everyone, and its end
 EXTRA_MISSILES["Void Rift"] = [
     ("seed", "multipleshotarrow", dict(_STILL, Vel="30", MaxVel="30", CollideType="6", CollideKill="1", LastCollide="1", ClientCol="1", Range="60"), None),
@@ -708,8 +721,8 @@ def twice(rows):
     return big
 
 
-def magma_pool(art, frames=38):
-    """the pool of Magma Spit: the shape of the Acid Beasts' puddle (acidpud1) at twice its size in the colours of the Magma Demons' ball, spreading
+def magma_pool(art, frames=38, acid=()):
+    """the pool of Magma Spit (and Acid Touch's, in the six colours acid): the shape of the Acid Beasts' puddle (acidpud1) at twice its size in the colours of the Magma Demons' ball, spreading
     in four frames, seething, and in the last ten crusting over and going. -> [(w, h, rows of Diablo's colours)]"""
     import dc6
     import math
@@ -719,11 +732,12 @@ def magma_pool(art, frames=38):
     ramp = [got[(len(got) - 1) * k // 15] for k in range(16)]
     w, h, rows = dc6.read(open(os.path.join(art, "missiles", "acidpud1.dc6"), "rb").read())[0][0][:3]
     mask = twice(twice([[None if v is None else 1 for v in r] for r in rows]))
-    W, H = 2 * w, 2 * h
+    size = 1.6 if acid else 1.0   # the acid's reaches three sub-tiles, and the dead one lies in it
+    W, H = int(2 * w * size), int(2 * h * size)
 
-    def on(x, y):   # in units of the doubled picture
-        x, y = int(2 * x + 0.5), int(2 * y + 0.5)
-        return 0 <= y < 2 * H and 0 <= x < 2 * W and mask[y][x] is not None
+    def on(x, y):   # in units of the picture, the mask four times the puddle's
+        x, y = int(2 * x / size + 0.5), int(2 * y / size + 0.5)
+        return 0 <= y < 4 * h and 0 <= x < 4 * w and mask[y][x] is not None
     out = []
     for t in range(frames):
         g, cool = min(1.0, (t + 1.5) / 4.5), max(0.0, (t - (frames - 11)) / 10.0)
@@ -743,7 +757,7 @@ def magma_pool(art, frames=38):
                 grain = ((k ^ (k >> 16)) & 1023) / 1024.0
                 if cool > 0.4 and grain < (cool - 0.4) / 0.6:
                     continue
-                pic[y][x] = ramp[max(0, min(15, int(heat * 15 + grain * 0.8)))]
+                pic[y][x] = acid[max(0, min(5, int(heat * 4.1 + grain)))] if acid else ramp[max(0, min(15, int(heat * 15 + grain * 0.8)))]
         out.append((W, H, pic))
     return out
 
@@ -932,6 +946,7 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
         missile_pack.ART["flyshield"] = ("flyshield", 1, 8, 0)
         missile_pack.ART["snare"] = ("snare", 1, 10, 0)
         missile_pack.ART["magmapool"] = ("magmapool", 1, 38, 0)
+        missile_pack.ART["acidpool"] = ("acidpool", 1, 50, 0)
         for k in range(len(SERPENT_WAYS)):
             missile_pack.ART["serpent%d" % k] = ("serpent%d" % k, 1, SERPENT_STEP + SERPENT_LONG, 0)
         for k in range(16):
@@ -1040,9 +1055,12 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
                         fh.write(dc6.write([cel]))
                     made_art[k] = (1, len(cel))
                 return made_art[key]
-            if key == "magmapool":
+            if key in ("magmapool", "acidpool"):
                 import dc6
-                frames = [(w, h, [[None if v is None else table[v] if table else v for v in r] for r in rows]) for w, h, rows in magma_pool(art)]
+                # the puddle's own greens, or Diablo II's where the pack draws in those: the nearest to the puddle's are orange and brown there
+                greens = (228, 120, 124, 126, 130, 134) if table else (151, 150, 150, 149, 149, 148)
+                frames = magma_pool(art, 50, greens) if key == "acidpool" else [
+                    (w, h, [[None if v is None else table[v] if table else v for v in r] for r in rows]) for w, h, rows in magma_pool(art)]
                 path = os.path.join(out, "data", "global", "missiles", "darkening", key + ".dc6")
                 os.makedirs(os.path.dirname(path), exist_ok=True)
                 with open(path, "wb") as fh:
