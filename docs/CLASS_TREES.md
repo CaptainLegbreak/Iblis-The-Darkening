@@ -512,14 +512,20 @@ hands do double does so for a palm too. The skills are in native/src/darkening_m
   in every enemy in the half circle before him, five sub-tiles out. The wraps' damage, 12 % more a rank after the first; 10 % surer to hit and 5 more a rank; what it hits moves and strikes
   slower for three seconds, by 24 % at the first rank and 45 at 20. 3 mana. The sweep on the floor is drawn by the pack (`sweep_arc`), sixteen sides, under everyone. The numbers are Claude's.
 
-- **Storm Palm** (Fists, level 6, after Open Hand; built 2026-12-25, its preview with the owner, so the installed game doesn't have it yet): the Storm Demons' way of striking (devilution's
+- **Storm Palm** (Fists, level 6, after Open Hand; in since 2026-12-25, after the owner had seen its previews and said to continue): the Storm Demons' way of striking (devilution's
   `M_DoAttack`: a second blow four Diablo ticks after the first, harder). One enemy struck twice in one motion with the wraps' damage: the first blow 10 % more a rank after the first, the second
   100 % and 15 more a rank, and with lightning in it, 1 to 18 at the first rank and 1 to 203 at 20, seen on him as the Storm Demons' own (`thinlght`). If the first blow kills, the second goes to
   who is beside him. 15 % surer to hit and 5 more a rank; 4 mana. Where the Storm Demons' second blow is less sure to hit, his isn't. The design's sure critical on a marked enemy comes with
   Search's marks, which aren't built. The numbers are Claude's.
+- **Gloom Rush** (Fists, level 6, after Sweeping Palm; built 2026-12-25, its preview with the owner, so the installed game doesn't have it yet): the Gloom bats' rush at one far off
+  (devilution's `MAI_Bat`, `MIS_RHINO`), made of Diablo II's Charge: he runs at an enemy in a clear line, his images behind him, and strikes it with his palm. The bats' rush does no harm of its own
+  and throws nobody back (`MissToMonst` leaves the Glooms out of both), so his throws nobody back either; the blow is the design's. The wraps' damage whatever he holds (Iblis-Engine 0621), 50 % more
+  and 15 more a rank; 20 % surer to hit and 10 more a rank; 6 mana; the bats' own cry (`bata1`). At an enemy already beside him it is his ordinary attack, as Diablo II's Charge is. It has the square
+  and the row of Flurry, which became part of Storm Palm (the row keeps its first name, as Unseen's does), so Cyclone Palm asks for it. The numbers are Claude's.
 - **The bite of the Doom Serpents** (2026-12-25): its flash and its sound were never sent to the player's screen, as Storm Palm's lightning wasn't at first (a burst's row has no `ClientSend`); now they are.
 
-**Checked** on the Windows build under Wine: Storm Palm at rank 20 by a trace: the first blow 631 to 739 and the second 794 to 931, twice that with Beast's Paw; the text's numbers make 626 to
+**Checked** on the Windows build under Wine: Gloom Rush at rank 20 to 8 sides with bare hands and with a staff; two rushes took 1519 and 1608 from a dummy, where the text's numbers make 1496 to
+1796 with Beast's Paw's double; two gargoyles killed by a rush each in the Catacombs; its text in the tree. Storm Palm at rank 20 by a trace: the first blow 631 to 739 and the second 794 to 931, twice that with Beast's Paw; the text's numbers make 626 to
 753 and 790 to 950. The lightning to 8 sides with bare hands and a staff in a test build that struck with no enemy there; a crowd in the Caves. Sweeping Palm at rank 20 by a trace: 665 to 792 a blow, where his wraps, strength and dexterity and the two skills make 658 to 792; 1329 to
 1580 once Beast's Paw's double counted. To 8 sides with bare hands and with a staff; in a crowd in the Caves it struck three of three at once, and two of two (an earlier two of four was the
 test character's: with a level given him and no experience, a kill made him level 1 for a moment; a test needs `-teststat 13` too). Open Hand's 900 defence in the skill's text and on

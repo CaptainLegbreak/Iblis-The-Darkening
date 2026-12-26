@@ -381,6 +381,12 @@ DESIGNED = {
     "Horned Charge": ("Charge", {"calc1": "ln34", "Param8": "", "ThroughStat": "item_d1chargethrough", "stsound": "darkening:rhinos1", "HitShift": "8", "SrcDam": "128"},
                       {"descatt": "1", "descline1": "1", "descline2": "2", "desctexta2": "StrSkill4", "desctextb2": "StrSkill23",
                        "desccalca2": "ln34"}),
+    # the Gloom bats' rush at one far off (devilution's MAI_Bat, MIS_RHINO, which throws nobody back) and a palm at its end: Charge, its blow his bare
+    # hands' with his gloves' damage whatever he holds (Iblis-Engine 0621). It has the square and the row of Flurry, which became Storm Palm
+    "Flurry": ("Charge", {"calc1": "ln34", "Param3": "50", "Param4": "15", "Param8": "", "PalmHit": "1", "itypea1": "", "ToHit": "20", "LevToHit": "10", "stsound": "darkening:bata1",
+                          "HitShift": "8", "SrcDam": "128"},
+               {"str name": "Gloom Rush", "str short": "Gloom Rush", "descline1": "1", "descline2": "2", "desctexta2": "StrSkill4", "desctextb2": "StrSkill23", "desccalca2": "ln34",
+                "descline3": "2", "desctexta3": "DarkeningPalmHits", "desctextb3": "StrSkill23", "desccalca3": "10+lvl*10", "descline4": "18", "desctexta4": "DarkeningPalmDamage"}),
 }
 DESIGNED.update({
     # Hellfire's spell on the item he picks, and with each rank on one more he carries (native/src/darkening_spells.cpp IdentifyCast)
@@ -492,7 +498,7 @@ TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat
                               "Param1": "5", "Param2": "60"}}
 DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents", "Jester's Gambit", "Arcane Form", "Sweeping Palm", "Storm Palm"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"Storm Palm"}
+WAITING = {"Flurry"}
 WAITING_STATES = set()
 # Diablo's and the design's own spells that a staff may cast by itself (Enchantment) or Jester's Gambit may (skills.txt's ItemEffect: an item's cast); those
 # made from a Diablo II skill that has it have it already. Nova's and Flash's is the Assassin's there, a ring round the enemy: here round himself
@@ -500,7 +506,7 @@ ITEM_CASTS = {"Nova", "Flash", "Stone Curse", "Flame Wave", "Inferno", "Guardian
 KEEPS_UNSEEN = {"Infravision", "Trap Disarm", "Telekinesis", "Oil Coating", "Unseen"}   # hurting no one, they don't show her
 PREVIEW = False   # --preview-skills
 # their missiles' names, short: Diablo II keeps 31 letters of one
-TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat", "Sentinel": "d1s_sentinel", "Void Rift": "d1s_void", "Familiar": "d1s_familiar", "Doom Serpents": "d1s_serpent", "Jester's Gambit": "d1s_jester", "Arcane Form": "d1s_arcane", "Open Hand": "d1s_openhand", "Sweeping Palm": "d1s_sweep", "Storm Palm": "d1s_storm"}
+TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat", "Sentinel": "d1s_sentinel", "Void Rift": "d1s_void", "Familiar": "d1s_familiar", "Doom Serpents": "d1s_serpent", "Jester's Gambit": "d1s_jester", "Arcane Form": "d1s_arcane", "Open Hand": "d1s_openhand", "Sweeping Palm": "d1s_sweep", "Storm Palm": "d1s_storm", "Flurry": "d1s_gloomrush"}
 LATE += ["darkening:" + n for n in DESIGNED]
 LATE += [own for rows in SUMMON_SKILLS.values() for own, _, _ in rows]   # last of all: no save holds them
 # overlays of the design's, drawn from Diablo's missile art as Diablo II's are from its own: overlay.txt rows, and the art
@@ -665,7 +671,7 @@ DAMAGE = ["MinDam", "MaxDam", "DmgSymPerCalc", "EType", "EMin", "EMax", "EDmgSym
 # the model's own tree, class and prerequisites are not the Darkening's
 # the engine's own skills columns, which Diablo II's table lacks (Iblis-Engine 0312: Diablo's mana, tools/d1_spell_mana.py)
 ENGINE_COLS = ["ManaWhole", "ManaCharLevel"]
-DESIGNED_COLS = ["calc5", "calc6", "calc7", "OneTarget", "ManaCut", "ManaCutStat", "ManaCutMost", "ThroughStat", "MissileSpread", "SureStat", "KeepsUnseen", "hitheals", "localdelay",
+DESIGNED_COLS = ["calc5", "calc6", "calc7", "OneTarget", "ManaCut", "ManaCutStat", "ManaCutMost", "ThroughStat", "PalmHit", "MissileSpread", "SureStat", "KeepsUnseen", "hitheals", "localdelay",
                 "PassiveItype3", "PassiveItype4", "PassiveItype5"]   # Diablo II: Resurrected's, and Iblis-Engine 0297's to 0605's
 NOT_MODEL = ["skill", "Id", "charclass", "skilldesc", "reqlevel", "reqskill1", "reqskill2", "reqskill3",
              "reqstr", "reqdex", "reqint", "reqvit", "manashift", "mana", "lvlmana", "minmana", "HitShift"] + ENGINE_COLS
