@@ -804,6 +804,65 @@ static void StaffLore(IblisWornEffect *p)
 		p->nPercent = 100 - (5 + 35 * (110 * nRank / (nRank + 6)) / 100);
 }
 
+/* Enchantment (the design's; Diablo II's items that cast when struck): when he is hit (Mana Shield takes the hurt, not the hit), his staff's spell may cast itself at it, for one of the
+ * staff's charges and nothing else, at most once in two seconds; the stat is the rank, 10 percent at the first and 2 more a rank. At the best of
+ * the staff's own level, his rank in the spell and his rank in this. A spell no item can cast (skills.txt's ItemEffect, tools/spell_pack.py ITEM_CASTS:
+ * those that carry him off, open a door, find or mend something) stays in the staff; and what heals, fills or shields him waits until he
+ * needs it. pMemory[0]: the frame it may next do so */
+static void Enchantment(IblisWornEffect *p)
+{
+	if (p->nEvent != IBLIS_WORN_STRUCK || p->nTargetType != IBLIS_UNIT_MONSTER || (int)p->nFrame < p->pMemory[0])
+		return;
+	char szSpell[64];
+	int nLevel = 0;
+	if (gpSpells->HeldCharges("staf", 0, szSpell, sizeof(szSpell), &nLevel) < 0)
+		return;
+	const int nRank = p->nEffect;
+	if (gpSpells->WornRandom(100) >= 10 + 2 * (nRank - 1))
+		return;
+	const int nLife = p->nLife - p->nDamage;
+	if ((!strcmp(szSpell, "darkening:healing") && nLife > p->nMaxLife / 4 * 3)
+	    || ((!strcmp(szSpell, "darkening:mana") || !strcmp(szSpell, "darkening:the magi")) && p->nMana > p->nMaxMana / 4 * 3)
+	    || (!strcmp(szSpell, "darkening:mana shield") && gpSpells->WornStateLeft("energyshield") > 0))
+		return;
+	const int nOwn = gpSpells->OwnSkillLevel(szSpell);
+	nLevel = nLevel > nOwn ? nLevel : nOwn;
+	nLevel = nLevel > nRank ? nLevel : nRank;
+	if (!gpSpells->CastAs(szSpell, nLevel, 1, 0, 0))
+		return;
+	p->pMemory[0] = (int)p->nFrame + 50;
+	const int nLeft = gpSpells->HeldCharges("staf", 1, 0, 0, 0);
+	char szLine[160];
+	snprintf(szLine, sizeof(szLine), "Enchantment: %s at %d casts itself, charges left %d", szSpell, nLevel, nLeft);
+	gpSpells->Log(szLine);
+}
+
+/* Jester's Gambit (Hellfire's Jester, a staff's spell that is another each time): three of his staff's charges for one of his trees' spells, whether he has it
+ * or not, two levels above his own rank in it and one more every two ranks of this. The spells that strike or hold an enemy: what he calls to
+ * his side would take the place of what is there, and the rest he casts for a reason */
+int JesterCast(const IblisSkillCast *p)
+{
+	static const char *const kSpells[] = { "Charged Bolt", "Firebolt", "Inferno", "Lightning", "Fireball", "Chain Lightning", "Flame Wave", "Immolation", "Nova",
+		"Apocalypse", "Stone Curse", "Elemental", "Magma Spit", "Mind Mace", "Void Rift", "Doom Serpents" };
+	const int nSpells = (int)(sizeof(kSpells) / sizeof(kSpells[0]));
+	if (p->nCasterType != IBLIS_UNIT_PLAYER || gpSpells->HeldCharges("staf", 3, 0, 0, 0) < 0)
+		return 0;
+	const int nFirst = gpSpells->SkillRandom(nSpells);
+	for (int i = 0; i < nSpells; i++) {   /* the next when one can't be: Stone Curse at no one */
+		const std::string sSpell = std::string("darkening:") + kSpells[(nFirst + i) % nSpells];
+		if (p->nTargetType != IBLIS_UNIT_MONSTER && sSpell == "darkening:Stone Curse")
+			continue;
+		const int nLevel = gpSpells->OwnSkillLevel(sSpell.c_str()) + 2 + p->nSkillLevel / 2;
+		if (gpSpells->CastAs(sSpell.c_str(), nLevel, 0, p->nTargetX, p->nTargetY)) {
+			char szLine[128];
+			snprintf(szLine, sizeof(szLine), "Jester's Gambit: %s at %d", sSpell.c_str(), nLevel);
+			gpSpells->Log(szLine);
+			return 1;
+		}
+	}
+	return 1;
+}
+
 /* The Sorcerer's Magma Spit (the design's, the Magma Demons' own ball): thrown in an arc to the place he points at, over whoever is between;
  * there, or at a wall on the way, it bursts on every enemy within three sub-tiles, once, and a pool of it burns for three seconds. Each side
  * flies its own ball; the server makes the burst and the pool, and its clients are sent them. pMemory[0]: how far it was from the place a
@@ -2275,6 +2334,10 @@ void RegisterSpells(const IblisEngine *pEngine)
 	pEngine->Register("missile.stop", "d1s_magma_ball", (void *)&MagmaLand);   /* at a wall */
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, WornItemType) + sizeof(void *)))
 		pEngine->Register("worn.effect", "worn:darkening_stafflore", (void *)&StaffLore);
+	if (pEngine->nSize >= (int)(offsetof(IblisEngine, CastAs) + sizeof(void *))) {
+		pEngine->Register("worn.effect", "worn:darkening_enchantment", (void *)&Enchantment);
+		RegisterSpell(pEngine, "darkening:Jester's Gambit", (void *)&JesterCast);
+	}
 	pEngine->Register("missile.move", "d1s_ricochet_out", (void *)&RicochetFly);
 	pEngine->Register("missile.hit", "d1s_ricochet_out", (void *)&RicochetHit);
 	pEngine->Register("missile.stop", "d1s_ricochet_out", (void *)&RicochetStop);

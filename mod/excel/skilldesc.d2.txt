@@ -76,3 +76,5 @@ darkening:Sentinel	raises an eye that hurls	fireballs at his enemies
 darkening:Void Rift	opens a hole that draws in his	enemies and falls in on them						
 darkening:Familiar	calls a spirit that stays with him	and strikes his enemies with lightning						
 darkening:Doom Serpents	looses serpents of lightning	that hunt his enemies						
+darkening:Enchantment	hit, his staff's spell may cast	itself, using one of its charges						
+darkening:Jester's Gambit	burns his staff's charges to cast	any one of his trees' spells						
