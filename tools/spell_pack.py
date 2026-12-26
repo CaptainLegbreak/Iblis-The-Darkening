@@ -400,6 +400,14 @@ DESIGNED.update({
     "Jester's Gambit": ("Frozen Armor", {"stsound": "darkening:cast8", "dosound": "", "castoverlay": "", "InTown": "", "Param1": "3"},
                         {"descline1": "1", "descline3": "3", "desctexta3": "DarkeningJesterCost", "desctextb3": "DarkeningCharges", "desccalca3": "par1",
                          "descline2": "3", "desctexta2": "DarkeningJesterRanks", "desctextb2": "DarkeningAboveHis", "desccalca2": "2+lvl/2"}),
+    # he is arcane power for a time (native/src/darkening_spells.cpp ArcaneForm, which has these numbers too): the damage is a bolt's
+    "Arcane Form": ("Frozen Armor", {"stsound": "darkening:cast12", "dosound": "", "castoverlay": "", "InTown": "", "localdelay": "1500", "enhanceable": "1",
+                                     "HitShift": "8", "EType": "mag", "EMin": "20", "EMinLev1": "5", "EMinLev2": "6", "EMinLev3": "8", "EMinLev4": "9", "EMinLev5": "10",
+                                     "EMax": "32", "EMaxLev1": "6", "EMaxLev2": "8", "EMaxLev3": "10", "EMaxLev4": "11", "EMaxLev5": "12"},
+                    {"descline1": "1", "descline2": "10", "descline3": "3", "desctexta3": "DarkeningArcaneBolts", "desctextb3": "DarkeningArcaneEach", "desccalca3": "1+lvl/5",
+                     "descline4": "3", "desctexta4": "DarkeningArcaneTakes", "desctextb4": "StrSkill23", "desccalca4": "19+lvl",
+                     "descline5": "2", "desctexta5": "DarkeningLoreDamage", "desctextb5": "StrSkill23", "desccalca5": "18+lvl*2",
+                     "descline6": "12", "desctexta6": "StrSkill20", "desccalca6": "(30+lvl)*25/2"}),
     # the Magma Demons' ball (MIS_MAGMABALL) thrown in an arc at the place he points to, over whoever is between: it bursts there on all within
     # three sub-tiles and leaves a pool that burns for three seconds, as the Acid Beasts' spit leaves its puddle
     # (native/src/darkening_spells.cpp MagmaLob, Iblis-Engine 0614). The burst about four fifths of a Fire Bolt's damage
@@ -456,24 +464,25 @@ DESIGNED.update({
                       {"descline1": "1", "descline2": "10", "descline3": "3", "desctexta3": "DarkeningSerpents", "desctextb3": "DarkeningSerpentBites", "desccalca3": SERPENTS}),
 })
 # skills only a summon has, no one's to learn: the Diablo II skill each is made from, and its columns (packed with the skill named first)
-SUMMON_SKILLS = {"Firebat Swarm": [("darkening:Firebat Spit", "HydraMissile", {"srvmissile": "d1s_firebat_spit", "cltmissile": "d1s_firebat_spit"})],
+SUMMON_SKILLS = {"Arcane Form": [("darkening:Arcane Bolts", "HydraMissile", {"srvmissile": "", "cltmissile": "", "ItemEffect": "1", "ItemCltEffect": "", "ItemCastSound": "", "ItemCastOverlay": ""})],
+                 "Firebat Swarm": [("darkening:Firebat Spit", "HydraMissile", {"srvmissile": "d1s_firebat_spit", "cltmissile": "d1s_firebat_spit"})],
                  "Familiar": [("darkening:Familiar Strike", "HydraMissile", {"srvmissile": "d1s_familiar_bolt", "cltmissile": "d1s_familiar_bolt"})],
                  "Sentinel": [("darkening:Sentinel Fireball", "HydraMissile", {"srvmissile": "d1s_sentinel_ball", "cltmissile": "d1s_sentinel_ball",
                                                                               "calc4": SENTINEL_BALLS, "Param1": "6", "Param2": "2"})]}
 # what a rank adds to one of Diablo's own class skills: the Warrior's gear wears less often (Iblis-Engine 0607)
 TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat1": "skill_slowerwear_percent", "passivecalc1": "dm12",
                               "Param1": "5", "Param2": "60"}}
-DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents", "Jester's Gambit"}   # their do function is a skill.cast behaviour, as NATIVE's
+DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents", "Jester's Gambit", "Arcane Form"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = set()
-WAITING_STATES = set()
+WAITING = {"Arcane Form"}
+WAITING_STATES = {"darkening_arcaneform"}
 # Diablo's and the design's own spells that a staff may cast by itself (Enchantment) or Jester's Gambit may (skills.txt's ItemEffect: an item's cast); those
 # made from a Diablo II skill that has it have it already. Nova's and Flash's is the Assassin's there, a ring round the enemy: here round himself
 ITEM_CASTS = {"Nova", "Flash", "Stone Curse", "Flame Wave", "Inferno", "Guardian", "Apocalypse", "Healing", "Mana", "the Magi", "Mana Shield", "Reflect", "Magma Spit", "Void Rift", "Doom Serpents"}
 KEEPS_UNSEEN = {"Infravision", "Trap Disarm", "Telekinesis", "Oil Coating", "Unseen"}   # hurting no one, they don't show her
 PREVIEW = False   # --preview-skills
 # their missiles' names, short: Diablo II keeps 31 letters of one
-TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat", "Sentinel": "d1s_sentinel", "Void Rift": "d1s_void", "Familiar": "d1s_familiar", "Doom Serpents": "d1s_serpent", "Jester's Gambit": "d1s_jester"}
+TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat", "Sentinel": "d1s_sentinel", "Void Rift": "d1s_void", "Familiar": "d1s_familiar", "Doom Serpents": "d1s_serpent", "Jester's Gambit": "d1s_jester", "Arcane Form": "d1s_arcane"}
 LATE += ["darkening:" + n for n in DESIGNED]
 LATE += [own for rows in SUMMON_SKILLS.values() for own, _, _ in rows]   # last of all: no save holds them
 # overlays of the design's, drawn from Diablo's missile art as Diablo II's are from its own: overlay.txt rows, and the art
@@ -508,6 +517,9 @@ DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190
                    ("darkening_bastionhalf", "207", {"overlay1": "darkening_bastionhalf"}), ("darkening_bastionfull", "208", {"overlay1": "darkening_bastionfull"}),
                    ("darkening_stafflore", "209"), ("darkening_stafflored", "210", {"stat": "passive_fire_mastery"}),   # the passive, and the staff in his hands
                    ("darkening_enchantment", "212"),
+                   # made of light: Iblis-Engine 0619's ramp, from his picture's darkest colour to its brightest, in the hues of Diablo's blue stars
+                   ("darkening_arcaneform", "213", {"LightRamp": "4,12,76;50,60,200;120,130,250;195,210,255;255,255,255", "light-r": "150", "light-g": "160", "light-b": "255",
+                                                    "stat": "darkening_arcane"}),
                    ("darkening_voidrift", "211", {"curse": "1", "stat": "velocitypercent"}),   # what the rift holds is slowed
                    ("darkening_unseen", "194", {"Unseen": "1"})]   # held by Pinning Shot (native, with Iblis-Engine 0296's state_rooted)
 _PASSIVE = {"Signed": "1", "Send Bits": "9", "Divide": "1024", "1.09-Save Bits": "8", "1.09-Save Add": "0", "Save Bits": "8",
@@ -518,7 +530,7 @@ DESIGNED_STATS = [dict(_PASSIVE, Stat="passive_still_critical", ID="382"), dict(
                   {"Stat": "state_rooted", "ID": "385", "Signed": "1", "Send Bits": "2", "Divide": "1024", "*eol": "0"},
                   {"Stat": "state_unseen", "ID": "386", "Signed": "1", "Send Bits": "6", "Divide": "1024", "*eol": "0"},
                   dict(_PASSIVE, Stat="skill_slowerwear_percent", ID="394"), dict(_PASSIVE, Stat="darkening_arsenal", ID="392"), dict(_PASSIVE, Stat="darkening_reckoning", ID="393"),
-                  dict(_PASSIVE, Stat="darkening_bastion", ID="397"), dict(_PASSIVE, Stat="darkening_stafflore", ID="398"), dict(_PASSIVE, Stat="darkening_enchantment", ID="399"),
+                  dict(_PASSIVE, Stat="darkening_bastion", ID="397"), dict(_PASSIVE, Stat="darkening_stafflore", ID="398"), dict(_PASSIVE, Stat="darkening_enchantment", ID="399"), dict(_PASSIVE, Stat="darkening_arcane", ID="400"),
                   dict(_WEAPON, Stat="passive_axe_wounds", ID="390", itemeventfunc1="60"), dict(_WEAPON, Stat="passive_blunt_stun", ID="391", itemeventfunc1="61"),
                   {"Stat": "state_untouched", "ID": "396", "Signed": "1", "Send Bits": "2", "Divide": "1024", "*eol": "0"},
                   {"Stat": "darkening_stone", "ID": "395", "Signed": "1", "Send Bits": "4", "Divide": "1024", "*eol": "0"},   # the blows the stone takes
@@ -574,6 +586,12 @@ EXTRA_MISSILES["Familiar"] = [
     ("bolt", "hydra", {"Vel": "24", "MaxVel": "24", "Range": "16", "Light": "8", "Red": "150", "Green": "170", "Blue": "255", "Trans": "", "TravelSound": "darkening:lning1",
                        "HitSound": "darkening:elecimp1", "ExplosionMissile": "d1s_familiar_strike", "HitShift": ""}, "lghning"),
     ("strike", "fireexplode", {"Skill": "", "Range": "10", "Light": "12", "Red": "150", "Green": "170", "Blue": "255", "TravelSound": "", "HitSound": ""}, "lghning")]
+# the power that leaps from Arcane Form: what looks for the enemies, unseen and the server's alone, and Hellfire's blue star with its own burst
+EXTRA_MISSILES["Arcane Form"] = [
+    ("seek", "multipleshotarrow", dict(_STILL, Range="3", ClientSend=""), None),
+    ("bolt", "hydra", {"Vel": "22", "MaxVel": "22", "Range": "40", "Light": "7", "Red": "150", "Green": "160", "Blue": "255", "Trans": "", "ClientSend": "1", "TravelSound": "",
+                       "HitSound": "", "ExplosionMissile": "d1s_arcane_burst", "HitShift": ""}, "scubmisb"),
+    ("burst", "fireexplode", {"Skill": "", "Range": "8", "Light": "8", "Red": "150", "Green": "160", "Blue": "255", "TravelSound": "", "HitSound": ""}, "scbsexpb")]
 # the rift, flat on the floor under everyone, and its end
 EXTRA_MISSILES["Void Rift"] = [
     ("seed", "multipleshotarrow", dict(_STILL, Vel="30", MaxVel="30", CollideType="6", CollideKill="1", LastCollide="1", ClientCol="1", Range="60"), None),
@@ -621,7 +639,7 @@ DAMAGE = ["MinDam", "MaxDam", "DmgSymPerCalc", "EType", "EMin", "EMax", "EDmgSym
 # the model's own tree, class and prerequisites are not the Darkening's
 # the engine's own skills columns, which Diablo II's table lacks (Iblis-Engine 0312: Diablo's mana, tools/d1_spell_mana.py)
 ENGINE_COLS = ["ManaWhole", "ManaCharLevel"]
-DESIGNED_COLS = ["calc5", "calc6", "calc7", "OneTarget", "ManaCut", "ManaCutStat", "ManaCutMost", "ThroughStat", "MissileSpread", "SureStat", "KeepsUnseen", "hitheals",
+DESIGNED_COLS = ["calc5", "calc6", "calc7", "OneTarget", "ManaCut", "ManaCutStat", "ManaCutMost", "ThroughStat", "MissileSpread", "SureStat", "KeepsUnseen", "hitheals", "localdelay",
                 "PassiveItype3", "PassiveItype4", "PassiveItype5"]   # Diablo II: Resurrected's, and Iblis-Engine 0297's to 0605's
 NOT_MODEL = ["skill", "Id", "charclass", "skilldesc", "reqlevel", "reqskill1", "reqskill2", "reqskill3",
              "reqstr", "reqdex", "reqint", "reqvit", "manashift", "mana", "lvlmana", "minmana", "HitShift"] + ENGINE_COLS

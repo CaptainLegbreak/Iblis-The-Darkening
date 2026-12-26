@@ -472,11 +472,19 @@ weapons meanwhile, bosses, other players.
   rank in it, and one more every two ranks. Those that call someone to his side are left out, as they would take the place of what is there. Without three charges nothing happens.
   Different: Hellfire's draws from nine (devilution's `missiles_jester`: Firebolt twice as often, Fireball, Fire Wall, Guardian, Chain Lightning, Town Portal, Teleport,
   Apocalypse, Stone Curse) at the spell's own level, and could send him through a portal. The numbers are Claude's.
+- **Arcane Form** (Lore, level 30, after Enchantment; built 2026-12-25, its preview with the owner, so the installed game doesn't have it yet): after Diablo III's Archon. For 15 seconds and
+  half a one more a rank he is arcane power himself: his own picture, in whatever he wears, drawn as light in the hues of Hellfire's blue stars, with waves running through it and a glow
+  about its edge (the engine's 0619; no Druid's shape, so he casts all his spells and Diablo's animations stay). His fire, lightning and magic hit 20 % harder and 2 more a rank, he takes
+  20 % less from anything and 1 more a rank, and once a second it leaps from him at the nearest enemies within 16 sub-tiles, one and one more every five ranks: Hellfire's blue star
+  (`scubmisb`), 20 to 32 magic at the first rank, with these bonuses in it. Each enemy that dies by his hand puts off the end a second, to at most the whole length from then. 40 mana,
+  and a minute from one cast to the next, its own (`localdelay`), which holds up no other skill. The numbers are Claude's. With it the Sorcerer is whole.
 - **Nova and Flash from an item** (2026-12-25): these two had Diablo II's way for an item's Nova, a ring round the enemy, which does nothing without one: so Stormwall's Nova and The Twin
   Suns' Flash, cast round the wearer as he blocks, could never come (read in the code; the blocks weren't tried again). In these classes' pack they are now cast as the spells themselves are.
 - **Staff Lore's magic** (2026-12-25): its bonus did nothing for magic, as 1.14d has the mastery's stat and never reads it; the engine's 0616 does.
 
-**Checked** on the Windows build under Wine: Enchantment at rank 21 in a crowd in the Caves: the staff's twelve charges spent one at a time, each a Bone Spirit, and none after the last;
+**Checked** on the Windows build under Wine: Arcane Form at rank 21 with a staff: 25 bolts of 362 to 470 by a trace, where its text says 357 to 470; standing, striking and walking to 8 sides;
+in a crowd in the Caves, where it struck on every side and the kills made it longer; his own colours back as it ends, and its minute counted on the button. The 40 % less damage was
+not measured, nor was it seen in medium or heavy armour. Enchantment at rank 21 in a crowd in the Caves: the staff's twelve charges spent one at a time, each a Bone Spirit, and none after the last;
 with other spells put in its place in a test build, sixteen of them cast themselves and Phasing, Golem and Town Portal didn't, nor Mana Shield while it was up, and hits taken by Mana Shield
 counted. Jester's Gambit: fifteen of its spells cast one after another in a test build, to 8 sides in a field, all seen (Apocalypse with no one there to strike). As it is packed: four casts took a staff from 12 charges to none, and a fifth did nothing. Doom Serpents by a trace at rank 21 with a staff: bites from 66, where its text says 57 to 252 (several in one frame are one number in the
 trace, up to 999); loosed to 8 sides in a field, at a crowd in the Caves, and through the Cathedral's arches. Familiar goes with him by Teleport and down the stairs. Familiar by a trace at rank 21 with a staff: 57 strikes of 3 to 684, where its text says 1 to 684; a new one in place of the old; against a

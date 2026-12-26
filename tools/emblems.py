@@ -116,6 +116,9 @@ EMBLEMS = {
     # a blow on a staff, and a bolt out of it
     "Enchantment": [line(14, 8, 14, 51, 3.4), disc(14, 9, 4.8), *[line(14 + 7 * math.cos(a), 26 + 7 * math.sin(a), 14 + 11 * math.cos(a), 26 + 11 * math.sin(a), 2.4, 0.9) for a in (2.4, 3.14, 3.9)],
                     poly((20, 20), (36, 22), (31, 29), (50, 36), (24, 36), (30, 29), (18, 26))],
+    # a man of light, its rays about him
+    "Arcane Form": [disc(28, 16, 5.0), poly((20, 23), (36, 23), (40, 36), (34, 34), (35, 50), (29, 50), (28, 40), (27, 50), (21, 50), (22, 34), (16, 36)),
+                    *[line(28 + 17 * math.cos(a), 27 + 17 * math.sin(a), 28 + 25 * math.cos(a), 27 + 25 * math.sin(a), 3.0, 0.8) for a in (k * math.pi / 5 + math.pi / 2 + math.pi / 5 for k in range(9))]],
     # a jester's cap with its three bells
     "Jester's Gambit": [poly((16, 40), (12, 27), (6, 26), (12, 16), (21, 17), (25, 26), (28, 10), (31, 26), (35, 17), (44, 16), (50, 26), (44, 27), (40, 40)),
                         disc(6, 29, 3.6), disc(50, 29, 3.6), disc(28, 8, 3.8), line(14, 46, 42, 46, 5.0)],

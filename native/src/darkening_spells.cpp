@@ -863,6 +863,52 @@ int JesterCast(const IblisSkillCast *p)
 	return 1;
 }
 
+/* Arcane Form (the design's, after Diablo III's Archon): for 15 seconds and half a one more a rank he is arcane power himself, drawn as light
+ * (Iblis-Engine 0619): his fire, lightning and magic hit 20 percent harder and 2 more a rank, he takes 20 percent less of any blow or spell and 1 more a
+ * rank, and once a second it leaps from him at the nearest enemies, one and one more every five ranks. Each enemy he kills puts off its end a second, to at
+ * most its whole length from then. Its rest is the skill's own cooldown (skills.txt localdelay). The stat is the rank */
+static int ArcaneFrames(int nRank)
+{
+	return (30 + nRank) * 25 / 2;
+}
+int ArcaneFormCast(const IblisSkillCast *p)
+{
+	const int nMore = 20 + 2 * (p->nSkillLevel - 1);
+	char szStats[160];
+	snprintf(szStats, sizeof(szStats), "darkening_arcane=%d;passive_fire_mastery=%d;passive_ltng_mastery=%d;passive_mag_mastery=%d", p->nSkillLevel, nMore, nMore, nMore);
+	const int nDone = gpSpells->SkillStates(p->nCasterType, p->nCasterId, "darkening_arcaneform", ArcaneFrames(p->nSkillLevel), szStats, NULL, 0, 0);
+	Note(p, "becomes arcane power, frames", ArcaneFrames(p->nSkillLevel), nDone);
+	return nDone;
+}
+static void ArcaneForm(IblisWornEffect *p)
+{
+	if (p->nEvent == IBLIS_WORN_STRUCK)
+		p->nPercent = p->nPercent * (80 - (p->nEffect - 1)) / 100;
+	else if (p->nEvent == IBLIS_WORN_KILL)
+		gpSpells->WornStateLonger("darkening_arcaneform", 25, ArcaneFrames(p->nEffect));
+	else if (p->nEvent == IBLIS_WORN_SECOND)
+		gpSpells->CastAs("darkening:Arcane Bolts", p->nEffect, 0, 1, 1);
+}
+/* the bolts of a second: an unseen missile where he stands looks for who is near, and throws them (a skill.cast behaviour can't look) */
+int ArcaneBoltsCast(const IblisSkillCast *p)
+{
+	return gpSpells->SkillMissile("d1s_arcane_seek", p->nX, p->nY, p->nX, p->nY);
+}
+void ArcaneSeek(const IblisMissile *p)
+{
+	if (!p->bServer || !p->bFirst)
+		return;
+	IblisFoundUnit aUnits[48];
+	const int nFound = gpSpells->MissileFindUnits(16, 2, 1, aUnits, 48), nMost = 1 + p->nSkillLevel / 5;
+	int nBolts = 0;
+	for (int i = 0; i < nFound && nBolts < nMost; i++) {
+		const int nFlags = gpSpells->SkillUnitMonster(aUnits[i].nUnitType, aUnits[i].nUnitId, 0);
+		if (nFlags >= 0 && !(nFlags & IBLIS_MONSTER_PLAYERS))
+			nBolts += gpSpells->SkillMissile("d1s_arcane_bolt", p->nX, p->nY, aUnits[i].nX, aUnits[i].nY) != 0;
+	}
+	gpSpells->MissileEnd();
+}
+
 /* The Sorcerer's Magma Spit (the design's, the Magma Demons' own ball): thrown in an arc to the place he points at, over whoever is between;
  * there, or at a wall on the way, it bursts on every enemy within three sub-tiles, once, and a pool of it burns for three seconds. Each side
  * flies its own ball; the server makes the burst and the pool, and its clients are sent them. pMemory[0]: how far it was from the place a
@@ -2337,6 +2383,10 @@ void RegisterSpells(const IblisEngine *pEngine)
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, CastAs) + sizeof(void *))) {
 		pEngine->Register("worn.effect", "worn:darkening_enchantment", (void *)&Enchantment);
 		RegisterSpell(pEngine, "darkening:Jester's Gambit", (void *)&JesterCast);
+		RegisterSpell(pEngine, "darkening:Arcane Form", (void *)&ArcaneFormCast);
+		pEngine->Register("skill.cast", "darkening:Arcane Bolts", (void *)&ArcaneBoltsCast);
+		pEngine->Register("missile.move", "d1s_arcane_seek", (void *)&ArcaneSeek);
+		pEngine->Register("worn.effect", "worn:darkening_arcane", (void *)&ArcaneForm);
 	}
 	pEngine->Register("missile.move", "d1s_ricochet_out", (void *)&RicochetFly);
 	pEngine->Register("missile.hit", "d1s_ricochet_out", (void *)&RicochetHit);
