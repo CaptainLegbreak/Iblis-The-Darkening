@@ -440,6 +440,16 @@ DESIGNED.update({
                             "EMax": "12", "EMaxLev1": "5", "EMaxLev2": "15", "EMaxLev3": "21", "EMaxLev4": "27", "EMaxLev5": "33"},
                    {"descline1": "1", "descline2": "14", "descline3": "2", "desctexta3": "StrSkill4", "desctextb3": "StrSkill23", "desccalca3": "(lvl-1)*10",
                     "descline4": "2", "desctexta4": "DarkeningPalmHits", "desctextb4": "StrSkill23", "desccalca4": "15+lvl*5", "descline5": "3", "desctexta5": "StrSkill21", "desctextb5": "StrSkill23", "desccalca5": "ln34", "descline6": "18", "desctexta6": "DarkeningPalmDamage"}),
+    # a monk of the order fights beside him for a while (tools/engine_pack.py's darkening_spirit_pet: his own sprites, drawn as light by its state): Valkyrie's
+    # summoning with an end to it (the engine's do 173, 0190), its life and damage growing with the rank
+    "Spirit of the Order": ("Valkyrie", dict({"srvdofunc": "173", "summon": "darkening_spirit_pet", "pettype": "darkening_spirit", "petmax": "1", "summode": "NU", "stsound": "darkening:holybolt",
+                                         "aurastate": "darkening_spirit", "auralencalc": "500 + lvl * 50", "calc1": "(lvl-1)*40", "calc2": "", "ToHitCalc": "", "ItemEffect": "",
+                                         "Param1": "15", "Param2": "75", "Param3": "20", "Param4": "", "Param5": "", "Param6": "", "Param7": "", "Param8": "",
+                                         "passivestat1": "item_armor_percent", "passivecalc1": "(lvl-1)*par3", "passivestat2": "tohit", "passivecalc2": "(lvl-1)*30", "passivestat3": "damagepercent", "passivecalc3": "(lvl-1)*50"},
+                                        **{k: v for i, r in enumerate(("fireresist", "lightresist", "coldresist", "poisonresist", "", "")) for k, v in (("aurastat%d" % (i + 1), r), ("aurastatcalc%d" % (i + 1), "dm12" if r else ""))},
+                                        **{k: "" for i in "1234" for k in ("sumskill" + i, "sumsk%scalc" % i)}),
+                            {"descline1": "1", "descline2": "2", "desctexta2": "StrSkill31", "desctextb2": "StrSkill23", "desccalca2": "(lvl-1)*par3", "descline3": "4", "desctexta3": "StrSkill22", "desccalca3": "(lvl-1)*30",
+                             "descline4": "12", "desctexta4": "StrSkill20", "desccalca4": "500 + lvl * 50", "descline5": "39", "descline6": "13", "desccalca6": "(lvl-1)*40"}),
     # Diablo III's Exploding Palm (darkening_monk.cpp BurstingPalm, which has these numbers too): his palm leaves it bleeding, and it bursts as it dies (its state's
     # DeathMissile, Iblis-Engine 0622) for a share of its life
     "Bursting Palm": ("Stun", {"itypea1": "", "stsoundclass": "", "stsound": "darkening:swing", "stsounddelay": "", "calc1": "", "ToHitCalc": "", "SrcDam": "", "HitClass": "", "ItemEffect": "", "ELenSymPerCalc": "",
@@ -523,7 +533,7 @@ TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat
               "Holy Bolt": {"EMin": "5", "EMinLev1": "5", "EMinLev2": "13", "EMax": "10", "EMaxLev1": "10", "EMaxLev2": "10"}}
 DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents", "Jester's Gambit", "Arcane Form", "Sweeping Palm", "Storm Palm", "Acid Touch", "Cyclone Palm", "Bursting Palm"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"Bursting Palm"}
+WAITING = {"Spirit of the Order"}
 WAITING_STATES = set()
 # Diablo's and the design's own spells that a staff may cast by itself (Enchantment) or Jester's Gambit may (skills.txt's ItemEffect: an item's cast); those
 # made from a Diablo II skill that has it have it already. Nova's and Flash's is the Assassin's there, a ring round the enemy: here round himself
@@ -570,6 +580,8 @@ DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190
                    ("darkening_arcaneform", "213", {"LightRamp": "4,12,76;50,60,200;120,130,250;195,210,255;255,255,255", "light-r": "150", "light-g": "160", "light-b": "255",
                                                     "stat": "darkening_arcane"}),
                    ("darkening_openhand", "214"), ("darkening_openhanded", "215", {"stat": "attackrate"}),   # the passive, and what it gives him as he is
+                   # the Spirit of the Order, drawn as light in the pale green of old ghosts (Iblis-Engine 0619)
+                   ("darkening_spirit", "220", {"LightRamp": "2,26,24;24,104,96;84,190,170;176,240,220;255,255,255", "monstaydeath": "1"}),
                    ("darkening_bursting", "219", {"curse": "1", "DeathMissile": "d1s_burst_blast"}),   # Bursting Palm's mark
                    ("darkening_cyclone", "218", {"curse": "1", "stat": "velocitypercent"}),   # what Cyclone Palm draws in is slowed
                    ("darkening_acid", "217", {"curse": "1", "DeathMissile": "d1s_acid_pool"}),   # Acid Touch's, for as long as it poisons
