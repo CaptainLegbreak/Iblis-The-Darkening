@@ -454,16 +454,31 @@ weapons meanwhile, bosses, other players.
   game). Raven's pet that stays (0474) and strikes from five sub-tiles (0617), about every second and a half; one of them, that nothing can strike, until a new one is called. The
   pack takes its picture from the player's own Diablo II, and uses the one animation it has for its flying and its blow too. Lightning, 1 to 48 at the first rank and 1 to 360 at rank
   21, with Staff Lore's bonus; 25 mana and 1 more a rank. The older plan had Searing Ray before it, which the design dropped, so nothing is needed first. The numbers are Claude's.
-- **Doom Serpents** (Arcana, level 30, after Firebat Swarm; built 2026-12-25, its preview with the owner, so the installed game doesn't have it yet): the spell Diablo cut. Its table
+- **Doom Serpents** (Arcana, level 30, after Firebat Swarm; in since 2026-12-25, after the owner had seen its previews and said to continue): the spell Diablo cut. Its table
   still has it (`SPL_DOOMSERP`), as lightning, and so has its sound (`DSerp.wav`), which is heard here; no picture of it is left. Serpents of lightning, 3 and one more every ten
   ranks, each hunting on its own (native, not Guided Arrow's: a client can't tell his pets from his enemies, so the server flies them): it winds towards the nearest enemy within 22
   sub-tiles, bites it, goes on to another, or comes round to the same one when it is alone, and is gone after two bites, five seconds, or at a wall. Its picture is made by the pack:
   each stretch of its way is a still missile (`serpent_way`, sixteen ways of four frames) with the head running down it and the body lying where the head has been, in the colours of
   Diablo's lightning. 5 to 35 a bite at the first rank and 30 to 133 at rank 21, with Staff Lore's bonus; 24 mana and 1 more a rank. The numbers are Claude's. With it the Arcana
   tree is whole.
+- **Enchantment** (Lore, level 18; in since 2026-12-25: a passive, with no picture of its own to show first): after Diablo II's items that cast when struck. When a monster hits
+  him, the spell of the staff in his hand may cast itself at it, for one of the staff's charges (the engine's 0618) and no mana: 10 % at the first rank and 2 more a rank, at most once
+  in two seconds. It is cast at the best of the staff's own level, his rank in the spell and his rank in Enchantment, and leaves from him. Mana Shield takes the hurt but not the hit. What
+  heals or fills his mana waits until he is below three quarters, and Mana Shield until it is down. Spells that would carry him off (Teleport, Phasing, Town Portal, Warp), call
+  someone in another's place (Golem), or open, find, light or mend something stay in the staff (`ITEM_CASTS` in tools/spell_pack.py, skills.txt's `ItemEffect`). The older plan had
+  Spell Memory before it, which the design dropped, so nothing is needed first. The numbers are Claude's.
+- **Jester's Gambit** (Lore, level 24, after Staff Recharge; in since 2026-12-25: it draws only spells the owner had seen): Hellfire's Jester, a staff's spell that is another spell each
+  time. Three of his staff's charges and no mana for one of the sixteen spells of his trees that strike or hold an enemy, drawn by lot, whether he has it or not: two levels above his own
+  rank in it, and one more every two ranks. Those that call someone to his side are left out, as they would take the place of what is there. Without three charges nothing happens.
+  Different: Hellfire's draws from nine (devilution's `missiles_jester`: Firebolt twice as often, Fireball, Fire Wall, Guardian, Chain Lightning, Town Portal, Teleport,
+  Apocalypse, Stone Curse) at the spell's own level, and could send him through a portal. The numbers are Claude's.
+- **Nova and Flash from an item** (2026-12-25): these two had Diablo II's way for an item's Nova, a ring round the enemy, which does nothing without one: so Stormwall's Nova and The Twin
+  Suns' Flash, cast round the wearer as he blocks, could never come (read in the code; the blocks weren't tried again). In these classes' pack they are now cast as the spells themselves are.
 - **Staff Lore's magic** (2026-12-25): its bonus did nothing for magic, as 1.14d has the mastery's stat and never reads it; the engine's 0616 does.
 
-**Checked** on the Windows build under Wine: Doom Serpents by a trace at rank 21 with a staff: bites from 66, where its text says 57 to 252 (several in one frame are one number in the
+**Checked** on the Windows build under Wine: Enchantment at rank 21 in a crowd in the Caves: the staff's twelve charges spent one at a time, each a Bone Spirit, and none after the last;
+with other spells put in its place in a test build, sixteen of them cast themselves and Phasing, Golem and Town Portal didn't, nor Mana Shield while it was up, and hits taken by Mana Shield
+counted. Jester's Gambit: fifteen of its spells cast one after another in a test build, to 8 sides in a field, all seen (Apocalypse with no one there to strike). As it is packed: four casts took a staff from 12 charges to none, and a fifth did nothing. Doom Serpents by a trace at rank 21 with a staff: bites from 66, where its text says 57 to 252 (several in one frame are one number in the
 trace, up to 999); loosed to 8 sides in a field, at a crowd in the Caves, and through the Cathedral's arches. Familiar goes with him by Teleport and down the stairs. Familiar by a trace at rank 21 with a staff: 57 strikes of 3 to 684, where its text says 1 to 684; a new one in place of the old; against a
 stunned skeleton in a field and a crowd in the Caves. Void Rift by a trace at rank 21 with a staff: 142 to 166 for each second and 565 to 661 as it closes, where its text says 562 to 661; by
 another of where the monsters stood, in the Caves with its damage turned down: from up to 7 sub-tiles off to 2 to 4 within 15 frames, those over the lava left where they were; opened to 8 sides of him.
