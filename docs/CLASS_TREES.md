@@ -180,8 +180,8 @@ where each skill stands now**; the places named in the older sections below are 
 | 12 | 2 | Staff Sweep |  | **New.** Passive. Staff blows also hit the enemies on either side, at 40% to 97% damage. From: Hellfire's Monk. |
 | 12 | 3 | Acid Touch | Storm Palm | Built. Poisons and eats away armor; one that dies with it on bursts into a pool of acid. |
 | 18 | 1 | Cyclone Palm | Gloom Rush | Built. Draws in the enemies around him and strikes them all. |
-| 18 | 3 | Bursting Palm | Acid Touch | Built, its preview with the owner. The target bleeds, and bursts when it dies. |
-| 24 | 2 | Spirit of the Order | Staff Sweep | Planned. A spirit monk fights beside him for a while. |
+| 18 | 3 | Bursting Palm | Acid Touch | Built. The target bleeds, and bursts when it dies. |
+| 24 | 2 | Spirit of the Order | Staff Sweep | Built, its preview with the owner. A spirit monk fights beside him for a while. |
 | 30 | 1 | Epiphany | Cyclone Palm | Planned. For a while each strike dashes him to his target and restores mana. |
 
 **Prayer**
@@ -742,15 +742,21 @@ hands do double does so for a palm too. The skills are in native/src/darkening_m
   damage, 30 % more and 12 more a rank; 15 % surer to hit and 5 more a rank; 10 mana. As with the Rift, only what he has a clear line to comes, bodies and barrels stand in the way, and uniques, champions and
   bosses are slowed and not drawn, though the palm strikes them. The wind on the floor and the ring of the blow are drawn by the pack (`cyclone`), under everyone. The design's drawing of marked enemies
   from much farther comes with Search's marks. The numbers are Claude's.
-- **Bursting Palm** (Fists, level 18, after Acid Touch; built 2026-12-26, its preview with the owner, so the installed game doesn't have it yet): Diablo III's Exploding Palm. One blow with the wraps'
+- **Bursting Palm** (Fists, level 18, after Acid Touch; in since 2026-12-26, after the owner had seen its previews and said to continue): Diablo III's Exploding Palm. One blow with the wraps'
   damage, 20 % more and 10 more a rank, that leaves its mark for five seconds: it bleeds 40 points and 40 more a rank in all (Diablo II's open wounds, half on uniques, champions and players), and if it dies
   meanwhile, of the blow, the bleeding or anything else, it bursts: 40 % of its most life and 2 more a rank, physical, on every enemy within five sub-tiles (Iblis-Engine 0622 and 0623). Where Acid
   Touch's pool is a fixed poison, this grows with the monsters. Those the burst kills don't burst for it, unless they had the mark. 15 % surer to hit and 5 more a rank; 8 mana. The blood is Diablo's own burst of
   it (`blodbur0`) at twice its size, drawn under everyone so that it never covers him (the owner, of the Warrior's: "blood overlaps his body, looks bad"), with a ring on the floor as wide as it
   reaches. The numbers are Claude's.
+- **Spirit of the Order** (Fists, level 24, after Staff Sweep; built 2026-12-26, its preview with the owner, so the installed game doesn't have it yet): Diablo III's Mystic Ally. A monk of his order comes where he
+  points and fights beside him, 22 seconds at the first rank and 60 at 20; one at a time, a new one in place of the old. He is the Monk's own sprites, lightly clad and with a staff, drawn as pale green light
+  (Iblis-Engine 0619), and thins out to nothing when his time is up or he falls. Valkyrie's summoning with an end to it (the engine's do 173) and the golems' mind, so he follows the Monk and comes to him when left
+  behind. 250 life at the first rank and 2150 at 20; 15 to 25 a blow and 157 to 262, with Diablo II's 5 % of critical hits for a summon; 20 % more defence and 30 more attack a rank; 24 % of each resistance
+  growing toward 75; 20 mana and 1 more a rank. The numbers are Claude's. Staff Sweep isn't in the pack yet, so for now nothing is needed first.
 - **The bite of the Doom Serpents** (2026-12-25): its flash and its sound were never sent to the player's screen, as Storm Palm's lightning wasn't at first (a burst's row has no `ClientSend`); now they are.
 
-**Checked** on the Windows build under Wine: Bursting Palm at rank 20: a dummy bled 6.4 a frame, 800 in five seconds; with his wraps off two palms of 11 each and the two bursts (170 of 218, 191 of 245) cleared a
+**Checked** on the Windows build under Wine: Spirit of the Order at rank 20: 70 of his blows on a dummy took 159 to 262, and one 453 (a critical hit); he stood 60 seconds and thinned out; he followed the Monk away from
+a fight; he fought in the Caves. Bursting Palm at rank 20: a dummy bled 6.4 a frame, 800 in five seconds; with his wraps off two palms of 11 each and the two bursts (170 of 218, 191 of 245) cleared a
 group in the Caves; his blow from around the enemy with bare hands and with a staff. Cyclone Palm at rank 20 by a trace of where each enemy stood: in the Caves five of five struck where two had been within six, in the Catacombs four of four where two
 had; gargoyles behind barrels stayed until he had a clear line to them; a dummy lost 1369 to 1618, where the text's numbers make 1366 to 1640 with Beast's Paw's double; to 8 sides with bare hands and with a
 staff. Acid Touch at rank 20: a dummy that resists 70 % of poison lost 2.3 a frame, where the text's numbers make 2.1 to 2.4; gargoyles in the Catacombs killed by the blow and,

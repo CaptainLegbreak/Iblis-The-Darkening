@@ -86,3 +86,4 @@ darkening:Flurry	8	6	0	0
 darkening:Acid Touch	8	5	0	0
 darkening:Cyclone Palm	8	10	0	0
 darkening:Bursting Palm	8	8	0	0
+darkening:Spirit of the Order	8	20	1	0

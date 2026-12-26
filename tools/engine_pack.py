@@ -32,6 +32,7 @@ import json
 import re
 import os
 import shutil
+import struct
 import sys
 import tempfile
 
@@ -1673,7 +1674,8 @@ def main():
         # the Sentinel's eye (below): a token no monster or object has, the last of those tools/monster_pack.py takes from
         codes = {r[msh.index("Code")].upper() for r in msr} | {t.upper() for t in d2_object_tokens}
         codes |= {x[d2t_ms.index("Code")].upper() for d2t_ms, d2t_mr in [read_text(d2t["monstats"])] for x in d2t_mr if len(x) > d2t_ms.index("Code")}
-        SENTINEL_TOKEN = next(t for t in (a_ + b_ for a_ in reversed(monster_pack.TOKEN_FIRST) for b_ in "ZYXWVUTSRQPONMLKJIHGFEDCBA9876543210") if t not in codes)
+        free = (t for t in (a_ + b_ for a_ in reversed(monster_pack.TOKEN_FIRST) for b_ in "ZYXWVUTSRQPONMLKJIHGFEDCBA9876543210") if t not in codes)
+        SENTINEL_TOKEN, SPIRIT_TOKEN = next(free), next(free)
         # Diablo I's objects (tools/object_pack.py; docs/AUDIT.md 2.1 step 2): rows from 583, their art, objtype.txt.
         # Keyed by the unread description column, as Name repeats (the spawners' places are all "dummy").
         import object_pack
@@ -1984,6 +1986,62 @@ def main():
             m2r.append([body.get(c, "") for c in m2h])
             pet_types.append(("darkening_familiar", "Familiar", dcc.frame(looks, 4, 0), 50, {}))
             report.append("monstats\tdarkening_familiar_pet: Diablo II's unused familiar as the Familiar")
+        if trees and any(r[skh.index("skill")] == "darkening:Spirit of the Order" for r in skr):
+            # a monk of the order as the Spirit's pet: the Monk's own sprites, lightly clad and with a staff, for a monster (its state draws it as light);
+            # Diablo II's clay golem's row (its pet AI, the player's side), on Diablo's golem's body. Where he falls or is spent he thins out to nothing
+            tk = SPIRIT_TOKEN
+            home = os.path.join(a.out, "data", "global")
+            anims = {r[0]: r for r in (l.split("\t") for l in open(os.path.join(a.out, "animdata", "darkening_classes.txt")).read().split("\n"))}
+            looks = {}
+            for mode, of in (("NU", "NU"), ("WL", "WL"), ("RN", "RN"), ("A1", "A1"), ("GH", "GH"), ("BL", "BL"), ("KB", "KB"), ("DT", "NU"), ("DD", None)):
+                rec = anims.get("DM%sstf" % of)
+                count, pace, events, box = (1, 256, [0], (-8, 8, -8, 8)) if not of else (int(rec[1]), int(rec[2]), [int(v) for v in rec[3:3 + int(rec[1])]], None)
+                if of:
+                    looks[mode] = dirs = [[f[:5] for f in d] for d in dc6.read(open(os.path.join(home, "chars", "DM", "TR", "DMTRlit%sstf.dc6" % of), "rb").read())]
+                    box = struct.unpack("<4i", open(os.path.join(home, "chars", "DM", "COF", "DM%sstf.cof" % of), "rb").read(24)[8:24])
+                else:
+                    dirs = [[(1, 1, [[None]], 0, 0)]] * 8
+                if mode == "DT":   # twelve frames of him standing, fewer of his pixels in each
+                    count, pace, events = 12, 256, [0] * 12
+                    dirs = [[(d[0][0], d[0][1], [[v if v is not None and (x * 7 + y * 13 + (x * y) % 5 * 3) % 12 > k else None for x, v in enumerate(line)] for y, line in enumerate(d[0][2])], d[0][3], d[0][4])
+                             for k in range(12)] for d in dirs]
+                path = os.path.join(home, "monsters", tk, "TR", "%sTRLIT%sHTH.dc6" % (tk, mode))
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "wb") as fh:
+                    fh.write(dc6.write(dirs))
+                path = os.path.join(home, "monsters", tk, "COF", "%s%sHTH.cof" % (tk, mode))
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                ps_mod.write_cof(path, "hth", count, events, box, pace)
+                arecs.append(["%s%sHTH" % (tk, mode), count, pace] + events)
+            pet = dict(zip(ch, clay + [""] * (len(ch) - len(clay))))
+            pet.update({"Id": "darkening_spirit_pet", "BaseId": "darkening_spirit_pet", "NextInClass": "", "hcIdx": "", "MonStatsEx": "darkening_spirit_pet", "NameStr": "Spirit of the Order",
+                        "Code": tk, "MonSound": "darkening_spirit", "UMonSound": "darkening_spirit", "MonType": "", "Velocity": "7", "Run": "9", "isMelee": "1", "ToBlock": "30", "ToBlock(N)": "30", "ToBlock(H)": "30"})
+            pet.update({c: "" for c in ch if c.startswith("Res") or c.startswith("coldeffect")})
+            pet.update({k + x: v for k, v in (("minHP", "250"), ("maxHP", "250"), ("AC", "150"), ("A1MinD", "15"), ("A1MaxD", "25"), ("A1TH", "200"), ("A2MinD", "15"), ("A2MaxD", "25"), ("A2TH", "200"),
+                                              ("aidel", "6")) for x in ("", "(N)", "(H)") if k + x in ch})
+            pet.update({k + x: "250" for k in ("MinHP", "MaxHP") for x in ("(N)", "(H)")})
+            msr.append([pet.get(c, "") for c in msh])
+            body = dict(zip(m2h, next(r for r in m2r if r[0] == golem[msh.index("MonStatsEx")])))
+            body.update({c: "" for c in m2h if c in ("corpseSel", "revive", "Bleed", "localBlood", "KnockDist") or re.fullmatch("m[A-Z][A-Z0-9]", c)})
+            body.update({"Id": "darkening_spirit_pet", "Light": "5", "light-r": "150", "light-g": "230", "light-b": "215"})
+            body.update({k + m: v for m in ("NU", "WL", "RN", "A1", "GH", "BL", "KB", "DT", "DD") for k, v in (("m", "1"), ("d", "8"))})
+            m2r.append([body.get(c, "") for c in m2h])
+            snr.append([{"Id": "darkening_spirit", "Weapon1": "darkening:swing", "Wea1Del": str(max(0, [int(v) for v in anims["DMA1stf"][3:]].index(1))), "Wea1Vol": "255"}.get(c, "") for c in snh])
+            write(os.path.join(a.out, "patches", "base", "monsounds.patch.txt"), snh, snr)
+            face = looks["NU"][0][0][2]   # facing out of the screen: his head and chest, in the pale green he is drawn in
+            pal2 = open(a.d2_pal, "rb").read() if a.d2_pal else None
+            across = sorted(x for y, line in enumerate(face) for x, v in enumerate(line) if v is not None and y > len(face) // 2)
+            mid, top = across[len(across) // 2], next(y for y, line in enumerate(face) if sum(v is not None for v in line[max(0, across[len(across) // 2] - 8):across[len(across) // 2] + 8]) > 5)
+            bust = [[line[x] if 0 <= x < len(line) else None for x in range(mid - 24, mid + 24)] for line in face[max(0, top - 8):top + 48]]
+            if pal2:
+                def pale(v):
+                    light = max(pal2[3 * v:3 * v + 3]) / 255.0
+                    want = (int(200 * light), min(255, int(60 + 330 * light)), min(255, int(50 + 300 * light)))   # red, green, blue
+                    return min(range(1, 255), key=lambda c: sum((pal2[3 * c + 2 - k] - want[k]) ** 2 for k in range(3)))
+                shade = {v: pale(v) for v in {v for line in bust for v in line if v is not None}}
+                bust = [[None if v is None else shade[v] for v in line] for line in bust]
+            pet_types.append(("darkening_spirit", "Spirit", (48, len(bust), bust), 50, {}))
+            report.append("monstats\tdarkening_spirit_pet: the Monk's own sprites as the Spirit of the Order")
         if pet_types:   # Raven's row with their name, and a picture in Raven's gilt frame
             icons = [MPQ(os.path.join(a.d2_data, n)) for n in ("Patch_D2.mpq", "d2exp.mpq", "d2data.mpq")]
             eh, er = read_text(read_first(icons, "data\\global\\excel\\pettype.txt").decode("latin-1"))
