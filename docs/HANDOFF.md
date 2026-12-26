@@ -1,4 +1,4 @@
-# Handoff: Iblis: The Darkening (updated 2026-12-18)
+# Handoff: Iblis: The Darkening (updated 2026-12-26)
 
 For the next session, wherever it runs. Read `CLAUDE.md` (the rules), `README.md` (what the mod is), `docs/DECISIONS.md`
 (the owner's rulings) and this file. Earlier handoffs are in this file's git history.
@@ -13,6 +13,41 @@ and merge of this repo and Iblis-Engine, every engine patch line against the bui
 pack against main's tools. Found: the cropped item pictures (restored the same day) and half of Iblis-Engine #605 (landed
 as #664). The raw sprites, reconverted from the owner's Diablo and Hellfire files, match the pack. Not covered: Iblis-64
 and Iblis-Codex, the PNG-made interface art, sounds and videos against their originals.
+
+## 2026-12-26: where The Darkening 2 stands
+
+The work since 2026-12-22 is the second version: Diablo's four classes made into Diablo II classes, built from this same repository with
+`tools/engine_pack.py --classes diablo2`. Without that switch the pack is 1.0, which must go on playing as it did. docs/CLASS_TREES.md has all of
+it: the owner's decisions, each skill's numbers, what was checked and what wasn't, and "Still to do".
+
+**In:** Diablo II's strength for monsters and items, the cut monster families, the class items, the shops, stash and gambling, the uniques, and these skills:
+
+| Class | Skills |
+|---|---|
+| Rogue, Warrior, Sorcerer | the design's, done on 2026-12-23, 24 and 25 |
+| Monk, Fists | Open Hand, Sweeping Palm, Storm Palm, Gloom Rush, Acid Touch, Cyclone Palm, Bursting Palm |
+
+**Waiting for the owner:** Spirit of the Order, built and shown to him from every side. It is in a pack only with `--preview-skills`. When he says yes, take
+it out of `WAITING` (and its state out of `WAITING_STATES`) in tools/spell_pack.py, and change its two notes in docs/CLASS_TREES.md.
+
+**Next, in the owner's order:**
+1. The Monk: Staff Sweep and Epiphany, then Prayer (Serenity, Resurrect, Bell of Light) and Shrines.
+2. The other classes' skills marked "New." in "Three trees each".
+3. The eleven cut quests, then the Black Reliquary in place of the open portal, then the Uber bosses.
+
+**How the skills are done:** one at a time. One with something to see is shown to the owner from every direction, beside what it is modelled on, before it goes
+into his game; a passive goes straight in. Its art must not cover the character (owner, 2026-12-26, of Bursting Palm's blood): draw it under everyone.
+
+**The engine side:** Iblis-Engine's patches 0600 to 0623, all on its main and in its docs/DIFFERENCES.md. The next free number in this work's block is 0624.
+
+**On the owner's PC** (`D:\Diablo II`, md5s read there 2026-12-26): `IblisEngine64-Darkening2.exe` 604f500a89ce0b06293571e3a9931ba8 and
+`Mods\iblis-darkening-2.zip` 2b9f42869c6700d30fa6ab9b339f9476, played with `Profiles\darkening2.txt`. They hold everything above but Spirit of the Order. Each one
+replaced is in `_old\DATE-darkening2-before-SKILL`. Other sessions install there too: compare the md5s first, and if they differ look at main before
+putting anything over them. 1.0's own copy there hasn't been updated by this work.
+
+**Building and testing it in the cloud:** tools/playtest/README.md, with the scripts themselves.
+
+**Never checked:** several players, bosses, sounds by ear, the first ranks in real play, a run from start to finish, and these builds on real Windows by a session.
 
 ## 2026-12-25: three trees of ten for each class (Darkening 2)
 
@@ -31,7 +66,7 @@ character with the new version's items doesn't load in 1.0: it goes back to the 
 pack's zips on the PC (`work\out\pack\*.zip`, 2026-12-13) are older than the folder: the 225 newer files were copied through
 `D:\Diablo II\_old\2026-12-22-art-transfer.zip`.
 
-## Latest: 2026-12-18
+## 1.0's line: 2026-12-18
 
 **Where it stands: v0.1.0, a public beta** (owner, 2026-12-18: "its version v0.1", "this is a public beta release";
 docs/DECISIONS.md, "Versions"). Every system of 1.0 is built: the classes, spells, levels, quests, stores, shrines and

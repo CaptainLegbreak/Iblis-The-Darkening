@@ -42,6 +42,11 @@ Not in it:
 - Resurrect, since Diablo II's death rules leave no one to raise
 - Linux and Mac
 
+## The second version
+
+Being built here now, and not in the beta: The Darkening 2, where the Warrior, Rogue, Sorcerer and Monk are Diablo II classes, with three skill trees of
+ten each, class items and new uniques, in Diablo's world. [What it is and how far it is](docs/CLASS_TREES.md).
+
 ## What's here
 
 Code and tables only. The art, sound and video come from your own copy of the games, and none of it is in this repo.
@@ -50,5 +55,6 @@ Code and tables only. The art, sound and video come from your own copy of the ga
 - `native/`: the mod's game code, Devilution's under the Sustainable Use License (`native/LICENSE.md`)
 - `convert/`: the converter that builds the art on first start
 - `rules/`, `tools/`: how the tables and the pack are made
+- `tools/playtest/`: scripts for playing the Windows build under Wine
 - `docs/`: [decisions](docs/DECISIONS.md), [building](docs/BUILDING.md), [current state](docs/HANDOFF.md),
   [differences from Diablo](docs/AUDIT.md)

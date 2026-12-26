@@ -225,7 +225,7 @@ where each skill stands now**; the places named in the older sections below are 
 
 Their squares, levels and prerequisites are in mod/excel/skilldesc.d2.txt; the levels follow the order of Diablo's book levels.
 Left out: Blood Boil (the Warrior's Rage is the same spell), Hellfire's Search book (Search is the Monk's), and the cut Blood
-Ritual, which isn't built, and Invisibility (the Rogue's Unseen, below).
+Ritual (since 2026-12-24 a skill of the Warrior's) and Invisibility (since 2026-12-23 the Rogue's); both are below, and Burning Oil with them.
 
 Until 2026-12-25 the Sorcerer had three trees and the others two; the trees in this table are those (now: "Three trees each", above).
 
@@ -755,7 +755,7 @@ hands do double does so for a palm too. The skills are in native/src/darkening_m
   growing toward 75; 20 mana and 1 more a rank. The numbers are Claude's. Staff Sweep isn't in the pack yet, so for now nothing is needed first.
 - **The bite of the Doom Serpents** (2026-12-25): its flash and its sound were never sent to the player's screen, as Storm Palm's lightning wasn't at first (a burst's row has no `ClientSend`); now they are.
 
-**Checked** on the Windows build under Wine: Spirit of the Order at rank 20: 70 of his blows on a dummy took 159 to 262, and one 453 (a critical hit); he stood 60 seconds and thinned out; he followed the Monk away from
+**Checked** on the Windows build under Wine: Spirit of the Order at rank 20: about 65 of his blows on a dummy took 159 to 262, and one 453 (a critical hit); he stood 60 seconds and thinned out; he followed the Monk away from
 a fight; he fought in the Caves. Bursting Palm at rank 20: a dummy bled 6.4 a frame, 800 in five seconds; with his wraps off two palms of 11 each and the two bursts (170 of 218, 191 of 245) cleared a
 group in the Caves; his blow from around the enemy with bare hands and with a staff. Cyclone Palm at rank 20 by a trace of where each enemy stood: in the Caves five of five struck where two had been within six, in the Catacombs four of four where two
 had; gargoyles behind barrels stayed until he had a clear line to them; a dummy lost 1369 to 1618, where the text's numbers make 1366 to 1640 with Beast's Paw's double; to 8 sides with bare hands and with a
@@ -831,8 +831,9 @@ The pattern to copy is Diablo II's kick, which reads the boots' mindam/maxdam an
    - "-n to all spell levels" (Bovine Plate, BloodSlayer, Crackrust) touches only skills of no class, so it does nothing here
      (the engine's 0328).
 2. **A playthrough** in Diablo's places.
-3. **The skills not built:** the design's new, monster and inspired ones, and the spells held back (Etherealize, Identify,
-   Resurrect, Doom Serpents), one at a time.
+3. **The skills not built** (2026-12-26): the 27 marked "New." and the Monk's marked "Planned" in "Three trees each", above, one at a time.
+   Spirit of the Order is built and waits for the owner. Mana and the Magi still want a cost and a long delay between uses. Search's marks come with
+   Shrines, and Storm Palm's sure critical and Cyclone Palm's longer pull on a marked enemy with them.
 4. **Balance** of the four against the monsters' Diablo II-scale numbers. The Sorcerer has no attack spell until
    his first skill point, at level 2.
 5. **The converter's recipe** for the tree pages, for a pack players can use.
