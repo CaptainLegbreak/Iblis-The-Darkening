@@ -440,6 +440,14 @@ DESIGNED.update({
                             "EMax": "12", "EMaxLev1": "5", "EMaxLev2": "15", "EMaxLev3": "21", "EMaxLev4": "27", "EMaxLev5": "33"},
                    {"descline1": "1", "descline2": "14", "descline3": "2", "desctexta3": "StrSkill4", "desctextb3": "StrSkill23", "desccalca3": "(lvl-1)*10",
                     "descline4": "2", "desctexta4": "DarkeningPalmHits", "desctextb4": "StrSkill23", "desccalca4": "15+lvl*5", "descline5": "3", "desctexta5": "StrSkill21", "desctextb5": "StrSkill23", "desccalca5": "ln34", "descline6": "18", "desctexta6": "DarkeningPalmDamage"}),
+    # Diablo III's Exploding Palm (darkening_monk.cpp BurstingPalm, which has these numbers too): his palm leaves it bleeding, and it bursts as it dies (its state's
+    # DeathMissile, Iblis-Engine 0622) for a share of its life
+    "Bursting Palm": ("Stun", {"itypea1": "", "stsoundclass": "", "stsound": "darkening:swing", "stsounddelay": "", "calc1": "", "ToHitCalc": "", "SrcDam": "", "HitClass": "", "ItemEffect": "", "ELenSymPerCalc": "",
+                               "Param1": "", "Param2": "", "Param6": "", "Param7": "", "Param8": "", "EType": "", "ELen": "", "ELevLen1": "", "ELevLen2": "", "ELevLen3": ""},
+                      {"descline1": "1", "descline2": "3", "desctexta2": "DarkeningBurstOf", "desctextb2": "DarkeningBurstLife", "desccalca2": "38+lvl*2",
+                       "descline3": "3", "desctexta3": "DarkeningBurstBleed", "desctextb3": "DarkeningBurstOver", "desccalca3": "lvl*40",
+                       "descline4": "2", "desctexta4": "StrSkill4", "desctextb4": "StrSkill23", "desccalca4": "10+lvl*10",
+                       "descline5": "2", "desctexta5": "DarkeningPalmHits", "desctextb5": "StrSkill23", "desccalca5": "15+lvl*5", "descline6": "18", "desctexta6": "DarkeningPalmDamage"}),
     # Void Rift's pull (its missile's, faster) about himself, and his palm on all it has drawn in (darkening_monk.cpp CyclonePalm, which has these numbers too)
     "Cyclone Palm": ("Frozen Armor", {"stsound": "darkening:swing", "dosound": "", "castoverlay": "", "InTown": "", "anim": "A1", "seqtrans": "A1", "monanim": "xx", "leftskill": "1", "UseAttackRate": "1",
                                       "auratargetstate": "darkening_cyclone", "aurarangecalc": "8 + lvl / 4", "calc1": "60"},
@@ -513,9 +521,9 @@ TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat
               # sooner than they were (the trees of 2026-12-25), so weaker at the first ranks and the same at the 20th
               "Blood Star": {"EMin": "8", "EMinLev1": "8", "EMinLev2": "10", "EMax": "16", "EMaxLev1": "8", "EMaxLev2": "10"},
               "Holy Bolt": {"EMin": "5", "EMinLev1": "5", "EMinLev2": "13", "EMax": "10", "EMaxLev1": "10", "EMaxLev2": "10"}}
-DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents", "Jester's Gambit", "Arcane Form", "Sweeping Palm", "Storm Palm", "Acid Touch", "Cyclone Palm"}   # their do function is a skill.cast behaviour, as NATIVE's
+DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents", "Jester's Gambit", "Arcane Form", "Sweeping Palm", "Storm Palm", "Acid Touch", "Cyclone Palm", "Bursting Palm"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"Cyclone Palm"}
+WAITING = {"Bursting Palm"}
 WAITING_STATES = set()
 # Diablo's and the design's own spells that a staff may cast by itself (Enchantment) or Jester's Gambit may (skills.txt's ItemEffect: an item's cast); those
 # made from a Diablo II skill that has it have it already. Nova's and Flash's is the Assassin's there, a ring round the enemy: here round himself
@@ -523,7 +531,7 @@ ITEM_CASTS = {"Nova", "Flash", "Stone Curse", "Flame Wave", "Inferno", "Guardian
 KEEPS_UNSEEN = {"Infravision", "Trap Disarm", "Telekinesis", "Oil Coating", "Unseen"}   # hurting no one, they don't show her
 PREVIEW = False   # --preview-skills
 # their missiles' names, short: Diablo II keeps 31 letters of one
-TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat", "Sentinel": "d1s_sentinel", "Void Rift": "d1s_void", "Familiar": "d1s_familiar", "Doom Serpents": "d1s_serpent", "Jester's Gambit": "d1s_jester", "Arcane Form": "d1s_arcane", "Open Hand": "d1s_openhand", "Sweeping Palm": "d1s_sweep", "Storm Palm": "d1s_storm", "Flurry": "d1s_gloomrush", "Acid Touch": "d1s_acid", "Cyclone Palm": "d1s_cyclone"}
+TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat", "Sentinel": "d1s_sentinel", "Void Rift": "d1s_void", "Familiar": "d1s_familiar", "Doom Serpents": "d1s_serpent", "Jester's Gambit": "d1s_jester", "Arcane Form": "d1s_arcane", "Open Hand": "d1s_openhand", "Sweeping Palm": "d1s_sweep", "Storm Palm": "d1s_storm", "Flurry": "d1s_gloomrush", "Acid Touch": "d1s_acid", "Cyclone Palm": "d1s_cyclone", "Bursting Palm": "d1s_burst"}
 LATE += ["darkening:" + n for n in DESIGNED]
 LATE += [own for rows in SUMMON_SKILLS.values() for own, _, _ in rows]   # last of all: no save holds them
 # overlays of the design's, drawn from Diablo's missile art as Diablo II's are from its own: overlay.txt rows, and the art
@@ -562,6 +570,7 @@ DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190
                    ("darkening_arcaneform", "213", {"LightRamp": "4,12,76;50,60,200;120,130,250;195,210,255;255,255,255", "light-r": "150", "light-g": "160", "light-b": "255",
                                                     "stat": "darkening_arcane"}),
                    ("darkening_openhand", "214"), ("darkening_openhanded", "215", {"stat": "attackrate"}),   # the passive, and what it gives him as he is
+                   ("darkening_bursting", "219", {"curse": "1", "DeathMissile": "d1s_burst_blast"}),   # Bursting Palm's mark
                    ("darkening_cyclone", "218", {"curse": "1", "stat": "velocitypercent"}),   # what Cyclone Palm draws in is slowed
                    ("darkening_acid", "217", {"curse": "1", "DeathMissile": "d1s_acid_pool"}),   # Acid Touch's, for as long as it poisons
                    ("darkening_swept", "216", {"curse": "1", "stat": "velocitypercent"}),
@@ -647,6 +656,10 @@ EXTRA_MISSILES["Storm Palm"] = [
 EXTRA_MISSILES["Acid Touch"] = [
     ("pool", "multipleshotarrow", dict(_STILL, Range="100", AnimSpeed="8", Light="4", Red="190", Green="220", Blue="60", TravelSound="darkening:puddle", iblisfloor="1"), "acidpool"),
     ("splash", "multipleshotarrow", dict(_STILL, Range="8", yoffset="-14", Light="6", Red="190", Green="220", Blue="60", TravelSound="darkening:acid/acids1"), "acidspla")]
+# Bursting Palm: the dead one's blood (Diablo's own burst of it, twice its size, drawn under everyone so that it covers no one), and the ring of the blast on the floor
+EXTRA_MISSILES["Bursting Palm"] = [
+    ("blast", "multipleshotarrow", dict(_STILL, Range="16", AnimSpeed="8", Light="6", Red="255", Green="60", Blue="50", TravelSound="necromancer_corpseexp_1", iblisfloor="1"), "bigblood"),
+    ("ring", "multipleshotarrow", dict(_STILL, Range="8", Trans="1", iblisfloor="1"), "bloodring")]
 # Cyclone Palm: the wind that draws them in (a sub-tile a frame), flat on the floor under everyone, and its right half
 EXTRA_MISSILES["Cyclone Palm"] = [
     ("pull", "multipleshotarrow", dict(_STILL, Range="22", pSrvDoFunc="51", Param2="1", Trans="1", iblisfloor="1", TravelSound="druid_tornado"), "cyclone"),
@@ -851,6 +864,27 @@ def sweep_arc(art, side, frames=9):
     return out
 
 
+def blood_ring(art, ramp=(), frames=8):
+    """the blast of Bursting Palm, flat on the floor: a ring of blood going out to five sub-tiles, ragged at its edge. Reds (ramp, or Diablo's own), to be added to what is under them.
+    -> [(w, h, rows of Diablo's colours, x, y of its corner)]"""
+    import math
+    pal = open(os.path.join(art, "pal", "levels_l1data_l1_1.dat"), "rb").read()   # blue, green, red
+    ramp = ramp or [min(range(128, 255), key=lambda v: sum((pal[3 * v + c] - g) ** 2 for c, g in enumerate((k * 3, k * 3, 30 + k * 20)))) for k in range(1, 11)]
+    W, H, out = 126, 64, []
+    for t in range(frames):
+        ring, left, pic = 5.0 * (1 - (1 - (t + 1) / frames) ** 1.8), 1 - t / frames, [[None] * (2 * W) for _ in range(2 * H)]
+        for y in range(-H, H):
+            for x in range(-W, W):
+                dx, dy = ((x + 0.5) / 16 + (y + 0.5) / 8) / 2, ((y + 0.5) / 8 - (x + 0.5) / 16) / 2
+                far, at = math.hypot(dx, dy), math.atan2(dy, dx)
+                far -= 0.16 * math.sin(at * 9 + 1.3) + 0.12 * math.sin(at * 23)
+                k = int(10 * left * max(0.0, 1 - (ring - far) / 1.7 if far <= ring else 1 - (far - ring) / 0.3))
+                if k > 0:
+                    pic[y + H][x + W] = ramp[min(9, k)]
+        out.append((2 * W, 2 * H, pic, -W, H))
+    return out
+
+
 def cyclone(art, frames=22, blow=12):
     """Cyclone Palm's wind, flat on the floor round him: five arms of it winding in from ten sub-tiles out and closing on him, and from the frame blow on a ring
     going out from his palm over those it has drawn in. Greys, to be added to what is under them. -> [(w, h, rows of Diablo's colours)]"""
@@ -990,6 +1024,8 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
             missile_pack.ART["serpent%d" % k] = ("serpent%d" % k, 1, SERPENT_STEP + SERPENT_LONG, 0)
         for k in range(16):
             missile_pack.ART["sweep%d" % k] = ("sweep%d" % k, 1, 9, 0)
+        missile_pack.ART["bigblood"] = ("bigblood", 1, 8, 0)
+        missile_pack.ART["bloodring"] = ("bloodring", 1, 8, 0)
         missile_pack.ART["cyclone"] = ("cyclone", 1, 22, 0)
         missile_pack.ART["cyclone2"] = ("cyclone2", 1, 22, 0)
         missile_pack.ART["voidrift"] = ("voidrift", 1, 80, 0)
@@ -1074,6 +1110,19 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
                 way, up = (sweep_arc(art, int(key[5:])), 0) if key.startswith("sweep") else (serpent_way(art, SERPENT_WAYS[int(key[7:])]), 20)   # on the floor; at his chest
                 cel = [(w, h, [[None if v is None else table[v] or 172 if table else v for v in r] for r in rows], x, y + h - up)
                        for w, h, rows, x, y in way]
+                path = os.path.join(out, "data", "global", "missiles", "darkening", key + ".dc6")
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "wb") as fh:
+                    fh.write(dc6.write([cel]))
+                made_art[key] = (1, len(cel))
+                return made_art[key]
+            if key in ("bigblood", "bloodring"):
+                import dc6
+                if key == "bigblood":
+                    cel = [(2 * w, 2 * h, [[None if v is None else table[v] if table else v for v in r] for r in twice(rows)], 2 * ox + 14, 2 * oy + 22)
+                           for w, h, rows, ox, oy in (f[:5] for f in dc6.read(open(os.path.join(art, "missiles", "blodbur0.dc6"), "rb").read())[0])]
+                else:   # Diablo II's own reds where the pack draws in its colours: the nearest to Diablo's are pink there
+                    cel = blood_ring(art, (44, 49, 54, 5, 5, 8, 8, 10, 10, 10) if table else ())
                 path = os.path.join(out, "data", "global", "missiles", "darkening", key + ".dc6")
                 os.makedirs(os.path.dirname(path), exist_ok=True)
                 with open(path, "wb") as fh:

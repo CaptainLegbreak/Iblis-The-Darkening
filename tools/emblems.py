@@ -126,6 +126,10 @@ EMBLEMS = {
     "Acid Touch": [disc(28, 24, 6.4), line(23, 22, 20, 9, 3.4, 2.8), line(27, 20, 26, 5, 3.6, 3.0), line(31, 20, 32, 6, 3.6, 3.0), line(34, 22, 37, 11, 3.2, 2.6), line(23, 27, 14, 21, 3.4, 2.8),
                    *[p for x, y in ((21, 38), (29, 40), (36, 36)) for p in (disc(x, y, 2.4), poly((x - 1.9, y - 1), (x, y - 6.5), (x + 1.9, y - 1)))],
                    *[line(28 - w, y, 28 + w, y, 1.6) for w, y in ((13, 46), (18, 48.5), (12, 51))]],
+    # the hand, and what bursts out from behind it
+    "Bursting Palm": [disc(28, 35, 5.4), line(24, 33, 22, 24, 3.0, 2.4), line(27, 31, 27, 21, 3.2, 2.6), line(31, 31, 32, 22, 3.2, 2.6), line(33, 34, 37, 26, 2.8, 2.2), line(24, 38, 17, 33, 3.0, 2.4),
+                      *[poly((28 + 17 * math.cos(a - 0.13), 30 + 17 * math.sin(a - 0.13)), (28 + r * math.cos(a), 30 + r * math.sin(a)), (28 + 17 * math.cos(a + 0.13), 30 + 17 * math.sin(a + 0.13)))
+                        for r, a in ((26 if k % 2 else 22, k * math.pi / 8 + 0.2) for k in range(16))]],
     # the hand, and the wind about it
     "Cyclone Palm": [disc(28, 34, 5.6), line(24, 32, 22, 22, 3.0, 2.4), line(27, 30, 27, 19, 3.2, 2.6), line(31, 30, 32, 20, 3.2, 2.6), line(33, 33, 37, 24, 2.8, 2.2), line(24, 37, 17, 32, 3.0, 2.4),
                      *[line(28 + 21 * math.cos(b + a), 29 + 21 * math.sin(b + a), 28 + 21 * math.cos(b + a + 0.12), 29 + 21 * math.sin(b + a + 0.12), 1.2 + k * 0.32, 1.2 + (k + 1) * 0.32)
