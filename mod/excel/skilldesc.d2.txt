@@ -78,3 +78,4 @@ darkening:Familiar	calls a spirit that stays with him	and strikes his enemies wi
 darkening:Doom Serpents	looses serpents of lightning	that hunt his enemies						
 darkening:Enchantment	hit, his staff's spell may cast	itself, using one of its charges						
 darkening:Jester's Gambit	burns his staff's charges to cast	any one of his trees' spells						
+darkening:Arcane Form	becomes arcane power for a time	and it leaps at his enemies						

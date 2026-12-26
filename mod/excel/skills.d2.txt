@@ -78,3 +78,4 @@ darkening:Familiar	8	25	1	0
 darkening:Doom Serpents	8	24	1	0
 darkening:Enchantment	8	0	0	0
 darkening:Jester's Gambit	8	0	0	0
+darkening:Arcane Form	8	40	0	0
