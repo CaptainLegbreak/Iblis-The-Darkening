@@ -181,7 +181,7 @@ where each skill stands now**; the places named in the older sections below are 
 | 12 | 3 | Acid Touch | Storm Palm | Built. Poisons and eats away armor; one that dies with it on bursts into a pool of acid. |
 | 18 | 1 | Cyclone Palm | Gloom Rush | Built. Draws in the enemies around him and strikes them all. |
 | 18 | 3 | Bursting Palm | Acid Touch | Built. The target bleeds, and bursts when it dies. |
-| 24 | 2 | Spirit of the Order | Staff Sweep | Built, its preview with the owner. A spirit monk fights beside him for a while. |
+| 24 | 2 | Spirit of the Order | Staff Sweep | Built. A spirit monk fights beside him for a while. |
 | 30 | 1 | Epiphany | Cyclone Palm | Planned. For a while each strike dashes him to his target and restores mana. |
 
 **Prayer**
@@ -748,7 +748,7 @@ hands do double does so for a palm too. The skills are in native/src/darkening_m
   Touch's pool is a fixed poison, this grows with the monsters. Those the burst kills don't burst for it, unless they had the mark. 15 % surer to hit and 5 more a rank; 8 mana. The blood is Diablo's own burst of
   it (`blodbur0`) at twice its size, drawn under everyone so that it never covers him (the owner, of the Warrior's: "blood overlaps his body, looks bad"), with a ring on the floor as wide as it
   reaches. The numbers are Claude's.
-- **Spirit of the Order** (Fists, level 24, after Staff Sweep; built 2026-12-26, its preview with the owner, so the installed game doesn't have it yet): Diablo III's Mystic Ally. A monk of his order comes where he
+- **Spirit of the Order** (Fists, level 24, after Staff Sweep; in since 2026-12-26, after the owner had seen its previews and said yes): Diablo III's Mystic Ally. A monk of his order comes where he
   points and fights beside him, 22 seconds at the first rank and 60 at 20; one at a time, a new one in place of the old. He is the Monk's own sprites, lightly clad and with a staff, drawn as pale green light
   (Iblis-Engine 0619), and thins out to nothing when his time is up or he falls. Valkyrie's summoning with an end to it (the engine's do 173) and the golems' mind, so he follows the Monk and comes to him when left
   behind. 250 life at the first rank and 2150 at 20; 15 to 25 a blow and 157 to 262, with Diablo II's 5 % of critical hits for a summon; 20 % more defence and 30 more attack a rank; 24 % of each resistance
@@ -832,7 +832,7 @@ The pattern to copy is Diablo II's kick, which reads the boots' mindam/maxdam an
      (the engine's 0328).
 2. **A playthrough** in Diablo's places.
 3. **The skills not built** (2026-12-26): the 27 marked "New." and the Monk's marked "Planned" in "Three trees each", above, one at a time.
-   Spirit of the Order is built and waits for the owner. Mana and the Magi still want a cost and a long delay between uses. Search's marks come with
+   Mana and the Magi still want a cost and a long delay between uses. Search's marks come with
    Shrines, and Storm Palm's sure critical and Cyclone Palm's longer pull on a marked enemy with them.
 4. **Balance** of the four against the monsters' Diablo II-scale numbers. The Sorcerer has no attack spell until
    his first skill point, at level 2.
