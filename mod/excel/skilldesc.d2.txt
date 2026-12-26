@@ -101,7 +101,7 @@ darkening:Fade			drg	3	4	2	darkening:Unseen
 darkening:Succubus' Kiss			drg	3	4	3		
 darkening:Bat Dance			drg	3	5	1	darkening:Backstab	
 darkening:Thousand Cuts			drg	3	6	2	darkening:Fade	
-darkening:Flurry			dmk	1	2	1	darkening:Open Hand	
+darkening:Flurry	rushes at an enemy in a clear line	and strikes it with his palm	dmk	1	2	1	darkening:Open Hand	
 darkening:Staff Sweep			dmk	1	3	2		
 darkening:Acid Touch			dmk	1	3	3	darkening:Storm Palm	
 darkening:Cyclone Palm			dmk	1	4	1	darkening:Flurry	
