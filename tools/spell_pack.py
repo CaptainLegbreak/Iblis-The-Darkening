@@ -213,6 +213,8 @@ TRIP_ARROWS = "max(1, stat('darkening_trappoints'.accr))"
 SENTINEL_BALLS = "par1 + lvl / par2"
 SERPENTS = "par1 + lvl / par2"
 GUARDS = "min(1 + lvl / 4, 5)"
+# what Oath of Service gives his dead, in percent, 0 without it: 15 at the first rank, 130 at the twentieth. It multiplies what they have
+OATH = "min(1, skill('darkening:Oath of Service'.lvl)) * (15 + (skill('darkening:Oath of Service'.lvl) - 1) * 115 / 19)"
 DESIGNED = {
     # Critical Strike's numbers, only while she has stood still for a second (Iblis-Engine 0293's passive_still_critical)
     "Steady Aim": ("Critical Strike", {"passivestate": "darkening_steadyaim", "passivestat1": "passive_still_critical"},
@@ -551,13 +553,17 @@ DESIGNED.update({
     # an aura on his enemies (darkening_monk.cpp MurphysCurse and MurphysLuckCast, which have these numbers too): they are cursed by the cast
     # the Skeleton King's own guard from a corpse, one and up to five (engine_pack.py's darkening_guard_pet): Raise Skeleton's numbers, on fewer and stouter men
     "King's Guard": ("Raise Skeleton", {"summon": "darkening_guard_pet", "pettype": "darkening_guard", "petmax": GUARDS, "sumoverlay": "darkening_raisedead", "stsound": "darkening:golum",
-                                        "calc1": "(lvl-1)*par2", "Param1": "", "Param2": "40",
-                                        "aurastat1": "damagepercent", "aurastatcalc1": "(lvl-1)*par3", "aurastatcalc2": "lvl*par4", "aurastatcalc3": "lvl*par5",
+                                        "calc1": "(100 + (lvl-1)*par2) * (100 + %s) / 100 - 100" % OATH, "Param1": "", "Param2": "40",
+                                        "aurastat1": "damagepercent", "aurastatcalc1": "(100 + (lvl-1)*par3) * (100 + %s) / 100 - 100" % OATH, "aurastatcalc2": "lvl*par4", "aurastatcalc3": "lvl*par5",
                                         "passivestat1": "", "passivecalc1": "", "passivestat2": "item_normaldamage", "passivecalc2": "edmn",
                                         "HitShift": "8", "EMin": "0", "EMinLev1": "2", "EMinLev2": "3", "EMinLev3": "5", "EMinLev4": "7", "EMinLev5": "9"},
-                     {"descline1": "1", "descline2": "47", "desctexta2": "DarkeningGuardDamage", "desccalca2": "(3+edmn)*(100+(lvl-1)*par3)/100", "desccalcb2": "(6+edmn)*(100+(lvl-1)*par3)/100",
+                     {"descline1": "1", "descline2": "47", "desctexta2": "DarkeningGuardDamage", "desccalca2": "(3+edmn)*((100+(lvl-1)*par3)*(100+%s)/100)/100" % OATH, "desccalcb2": "(6+edmn)*((100+(lvl-1)*par3)*(100+%s)/100)/100" % OATH,
                       "descline3": "5", "desctexta3": "StrSkill22", "desccalca3": "5+lvl*par4", "descline4": "5", "desctexta4": "StrSkill21", "desccalca4": "5+lvl*par5",
-                      "descline5": "13", "desccalca5": "(lvl-1)*par2", "descline6": "5", "desctexta6": "DarkeningGuards", "desccalca6": GUARDS}),
+                      "descline5": "13", "desccalca5": "(100 + (lvl-1)*par2) * (100 + %s) / 100 - 100" % OATH, "descline6": "5", "desctexta6": "DarkeningGuards", "desccalca6": GUARDS}),
+    # his dead are stouter and hit harder: OATH, read by each skill that raises one as he raises it, as Skeleton Mastery is
+    "Oath of Service": ("Skeleton Mastery", {"Param1": "", "Param2": "", "Param3": "", "Param4": ""},
+                        {"descline1": "1", "descline2": "2", "desctexta2": "DarkeningOathDamage", "desctextb2": "StrSkill23", "desccalca2": "15 + (lvl-1) * 115 / 19",
+                         "descline3": "2", "desctexta3": "DarkeningOathLife", "desctextb3": "StrSkill23", "desccalca3": "15 + (lvl-1) * 115 / 19"}),
     "Murphy's Curse": ("Defiance", {"aurastate": "darkening_murphy", "auratargetstate": "", "aurastat1": "darkening_murphy", "aurastatcalc1": "lvl", "Param1": "12", "Param2": "1", "Param3": "5", "Param4": "1",
                                     "Param5": "25", "Param6": "5"},
                        {"descline1": "1", "descline2": "3", "desctexta2": "DarkeningMurphyGold", "desctextb2": "StrSkill23", "desccalca2": "ln56",
@@ -608,7 +614,7 @@ TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat
               "Holy Bolt": {"EMin": "5", "EMinLev1": "5", "EMinLev2": "13", "EMax": "10", "EMaxLev1": "10", "EMaxLev2": "10"}}
 DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents", "Jester's Gambit", "Arcane Form", "Sweeping Palm", "Storm Palm", "Acid Touch", "Cyclone Palm", "Bursting Palm", "Epiphany", "Serenity", "Resurrect", "Bell of Light", "Hidden Paths"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"King's Guard"}
+WAITING = set()
 WAITING_STATES = set()
 # Diablo's and the design's own spells that a staff may cast by itself (Enchantment) or Jester's Gambit may (skills.txt's ItemEffect: an item's cast); those
 # made from a Diablo II skill that has it have it already. Nova's and Flash's is the Assassin's there, a ring round the enemy: here round himself
