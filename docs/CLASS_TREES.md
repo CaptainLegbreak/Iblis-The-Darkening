@@ -208,7 +208,7 @@ where each skill stands now**; the places named in the older sections below are 
 | 1 | 3 | Gloomy Blessing |  | Built. Aura. 35% to 130% more defense for his party. From: Gloomy Shrine. |
 | 6 | 1 | Town Portal | Search |  |
 | 6 | 3 | Quiet Blessing | Gloomy Blessing | Built. Aura. 8% to 27% more life for his party. From: Quiet Shrine. |
-| 12 | 1 | Hidden Paths | Town Portal | Built, waiting for the owner. Shows his map for 20 to 58 squares around him. |
+| 12 | 1 | Hidden Paths | Town Portal | Built. Shows his map for 20 to 58 squares around him. |
 | 12 | 3 | Holy Blessing | Quiet Blessing | **New.** Aura. When he is hit below a third of his life, a 20% to 58% chance to blink away. Once in 8 seconds at most. From: Holy Shrine. |
 | 18 | 2 | Cryptic Blessing | Weird Blessing | **New.** Aura. Sends out a Nova every 3 seconds, at two thirds of the Sorcerer's damage. From: Cryptic Shrine. |
 | 24 | 3 | Spooky Blessing | Holy Blessing | **New.** Aura. Heals everyone in his party but him, 2% to 7% of their life every 2 seconds. From: Spooky Shrine. |
@@ -784,7 +784,7 @@ hands do double does so for a palm too. The skills are in native/src/darkening_m
   mana, and as with any aura of Diablo II's his party has nothing of them in town. Each has a sign of its own standing behind everyone who has it, never over him: the auras Blizzard first drew for the Paladin and cut (`Extra\AuraDefiance`,
   a red blaze, for damage; `Extra\AuraReflection`, blue glass, for defense; `Extra\AuraInspiration`, green glass, for life), in place of signs of Claude's (owner, 2026-12-28: cut graphics first). Heard as Diablo's shrines are (`IS_MAGIC`). In the trees' packs a skill now has its name on Diablo II's character sheet too, where it said "an evil force".
 
-- **Hidden Paths** (Shrines, level 12, after Town Portal; built 2026-12-28, its preview with the owner, so only a pack made with `--preview-skills` has it): what Diablo's Secluded Shrine does for a whole level, around him: the squares
+- **Hidden Paths** (Shrines, level 12, after Town Portal; in since 2026-12-28; the owner, of its preview: "I love it"): what Diablo's Secluded Shrine does for a whole level, around him: the squares
   within 20 of him, and 2 more a rank (58 at 20), open on his map through every wall, outward from him in under a second. 15 mana. His own map only, and it stays, as what he has walked past does (it is kept with his other maps).
   Seen as he casts: runes Blizzard drew for a lightning cast and never used, rising behind him (`Extra\LightningCastRunesBack`); the white smoke is Hellfire's own Monk casting. In places with Diablo's map (his dungeons and
   Hellfire's). The numbers are Claude's. It needs Iblis-Engine 0629.
