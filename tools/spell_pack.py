@@ -527,6 +527,10 @@ DESIGNED.update({
                  {"descline1": "1", "descline2": "3", "desctexta2": "DarkeningEpiphanyMana", "desctextb2": "DarkeningEpiphanyEnd", "desccalca2": "4+lvl/2",
                   "descline3": "3", "desctexta3": "DarkeningEpiphanyReach", "desctextb3": "DarkeningSquares", "desccalca3": "10",
                   "descline4": "12", "desctexta4": "StrSkill20", "desccalca4": "(30+lvl)*25/2"}),
+    # Diablo's Resurrect (darkening_monk.cpp ResurrectCast, which has these numbers too)
+    "Resurrect": ("Teleport", {"stsound": "darkening:resur", "dosound": "", "castoverlay": "", "InTown": "", "localdelay": "", "globaldelay": "", "delay": ""},
+                  {"descline1": "1", "descline2": "3", "desctexta2": "DarkeningRaisedWith", "desctextb2": "DarkeningRaisedOf", "desccalca2": "min(22+3*lvl,100)",
+                   "descline3": "3", "desctexta3": "DarkeningRaiseReach", "desctextb3": "DarkeningSquares", "desccalca3": "10"}),
     # Diablo III's Serenity (darkening_monk.cpp SerenityCast, which has these numbers too)
     "Serenity": ("Frozen Armor", {"stsound": "darkening:healing", "dosound": "", "castoverlay": "", "InTown": "", "localdelay": "750"},
                  {"descline1": "1", "descline2": "3", "desctexta2": "DarkeningSerenityHeals", "desctextb2": "DarkeningSerenityOf", "desccalca2": "9+lvl",
@@ -544,10 +548,10 @@ TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat
               # sooner than they were (the trees of 2026-12-25), so weaker at the first ranks and the same at the 20th
               "Blood Star": {"EMin": "8", "EMinLev1": "8", "EMinLev2": "10", "EMax": "16", "EMaxLev1": "8", "EMaxLev2": "10"},
               "Holy Bolt": {"EMin": "5", "EMinLev1": "5", "EMinLev2": "13", "EMax": "10", "EMaxLev1": "10", "EMaxLev2": "10"}}
-DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents", "Jester's Gambit", "Arcane Form", "Sweeping Palm", "Storm Palm", "Acid Touch", "Cyclone Palm", "Bursting Palm", "Epiphany", "Serenity"}   # their do function is a skill.cast behaviour, as NATIVE's
+DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents", "Jester's Gambit", "Arcane Form", "Sweeping Palm", "Storm Palm", "Acid Touch", "Cyclone Palm", "Bursting Palm", "Epiphany", "Serenity", "Resurrect"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"Serenity"}
-WAITING_STATES = {"darkening_serenity"}
+WAITING = {"Serenity", "Resurrect"}
+WAITING_STATES = {"darkening_serenity", "darkening_raised"}
 # Diablo's and the design's own spells that a staff may cast by itself (Enchantment) or Jester's Gambit may (skills.txt's ItemEffect: an item's cast); those
 # made from a Diablo II skill that has it have it already. Nova's and Flash's is the Assassin's there, a ring round the enemy: here round himself
 ITEM_CASTS = {"Nova", "Flash", "Stone Curse", "Flame Wave", "Inferno", "Guardian", "Apocalypse", "Healing", "Mana", "the Magi", "Mana Shield", "Reflect", "Magma Spit", "Void Rift", "Doom Serpents"}
@@ -555,7 +559,7 @@ KEEPS_UNSEEN = {"Infravision", "Trap Disarm", "Telekinesis", "Oil Coating", "Uns
 PREVIEW = False   # --preview-skills
 NEW_ROWS = []     # those main made a row for: in no table of 1.0's
 # their missiles' names, short: Diablo II keeps 31 letters of one
-TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat", "Sentinel": "d1s_sentinel", "Void Rift": "d1s_void", "Familiar": "d1s_familiar", "Doom Serpents": "d1s_serpent", "Jester's Gambit": "d1s_jester", "Arcane Form": "d1s_arcane", "Open Hand": "d1s_openhand", "Sweeping Palm": "d1s_sweep", "Storm Palm": "d1s_storm", "Flurry": "d1s_gloomrush", "Acid Touch": "d1s_acid", "Cyclone Palm": "d1s_cyclone", "Bursting Palm": "d1s_burst", "Staff Sweep": "d1s_staffsweep", "Epiphany": "d1s_epiphany", "Serenity": "d1s_serenity"}
+TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat", "Sentinel": "d1s_sentinel", "Void Rift": "d1s_void", "Familiar": "d1s_familiar", "Doom Serpents": "d1s_serpent", "Jester's Gambit": "d1s_jester", "Arcane Form": "d1s_arcane", "Open Hand": "d1s_openhand", "Sweeping Palm": "d1s_sweep", "Storm Palm": "d1s_storm", "Flurry": "d1s_gloomrush", "Acid Touch": "d1s_acid", "Cyclone Palm": "d1s_cyclone", "Bursting Palm": "d1s_burst", "Staff Sweep": "d1s_staffsweep", "Epiphany": "d1s_epiphany", "Resurrect": "d1s_resurrect", "Serenity": "d1s_serenity"}
 LATE += ["darkening:" + n for n in DESIGNED]
 LATE += [own for rows in SUMMON_SKILLS.values() for own, _, _ in rows]   # last of all: no save holds them
 # overlays of the design's, drawn from Diablo's missile art as Diablo II's are from its own: overlay.txt rows, and the art
@@ -603,6 +607,7 @@ DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190
                    ("darkening_epiphany", "222", {"overlay1": "darkening_epiphany", "DashStrikes": "20", "DashMissile": "d1s_epiphany_trail", "light-r": "255", "light-g": "220", "light-b": "130", "stat": "darkening_epiphany"}),
                    # nothing harms him (Iblis-Engine 0626), and he is drawn as light, a warm white
                    ("darkening_serenity", "223", {"LightRamp": "70,44,10;170,120,40;235,195,110;255,240,195;255,255,255", "light-r": "255", "light-g": "235", "light-b": "180", "stat": "state_unharmed"}),
+                   ("darkening_raised", "224", {"stat": "state_unharmed"}),   # who Resurrect raised, for his first two seconds
                    # the Spirit of the Order, drawn as light in the pale green of old ghosts (Iblis-Engine 0619)
                    ("darkening_spirit", "220", {"LightRamp": "2,26,24;24,104,96;84,190,170;176,240,220;255,255,255", "monstaydeath": "1"}),
                    ("darkening_bursting", "219", {"curse": "1", "DeathMissile": "d1s_burst_blast"}),   # Bursting Palm's mark
@@ -700,6 +705,8 @@ EXTRA_MISSILES["Bursting Palm"] = [
 EXTRA_MISSILES["Cyclone Palm"] = [
     ("pull", "multipleshotarrow", dict(_STILL, Range="22", pSrvDoFunc="51", Param2="1", Trans="1", iblisfloor="1", TravelSound="druid_tornado"), "cyclone"),
     ("half", "multipleshotarrow", dict(_STILL, Range="22", Trans="1", iblisfloor="1"), "cyclone2")]
+# Resurrect: the column of light behind who stands up, after Diablo's own (raise_beam)
+EXTRA_MISSILES["Resurrect"] = [("beam", "multipleshotarrow", dict(_STILL, Range="30", Trans="1", Light="8", Red="255", Green="225", Blue="150", iblisfloor="1"), "raisebeam")]
 # Epiphany: the light left on each sub-tile of the way he dashed (dash_glow), on the floor under everyone
 GOLDS_D2 = (36, 43, 4, 60, 71, 78, 83, 88, 94, 100)
 EXTRA_MISSILES["Epiphany"] = [("trail", "multipleshotarrow", dict(_STILL, Range="14", Trans="1", Light="3", Red="255", Green="215", Blue="110", iblisfloor="1"), "dashglow")]
@@ -972,6 +979,32 @@ def dash_glow(art, golds=(), frames=14):
     return out
 
 
+def raise_beam(art, golds=(), frames=30):
+    """Resurrect's light: Diablo's column (ressur1), which comes down on who rises, soft and golden instead of a hard white stripe, with the pool it makes on the floor;
+    drawn under everyone, so it stands behind him and never covers him. To be added to what is under it. golds: as dash_glow's. -> [(w, h, rows of colours, x, y of its corner)]"""
+    import math
+    pal = open(os.path.join(art, "pal", "levels_l1data_l1_1.dat"), "rb").read()   # blue, green, red
+    golds = golds or [min(range(128, 255), key=lambda v: sum((pal[3 * v + c] - g) ** 2 for c, g in enumerate((k * 6, k * 17, k * 21)))) for k in range(1, 11)]
+    grid = ((0, 8, 2, 10), (12, 4, 14, 6), (3, 11, 1, 9), (15, 7, 13, 5))
+    W, H, POOL, out = 46, 168, 23, []
+    for t in range(frames):
+        come, left = min(1.0, (t + 1) / 6), min(1.0, (frames - t) / 16) ** 1.3
+        wide = 5 + 12 * come
+        pic = [[None] * (2 * W) for _ in range(H + POOL)]
+        for y in range(H + POOL):
+            up = H - y   # above the floor's point
+            for x in range(2 * W):
+                dx = x - W + 0.5
+                far = math.hypot(dx / W, up / POOL)
+                shaft = math.exp(-(dx / wide) ** 2 * 1.6) * min(1.0, (H - up) / 70) * (1.0 if up > 0 else math.exp(-(up / 7) ** 2)) * (up > H * (1 - come) or t > 5)
+                streak = 0.86 + 0.14 * math.sin(dx * 0.9 + t * 0.35)
+                light = left * (7.6 * shaft * streak + 5.0 * come * math.exp(-far * far * 4.0)) + grid[y & 3][x & 3] / 16 - 0.1
+                if light >= 1:
+                    pic[y][x] = golds[min(9, int(light) - 1)]
+        out.append((2 * W, H + POOL, pic, -W, POOL - 3))
+    return out
+
+
 def void_rift(art, crush, frames=80, width=452):
     """Void Rift: Diablo's own Town Portal (portal2) laid flat on the floor and turning, with streams in the
     colours of his Flash's ring (bluexbk and bluexfr) winding in to it from as far as it pulls; in the last frames it closes. crush: Flash's burst at
@@ -1096,6 +1129,7 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
         missile_pack.ART["bloodring"] = ("bloodring", 1, 8, 0)
         missile_pack.ART["cyclone"] = ("cyclone", 1, 22, 0)
         missile_pack.ART["dashglow"] = ("dashglow", 1, 14, 0)
+        missile_pack.ART["raisebeam"] = ("raisebeam", 1, 30, 0)
         missile_pack.ART["cyclone2"] = ("cyclone2", 1, 22, 0)
         missile_pack.ART["voidrift"] = ("voidrift", 1, 80, 0)
         missile_pack.ART["voidrift2"] = ("voidrift2", 1, 80, 0)
@@ -1198,9 +1232,9 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
                     fh.write(dc6.write([cel]))
                 made_art[key] = (1, len(cel))
                 return made_art[key]
-            if key == "dashglow":
+            if key in ("dashglow", "raisebeam"):
                 import dc6
-                cel = dash_glow(art, GOLDS_D2 if table else ())   # Diablo II's own golds where the pack draws in its colours: the nearest to Diablo's burn orange there
+                cel = (dash_glow if key == "dashglow" else raise_beam)(art, GOLDS_D2 if table else ())   # Diablo II's own golds where the pack draws in its colours: the nearest to Diablo's burn orange there
                 path = os.path.join(out, "data", "global", "missiles", "darkening", key + ".dc6")
                 os.makedirs(os.path.dirname(path), exist_ok=True)
                 with open(path, "wb") as fh:

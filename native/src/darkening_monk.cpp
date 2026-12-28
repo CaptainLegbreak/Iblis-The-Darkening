@@ -309,6 +309,31 @@ static int SerenityCast(const IblisSkillCast *p)
 	return nDone;
 }
 
+/* Resurrect (Diablo's, SPL_RESURRECT: it brings a dead player back where he fell, with 10 life and no mana): the one who lies nearest where he points, within ten
+ * squares of it, stands up there (Iblis-Engine 0628) with a quarter of his life and mana and 3 percent more a rank, what he lost by his body in his hands again,
+ * and nothing harms him for two seconds; with no player there, the Monk's own fallen mercenary comes back to him. With no one at all it costs nothing. A column
+ * of light comes down behind him, as Diablo's does on him (MIS_RESURRECTBEAM) */
+#define RESURRECT_MANA 20   /* mod/excel/skills.d2.txt has it too */
+static int ResurrectShare(int nRank) { return 22 + 3 * nRank; }
+static int ResurrectCast(const IblisSkillCast *p)
+{
+	int nType = 0, nX = 0, nY = 0;
+	unsigned int nId = 0;
+	const int nShare = ResurrectShare(p->nSkillLevel) < 100 ? ResurrectShare(p->nSkillLevel) : 100;
+	const int nDone = gpEngine->SkillRaise(p->nTargetX, p->nTargetY, 20, nShare, nShare, &nType, &nId, &nX, &nY);
+	if (nDone) {
+		gpEngine->SkillStates(nType, nId, "darkening_raised", 50, "state_unharmed=1", NULL, 0, 0);
+		gpEngine->SkillMissile("d1s_resurrect_beam", nX, nY, nX, nY);
+	} else {
+		gpEngine->SkillHeal(p->nCasterType, p->nCasterId, 0, RESURRECT_MANA);
+		gpEngine->UserMessage("DarkeningNoneFallen");
+	}
+	char szText[96];
+	snprintf(szText, sizeof(szText), "Resurrect: %s %u at %d,%d with %d percent", !nDone ? "no one" : nType == IBLIS_UNIT_PLAYER ? "player" : "mercenary", nId, nX, nY, nShare);
+	gpEngine->Log(szText);
+	return nDone;
+}
+
 /* called from IblisModInit */
 void RegisterMonk(const IblisEngine *pEngine)
 {
@@ -320,6 +345,8 @@ void RegisterMonk(const IblisEngine *pEngine)
 		pEngine->Register("worn.effect", "worn:darkening_staffsweep", (void *)&StaffSweep);
 	pEngine->Register("skill.cast", "darkening:Epiphany", (void *)&EpiphanyCast);
 	pEngine->Register("skill.cast", "darkening:Serenity", (void *)&SerenityCast);
+	if (pEngine->nSize >= (int)(offsetof(IblisEngine, SkillRaise) + sizeof(void *)))
+		pEngine->Register("skill.cast", "darkening:Resurrect", (void *)&ResurrectCast);
 	pEngine->Register("worn.effect", "worn:darkening_epiphany", (void *)&Epiphany);
 	pEngine->Register("skill.cast", "darkening:Sweeping Palm", (void *)&SweepingPalm);
 	pEngine->Register("skill.cast", "darkening:Storm Palm", (void *)&StormPalm);

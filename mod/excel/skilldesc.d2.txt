@@ -108,7 +108,7 @@ darkening:Cyclone Palm	draws in the enemies around him	and strikes them all with
 darkening:Bursting Palm	leaves its mark bleeding, and when	it dies it bursts on those around it	dmk	1	4	3	darkening:Acid Touch	
 darkening:Spirit of the Order	a spirit of a monk of his order	fights beside him for a while	dmk	1	5	2	darkening:Staff Sweep	
 darkening:Epiphany	whoever he strikes he is beside at	once, and each strike gives him mana	dmk	1	6	1	darkening:Cyclone Palm	
-darkening:Resurrect			dmk	2	4	1	darkening:Heal Other	
+darkening:Resurrect	brings a dead player back where he	fell, or his own dead mercenary	dmk	2	4	1	darkening:Heal Other	
 darkening:Serenity	for a moment nothing can harm	him, and what does harm him ends	dmk	2	5	2	darkening:the Magi	
 darkening:Bell of Light			dmk	2	6	3	darkening:Bone Spirit	
 darkening:Weird Blessing			dmk	3	1	2		

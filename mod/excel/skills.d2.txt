@@ -26,7 +26,7 @@ darkening:Search	8	5	0
 darkening:Healing	8	2	0	
 darkening:Heal Other	8	2	0	
 darkening:Holy Bolt	4	32	1	
-darkening:Resurrect	8	6	0	
+darkening:Resurrect	8	20	0	0
 darkening:Flash	7	16	1	
 darkening:Blood Boil	8	5	0	
 darkening:Charged Bolt	7	6	1	
