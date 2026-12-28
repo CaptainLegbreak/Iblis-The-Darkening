@@ -212,7 +212,7 @@ where each skill stands now**; the places named in the older sections below are 
 | 12 | 3 | Holy Blessing | Quiet Blessing | Built. Aura. When he is hit below a third of his life, a 20% to 58% chance to blink away. Once in 8 seconds at most. From: Holy Shrine. |
 | 18 | 2 | Cryptic Blessing | Weird Blessing | Built. Aura. Sends out a Nova every 3 seconds, at two thirds of the Sorcerer's damage. From: Cryptic Shrine. |
 | 24 | 3 | Spooky Blessing | Holy Blessing | Built. Aura. Heals everyone in his party but him, 2% to 7% of their life every 2 seconds. From: Spooky Shrine. |
-| 30 | 2 | Murphy's Curse | Cryptic Blessing | **New.** Aura. Nearby enemies miss 5% to 24% more often, stumble, and drop 25% to 120% more gold. From: Murphy's Shrine. |
+| 30 | 2 | Murphy's Curse | Cryptic Blessing | Built, waiting for the owner. Aura. Nearby enemies miss 5% to 24% more often, stumble, and drop 25% to 120% more gold. From: Murphy's Shrine. |
 
 ## Where the book's spells went (Claude, 2026-12-22; the owner left the allocation open)
 
@@ -801,6 +801,15 @@ hands do double does so for a palm too. The skills are in native/src/darkening_m
 - **Spooky Blessing** (Shrines, level 24, after Holy Blessing; in since 2026-12-28, after the owner had seen its preview: "Nice continue"): Diablo's Spooky Shrine heals every player but the one who touches it. An aura
   that heals his party, their mercenaries and pets, never himself, costing no mana: 2 % of their life every 2 seconds at the first rank and 7 % at 20 (told as 10 % to 35 % in 10 seconds, so that each rank shows). Its reach is its sisters'
   (36 yards at 20); none in town. Its looks are Blizzard's, cut: gold glass behind him (`Extra\AuraAbsorb`), and green wisps rising behind whoever is being healed (`Extra\CurseEffectGreen`). It needs Iblis-Engine 0632.
+
+- **Murphy's Curse** (Shrines, level 30, after Cryptic Blessing; built 2026-12-28, its preview with the owner, so only a pack made with `--preview-skills` has it): Hellfire's Murphy's Shrine breaks an item or takes gold one time in three. An
+  aura that turns the luck of the enemies near him, costing no mana: 5 in 100 of their hits that would have landed miss, 1 more a rank (24 at 20); they drop 25 % more gold, 5 more a rank (120 at 20), whoever kills them; and each second
+  each may stumble, held for half a second (5 % at the first rank, 15 % at 20; Diablo II's stun; never a unique one). Its reach is 12 sub-tiles and 1 more a rank (about 20 yards at 20). Its looks are Blizzard's, cut: a red web on the floor under him
+  (`Extra\EvilAura`) and red flecks circling at the feet of the cursed (`Extra\AMRedSpellSections`). The stumble's numbers and the reach are Claude's. It needs Iblis-Engine 0632 and 0633.
+
+**Checked** on the Linux build (2026-12-28), Murphy's Curse at rank 20, by throwaway builds that logged the rolls: a chance to hit of 27 % became 21 and 14 became 11; every monster killed under it dropped 2.2 times its gold (8 of them), one
+killed without it its own; 1 to 3 of 14 to 24 stumble in a second. The second of two players over TCP/IP on one computer sees the signs, and neither player is cursed. Its text and icon. Not checked: arrows, other ranks, hostile players, its
+sound, the Windows build.
 
 **Checked** on the Linux build (2026-12-28), Spooky Blessing at rank 20, two players in a party over TCP/IP on one computer: the Warrior healed 560 of 8000 a pulse, from about 1500 to full in 24 seconds, on both screens; the Monk's own life
 stayed. Its text and icon. Not checked: mercenaries and pets, other ranks, players not in his party, two Monks with it, its sound, the Windows build.

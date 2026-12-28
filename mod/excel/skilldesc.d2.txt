@@ -118,4 +118,4 @@ darkening:Hidden Paths	shows him the ways around him	on his map, through every w
 darkening:Holy Blessing	an aura that may carry him away	when a blow leaves him near death	dmk	3	3	3	darkening:Quiet Blessing	
 darkening:Cryptic Blessing	an aura that sends lightning	out from him again and again	dmk	3	4	2	darkening:Weird Blessing	
 darkening:Spooky Blessing	an aura that heals everyone	of his party but him	dmk	3	5	3	darkening:Holy Blessing	
-darkening:Murphy's Curse			dmk	3	6	2	darkening:Cryptic Blessing	
+darkening:Murphy's Curse	an aura that turns the luck	of the enemies near him	dmk	3	6	2	darkening:Cryptic Blessing	

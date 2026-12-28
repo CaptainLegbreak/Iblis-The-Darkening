@@ -16,10 +16,11 @@ The effects' pictures (overlays and missiles) in 1.14d's archives that no row of
 | overlays `Extra\AuraResistLightning`, `Extra\AuraResistLightningCast`; missiles `Extra\FamiliarFade` | Holy Blessing |
 | overlays `Extra\AuraResistCold`; missiles `NovaBlue` | Cryptic Blessing |
 | overlays `Extra\AuraAbsorb`, `Extra\CurseEffectGreen` | Spooky Blessing |
+| overlays `Extra\EvilAura`, `Extra\AMRedSpellSections` | Murphy's Curse |
 
 ## Thought of for the skills to come (Claude's)
 
-Murphy's Curse `EvilAura` on the floor and `shiversoverlay` on who is cursed.
+none written down yet.
 
 ## The list
 

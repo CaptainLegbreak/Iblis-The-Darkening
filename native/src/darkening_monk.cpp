@@ -551,6 +551,40 @@ static int SpookyMendCast(const IblisSkillCast *p)
 	return nHealed;
 }
 
+/* Murphy's Curse (Hellfire's Murphy's Shrine, which breaks an item or takes gold one time in three): an aura that turns his enemies' luck. Every second each enemy
+ * within its reach is cursed for a little longer than the next: 5 in 100 of its blows that would have landed miss, one more a rank, and it drops 25 percent more
+ * gold if it dies so, 5 more a rank (Iblis-Engine 0633). And it may stumble, held for half a second: 5 times in a hundred a second and one more every two ranks;
+ * no unique one does. The stat is the rank; the enemies are those the cast's own row's aurafilter, Conviction's, lets through */
+static int MurphyReach(int nRank) { return 11 + nRank; }   /* the row's ln12 */
+static int MurphyMisses(int nRank) { return 4 + nRank; }
+static int MurphyGold(int nRank) { return 20 + 5 * nRank; }
+static int MurphyStumbles(int nRank) { return 5 + nRank / 2; }
+static void MurphysCurse(IblisWornEffect *p)
+{
+	if (p->nEvent == IBLIS_WORN_SECOND)
+		gpEngine->CastAs("darkening:Murphy's Luck", p->nEffect, 0, 1, 1);
+}
+static int MurphysLuckCast(const IblisSkillCast *p)
+{
+	IblisFoundUnit aUnits[64];
+	const int nFound = gpEngine->SkillAllies(MurphyReach(p->nSkillLevel), aUnits, 64);   /* by this row's filter: his enemies */
+	char szStats[80];
+	snprintf(szStats, sizeof(szStats), "state_misses_percent=%d;state_gold_percent=%d", MurphyMisses(p->nSkillLevel), MurphyGold(p->nSkillLevel));
+	int nStumble = 0;
+	for (int i = 0; i < nFound; i++) {
+		gpEngine->SkillStates(aUnits[i].nUnitType, aUnits[i].nUnitId, "darkening_murphied", 35, szStats, NULL, 0, 0);
+		const int nFlags = gpEngine->SkillUnitMonster(aUnits[i].nUnitType, aUnits[i].nUnitId, 0);
+		if (nFlags >= 0 && !(nFlags & IBLIS_MONSTER_UNIQUE) && gpEngine->SkillRandom(100) < MurphyStumbles(p->nSkillLevel))
+			nStumble += gpEngine->SkillState(aUnits[i].nUnitType, aUnits[i].nUnitId, "stunned", 13, NULL, 0) != 0;
+	}
+	if (nStumble) {
+		char szText[80];
+		snprintf(szText, sizeof(szText), "Murphy's Curse: %d cursed, %d of them stumble", nFound, nStumble);
+		gpEngine->Log(szText);
+	}
+	return nFound;
+}
+
 /* called from IblisModInit */
 void RegisterMonk(const IblisEngine *pEngine)
 {
@@ -569,6 +603,8 @@ void RegisterMonk(const IblisEngine *pEngine)
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, SkillAllies) + sizeof(void *))) {
 		pEngine->Register("worn.effect", "worn:darkening_spooky", (void *)&SpookyBlessing);
 		pEngine->Register("skill.cast", "darkening:Spooky Mend", (void *)&SpookyMendCast);
+		pEngine->Register("worn.effect", "worn:darkening_murphy", (void *)&MurphysCurse);
+		pEngine->Register("skill.cast", "darkening:Murphy's Luck", (void *)&MurphysLuckCast);
 	}
 	pEngine->Register("worn.effect", "worn:darkening_cryptic", (void *)&CrypticBlessing);
 	pEngine->Register("skill.cast", "darkening:Cryptic Seek", (void *)&CrypticSeekCast);
