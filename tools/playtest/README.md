@@ -32,3 +32,16 @@ None of the game's files, saves or pictures belong in the repository.
 
 Two traps: a test character needs experience as well as a level (`-teststat 13`), or his first kill makes him level 1; and the zip's pack
 (`--private --convert`) asks for DIABDAT.MPQ, so it can't be the test one.
+
+## On the Linux build (2026-12-27)
+
+Quicker to set up than Wine: a clang, Xvfb, xdotool and ImageMagick are enough.
+
+1. Iblis-Engine's main: `python3 tools/x64_apply.py`, then `bash tools/linux_build.sh` (`build-linux/Game`).
+2. `native/linux/build.sh ENGINE/engine/include OUT` (15 seconds) makes `darkening.so` and `darkening_diablo.so`.
+3. The pack with `--native` naming a folder with an empty `darkening.dll` and `darkening_diablo.dll`; the two `.so` go beside them in the pack's `native/`.
+   The art is the owner's `work/out/pack` (`rest.zip`, `art_plrgfx.zip`, `media_sfx.zip`) with his `_old/2026-12-22-art-transfer.zip` laid over it.
+4. A folder with links to the game's `.mpq` files, `Mods/iblis-darkening-2`, `Profiles/dk.txt` and `Game`, run with
+   `DISPLAY=:78 SDL_AUDIODRIVER=dummy ./Game -w -ns -profile dk -modlog` and the switches above. The window is at 0,0, so `wdo.sh`'s places are the same.
+
+It shows what the Windows build does with the same source, but isn't it: the pack for the owner still needs the DLLs.

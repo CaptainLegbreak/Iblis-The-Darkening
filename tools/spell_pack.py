@@ -518,6 +518,10 @@ DESIGNED.update({
                                        "HitShift": "8", "EType": "ltng", "enhanceable": "1", "EMin": "5", "EMinLev1": "1", "EMinLev2": "1", "EMinLev3": "2", "EMinLev4": "2", "EMinLev5": "3",
                                        "EMax": "35", "EMaxLev1": "4", "EMaxLev2": "5", "EMaxLev3": "6", "EMaxLev4": "7", "EMaxLev5": "8"},
                       {"descline1": "1", "descline2": "10", "descline3": "3", "desctexta3": "DarkeningSerpents", "desctextb3": "DarkeningSerpentBites", "desccalca3": SERPENTS}),
+    # Hellfire's Monk with a staff (native/src/darkening_monk.cpp StaffSweep, which has these numbers too; the stat is the rank)
+    "Staff Sweep": ("Fire Mastery", {"passivestate": "darkening_staffsweep", "passivestat1": "darkening_staffsweep", "passivecalc1": "lvl", "EType": "", "Param1": "40", "Param2": "3", "Param3": "", "Param4": ""},
+                    {"descline1": "3", "desctexta1": "DarkeningSideBlows", "desctextb1": "StrSkill23", "desccalca1": "min(ln12,100)",
+                     "descline2": "18", "desctexta2": "DarkeningStaffHeld", "desctextb2": "", "desccalca2": "", "descline3": "", "desctexta3": "", "desctextb3": "", "desccalca3": ""}),
 })
 # skills only a summon has, no one's to learn: the Diablo II skill each is made from, and its columns (packed with the skill named first)
 SUMMON_SKILLS = {"Arcane Form": [("darkening:Arcane Bolts", "HydraMissile", {"srvmissile": "", "cltmissile": "", "ItemEffect": "1", "ItemCltEffect": "", "ItemCastSound": "", "ItemCastOverlay": ""})],
@@ -540,8 +544,9 @@ WAITING_STATES = set()
 ITEM_CASTS = {"Nova", "Flash", "Stone Curse", "Flame Wave", "Inferno", "Guardian", "Apocalypse", "Healing", "Mana", "the Magi", "Mana Shield", "Reflect", "Magma Spit", "Void Rift", "Doom Serpents"}
 KEEPS_UNSEEN = {"Infravision", "Trap Disarm", "Telekinesis", "Oil Coating", "Unseen"}   # hurting no one, they don't show her
 PREVIEW = False   # --preview-skills
+NEW_ROWS = []     # those main made a row for: in no table of 1.0's
 # their missiles' names, short: Diablo II keeps 31 letters of one
-TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat", "Sentinel": "d1s_sentinel", "Void Rift": "d1s_void", "Familiar": "d1s_familiar", "Doom Serpents": "d1s_serpent", "Jester's Gambit": "d1s_jester", "Arcane Form": "d1s_arcane", "Open Hand": "d1s_openhand", "Sweeping Palm": "d1s_sweep", "Storm Palm": "d1s_storm", "Flurry": "d1s_gloomrush", "Acid Touch": "d1s_acid", "Cyclone Palm": "d1s_cyclone", "Bursting Palm": "d1s_burst"}
+TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat", "Sentinel": "d1s_sentinel", "Void Rift": "d1s_void", "Familiar": "d1s_familiar", "Doom Serpents": "d1s_serpent", "Jester's Gambit": "d1s_jester", "Arcane Form": "d1s_arcane", "Open Hand": "d1s_openhand", "Sweeping Palm": "d1s_sweep", "Storm Palm": "d1s_storm", "Flurry": "d1s_gloomrush", "Acid Touch": "d1s_acid", "Cyclone Palm": "d1s_cyclone", "Bursting Palm": "d1s_burst", "Staff Sweep": "d1s_staffsweep"}
 LATE += ["darkening:" + n for n in DESIGNED]
 LATE += [own for rows in SUMMON_SKILLS.values() for own, _, _ in rows]   # last of all: no save holds them
 # overlays of the design's, drawn from Diablo's missile art as Diablo II's are from its own: overlay.txt rows, and the art
@@ -580,6 +585,7 @@ DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190
                    ("darkening_arcaneform", "213", {"LightRamp": "4,12,76;50,60,200;120,130,250;195,210,255;255,255,255", "light-r": "150", "light-g": "160", "light-b": "255",
                                                     "stat": "darkening_arcane"}),
                    ("darkening_openhand", "214"), ("darkening_openhanded", "215", {"stat": "attackrate"}),   # the passive, and what it gives him as he is
+                   ("darkening_staffsweep", "221"),
                    # the Spirit of the Order, drawn as light in the pale green of old ghosts (Iblis-Engine 0619)
                    ("darkening_spirit", "220", {"LightRamp": "2,26,24;24,104,96;84,190,170;176,240,220;255,255,255", "monstaydeath": "1"}),
                    ("darkening_bursting", "219", {"curse": "1", "DeathMissile": "d1s_burst_blast"}),   # Bursting Palm's mark
@@ -596,7 +602,7 @@ DESIGNED_STATS = [dict(_PASSIVE, Stat="passive_still_critical", ID="382"), dict(
                   {"Stat": "state_rooted", "ID": "385", "Signed": "1", "Send Bits": "2", "Divide": "1024", "*eol": "0"},
                   {"Stat": "state_unseen", "ID": "386", "Signed": "1", "Send Bits": "6", "Divide": "1024", "*eol": "0"},
                   dict(_PASSIVE, Stat="skill_slowerwear_percent", ID="394"), dict(_PASSIVE, Stat="darkening_arsenal", ID="392"), dict(_PASSIVE, Stat="darkening_reckoning", ID="393"),
-                  dict(_PASSIVE, Stat="darkening_bastion", ID="397"), dict(_PASSIVE, Stat="darkening_stafflore", ID="398"), dict(_PASSIVE, Stat="darkening_enchantment", ID="399"), dict(_PASSIVE, Stat="darkening_arcane", ID="400"), dict(_PASSIVE, Stat="darkening_openhand", ID="401"),
+                  dict(_PASSIVE, Stat="darkening_bastion", ID="397"), dict(_PASSIVE, Stat="darkening_stafflore", ID="398"), dict(_PASSIVE, Stat="darkening_enchantment", ID="399"), dict(_PASSIVE, Stat="darkening_arcane", ID="400"), dict(_PASSIVE, Stat="darkening_openhand", ID="401"), dict(_PASSIVE, Stat="darkening_staffsweep", ID="402"),
                   dict(_WEAPON, Stat="passive_axe_wounds", ID="390", itemeventfunc1="60"), dict(_WEAPON, Stat="passive_blunt_stun", ID="391", itemeventfunc1="61"),
                   {"Stat": "state_untouched", "ID": "396", "Signed": "1", "Send Bits": "2", "Divide": "1024", "*eol": "0"},
                   {"Stat": "darkening_stone", "ID": "395", "Signed": "1", "Send Bits": "4", "Divide": "1024", "*eol": "0"},   # the blows the stone takes
@@ -1013,6 +1019,12 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
         # the spells of 1.0's books as class skills (owner, 2026-12-22), with their row's level as every tree skill's
         _, given = read(open(os.path.join(ex, "skilldesc.d2.txt"), encoding="latin-1").read())
         given = {r["skilldesc"]: r for r in given if r["charclass"]}
+        # a skill new in the trees of 2026-12-25 has no row in 1.0's tables: made here, for this version alone
+        have = {r["skill"] for r in dk_rows}
+        for own in ("darkening:" + n for n in DESIGNED):
+            if own not in have and own in given:
+                dk_rows.append(dict({c: "" for c in dk_head}, **dict({"skill": own, "Id": own, "skilldesc": own}, **d2mana.get(own, {}))))
+                NEW_ROWS.append(own)
         for r in dk_rows:
             g = given.get(r["skill"])
             if g:
@@ -1020,6 +1032,9 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
                           "reqskill3": "", "reqlevel": str((1, 6, 12, 18, 24, 30)[int(g["SkillRow"]) - 1])})
     sd_head, sd_rows = read(open(os.path.join(ex, "skilldesc.txt"), encoding="latin-1").read())
     sd = {r["skilldesc"]: r for r in sd_rows}
+    for own in NEW_ROWS:
+        name = own[len("darkening:"):]
+        sd[own] = dict({c: "" for c in sd_head}, **{"skilldesc": own, "str name": name, "str short": name})
     _, dk_mis = read(open(os.path.join(ex, "missiles.txt"), encoding="latin-1").read())
     sounds = {r["Missile"][len("darkening:"):].lower(): r for r in dk_mis if r["Missile"].startswith("darkening:")}
 

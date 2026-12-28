@@ -177,7 +177,7 @@ where each skill stands now**; the places named in the older sections below are 
 | 1 | 3 | Sweeping Palm |  | Built. |
 | 6 | 1 | Gloom Rush | Open Hand | Built. It has Flurry's row and place: Flurry became part of Storm Palm. |
 | 6 | 3 | Storm Palm | Sweeping Palm | Built. |
-| 12 | 2 | Staff Sweep |  | **New.** Passive. Staff blows also hit the enemies on either side, at 40% to 97% damage. From: Hellfire's Monk. |
+| 12 | 2 | Staff Sweep |  | Built. Passive. Staff blows also hit the enemies on either side, at 40% to 97% damage. From: Hellfire's Monk. |
 | 12 | 3 | Acid Touch | Storm Palm | Built. Poisons and eats away armor; one that dies with it on bursts into a pool of acid. |
 | 18 | 1 | Cyclone Palm | Gloom Rush | Built. Draws in the enemies around him and strikes them all. |
 | 18 | 3 | Bursting Palm | Acid Touch | Built. The target bleeds, and bursts when it dies. |
@@ -752,8 +752,16 @@ hands do double does so for a palm too. The skills are in native/src/darkening_m
   points and fights beside him, 22 seconds at the first rank and 60 at 20; one at a time, a new one in place of the old. He is the Monk's own sprites, lightly clad and with a staff, drawn as pale green light
   (Iblis-Engine 0619), and thins out to nothing when his time is up or he falls. Valkyrie's summoning with an end to it (the engine's do 173) and the golems' mind, so he follows the Monk and comes to him when left
   behind. 250 life at the first rank and 2150 at 20; 15 to 25 a blow and 157 to 262, with Diablo II's 5 % of critical hits for a summon; 20 % more defence and 30 more attack a rank; 24 % of each resistance
-  growing toward 75; 20 mana and 1 more a rank. The numbers are Claude's. Staff Sweep isn't in the pack yet, so for now nothing is needed first.
+  growing toward 75; 20 mana and 1 more a rank. The numbers are Claude's.
+- **Staff Sweep** (Fists, level 12, nothing first; in since 2026-12-27, a passive): Hellfire's Monk with a staff strikes those to the right and the left of the one he aims at as well
+  (devilution's `PM_DoAttack`). His plain attack's swing does here (Iblis-Engine 0624): the nearest enemy to each side that the staff reaches, for 40 % of what the staff does and 3 more a rank (97 at 20), each
+  rolled to hit for itself. Never one behind him, and not with bare hands or another weapon. It is the first skill with no row in 1.0's tables: `spell_pack.py` makes one for this version alone
+  (`NEW_ROWS`), as the other new skills will need. The numbers are Claude's.
 - **The bite of the Doom Serpents** (2026-12-25): its flash and its sound were never sent to the player's screen, as Storm Palm's lightning wasn't at first (a burst's row has no `ClientSend`); now they are.
+
+**Checked** on the Linux build (2026-12-27), Staff Sweep with a staff among still targets at both sides, behind him and past the one he struck: at rank 20, 61 swings, each at two; 40 and 33 of them hit, for 10 to
+24 where the blow itself did 10 to 25; at rank 1, 3 to 8 where it did 8 to 19; nothing behind or beyond was hurt; with bare hands 24 blows and none beside. Fallen in the Den's field fell to it. Its text, square
+and arrow in the tree. 1.0's pack is the same file for file with and without it. Not checked: the Windows build, several players.
 
 **Checked** on the Windows build under Wine: Spirit of the Order at rank 20: about 65 of his blows on a dummy took 159 to 262, and one 453 (a critical hit); he stood 60 seconds and thinned out; he followed the Monk away from
 a fight; he fought in the Caves. Bursting Palm at rank 20: a dummy bled 6.4 a frame, 800 in five seconds; with his wraps off two palms of 11 each and the two bursts (170 of 218, 191 of 245) cleared a

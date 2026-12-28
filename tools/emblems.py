@@ -118,6 +118,10 @@ EMBLEMS = {
                     poly((20, 20), (36, 22), (31, 29), (50, 36), (24, 36), (30, 29), (18, 26))],
     # an open hand
     "Open Hand": [disc(29, 37, 10.5), line(21, 34, 17, 15, 5.0, 4.2), line(26, 30, 25, 9, 5.2, 4.4), line(32, 30, 34, 9, 5.2, 4.4), line(37, 33, 42, 15, 5.0, 4.2), line(21, 41, 9, 32, 5.4, 4.4), line(29, 46, 29, 52, 13.0)],
+    # the staff aslant, and what it sweeps through on either side
+    "Staff Sweep": [line(12, 50, 44, 6, 3.2), disc(44, 6, 3.4), disc(12, 50, 3.0),
+                    *[line(28 + 21 * math.cos(b + k * 0.11), 28 + 21 * math.sin(b + k * 0.11), 28 + 21 * math.cos(b + (k + 1) * 0.11), 28 + 21 * math.sin(b + (k + 1) * 0.11), 1.0 + k * 0.32, 1.0 + (k + 1) * 0.32)
+                      for b in (-0.5, 2.64) for k in range(13)]],
     # the hand, and the sweep before it
     "Sweeping Palm": [disc(23, 38, 7.0), line(18, 36, 16, 23, 3.6, 3.0), line(22, 34, 22, 20, 3.8, 3.2), line(26, 34, 28, 21, 3.8, 3.2), line(29, 37, 33, 26, 3.6, 3.0), line(18, 41, 10, 35, 3.8, 3.0),
                       *[line(26 + 24 * math.cos(a), 34 + 26 * math.sin(a), 26 + 24 * math.cos(a + 0.12), 34 + 26 * math.sin(a + 0.12), 1.5 + k * 0.28, 1.5 + (k + 1) * 0.28)
