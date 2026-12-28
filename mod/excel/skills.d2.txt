@@ -93,3 +93,4 @@ darkening:Serenity	8	20	0	0
 darkening:Bell of Light	8	15	1	0
 darkening:Hidden Paths	8	15	0	0
 darkening:King's Guard	8	8	1	0
+darkening:Oath of Service	8	0	0	0

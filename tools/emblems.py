@@ -224,6 +224,10 @@ EMBLEMS = {
     # a skull under a crown, two swords crossed behind it
     "King's Guard": [line(7, 12, 47, 47, 2.4, 3.6), line(49, 12, 9, 47, 2.4, 3.6), poly((18, 18), (18, 7), (23, 12), (28, 5), (33, 12), (38, 7), (38, 18)),
                      poly((17, 21), (39, 21), (41, 29), (36, 35), (35, 43), (21, 43), (20, 35), (15, 29))],
+    # a skeleton's hand raised to swear
+    "Oath of Service": [line(20, 7, 21, 15, 4.0), line(27, 5, 27, 14, 4.0), line(34, 6, 33, 15, 4.0), line(41, 10, 39, 17, 3.8),
+                        line(21, 18, 22, 24, 4.0), line(27, 17, 28, 24, 4.0), line(33, 18, 33, 24, 4.0), line(39, 20, 37, 26, 3.8), line(12, 21, 20, 30, 4.4),
+                        poly((21, 27), (38, 27), (36, 37), (24, 37)), line(25, 40, 24, 51, 4.4), line(34, 40, 35, 51, 4.4)],
     # an arrow bursting on what is right before it
     "Point Blank": arrow(9, 47, 30, 26, head=9.0, feather=7.0) +
                    [line(33 + 5 * math.cos(math.radians(t)), 23 + 5 * math.sin(math.radians(t)),
