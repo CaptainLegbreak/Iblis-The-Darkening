@@ -27,11 +27,11 @@ it: the owner's decisions, each skill's numbers, what was checked and what wasn'
 | Rogue, Warrior, Sorcerer | the design's, done on 2026-12-23, 24 and 25 |
 | Monk, Fists | Open Hand, Sweeping Palm, Storm Palm, Gloom Rush, Acid Touch, Cyclone Palm, Bursting Palm, Spirit of the Order, Staff Sweep, Epiphany |
 
-**Waiting for the owner:** Holy Blessing (its preview was sent 2026-12-28). A skill whose preview is with him goes in `WAITING` in tools/spell_pack.py, so that only a pack made with
+**Waiting for the owner:** nothing (Holy Blessing went in on 2026-12-28). A skill whose preview is with him goes in `WAITING` in tools/spell_pack.py, so that only a pack made with
 `--preview-skills` has it; when he says yes, it comes out of there and its notes in docs/CLASS_TREES.md change.
 
 **Next, in the owner's order:**
-1. The Monk: Shrines (Fists and Prayer are done): Holy Blessing once the owner has said yes, then Cryptic and Spooky Blessing and Murphy's Curse.
+1. The Monk: Shrines (Fists and Prayer are done): Cryptic and Spooky Blessing and Murphy's Curse.
 2. The other classes' skills marked "New." in "Three trees each".
 3. The eleven cut quests, then the Black Reliquary in place of the open portal, then the Uber bosses.
 

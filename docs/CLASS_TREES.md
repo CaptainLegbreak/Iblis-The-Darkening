@@ -209,7 +209,7 @@ where each skill stands now**; the places named in the older sections below are 
 | 6 | 1 | Town Portal | Search |  |
 | 6 | 3 | Quiet Blessing | Gloomy Blessing | Built. Aura. 8% to 27% more life for his party. From: Quiet Shrine. |
 | 12 | 1 | Hidden Paths | Town Portal | Built. Shows his map for 20 to 58 squares around him. |
-| 12 | 3 | Holy Blessing | Quiet Blessing | Built, waiting for the owner. Aura. When he is hit below a third of his life, a 20% to 58% chance to blink away. Once in 8 seconds at most. From: Holy Shrine. |
+| 12 | 3 | Holy Blessing | Quiet Blessing | Built. Aura. When he is hit below a third of his life, a 20% to 58% chance to blink away. Once in 8 seconds at most. From: Holy Shrine. |
 | 18 | 2 | Cryptic Blessing | Weird Blessing | **New.** Aura. Sends out a Nova every 3 seconds, at two thirds of the Sorcerer's damage. From: Cryptic Shrine. |
 | 24 | 3 | Spooky Blessing | Holy Blessing | **New.** Aura. Heals everyone in his party but him, 2% to 7% of their life every 2 seconds. From: Spooky Shrine. |
 | 30 | 2 | Murphy's Curse | Cryptic Blessing | **New.** Aura. Nearby enemies miss 5% to 24% more often, stumble, and drop 25% to 120% more gold. From: Murphy's Shrine. |
@@ -789,7 +789,7 @@ hands do double does so for a palm too. The skills are in native/src/darkening_m
   Seen as he casts: runes Blizzard drew for a lightning cast and never used, rising behind him (`Extra\LightningCastRunesBack`); the white smoke is Hellfire's own Monk casting. In places with Diablo's map (his dungeons and
   Hellfire's). The numbers are Claude's. It needs Iblis-Engine 0629.
 
-- **Holy Blessing** (Shrines, level 12, after Quiet Blessing; built 2026-12-28, its preview with the owner, so only a pack made with `--preview-skills` has it): Diablo's Holy Shrine casts Phasing on who touches it. An aura of the Monk's
+- **Holy Blessing** (Shrines, level 12, after Quiet Blessing; in since 2026-12-28, after the owner had seen its preview and said to continue): Diablo's Holy Shrine casts Phasing on who touches it. An aura of the Monk's
   alone, costing no mana: when a blow leaves him below a third of his life, 20 % of the time and 2 more a rank (58 % at 20) he blinks up to nine squares away, from the enemies about him, once in 8 seconds at most. He never lands right beside
   where he was, nor beside stairs, which would take him. It does nothing against the blow itself. All of its looks are Blizzard's, cut: the pale gold ring behind him (`Extra\AuraResistLightning`), the same closing round him as he lands
   (`Extra\AuraResistLightningCast`), and the burst of light left where he stood (missiles `Extra\FamiliarFade`). The numbers but the design's chance and rest are Claude's. It needs Iblis-Engine 0630 and 0631.
