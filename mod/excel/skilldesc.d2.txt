@@ -110,7 +110,7 @@ darkening:Spirit of the Order	a spirit of a monk of his order	fights beside him 
 darkening:Epiphany	whoever he strikes he is beside at	once, and each strike gives him mana	dmk	1	6	1	darkening:Cyclone Palm	
 darkening:Resurrect	brings a dead player back where he	fell, or his own dead mercenary	dmk	2	4	1	darkening:Heal Other	
 darkening:Serenity	for a moment nothing can harm	him, and what does harm him ends	dmk	2	5	2	darkening:the Magi	
-darkening:Bell of Light			dmk	2	6	3	darkening:Bone Spirit	
+darkening:Bell of Light	brings a great bell of light down	on the enemies in front of him	dmk	2	6	3	darkening:Bone Spirit	
 darkening:Weird Blessing			dmk	3	1	2		
 darkening:Gloomy Blessing			dmk	3	1	3		
 darkening:Quiet Blessing			dmk	3	2	3	darkening:Gloomy Blessing	

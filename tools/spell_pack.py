@@ -527,6 +527,12 @@ DESIGNED.update({
                  {"descline1": "1", "descline2": "3", "desctexta2": "DarkeningEpiphanyMana", "desctextb2": "DarkeningEpiphanyEnd", "desccalca2": "4+lvl/2",
                   "descline3": "3", "desctexta3": "DarkeningEpiphanyReach", "desctextb3": "DarkeningSquares", "desccalca3": "10",
                   "descline4": "12", "desctexta4": "StrSkill20", "desccalca4": "(30+lvl)*25/2"}),
+    # Diablo III's Wave of Light: a bell comes down where he points (darkening_monk.cpp BellOfLight, BellFall)
+    "Bell of Light": ("Frozen Armor", {"stsound": "darkening:cast10", "dosound": "", "castoverlay": "", "InTown": "", "anim": "SC", "seqtrans": "SC", "delay": "25", "ResultFlags": "9",
+                                       "HitShift": "8", "EType": "mag", "enhanceable": "1", "aurarangecalc": "6",
+                                       "EMin": "90", "EMinLev1": "22", "EMinLev2": "30", "EMinLev3": "40", "EMinLev4": "48", "EMinLev5": "56",
+                                       "EMax": "120", "EMaxLev1": "26", "EMaxLev2": "34", "EMaxLev3": "44", "EMaxLev4": "52", "EMaxLev5": "60"},
+                      {"descline1": "1", "descline2": "10", "descline3": "19", "desctexta3": "StrSkill18", "desccalca3": "6"}),
     # Diablo's Resurrect (darkening_monk.cpp ResurrectCast, which has these numbers too)
     "Resurrect": ("Teleport", {"stsound": "darkening:resur", "dosound": "", "castoverlay": "", "InTown": "", "localdelay": "", "globaldelay": "", "delay": ""},
                   {"descline1": "1", "descline2": "3", "desctexta2": "DarkeningRaisedWith", "desctextb2": "DarkeningRaisedOf", "desccalca2": "min(22+3*lvl,100)",
@@ -548,9 +554,9 @@ TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat
               # sooner than they were (the trees of 2026-12-25), so weaker at the first ranks and the same at the 20th
               "Blood Star": {"EMin": "8", "EMinLev1": "8", "EMinLev2": "10", "EMax": "16", "EMaxLev1": "8", "EMaxLev2": "10"},
               "Holy Bolt": {"EMin": "5", "EMinLev1": "5", "EMinLev2": "13", "EMax": "10", "EMaxLev1": "10", "EMaxLev2": "10"}}
-DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents", "Jester's Gambit", "Arcane Form", "Sweeping Palm", "Storm Palm", "Acid Touch", "Cyclone Palm", "Bursting Palm", "Epiphany", "Serenity", "Resurrect"}   # their do function is a skill.cast behaviour, as NATIVE's
+DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents", "Jester's Gambit", "Arcane Form", "Sweeping Palm", "Storm Palm", "Acid Touch", "Cyclone Palm", "Bursting Palm", "Epiphany", "Serenity", "Resurrect", "Bell of Light"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = set()
+WAITING = {"Bell of Light"}
 WAITING_STATES = set()
 # Diablo's and the design's own spells that a staff may cast by itself (Enchantment) or Jester's Gambit may (skills.txt's ItemEffect: an item's cast); those
 # made from a Diablo II skill that has it have it already. Nova's and Flash's is the Assassin's there, a ring round the enemy: here round himself
@@ -559,7 +565,7 @@ KEEPS_UNSEEN = {"Infravision", "Trap Disarm", "Telekinesis", "Oil Coating", "Uns
 PREVIEW = False   # --preview-skills
 NEW_ROWS = []     # those main made a row for: in no table of 1.0's
 # their missiles' names, short: Diablo II keeps 31 letters of one
-TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat", "Sentinel": "d1s_sentinel", "Void Rift": "d1s_void", "Familiar": "d1s_familiar", "Doom Serpents": "d1s_serpent", "Jester's Gambit": "d1s_jester", "Arcane Form": "d1s_arcane", "Open Hand": "d1s_openhand", "Sweeping Palm": "d1s_sweep", "Storm Palm": "d1s_storm", "Flurry": "d1s_gloomrush", "Acid Touch": "d1s_acid", "Cyclone Palm": "d1s_cyclone", "Bursting Palm": "d1s_burst", "Staff Sweep": "d1s_staffsweep", "Epiphany": "d1s_epiphany", "Resurrect": "d1s_resurrect", "Serenity": "d1s_serenity"}
+TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat", "Sentinel": "d1s_sentinel", "Void Rift": "d1s_void", "Familiar": "d1s_familiar", "Doom Serpents": "d1s_serpent", "Jester's Gambit": "d1s_jester", "Arcane Form": "d1s_arcane", "Open Hand": "d1s_openhand", "Sweeping Palm": "d1s_sweep", "Storm Palm": "d1s_storm", "Flurry": "d1s_gloomrush", "Acid Touch": "d1s_acid", "Cyclone Palm": "d1s_cyclone", "Bursting Palm": "d1s_burst", "Staff Sweep": "d1s_staffsweep", "Epiphany": "d1s_epiphany", "Resurrect": "d1s_resurrect", "Bell of Light": "d1s_bell", "Serenity": "d1s_serenity"}
 LATE += ["darkening:" + n for n in DESIGNED]
 LATE += [own for rows in SUMMON_SKILLS.values() for own, _, _ in rows]   # last of all: no save holds them
 # overlays of the design's, drawn from Diablo's missile art as Diablo II's are from its own: overlay.txt rows, and the art
@@ -705,8 +711,15 @@ EXTRA_MISSILES["Bursting Palm"] = [
 EXTRA_MISSILES["Cyclone Palm"] = [
     ("pull", "multipleshotarrow", dict(_STILL, Range="22", pSrvDoFunc="51", Param2="1", Trans="1", iblisfloor="1", TravelSound="druid_tornado"), "cyclone"),
     ("half", "multipleshotarrow", dict(_STILL, Range="22", Trans="1", iblisfloor="1"), "cyclone2")]
-# Resurrect: the column of light behind who stands up, after Diablo's own (raise_beam)
-EXTRA_MISSILES["Resurrect"] = [("beam", "multipleshotarrow", dict(_STILL, Range="30", Trans="1", Light="8", Red="255", Green="225", Blue="150", iblisfloor="1"), "raisebeam")]
+# Bell of Light: the bell as it comes down and stands (upright among them: drawn on the floor a wall behind it would cut it), and the ring its toll sends out
+# over the floor, in two halves, under everyone
+EXTRA_MISSILES["Bell of Light"] = [
+    ("seed", "multipleshotarrow", dict(_STILL, Vel="30", MaxVel="30", CollideType="6", CollideKill="1", LastCollide="1", ClientCol="1", Range="30"), None),
+    ("fall", "multipleshotarrow", dict(_STILL, Range="34", pSrvDoFunc="51", Param2="1", Trans="1", Light="10", Red="255", Green="225", Blue="150"), "lightbell"),
+    ("ring", "multipleshotarrow", dict(_STILL, Range="16", Trans="1", iblisfloor="1", TravelSound="darkening:toll"), "bellring"),
+    ("half", "multipleshotarrow", dict(_STILL, Range="16", Trans="1", iblisfloor="1"), "bellring2")]
+# Resurrect: the column of light behind who stands up, after Diablo's own (raise_beam): laid a sub-tile behind him, so he is drawn over it and no wall over it
+EXTRA_MISSILES["Resurrect"] = [("beam", "multipleshotarrow", dict(_STILL, Range="30", Trans="1", Light="8", Red="255", Green="225", Blue="150"), "raisebeam")]
 # Epiphany: the light left on each sub-tile of the way he dashed (dash_glow), on the floor under everyone
 GOLDS_D2 = (36, 43, 4, 60, 71, 78, 83, 88, 94, 100)
 EXTRA_MISSILES["Epiphany"] = [("trail", "multipleshotarrow", dict(_STILL, Range="14", Trans="1", Light="3", Red="255", Green="215", Blue="110", iblisfloor="1"), "dashglow")]
@@ -979,9 +992,91 @@ def dash_glow(art, golds=(), frames=14):
     return out
 
 
+def _golds(art):
+    """ten golds from dark to bright, of the colours every place of Diablo's shares"""
+    pal = open(os.path.join(art, "pal", "levels_l1data_l1_1.dat"), "rb").read()   # blue, green, red
+    return [min(range(128, 255), key=lambda v: sum((pal[3 * v + c] - g) ** 2 for c, g in enumerate((k * 6, k * 17, k * 21)))) for k in range(1, 11)]
+
+
+def light_bell(art, golds=(), frames=34, lands=11):
+    """Bell of Light's bell: a great bell made of golden light, brightest at its edges, its bands and one gleam down its side. It falls from above, stands as it tolls and
+    thins out. To be added to what is under it. golds: as dash_glow's. -> [(w, h, rows of colours, x, y of its corner)]"""
+    import math
+    golds = golds or _golds(art)
+    grid = ((0, 8, 2, 10), (12, 4, 14, 6), (3, 11, 1, 9), (15, 7, 13, 5))
+    R, TALL, DROP, POOL = 54, 104, 102, 32
+    shape = ((0, 1.0), (0.05, 0.97), (0.14, 0.84), (0.3, 0.73), (0.5, 0.66), (0.7, 0.60), (0.82, 0.50), (0.9, 0.36), (0.95, 0.18), (0.97, 0.10), (1.0, 0.09))
+
+    def wide(h):
+        for (h0, r0), (h1, r1) in zip(shape, shape[1:]):
+            if h <= h1:
+                return r0 + (r1 - r0) * (h - h0) / (h1 - h0)
+        return 0.0
+    bell = {}   # (x, up from its lip's middle) -> light
+    for i in range(420):
+        h = i / 419
+        r = R * wide(h)
+        band = max(math.exp(-((h - b) / 0.012) ** 2) for b in (0.045, 0.17, 0.205, 0.72))
+        for k in range(361):
+            a = math.pi * k / 360   # the side towards us
+            x, up = round(r * math.cos(a)), round(h * TALL - r * math.sin(a) * 0.42)
+            edge = abs(math.cos(a)) ** 5
+            light = 1.7 + 4.6 * edge + 3.2 * band + 3.4 * math.exp(-((a - 2.05) / 0.16) ** 2) * (h < 0.9) + 1.5 * h
+            if light > bell.get((x, up), 0):
+                bell[x, up] = light
+    for k in range(200):   # the loop it hangs by
+        a = 2 * math.pi * k / 200
+        for d in (6, 7, 8):
+            bell[round(d * math.cos(a)), round(TALL + 7 + d * math.sin(a))] = 5.5
+    W, H, out = 72, TALL + 16 + DROP, []
+    for t in range(frames):
+        fall = max(0.0, 1 - (t / lands) ** 2)
+        up0 = round(DROP * fall)
+        gain = (0.35 + 0.65 * min(1.0, t / 6)) if t < lands else 1.25 - 0.05 * (t - lands) if t < lands + 6 else max(0.0, 0.95 * (1 - (t - lands - 6) / (frames - lands - 6)))
+        sway = 0 if t < lands else round(2.2 * math.sin((t - lands) * 1.9) * math.exp(-(t - lands) / 5))
+        pic = [[None] * (2 * W) for _ in range(H + POOL)]
+        for y in range(H + POOL):
+            up = H - y
+            for x in range(-W, W):
+                light = bell.get((x - round(sway * max(0, up) / TALL), up - up0), 0.0) * gain
+                far = math.hypot((x + 0.5) / W, up / POOL)
+                if far < 1:   # its light on the floor, stronger as it nears
+                    light += (1 - fall) * gain * 3.4 * (1 - far) ** 1.2
+                light += grid[y & 3][(x + W) & 3] / 16 - 0.1
+                if light >= 1:
+                    pic[y][x + W] = golds[min(9, int(light) - 1)]
+        out.append((2 * W, H + POOL, pic, -W, POOL))
+    return out
+
+
+def bell_ring(art, golds=(), frames=16, reach=6.5):
+    """Bell of Light's toll: two rings of golden light going out over the floor, one after the other, as far as it strikes. To be added to what is under them.
+    -> [(w, h, rows of colours)]"""
+    import math
+    golds = golds or _golds(art)
+    grid = ((0, 8, 2, 10), (12, 4, 14, 6), (3, 11, 1, 9), (15, 7, 13, 5))
+    W, H, out = 160, 80, []
+    for t in range(frames):
+        pic = [[None] * (2 * W) for _ in range(2 * H)]
+        rings = [(1.5 + (reach - 1.5) * (1 - (1 - s) ** 1.8), (1 - s) ** 0.8 * much) for s, much in ((t / 11, 9.0), ((t - 4) / 11, 5.5)) if 0 <= s < 1]
+        for y in range(-H, H):
+            for x in range(-W, W):
+                dx, dy = ((x + 0.5) / 16 + (y + 0.5) / 8) / 2, ((y + 0.5) / 8 - (x + 0.5) / 16) / 2
+                far, light = math.hypot(dx, dy), 0.0
+                for ring, much in rings:
+                    d = ring - far
+                    if d > -0.35:
+                        light += much * (max(0.0, 1 + d / 0.35) if d < 0 else math.exp(-d / 0.75))   # sharp in front, a wake behind
+                light += grid[y & 3][x & 3] / 16 - 0.1
+                if light >= 1:
+                    pic[y + H][x + W] = golds[min(9, int(light) - 1)]
+        out.append((2 * W, 2 * H, pic))
+    return out
+
+
 def raise_beam(art, golds=(), frames=30):
     """Resurrect's light: Diablo's column (ressur1), which comes down on who rises, soft and golden instead of a hard white stripe, with the pool it makes on the floor;
-    drawn under everyone, so it stands behind him and never covers him. To be added to what is under it. golds: as dash_glow's. -> [(w, h, rows of colours, x, y of its corner)]"""
+    it stands behind him and never covers him. To be added to what is under it. golds: as dash_glow's. -> [(w, h, rows of colours, x, y of its corner)]"""
     import math
     pal = open(os.path.join(art, "pal", "levels_l1data_l1_1.dat"), "rb").read()   # blue, green, red
     golds = golds or [min(range(128, 255), key=lambda v: sum((pal[3 * v + c] - g) ** 2 for c, g in enumerate((k * 6, k * 17, k * 21)))) for k in range(1, 11)]
@@ -1001,7 +1096,7 @@ def raise_beam(art, golds=(), frames=30):
                 light = left * (7.6 * shaft * streak + 5.0 * come * math.exp(-far * far * 4.0)) + grid[y & 3][x & 3] / 16 - 0.1
                 if light >= 1:
                     pic[y][x] = golds[min(9, int(light) - 1)]
-        out.append((2 * W, H + POOL, pic, -W, POOL - 3))
+        out.append((2 * W, H + POOL, pic, -W, POOL - 3 + 16))   # it lies a sub-tile behind him: 16 up the screen
     return out
 
 
@@ -1129,6 +1224,9 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
         missile_pack.ART["bloodring"] = ("bloodring", 1, 8, 0)
         missile_pack.ART["cyclone"] = ("cyclone", 1, 22, 0)
         missile_pack.ART["dashglow"] = ("dashglow", 1, 14, 0)
+        missile_pack.ART["lightbell"] = ("lightbell", 1, 34, 0)
+        missile_pack.ART["bellring"] = ("bellring", 1, 16, 0)
+        missile_pack.ART["bellring2"] = ("bellring2", 1, 16, 0)
         missile_pack.ART["raisebeam"] = ("raisebeam", 1, 30, 0)
         missile_pack.ART["cyclone2"] = ("cyclone2", 1, 22, 0)
         missile_pack.ART["voidrift"] = ("voidrift", 1, 80, 0)
@@ -1232,9 +1330,20 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
                     fh.write(dc6.write([cel]))
                 made_art[key] = (1, len(cel))
                 return made_art[key]
-            if key in ("dashglow", "raisebeam"):
+            if key in ("bellring", "bellring2"):   # its left half and its right
                 import dc6
-                cel = (dash_glow if key == "dashglow" else raise_beam)(art, GOLDS_D2 if table else ())   # Diablo II's own golds where the pack draws in its colours: the nearest to Diablo's burn orange there
+                frames = bell_ring(art, GOLDS_D2 if table else ())
+                for k, cel in (("bellring", [(w // 2, h, [r[:w // 2] for r in rows], -(w // 2), h // 2) for w, h, rows in frames]),
+                               ("bellring2", [(w // 2, h, [r[w // 2:] for r in rows], 0, h // 2) for w, h, rows in frames])):
+                    path = os.path.join(out, "data", "global", "missiles", "darkening", k + ".dc6")
+                    os.makedirs(os.path.dirname(path), exist_ok=True)
+                    with open(path, "wb") as fh:
+                        fh.write(dc6.write([cel]))
+                    made_art[k] = (1, len(cel))
+                return made_art[key]
+            if key in ("dashglow", "raisebeam", "lightbell"):
+                import dc6
+                cel = {"dashglow": dash_glow, "raisebeam": raise_beam, "lightbell": light_bell}[key](art, GOLDS_D2 if table else ())   # Diablo II's own golds where the pack draws in its colours: the nearest to Diablo's burn orange there
                 path = os.path.join(out, "data", "global", "missiles", "darkening", key + ".dc6")
                 os.makedirs(os.path.dirname(path), exist_ok=True)
                 with open(path, "wb") as fh:
