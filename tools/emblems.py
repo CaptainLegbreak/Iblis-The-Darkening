@@ -125,6 +125,10 @@ EMBLEMS = {
     # a bell, and its toll to both sides
     "Bell of Light": [disc(28, 9, 3.6), poly((24, 13), (32, 13), (37, 19), (39, 31), (45, 39), (11, 39), (17, 31), (19, 19)), line(9, 42, 47, 42, 3.2), disc(28, 47, 3.8),
                       line(8, 17, 5, 27, 2.6, 1.2), line(48, 17, 51, 27, 2.6, 1.2)],
+    # a map, and on it the way to a cross
+    "Hidden Paths": [line(7, 13, 21, 8, 3.2), line(21, 8, 35, 13, 3.2), line(35, 13, 49, 8, 3.2), line(7, 48, 21, 43, 3.2), line(21, 43, 35, 48, 3.2), line(35, 48, 49, 43, 3.2),
+                     line(7, 13, 7, 48, 3.2), line(49, 8, 49, 43, 3.2), disc(14, 38, 2.9), disc(20, 32, 2.6), disc(27, 33, 2.6), disc(32, 28, 2.6),
+                     line(35, 17, 44, 25, 3.6), line(44, 16, 35, 26, 3.6)],
     # one at rest inside a ring
     "Serenity": [ring(28, 28, 23, 3.0), disc(28, 19, 4.4), poly((23, 25), (33, 25), (35, 34), (41, 41), (15, 41), (21, 34))],
     # one who sits in the light, its rays above him

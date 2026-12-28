@@ -544,6 +544,10 @@ DESIGNED.update({
     "Resurrect": ("Teleport", {"stsound": "darkening:resur", "dosound": "", "castoverlay": "", "InTown": "", "localdelay": "", "globaldelay": "", "delay": ""},
                   {"descline1": "1", "descline2": "3", "desctexta2": "DarkeningRaisedWith", "desctextb2": "DarkeningRaisedOf", "desccalca2": "min(22+3*lvl,100)",
                    "descline3": "3", "desctexta3": "DarkeningRaiseReach", "desctextb3": "DarkeningSquares", "desccalca3": "10"}),
+    # the map around him (darkening_monk.cpp PathsCast and PathsLight, which have these numbers too)
+    "Hidden Paths": ("Frozen Armor", {"stsound": "darkening:invisibl", "dosound": "", "castoverlay": "darkening_paths", "InTown": ""},
+                     {"descline1": "1", "descline2": "3", "desctexta2": "DarkeningPathsReach", "desctextb2": "DarkeningPathsAround", "desccalca2": "18+2*lvl",
+                      "descline3": "", "desctexta3": "", "desctextb3": "", "desccalca3": ""}),
     # Diablo III's Serenity (darkening_monk.cpp SerenityCast, which has these numbers too)
     "Serenity": ("Frozen Armor", {"stsound": "darkening:healing", "dosound": "", "castoverlay": "", "InTown": "", "localdelay": "750"},
                  {"descline1": "1", "descline2": "3", "desctexta2": "DarkeningSerenityHeals", "desctextb2": "DarkeningSerenityOf", "desccalca2": "9+lvl",
@@ -561,10 +565,10 @@ TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat
               # sooner than they were (the trees of 2026-12-25), so weaker at the first ranks and the same at the 20th
               "Blood Star": {"EMin": "8", "EMinLev1": "8", "EMinLev2": "10", "EMax": "16", "EMaxLev1": "8", "EMaxLev2": "10"},
               "Holy Bolt": {"EMin": "5", "EMinLev1": "5", "EMinLev2": "13", "EMax": "10", "EMaxLev1": "10", "EMaxLev2": "10"}}
-DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents", "Jester's Gambit", "Arcane Form", "Sweeping Palm", "Storm Palm", "Acid Touch", "Cyclone Palm", "Bursting Palm", "Epiphany", "Serenity", "Resurrect", "Bell of Light"}   # their do function is a skill.cast behaviour, as NATIVE's
+DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents", "Jester's Gambit", "Arcane Form", "Sweeping Palm", "Storm Palm", "Acid Touch", "Cyclone Palm", "Bursting Palm", "Epiphany", "Serenity", "Resurrect", "Bell of Light", "Hidden Paths"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = set()
-WAITING_STATES = set()
+WAITING = {"Hidden Paths"}
+WAITING_STATES = {"darkening_paths"}
 # Diablo's and the design's own spells that a staff may cast by itself (Enchantment) or Jester's Gambit may (skills.txt's ItemEffect: an item's cast); those
 # made from a Diablo II skill that has it have it already. Nova's and Flash's is the Assassin's there, a ring round the enemy: here round himself
 ITEM_CASTS = {"Nova", "Flash", "Stone Curse", "Flame Wave", "Inferno", "Guardian", "Apocalypse", "Healing", "Mana", "the Magi", "Mana Shield", "Reflect", "Magma Spit", "Void Rift", "Doom Serpents"}
@@ -572,7 +576,7 @@ KEEPS_UNSEEN = {"Infravision", "Trap Disarm", "Telekinesis", "Oil Coating", "Uns
 PREVIEW = False   # --preview-skills
 NEW_ROWS = []     # those main made a row for: in no table of 1.0's
 # their missiles' names, short: Diablo II keeps 31 letters of one
-TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat", "Sentinel": "d1s_sentinel", "Void Rift": "d1s_void", "Familiar": "d1s_familiar", "Doom Serpents": "d1s_serpent", "Jester's Gambit": "d1s_jester", "Arcane Form": "d1s_arcane", "Open Hand": "d1s_openhand", "Sweeping Palm": "d1s_sweep", "Storm Palm": "d1s_storm", "Flurry": "d1s_gloomrush", "Acid Touch": "d1s_acid", "Cyclone Palm": "d1s_cyclone", "Bursting Palm": "d1s_burst", "Staff Sweep": "d1s_staffsweep", "Epiphany": "d1s_epiphany", "Resurrect": "d1s_resurrect", "Bell of Light": "d1s_bell", "Serenity": "d1s_serenity"}
+TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat", "Sentinel": "d1s_sentinel", "Void Rift": "d1s_void", "Familiar": "d1s_familiar", "Doom Serpents": "d1s_serpent", "Jester's Gambit": "d1s_jester", "Arcane Form": "d1s_arcane", "Open Hand": "d1s_openhand", "Sweeping Palm": "d1s_sweep", "Storm Palm": "d1s_storm", "Flurry": "d1s_gloomrush", "Acid Touch": "d1s_acid", "Cyclone Palm": "d1s_cyclone", "Bursting Palm": "d1s_burst", "Staff Sweep": "d1s_staffsweep", "Epiphany": "d1s_epiphany", "Resurrect": "d1s_resurrect", "Bell of Light": "d1s_bell", "Serenity": "d1s_serenity", "Hidden Paths": "d1s_paths"}
 LATE += ["darkening:" + n for n in DESIGNED]
 LATE += [own for rows in SUMMON_SKILLS.values() for own, _, _ in rows]   # last of all: no save holds them
 # overlays of the design's, drawn from Diablo's missile art as Diablo II's are from its own: overlay.txt rows, and the art
@@ -590,6 +594,9 @@ DESIGNED_OVERLAYS += [("darkening_epiphany", None, {"Filename": "ShrineManaRegen
 BLESSINGS = {"weird": ("AuraDefiance", "20"), "gloomy": ("AuraReflection", "20"), "quiet": ("AuraInspiration", "20")}
 DESIGNED_OVERLAYS += [("darkening_" + n, None, {"Filename": "Extra\\" + art, "Frames": frames, "Character": "all", "PreDraw": "1", "1ofN": "1", "Open": "1", "Beta": "1", "AnimRate": "8", "Trans": "3",
                                                 "Red": "255", "Green": "255", "Blue": "255", "NumDirections": "1"}) for n, (art, frames) in BLESSINGS.items()]
+# Hidden Paths: the runes Blizzard drew rising behind the Sorceress as she cast lightning, and cut
+DESIGNED_OVERLAYS += [("darkening_paths", None, {"Filename": "Extra\\LightningCastRunesBack", "Frames": "10", "Character": "all", "PreDraw": "1", "1ofN": "1", "Open": "1", "Beta": "1",
+                                                 "AnimRate": "8", "Trans": "3", "Red": "255", "Green": "255", "Blue": "255", "NumDirections": "1"})]
 POINTS_GLOW = "progressive_fire_1"   # Diablo II's overlay.txt: Fists of Fire's, and the two after it for two and three points
 DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190"),
                    # the Rogue's trap points, counted and drawn as the Assassin's charges are (Iblis-Engine 0294)
@@ -733,6 +740,8 @@ EXTRA_MISSILES["Bell of Light"] = [
     ("fall", "multipleshotarrow", dict(_STILL, Range="34", pSrvDoFunc="51", Param2="1", Trans="1", Light="10", Red="255", Green="225", Blue="150"), "lightbell"),
     ("ring", "multipleshotarrow", dict(_STILL, Range="16", Trans="1", iblisfloor="1", TravelSound="darkening:toll"), "bellring"),
     ("half", "multipleshotarrow", dict(_STILL, Range="16", Trans="1", iblisfloor="1"), "bellring2")]
+# Hidden Paths: an unseen missile where he cast it, from which his map opens
+EXTRA_MISSILES["Hidden Paths"] = [("light", "multipleshotarrow", dict(_STILL, Range="21"), None)]
 # Resurrect: the column of light behind who stands up, after Diablo's own (raise_beam): laid a sub-tile behind him, so he is drawn over it and no wall over it
 EXTRA_MISSILES["Resurrect"] = [("beam", "multipleshotarrow", dict(_STILL, Range="30", Trans="1", Light="8", Red="255", Green="225", Blue="150"), "raisebeam")]
 # Epiphany: the light left on each sub-tile of the way he dashed (dash_glow), on the floor under everyone
