@@ -221,6 +221,9 @@ EMBLEMS = {
     "Horned Charge": [disc(33, 30, 8.5), poly((27, 34), (39, 34), (36, 46), (30, 46)), line(26, 25, 17, 21, 5.5, 4.0), line(17, 21, 15, 10, 4.0, 1.0),
                       line(40, 25, 47, 21, 5.5, 4.0), line(47, 21, 48, 10, 4.0, 1.0), line(7, 30, 20, 30, 2.6, 1.0),
                       line(5, 37, 22, 37, 2.6, 1.0), line(9, 44, 24, 44, 2.6, 1.0)],
+    # a skull under a crown, two swords crossed behind it
+    "King's Guard": [line(7, 12, 47, 47, 2.4, 3.6), line(49, 12, 9, 47, 2.4, 3.6), poly((18, 18), (18, 7), (23, 12), (28, 5), (33, 12), (38, 7), (38, 18)),
+                     poly((17, 21), (39, 21), (41, 29), (36, 35), (35, 43), (21, 43), (20, 35), (15, 29))],
     # an arrow bursting on what is right before it
     "Point Blank": arrow(9, 47, 30, 26, head=9.0, feather=7.0) +
                    [line(33 + 5 * math.cos(math.radians(t)), 23 + 5 * math.sin(math.radians(t)),

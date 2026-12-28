@@ -1675,7 +1675,7 @@ def main():
         codes = {r[msh.index("Code")].upper() for r in msr} | {t.upper() for t in d2_object_tokens}
         codes |= {x[d2t_ms.index("Code")].upper() for d2t_ms, d2t_mr in [read_text(d2t["monstats"])] for x in d2t_mr if len(x) > d2t_ms.index("Code")}
         free = (t for t in (a_ + b_ for a_ in reversed(monster_pack.TOKEN_FIRST) for b_ in "ZYXWVUTSRQPONMLKJIHGFEDCBA9876543210") if t not in codes)
-        SENTINEL_TOKEN, SPIRIT_TOKEN = next(free), next(free)
+        SENTINEL_TOKEN, SPIRIT_TOKEN, GUARD_TOKEN = next(free), next(free), next(free)
         # Diablo I's objects (tools/object_pack.py; docs/AUDIT.md 2.1 step 2): rows from 583, their art, objtype.txt.
         # Keyed by the unread description column, as Name repeats (the spawners' places are all "dummy").
         import object_pack
@@ -1747,7 +1747,7 @@ def main():
                             "DarkeningManaPoint": "Mana with each Trap Point: ",
                             "DarkeningRageHeal": "While he rages, life back a hit: ", "DarkeningSwordCrit": "Swords, critical strike: ",
                             "DarkeningAxeWounds": "Axes, open wounds: ", "DarkeningBluntStun": "Blunt weapons, stun: ",
-                            "DarkeningLoreDamage": "Spell Damage: ", "DarkeningLoreMana": "Mana Cost Reduced by: ", "DarkeningEnchantChance": "When he is hit: ", "DarkeningEnchantLevel": "Spell Level: ", "DarkeningOrBetter": " or better", "DarkeningEnchantRest": "Once in 2 seconds", "DarkeningJesterCost": "Uses: ", "DarkeningCharges": " charges of his staff", "DarkeningJesterRanks": "Spell Level: ", "DarkeningAboveHis": " above his own", "DarkeningArcaneBolts": "Bolts: ", "DarkeningArcaneEach": " each second", "DarkeningArcaneTakes": "Damage Reduced by: ", "DarkeningStrikesFaster": "Attack Speed: ", "DarkeningBareDefence": "Defense: ", "DarkeningBareArmour": " without body armor", "Gloom Rush": "Gloom Rush", "DarkeningSideBlows": "Damage to Either Side: ", "DarkeningStaffHeld": "While he holds a staff", "DarkeningEpiphanyMana": "Each Strike Gives: ", "DarkeningEpiphanyEnd": " mana", "DarkeningSerenityHeals": "Heals: ", "DarkeningSerenityOf": " percent of his life", "DarkeningEpiphanyReach": "Reach: ", "DarkeningMurphyMiss": "Enemies Miss More: ", "DarkeningMurphyStumble": "They Stumble: ", "DarkeningMurphySecond": " percent a second", "DarkeningMurphyGold": "They Drop More Gold: ", "DarkeningSpookyHeals": "Heals: ", "DarkeningSpookyOf": " percent of life in 10 seconds", "DarkeningSpookyNotHim": "His party, never himself", "DarkeningCrypticEvery": "Every 3 seconds, with an enemy near", "DarkeningHolyChance": "Chance to Blink Away When Hit: ", "DarkeningHolyBelow": "Below a third of his life", "DarkeningHolyRest": "Once in 8 seconds", "DarkeningPathsReach": "Shows the Map Within: ", "DarkeningPathsAround": " squares", "DarkeningRaisedWith": "Returns with: ", "DarkeningRaisedOf": " percent of life and mana", "DarkeningRaiseReach": "Reach: ", "DarkeningNoneFallen": "No one lies fallen here.", **{n[len("darkening:"):]: n[len("darkening:"):] for n in spell_pack.NEW_ROWS}, "DarkeningBurstOf": "Bursts for: ", "DarkeningBurstLife": " percent of its life", "DarkeningBurstBleed": "Bleeds: ", "DarkeningBurstOver": " over 5 seconds", "DarkeningPalmHits": "Attack Rating: ", "DarkeningStormFirst": "First Blow, Damage: ", "DarkeningStormSecond": "Second Blow, Damage: ", "DarkeningPalmSlows": "Slows by: ", "DarkeningPalmDamage": "His gloves' damage, whatever he holds", "DarkeningIdentifies": "Items: ", "DarkeningAtMost": " at most", "DarkeningBats": "Bats: ", "DarkeningBatBolts": "Firebolts: ", "DarkeningEach": " each", "DarkeningSerpents": "Serpents: ", "DarkeningSerpentBites": ", two bites each", "DarkeningRiftTicks": "While it pulls: ", "DarkeningRiftEach": " percent a second", "DarkeningEyeBalls": "Fireballs: ", "DarkeningEyeOne": ", then it fades", "DarkeningBastionBlock": "Damage Reduced by 5 percent a block", "DarkeningBastionMost": "At most: ", "DarkeningArsenalBlow": "First blow: ", "DarkeningArsenalAgain": "Once in 8 seconds",
+                            "DarkeningLoreDamage": "Spell Damage: ", "DarkeningLoreMana": "Mana Cost Reduced by: ", "DarkeningEnchantChance": "When he is hit: ", "DarkeningEnchantLevel": "Spell Level: ", "DarkeningOrBetter": " or better", "DarkeningEnchantRest": "Once in 2 seconds", "DarkeningJesterCost": "Uses: ", "DarkeningCharges": " charges of his staff", "DarkeningJesterRanks": "Spell Level: ", "DarkeningAboveHis": " above his own", "DarkeningArcaneBolts": "Bolts: ", "DarkeningArcaneEach": " each second", "DarkeningArcaneTakes": "Damage Reduced by: ", "DarkeningStrikesFaster": "Attack Speed: ", "DarkeningBareDefence": "Defense: ", "DarkeningBareArmour": " without body armor", "Gloom Rush": "Gloom Rush", "DarkeningSideBlows": "Damage to Either Side: ", "DarkeningStaffHeld": "While he holds a staff", "DarkeningEpiphanyMana": "Each Strike Gives: ", "DarkeningEpiphanyEnd": " mana", "DarkeningSerenityHeals": "Heals: ", "DarkeningSerenityOf": " percent of his life", "DarkeningEpiphanyReach": "Reach: ", "DarkeningGuards": "Guards: ", "DarkeningGuardDamage": "Guard Damage: ", "DarkeningMurphyMiss": "Enemies Miss More: ", "DarkeningMurphyStumble": "They Stumble: ", "DarkeningMurphySecond": " percent a second", "DarkeningMurphyGold": "They Drop More Gold: ", "DarkeningSpookyHeals": "Heals: ", "DarkeningSpookyOf": " percent of life in 10 seconds", "DarkeningSpookyNotHim": "His party, never himself", "DarkeningCrypticEvery": "Every 3 seconds, with an enemy near", "DarkeningHolyChance": "Chance to Blink Away When Hit: ", "DarkeningHolyBelow": "Below a third of his life", "DarkeningHolyRest": "Once in 8 seconds", "DarkeningPathsReach": "Shows the Map Within: ", "DarkeningPathsAround": " squares", "DarkeningRaisedWith": "Returns with: ", "DarkeningRaisedOf": " percent of life and mana", "DarkeningRaiseReach": "Reach: ", "DarkeningNoneFallen": "No one lies fallen here.", **{n[len("darkening:"):]: n[len("darkening:"):] for n in spell_pack.NEW_ROWS}, "DarkeningBurstOf": "Bursts for: ", "DarkeningBurstLife": " percent of its life", "DarkeningBurstBleed": "Bleeds: ", "DarkeningBurstOver": " over 5 seconds", "DarkeningPalmHits": "Attack Rating: ", "DarkeningStormFirst": "First Blow, Damage: ", "DarkeningStormSecond": "Second Blow, Damage: ", "DarkeningPalmSlows": "Slows by: ", "DarkeningPalmDamage": "His gloves' damage, whatever he holds", "DarkeningIdentifies": "Items: ", "DarkeningAtMost": " at most", "DarkeningBats": "Bats: ", "DarkeningBatBolts": "Firebolts: ", "DarkeningEach": " each", "DarkeningSerpents": "Serpents: ", "DarkeningSerpentBites": ", two bites each", "DarkeningRiftTicks": "While it pulls: ", "DarkeningRiftEach": " percent a second", "DarkeningEyeBalls": "Fireballs: ", "DarkeningEyeOne": ", then it fades", "DarkeningBastionBlock": "Damage Reduced by 5 percent a block", "DarkeningBastionMost": "At most: ", "DarkeningArsenalBlow": "First blow: ", "DarkeningArsenalAgain": "Once in 8 seconds",
                             "DarkeningKillsLengthen": "Each kill lengthens Rage by: ", "DarkeningRitualGives": "Mana for the life paid: ",
                             "DarkeningRitualCost": "Life Cost: 10 percent",
                             "DarkeningSlowerWear": "His gear wears less often: ",
@@ -2042,6 +2042,49 @@ def main():
                 bust = [[None if v is None else shade[v] for v in line] for line in bust]
             pet_types.append(("darkening_spirit", "Spirit", (48, len(bust), bust), 50, {}))
             report.append("monstats\tdarkening_spirit_pet: the Monk's own sprites as the Spirit of the Order")
+        if trees and any(r[skh.index("skill")] == "darkening:King's Guard" for r in skr):
+            # Diablo's Skeleton Captain as the King's Guard, his red bones white so that he isn't taken for one of the captains he fights: the Necromancer's
+            # skeleton's row (its pet AI, the player's side), a body of his own that leaves no corpse to raise again. His walk is quickened to keep up
+            tk, home, captain = GUARD_TOKEN, os.path.join(a.out, "data", "global", "monsters"), next(x for x in msr if x[0] == "Skeleton Captain")
+            cap_tk, pal2 = captain[msh.index("Code")], open(a.d2_pal, "rb").read()
+            rgb_of = lambda v: pal2[3 * v:3 * v + 3][::-1]   # red, green, blue
+            def bone(v):
+                r, g, b = rgb_of(v)
+                if r < 1.25 * max(g, b) or r < 24:
+                    return v
+                k = min(1.0, max(r, g, b) * 1.12 / 255.0)
+                want = (232 * k, 222 * k, 196 * k)
+                return min(range(1, 255), key=lambda c: sum((x - y) ** 2 for x, y in zip(rgb_of(c), want)))
+            white = {v: bone(v) for v in range(1, 256)}
+            for rec in [r for r in arecs if r[0].startswith(cap_tk) and r[0].endswith("HTH")]:
+                mode = rec[0][2:4]
+                looks = dc6.read(open(os.path.join(home, cap_tk, "TR", "%sTRLIT%sHTH.dc6" % (cap_tk, mode)), "rb").read())
+                dirs = [[(f[0], f[1], [[v if not v else white[v] for v in line] for line in f[2]], f[3], f[4]) for f in d] for d in looks]
+                if mode == "NU":
+                    guard = dirs[0][0]
+                for path, data in ((("TR", "%sTRLIT%sHTH.dc6" % (tk, mode)), dc6.write(dirs)), (("COF", "%s%sHTH.cof" % (tk, mode)), open(os.path.join(home, cap_tk, "COF", "%s%sHTH.cof" % (cap_tk, mode)), "rb").read())):
+                    path = os.path.join(home, tk, *path)
+                    os.makedirs(os.path.dirname(path), exist_ok=True)
+                    with open(path, "wb") as fh:
+                        fh.write(data)
+                arecs.append(["%s%sHTH" % (tk, mode), rec[1], {"WL": 384, "RN": 448}.get(mode, rec[2])] + rec[3:])
+            bones = next(r for r in cr if r and r[0] == "necroskeleton")
+            pet = dict(zip(ch, bones + [""] * (len(ch) - len(bones))))
+            pet.update({"Id": "darkening_guard_pet", "BaseId": "darkening_guard_pet", "NextInClass": "", "hcIdx": "", "MonStatsEx": "darkening_guard_pet", "NameStr": "King's Guard", "Code": tk,
+                        "MonSound": captain[msh.index("MonSound")], "UMonSound": captain[msh.index("UMonSound")], "Velocity": "8", "Run": "10", "ToBlock": "20", "ToBlock(N)": "20", "ToBlock(H)": "20"})
+            for x, life in (("", "40"), ("(N)", "60"), ("(H)", "84")):
+                pet.update({k + x: v for k, v in (("minHP", life), ("maxHP", life), ("MinHP", life), ("MaxHP", life), ("A1MinD", "3"), ("A1MaxD", "6"), ("A2MinD", "3"), ("A2MaxD", "6")) if k + x in ch})
+            msr.append([pet.get(c, "") for c in msh])
+            body = dict(zip(m2h, next(r for r in m2r if r[0] == captain[msh.index("MonStatsEx")])))
+            body.update({"Id": "darkening_guard_pet", "corpseSel": "", "revive": "", "Bleed": "", "localBlood": "", "KnockDist": ""})
+            m2r.append([body.get(c, "") for c in m2h])
+            face = guard[2]   # his skull and his shoulders
+            top = next(y for y, line in enumerate(face) if sum(bool(v) for v in line) > 5)
+            across = sorted(x for x, v in enumerate(face[top + 2]) if v)
+            mid = across[len(across) // 2]
+            bust = [[line[x] if 0 <= x < len(line) else None for x in range(mid - 24, mid + 24)] for line in ([[]] * 8 + face)[top:top + 56]]
+            pet_types.append(("darkening_guard", "Guard", (48, len(bust), bust), 44, {}))
+            report.append("monstats\tdarkening_guard_pet: Diablo's Skeleton Captain as the King's Guard")
         if pet_types:   # Raven's row with their name, and a picture in Raven's gilt frame
             icons = [MPQ(os.path.join(a.d2_data, n)) for n in ("Patch_D2.mpq", "d2exp.mpq", "d2data.mpq")]
             eh, er = read_text(read_first(icons, "data\\global\\excel\\pettype.txt").decode("latin-1"))
