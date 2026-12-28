@@ -3067,6 +3067,22 @@ static RevealLevels &Reveal()
 	static RevealLevels t;
 	return t;
 }
+/* Hidden Paths (darkening_monk.cpp PathsLight): what its missiles show, from the client's missiles to its automap (both on the client's thread, but the lock is
+ * there already): a circle about a point, in sub-tiles, for the map of the player whose missile it is. The last 64 are kept: in a place without this map no one
+ * takes them */
+struct RevealCircle { unsigned int nOwnerId; int nX, nY, nSquares; };
+static std::vector<RevealCircle> &RevealCircles()
+{
+	static std::vector<RevealCircle> t;
+	return t;
+}
+void RevealAround(unsigned int nOwnerId, int nX, int nY, int nSquares)
+{
+	std::lock_guard<std::mutex> tGuard(Reveal().tLock);
+	if (RevealCircles().size() >= 64)
+		RevealCircles().erase(RevealCircles().begin());
+	RevealCircles().push_back({ nOwnerId, nX, nY, nSquares });
+}
 static int gnShrineLevelId;   /* the level of the shrine being used (UseObject) */
 static const char *gszShrineClass = "";   /* and its user's playerclass.txt code */
 static int gnShrineX, gnShrineY;   /* and its square */
@@ -4816,6 +4832,22 @@ static void Automap(const IblisAutomap *pMap)
 	AutomapDraw d = { pMap, &it->second, 32, 16, 8, 4, 2, NULL, 16 };   /* AutoMapScale 50 */
 	/* the player's square (Diablo's dungeon squares, as the engine's) */
 	const int nPX = pMap->nX256 >> 8, nPY = pMap->nY256 >> 8;
+	if (pMap->nSize >= (int)(offsetof(IblisAutomap, nOriginY) + sizeof(int))) {   /* Hidden Paths: the squares within each circle that is his (Iblis-Engine 0629) */
+		std::vector<RevealCircle> aCircles;
+		{
+			std::lock_guard<std::mutex> tGuard(Reveal().tLock);
+			aCircles.swap(RevealCircles());
+		}
+		for (const RevealCircle &c : aCircles) {
+			if (c.nOwnerId != pMap->nPlayerId)
+				continue;
+			const int nCX = (c.nX - pMap->nOriginX) >> 1, nCY = (c.nY - pMap->nOriginY) >> 1;
+			for (int x = nCX - c.nSquares; x <= nCX + c.nSquares; x++)
+				for (int y = nCY - c.nSquares; y <= nCY + c.nSquares; y++)
+					if ((x - nCX) * (x - nCX) + (y - nCY) * (y - nCY) <= c.nSquares * c.nSquares)
+						AmSetView(d, x, y);
+		}
+	}
 	if (!pMap->bDraw) {   /* his sight: ProcessVisionList's DoVision for him, radius _pLightRad 10 */
 		AmVision(d, nPX, nPY, 10);
 		/* and BFLAG_LIT, each player's vision at his light radius (ProcessVisionList), for drawing monsters only where

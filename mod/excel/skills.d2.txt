@@ -91,3 +91,4 @@ darkening:Staff Sweep	8	0	0	0
 darkening:Epiphany	8	25	0	0
 darkening:Serenity	8	20	0	0
 darkening:Bell of Light	8	15	1	0
+darkening:Hidden Paths	8	15	0	0

@@ -12,6 +12,7 @@ The effects' pictures (overlays and missiles) in 1.14d's archives that no row of
 | overlays `Extra\AuraDefiance` | Weird Blessing |
 | overlays `Extra\AuraReflection` | Gloomy Blessing |
 | overlays `Extra\AuraInspiration` | Quiet Blessing |
+| overlays `Extra\LightningCastRunesBack` | Hidden Paths |
 
 ## Thought of for the skills to come (Claude's)
 

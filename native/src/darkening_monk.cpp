@@ -392,6 +392,26 @@ static int ResurrectCast(const IblisSkillCast *p)
 	return nDone;
 }
 
+/* Hidden Paths (as the Secluded Shrine shows a whole level): the map around him, 20 squares and 2
+ * more a rank, his own map only. An unseen missile stays where he cast it, and on his client the circle grows with its age, so the map opens outward from him */
+#define PATHS_FRAMES 20
+static int PathsReach(int nRank) { return 18 + 2 * nRank; }
+void RevealAround(unsigned int nOwnerId, int nX, int nY, int nSquares);   // darkening_native.cpp
+static int PathsCast(const IblisSkillCast *p)
+{
+	char szText[64];
+	snprintf(szText, sizeof(szText), "Hidden Paths: %d squares around", PathsReach(p->nSkillLevel));
+	gpEngine->Log(szText);
+	return gpEngine->SkillMissile("d1s_paths_light", p->nX, p->nY, p->nX, p->nY);
+}
+static void PathsLight(const IblisMissile *p)
+{
+	if (p->bServer || p->nOwnerType != IBLIS_UNIT_PLAYER)
+		return;
+	const int nReach = PathsReach(p->nSkillLevel), nNow = nReach * (p->nAge + 1) / PATHS_FRAMES;
+	RevealAround(p->nOwnerId, p->nX, p->nY, nNow < nReach ? nNow : nReach);
+}
+
 /* called from IblisModInit */
 void RegisterMonk(const IblisEngine *pEngine)
 {
@@ -407,6 +427,8 @@ void RegisterMonk(const IblisEngine *pEngine)
 	pEngine->Register("missile.move", "d1s_bell_fall", (void *)&BellFall);
 	pEngine->Register("missile.move", "d1s_bell_seed", (void *)&BellSeed);
 	pEngine->Register("missile.stop", "d1s_bell_seed", (void *)&BellCall);   /* at a wall */
+	pEngine->Register("skill.cast", "darkening:Hidden Paths", (void *)&PathsCast);
+	pEngine->Register("missile.move", "d1s_paths_light", (void *)&PathsLight);
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, SkillRaise) + sizeof(void *)))
 		pEngine->Register("skill.cast", "darkening:Resurrect", (void *)&ResurrectCast);
 	pEngine->Register("worn.effect", "worn:darkening_epiphany", (void *)&Epiphany);
