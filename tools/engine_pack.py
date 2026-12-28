@@ -1711,6 +1711,14 @@ def main():
                 for n, art_, cols in overlays:
                     if not art_:   # Diablo II's own art, which the row names
                         continue
+                    if art_.startswith("aura_"):   # the Shrines' signs
+                        import blessings
+                        import dc6
+                        path = os.path.join(a.out, "data", "global", "overlays", "darkening", art_ + ".dc6")
+                        os.makedirs(os.path.dirname(path), exist_ok=True)
+                        with open(path, "wb") as fh:
+                            fh.write(dc6.write([blessings.sign(art_, open(a.d2_pal, "rb").read())]))
+                        continue
                     monster_pack.missile_pack.ART[art_] = (art_, 1, 1, 0)
                     nd, files = monster_pack.missile_pack.frames_of(ps_mod, os.path.join(art_root, "missiles"), art_, mtable)
                     path = os.path.join(a.out, "data", "global", "overlays", "darkening", art_ + ".dc6")

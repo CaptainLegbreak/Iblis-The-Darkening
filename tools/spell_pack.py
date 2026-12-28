@@ -527,6 +527,13 @@ DESIGNED.update({
                  {"descline1": "1", "descline2": "3", "desctexta2": "DarkeningEpiphanyMana", "desctextb2": "DarkeningEpiphanyEnd", "desccalca2": "4+lvl/2",
                   "descline3": "3", "desctexta3": "DarkeningEpiphanyReach", "desctextb3": "DarkeningSquares", "desccalca3": "10",
                   "descline4": "12", "desctexta4": "StrSkill20", "desccalca4": "(30+lvl)*25/2"}),
+    # the Shrines' blessings: auras as the Paladin's, on Diablo II's own server code (Might's, Defiance's), each with its own sign (tools/blessings.py)
+    "Weird Blessing": ("Might", {"aurastate": "darkening_weird", "auratargetstate": "darkening_weird", "Param3": "20", "Param4": "5"}, {"descline1": "1", "descline2": "2", "desctexta2": "StrSkill4", "desctextb2": "StrSkill23",
+                       "desccalca2": "ln34", "descline3": "19", "desctexta3": "StrSkill18", "desccalca3": "ln12"}),
+    "Gloomy Blessing": ("Defiance", {"aurastate": "darkening_gloomy", "auratargetstate": "darkening_gloomy", "Param3": "35", "Param4": "5"}, {"descline1": "1", "descline2": "2", "desctexta2": "StrSkill31",
+                        "desctextb2": "StrSkill23", "desccalca2": "ln34", "descline3": "19", "desctexta3": "StrSkill18", "desccalca3": "ln12"}),
+    "Quiet Blessing": ("Defiance", {"aurastate": "darkening_quiet", "auratargetstate": "darkening_quiet", "aurastat1": "item_maxhp_percent", "Param3": "8", "Param4": "1"},
+                       {"descline1": "1", "descline2": "3", "desctexta2": "StrSkill100", "desctextb2": "StrSkill23", "desccalca2": "ln34", "descline3": "19", "desctexta3": "StrSkill18", "desccalca3": "ln12"}),
     # Diablo III's Wave of Light: a bell comes down where he points (darkening_monk.cpp BellOfLight, BellFall)
     "Bell of Light": ("Frozen Armor", {"stsound": "darkening:cast10", "dosound": "", "castoverlay": "", "InTown": "", "anim": "SC", "seqtrans": "SC", "delay": "25", "ResultFlags": "9",
                                        "HitShift": "8", "EType": "mag", "enhanceable": "1", "aurarangecalc": "6",
@@ -556,8 +563,8 @@ TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat
               "Holy Bolt": {"EMin": "5", "EMinLev1": "5", "EMinLev2": "13", "EMax": "10", "EMaxLev1": "10", "EMaxLev2": "10"}}
 DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents", "Jester's Gambit", "Arcane Form", "Sweeping Palm", "Storm Palm", "Acid Touch", "Cyclone Palm", "Bursting Palm", "Epiphany", "Serenity", "Resurrect", "Bell of Light"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = set()
-WAITING_STATES = set()
+WAITING = {"Weird Blessing", "Gloomy Blessing", "Quiet Blessing"}
+WAITING_STATES = {"darkening_weird", "darkening_gloomy", "darkening_quiet"}
 # Diablo's and the design's own spells that a staff may cast by itself (Enchantment) or Jester's Gambit may (skills.txt's ItemEffect: an item's cast); those
 # made from a Diablo II skill that has it have it already. Nova's and Flash's is the Assassin's there, a ring round the enemy: here round himself
 ITEM_CASTS = {"Nova", "Flash", "Stone Curse", "Flame Wave", "Inferno", "Guardian", "Apocalypse", "Healing", "Mana", "the Magi", "Mana Shield", "Reflect", "Magma Spit", "Void Rift", "Doom Serpents"}
@@ -579,6 +586,10 @@ DESIGNED_OVERLAYS += [(n, None, {"Filename": "ShrineArmor", "Frames": "15", "Cha
 DESIGNED_OVERLAYS += [("darkening_epiphany", None, {"Filename": "ShrineManaRegen", "Frames": "15", "Character": "all", "1ofN": "1", "Open": "1", "Beta": "1", "Yoffset": "46",
                                                     "Height1": "14", "Height3": "-14", "Height4": "-60", "AnimRate": "8", "Trans": "3", "Red": "255", "Green": "255", "Blue": "255",
                                                     "NumDirections": "1"})]
+# the Shrines' signs, on the floor under him (tools/blessings.py draws them)
+BLESSINGS = ("weird", "gloomy", "quiet")
+DESIGNED_OVERLAYS += [("darkening_" + n, "aura_" + n, {"Frames": "24", "Character": "all", "PreDraw": "1", "1ofN": "1", "Open": "1", "Beta": "1", "AnimRate": "8", "Trans": "3",
+                                                       "Red": "255", "Green": "255", "Blue": "255", "NumDirections": "1"}) for n in BLESSINGS]
 POINTS_GLOW = "progressive_fire_1"   # Diablo II's overlay.txt: Fists of Fire's, and the two after it for two and three points
 DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190"),
                    # the Rogue's trap points, counted and drawn as the Assassin's charges are (Iblis-Engine 0294)
@@ -621,6 +632,10 @@ DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190
                    ("darkening_acid", "217", {"curse": "1", "DeathMissile": "d1s_acid_pool"}),   # Acid Touch's, for as long as it poisons
                    ("darkening_swept", "216", {"curse": "1", "stat": "velocitypercent"}),
                    ("darkening_voidrift", "211", {"curse": "1", "stat": "velocitypercent"}),   # what the rift holds is slowed
+                   # the Shrines' blessings, as the Paladin's auras' states; heard as Diablo's shrines are
+                   ("darkening_weird", "225", {"aura": "1", "immed": "1", "damblue": "1", "overlay1": "darkening_weird", "stat": "damagepercent", "onsound": "darkening:magic"}),
+                   ("darkening_gloomy", "226", {"aura": "1", "immed": "1", "armblue": "1", "overlay1": "darkening_gloomy", "stat": "skill_armor_percent", "onsound": "darkening:magic"}),
+                   ("darkening_quiet", "227", {"aura": "1", "immed": "1", "overlay1": "darkening_quiet", "stat": "item_maxhp_percent", "onsound": "darkening:magic"}),
                    ("darkening_unseen", "194", {"Unseen": "1"})]   # held by Pinning Shot (native, with Iblis-Engine 0296's state_rooted)
 _PASSIVE = {"Signed": "1", "Send Bits": "9", "Divide": "1024", "1.09-Save Bits": "8", "1.09-Save Add": "0", "Save Bits": "8",
             "Save Add": "0", "*eol": "0"}   # as passive_critical_strike's row
@@ -1554,6 +1569,8 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
             for own, base, cols in SUMMON_SKILLS.get(name, []):
                 summoned.append(dict(d2s[base], **dict({"skill": own, "Id": own}, **cols)))
         if dk.get("skilldesc") in sd:
+            if TREES:   # what Diablo II's sheet calls the skill beside its damage; without it, "an evil force"
+                sd[dk["skilldesc"]]["str alt"] = sd[dk["skilldesc"]].get("str short", "")
             descs.append(sd[dk["skilldesc"]])
             if TREES and name in DESIGNED:
                 descs[-1].update(DESIGNED[name][2])
