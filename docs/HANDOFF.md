@@ -26,14 +26,15 @@ it: the owner's decisions, each skill's numbers, what was checked and what wasn'
 |---|---|
 | Rogue, Warrior, Sorcerer | the design's, done on 2026-12-23, 24 and 25 |
 | Monk, Fists | Open Hand, Sweeping Palm, Storm Palm, Gloom Rush, Acid Touch, Cyclone Palm, Bursting Palm, Spirit of the Order, Staff Sweep, Epiphany |
+| Monk, Prayer | Serenity, Resurrect, Bell of Light |
+| Monk, Shrines | Weird, Gloomy, Quiet, Holy, Cryptic and Spooky Blessing, Hidden Paths, Murphy's Curse: the Monk is complete (2026-12-28) |
 
-**Waiting for the owner:** Murphy's Curse (its preview was sent 2026-12-28). A skill whose preview is with him goes in `WAITING` in tools/spell_pack.py, so that only a pack made with
+**Waiting for the owner:** nothing. A skill whose preview is with him goes in `WAITING` in tools/spell_pack.py, so that only a pack made with
 `--preview-skills` has it; when he says yes, it comes out of there and its notes in docs/CLASS_TREES.md change.
 
 **Next, in the owner's order:**
-1. The Monk: Shrines (Fists and Prayer are done): Murphy's Curse once the owner has said yes, and he is complete.
-2. The other classes' skills marked "New." in "Three trees each".
-3. The eleven cut quests, then the Black Reliquary in place of the open portal, then the Uber bosses.
+1. The other classes' skills marked "New." in "Three trees each": the Warrior's nine (King's Guard first: Oath of Service, Fallen Knight and The Mad King build on it), then the Rogue's ten.
+2. The eleven cut quests, then the Black Reliquary in place of the open portal, then the Uber bosses.
 
 **How the skills are done:** one at a time. One with something to see is shown to the owner from every direction, beside what it is modelled on, before it goes
 into his game; a passive goes straight in. Its art must not cover the character (owner, 2026-12-26, of Bursting Palm's blood): draw it under everyone. **Cut graphics first**
