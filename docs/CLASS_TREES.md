@@ -204,10 +204,10 @@ where each skill stands now**; the places named in the older sections below are 
 | Level | Column | Skill | After | |
 |---|---|---|---|---|
 | 1 | 1 | Search |  |  |
-| 1 | 2 | Weird Blessing |  | **New.** Aura. 20% to 115% more damage for his party. From: Weird Shrine. |
-| 1 | 3 | Gloomy Blessing |  | **New.** Aura. 35% to 130% more defense for his party. From: Gloomy Shrine. |
+| 1 | 2 | Weird Blessing |  | Built, waiting for the owner. Aura. 20% to 115% more damage for his party. From: Weird Shrine. |
+| 1 | 3 | Gloomy Blessing |  | Built, waiting for the owner. Aura. 35% to 130% more defense for his party. From: Gloomy Shrine. |
 | 6 | 1 | Town Portal | Search |  |
-| 6 | 3 | Quiet Blessing | Gloomy Blessing | **New.** Aura. 8% to 27% more life for his party. From: Quiet Shrine. |
+| 6 | 3 | Quiet Blessing | Gloomy Blessing | Built, waiting for the owner. Aura. 8% to 27% more life for his party. From: Quiet Shrine. |
 | 12 | 1 | Hidden Paths | Town Portal | Planned. Reveals the map around him. |
 | 12 | 3 | Holy Blessing | Quiet Blessing | **New.** Aura. When he is hit below a third of his life, a 20% to 58% chance to blink away. Once in 8 seconds at most. From: Holy Shrine. |
 | 18 | 2 | Cryptic Blessing | Weird Blessing | **New.** Aura. Sends out a Nova every 3 seconds, at two thirds of the Sorcerer's damage. From: Cryptic Shrine. |
@@ -778,6 +778,14 @@ hands do double does so for a palm too. The skills are in native/src/darkening_m
   to five squares from him, and as it lands, half a second on, its toll strikes every enemy within three squares and throws it back: 90 to 120 magic damage at the first rank and 644 to 750 at 20. 15 mana and 1 more a rank (34 at 20); a
   second between casts. It falls before a wall or whatever else stops a missile, not beyond it (as Void Rift opens); stopped right by him it comes down behind him, so it never hangs over him. The bell and the two rings of its
   toll are drawn by the pack (`light_bell`, `bell_ring`), and so is its sound made (`tools/toll.py`): neither game has a bell's. The numbers are Claude's.
+
+- **Weird Blessing, Gloomy Blessing and Quiet Blessing** (Shrines, levels 1, 1 and 6; built 2026-12-28, their preview with the owner, so only a pack made with `--preview-skills` has them): auras like the Paladin's, on Diablo II's own
+  code (Might's and Defiance's rows), one at a time as his right skill, for him and his party: 20 % more damage and 5 a rank, 35 % more defense and 5 a rank, 8 % more life and 1 a rank. Their reach is Might's (36 yards at 20), they cost no
+  mana, and as with any aura of Diablo II's his party has nothing of them in town. Each has a sign of its own on the floor under everyone who has it (`tools/blessings.py`, one design for all the Shrines): red claws, blue plates, green
+  ripples and petals. Heard as Diablo's shrines are (`IS_MAGIC`). In the trees' packs a skill now has its name on Diablo II's character sheet too, where it said "an evil force".
+
+**Checked** on the Linux build (2026-12-28), the three blessings at rank 20, on his sheet: damage 5-14 to 8-20, defense 315 to 724, life 8000 to 10160, each its own number alone. In a party of two over TCP/IP on one computer, outside
+town, on the Warrior's sheet: 1-3 to 2-5, 15 to 34, 8000 to 10160; in town nothing. The signs under both, their texts and icons. Not checked: their sound, a mercenary, how far they reach, the Windows build.
 
 **Checked** on the Linux build (2026-12-28), Bell of Light at rank 20: 644 to 750 by the text, and 649 to 750 lost by a dummy a toll; four of four struck at once in the Catacombs; a dummy thrown back in the Den's field; before a wall in
 the Catacombs, and behind him when something stood in the way in the Butcher's room; its look there, in the Cathedral, the Catacombs and the Caves; its text, icon and arrow. Not checked: its sound in the game (the test machine has no
