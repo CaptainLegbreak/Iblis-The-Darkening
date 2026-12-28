@@ -36,7 +36,8 @@ it: the owner's decisions, each skill's numbers, what was checked and what wasn'
 3. The eleven cut quests, then the Black Reliquary in place of the open portal, then the Uber bosses.
 
 **How the skills are done:** one at a time. One with something to see is shown to the owner from every direction, beside what it is modelled on, before it goes
-into his game; a passive goes straight in. Its art must not cover the character (owner, 2026-12-26, of Bursting Palm's blood): draw it under everyone.
+into his game; a passive goes straight in. Its art must not cover the character (owner, 2026-12-26, of Bursting Palm's blood): draw it under everyone. **Cut graphics first**
+(owner, 2026-12-28): an invented skill's picture is looked for among those Diablo II has and never uses, before one is drawn (docs/CUT_GRAPHICS.md lists them, `tools/cut_graphics.py` finds them again).
 
 **The engine side:** Iblis-Engine's patches 0600 to 0628, all on its main and in its docs/DIFFERENCES.md. The next free number in this work's block is 0629.
 (The engine asked at most 16 worn behaviours until 0627; now 64.)

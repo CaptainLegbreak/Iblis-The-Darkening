@@ -527,7 +527,7 @@ DESIGNED.update({
                  {"descline1": "1", "descline2": "3", "desctexta2": "DarkeningEpiphanyMana", "desctextb2": "DarkeningEpiphanyEnd", "desccalca2": "4+lvl/2",
                   "descline3": "3", "desctexta3": "DarkeningEpiphanyReach", "desctextb3": "DarkeningSquares", "desccalca3": "10",
                   "descline4": "12", "desctexta4": "StrSkill20", "desccalca4": "(30+lvl)*25/2"}),
-    # the Shrines' blessings: auras as the Paladin's, on Diablo II's own server code (Might's, Defiance's), each with its own sign (tools/blessings.py)
+    # the Shrines' blessings: auras as the Paladin's, on Diablo II's own server code (Might's, Defiance's), each with a sign of its own (BLESSINGS)
     "Weird Blessing": ("Might", {"aurastate": "darkening_weird", "auratargetstate": "darkening_weird", "Param3": "20", "Param4": "5"}, {"descline1": "1", "descline2": "2", "desctexta2": "StrSkill4", "desctextb2": "StrSkill23",
                        "desccalca2": "ln34", "descline3": "19", "desctexta3": "StrSkill18", "desccalca3": "ln12"}),
     "Gloomy Blessing": ("Defiance", {"aurastate": "darkening_gloomy", "auratargetstate": "darkening_gloomy", "Param3": "35", "Param4": "5"}, {"descline1": "1", "descline2": "2", "desctexta2": "StrSkill31",
@@ -586,10 +586,10 @@ DESIGNED_OVERLAYS += [(n, None, {"Filename": "ShrineArmor", "Frames": "15", "Cha
 DESIGNED_OVERLAYS += [("darkening_epiphany", None, {"Filename": "ShrineManaRegen", "Frames": "15", "Character": "all", "1ofN": "1", "Open": "1", "Beta": "1", "Yoffset": "46",
                                                     "Height1": "14", "Height3": "-14", "Height4": "-60", "AnimRate": "8", "Trans": "3", "Red": "255", "Green": "255", "Blue": "255",
                                                     "NumDirections": "1"})]
-# the Shrines' signs, on the floor under him (tools/blessings.py draws them)
-BLESSINGS = ("weird", "gloomy", "quiet")
-DESIGNED_OVERLAYS += [("darkening_" + n, "aura_" + n, {"Frames": "24", "Character": "all", "PreDraw": "1", "1ofN": "1", "Open": "1", "Beta": "1", "AnimRate": "8", "Trans": "3",
-                                                       "Red": "255", "Green": "255", "Blue": "255", "NumDirections": "1"}) for n in BLESSINGS]
+# the Shrines' signs: the auras Blizzard first drew for the Paladin, which no table of Diablo II's uses (d2data.mpq, overlays\\Extra), each standing behind who has it
+BLESSINGS = {"weird": ("AuraDefiance", "20"), "gloomy": ("AuraReflection", "20"), "quiet": ("AuraInspiration", "20")}
+DESIGNED_OVERLAYS += [("darkening_" + n, None, {"Filename": "Extra\\" + art, "Frames": frames, "Character": "all", "PreDraw": "1", "1ofN": "1", "Open": "1", "Beta": "1", "AnimRate": "8", "Trans": "3",
+                                                "Red": "255", "Green": "255", "Blue": "255", "NumDirections": "1"}) for n, (art, frames) in BLESSINGS.items()]
 POINTS_GLOW = "progressive_fire_1"   # Diablo II's overlay.txt: Fists of Fire's, and the two after it for two and three points
 DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190"),
                    # the Rogue's trap points, counted and drawn as the Assassin's charges are (Iblis-Engine 0294)
