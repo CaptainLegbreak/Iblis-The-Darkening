@@ -125,6 +125,9 @@ EMBLEMS = {
     # a bell, and its toll to both sides
     "Bell of Light": [disc(28, 9, 3.6), poly((24, 13), (32, 13), (37, 19), (39, 31), (45, 39), (11, 39), (17, 31), (19, 19)), line(9, 42, 47, 42, 3.2), disc(28, 47, 3.8),
                       line(8, 17, 5, 27, 2.6, 1.2), line(48, 17, 51, 27, 2.6, 1.2)],
+    # a ghost
+    "Spooky Blessing": [lambda x, y: (math.hypot(x - 28, y - 22) <= 14.5 and y <= 22 or 13.5 <= x <= 42.5 and 22 <= y <= 43 + 4 * math.cos((x - 28) * math.pi / 4.8))
+                        and math.hypot((x - 22.5) / 0.8, y - 21) > 3.4 and math.hypot((x - 33.5) / 0.8, y - 21) > 3.4 and math.hypot(x - 28, (y - 30) / 1.3) > 3.0],
     # lightning, and the ring it goes out in
     "Cryptic Blessing": [ring(28, 28, 22, 3.0), poly((33, 9), (19, 30), (27, 30), (22, 47), (38, 25), (29, 25))],
     # one who stands here, and the light he was in there: four rays about nothing
