@@ -36,6 +36,21 @@ static void OpenHand(IblisWornEffect *p)
 	gpEngine->WornState(kState, 25 * 3600, szStats);
 }
 
+/* Staff Sweep: Hellfire's Monk with a staff strikes those to the right and the left of the one he aims at too (devilution's PM_DoAttack). Here his plain
+ * attack's swing does (Iblis-Engine 0624), for 40 percent of what the staff does and 3 more a rank; each is rolled to hit for itself. The stat is the rank */
+static int SweepShare(int nRank) { return 37 + 3 * nRank; }
+static void StaffSweep(IblisWornEffect *p)
+{
+	if (p->nEvent != IBLIS_WORN_SWING || !gpEngine->WornItemType("staf"))
+		return;
+	const int nShare = SweepShare(p->nEffect), nAt = gpEngine->WornSideBlows(nShare > 100 ? 100 : nShare, 0);
+	if (nAt > 0) {
+		char szText[80];
+		snprintf(szText, sizeof(szText), "Staff Sweep: at %d beside, for %d percent", nAt, nShare > 100 ? 100 : nShare);
+		gpEngine->Log(szText);
+	}
+}
+
 /* Sweeping Palm: a blow of his open hand that takes in everything in the half circle before him, five sub-tiles out, with his gloves' damage whatever he
  * holds, 12 percent harder a rank and 10 percent surer to hit, 5 more a rank; what it hits is slowed for three seconds */
 static int SweepingPalm(const IblisSkillCast *p)
@@ -250,6 +265,8 @@ void RegisterMonk(const IblisEngine *pEngine)
 	if (!Strength().bOn || pEngine->nSize < (int)(offsetof(IblisEngine, WornWears) + sizeof(void *)))
 		return;
 	pEngine->Register("worn.effect", "worn:darkening_openhand", (void *)&OpenHand);
+	if (pEngine->nSize >= (int)(offsetof(IblisEngine, WornSideBlows) + sizeof(void *)))
+		pEngine->Register("worn.effect", "worn:darkening_staffsweep", (void *)&StaffSweep);
 	pEngine->Register("skill.cast", "darkening:Sweeping Palm", (void *)&SweepingPalm);
 	pEngine->Register("skill.cast", "darkening:Storm Palm", (void *)&StormPalm);
 	pEngine->Register("missile.move", "d1s_storm_second", (void *)&StormSecond);

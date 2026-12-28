@@ -1,4 +1,4 @@
-# Handoff: Iblis: The Darkening (updated 2026-12-26)
+# Handoff: Iblis: The Darkening (updated 2026-12-27)
 
 For the next session, wherever it runs. Read `CLAUDE.md` (the rules), `README.md` (what the mod is), `docs/DECISIONS.md`
 (the owner's rulings) and this file. Earlier handoffs are in this file's git history.
@@ -25,27 +25,27 @@ it: the owner's decisions, each skill's numbers, what was checked and what wasn'
 | Class | Skills |
 |---|---|
 | Rogue, Warrior, Sorcerer | the design's, done on 2026-12-23, 24 and 25 |
-| Monk, Fists | Open Hand, Sweeping Palm, Storm Palm, Gloom Rush, Acid Touch, Cyclone Palm, Bursting Palm, Spirit of the Order |
+| Monk, Fists | Open Hand, Sweeping Palm, Storm Palm, Gloom Rush, Acid Touch, Cyclone Palm, Bursting Palm, Spirit of the Order, Staff Sweep |
 
 **Waiting for the owner:** nothing. A skill whose preview is with him goes in `WAITING` in tools/spell_pack.py, so that only a pack made with
 `--preview-skills` has it; when he says yes, it comes out of there and its notes in docs/CLASS_TREES.md change.
 
 **Next, in the owner's order:**
-1. The Monk: Staff Sweep and Epiphany, then Prayer (Serenity, Resurrect, Bell of Light) and Shrines.
+1. The Monk: Epiphany (its engine half is in: Iblis-Engine 0625), then Prayer (Serenity, Resurrect, Bell of Light) and Shrines.
 2. The other classes' skills marked "New." in "Three trees each".
 3. The eleven cut quests, then the Black Reliquary in place of the open portal, then the Uber bosses.
 
 **How the skills are done:** one at a time. One with something to see is shown to the owner from every direction, beside what it is modelled on, before it goes
 into his game; a passive goes straight in. Its art must not cover the character (owner, 2026-12-26, of Bursting Palm's blood): draw it under everyone.
 
-**The engine side:** Iblis-Engine's patches 0600 to 0623, all on its main and in its docs/DIFFERENCES.md. The next free number in this work's block is 0624.
+**The engine side:** Iblis-Engine's patches 0600 to 0625, all on its main and in its docs/DIFFERENCES.md. The next free number in this work's block is 0626.
 
 **On the owner's PC** (`D:\Diablo II`, md5s read there 2026-12-26): `IblisEngine64-Darkening2.exe` 604f500a89ce0b06293571e3a9931ba8 and
-`Mods\iblis-darkening-2.zip` 7b33a0bc4d8d7d533b7e7ba4309462c3, played with `Profiles\darkening2.txt`. They hold everything above. Each one
+`Mods\iblis-darkening-2.zip` 7b33a0bc4d8d7d533b7e7ba4309462c3, played with `Profiles\darkening2.txt`. They hold everything above but Staff Sweep. Each one
 replaced is in `_old\DATE-darkening2-before-SKILL`. Other sessions install there too: compare the md5s first, and if they differ look at main before
 putting anything over them. 1.0's own copy there hasn't been updated by this work.
 
-**Building and testing it in the cloud:** tools/playtest/README.md, with the scripts themselves.
+**Building and testing it in the cloud:** tools/playtest/README.md, with the scripts themselves. Since 2026-12-27 also on the Linux build, which needs no Wine or MSVC: its section there.
 
 **Never checked:** several players, bosses, sounds by ear, the first ranks in real play, a run from start to finish, and these builds on real Windows by a session.
 
