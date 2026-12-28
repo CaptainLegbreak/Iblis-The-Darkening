@@ -522,6 +522,11 @@ DESIGNED.update({
     "Staff Sweep": ("Fire Mastery", {"passivestate": "darkening_staffsweep", "passivestat1": "darkening_staffsweep", "passivecalc1": "lvl", "EType": "", "Param1": "40", "Param2": "3", "Param3": "", "Param4": ""},
                     {"descline1": "3", "desctexta1": "DarkeningSideBlows", "desctextb1": "StrSkill23", "desccalca1": "min(ln12,100)",
                      "descline2": "18", "desctexta2": "DarkeningStaffHeld", "desctextb2": "", "desccalca2": "", "descline3": "", "desctexta3": "", "desctextb3": "", "desccalca3": ""}),
+    # Diablo III's Epiphany (darkening_monk.cpp EpiphanyCast and Epiphany, which have these numbers too): its state's DashStrikes sets him beside whom he strikes
+    "Epiphany": ("Frozen Armor", {"stsound": "darkening:cast12", "dosound": "", "castoverlay": "", "InTown": "", "localdelay": "1500"},
+                 {"descline1": "1", "descline2": "3", "desctexta2": "DarkeningEpiphanyMana", "desctextb2": "DarkeningEpiphanyEnd", "desccalca2": "4+lvl/2",
+                  "descline3": "3", "desctexta3": "DarkeningEpiphanyReach", "desctextb3": "DarkeningSquares", "desccalca3": "10",
+                  "descline4": "12", "desctexta4": "StrSkill20", "desccalca4": "(30+lvl)*25/2"}),
 })
 # skills only a summon has, no one's to learn: the Diablo II skill each is made from, and its columns (packed with the skill named first)
 SUMMON_SKILLS = {"Arcane Form": [("darkening:Arcane Bolts", "HydraMissile", {"srvmissile": "", "cltmissile": "", "ItemEffect": "1", "ItemCltEffect": "", "ItemCastSound": "", "ItemCastOverlay": ""})],
@@ -535,10 +540,10 @@ TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat
               # sooner than they were (the trees of 2026-12-25), so weaker at the first ranks and the same at the 20th
               "Blood Star": {"EMin": "8", "EMinLev1": "8", "EMinLev2": "10", "EMax": "16", "EMaxLev1": "8", "EMaxLev2": "10"},
               "Holy Bolt": {"EMin": "5", "EMinLev1": "5", "EMinLev2": "13", "EMax": "10", "EMaxLev1": "10", "EMaxLev2": "10"}}
-DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents", "Jester's Gambit", "Arcane Form", "Sweeping Palm", "Storm Palm", "Acid Touch", "Cyclone Palm", "Bursting Palm"}   # their do function is a skill.cast behaviour, as NATIVE's
+DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents", "Jester's Gambit", "Arcane Form", "Sweeping Palm", "Storm Palm", "Acid Touch", "Cyclone Palm", "Bursting Palm", "Epiphany"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = set()
-WAITING_STATES = set()
+WAITING = {"Epiphany"}
+WAITING_STATES = {"darkening_epiphany"}
 # Diablo's and the design's own spells that a staff may cast by itself (Enchantment) or Jester's Gambit may (skills.txt's ItemEffect: an item's cast); those
 # made from a Diablo II skill that has it have it already. Nova's and Flash's is the Assassin's there, a ring round the enemy: here round himself
 ITEM_CASTS = {"Nova", "Flash", "Stone Curse", "Flame Wave", "Inferno", "Guardian", "Apocalypse", "Healing", "Mana", "the Magi", "Mana Shield", "Reflect", "Magma Spit", "Void Rift", "Doom Serpents"}
@@ -546,7 +551,7 @@ KEEPS_UNSEEN = {"Infravision", "Trap Disarm", "Telekinesis", "Oil Coating", "Uns
 PREVIEW = False   # --preview-skills
 NEW_ROWS = []     # those main made a row for: in no table of 1.0's
 # their missiles' names, short: Diablo II keeps 31 letters of one
-TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat", "Sentinel": "d1s_sentinel", "Void Rift": "d1s_void", "Familiar": "d1s_familiar", "Doom Serpents": "d1s_serpent", "Jester's Gambit": "d1s_jester", "Arcane Form": "d1s_arcane", "Open Hand": "d1s_openhand", "Sweeping Palm": "d1s_sweep", "Storm Palm": "d1s_storm", "Flurry": "d1s_gloomrush", "Acid Touch": "d1s_acid", "Cyclone Palm": "d1s_cyclone", "Bursting Palm": "d1s_burst", "Staff Sweep": "d1s_staffsweep"}
+TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat", "Sentinel": "d1s_sentinel", "Void Rift": "d1s_void", "Familiar": "d1s_familiar", "Doom Serpents": "d1s_serpent", "Jester's Gambit": "d1s_jester", "Arcane Form": "d1s_arcane", "Open Hand": "d1s_openhand", "Sweeping Palm": "d1s_sweep", "Storm Palm": "d1s_storm", "Flurry": "d1s_gloomrush", "Acid Touch": "d1s_acid", "Cyclone Palm": "d1s_cyclone", "Bursting Palm": "d1s_burst", "Staff Sweep": "d1s_staffsweep", "Epiphany": "d1s_epiphany"}
 LATE += ["darkening:" + n for n in DESIGNED]
 LATE += [own for rows in SUMMON_SKILLS.values() for own, _, _ in rows]   # last of all: no save holds them
 # overlays of the design's, drawn from Diablo's missile art as Diablo II's are from its own: overlay.txt rows, and the art
@@ -556,6 +561,10 @@ DESIGNED_OVERLAYS = [("darkening_etherealize", "ethrshld", {"Frames": "1", "Char
 DESIGNED_OVERLAYS += [(n, None, {"Filename": "ShrineArmor", "Frames": "15", "Character": "all", "1ofN": "1", "Open": "1", "Beta": "1", "Xoffset": x, "Yoffset": "6",
                                  "Height1": "14", "Height3": "-14", "Height4": "-60", "AnimRate": "8", "Trans": "3", "Red": "255", "Green": "255", "Blue": "255",
                                  "NumDirections": "1"}) for n, x in (("darkening_bastionhalf", "-32"), ("darkening_bastionfull", "32"))]
+# Epiphany's: Diablo II's sign of a mana shrine, as far above his head as Diablo's shorter figures ask
+DESIGNED_OVERLAYS += [("darkening_epiphany", None, {"Filename": "ShrineManaRegen", "Frames": "15", "Character": "all", "1ofN": "1", "Open": "1", "Beta": "1", "Yoffset": "46",
+                                                    "Height1": "14", "Height3": "-14", "Height4": "-60", "AnimRate": "8", "Trans": "3", "Red": "255", "Green": "255", "Blue": "255",
+                                                    "NumDirections": "1"})]
 POINTS_GLOW = "progressive_fire_1"   # Diablo II's overlay.txt: Fists of Fire's, and the two after it for two and three points
 DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190"),
                    # the Rogue's trap points, counted and drawn as the Assassin's charges are (Iblis-Engine 0294)
@@ -586,6 +595,8 @@ DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190
                                                     "stat": "darkening_arcane"}),
                    ("darkening_openhand", "214"), ("darkening_openhanded", "215", {"stat": "attackrate"}),   # the passive, and what it gives him as he is
                    ("darkening_staffsweep", "221"),
+                   # beside whom he strikes at once, with a trail of light along his way (Iblis-Engine 0625); Diablo II's sign of a mana shrine over him
+                   ("darkening_epiphany", "222", {"overlay1": "darkening_epiphany", "DashStrikes": "20", "DashMissile": "d1s_epiphany_trail", "light-r": "255", "light-g": "220", "light-b": "130", "stat": "darkening_epiphany"}),
                    # the Spirit of the Order, drawn as light in the pale green of old ghosts (Iblis-Engine 0619)
                    ("darkening_spirit", "220", {"LightRamp": "2,26,24;24,104,96;84,190,170;176,240,220;255,255,255", "monstaydeath": "1"}),
                    ("darkening_bursting", "219", {"curse": "1", "DeathMissile": "d1s_burst_blast"}),   # Bursting Palm's mark
@@ -602,7 +613,7 @@ DESIGNED_STATS = [dict(_PASSIVE, Stat="passive_still_critical", ID="382"), dict(
                   {"Stat": "state_rooted", "ID": "385", "Signed": "1", "Send Bits": "2", "Divide": "1024", "*eol": "0"},
                   {"Stat": "state_unseen", "ID": "386", "Signed": "1", "Send Bits": "6", "Divide": "1024", "*eol": "0"},
                   dict(_PASSIVE, Stat="skill_slowerwear_percent", ID="394"), dict(_PASSIVE, Stat="darkening_arsenal", ID="392"), dict(_PASSIVE, Stat="darkening_reckoning", ID="393"),
-                  dict(_PASSIVE, Stat="darkening_bastion", ID="397"), dict(_PASSIVE, Stat="darkening_stafflore", ID="398"), dict(_PASSIVE, Stat="darkening_enchantment", ID="399"), dict(_PASSIVE, Stat="darkening_arcane", ID="400"), dict(_PASSIVE, Stat="darkening_openhand", ID="401"), dict(_PASSIVE, Stat="darkening_staffsweep", ID="402"),
+                  dict(_PASSIVE, Stat="darkening_bastion", ID="397"), dict(_PASSIVE, Stat="darkening_stafflore", ID="398"), dict(_PASSIVE, Stat="darkening_enchantment", ID="399"), dict(_PASSIVE, Stat="darkening_arcane", ID="400"), dict(_PASSIVE, Stat="darkening_openhand", ID="401"), dict(_PASSIVE, Stat="darkening_staffsweep", ID="402"), dict(_PASSIVE, Stat="darkening_epiphany", ID="403"),
                   dict(_WEAPON, Stat="passive_axe_wounds", ID="390", itemeventfunc1="60"), dict(_WEAPON, Stat="passive_blunt_stun", ID="391", itemeventfunc1="61"),
                   {"Stat": "state_untouched", "ID": "396", "Signed": "1", "Send Bits": "2", "Divide": "1024", "*eol": "0"},
                   {"Stat": "darkening_stone", "ID": "395", "Signed": "1", "Send Bits": "4", "Divide": "1024", "*eol": "0"},   # the blows the stone takes
@@ -682,6 +693,9 @@ EXTRA_MISSILES["Bursting Palm"] = [
 EXTRA_MISSILES["Cyclone Palm"] = [
     ("pull", "multipleshotarrow", dict(_STILL, Range="22", pSrvDoFunc="51", Param2="1", Trans="1", iblisfloor="1", TravelSound="druid_tornado"), "cyclone"),
     ("half", "multipleshotarrow", dict(_STILL, Range="22", Trans="1", iblisfloor="1"), "cyclone2")]
+# Epiphany: the light left on each sub-tile of the way he dashed (dash_glow), on the floor under everyone
+GOLDS_D2 = (36, 43, 4, 60, 71, 78, 83, 88, 94, 100)
+EXTRA_MISSILES["Epiphany"] = [("trail", "multipleshotarrow", dict(_STILL, Range="14", Trans="1", Light="3", Red="255", Green="215", Blue="110", iblisfloor="1"), "dashglow")]
 # the rift, flat on the floor under everyone, and its end
 EXTRA_MISSILES["Void Rift"] = [
     ("seed", "multipleshotarrow", dict(_STILL, Vel="30", MaxVel="30", CollideType="6", CollideKill="1", LastCollide="1", ClientCol="1", Range="60"), None),
@@ -931,6 +945,26 @@ def cyclone(art, frames=22, blow=12):
     return out
 
 
+def dash_glow(art, golds=(), frames=14):
+    """what Epiphany leaves on the floor where he passed: a soft patch of golden light, faint enough that the four or so that lie over each other on his way make a
+    thread of it, not a band. It thins and goes out. To be added to what is under it. golds: its ten colours from dark to bright where Diablo's own aren't
+    those of the place. -> [(w, h, rows of colours, x, y of its corner)]"""
+    import math
+    pal = open(os.path.join(art, "pal", "levels_l1data_l1_1.dat"), "rb").read()   # blue, green, red
+    golds = golds or [min(range(128, 255), key=lambda v: sum((pal[3 * v + c] - g) ** 2 for c, g in enumerate((k * 6, k * 17, k * 21)))) for k in range(1, 11)]
+    W, H, out = 34, 17, []
+    for t in range(frames):
+        left, pic = (1 - t / frames) ** 0.9, [[None] * (2 * W) for _ in range(2 * H)]
+        for y in range(-H, H):
+            for x in range(-W, W):
+                far = math.hypot((x + 0.5) / W, (y + 0.5) / H)
+                light = 7.5 * left * math.exp(-far * far * 4.5) + (0.5 if (x * 3 + y * 5) % 4 < 2 else 0.0) * (far < 0.8)   # its edge broken up, so that no rim shows
+                if light >= 1:
+                    pic[y + H][x + W] = golds[min(9, int(light) - 1)]
+        out.append((2 * W, 2 * H, pic, -W, H - 5))   # under his feet as he is drawn
+    return out
+
+
 def void_rift(art, crush, frames=80, width=452):
     """Void Rift: Diablo's own Town Portal (portal2) laid flat on the floor and turning, with streams in the
     colours of his Flash's ring (bluexbk and bluexfr) winding in to it from as far as it pulls; in the last frames it closes. crush: Flash's burst at
@@ -1054,6 +1088,7 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
         missile_pack.ART["bigblood"] = ("bigblood", 1, 8, 0)
         missile_pack.ART["bloodring"] = ("bloodring", 1, 8, 0)
         missile_pack.ART["cyclone"] = ("cyclone", 1, 22, 0)
+        missile_pack.ART["dashglow"] = ("dashglow", 1, 14, 0)
         missile_pack.ART["cyclone2"] = ("cyclone2", 1, 22, 0)
         missile_pack.ART["voidrift"] = ("voidrift", 1, 80, 0)
         missile_pack.ART["voidrift2"] = ("voidrift2", 1, 80, 0)
@@ -1150,6 +1185,15 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
                            for w, h, rows, ox, oy in (f[:5] for f in dc6.read(open(os.path.join(art, "missiles", "blodbur0.dc6"), "rb").read())[0])]
                 else:   # Diablo II's own reds where the pack draws in its colours: the nearest to Diablo's are pink there
                     cel = blood_ring(art, (44, 49, 54, 5, 5, 8, 8, 10, 10, 10) if table else ())
+                path = os.path.join(out, "data", "global", "missiles", "darkening", key + ".dc6")
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "wb") as fh:
+                    fh.write(dc6.write([cel]))
+                made_art[key] = (1, len(cel))
+                return made_art[key]
+            if key == "dashglow":
+                import dc6
+                cel = dash_glow(art, GOLDS_D2 if table else ())   # Diablo II's own golds where the pack draws in its colours: the nearest to Diablo's burn orange there
                 path = os.path.join(out, "data", "global", "missiles", "darkening", key + ".dc6")
                 os.makedirs(os.path.dirname(path), exist_ok=True)
                 with open(path, "wb") as fh:
