@@ -476,6 +476,39 @@ static void HolyFade(const IblisMissile *p)
 	gpEngine->Log(szText);
 }
 
+/* Cryptic Blessing (Diablo's Cryptic Shrine, which casts Nova): an aura of his alone. Every third second a ring of lightning goes out from him, for two thirds of what
+ * the Sorcerer's Nova does (the row's damage, tools/spell_pack.py CRYPTIC); while no enemy is within its reach it waits, and comes in the second one is (an
+ * unseen cast looks for one, as a worn.effect behaviour can't). The stat is the rank */
+#define CRYPTIC_REACH 11   /* sub-tiles: as far as the ring goes, near enough */
+static std::map<unsigned int, int> &CrypticWaits()   /* the seconds until his next; kept in a function, as HolyLevels */
+{
+	static std::map<unsigned int, int> t;
+	return t;
+}
+static void CrypticBlessing(IblisWornEffect *p)
+{
+	if (p->nEvent != IBLIS_WORN_SECOND)
+		return;
+	int &nWait = CrypticWaits()[p->nPlayerId];
+	if (nWait > 0 && --nWait > 0)
+		return;
+	gpEngine->CastAs("darkening:Cryptic Seek", p->nEffect, 0, 1, 1);
+}
+static int CrypticSeekCast(const IblisSkillCast *p)
+{
+	int nType = 0, nX = 0, nY = 0;
+	unsigned int nId = 0;
+	if (!gpEngine->SkillNextEnemy(p->nX, p->nY, CRYPTIC_REACH, p->nCasterId, &nType, &nId, &nX, &nY))   /* as Chain Lightning picks one: no friend, no townsman */
+		return 0;
+	const int nDone = gpEngine->CastAs("darkening:Cryptic Nova", p->nSkillLevel, 0, p->nX, p->nY);
+	if (nDone)
+		CrypticWaits()[p->nCasterId] = 3;
+	char szText[80];
+	snprintf(szText, sizeof(szText), "Cryptic Blessing: an enemy at %d,%d from him, a nova at %d, done %d", nX - p->nX, nY - p->nY, p->nSkillLevel, nDone);
+	gpEngine->Log(szText);
+	return nDone;
+}
+
 /* called from IblisModInit */
 void RegisterMonk(const IblisEngine *pEngine)
 {
@@ -491,6 +524,8 @@ void RegisterMonk(const IblisEngine *pEngine)
 	pEngine->Register("missile.move", "d1s_bell_fall", (void *)&BellFall);
 	pEngine->Register("missile.move", "d1s_bell_seed", (void *)&BellSeed);
 	pEngine->Register("missile.stop", "d1s_bell_seed", (void *)&BellCall);   /* at a wall */
+	pEngine->Register("worn.effect", "worn:darkening_cryptic", (void *)&CrypticBlessing);
+	pEngine->Register("skill.cast", "darkening:Cryptic Seek", (void *)&CrypticSeekCast);
 	pEngine->Register("worn.effect", "worn:darkening_holy", (void *)&HolyBlessing);
 	pEngine->Register("skill.cast", "darkening:Holy Step", (void *)&HolyStepCast);
 	pEngine->Register("missile.move", "d1s_holy_fade", (void *)&HolyFade);
