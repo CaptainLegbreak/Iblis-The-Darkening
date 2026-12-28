@@ -193,7 +193,7 @@ where each skill stands now**; the places named in the older sections below are 
 | 6 | 1 | Heal Other | Healing |  |
 | 6 | 3 | Flash | Holy Bolt |  |
 | 12 | 2 | Mana |  |  |
-| 18 | 1 | Resurrect | Heal Other | Planned. Brings back a dead player where they fell. |
+| 18 | 1 | Resurrect | Heal Other | Built, waiting for the owner. Brings back a dead player where they fell, or his own dead mercenary. |
 | 18 | 2 | the Magi | Mana |  |
 | 18 | 3 | Bone Spirit | Flash |  |
 | 24 | 2 | Serenity | the Magi | Built, waiting for the owner. A moment when nothing can hurt or hold him. |
@@ -767,6 +767,16 @@ hands do double does so for a palm too. The skills are in native/src/darkening_m
 - **Serenity** (Prayer, level 24, after the Magi; built 2026-12-28, its preview with the owner, so only a pack made with `--preview-skills` has it): Diablo III's. For two seconds and a tenth of one more a rank (3.8 at 20)
   no hit takes life or mana from him, chills, stuns, poisons, staggers or throws him back (Iblis-Engine 0626's `state_unharmed`) and no curse takes; what poison, cold, stun, open wounds and curses are on him end
   at once, and he heals 10 % of his life and 1 more a rank (29 at 20). He is free to walk and fight meanwhile, drawn as warm golden light (0619's ramp). 20 mana; 30 seconds between uses. The numbers are Claude's.
+
+- **Resurrect** (Prayer, level 18, after Heal Other; built 2026-12-28, its preview with the owner, so only a pack made with `--preview-skills` has it): Diablo's (devilution's `AddResurrect`, `DoResurrect`: a dead player
+  back where he fell, with 10 life and no mana). The dead player nearest where he points, within ten squares of it, who hasn't pressed Escape yet, stands up there (Iblis-Engine 0628) with 25 % of his life and mana and 3 more a rank
+  (82 at 20). What he left with his body is his again, and nothing harms him for two seconds. A hardcore player stays dead. With no player there, his own dead mercenary comes back to him with as much life, which Diablo has not: so it is of
+  use alone too. With no one at all it says so and costs nothing. 20 mana, as Diablo's. Behind who rises a column of golden light comes down, under everyone (`raise_beam`, drawn by the pack after Diablo's `ressur1`, which is a hard
+  white stripe over him); Diablo's sound (`resur`) and icon. The numbers, the two seconds and the mercenary are Claude's.
+
+**Checked** on the Linux build (2026-12-28), Resurrect at rank 20: two copies in one TCP/IP game on one computer, each player raised by the other with 82 % of his life, on both screens; the raised Warrior walked and struck.
+In single player by a throwaway test build: the weapon in his hand back from his body, and monsters hurt him afterwards. A mercenary back with 221 of 270 life. No one to raise: the message. Its text, icon and arrow. Not checked:
+the mana given back when no one is there, the two seconds, a hardcore player, the experience in the body, the Windows build, two computers.
 
 **Checked** on the Linux build (2026-12-28), Serenity at rank 20 in the Catacombs with a Monk made weak: monsters' hits took 9 to 24 life each before and after; while it lasted they were refused and he lost none; poison,
 cold, a stun and Amplify Damage put on him by a throwaway test build all ended as he cast; 2320 of 8000 life healed; he walked in it. Its text and square. Not checked: a curse cast at him while it lasts (read in the
