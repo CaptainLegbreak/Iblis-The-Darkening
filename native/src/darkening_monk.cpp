@@ -284,6 +284,31 @@ static void Epiphany(IblisWornEffect *p)
 	gpEngine->Log(szText);
 }
 
+/* Serenity (the design's, after Diablo III's): for two seconds and a tenth of one more a rank nothing harms him (Iblis-Engine 0626's state_unharmed: no hit takes life or
+ * mana, chills, stuns, poisons, staggers or throws him back) and no curse takes (Diablo II's curse_resistance); what is on him already ends, and he heals
+ * 10 percent of his life and 1 more a rank. He is free to fight meanwhile. Its rest is the skill's own cooldown (skills.txt localdelay) */
+static int SerenityFrames(int nRank) { return (95 + 5 * nRank) / 2; }
+static int SerenityHeal(int nRank) { return 9 + nRank; }
+static int SerenityCast(const IblisSkillCast *p)
+{
+	static const char *const kaszHarm[] = { "poison", "cold", "freeze", "stunned", "openwounds", "burning", "slowed", "amplifydamage", "weaken", "dimvision", "taunt",
+		"ironmaiden", "terror", "attract", "lifetap", "confuse", "decrepify", "lowerresist", "battlecry", "defense_curse", "blood_mana" };
+	int nEnded = 0;
+	for (const char *szState : kaszHarm)
+		if (gpEngine->SkillStateLeft(p->nCasterType, p->nCasterId, szState) > 0) {
+			gpEngine->SkillStateSooner(p->nCasterType, p->nCasterId, szState, 25 * 3600);
+			nEnded++;
+		}
+	const int nDone = gpEngine->SkillStates(p->nCasterType, p->nCasterId, "darkening_serenity", SerenityFrames(p->nSkillLevel), "state_unharmed=1;curse_resistance=100", NULL, 0, 0);
+	const int nLife = p->nMaxLife * SerenityHeal(p->nSkillLevel) / 100;
+	if (nDone)
+		gpEngine->SkillHeal(p->nCasterType, p->nCasterId, nLife, 0);
+	char szText[96];
+	snprintf(szText, sizeof(szText), "Serenity: %d frames, %d life on %d of %d, %d harms ended", nDone ? SerenityFrames(p->nSkillLevel) : 0, nLife, p->nLife, p->nMaxLife, nEnded);
+	gpEngine->Log(szText);
+	return nDone;
+}
+
 /* called from IblisModInit */
 void RegisterMonk(const IblisEngine *pEngine)
 {
@@ -294,6 +319,7 @@ void RegisterMonk(const IblisEngine *pEngine)
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, WornSideBlows) + sizeof(void *)))
 		pEngine->Register("worn.effect", "worn:darkening_staffsweep", (void *)&StaffSweep);
 	pEngine->Register("skill.cast", "darkening:Epiphany", (void *)&EpiphanyCast);
+	pEngine->Register("skill.cast", "darkening:Serenity", (void *)&SerenityCast);
 	pEngine->Register("worn.effect", "worn:darkening_epiphany", (void *)&Epiphany);
 	pEngine->Register("skill.cast", "darkening:Sweeping Palm", (void *)&SweepingPalm);
 	pEngine->Register("skill.cast", "darkening:Storm Palm", (void *)&StormPalm);

@@ -89,3 +89,4 @@ darkening:Bursting Palm	8	8	0	0
 darkening:Spirit of the Order	8	20	1	0
 darkening:Staff Sweep	8	0	0	0
 darkening:Epiphany	8	25	0	0
+darkening:Serenity	8	20	0	0
