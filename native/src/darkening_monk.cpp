@@ -509,6 +509,48 @@ static int CrypticSeekCast(const IblisSkillCast *p)
 	return nDone;
 }
 
+/* Spooky Blessing (Diablo's Spooky Shrine, which heals every player but the one who touches it): an aura of his that never heals him. Every second second each of
+ * his party, their mercenaries and pets that an aura of his would reach (Iblis-Engine 0632) gets back a fiftieth of its life at the first rank and more a rank,
+ * 7 percent at 20. The stat is the rank */
+static int SpookyTenSeconds(int nRank) { return 10 + (nRank - 1) * 25 / 19; }   /* percent of its life in ten seconds: the row's text has it too */
+static int SpookyReach(int nRank) { return 14 + 2 * nRank; }   /* as its sisters': their row's ln12 */
+static std::map<unsigned int, bool> &SpookyOdd()   /* whether the last second was one of rest; kept in a function, as HolyLevels */
+{
+	static std::map<unsigned int, bool> t;
+	return t;
+}
+static void SpookyBlessing(IblisWornEffect *p)
+{
+	if (p->nEvent != IBLIS_WORN_SECOND)
+		return;
+	bool &bOdd = SpookyOdd()[p->nPlayerId];
+	bOdd = !bOdd;
+	if (bOdd)
+		gpEngine->CastAs("darkening:Spooky Mend", p->nEffect, 0, 1, 1);
+}
+static int SpookyMendCast(const IblisSkillCast *p)
+{
+	IblisFoundUnit aUnits[32];
+	const int nFound = gpEngine->SkillAllies(SpookyReach(p->nSkillLevel), aUnits, 32);
+	int nHealed = 0, nMost = 0;
+	for (int i = 0; i < nFound; i++) {
+		int nLife = 0, nMaxLife = 0;
+		if (!gpEngine->SkillUnitLife(aUnits[i].nUnitType, aUnits[i].nUnitId, &nLife, &nMaxLife) || nLife <= 0 || nLife >= nMaxLife)
+			continue;
+		const int nHeal = (nMaxLife * SpookyTenSeconds(p->nSkillLevel) + 499) / 500;
+		gpEngine->SkillHeal(aUnits[i].nUnitType, aUnits[i].nUnitId, nHeal, 0);
+		gpEngine->SkillState(aUnits[i].nUnitType, aUnits[i].nUnitId, "darkening_spookmend", 52, NULL, 0);   /* the green wisps, until the next */
+		nHealed++;
+		nMost = nHeal > nMost ? nHeal : nMost;
+	}
+	if (nHealed) {
+		char szText[96];
+		snprintf(szText, sizeof(szText), "Spooky Blessing: %d of %d near him healed, %d at most", nHealed, nFound, nMost);
+		gpEngine->Log(szText);
+	}
+	return nHealed;
+}
+
 /* called from IblisModInit */
 void RegisterMonk(const IblisEngine *pEngine)
 {
@@ -524,6 +566,10 @@ void RegisterMonk(const IblisEngine *pEngine)
 	pEngine->Register("missile.move", "d1s_bell_fall", (void *)&BellFall);
 	pEngine->Register("missile.move", "d1s_bell_seed", (void *)&BellSeed);
 	pEngine->Register("missile.stop", "d1s_bell_seed", (void *)&BellCall);   /* at a wall */
+	if (pEngine->nSize >= (int)(offsetof(IblisEngine, SkillAllies) + sizeof(void *))) {
+		pEngine->Register("worn.effect", "worn:darkening_spooky", (void *)&SpookyBlessing);
+		pEngine->Register("skill.cast", "darkening:Spooky Mend", (void *)&SpookyMendCast);
+	}
 	pEngine->Register("worn.effect", "worn:darkening_cryptic", (void *)&CrypticBlessing);
 	pEngine->Register("skill.cast", "darkening:Cryptic Seek", (void *)&CrypticSeekCast);
 	pEngine->Register("worn.effect", "worn:darkening_holy", (void *)&HolyBlessing);
