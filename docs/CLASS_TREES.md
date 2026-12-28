@@ -781,11 +781,11 @@ hands do double does so for a palm too. The skills are in native/src/darkening_m
 
 - **Weird Blessing, Gloomy Blessing and Quiet Blessing** (Shrines, levels 1, 1 and 6; built 2026-12-28, their preview with the owner, so only a pack made with `--preview-skills` has them): auras like the Paladin's, on Diablo II's own
   code (Might's and Defiance's rows), one at a time as his right skill, for him and his party: 20 % more damage and 5 a rank, 35 % more defense and 5 a rank, 8 % more life and 1 a rank. Their reach is Might's (36 yards at 20), they cost no
-  mana, and as with any aura of Diablo II's his party has nothing of them in town. Each has a sign of its own on the floor under everyone who has it (`tools/blessings.py`, one design for all the Shrines): red claws, blue plates, green
-  ripples and petals. Heard as Diablo's shrines are (`IS_MAGIC`). In the trees' packs a skill now has its name on Diablo II's character sheet too, where it said "an evil force".
+  mana, and as with any aura of Diablo II's his party has nothing of them in town. Each has a sign of its own standing behind everyone who has it, never over him: the auras Blizzard first drew for the Paladin and cut (`Extra\AuraDefiance`,
+  a red blaze, for damage; `Extra\AuraReflection`, blue glass, for defense; `Extra\AuraInspiration`, green glass, for life), in place of signs of Claude's (owner, 2026-12-28: cut graphics first). Heard as Diablo's shrines are (`IS_MAGIC`). In the trees' packs a skill now has its name on Diablo II's character sheet too, where it said "an evil force".
 
 **Checked** on the Linux build (2026-12-28), the three blessings at rank 20, on his sheet: damage 5-14 to 8-20, defense 315 to 724, life 8000 to 10160, each its own number alone. In a party of two over TCP/IP on one computer, outside
-town, on the Warrior's sheet: 1-3 to 2-5, 15 to 34, 8000 to 10160; in town nothing. The signs under both, their texts and icons. Not checked: their sound, a mercenary, how far they reach, the Windows build.
+town, on the Warrior's sheet: 1-3 to 2-5, 15 to 34, 8000 to 10160; in town nothing. The signs behind both, their texts and icons. Not checked: their sound, a mercenary, how far they reach, the Windows build.
 
 **Checked** on the Linux build (2026-12-28), Bell of Light at rank 20: 644 to 750 by the text, and 649 to 750 lost by a dummy a toll; four of four struck at once in the Catacombs; a dummy thrown back in the Den's field; before a wall in
 the Catacombs, and behind him when something stood in the way in the Butcher's room; its look there, in the Cathedral, the Catacombs and the Caves; its text, icon and arrow. Not checked: its sound in the game (the test machine has no
