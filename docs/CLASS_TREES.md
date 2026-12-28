@@ -196,7 +196,7 @@ where each skill stands now**; the places named in the older sections below are 
 | 18 | 1 | Resurrect | Heal Other | Planned. Brings back a dead player where they fell. |
 | 18 | 2 | the Magi | Mana |  |
 | 18 | 3 | Bone Spirit | Flash |  |
-| 24 | 2 | Serenity | the Magi | Planned. A moment when nothing can hurt or hold him. |
+| 24 | 2 | Serenity | the Magi | Built, waiting for the owner. A moment when nothing can hurt or hold him. |
 | 30 | 3 | Bell of Light | Bone Spirit | Planned. Brings a great bell of light down on the enemies in front of him. |
 
 **Shrines**
@@ -763,6 +763,14 @@ hands do double does so for a palm too. The skills are in native/src/darkening_m
   20) whoever he strikes he is beside at once, from up to ten squares off with no wall between (the state's `DashStrikes`, Iblis-Engine 0625), by his plain attack and by the palms with a blow's reach (Storm,
   Acid, Bursting; not Sweeping or Cyclone, which are about himself); and each blow that lands gives back 4 mana and one more every two ranks (14 at 20), once however many it strikes, and Storm Palm's second again. 25 mana; 60 seconds between uses. A ribbon of golden light lies on the floor where he passed, under everyone, for half
   a second (`dash_glow`, drawn by the pack); Diablo II's sign of a mana shrine is over him while it lasts. The numbers are Claude's.
+
+- **Serenity** (Prayer, level 24, after the Magi; built 2026-12-28, its preview with the owner, so only a pack made with `--preview-skills` has it): Diablo III's. For two seconds and a tenth of one more a rank (3.8 at 20)
+  no hit takes life or mana from him, chills, stuns, poisons, staggers or throws him back (Iblis-Engine 0626's `state_unharmed`) and no curse takes; what poison, cold, stun, open wounds and curses are on him end
+  at once, and he heals 10 % of his life and 1 more a rank (29 at 20). He is free to walk and fight meanwhile, drawn as warm golden light (0619's ramp). 20 mana; 30 seconds between uses. The numbers are Claude's.
+
+**Checked** on the Linux build (2026-12-28), Serenity at rank 20 in the Catacombs with a Monk made weak: monsters' hits took 9 to 24 life each before and after; while it lasted they were refused and he lost none; poison,
+cold, a stun and Amplify Damage put on him by a throwaway test build all ended as he cast; 2320 of 8000 life healed; he walked in it. Its text and square. Not checked: a curse cast at him while it lasts (read in the
+code), spells and arrows at him, several players, the Windows build.
 
 **Checked** on the Linux build (2026-12-28), Epiphany at rank 20: to a still target from eight sides, 4 to 16 sub-tiles off, with a staff; he stood beside it each time, and the blow fell. 25 seconds; 14 mana a blow
 while it lasted, none after. Its text, square and arrow. Storm, Acid and Bursting Palm dash as the plain attack does, Storm Palm and the plain attack with bare hands too. Not checked: a wall between, other players' view of it, the Windows build.

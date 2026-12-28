@@ -109,7 +109,7 @@ darkening:Bursting Palm	leaves its mark bleeding, and when	it dies it bursts on 
 darkening:Spirit of the Order	a spirit of a monk of his order	fights beside him for a while	dmk	1	5	2	darkening:Staff Sweep	
 darkening:Epiphany	whoever he strikes he is beside at	once, and each strike gives him mana	dmk	1	6	1	darkening:Cyclone Palm	
 darkening:Resurrect			dmk	2	4	1	darkening:Heal Other	
-darkening:Serenity			dmk	2	5	2	darkening:the Magi	
+darkening:Serenity	for a moment nothing can harm	him, and what does harm him ends	dmk	2	5	2	darkening:the Magi	
 darkening:Bell of Light			dmk	2	6	3	darkening:Bone Spirit	
 darkening:Weird Blessing			dmk	3	1	2		
 darkening:Gloomy Blessing			dmk	3	1	3		
