@@ -86,7 +86,7 @@ darkening:Rout			dwr	1	3	1	darkening:Cleaver Frenzy
 darkening:Headsman's Blow			dwr	1	5	2	darkening:Sunder	
 darkening:Iron Skin			dwr	2	2	3	darkening:Item Repair	
 darkening:Rallying Yell			dwr	3	1	1		
-darkening:King's Guard			dwr	3	1	2		
+darkening:King's Guard	raises a corpse as a soldier	of the Skeleton King's guard	dwr	3	1	2		
 darkening:Oath of Service			dwr	3	2	2	darkening:King's Guard	
 darkening:Fallen Knight			dwr	3	4	2	darkening:Oath of Service	
 darkening:Warlord's Due			dwr	3	5	3	darkening:Blood Star	

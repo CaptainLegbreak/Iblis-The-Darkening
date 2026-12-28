@@ -63,7 +63,7 @@ where each skill stands now**; the places named in the older sections below are 
 | Level | Column | Skill | After | |
 |---|---|---|---|---|
 | 1 | 1 | Rallying Yell |  | **New.** Heals him and his allies for 3% to 12% of their life and speeds their attacks by 10% to 30% for 12 seconds. From: Fallen Ones' cry. |
-| 1 | 2 | King's Guard |  | **New.** Raises a skeleton soldier from a corpse. One at rank 1, up to five at rank 16. From: The Skeleton King's skeletons. |
+| 1 | 2 | King's Guard |  | Built, waiting for the owner. Raises a skeleton soldier from a corpse. One at rank 1, up to five at rank 16. From: The Skeleton King's skeletons. |
 | 6 | 2 | Oath of Service | King's Guard | **New.** Passive. His dead have 15% more life and damage, up to 130%. |
 | 6 | 3 | Blood Ritual |  |  |
 | 12 | 1 | Berserk | Rallying Yell |  |
@@ -810,6 +810,16 @@ hands do double does so for a palm too. The skills are in native/src/darkening_m
 **Checked** on the Linux build (2026-12-28), Murphy's Curse at rank 20, by throwaway builds that logged the rolls: a chance to hit of 27 % became 21 and 14 became 11; every monster killed under it dropped 2.2 times its gold (8 of them), one
 killed without it its own; 1 to 3 of 14 to 24 stumble in a second. The second of two players over TCP/IP on one computer sees the signs, and neither player is cursed. Its text and icon. Not checked: arrows, other ranks, hostile players, its
 sound, the Windows build.
+
+- **King's Guard** (Blood Crown, level 1; built 2026-12-28, its preview with the owner, so only a pack made with `--preview-skills` has it): the Skeleton King's own soldiers, raised from corpses as the Necromancer's skeletons are (Diablo II's
+  Raise Skeleton, its pet AI and its animation of the corpse bursting). One at the first rank, two at 4, three at 8, four at 12 and five at 16; one more takes the place of the oldest. A guard is Diablo's Skeleton Captain with sword and shield,
+  his red bones made white so that he isn't taken for one of the captains he fights, and he climbs out of the ground with Diablo's own picture for it. Around him is the light Blizzard drew where the dead are raised, and cut (`Extra\RaiseDead`).
+  At rank 20 a guard has 344 life in Normal (84 at the start in Hell, where this makes 722), 305 defense and attack rating, and deals 142 to 149; mana 8, 1 more a rank. The numbers are Claude's: fewer men than the Necromancer's, each stouter. A
+  fallen guard leaves nothing to raise again.
+
+**Checked** on the Linux build (2026-12-28), King's Guard at rank 20 in Cathedral level 4, over corpses laid out by a throwaway build: five raised, the count stays at five after a sixth; they kill what comes, five Skeleton Captains and a pack
+beyond the wall among them, and follow him; at the first rank a second takes the place of the first. Refused in town. The second of two players over TCP/IP on one computer raises them and both see it. Its text, icon and count in the corner. Not
+checked: Nightmare and Hell, a warp to another level, raising a fallen guard (his row forbids it), its sounds, the Windows build.
 
 **Checked** on the Linux build (2026-12-28), Spooky Blessing at rank 20, two players in a party over TCP/IP on one computer: the Warrior healed 560 of 8000 a pulse, from about 1500 to full in 24 seconds, on both screens; the Monk's own life
 stayed. Its text and icon. Not checked: mercenaries and pets, other ranks, players not in his party, two Monks with it, its sound, the Windows build.
