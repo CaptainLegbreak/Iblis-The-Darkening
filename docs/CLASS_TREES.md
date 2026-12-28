@@ -211,7 +211,7 @@ where each skill stands now**; the places named in the older sections below are 
 | 12 | 1 | Hidden Paths | Town Portal | Built. Shows his map for 20 to 58 squares around him. |
 | 12 | 3 | Holy Blessing | Quiet Blessing | Built. Aura. When he is hit below a third of his life, a 20% to 58% chance to blink away. Once in 8 seconds at most. From: Holy Shrine. |
 | 18 | 2 | Cryptic Blessing | Weird Blessing | Built. Aura. Sends out a Nova every 3 seconds, at two thirds of the Sorcerer's damage. From: Cryptic Shrine. |
-| 24 | 3 | Spooky Blessing | Holy Blessing | Built, waiting for the owner. Aura. Heals everyone in his party but him, 2% to 7% of their life every 2 seconds. From: Spooky Shrine. |
+| 24 | 3 | Spooky Blessing | Holy Blessing | Built. Aura. Heals everyone in his party but him, 2% to 7% of their life every 2 seconds. From: Spooky Shrine. |
 | 30 | 2 | Murphy's Curse | Cryptic Blessing | **New.** Aura. Nearby enemies miss 5% to 24% more often, stumble, and drop 25% to 120% more gold. From: Murphy's Shrine. |
 
 ## Where the book's spells went (Claude, 2026-12-22; the owner left the allocation open)
@@ -798,7 +798,7 @@ hands do double does so for a palm too. The skills are in native/src/darkening_m
   mana: every 3 seconds a ring of lightning goes out from him, for two thirds of what the Sorcerer's Nova does at the same rank (1 to 13 at the first, 87 to 126 at 20). It waits while no enemy is within its reach (11 sub-tiles, Claude's
   addition), so it is quiet in town and between fights. Its looks are Blizzard's, cut: the jagged blue ring behind him (`Extra\AuraResistCold`) and the nova itself (missiles `NovaBlue`, 32 directions). Heard as Diablo's Nova.
 
-- **Spooky Blessing** (Shrines, level 24, after Holy Blessing; built 2026-12-28, its preview with the owner, so only a pack made with `--preview-skills` has it): Diablo's Spooky Shrine heals every player but the one who touches it. An aura
+- **Spooky Blessing** (Shrines, level 24, after Holy Blessing; in since 2026-12-28, after the owner had seen its preview: "Nice continue"): Diablo's Spooky Shrine heals every player but the one who touches it. An aura
   that heals his party, their mercenaries and pets, never himself, costing no mana: 2 % of their life every 2 seconds at the first rank and 7 % at 20 (told as 10 % to 35 % in 10 seconds, so that each rank shows). Its reach is its sisters'
   (36 yards at 20); none in town. Its looks are Blizzard's, cut: gold glass behind him (`Extra\AuraAbsorb`), and green wisps rising behind whoever is being healed (`Extra\CurseEffectGreen`). It needs Iblis-Engine 0632.
 
