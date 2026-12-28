@@ -204,10 +204,10 @@ where each skill stands now**; the places named in the older sections below are 
 | Level | Column | Skill | After | |
 |---|---|---|---|---|
 | 1 | 1 | Search |  |  |
-| 1 | 2 | Weird Blessing |  | Built, waiting for the owner. Aura. 20% to 115% more damage for his party. From: Weird Shrine. |
-| 1 | 3 | Gloomy Blessing |  | Built, waiting for the owner. Aura. 35% to 130% more defense for his party. From: Gloomy Shrine. |
+| 1 | 2 | Weird Blessing |  | Built. Aura. 20% to 115% more damage for his party. From: Weird Shrine. |
+| 1 | 3 | Gloomy Blessing |  | Built. Aura. 35% to 130% more defense for his party. From: Gloomy Shrine. |
 | 6 | 1 | Town Portal | Search |  |
-| 6 | 3 | Quiet Blessing | Gloomy Blessing | Built, waiting for the owner. Aura. 8% to 27% more life for his party. From: Quiet Shrine. |
+| 6 | 3 | Quiet Blessing | Gloomy Blessing | Built. Aura. 8% to 27% more life for his party. From: Quiet Shrine. |
 | 12 | 1 | Hidden Paths | Town Portal | Planned. Reveals the map around him. |
 | 12 | 3 | Holy Blessing | Quiet Blessing | **New.** Aura. When he is hit below a third of his life, a 20% to 58% chance to blink away. Once in 8 seconds at most. From: Holy Shrine. |
 | 18 | 2 | Cryptic Blessing | Weird Blessing | **New.** Aura. Sends out a Nova every 3 seconds, at two thirds of the Sorcerer's damage. From: Cryptic Shrine. |
@@ -779,7 +779,7 @@ hands do double does so for a palm too. The skills are in native/src/darkening_m
   second between casts. It falls before a wall or whatever else stops a missile, not beyond it (as Void Rift opens); stopped right by him it comes down behind him, so it never hangs over him. The bell and the two rings of its
   toll are drawn by the pack (`light_bell`, `bell_ring`), and so is its sound made (`tools/toll.py`): neither game has a bell's. The numbers are Claude's.
 
-- **Weird Blessing, Gloomy Blessing and Quiet Blessing** (Shrines, levels 1, 1 and 6; built 2026-12-28, their preview with the owner, so only a pack made with `--preview-skills` has them): auras like the Paladin's, on Diablo II's own
+- **Weird Blessing, Gloomy Blessing and Quiet Blessing** (Shrines, levels 1, 1 and 6; in since 2026-12-28, after the owner had seen their preview and said to continue): auras like the Paladin's, on Diablo II's own
   code (Might's and Defiance's rows), one at a time as his right skill, for him and his party: 20 % more damage and 5 a rank, 35 % more defense and 5 a rank, 8 % more life and 1 a rank. Their reach is Might's (36 yards at 20), they cost no
   mana, and as with any aura of Diablo II's his party has nothing of them in town. Each has a sign of its own standing behind everyone who has it, never over him: the auras Blizzard first drew for the Paladin and cut (`Extra\AuraDefiance`,
   a red blaze, for damage; `Extra\AuraReflection`, blue glass, for defense; `Extra\AuraInspiration`, green glass, for life), in place of signs of Claude's (owner, 2026-12-28: cut graphics first). Heard as Diablo's shrines are (`IS_MAGIC`). In the trees' packs a skill now has its name on Diablo II's character sheet too, where it said "an evil force".
