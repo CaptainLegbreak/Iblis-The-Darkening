@@ -209,7 +209,7 @@ where each skill stands now**; the places named in the older sections below are 
 | 6 | 1 | Town Portal | Search |  |
 | 6 | 3 | Quiet Blessing | Gloomy Blessing | Built. Aura. 8% to 27% more life for his party. From: Quiet Shrine. |
 | 12 | 1 | Hidden Paths | Town Portal | Built. Shows his map for 20 to 58 squares around him. |
-| 12 | 3 | Holy Blessing | Quiet Blessing | **New.** Aura. When he is hit below a third of his life, a 20% to 58% chance to blink away. Once in 8 seconds at most. From: Holy Shrine. |
+| 12 | 3 | Holy Blessing | Quiet Blessing | Built, waiting for the owner. Aura. When he is hit below a third of his life, a 20% to 58% chance to blink away. Once in 8 seconds at most. From: Holy Shrine. |
 | 18 | 2 | Cryptic Blessing | Weird Blessing | **New.** Aura. Sends out a Nova every 3 seconds, at two thirds of the Sorcerer's damage. From: Cryptic Shrine. |
 | 24 | 3 | Spooky Blessing | Holy Blessing | **New.** Aura. Heals everyone in his party but him, 2% to 7% of their life every 2 seconds. From: Spooky Shrine. |
 | 30 | 2 | Murphy's Curse | Cryptic Blessing | **New.** Aura. Nearby enemies miss 5% to 24% more often, stumble, and drop 25% to 120% more gold. From: Murphy's Shrine. |
@@ -788,6 +788,14 @@ hands do double does so for a palm too. The skills are in native/src/darkening_m
   within 20 of him, and 2 more a rank (58 at 20), open on his map through every wall, outward from him in under a second. 15 mana. His own map only, and it stays, as what he has walked past does (it is kept with his other maps).
   Seen as he casts: runes Blizzard drew for a lightning cast and never used, rising behind him (`Extra\LightningCastRunesBack`); the white smoke is Hellfire's own Monk casting. In places with Diablo's map (his dungeons and
   Hellfire's). The numbers are Claude's. It needs Iblis-Engine 0629.
+
+- **Holy Blessing** (Shrines, level 12, after Quiet Blessing; built 2026-12-28, its preview with the owner, so only a pack made with `--preview-skills` has it): Diablo's Holy Shrine casts Phasing on who touches it. An aura of the Monk's
+  alone, costing no mana: when a blow leaves him below a third of his life, 20 % of the time and 2 more a rank (58 % at 20) he blinks up to nine squares away, from the enemies about him, once in 8 seconds at most. He never lands right beside
+  where he was, nor beside stairs, which would take him. It does nothing against the blow itself. All of its looks are Blizzard's, cut: the pale gold ring behind him (`Extra\AuraResistLightning`), the same closing round him as he lands
+  (`Extra\AuraResistLightningCast`), and the burst of light left where he stood (missiles `Extra\FamiliarFade`). The numbers but the design's chance and rest are Claude's. It needs Iblis-Engine 0630 and 0631.
+
+**Checked** on the Linux build (2026-12-28), Holy Blessing at rank 20: it blinks at 1848 to 2000 of 8000 life when hit, and not at full life; a throwaway test build stepping every second, with two players over TCP/IP on one computer: 246 steps in the
+Catacombs and the Caves, none failed, none left the level, neither game ended; the second player sees him, his ring and the light. The screen doesn't go dark. Its text and icon. Not checked: its chance by count, its sound, two Monks with it, the Windows build.
 
 **Checked** on the Linux build (2026-12-28), Hidden Paths in the Cathedral: 20 squares at rank 1 and 58 at rank 20, by the map and the log; with two players over TCP/IP on one computer the caster's map opened and the other's didn't;
 its text and icon. Not checked: its sound, the map kept to the next game, the other dungeons, the Windows build.

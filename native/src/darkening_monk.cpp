@@ -1,6 +1,7 @@
 /* The Monk's designed skills in the build of the classes as Diablo II classes (docs/CLASS_TREES.md, "The Monk's skills").
  *
  * Part of the Darkening's native code: Sustainable Use License (native/LICENSE.md). */
+#include <map>
 #include <math.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -412,6 +413,69 @@ static void PathsLight(const IblisMissile *p)
 	RevealAround(p->nOwnerId, p->nX, p->nY, nNow < nReach ? nNow : nReach);
 }
 
+/* Holy Blessing (Diablo's Holy Shrine, which casts Phasing): an aura of his alone. When a blow leaves him below a third of his life, 20 percent of the time and 2
+ * more a rank he blinks away, once in eight seconds at most. The blow is still being dealt then, so an unseen cast leaves a burst of light where he stands
+ * (Blizzard's cut FamiliarFade) and, a frame on, that missile moves him: seven to nine squares, away from the enemies about him if there is room there. The stat
+ * is the rank; pMemory[0]: the frame it may next do so */
+static int HolyChance(int nRank) { return 18 + 2 * nRank; }
+static void HolyBlessing(IblisWornEffect *p)
+{
+	if (p->nEvent != IBLIS_WORN_STRUCK || (int)p->nFrame < p->pMemory[0])
+		return;
+	const int nLeft = p->nLife - (int)((long long)p->nDamage * p->nPercent / 100);
+	if (nLeft <= 0 || nLeft >= p->nMaxLife / 3 || gpEngine->WornRandom(100) >= HolyChance(p->nEffect))
+		return;
+	if (gpEngine->CastAs("darkening:Holy Step", p->nEffect, 0, 1, 1))
+		p->pMemory[0] = (int)p->nFrame + 200;
+}
+extern "C" int DarkeningNearStairs(int nLevelId, int nX, int nY, int nReach);   // darkening_native.cpp
+static std::map<unsigned int, int> &HolyLevels()   /* the level each stepped in: a missile isn't told its own. Kept in a function: this library's globals aren't constructed */
+{
+	static std::map<unsigned int, int> t;
+	return t;
+}
+static int HolyStepCast(const IblisSkillCast *p)
+{
+	HolyLevels()[p->nCasterId] = p->nLevelId;
+	return gpEngine->SkillMissile("d1s_holy_fade", p->nX, p->nY, p->nX, p->nY);
+}
+static void HolyFade(const IblisMissile *p)
+{
+	if (!p->bServer || p->pMemory[0] || p->nAge < 1)
+		return;
+	p->pMemory[0] = 1;
+	int nLife = 0, nMaxLife = 0;
+	if (!gpEngine->SkillUnitLife(p->nOwnerType, p->nOwnerId, &nLife, &nMaxLife) || nLife <= 0)
+		return;
+	IblisFoundUnit aUnits[32];
+	const int nFound = gpEngine->MissileFindUnits(16, 2, 1, aUnits, 32);
+	double dx = 0, dy = 0;
+	for (int i = 0; i < nFound; i++) {   /* the nearer an enemy, the more it counts */
+		const double x = p->nX - aUnits[i].nX, y = p->nY - aUnits[i].nY, dNear = x * x + y * y + 1;
+		dx += x / dNear;
+		dy += y / dNear;
+	}
+	const double dAway = dx || dy ? atan2(dy, dx) : (p->nSeed % 628) / 100.0;
+	int nTries = 0, nDone = 0;
+	for (; nTries < 24 && !nDone; nTries++) {   /* straight away, then ever further to either side */
+		const double dTurn = dAway + (nTries % 8 + 1) / 2 * 0.785 * (nTries & 1 ? 1 : -1);
+		const int nFar = 18 - 2 * (nTries / 8);
+		nDone = gpEngine->SkillMove(p->nX + (int)lround(cos(dTurn) * nFar), p->nY + (int)lround(sin(dTurn) * nFar));
+		/* the free spot nearest a point inside the rock may be right beside where he was, which is no way out, or beside the stairs, which would take him */
+		IblisFoundUnit aWhere[16];
+		const int nWhere = nDone ? gpEngine->MissileFindUnits(40, 1, 0, aWhere, 16) : 0;
+		for (int i = 0; i < nWhere; i++)
+			if (aWhere[i].nUnitType == p->nOwnerType && aWhere[i].nUnitId == p->nOwnerId
+			    && ((abs(aWhere[i].nX - p->nX) < 8 && abs(aWhere[i].nY - p->nY) < 8) || DarkeningNearStairs(HolyLevels()[p->nOwnerId], aWhere[i].nX, aWhere[i].nY, 5)))
+				nDone = 0;
+	}
+	if (nDone)
+		gpEngine->SkillState(p->nOwnerType, p->nOwnerId, "darkening_holystep", 12, NULL, 0);
+	char szText[96];
+	snprintf(szText, sizeof(szText), "Holy Blessing: blinks at %d of %d life, %d enemies near, tries %d, done %d", nLife, nMaxLife, nFound, nTries, nDone);
+	gpEngine->Log(szText);
+}
+
 /* called from IblisModInit */
 void RegisterMonk(const IblisEngine *pEngine)
 {
@@ -427,6 +491,9 @@ void RegisterMonk(const IblisEngine *pEngine)
 	pEngine->Register("missile.move", "d1s_bell_fall", (void *)&BellFall);
 	pEngine->Register("missile.move", "d1s_bell_seed", (void *)&BellSeed);
 	pEngine->Register("missile.stop", "d1s_bell_seed", (void *)&BellCall);   /* at a wall */
+	pEngine->Register("worn.effect", "worn:darkening_holy", (void *)&HolyBlessing);
+	pEngine->Register("skill.cast", "darkening:Holy Step", (void *)&HolyStepCast);
+	pEngine->Register("missile.move", "d1s_holy_fade", (void *)&HolyFade);
 	pEngine->Register("skill.cast", "darkening:Hidden Paths", (void *)&PathsCast);
 	pEngine->Register("missile.move", "d1s_paths_light", (void *)&PathsLight);
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, SkillRaise) + sizeof(void *)))
