@@ -544,6 +544,11 @@ DESIGNED.update({
     "Resurrect": ("Teleport", {"stsound": "darkening:resur", "dosound": "", "castoverlay": "", "InTown": "", "localdelay": "", "globaldelay": "", "delay": ""},
                   {"descline1": "1", "descline2": "3", "desctexta2": "DarkeningRaisedWith", "desctextb2": "DarkeningRaisedOf", "desccalca2": "min(22+3*lvl,100)",
                    "descline3": "3", "desctexta3": "DarkeningRaiseReach", "desctextb3": "DarkeningSquares", "desccalca3": "10"}),
+    # an aura of his alone, so without a target state (darkening_monk.cpp HolyBlessing and HolyFade, which have these numbers too; the stat is the rank)
+    "Holy Blessing": ("Defiance", {"aurastate": "darkening_holy", "auratargetstate": "", "aurastat1": "darkening_holy", "aurastatcalc1": "lvl", "Param3": "20", "Param4": "2"},
+                      {"descline1": "1", "descline2": "18", "desctexta2": "DarkeningHolyRest", "desctextb2": "", "desccalca2": "",
+                       "descline3": "18", "desctexta3": "DarkeningHolyBelow", "desctextb3": "", "desccalca3": "",
+                       "descline4": "3", "desctexta4": "DarkeningHolyChance", "desctextb4": "StrSkill23", "desccalca4": "ln34"}),
     # the map around him (darkening_monk.cpp PathsCast and PathsLight, which have these numbers too)
     "Hidden Paths": ("Frozen Armor", {"stsound": "darkening:invisibl", "dosound": "", "castoverlay": "darkening_paths", "InTown": ""},
                      {"descline1": "1", "descline2": "3", "desctexta2": "DarkeningPathsReach", "desctextb2": "DarkeningPathsAround", "desccalca2": "18+2*lvl",
@@ -554,7 +559,8 @@ DESIGNED.update({
                   "descline3": "12", "desctexta3": "StrSkill20", "desccalca3": "(95+5*lvl)/2"}),
 })
 # skills only a summon has, no one's to learn: the Diablo II skill each is made from, and its columns (packed with the skill named first)
-SUMMON_SKILLS = {"Arcane Form": [("darkening:Arcane Bolts", "HydraMissile", {"srvmissile": "", "cltmissile": "", "ItemEffect": "1", "ItemCltEffect": "", "ItemCastSound": "", "ItemCastOverlay": ""})],
+SUMMON_SKILLS = {"Holy Blessing": [("darkening:Holy Step", "HydraMissile", {"warp": "1", "srvmissile": "", "cltmissile": "", "ItemEffect": "1", "ItemCltEffect": "", "ItemCastSound": "", "ItemCastOverlay": ""})],
+                 "Arcane Form": [("darkening:Arcane Bolts", "HydraMissile", {"srvmissile": "", "cltmissile": "", "ItemEffect": "1", "ItemCltEffect": "", "ItemCastSound": "", "ItemCastOverlay": ""})],
                  "Firebat Swarm": [("darkening:Firebat Spit", "HydraMissile", {"srvmissile": "d1s_firebat_spit", "cltmissile": "d1s_firebat_spit"})],
                  "Familiar": [("darkening:Familiar Strike", "HydraMissile", {"srvmissile": "d1s_familiar_bolt", "cltmissile": "d1s_familiar_bolt"})],
                  "Sentinel": [("darkening:Sentinel Fireball", "HydraMissile", {"srvmissile": "d1s_sentinel_ball", "cltmissile": "d1s_sentinel_ball",
@@ -567,8 +573,8 @@ TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat
               "Holy Bolt": {"EMin": "5", "EMinLev1": "5", "EMinLev2": "13", "EMax": "10", "EMaxLev1": "10", "EMaxLev2": "10"}}
 DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents", "Jester's Gambit", "Arcane Form", "Sweeping Palm", "Storm Palm", "Acid Touch", "Cyclone Palm", "Bursting Palm", "Epiphany", "Serenity", "Resurrect", "Bell of Light", "Hidden Paths"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = set()
-WAITING_STATES = set()
+WAITING = {"Holy Blessing"}
+WAITING_STATES = {"darkening_holy", "darkening_holystep"}
 # Diablo's and the design's own spells that a staff may cast by itself (Enchantment) or Jester's Gambit may (skills.txt's ItemEffect: an item's cast); those
 # made from a Diablo II skill that has it have it already. Nova's and Flash's is the Assassin's there, a ring round the enemy: here round himself
 ITEM_CASTS = {"Nova", "Flash", "Stone Curse", "Flame Wave", "Inferno", "Guardian", "Apocalypse", "Healing", "Mana", "the Magi", "Mana Shield", "Reflect", "Magma Spit", "Void Rift", "Doom Serpents"}
@@ -576,7 +582,7 @@ KEEPS_UNSEEN = {"Infravision", "Trap Disarm", "Telekinesis", "Oil Coating", "Uns
 PREVIEW = False   # --preview-skills
 NEW_ROWS = []     # those main made a row for: in no table of 1.0's
 # their missiles' names, short: Diablo II keeps 31 letters of one
-TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat", "Sentinel": "d1s_sentinel", "Void Rift": "d1s_void", "Familiar": "d1s_familiar", "Doom Serpents": "d1s_serpent", "Jester's Gambit": "d1s_jester", "Arcane Form": "d1s_arcane", "Open Hand": "d1s_openhand", "Sweeping Palm": "d1s_sweep", "Storm Palm": "d1s_storm", "Flurry": "d1s_gloomrush", "Acid Touch": "d1s_acid", "Cyclone Palm": "d1s_cyclone", "Bursting Palm": "d1s_burst", "Staff Sweep": "d1s_staffsweep", "Epiphany": "d1s_epiphany", "Resurrect": "d1s_resurrect", "Bell of Light": "d1s_bell", "Serenity": "d1s_serenity", "Hidden Paths": "d1s_paths"}
+TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat", "Sentinel": "d1s_sentinel", "Void Rift": "d1s_void", "Familiar": "d1s_familiar", "Doom Serpents": "d1s_serpent", "Jester's Gambit": "d1s_jester", "Arcane Form": "d1s_arcane", "Open Hand": "d1s_openhand", "Sweeping Palm": "d1s_sweep", "Storm Palm": "d1s_storm", "Flurry": "d1s_gloomrush", "Acid Touch": "d1s_acid", "Cyclone Palm": "d1s_cyclone", "Bursting Palm": "d1s_burst", "Staff Sweep": "d1s_staffsweep", "Epiphany": "d1s_epiphany", "Resurrect": "d1s_resurrect", "Bell of Light": "d1s_bell", "Serenity": "d1s_serenity", "Hidden Paths": "d1s_paths", "Holy Blessing": "d1s_holy"}
 LATE += ["darkening:" + n for n in DESIGNED]
 LATE += [own for rows in SUMMON_SKILLS.values() for own, _, _ in rows]   # last of all: no save holds them
 # overlays of the design's, drawn from Diablo's missile art as Diablo II's are from its own: overlay.txt rows, and the art
@@ -591,7 +597,8 @@ DESIGNED_OVERLAYS += [("darkening_epiphany", None, {"Filename": "ShrineManaRegen
                                                     "Height1": "14", "Height3": "-14", "Height4": "-60", "AnimRate": "8", "Trans": "3", "Red": "255", "Green": "255", "Blue": "255",
                                                     "NumDirections": "1"})]
 # the Shrines' signs: the auras Blizzard first drew for the Paladin, which no table of Diablo II's uses (d2data.mpq, overlays\\Extra), each standing behind who has it
-BLESSINGS = {"weird": ("AuraDefiance", "20"), "gloomy": ("AuraReflection", "20"), "quiet": ("AuraInspiration", "20")}
+BLESSINGS = {"weird": ("AuraDefiance", "20"), "gloomy": ("AuraReflection", "20"), "quiet": ("AuraInspiration", "20"), "holy": ("AuraResistLightning", "20"),
+             "holystep": ("AuraResistLightningCast", "11")}   # as he lands
 DESIGNED_OVERLAYS += [("darkening_" + n, None, {"Filename": "Extra\\" + art, "Frames": frames, "Character": "all", "PreDraw": "1", "1ofN": "1", "Open": "1", "Beta": "1", "AnimRate": "8", "Trans": "3",
                                                 "Red": "255", "Green": "255", "Blue": "255", "NumDirections": "1"}) for n, (art, frames) in BLESSINGS.items()]
 # Hidden Paths: the runes Blizzard drew rising behind the Sorceress as she cast lightning, and cut
@@ -643,6 +650,8 @@ DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190
                    ("darkening_weird", "225", {"aura": "1", "immed": "1", "damblue": "1", "overlay1": "darkening_weird", "stat": "damagepercent", "onsound": "darkening:magic"}),
                    ("darkening_gloomy", "226", {"aura": "1", "immed": "1", "armblue": "1", "overlay1": "darkening_gloomy", "stat": "skill_armor_percent", "onsound": "darkening:magic"}),
                    ("darkening_quiet", "227", {"aura": "1", "immed": "1", "overlay1": "darkening_quiet", "stat": "item_maxhp_percent", "onsound": "darkening:magic"}),
+                   ("darkening_holy", "228", {"aura": "1", "immed": "1", "overlay1": "darkening_holy", "onsound": "darkening:magic"}),
+                   ("darkening_holystep", "229", {"overlay1": "darkening_holystep"}),
                    ("darkening_unseen", "194", {"Unseen": "1"})]   # held by Pinning Shot (native, with Iblis-Engine 0296's state_rooted)
 _PASSIVE = {"Signed": "1", "Send Bits": "9", "Divide": "1024", "1.09-Save Bits": "8", "1.09-Save Add": "0", "Save Bits": "8",
             "Save Add": "0", "*eol": "0"}   # as passive_critical_strike's row
@@ -652,7 +661,7 @@ DESIGNED_STATS = [dict(_PASSIVE, Stat="passive_still_critical", ID="382"), dict(
                   {"Stat": "state_rooted", "ID": "385", "Signed": "1", "Send Bits": "2", "Divide": "1024", "*eol": "0"},
                   {"Stat": "state_unseen", "ID": "386", "Signed": "1", "Send Bits": "6", "Divide": "1024", "*eol": "0"},
                   dict(_PASSIVE, Stat="skill_slowerwear_percent", ID="394"), dict(_PASSIVE, Stat="darkening_arsenal", ID="392"), dict(_PASSIVE, Stat="darkening_reckoning", ID="393"),
-                  dict(_PASSIVE, Stat="darkening_bastion", ID="397"), dict(_PASSIVE, Stat="darkening_stafflore", ID="398"), dict(_PASSIVE, Stat="darkening_enchantment", ID="399"), dict(_PASSIVE, Stat="darkening_arcane", ID="400"), dict(_PASSIVE, Stat="darkening_openhand", ID="401"), dict(_PASSIVE, Stat="darkening_staffsweep", ID="402"), dict(_PASSIVE, Stat="darkening_epiphany", ID="403"),
+                  dict(_PASSIVE, Stat="darkening_bastion", ID="397"), dict(_PASSIVE, Stat="darkening_stafflore", ID="398"), dict(_PASSIVE, Stat="darkening_enchantment", ID="399"), dict(_PASSIVE, Stat="darkening_arcane", ID="400"), dict(_PASSIVE, Stat="darkening_openhand", ID="401"), dict(_PASSIVE, Stat="darkening_staffsweep", ID="402"), dict(_PASSIVE, Stat="darkening_epiphany", ID="403"), dict(_PASSIVE, Stat="darkening_holy", ID="405"),
                   dict(_WEAPON, Stat="passive_axe_wounds", ID="390", itemeventfunc1="60"), dict(_WEAPON, Stat="passive_blunt_stun", ID="391", itemeventfunc1="61"),
                   {"Stat": "state_unharmed", "ID": "404", "Signed": "1", "Send Bits": "2", "Divide": "1024", "*eol": "0"},
                   {"Stat": "state_untouched", "ID": "396", "Signed": "1", "Send Bits": "2", "Divide": "1024", "*eol": "0"},
@@ -740,6 +749,9 @@ EXTRA_MISSILES["Bell of Light"] = [
     ("fall", "multipleshotarrow", dict(_STILL, Range="34", pSrvDoFunc="51", Param2="1", Trans="1", Light="10", Red="255", Green="225", Blue="150"), "lightbell"),
     ("ring", "multipleshotarrow", dict(_STILL, Range="16", Trans="1", iblisfloor="1", TravelSound="darkening:toll"), "bellring"),
     ("half", "multipleshotarrow", dict(_STILL, Range="16", Trans="1", iblisfloor="1"), "bellring2")]
+# Holy Blessing: the light left where he stood, Blizzard's for a creature that fades, cut
+EXTRA_MISSILES["Holy Blessing"] = [("fade", "multipleshotarrow", dict(_STILL, Range="13", CelFile="Extra\\FamiliarFade", NumDirections="1", AnimLen="13", animrate="1024", AnimSpeed="16", LoopAnim="0",
+                                                                      Trans="1", Light="12", Red="200", Green="210", Blue="255", TravelSound="sorceress_teleport"), "Diablo II's")]
 # Hidden Paths: an unseen missile where he cast it, from which his map opens
 EXTRA_MISSILES["Hidden Paths"] = [("light", "multipleshotarrow", dict(_STILL, Range="21"), None)]
 # Resurrect: the column of light behind who stands up, after Diablo's own (raise_beam): laid a sub-tile behind him, so he is drawn over it and no wall over it
@@ -1561,6 +1573,9 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
             r.update(cols)
             if key is None:   # unseen
                 r.update({"CelFile": "null", "NumDirections": "1", "AnimLen": "1", "LoopAnim": "1", "Light": ""})
+                missiles.append(r)
+                continue
+            if key == "Diablo II's":   # its row names the picture
                 missiles.append(r)
                 continue
             nd, nf = art_file(key)

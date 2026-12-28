@@ -552,6 +552,18 @@ extern "C" void DarkeningNoteOrigin(int nLevelId, int nOriginX, int nOriginY)
 {
 	LevelOrigins()[nLevelId] = std::make_pair(nOriginX, nOriginY);
 }
+/* whether a point (in sub-tiles) is within nReach sub-tiles of a level's stairs, which take whoever stands beside them */
+extern "C" int DarkeningNearStairs(int nLevelId, int nX, int nY, int nReach)
+{
+	std::map<int, std::vector<WarpExit> >::iterator it = WarpExits().find(nLevelId);
+	std::map<int, std::pair<int, int> >::iterator o = LevelOrigins().find(nLevelId);
+	if (it == WarpExits().end() || o == LevelOrigins().end())
+		return 0;
+	for (const WarpExit &e : it->second)
+		if (abs(o->second.first + 2 * e.nX + 1 - nX) <= nReach && abs(o->second.second + 2 * e.nY + 1 - nY) <= nReach)
+			return 1;
+	return 0;
+}
 /* AddWarp: the stairs nearest the caster (in squares), and the square beside them the spell lands on, by the level's
  * type and the stairs' kind; 0 when the level's stairs or corner aren't known */
 extern "C" int DarkeningWarpTarget(int nLevelId, int nX, int nY, int *pnX, int *pnY)
