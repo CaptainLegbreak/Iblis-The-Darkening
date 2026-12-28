@@ -125,6 +125,8 @@ EMBLEMS = {
     # a bell, and its toll to both sides
     "Bell of Light": [disc(28, 9, 3.6), poly((24, 13), (32, 13), (37, 19), (39, 31), (45, 39), (11, 39), (17, 31), (19, 19)), line(9, 42, 47, 42, 3.2), disc(28, 47, 3.8),
                       line(8, 17, 5, 27, 2.6, 1.2), line(48, 17, 51, 27, 2.6, 1.2)],
+    # lightning, and the ring it goes out in
+    "Cryptic Blessing": [ring(28, 28, 22, 3.0), poly((33, 9), (19, 30), (27, 30), (22, 47), (38, 25), (29, 25))],
     # one who stands here, and the light he was in there: four rays about nothing
     "Holy Blessing": [disc(39, 14, 5.4), poly((32, 22), (46, 22), (48, 36), (44, 37), (43, 50), (35, 50), (34, 37), (30, 36)), disc(14, 32, 2.2),
                       *[line(14 + 6 * x, 32 + 6 * y, 14 + 13 * x, 32 + 17 * y, 3.4, 0.8) for x, y in ((0, -1), (0, 1), (-1, 0), (0.9, 0))],

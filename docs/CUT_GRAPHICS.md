@@ -14,10 +14,11 @@ The effects' pictures (overlays and missiles) in 1.14d's archives that no row of
 | overlays `Extra\AuraInspiration` | Quiet Blessing |
 | overlays `Extra\LightningCastRunesBack` | Hidden Paths |
 | overlays `Extra\AuraResistLightning`, `Extra\AuraResistLightningCast`; missiles `Extra\FamiliarFade` | Holy Blessing |
+| overlays `Extra\AuraResistCold`; missiles `NovaBlue` | Cryptic Blessing |
 
 ## Thought of for the skills to come (Claude's)
 
-Cryptic Blessing `AuraResistCold` with the nova `novablue`; Spooky Blessing `AuraAbsorb`; Murphy's Curse `EvilAura` on the floor and `shiversoverlay` on who is cursed.
+Spooky Blessing `AuraAbsorb`; Murphy's Curse `EvilAura` on the floor and `shiversoverlay` on who is cursed.
 
 ## The list
 
