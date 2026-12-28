@@ -182,7 +182,7 @@ where each skill stands now**; the places named in the older sections below are 
 | 18 | 1 | Cyclone Palm | Gloom Rush | Built. Draws in the enemies around him and strikes them all. |
 | 18 | 3 | Bursting Palm | Acid Touch | Built. The target bleeds, and bursts when it dies. |
 | 24 | 2 | Spirit of the Order | Staff Sweep | Built. A spirit monk fights beside him for a while. |
-| 30 | 1 | Epiphany | Cyclone Palm | Built, waiting for the owner. For a while each strike dashes him to his target and restores mana. |
+| 30 | 1 | Epiphany | Cyclone Palm | Built. For a while each strike dashes him to his target and restores mana. |
 
 **Prayer**
 
@@ -759,13 +759,13 @@ hands do double does so for a palm too. The skills are in native/src/darkening_m
   (`NEW_ROWS`), as the other new skills will need. The numbers are Claude's.
 - **The bite of the Doom Serpents** (2026-12-25): its flash and its sound were never sent to the player's screen, as Storm Palm's lightning wasn't at first (a burst's row has no `ClientSend`); now they are.
 
-- **Epiphany** (Fists, level 30, after Cyclone Palm; built 2026-12-28, its preview with the owner, so only a pack made with `--preview-skills` has it): Diablo III's. For 15 seconds and half a one more a rank (25 at
-  20) whoever he strikes he is beside at once, from up to ten squares off with no wall between (the state's `DashStrikes`, Iblis-Engine 0625), by his plain attack and by any palm of a blow's reach; and each swing that
-  lands gives back 4 mana and one more every two ranks (14 at 20), once however many it strikes. 25 mana; 60 seconds between uses. A ribbon of golden light lies on the floor where he passed, under everyone, for half
+- **Epiphany** (Fists, level 30, after Cyclone Palm; in since 2026-12-28, after the owner had seen its preview and said yes): Diablo III's. For 15 seconds and half a one more a rank (25 at
+  20) whoever he strikes he is beside at once, from up to ten squares off with no wall between (the state's `DashStrikes`, Iblis-Engine 0625), by his plain attack and by the palms with a blow's reach (Storm,
+  Acid, Bursting; not Sweeping or Cyclone, which are about himself); and each blow that lands gives back 4 mana and one more every two ranks (14 at 20), once however many it strikes, and Storm Palm's second again. 25 mana; 60 seconds between uses. A ribbon of golden light lies on the floor where he passed, under everyone, for half
   a second (`dash_glow`, drawn by the pack); Diablo II's sign of a mana shrine is over him while it lasts. The numbers are Claude's.
 
 **Checked** on the Linux build (2026-12-28), Epiphany at rank 20: to a still target from eight sides, 4 to 16 sub-tiles off, with a staff; he stood beside it each time, and the blow fell. 25 seconds; 14 mana a blow
-while it lasted, none after. Its text, square and arrow. Not checked: its palms, bare hands, a wall between, other players' view of it, the Windows build.
+while it lasted, none after. Its text, square and arrow. Storm, Acid and Bursting Palm dash as the plain attack does, Storm Palm and the plain attack with bare hands too. Not checked: a wall between, other players' view of it, the Windows build.
 
 **Checked** on the Linux build (2026-12-27), Staff Sweep with a staff among still targets at both sides, behind him and past the one he struck: at rank 20, 61 swings, each at two; 40 and 33 of them hit, for 10 to
 24 where the blow itself did 10 to 25; at rank 1, 3 to 8 where it did 8 to 19; nothing behind or beyond was hurt; with bare hands 24 blows and none beside. Fallen in the Den's field fell to it. Its text, square
