@@ -258,6 +258,32 @@ static void BurstingBlast(const IblisMissile *p)
 	gpEngine->Log(szText);
 }
 
+/* Epiphany (the design's, after Diablo III's): for 15 seconds and half a one more a rank whoever he strikes with staff or hand he is beside at once, from up to
+ * twenty sub-tiles off (the state's DashStrikes, Iblis-Engine 0625), a trail of light along his way; and each swing or palm that lands gives back 4 mana and one
+ * more every two ranks, once a swing however many it strikes. Its rest is the skill's own cooldown (skills.txt localdelay). The stat is the rank.
+ * pMemory[0]: the frame it last gave mana in */
+static int EpiphanyFrames(int nRank) { return (30 + nRank) * 25 / 2; }
+static int EpiphanyMana(int nRank) { return 4 + nRank / 2; }
+static int EpiphanyCast(const IblisSkillCast *p)
+{
+	char szText[80];
+	snprintf(szText, sizeof(szText), "darkening_epiphany=%d", p->nSkillLevel);
+	const int nDone = gpEngine->SkillStates(p->nCasterType, p->nCasterId, "darkening_epiphany", EpiphanyFrames(p->nSkillLevel), szText, NULL, 0, 0);
+	snprintf(szText, sizeof(szText), "Epiphany: %d frames", nDone ? EpiphanyFrames(p->nSkillLevel) : 0);
+	gpEngine->Log(szText);
+	return nDone;
+}
+static void Epiphany(IblisWornEffect *p)
+{
+	if (p->nEvent != IBLIS_WORN_HIT || p->bMissile || p->pMemory[0] == (int)p->nFrame || p->nMana >= p->nMaxMana)
+		return;
+	p->pMemory[0] = (int)p->nFrame;
+	gpEngine->WornHeal(0, EpiphanyMana(p->nEffect) * 256);
+	char szText[80];
+	snprintf(szText, sizeof(szText), "Epiphany: %d mana on %d", EpiphanyMana(p->nEffect), p->nMana >> 8);
+	gpEngine->Log(szText);
+}
+
 /* called from IblisModInit */
 void RegisterMonk(const IblisEngine *pEngine)
 {
@@ -267,6 +293,8 @@ void RegisterMonk(const IblisEngine *pEngine)
 	pEngine->Register("worn.effect", "worn:darkening_openhand", (void *)&OpenHand);
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, WornSideBlows) + sizeof(void *)))
 		pEngine->Register("worn.effect", "worn:darkening_staffsweep", (void *)&StaffSweep);
+	pEngine->Register("skill.cast", "darkening:Epiphany", (void *)&EpiphanyCast);
+	pEngine->Register("worn.effect", "worn:darkening_epiphany", (void *)&Epiphany);
 	pEngine->Register("skill.cast", "darkening:Sweeping Palm", (void *)&SweepingPalm);
 	pEngine->Register("skill.cast", "darkening:Storm Palm", (void *)&StormPalm);
 	pEngine->Register("missile.move", "d1s_storm_second", (void *)&StormSecond);

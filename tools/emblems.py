@@ -118,6 +118,9 @@ EMBLEMS = {
                     poly((20, 20), (36, 22), (31, 29), (50, 36), (24, 36), (30, 29), (18, 26))],
     # an open hand
     "Open Hand": [disc(29, 37, 10.5), line(21, 34, 17, 15, 5.0, 4.2), line(26, 30, 25, 9, 5.2, 4.4), line(32, 30, 34, 9, 5.2, 4.4), line(37, 33, 42, 15, 5.0, 4.2), line(21, 41, 9, 32, 5.4, 4.4), line(29, 46, 29, 52, 13.0)],
+    # one who sits in the light, its rays above him
+    "Epiphany": [disc(28, 20, 4.6), poly((22, 26), (34, 26), (37, 38), (44, 46), (12, 46), (19, 38)), line(12, 47, 44, 47, 4.0),
+                 *[line(28 + 11 * math.cos(a), 20 + 11 * math.sin(a), 28 + 18 * math.cos(a), 20 + 18 * math.sin(a), 2.6, 0.8) for a in (math.pi + k * math.pi / 6 for k in range(7))]],
     # the staff aslant, and what it sweeps through on either side
     "Staff Sweep": [line(12, 50, 44, 6, 3.2), disc(44, 6, 3.4), disc(12, 50, 3.0),
                     *[line(28 + 21 * math.cos(b + k * 0.11), 28 + 21 * math.sin(b + k * 0.11), 28 + 21 * math.cos(b + (k + 1) * 0.11), 28 + 21 * math.sin(b + (k + 1) * 0.11), 1.0 + k * 0.32, 1.0 + (k + 1) * 0.32)

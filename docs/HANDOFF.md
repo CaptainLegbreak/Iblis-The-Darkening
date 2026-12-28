@@ -27,11 +27,11 @@ it: the owner's decisions, each skill's numbers, what was checked and what wasn'
 | Rogue, Warrior, Sorcerer | the design's, done on 2026-12-23, 24 and 25 |
 | Monk, Fists | Open Hand, Sweeping Palm, Storm Palm, Gloom Rush, Acid Touch, Cyclone Palm, Bursting Palm, Spirit of the Order, Staff Sweep |
 
-**Waiting for the owner:** nothing. A skill whose preview is with him goes in `WAITING` in tools/spell_pack.py, so that only a pack made with
+**Waiting for the owner:** Epiphany (its preview was sent 2026-12-28). A skill whose preview is with him goes in `WAITING` in tools/spell_pack.py, so that only a pack made with
 `--preview-skills` has it; when he says yes, it comes out of there and its notes in docs/CLASS_TREES.md change.
 
 **Next, in the owner's order:**
-1. The Monk: Epiphany (its engine half is in: Iblis-Engine 0625), then Prayer (Serenity, Resurrect, Bell of Light) and Shrines.
+1. The Monk: Epiphany once the owner has said yes, then Prayer (Serenity, Resurrect, Bell of Light) and Shrines.
 2. The other classes' skills marked "New." in "Three trees each".
 3. The eleven cut quests, then the Black Reliquary in place of the open portal, then the Uber bosses.
 
@@ -39,6 +39,8 @@ it: the owner's decisions, each skill's numbers, what was checked and what wasn'
 into his game; a passive goes straight in. Its art must not cover the character (owner, 2026-12-26, of Bursting Palm's blood): draw it under everyone.
 
 **The engine side:** Iblis-Engine's patches 0600 to 0625, all on its main and in its docs/DIFFERENCES.md. The next free number in this work's block is 0626.
+**A limit coming up:** the engine asks at most 16 `worn.effect` and `worn.item` behaviours (`IBLIS_WornEvent`, D2Game UNIT/SUnitDmg.cpp, `s_anStats[16]`) and passes over the rest without a word.
+The Darkening 2 has 15 with Epiphany, so the second passive after it needs the limit raised first.
 
 **On the owner's PC** (`D:\Diablo II`, md5s read there 2026-12-26): `IblisEngine64-Darkening2.exe` 604f500a89ce0b06293571e3a9931ba8 and
 `Mods\iblis-darkening-2.zip` 7b33a0bc4d8d7d533b7e7ba4309462c3, played with `Profiles\darkening2.txt`. They hold everything above but Staff Sweep. Each one
