@@ -212,7 +212,7 @@ where each skill stands now**; the places named in the older sections below are 
 | 12 | 3 | Holy Blessing | Quiet Blessing | Built. Aura. When he is hit below a third of his life, a 20% to 58% chance to blink away. Once in 8 seconds at most. From: Holy Shrine. |
 | 18 | 2 | Cryptic Blessing | Weird Blessing | Built. Aura. Sends out a Nova every 3 seconds, at two thirds of the Sorcerer's damage. From: Cryptic Shrine. |
 | 24 | 3 | Spooky Blessing | Holy Blessing | Built. Aura. Heals everyone in his party but him, 2% to 7% of their life every 2 seconds. From: Spooky Shrine. |
-| 30 | 2 | Murphy's Curse | Cryptic Blessing | Built, waiting for the owner. Aura. Nearby enemies miss 5% to 24% more often, stumble, and drop 25% to 120% more gold. From: Murphy's Shrine. |
+| 30 | 2 | Murphy's Curse | Cryptic Blessing | Built. Aura. Nearby enemies miss 5% to 24% more often, stumble, and drop 25% to 120% more gold. From: Murphy's Shrine. |
 
 ## Where the book's spells went (Claude, 2026-12-22; the owner left the allocation open)
 
@@ -802,7 +802,7 @@ hands do double does so for a palm too. The skills are in native/src/darkening_m
   that heals his party, their mercenaries and pets, never himself, costing no mana: 2 % of their life every 2 seconds at the first rank and 7 % at 20 (told as 10 % to 35 % in 10 seconds, so that each rank shows). Its reach is its sisters'
   (36 yards at 20); none in town. Its looks are Blizzard's, cut: gold glass behind him (`Extra\AuraAbsorb`), and green wisps rising behind whoever is being healed (`Extra\CurseEffectGreen`). It needs Iblis-Engine 0632.
 
-- **Murphy's Curse** (Shrines, level 30, after Cryptic Blessing; built 2026-12-28, its preview with the owner, so only a pack made with `--preview-skills` has it): Hellfire's Murphy's Shrine breaks an item or takes gold one time in three. An
+- **Murphy's Curse** (Shrines, level 30, after Cryptic Blessing; in since 2026-12-28, after the owner had seen its preview: "Yes continue"): Hellfire's Murphy's Shrine breaks an item or takes gold one time in three. An
   aura that turns the luck of the enemies near him, costing no mana: 5 in 100 of their hits that would have landed miss, 1 more a rank (24 at 20); they drop 25 % more gold, 5 more a rank (120 at 20), whoever kills them; and each second
   each may stumble, held for half a second (5 % at the first rank, 15 % at 20; Diablo II's stun; never a unique one). Its reach is 12 sub-tiles and 1 more a rank (about 20 yards at 20). Its looks are Blizzard's, cut: a red web on the floor under him
   (`Extra\EvilAura`) and red flecks circling at the feet of the cursed (`Extra\AMRedSpellSections`). The stumble's numbers and the reach are Claude's. It needs Iblis-Engine 0632 and 0633.
