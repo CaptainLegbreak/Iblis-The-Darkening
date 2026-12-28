@@ -197,7 +197,7 @@ where each skill stands now**; the places named in the older sections below are 
 | 18 | 2 | the Magi | Mana |  |
 | 18 | 3 | Bone Spirit | Flash |  |
 | 24 | 2 | Serenity | the Magi | Built. A moment when nothing can hurt or hold him. |
-| 30 | 3 | Bell of Light | Bone Spirit | Built, waiting for the owner. Brings a great bell of light down on the enemies in front of him. |
+| 30 | 3 | Bell of Light | Bone Spirit | Built. Brings a great bell of light down on the enemies in front of him. |
 
 **Shrines**
 
@@ -774,7 +774,7 @@ hands do double does so for a palm too. The skills are in native/src/darkening_m
   use alone too. With no one at all it says so and costs nothing. 20 mana, as Diablo's. A column of golden light comes down a sub-tile behind who rises, so he is drawn over it (`raise_beam`, drawn by the pack after Diablo's `ressur1`, which is a hard
   white stripe over him); Diablo's sound (`resur`) and icon. The numbers, the two seconds and the mercenary are Claude's.
 
-- **Bell of Light** (Prayer, level 30, after Bone Spirit; built 2026-12-28, its preview with the owner, so only a pack made with `--preview-skills` has it): Diablo III's Wave of Light. A great bell of light comes down where he points, four
+- **Bell of Light** (Prayer, level 30, after Bone Spirit; in since 2026-12-28, after the owner had seen its preview and said to continue): Diablo III's Wave of Light. A great bell of light comes down where he points, four
   to five squares from him, and as it lands, half a second on, its toll strikes every enemy within three squares and throws it back: 90 to 120 magic damage at the first rank and 644 to 750 at 20. 15 mana and 1 more a rank (34 at 20); a
   second between casts. It falls before a wall or whatever else stops a missile, not beyond it (as Void Rift opens); stopped right by him it comes down behind him, so it never hangs over him. The bell and the two rings of its
   toll are drawn by the pack (`light_bell`, `bell_ring`), and so is its sound made (`tools/toll.py`): neither game has a bell's. The numbers are Claude's.
