@@ -193,10 +193,10 @@ where each skill stands now**; the places named in the older sections below are 
 | 6 | 1 | Heal Other | Healing |  |
 | 6 | 3 | Flash | Holy Bolt |  |
 | 12 | 2 | Mana |  |  |
-| 18 | 1 | Resurrect | Heal Other | Built, waiting for the owner. Brings back a dead player where they fell, or his own dead mercenary. |
+| 18 | 1 | Resurrect | Heal Other | Built. Brings back a dead player where they fell, or his own dead mercenary. |
 | 18 | 2 | the Magi | Mana |  |
 | 18 | 3 | Bone Spirit | Flash |  |
-| 24 | 2 | Serenity | the Magi | Built, waiting for the owner. A moment when nothing can hurt or hold him. |
+| 24 | 2 | Serenity | the Magi | Built. A moment when nothing can hurt or hold him. |
 | 30 | 3 | Bell of Light | Bone Spirit | Planned. Brings a great bell of light down on the enemies in front of him. |
 
 **Shrines**
@@ -764,11 +764,11 @@ hands do double does so for a palm too. The skills are in native/src/darkening_m
   Acid, Bursting; not Sweeping or Cyclone, which are about himself); and each blow that lands gives back 4 mana and one more every two ranks (14 at 20), once however many it strikes, and Storm Palm's second again. 25 mana; 60 seconds between uses. A ribbon of golden light lies on the floor where he passed, under everyone, for half
   a second (`dash_glow`, drawn by the pack); Diablo II's sign of a mana shrine is over him while it lasts. The numbers are Claude's.
 
-- **Serenity** (Prayer, level 24, after the Magi; built 2026-12-28, its preview with the owner, so only a pack made with `--preview-skills` has it): Diablo III's. For two seconds and a tenth of one more a rank (3.8 at 20)
+- **Serenity** (Prayer, level 24, after the Magi; in since 2026-12-28, after the owner had seen its preview and said to continue): Diablo III's. For two seconds and a tenth of one more a rank (3.8 at 20)
   no hit takes life or mana from him, chills, stuns, poisons, staggers or throws him back (Iblis-Engine 0626's `state_unharmed`) and no curse takes; what poison, cold, stun, open wounds and curses are on him end
   at once, and he heals 10 % of his life and 1 more a rank (29 at 20). He is free to walk and fight meanwhile, drawn as warm golden light (0619's ramp). 20 mana; 30 seconds between uses. The numbers are Claude's.
 
-- **Resurrect** (Prayer, level 18, after Heal Other; built 2026-12-28, its preview with the owner, so only a pack made with `--preview-skills` has it): Diablo's (devilution's `AddResurrect`, `DoResurrect`: a dead player
+- **Resurrect** (Prayer, level 18, after Heal Other; in since 2026-12-28, after the owner had seen its preview and said to continue): Diablo's (devilution's `AddResurrect`, `DoResurrect`: a dead player
   back where he fell, with 10 life and no mana). The dead player nearest where he points, within ten squares of it, who hasn't pressed Escape yet, stands up there (Iblis-Engine 0628) with 25 % of his life and mana and 3 more a rank
   (82 at 20). What he left with his body is his again, and nothing harms him for two seconds. A hardcore player stays dead. With no player there, his own dead mercenary comes back to him with as much life, which Diablo has not: so it is of
   use alone too. With no one at all it says so and costs nothing. 20 mana, as Diablo's. Behind who rises a column of golden light comes down, under everyone (`raise_beam`, drawn by the pack after Diablo's `ressur1`, which is a hard

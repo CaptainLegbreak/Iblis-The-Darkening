@@ -27,11 +27,11 @@ it: the owner's decisions, each skill's numbers, what was checked and what wasn'
 | Rogue, Warrior, Sorcerer | the design's, done on 2026-12-23, 24 and 25 |
 | Monk, Fists | Open Hand, Sweeping Palm, Storm Palm, Gloom Rush, Acid Touch, Cyclone Palm, Bursting Palm, Spirit of the Order, Staff Sweep, Epiphany |
 
-**Waiting for the owner:** Serenity and Resurrect (their previews were sent 2026-12-28). A skill whose preview is with him goes in `WAITING` in tools/spell_pack.py, so that only a pack made with
+**Waiting for the owner:** nothing. A skill whose preview is with him goes in `WAITING` in tools/spell_pack.py, so that only a pack made with
 `--preview-skills` has it; when he says yes, it comes out of there and its notes in docs/CLASS_TREES.md change.
 
 **Next, in the owner's order:**
-1. The Monk: Prayer (Serenity and Resurrect once the owner has said yes, Bell of Light) and Shrines.
+1. The Monk: Prayer (Bell of Light) and Shrines.
 2. The other classes' skills marked "New." in "Three trees each".
 3. The eleven cut quests, then the Black Reliquary in place of the open portal, then the Uber bosses.
 
