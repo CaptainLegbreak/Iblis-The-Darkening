@@ -2265,6 +2265,16 @@ def main():
             for fn in os.listdir(old_music):
                 shutil.move(os.path.join(old_music, fn), os.path.join(new_music, fn))
             os.rmdir(old_music)
+        if trees and (a.preview_skills or "Bell of Light" not in spell_pack.WAITING):   # the Bell of Light's toll, which neither game has (tools/toll.py)
+            import toll
+            path = os.path.join(a.out, "data", "global", "sfx", "darkening", "sfx", "misc", "toll.wav")
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            toll.toll(path)
+            path = os.path.join(a.out, "patches", "base", "sounds.patch.txt")
+            soh, sor = read(path)
+            own = list(next(r for r in sor if r[0] == "darkening:resur"))
+            own[0], own[soh.index("FileName")] = "darkening:toll", "darkening\\sfx\\misc\\toll.wav"
+            write(path, soh, sor + [own])
         # Diablo's sounds, most of them 8-bit, in the one format Diablo II plays (tools/d2_wav.py)
         import d2_wav
         n = sum(d2_wav.convert_tree(os.path.join(a.out, "data", "global", d)) for d in ("sfx", os.path.join("darkening", "media")))

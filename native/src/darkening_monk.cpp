@@ -4,6 +4,7 @@
 #include <math.h>
 #include <stddef.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 #include "IblisModApi.h"
 #include "strength.h"
@@ -309,6 +310,63 @@ static int SerenityCast(const IblisSkillCast *p)
 	return nDone;
 }
 
+/* Bell of Light (the design's, after Diablo III's Wave of Light): a great bell of light comes down where he points, eight to ten sub-tiles from him, and as it
+ * lands, half a second on, its toll strikes every enemy within six sub-tiles with the skill's magic damage and throws it back (the row's ResultFlags) */
+#define BELL_LANDS 11
+#define BELL_NEAR 8   /* nearer it would hang over him */
+#define BELL_FAR 10
+static int BellOfLight(const IblisSkillCast *p)
+{
+	int dx = p->nTargetX - p->nX, dy = p->nTargetY - p->nY;
+	if (!dx && !dy)
+		dx = dy = 1;
+	const double dFar = sqrt((double)(dx * dx + dy * dy)), dWant = dFar < BELL_NEAR ? BELL_NEAR : dFar > BELL_FAR ? BELL_FAR : dFar;
+	dx = (int)lround(dx * dWant / dFar), dy = (int)lround(dy * dWant / dFar);
+	return gpEngine->SkillMissile("d1s_bell_seed", p->nX, p->nY, p->nX + dx, p->nY + dy);
+}
+/* what calls it, as Void Rift's seed does (darkening_spells.cpp VoidFly): unseen, it flies to the place, and the bell falls there, or on the last open floor before
+ * a wall. pMemory: how near it has come, and the last floor it was over */
+static void BellCall(const IblisMissile *p)
+{
+	if (!p->bServer)
+		return;
+	const bool bWall = p->pMemory[1] && (p->nX != p->nAimX || p->nY != p->nAimY);
+	int nX = bWall ? p->pMemory[1] : p->nX, nY = bWall ? p->pMemory[2] : p->nY;
+	/* shut in, it would hang over him: it comes down right behind him, and he is drawn before it */
+	if (abs(nX - p->nStartX) < 4 && abs(nY - p->nStartY) < 4)
+		nX = p->nStartX - 1, nY = p->nStartY - 1;
+	gpEngine->SkillMissile("d1s_bell_fall", nX, nY, nX, nY);
+}
+static void BellSeed(const IblisMissile *p)
+{
+	const int nX = p->nAimX - p->nX, nY = p->nAimY - p->nY, nWay = nX * nX + nY * nY;
+	if (nWay > 0 && (!p->pMemory[0] || nWay < p->pMemory[0]) && p->nAge < p->nFrames - 2) {
+		p->pMemory[0] = nWay + 1;
+		p->pMemory[1] = p->nX;
+		p->pMemory[2] = p->nY;
+		return;
+	}
+	BellCall(p);
+	gpEngine->MissileEnd();
+}
+static void BellFall(const IblisMissile *p)
+{
+	if (!p->bServer || p->nAge < BELL_LANDS || p->pMemory[0])
+		return;
+	p->pMemory[0] = 1;
+	gpEngine->SkillMissile("d1s_bell_ring", p->nX, p->nY, p->nX, p->nY);
+	gpEngine->SkillMissile("d1s_bell_half", p->nX, p->nY, p->nX, p->nY);
+	IblisFoundUnit aUnits[64];
+	const int nFound = gpEngine->MissileFindUnits(6, 3, 1, aUnits, 64);
+	int nHit = 0;
+	for (int i = 0; i < nFound; i++)
+		if (Stands(aUnits[i]))
+			nHit += gpEngine->SkillHit(aUnits[i].nUnitType, aUnits[i].nUnitId, 100);
+	char szText[80];
+	snprintf(szText, sizeof(szText), "Bell of Light: %d struck of %d near %d,%d", nHit, nFound, p->nX, p->nY);
+	gpEngine->Log(szText);
+}
+
 /* Resurrect (Diablo's, SPL_RESURRECT: it brings a dead player back where he fell, with 10 life and no mana): the one who lies nearest where he points, within ten
  * squares of it, stands up there (Iblis-Engine 0628) with a quarter of his life and mana and 3 percent more a rank, what he lost by his body in his hands again,
  * and nothing harms him for two seconds; with no player there, the Monk's own fallen mercenary comes back to him. With no one at all it costs nothing. A column
@@ -323,7 +381,7 @@ static int ResurrectCast(const IblisSkillCast *p)
 	const int nDone = gpEngine->SkillRaise(p->nTargetX, p->nTargetY, 20, nShare, nShare, &nType, &nId, &nX, &nY);
 	if (nDone) {
 		gpEngine->SkillStates(nType, nId, "darkening_raised", 50, "state_unharmed=1", NULL, 0, 0);
-		gpEngine->SkillMissile("d1s_resurrect_beam", nX, nY, nX, nY);
+		gpEngine->SkillMissile("d1s_resurrect_beam", nX - 1, nY - 1, nX - 1, nY - 1);   /* behind him */
 	} else {
 		gpEngine->SkillHeal(p->nCasterType, p->nCasterId, 0, RESURRECT_MANA);
 		gpEngine->UserMessage("DarkeningNoneFallen");
@@ -345,6 +403,10 @@ void RegisterMonk(const IblisEngine *pEngine)
 		pEngine->Register("worn.effect", "worn:darkening_staffsweep", (void *)&StaffSweep);
 	pEngine->Register("skill.cast", "darkening:Epiphany", (void *)&EpiphanyCast);
 	pEngine->Register("skill.cast", "darkening:Serenity", (void *)&SerenityCast);
+	pEngine->Register("skill.cast", "darkening:Bell of Light", (void *)&BellOfLight);
+	pEngine->Register("missile.move", "d1s_bell_fall", (void *)&BellFall);
+	pEngine->Register("missile.move", "d1s_bell_seed", (void *)&BellSeed);
+	pEngine->Register("missile.stop", "d1s_bell_seed", (void *)&BellCall);   /* at a wall */
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, SkillRaise) + sizeof(void *)))
 		pEngine->Register("skill.cast", "darkening:Resurrect", (void *)&ResurrectCast);
 	pEngine->Register("worn.effect", "worn:darkening_epiphany", (void *)&Epiphany);

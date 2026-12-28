@@ -197,7 +197,7 @@ where each skill stands now**; the places named in the older sections below are 
 | 18 | 2 | the Magi | Mana |  |
 | 18 | 3 | Bone Spirit | Flash |  |
 | 24 | 2 | Serenity | the Magi | Built. A moment when nothing can hurt or hold him. |
-| 30 | 3 | Bell of Light | Bone Spirit | Planned. Brings a great bell of light down on the enemies in front of him. |
+| 30 | 3 | Bell of Light | Bone Spirit | Built, waiting for the owner. Brings a great bell of light down on the enemies in front of him. |
 
 **Shrines**
 
@@ -771,8 +771,17 @@ hands do double does so for a palm too. The skills are in native/src/darkening_m
 - **Resurrect** (Prayer, level 18, after Heal Other; in since 2026-12-28, after the owner had seen its preview and said to continue): Diablo's (devilution's `AddResurrect`, `DoResurrect`: a dead player
   back where he fell, with 10 life and no mana). The dead player nearest where he points, within ten squares of it, who hasn't pressed Escape yet, stands up there (Iblis-Engine 0628) with 25 % of his life and mana and 3 more a rank
   (82 at 20). What he left with his body is his again, and nothing harms him for two seconds. A hardcore player stays dead. With no player there, his own dead mercenary comes back to him with as much life, which Diablo has not: so it is of
-  use alone too. With no one at all it says so and costs nothing. 20 mana, as Diablo's. Behind who rises a column of golden light comes down, under everyone (`raise_beam`, drawn by the pack after Diablo's `ressur1`, which is a hard
+  use alone too. With no one at all it says so and costs nothing. 20 mana, as Diablo's. A column of golden light comes down a sub-tile behind who rises, so he is drawn over it (`raise_beam`, drawn by the pack after Diablo's `ressur1`, which is a hard
   white stripe over him); Diablo's sound (`resur`) and icon. The numbers, the two seconds and the mercenary are Claude's.
+
+- **Bell of Light** (Prayer, level 30, after Bone Spirit; built 2026-12-28, its preview with the owner, so only a pack made with `--preview-skills` has it): Diablo III's Wave of Light. A great bell of light comes down where he points, four
+  to five squares from him, and as it lands, half a second on, its toll strikes every enemy within three squares and throws it back: 90 to 120 magic damage at the first rank and 644 to 750 at 20. 15 mana and 1 more a rank (34 at 20); a
+  second between casts. It falls before a wall or whatever else stops a missile, not beyond it (as Void Rift opens); stopped right by him it comes down behind him, so it never hangs over him. The bell and the two rings of its
+  toll are drawn by the pack (`light_bell`, `bell_ring`), and so is its sound made (`tools/toll.py`): neither game has a bell's. The numbers are Claude's.
+
+**Checked** on the Linux build (2026-12-28), Bell of Light at rank 20: 644 to 750 by the text, and 649 to 750 lost by a dummy a toll; four of four struck at once in the Catacombs; a dummy thrown back in the Den's field; before a wall in
+the Catacombs, and behind him when something stood in the way in the Butcher's room; its look there, in the Cathedral, the Catacombs and the Caves; its text, icon and arrow. Not checked: its sound in the game (the test machine has no
+sound), the second between casts, other players' view of it, the Windows build.
 
 **Checked** on the Linux build (2026-12-28), Resurrect at rank 20: two copies in one TCP/IP game on one computer, each player raised by the other with 82 % of his life, on both screens; the raised Warrior walked and struck.
 In single player by a throwaway test build: the weapon in his hand back from his body, and monsters hurt him afterwards. A mercenary back with 221 of 270 life. No one to raise: the message. Its text, icon and arrow. Not checked:
