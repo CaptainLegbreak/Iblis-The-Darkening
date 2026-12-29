@@ -15,7 +15,7 @@ where each skill stands now**; the places named in the older sections below are 
 
 - **mod/excel/skilldesc.d2.txt holds every one of the 120**, unbuilt ones too: page, row, column and prerequisites. A skill that is built takes its
   level, square and arrows from there by itself. Until a prerequisite is built, its own prerequisite stands in for it (tools/spell_pack.py), so
-  Butcher's Reckoning asks for Cleaver Frenzy until Rout is in.
+  Butcher's Reckoning asked for Cleaver Frenzy until Rout was in (2026-12-28).
 - **Tabs:** `TREE_NAMES`, tools/engine_pack.py. Blood Crown's says "Crown": the whole name is wider than the tab.
 - **Rows keep their numbers,** so a character made before keeps the points in every skill.
 - **Weaker at the first ranks, as strong from the 16th on,** since they come sooner: Blood Star (8 to 16 at the first rank, was 16 to 24), Holy Bolt (5 to
@@ -36,11 +36,11 @@ where each skill stands now**; the places named in the older sections below are 
 | 1 | 3 | Weapon Master |  |  |
 | 6 | 1 | Cleaver Frenzy | Rage |  |
 | 6 | 2 | Overlord's Blow |  |  |
-| 12 | 1 | Rout | Cleaver Frenzy | Built, waiting for the owner. Passive. A kill can send enemies within four squares running: 20% chance for 2 seconds, up to 58% for 5. From: Fallen Ones, who bolt when one of them dies. |
+| 12 | 1 | Rout | Cleaver Frenzy | Built. Passive. A kill can send enemies within four squares running: 20% chance for 2 seconds, up to 58% for 5. From: Fallen Ones, who bolt when one of them dies. |
 | 12 | 2 | Horned Charge | Overlord's Blow |  |
 | 18 | 2 | Sunder | Horned Charge |  |
 | 18 | 3 | Arsenal | Weapon Master |  |
-| 24 | 2 | Headsman's Blow | Sunder | **New.** One blow for 60% more damage, up to 288%. Doubled on an enemy under a quarter life, but not on bosses. |
+| 24 | 2 | Headsman's Blow | Sunder | Built, waiting for the owner. One blow for 60% more damage, up to 288%. Doubled on an enemy under a quarter life, but not on champions, uniques or bosses. |
 | 30 | 1 | Butcher's Reckoning | Rout |  |
 
 **Bulwark**
@@ -830,15 +830,23 @@ sound, the Windows build.
   With an enemy near he raises guards out of the bare ground, one every 4 seconds, 2 at once and 1 more every 7 ranks (4 at 14), each a King's Guard of the skill's own rank, counted apart from the Warrior's; when his time is up they fall with him. At
   rank 20 in Normal, without the oath, he has 3840 life (800 at the first rank; 1700 in Hell) and deals 678 to 756; mana 40, 1 more a rank. The numbers are Claude's. Oath of Service counts for him and for them. It needs Iblis-Engine 0635.
 
-- **Rout** (Arms, level 12, after Cleaver Frenzy; built 2026-12-28, its preview with the owner, so only a pack made with `--preview-skills` has it): Diablo's Fallen run when one of them dies. A passive: 20 % of the time and 2 more a rank (58 at 20),
+- **Rout** (Arms, level 12, after Cleaver Frenzy; in since 2026-12-28, after the owner had seen its preview: "Yes continue"): Diablo's Fallen run when one of them dies. A passive: 20 % of the time and 2 more a rank (58 at 20),
   a kill of his, or of one of his dead, frightens the enemies within four squares of whoever died, for 2 seconds, 5 at rank 20. The fear is Diablo II's Terror, with its sign, so whom Terror can't frighten isn't. Over the dead stand the rays that
-  Blizzard drew for a warcry's curse, and cut (`Extra\BattleCryCurse`). Until it is in, Butcher's Reckoning asks for Cleaver Frenzy.
+  Blizzard drew for a warcry's curse, and cut (`Extra\BattleCryCurse`).
 - **Iron Skin** (Bulwark, level 6, after Item Repair; in since 2026-12-28, a passive with nothing to see): Hellfire's cut Barbarian's hide. Diablo II's Iron Skin, 30 % more defense and 10 more a rank (220 at 20), and 5 % to fire, cold, lightning and
   poison resistance, 1 more a rank (24 at 20).
 
+- **Headsman's Blow** (Arms, level 24, after Sunder; built 2026-12-28, its preview with the owner, so only a pack made with `--preview-skills` has it): one blow, Diablo II's Bash without its throwing back, for 60 % more damage and 12 more a rank (288 at
+  20) and 28 % more attack rating, 8 more a rank; mana 10. It does twice its damage to an enemy with less than a quarter of its life left. The design left out bosses; champions and uniques are left out too, as the engine tells a behaviour of the
+  great ones together. Over whom the doubled blow finds stands a red streak that Blizzard drew for something's death, and cut: it lies among the missiles (`Extra\DeathMissile`), so the pack, made from the player's own files, puts a copy where
+  an overlay is looked for. A unit shows one sign a frame: when the blow kills and Rout answers, Rout's rays give way to the streak.
+
+**Checked** on the Linux build (2026-12-28), Headsman's Blow at rank 20, by a trace of each blow in a throwaway build on black knights given more life for it: 24 to 48 damage a blow, some near twice that (critical, by the look of it), from 3 to 6 with 200 strength; below a quarter the life they lost
+was twice the blow's, less what they take off every blow. On an ordinary black knight the streak stands over his head as the blow kills him. Rout goes off on his own kills. The second of two players over TCP/IP on one computer strikes with it. Its
+text and icon. Not checked: the streak on another player's screen, champions, uniques and bosses, other ranks, its sound, the Windows build.
+
 **Checked** on the Linux build (2026-12-28), Rout at rank 20 among captains, who never run by themselves, set round him by a throwaway build: they ran when some of them died, others stood when it didn't come. All the kills were Leoric's and his
-guards'. The second of two players over TCP/IP on one computer has it, and the first sees them run. Iron Skin at rank 20: defense 160 from 200 dexterity's 50, and 24 to each of the four. Their texts and icons. Not checked: the chance counted, a kill
-by his own hand, other ranks, hostile players, sounds, the Windows build.
+guards'. The second of two players over TCP/IP on one computer has it, and the first sees them run. Iron Skin at rank 20: defense 160 from 200 dexterity's 50, and 24 to each of the four. Their texts and icons. Not checked: the chance counted, other ranks, hostile players, sounds, the Windows build.
 
 **Checked** on the Linux build (2026-12-28), The Mad King at rank 20 with the oath at 20, in Cathedral level 4, among captains and black knights set round him by a throwaway build: he rises, kills, and raised four guards in his 39 seconds, one of them
 after another had fallen, with at most three out at once; they fell with him; it can't be cast again until the 90 seconds have passed (tried once, at 51 left). He has 8832 life as he is made, as the text says. The second of two players over TCP/IP on

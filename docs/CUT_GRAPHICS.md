@@ -21,6 +21,7 @@ The effects' pictures (overlays and missiles) in 1.14d's archives that no row of
 | overlays `Extra\NecroMindCast` | Fallen Knight |
 | overlays `Extra\GreaterMummyCast` | The Mad King |
 | overlays `Extra\BattleCryCurse` | Rout |
+| missiles `Extra\DeathMissile` (copied among the overlays by the pack) | Headsman's Blow |
 
 ## Thought of for the skills to come (Claude's)
 

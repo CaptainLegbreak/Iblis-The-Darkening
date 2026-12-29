@@ -83,7 +83,7 @@ darkening:Open Hand	stronger and faster with a staff	or bare hands, safer in no 
 darkening:Sweeping Palm	strikes everything before him	and slows it	dmk	1	1	3		
 darkening:Storm Palm	strikes twice, the second blow	harder and with lightning in it	dmk	1	2	3	darkening:Sweeping Palm	
 darkening:Rout	when he kills, the enemies	near the dead may run from him	dwr	1	3	1	darkening:Cleaver Frenzy	
-darkening:Headsman's Blow			dwr	1	5	2	darkening:Sunder	
+darkening:Headsman's Blow	one great blow, and twice as great	on an enemy that is nearly dead	dwr	1	5	2	darkening:Sunder	
 darkening:Iron Skin	a hide that turns blows aside	and the elements with them	dwr	2	2	3	darkening:Item Repair	
 darkening:Rallying Yell			dwr	3	1	1		
 darkening:King's Guard	raises a corpse as a soldier	of the Skeleton King's guard	dwr	3	1	2		
