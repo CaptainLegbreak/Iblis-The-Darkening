@@ -79,7 +79,7 @@ where each skill stands now**; the places named in the older sections below are 
 
 | Level | Column | Skill | After | |
 |---|---|---|---|---|
-| 1 | 1 | Arrow Trap |  | Built, waiting for the owner. Sets one of the dungeon's own arrow traps on the floor. It fires 5 to 15 arrows, and its first hit earns a trap point. From: Diablo's wall traps. |
+| 1 | 1 | Arrow Trap |  | Built. Sets one of the dungeon's own arrow traps on the floor. It fires 5 to 15 arrows, and its first hit earns a trap point. From: Diablo's wall traps. |
 | 1 | 2 | Trap Disarm |  |  |
 | 6 | 1 | Rune of Fire | Arrow Trap |  |
 | 6 | 3 | Lightning Wall |  |  |
@@ -95,7 +95,7 @@ where each skill stands now**; the places named in the older sections below are 
 | Level | Column | Skill | After | |
 |---|---|---|---|---|
 | 1 | 1 | Steady Aim |  |  |
-| 1 | 3 | Bone Arrow |  | **New.** An arrow for 10% to 105% more damage that ignores 10% to 48% of the target's defense. From: Skeleton archers. |
+| 1 | 3 | Bone Arrow |  | Built, waiting for the owner. An arrow for 10% to 105% more damage that ignores 10% to 48% of the target's defense. From: Skeleton archers. |
 | 6 | 1 | Goat Volley | Steady Aim |  |
 | 6 | 3 | Burning Oil | Bone Arrow |  |
 | 12 | 1 | Pinning Shot | Goat Volley |  |
@@ -855,7 +855,7 @@ the knight, Leoric or a second player, sounds, the Windows build.
 was twice the blow's, less what they take off every blow. On an ordinary black knight the streak stands over his head as the blow kills him. Rout goes off on his own kills. The second of two players over TCP/IP on one computer strikes with it. Its
 text and icon. Not checked: the streak on another player's screen, champions, uniques and bosses, other ranks, its sound, the Windows build.
 
-- **Arrow Trap** (Traps, level 1; built 2026-12-28, its preview with the owner, so only a pack made with `--preview-skills` has it): she lays the dungeon's own pressure plate (Diablo's
+- **Arrow Trap** (Traps, level 1; built 2026-12-28, in since the owner saw it with its smaller arrows: "Continue"): she lays the dungeon's own pressure plate (Diablo's
   `prsrplt1`, three shades lighter so it shows on dark floors) where she points, or on this side of a wall in the way. It shoots the nearest enemy within 20 sub-tiles that nothing hides, one arrow every 12 frames, and is pressed
   down as it does: 5 arrows at rank 1, 15 at 20, then it is gone. It waits 30 seconds at most. An arrow does 3 to 6, and 2 to 3 more a rank. Its first hit gives her a trap point. 5 mana, two seconds between traps. The arrow is
   Diablo's at its own size, its shaft lighter so it can be followed (it was Deadeye's, twice the size; the owner, 2026-12-28: "Arrows way too big"); the click and the arrow's sounds are Diablo's.
@@ -863,6 +863,13 @@ text and icon. Not checked: the streak on another player's screen, champions, un
 **Checked** on the Linux build (2026-12-28). At rank 20, by traces in a throwaway build: 12 hits of 53 to 84 (the text says 41 to 63; the test Rogue's high stats are likely the rest, not traced), and one trap point from the plate, on its first hit; at rank 1, hits of 3 and 5. It killed black
 knights and went when its arrows were spent. Aimed past a wall, it lies on the near side. A guest Rogue's plates and arrows show on her screen and the host's, and a spent plate goes from both. Its text and icon. Not checked: sounds,
 the Windows build, a plate left the full 30 seconds, other ranks.
+
+- **Bone Arrow** (Marksman, level 1; built 2026-12-28, its preview with the owner, so only a pack made with `--preview-skills` has it): one arrow at the weapon's damage and 10 % more, 105 at rank 20, that
+  passes over 10 % of what it hits' defense, 48 at rank 20 (Iblis-Engine 0636's `DefenseIgnored`; in full on bosses and players too). 2 mana, 6.7 at rank 20. The arrow is a spike of bone Blizzard drew
+  for a great Spike Fiend and cut, at 7/10 of its size, about as long as Diablo's arrow; it breaks up in what it hits, a bone shield's cut end at 6/10.
+
+**Checked** on the Linux build (2026-12-28). By traces in a throwaway build: a black knight's defense of 183 counted as 165 at rank 1 and 96 at rank 20, and a weak Rogue's chance to hit was 35 % and 48 %. A guest Rogue's
+arrows break up on both players' screens. Its text and icon. Not checked: its damage in numbers, a crossbow, bosses, sounds, the Windows build.
 
 **Checked** on the Linux build (2026-12-28), Rout at rank 20 among captains, who never run by themselves, set round him by a throwaway build: they ran when some of them died, others stood when it didn't come. All the kills were Leoric's and his
 guards'. The second of two players over TCP/IP on one computer has it, and the first sees them run. Iron Skin at rank 20: defense 160 from 200 dexterity's 50, and 24 to each of the four. Their texts and icons. Not checked: the chance counted, other ranks, hostile players, sounds, the Windows build.

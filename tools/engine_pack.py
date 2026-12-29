@@ -1694,6 +1694,7 @@ def main():
             if trees:
                 spell_pack.TREES = True
                 spell_pack.PREVIEW = a.preview_skills
+                spell_pack.D2_DATA = a.d2_data
                 spell_pack.EXCLUDE = (spell_pack.EXCLUDE - BASE_NEVER_LEARNED - set(spell_pack.DESIGNED)) | TREES_LEAVE
                 if not a.preview_skills:
                     spell_pack.EXCLUDE |= spell_pack.WAITING
@@ -1748,7 +1749,7 @@ def main():
         strings.update(STAT_STRINGS)
         if trees:
             strings.update({"DarkeningPinPoint": "With a Trap Point: ", "DarkeningPointStrength": "Each Trap Point: ",
-                            "DarkeningShots": " shots", "DarkeningSeenFrom": "Enemies see her from: ", "DarkeningSquares": " squares",
+                            "DarkeningShots": " shots", "DarkeningIgnores": "Target's Defense Ignored: ", "DarkeningSeenFrom": "Enemies see her from: ", "DarkeningSquares": " squares",
                             "Oil Coating": "Burning Oil", "DarkeningHolds": "Snares hold for: ",
                             "DarkeningManaPoint": "Mana with each Trap Point: ",
                             "DarkeningRageHeal": "While he rages, life back a hit: ", "DarkeningSwordCrit": "Swords, critical strike: ",

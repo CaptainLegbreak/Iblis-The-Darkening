@@ -102,3 +102,4 @@ darkening:Rallying Yell	8	8	0	0
 darkening:Warlord's Due	8	5	0	0
 darkening:Arrow Trap	8	5	0	0
 darkening:Iron Skin	8	0	0	0
+darkening:Bone Arrow	6	8	1	1
