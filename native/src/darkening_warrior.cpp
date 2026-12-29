@@ -35,6 +35,17 @@ static void Reckoning(IblisWornEffect *p)
 		gpEngine->WornStateLonger("darkening_bloodboil", p->nEffect, 30 * 25);
 }
 
+/* Rout (the Fallen, who run when one of them dies: monster.cpp M_FallenFear): a kill of his, 20 percent of the time and 2 more a rank, frightens the enemies
+ * within four squares of the dead, for the fear's own row's time. The stat is the rank */
+static int RoutChance(int nRank) { return 18 + 2 * nRank; }
+static void Rout(IblisWornEffect *p)
+{
+	if (p->nEvent != IBLIS_WORN_KILL || gpEngine->WornRandom(100) >= RoutChance(p->nEffect))
+		return;
+	if (gpEngine->CastAs("darkening:Rout's Fear", p->nEffect, 1, 0, 0))
+		gpEngine->WornOverlay("darkening_rout", 1);
+}
+
 /* Stone Skin: a blow on the stone does nothing, and the last it takes (the stat) wakes him, as the first does a gargoyle (monster.cpp
  * CheckMonsterHit). pMemory[0]: the blows this stone has taken; [1]: the frame of the first, none later than ten seconds before now */
 static void Stone(IblisWornEffect *p)
@@ -96,5 +107,7 @@ void RegisterWarrior(const IblisEngine *pEngine)
 	pEngine->Register("worn.effect", "worn:darkening_arsenal", (void *)&Arsenal);
 	pEngine->Register("worn.effect", "worn:darkening_reckoning", (void *)&Reckoning);
 	pEngine->Register("worn.effect", "worn:darkening_stone", (void *)&Stone);
+	if (pEngine->nSize >= (int)(offsetof(IblisEngine, CastAs) + sizeof(void *)))
+		pEngine->Register("worn.effect", "worn:darkening_rout", (void *)&Rout);
 	pEngine->Register("worn.effect", "worn:darkening_bastion", (void *)&Bastion);
 }

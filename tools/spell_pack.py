@@ -213,6 +213,7 @@ TRIP_ARROWS = "max(1, stat('darkening_trappoints'.accr))"
 SENTINEL_BALLS = "par1 + lvl / par2"
 SERPENTS = "par1 + lvl / par2"
 GUARDS = "min(1 + lvl / 4, 5)"
+ROUT_TIME = "50 + (lvl - 1) * 75 / 19"   # two seconds to five
 COURT = "min(2 + lvl / 7, 4)"   # how many guards the Mad King has at once
 # what Oath of Service gives his dead, in percent, 0 without it: 15 at the first rank, 130 at the twentieth. It multiplies what they have
 OATH = "min(1, skill('darkening:Oath of Service'.lvl)) * (15 + (skill('darkening:Oath of Service'.lvl) - 1) * 115 / 19)"
@@ -317,6 +318,13 @@ DESIGNED = {
     "Butcher's Reckoning": ("Critical Strike", {"passivestate": "darkening_reckoning", "passivestat1": "darkening_reckoning", "passivecalc1": "ln12",
                                                 "Param1": "25", "Param2": "3"},
                             {"descline1": "12", "desctexta1": "DarkeningKillsLengthen", "desccalca1": "ln12"}),
+    # who sees one of theirs die may run from him, as the Fallen do (native/src/darkening_warrior.cpp Rout; the fear is Rout's Fear, below)
+    "Rout": ("Critical Strike", {"passivestate": "darkening_rout", "passivestat1": "darkening_rout", "passivecalc1": "lvl", "Param1": "18", "Param2": "2"},
+             {"descline1": "18", "desctexta1": "DarkeningRoutReach", "desctextb1": "", "desccalca1": "", "descline2": "12", "desctexta2": "StrSkill20", "desccalca2": ROUT_TIME,
+              "descline3": "3", "desctexta3": "DarkeningRoutChance", "desctextb3": "StrSkill23", "desccalca3": "par1 + lvl * par2"}),
+    # Hellfire's Barbarian's hide: Diablo II's Iron Skin, and as much against the elements
+    "Iron Skin": ("Iron Skin", dict({"Param1": "30", "Param2": "10"}, **{k: v for i, r in enumerate(("fireresist", "lightresist", "coldresist", "poisonresist")) for k, v in (("passivestat%d" % (i + 2), r), ("passivecalc%d" % (i + 2), "4 + lvl"))}),
+                  {"descline1": "2", "desctexta1": "DarkeningAllResist", "desctextb1": "StrSkill23", "desccalca1": "4 + lvl", "descline2": "2", "desctexta2": "StrSkill31", "desctextb2": "StrSkill23", "desccalca2": "ln12"}),
     # while Shield Wall is up each block takes 5 percent more off the damage he takes, as Fade takes some, to at most the stat's percent
     # (native/src/darkening_warrior.cpp)
     "Bastion": ("Critical Strike", {"passivestate": "darkening_bastion", "passivestat1": "darkening_bastion", "passivecalc1": "ln12",
@@ -619,7 +627,9 @@ DESIGNED.update({
 # skills only a summon has, no one's to learn: the Diablo II skill each is made from, and its columns (packed with the skill named first)
 # what a guard of the King's Guard has by the rank, for King's Court too
 GUARD_ROW = {k: v for k, v in DESIGNED["King's Guard"][1].items()}
-SUMMON_SKILLS = {"The Mad King": [("darkening:King's Court", "Raise Skeleton", dict(GUARD_ROW, pettype="darkening_court", petmax=COURT, monanim="S2", calc3="100", stsound="", cltmissilea="", TargetCorpse=""))],
+SUMMON_SKILLS = {"Rout": [("darkening:Rout's Fear", "Terror", {"aurarangecalc": "8", "auralencalc": ROUT_TIME, "Param1": "", "Param2": "", "Param3": "", "Param4": "", "cltmissilea": "", "cltmissilec": "", "ItemEffect": "1",
+                                                              "ItemCltEffect": "", "ItemCastSound": "", "ItemCastOverlay": ""})],
+                 "The Mad King": [("darkening:King's Court", "Raise Skeleton", dict(GUARD_ROW, pettype="darkening_court", petmax=COURT, monanim="S2", calc3="100", stsound="", cltmissilea="", TargetCorpse=""))],
                  "Murphy's Curse": [("darkening:Murphy's Luck", "HydraMissile", {"srvmissile": "", "cltmissile": "", "ItemEffect": "1", "ItemCltEffect": "", "ItemCastSound": "", "ItemCastOverlay": "", "aurafilter": "42371"})],
                  "Spooky Blessing": [("darkening:Spooky Mend", "HydraMissile", {"srvmissile": "", "cltmissile": "", "ItemEffect": "1", "ItemCltEffect": "", "ItemCastSound": "", "ItemCastOverlay": "", "aurafilter": "73731"})],
                  "Cryptic Blessing": [("darkening:Cryptic Seek", "HydraMissile", {"srvmissile": "", "cltmissile": "", "ItemEffect": "1", "ItemCltEffect": "", "ItemCastSound": "", "ItemCastOverlay": ""}),
@@ -640,7 +650,7 @@ TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat
               "Holy Bolt": {"EMin": "5", "EMinLev1": "5", "EMinLev2": "13", "EMax": "10", "EMaxLev1": "10", "EMaxLev2": "10"}}
 DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents", "Jester's Gambit", "Arcane Form", "Sweeping Palm", "Storm Palm", "Acid Touch", "Cyclone Palm", "Bursting Palm", "Epiphany", "Serenity", "Resurrect", "Bell of Light", "Hidden Paths"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"The Mad King"}
+WAITING = {"Rout"}
 WAITING_STATES = set()
 # Diablo's and the design's own spells that a staff may cast by itself (Enchantment) or Jester's Gambit may (skills.txt's ItemEffect: an item's cast); those
 # made from a Diablo II skill that has it have it already. Nova's and Flash's is the Assassin's there, a ring round the enemy: here round himself
@@ -682,6 +692,9 @@ DESIGNED_OVERLAYS += [("darkening_knightrise", None, {"Filename": "Extra\\NecroM
 # The Mad King: the fire Blizzard drew for a greater mummy's spell, and cut
 DESIGNED_OVERLAYS += [("darkening_kingrise", None, {"Filename": "Extra\\GreaterMummyCast", "Frames": "16", "Character": "all", "PreDraw": "1", "1ofN": "1", "Open": "1", "Beta": "1",
                                                     "AnimRate": "8", "Trans": "3", "Red": "255", "Green": "255", "Blue": "255", "Yoffset": "70", "NumDirections": "1"})]
+# Rout: the rays Blizzard drew for a warcry's curse, and cut, over whoever's death it was
+DESIGNED_OVERLAYS += [("darkening_rout", None, {"Filename": "Extra\\BattleCryCurse", "Frames": "15", "Character": "all", "1ofN": "1", "Open": "1", "Beta": "1",
+                                                "AnimRate": "8", "Trans": "3", "Red": "255", "Green": "255", "Blue": "255", "NumDirections": "1"})]
 POINTS_GLOW = "progressive_fire_1"   # Diablo II's overlay.txt: Fists of Fire's, and the two after it for two and three points
 DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190"),
                    # the Rogue's trap points, counted and drawn as the Assassin's charges are (Iblis-Engine 0294)
@@ -691,7 +704,7 @@ DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190
                    ("darkening_burningoil", "193", {"ArrowMissile": "d1s_oil_arrow"}),
                    ("darkening_weaponmaster", "195"),
                    ("darkening_sundered", "196", {"overlay1": "battlecry", "stat": "skill_armor_percent", "onsound": "darkening:armrfkd"}),
-                   ("darkening_arsenal", "197"), ("darkening_reckoning", "198"),
+                   ("darkening_arsenal", "197"), ("darkening_reckoning", "198"), ("darkening_rout", "235"),
                    # the weapon he changed to, until its first blow lands; a sword drawn is heard
                    ("darkening_arsenalready", "199", {"onsound": "darkening:invsword"}),
                    ("darkening_itemcare", "201"),
@@ -743,7 +756,7 @@ DESIGNED_STATS = [dict(_PASSIVE, Stat="passive_still_critical", ID="382"), dict(
                   {"Stat": "darkening_trappoints", "ID": "384", "Signed": "1", "Send Bits": "4", "Divide": "1024", "*eol": "0"},
                   {"Stat": "state_rooted", "ID": "385", "Signed": "1", "Send Bits": "2", "Divide": "1024", "*eol": "0"},
                   {"Stat": "state_unseen", "ID": "386", "Signed": "1", "Send Bits": "6", "Divide": "1024", "*eol": "0"},
-                  dict(_PASSIVE, Stat="skill_slowerwear_percent", ID="394"), dict(_PASSIVE, Stat="darkening_arsenal", ID="392"), dict(_PASSIVE, Stat="darkening_reckoning", ID="393"),
+                  dict(_PASSIVE, Stat="skill_slowerwear_percent", ID="394"), dict(_PASSIVE, Stat="darkening_arsenal", ID="392"), dict(_PASSIVE, Stat="darkening_reckoning", ID="393"), dict(_PASSIVE, Stat="darkening_rout", ID="411"),
                   dict(_PASSIVE, Stat="darkening_bastion", ID="397"), dict(_PASSIVE, Stat="darkening_stafflore", ID="398"), dict(_PASSIVE, Stat="darkening_enchantment", ID="399"), dict(_PASSIVE, Stat="darkening_arcane", ID="400"), dict(_PASSIVE, Stat="darkening_openhand", ID="401"), dict(_PASSIVE, Stat="darkening_staffsweep", ID="402"), dict(_PASSIVE, Stat="darkening_epiphany", ID="403"), dict(_PASSIVE, Stat="darkening_holy", ID="405"), dict(_PASSIVE, Stat="darkening_cryptic", ID="406"), dict(_PASSIVE, Stat="darkening_spooky", ID="407"), dict(_PASSIVE, Stat="state_misses_percent", ID="408"), dict(_PASSIVE, Stat="state_gold_percent", ID="409"), dict(_PASSIVE, Stat="darkening_murphy", ID="410"),
                   dict(_WEAPON, Stat="passive_axe_wounds", ID="390", itemeventfunc1="60"), dict(_WEAPON, Stat="passive_blunt_stun", ID="391", itemeventfunc1="61"),
                   {"Stat": "state_unharmed", "ID": "404", "Signed": "1", "Send Bits": "2", "Divide": "1024", "*eol": "0"},
