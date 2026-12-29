@@ -858,7 +858,7 @@ text and icon. Not checked: the streak on another player's screen, champions, un
 - **Arrow Trap** (Traps, level 1; built 2026-12-28, its preview with the owner, so only a pack made with `--preview-skills` has it): she lays the dungeon's own pressure plate (Diablo's
   `prsrplt1`, three shades lighter so it shows on dark floors) where she points, or on this side of a wall in the way. It shoots the nearest enemy within 20 sub-tiles that nothing hides, one arrow every 12 frames, and is pressed
   down as it does: 5 arrows at rank 1, 15 at 20, then it is gone. It waits 30 seconds at most. An arrow does 3 to 6, and 2 to 3 more a rank. Its first hit gives her a trap point. 5 mana, two seconds between traps. The arrow is
-  the big one the pack already draws, since Diablo's own is too dark to follow; the click and the arrow's sounds are Diablo's.
+  Diablo's at its own size, its shaft lighter so it can be followed (it was Deadeye's, twice the size; the owner, 2026-12-28: "Arrows way too big"); the click and the arrow's sounds are Diablo's.
 
 **Checked** on the Linux build (2026-12-28). At rank 20, by traces in a throwaway build: 12 hits of 53 to 84 (the text says 41 to 63; the test Rogue's high stats are likely the rest, not traced), and one trap point from the plate, on its first hit; at rank 1, hits of 3 and 5. It killed black
 knights and went when its arrows were spent. Aimed past a wall, it lies on the near side. A guest Rogue's plates and arrows show on her screen and the host's, and a spent plate goes from both. Its text and icon. Not checked: sounds,
