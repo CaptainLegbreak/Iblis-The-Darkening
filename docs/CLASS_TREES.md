@@ -69,9 +69,9 @@ where each skill stands now**; the places named in the older sections below are 
 | 12 | 1 | Berserk | Rallying Yell |  |
 | 12 | 3 | Blood Star | Blood Ritual |  |
 | 18 | 1 | Guardian |  |  |
-| 18 | 2 | Fallen Knight | Oath of Service | Built, waiting for the owner. Raises one black knight, worth about four guards. One at a time. From: Lachdanan. |
+| 18 | 2 | Fallen Knight | Oath of Service | Built. Raises one black knight, worth about four guards. One at a time. From: Lachdanan. |
 | 24 | 3 | Warlord's Due | Blood Star | **New.** Pays 15% of his life. He and his dead do 40% to 135% more damage for 10 seconds. From: The Warlord of Blood. |
-| 30 | 2 | The Mad King | Fallen Knight | **New.** Calls Leoric to fight for 20 to 39 seconds. He raises skeletons of his own. 90 seconds between calls. From: The Skeleton King. |
+| 30 | 2 | The Mad King | Fallen Knight | Built, waiting for the owner. Calls Leoric to fight for 20 to 39 seconds. He raises skeletons of his own. 90 seconds between calls. From: The Skeleton King. |
 
 ### Rogue
 
@@ -820,10 +820,20 @@ sound, the Windows build.
 - **Oath of Service** (Blood Crown, level 6, after King's Guard; in since 2026-12-28, a passive with nothing of its own to see): his dead have 15 % more life and damage at the first rank and 130 % at the twentieth, times what they have
   already. It is read as one is raised, as Diablo II's Skeleton Mastery is, so a new rank helps the next one raised. Every skill of his that raises the dead takes it from `OATH` in tools/spell_pack.py; King's Guard's text counts it in.
 
-- **Fallen Knight** (Blood Crown, level 18, after Oath of Service; built 2026-12-28, its preview with the owner, so only a pack made with `--preview-skills` has it): one of the knights who fell with Lachdanan, raised from a corpse as a guard
+- **Fallen Knight** (Blood Crown, level 18, after Oath of Service; in since 2026-12-28, after the owner had seen its preview: "Continue"): one of the knights who fell with Lachdanan, raised from a corpse as a guard
   is, one at a time. He is Diablo's black knight, the gold of his armour silver so that he isn't taken for one he fights. The black knights die in fire, and he stands up out of it: their death played backwards, burning blue. Behind him is the star
   over a ring that Blizzard drew for a necromancer's spell, and cut (`Extra\NecroMindCast`). At rank 20 in Normal, without the oath, he has 1440 life (300 at the first rank; 630 in Hell), 405 defense and attack rating, and deals 376 to 415;
   mana 20, 1 more a rank. The numbers are Claude's, for the design's "about four guards". Needs Iblis-Engine 0634, with which the guards too climb out of the ground from the first picture of it.
+
+- **The Mad King** (Blood Crown, level 30, after Fallen Knight; built 2026-12-28, its preview with the owner, so only a pack made with `--preview-skills` has it): Leoric himself, Diablo's Skeleton King in his own colours, stands up where he is called:
+  he falls apart as he dies, and here that is played backwards, in the fire Blizzard drew for a greater mummy's spell, and cut (`Extra\GreaterMummyCast`). He stays 20 seconds and 1 more a rank (39 at 20), and can be called again 90 after he was called.
+  With an enemy near he raises guards out of the bare ground, one every 4 seconds, 2 at once and 1 more every 7 ranks (4 at 14), each a King's Guard of the skill's own rank, counted apart from the Warrior's; when his time is up they fall with him. At
+  rank 20 in Normal, without the oath, he has 3840 life (800 at the first rank; 1700 in Hell) and deals 678 to 756; mana 40, 1 more a rank. The numbers are Claude's. Oath of Service counts for him and for them. It needs Iblis-Engine 0635.
+
+**Checked** on the Linux build (2026-12-28), The Mad King at rank 20 with the oath at 20, in Cathedral level 4, among captains and black knights set round him by a throwaway build: he rises, kills, and raised four guards in his 39 seconds, one of them
+after another had fallen, with at most three out at once; they fell with him; it can't be cast again until the 90 seconds have passed (tried once, at 51 left). He has 8832 life as he is made, as the text says. The second of two players over TCP/IP on
+one computer calls him, and both see him and the first guard he raises; that player's button goes red but shows no seconds. Its text, icon and counts in the corner. Not checked: four guards at once, other ranks, his being killed before his time,
+Nightmare and Hell, its sounds, the Windows build.
 
 **Checked** on the Linux build (2026-12-28), Fallen Knight at rank 20 with the oath at 20, in Cathedral level 4, over corpses laid out by a throwaway build: he rises whole, 3312 life and 348 % more damage as he is made, as the text says; he
 kills black knights and skeletons. The second of two players over TCP/IP on one computer raises him and both see it. Its text, icon and count in the corner. Not checked: a second one taking the first's place, other ranks, Nightmare and Hell,

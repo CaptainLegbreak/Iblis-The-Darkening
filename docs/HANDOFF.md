@@ -29,18 +29,18 @@ it: the owner's decisions, each skill's numbers, what was checked and what wasn'
 | Monk, Prayer | Serenity, Resurrect, Bell of Light |
 | Monk, Shrines | Weird, Gloomy, Quiet, Holy, Cryptic and Spooky Blessing, Hidden Paths, Murphy's Curse: the Monk is complete (2026-12-28) |
 
-**Waiting for the owner:** Fallen Knight (its preview was sent 2026-12-28). A skill whose preview is with him goes in `WAITING` in tools/spell_pack.py, so that only a pack made with
+**Waiting for the owner:** The Mad King (its preview was sent 2026-12-28). A skill whose preview is with him goes in `WAITING` in tools/spell_pack.py, so that only a pack made with
 `--preview-skills` has it; when he says yes, it comes out of there and its notes in docs/CLASS_TREES.md change.
 
 **Next, in the owner's order:**
-1. The other classes' skills marked "New." in "Three trees each": the Warrior's nine (King's Guard and Oath of Service are in; Fallen Knight waits for his yes; then The Mad King, taking `OATH` too), then the Rogue's ten.
+1. The other classes' skills marked "New." in "Three trees each": the Warrior's nine (King's Guard, Oath of Service and Fallen Knight are in; The Mad King waits for his yes; then Rout, Headsman's Blow, Iron Skin, Rallying Yell, Warlord's Due), then the Rogue's ten.
 2. The eleven cut quests, then the Black Reliquary in place of the open portal, then the Uber bosses.
 
 **How the skills are done:** one at a time. One with something to see is shown to the owner from every direction, beside what it is modelled on, before it goes
 into his game; a passive goes straight in. Its art must not cover the character (owner, 2026-12-26, of Bursting Palm's blood): draw it under everyone. **Cut graphics first**
 (owner, 2026-12-28): an invented skill's picture is looked for among those Diablo II has and never uses, before one is drawn (docs/CUT_GRAPHICS.md lists them, `tools/cut_graphics.py` finds them again).
 
-**The engine side:** Iblis-Engine's patches 0600 to 0634, all on its main and in its docs/DIFFERENCES.md. The next free number in this work's block is 0635.
+**The engine side:** Iblis-Engine's patches 0600 to 0635, all on its main and in its docs/DIFFERENCES.md. The next free number in this work's block is 0636.
 (The engine asked at most 16 worn behaviours until 0627; now 64.)
 
 **On the owner's PC** (`D:\Diablo II`, md5s read there 2026-12-26): `IblisEngine64-Darkening2.exe` 604f500a89ce0b06293571e3a9931ba8 and

@@ -95,3 +95,4 @@ darkening:Hidden Paths	8	15	0	0
 darkening:King's Guard	8	8	1	0
 darkening:Oath of Service	8	0	0	0
 darkening:Fallen Knight	8	20	1	0
+darkening:The Mad King	8	40	1	0

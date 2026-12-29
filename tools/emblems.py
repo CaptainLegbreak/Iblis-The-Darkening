@@ -232,6 +232,9 @@ EMBLEMS = {
     "Fallen Knight": [poly((17, 13), (28, 8), (39, 13), (40, 22), (31, 22), (31, 25), (39, 25), (37, 33), (28, 38), (19, 33), (17, 25), (25, 25), (25, 22), (16, 22)),
                       line(16, 18, 8, 14, 4.6, 3.6), line(8, 14, 7, 4, 3.6, 1.0), line(40, 18, 48, 14, 4.6, 3.6), line(48, 14, 49, 4, 3.6, 1.0),
                       line(8, 47, 25, 47, 3.8), line(31, 44, 47, 40, 3.8, 1.2), line(14, 42, 14, 52, 3.0)],
+    # his crown, tall and broken, over two eyes in the dark
+    "The Mad King": [poly((9, 34), (7, 12), (16, 22), (20, 7), (27, 20), (31, 11), (36, 21), (44, 9), (49, 14), (47, 34)), line(10, 39, 46, 39, 4.0),
+                     poly((14, 45), (25, 48), (22, 52), (15, 50)), poly((42, 45), (31, 48), (34, 52), (41, 50))],
     # an arrow bursting on what is right before it
     "Point Blank": arrow(9, 47, 30, 26, head=9.0, feather=7.0) +
                    [line(33 + 5 * math.cos(math.radians(t)), 23 + 5 * math.sin(math.radians(t)),
