@@ -245,6 +245,9 @@ EMBLEMS = {
     # a plate in the floor, three arrows flying out of it
     "Arrow Trap": [poly((28, 34), (49, 43), (28, 52), (7, 43)), line(28, 32, 28, 12, 2.8), poly((28, 3), (23, 13), (33, 13)), line(20, 32, 11, 18, 2.8), poly((6, 10), (6, 21), (15, 16)),
                    line(36, 32, 45, 18, 2.8), poly((50, 10), (50, 21), (41, 16))],
+    # an arrow one way, and she the other
+    "Fall Back": [poly((51, 16), (38, 7), (38, 25)), line(39, 16, 10, 16, 4.0), line(10, 16, 5, 10, 3.0), line(10, 16, 5, 22, 3.0),
+                  line(30, 32, 20, 41, 4.4), line(20, 41, 30, 50, 4.4), line(46, 32, 36, 41, 4.4), line(36, 41, 46, 50, 4.4)],
     # an arrow made of a bone
     "Bone Arrow": [poly((49, 7), (45, 24), (32, 11)), line(39, 17, 16, 40, 5.0), disc(11, 38, 5.0), disc(18, 45, 5.0), disc(33, 17, 3.4), disc(39, 23, 3.4)],
     # a man running for his life, the air behind him
