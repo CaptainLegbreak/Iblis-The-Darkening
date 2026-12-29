@@ -95,13 +95,49 @@ static void Headsman(IblisWornEffect *p)
 	gnHeadsmanTarget = p->nTargetId;
 }
 
+/* The Rogue's Backstab (the Hidden, who strike out of nowhere): a melee blow at an enemy that has its back to her, within 67 degrees of straight behind, or
+ * her first within three seconds of being unseen, does half its damage more and 10 percent more a rank (the stat). A kill with one earns a trap point, as a
+ * trap disarmed does, with or without Trap Disarm. pMemory[0]: the frame she was last unseen in, whose blow is struck; [1]: the frame of that blow (Quick
+ * Cut's second counts with the first); [2], [3]: whom the last backstab struck, and its frame */
+static unsigned int gnBackstabFrame, gnBackstabTarget;   /* its sign: a unit shows one a frame */
+static int BackstabDamage(int nRank) { return 40 + 10 * nRank; }
+static bool BackstabSign(const IblisWornEffect *p) { return gnBackstabFrame == p->nFrame && gnBackstabTarget == p->nTargetId; }
+static void Backstab(IblisWornEffect *p)
+{
+	if (p->nEvent == IBLIS_WORN_KILL && p->nTargetType == IBLIS_UNIT_MONSTER && p->pMemory[2] == (int)p->nTargetId + 1 && p->pMemory[3] == (int)p->nFrame) {
+		p->pMemory[2] = 0;
+		const int nCloak = gpEngine->WornStat("item_d1trappoints", 0);   /* a Trapper's cloak 1, Cutpurse's Mantle 2: darkening_spells.cpp TrapPoint */
+		gpEngine->WornCharges("darkening_trappoints", NULL, 1, 3 + nCloak, nCloak >= 2 ? 250 : 375);
+	}
+	if (p->nEvent != IBLIS_WORN_HIT || p->bMissile)
+		return;
+	bool bUnseen = false;
+	if (p->nUnseenAgo >= 0 && p->nUnseenAgo <= 75) {
+		const int nSeen = (int)p->nFrame - p->nUnseenAgo;
+		if (p->pMemory[0] != nSeen) {
+			p->pMemory[0] = nSeen;
+			p->pMemory[1] = (int)p->nFrame;
+		}
+		bUnseen = (int)p->nFrame - p->pMemory[1] <= 12;
+	}
+	if (p->nTargetTurn < 20 && !bUnseen)
+		return;
+	p->nPercent = 100 + BackstabDamage(p->nEffect);
+	p->pMemory[2] = (int)p->nTargetId + 1;
+	p->pMemory[3] = (int)p->nFrame;
+	gpEngine->WornOverlay("doubledamage1", 1);   /* Diablo II's own sign of a harder blow, as Arsenal's */
+	gnBackstabFrame = p->nFrame;
+	gnBackstabTarget = p->nTargetId;
+}
+
 /* The Rogue's Quick Cut: each cut does 75 percent of what her blow would, and 5 more a rank (the stat); a glint where it lands */
 static void QuickCut(IblisWornEffect *p)
 {
 	if (p->nEvent != IBLIS_WORN_HIT || p->bMissile || !gpEngine->WornSkill("darkening:Quick Cut"))
 		return;
 	p->nPercent = p->nPercent * (70 + 5 * p->nEffect) / 100;
-	gpEngine->WornOverlay("darkening_quickcut", 1);
+	if (!BackstabSign(p))
+		gpEngine->WornOverlay("darkening_quickcut", 1);
 }
 
 /* The Rogue's Venom Edge: while it is on her blade each melee blow of hers that lands poisons too, 10 points over four seconds, 300 at the 20th rank (the
@@ -112,7 +148,7 @@ static void VenomEdge(IblisWornEffect *p)
 	if (p->nEvent != IBLIS_WORN_HIT || p->bMissile)
 		return;
 	gpEngine->WornPoison(VenomDamage(p->nEffect) * 256, 4 * 25);
-	if (!gpEngine->WornSkill("darkening:Quick Cut"))
+	if (!BackstabSign(p) && !gpEngine->WornSkill("darkening:Quick Cut"))
 		gpEngine->WornOverlay("darkening_venomhit", 1);
 }
 
@@ -194,6 +230,8 @@ void RegisterWarrior(const IblisEngine *pEngine)
 	}
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, WornSkill) + sizeof(void *)))
 		pEngine->Register("worn.effect", "worn:darkening_quickcut", (void *)&QuickCut);
+	if (pEngine->nSize >= (int)(offsetof(IblisEngine, WornCharges) + sizeof(void *)))
+		pEngine->Register("worn.effect", "worn:darkening_backstab", (void *)&Backstab);
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, WornPoison) + sizeof(void *)))
 		pEngine->Register("worn.effect", "worn:darkening_venomedge", (void *)&VenomEdge);
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, WornSkill) + sizeof(void *)))
