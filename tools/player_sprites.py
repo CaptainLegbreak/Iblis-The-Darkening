@@ -73,9 +73,10 @@ MODES = [("DT", "dt", 1, 4, None), ("NU", "as", 3, 0, None), ("WL", "aw", 0, 2, 
 # held out, as his mode S3: (class, mode): Diablo I animation, its frames in turn, the frame it leaves him at, delay
 # (with None for that last: whether or not he has a shield). And the Rogue thrown back, or leaping back by Fall Back: her walk's step with a foot in the
 # air, for Diablo's struck pose, which turns her from what she faces. And the Rogue's Venom Edge: her blade raised as for a blow, held up and lowered, the
-# venom on it from the frame named last
+# venom on it from the frame named last; and her Fade: a step into the smoke
 BASH = {("Warrior", "S3"): ("bl", (0, 1, 1, 1, 1, 0), 3, 1), ("Rogue", "KB"): ("aw", (2, 2, 2, 1, 1, 0), None, 0),
-        ("Rogue", "S3"): ("at", (0, 1, 2, 3, 4, 5, 5, 5, 5, 4, 3, 2, 1, 0), None, 0, 7)}
+        ("Rogue", "S3"): ("at", (0, 1, 2, 3, 4, 5, 5, 5, 5, 4, 3, 2, 1, 0), None, 0, 7),
+        ("Rogue", "S4"): ("aw", (0, 1, 2, 2, 3, 4, 5, 0), None, 0, 4)}
 WITH_BASH = False   # tools/engine_pack.py --classes diablo2
 RUN_SPEED = 307  # Diablo I has no run: the walk, half again as fast
 

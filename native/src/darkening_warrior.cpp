@@ -215,6 +215,20 @@ static void Bastion(IblisWornEffect *p)
 	}
 }
 
+/* The Rogue's Fade (the Counselors, who fade and are elsewhere): she is gone in a puff of smoke and back towards where it was cast, up to six squares off, twelve
+ * at the 20th rank, never past what she sees; no closer than a square and a half, which is no way at all. It doesn't end her Invisibility. The skill's text
+ * (tools/spell_pack.py) has these numbers too */
+static int FadeSquares(int nRank) { return 6 + (nRank - 1) * 6 / 19; }
+static int FadeCast(const IblisSkillCast *p)
+{
+	int nX = 0, nY = 0;
+	if (gpEngine->SkillSight(p->nTargetX, p->nTargetY, 2 * FadeSquares(p->nSkillLevel), &nX, &nY) < 3 || !gpEngine->SkillMove(nX, nY))
+		return 0;
+	gpEngine->SkillMissile("d1s_fade_smoke", p->nX, p->nY, p->nX, p->nY);
+	gpEngine->SkillMissile("d1s_fade_smoke", nX - 1, nY - 1, nX - 1, nY - 1);   /* behind her */
+	return 1;
+}
+
 /* called from IblisModInit */
 void RegisterWarrior(const IblisEngine *pEngine)
 {
@@ -230,6 +244,8 @@ void RegisterWarrior(const IblisEngine *pEngine)
 	}
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, WornSkill) + sizeof(void *)))
 		pEngine->Register("worn.effect", "worn:darkening_quickcut", (void *)&QuickCut);
+	if (pEngine->nSize >= (int)(offsetof(IblisEngine, SkillSight) + sizeof(void *)))
+		pEngine->Register("skill.cast", "darkening:Fade", (void *)&FadeCast);
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, WornCharges) + sizeof(void *)))
 		pEngine->Register("worn.effect", "worn:darkening_backstab", (void *)&Backstab);
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, WornPoison) + sizeof(void *)))
