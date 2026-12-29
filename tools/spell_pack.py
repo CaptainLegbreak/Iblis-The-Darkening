@@ -309,6 +309,13 @@ DESIGNED = {
                {"descatt": "1", "descline1": "1", "descline2": "2", "desctexta2": "StrSkill4", "desctextb2": "StrSkill23", "desccalca2": "ln12",
                 "descline3": "3", "desctexta3": "StrSkill21", "desctextb3": "StrSkill23", "desccalca3": "ln34",
                 "descline4": "12", "desctexta4": "StrSkill20", "desccalca4": "ln56"}),
+    # one blow (Bash's, that doesn't throw back); twice as hard on whom it finds below a quarter of its life (native/src/darkening_warrior.cpp Headsman, which its
+    # passive state's stat calls: only while he strikes with this)
+    "Headsman's Blow": ("Bash", {"calc1": "ln12", "calc2": "", "Param1": "60", "Param2": "12", "Param3": "", "Param4": "", "Param7": "", "Param8": "", "ToHitCalc": "20 + lvl * 8", "ResultFlags": "", "HitClass": "",
+                                 "passivestate": "darkening_headsman", "passivestat1": "darkening_headsman", "passivecalc1": "lvl", "ItemEffect": "", "stsoundclass": "", "HitShift": "8", "SrcDam": "128"},
+                        {"descatt": "1", "descline1": "1", "descline2": "18", "desctexta2": "DarkeningHeadsmanGreat", "desctextb2": "", "desccalca2": "", "descline3": "18", "desctexta3": "DarkeningHeadsmanLow", "desctextb3": "", "desccalca3": "",
+                         "descline4": "2", "desctexta4": "StrSkill30", "desctextb4": "StrSkill23", "desccalca4": "toht",
+                         "descline5": "2", "desctexta5": "StrSkill4", "desctextb5": "StrSkill23", "desccalca5": "ln12"}),
     # the first blow after changing weapons, twice as hard at the first rank and 5 % more a rank (native/src/darkening_warrior.cpp, Iblis-Engine
     # 0606's IBLIS_WORN_SWITCH): the stat holds the percent added
     "Arsenal": ("Critical Strike", {"passivestate": "darkening_arsenal", "passivestat1": "darkening_arsenal", "passivecalc1": "ln12",
@@ -650,7 +657,7 @@ TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat
               "Holy Bolt": {"EMin": "5", "EMinLev1": "5", "EMinLev2": "13", "EMax": "10", "EMaxLev1": "10", "EMaxLev2": "10"}}
 DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents", "Jester's Gambit", "Arcane Form", "Sweeping Palm", "Storm Palm", "Acid Touch", "Cyclone Palm", "Bursting Palm", "Epiphany", "Serenity", "Resurrect", "Bell of Light", "Hidden Paths"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"Rout"}
+WAITING = {"Headsman's Blow"}
 WAITING_STATES = set()
 # Diablo's and the design's own spells that a staff may cast by itself (Enchantment) or Jester's Gambit may (skills.txt's ItemEffect: an item's cast); those
 # made from a Diablo II skill that has it have it already. Nova's and Flash's is the Assassin's there, a ring round the enemy: here round himself
@@ -695,6 +702,10 @@ DESIGNED_OVERLAYS += [("darkening_kingrise", None, {"Filename": "Extra\\GreaterM
 # Rout: the rays Blizzard drew for a warcry's curse, and cut, over whoever's death it was
 DESIGNED_OVERLAYS += [("darkening_rout", None, {"Filename": "Extra\\BattleCryCurse", "Frames": "15", "Character": "all", "1ofN": "1", "Open": "1", "Beta": "1",
                                                 "AnimRate": "8", "Trans": "3", "Red": "255", "Green": "255", "Blue": "255", "NumDirections": "1"})]
+MISSILES_ART = ("Extra\\DeathMissile",)
+# Headsman's Blow: a red streak Blizzard drew for something's death, and cut, down on whom the doubled blow finds
+DESIGNED_OVERLAYS += [("darkening_headsman", None, {"Filename": "Extra\\DeathMissile", "Frames": "10", "Character": "all", "1ofN": "1", "Open": "1", "Beta": "1", "Yoffset": "-118",
+                                                    "AnimRate": "10", "Trans": "3", "Red": "255", "Green": "255", "Blue": "255", "NumDirections": "1"})]
 POINTS_GLOW = "progressive_fire_1"   # Diablo II's overlay.txt: Fists of Fire's, and the two after it for two and three points
 DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190"),
                    # the Rogue's trap points, counted and drawn as the Assassin's charges are (Iblis-Engine 0294)
@@ -704,7 +715,7 @@ DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190
                    ("darkening_burningoil", "193", {"ArrowMissile": "d1s_oil_arrow"}),
                    ("darkening_weaponmaster", "195"),
                    ("darkening_sundered", "196", {"overlay1": "battlecry", "stat": "skill_armor_percent", "onsound": "darkening:armrfkd"}),
-                   ("darkening_arsenal", "197"), ("darkening_reckoning", "198"), ("darkening_rout", "235"),
+                   ("darkening_arsenal", "197"), ("darkening_reckoning", "198"), ("darkening_rout", "235"), ("darkening_headsman", "236"),
                    # the weapon he changed to, until its first blow lands; a sword drawn is heard
                    ("darkening_arsenalready", "199", {"onsound": "darkening:invsword"}),
                    ("darkening_itemcare", "201"),
@@ -756,7 +767,7 @@ DESIGNED_STATS = [dict(_PASSIVE, Stat="passive_still_critical", ID="382"), dict(
                   {"Stat": "darkening_trappoints", "ID": "384", "Signed": "1", "Send Bits": "4", "Divide": "1024", "*eol": "0"},
                   {"Stat": "state_rooted", "ID": "385", "Signed": "1", "Send Bits": "2", "Divide": "1024", "*eol": "0"},
                   {"Stat": "state_unseen", "ID": "386", "Signed": "1", "Send Bits": "6", "Divide": "1024", "*eol": "0"},
-                  dict(_PASSIVE, Stat="skill_slowerwear_percent", ID="394"), dict(_PASSIVE, Stat="darkening_arsenal", ID="392"), dict(_PASSIVE, Stat="darkening_reckoning", ID="393"), dict(_PASSIVE, Stat="darkening_rout", ID="411"),
+                  dict(_PASSIVE, Stat="skill_slowerwear_percent", ID="394"), dict(_PASSIVE, Stat="darkening_arsenal", ID="392"), dict(_PASSIVE, Stat="darkening_reckoning", ID="393"), dict(_PASSIVE, Stat="darkening_rout", ID="411"), dict(_PASSIVE, Stat="darkening_headsman", ID="412"),
                   dict(_PASSIVE, Stat="darkening_bastion", ID="397"), dict(_PASSIVE, Stat="darkening_stafflore", ID="398"), dict(_PASSIVE, Stat="darkening_enchantment", ID="399"), dict(_PASSIVE, Stat="darkening_arcane", ID="400"), dict(_PASSIVE, Stat="darkening_openhand", ID="401"), dict(_PASSIVE, Stat="darkening_staffsweep", ID="402"), dict(_PASSIVE, Stat="darkening_epiphany", ID="403"), dict(_PASSIVE, Stat="darkening_holy", ID="405"), dict(_PASSIVE, Stat="darkening_cryptic", ID="406"), dict(_PASSIVE, Stat="darkening_spooky", ID="407"), dict(_PASSIVE, Stat="state_misses_percent", ID="408"), dict(_PASSIVE, Stat="state_gold_percent", ID="409"), dict(_PASSIVE, Stat="darkening_murphy", ID="410"),
                   dict(_WEAPON, Stat="passive_axe_wounds", ID="390", itemeventfunc1="60"), dict(_WEAPON, Stat="passive_blunt_stun", ID="391", itemeventfunc1="61"),
                   {"Stat": "state_unharmed", "ID": "404", "Signed": "1", "Send Bits": "2", "Divide": "1024", "*eol": "0"},
