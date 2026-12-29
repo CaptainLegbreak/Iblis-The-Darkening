@@ -213,6 +213,7 @@ TRIP_ARROWS = "max(1, stat('darkening_trappoints'.accr))"
 SENTINEL_BALLS = "par1 + lvl / par2"
 SERPENTS = "par1 + lvl / par2"
 GUARDS = "min(1 + lvl / 4, 5)"
+COURT = "min(2 + lvl / 7, 4)"   # how many guards the Mad King has at once
 # what Oath of Service gives his dead, in percent, 0 without it: 15 at the first rank, 130 at the twentieth. It multiplies what they have
 OATH = "min(1, skill('darkening:Oath of Service'.lvl)) * (15 + (skill('darkening:Oath of Service'.lvl) - 1) * 115 / 19)"
 DESIGNED = {
@@ -570,6 +571,18 @@ DESIGNED.update({
                        "desccalca2": "(40+edmn)*((100+(lvl-1)*par3)*(100+%s)/100)/100" % OATH, "desccalcb2": "(60+edmn)*((100+(lvl-1)*par3)*(100+%s)/100)/100" % OATH,
                        "descline3": "5", "desctexta3": "StrSkill22", "desccalca3": "105+lvl*par4", "descline4": "5", "desctexta4": "StrSkill21", "desccalca4": "105+lvl*par5",
                        "descline5": "13", "desccalca5": "(100 + (lvl-1)*par2) * (100 + %s) / 100 - 100" % OATH, "descline6": "18", "desctexta6": "DarkeningOneKnight"}),
+    # Leoric fights for him a while (engine_pack.py's darkening_king_pet) and raises guards of his own, King's Court below (Iblis-Engine 0635's petraises)
+    "The Mad King": ("Valkyrie", dict({"srvdofunc": "173", "summon": "darkening_king_pet", "pettype": "darkening_king", "petmax": "1", "summode": "S1", "sumoverlay": "darkening_kingrise", "stsound": "darkening:skings1",
+                                       "auralencalc": "475 + lvl * 25", "localdelay": "2250", "petraises": "darkening:King's Court", "calc1": "(100 + (lvl-1)*par2) * (100 + %s) / 100 - 100" % OATH, "calc2": "", "ToHitCalc": "", "ItemEffect": "",
+                                       "Param1": "", "Param2": "20", "Param3": "5", "Param4": "15", "Param5": "", "Param6": "", "Param7": "", "Param8": "",
+                                       "passivestat1": "item_normaldamage", "passivecalc1": "edmn", "passivestat2": "", "passivecalc2": "", "passivestat3": "", "passivecalc3": "",
+                                       "aurastat1": "damagepercent", "aurastatcalc1": "(100 + (lvl-1)*par3) * (100 + %s) / 100 - 100" % OATH, "aurastat2": "tohit", "aurastatcalc2": "200+lvl*par4", "aurastat3": "armorclass", "aurastatcalc3": "200+lvl*par4",
+                                       "HitShift": "8", "EMin": "0", "EMinLev1": "12", "EMinLev2": "14", "EMinLev3": "18", "EMinLev4": "22", "EMinLev5": "26"},
+                                      **dict({k + i: "" for i in "456" for k in ("aurastat", "aurastatcalc")}, **{k: "" for i in "12345" for k in ("sumskill" + i, "sumsk%scalc" % i)})),
+                     {"descline1": "1", "descline2": "47", "desctexta2": "DarkeningKingDamage",
+                      "desccalca2": "(80+edmn)*((100+(lvl-1)*par3)*(100+%s)/100)/100" % OATH, "desccalcb2": "(120+edmn)*((100+(lvl-1)*par3)*(100+%s)/100)/100" % OATH,
+                      "descline3": "13", "desccalca3": "(100 + (lvl-1)*par2) * (100 + %s) / 100 - 100" % OATH, "descline4": "5", "desctexta4": "DarkeningKingRaises", "desccalca4": COURT,
+                      "descline5": "18", "desctexta5": "DarkeningKingRest", "desctextb5": "", "desccalca5": "", "descline6": "12", "desctexta6": "StrSkill20", "desccalca6": "475 + lvl * 25"}),
     # his dead are stouter and hit harder: OATH, read by each skill that raises one as he raises it, as Skeleton Mastery is
     "Oath of Service": ("Skeleton Mastery", {"Param1": "", "Param2": "", "Param3": "", "Param4": ""},
                         {"descline1": "1", "descline2": "2", "desctexta2": "DarkeningOathDamage", "desctextb2": "StrSkill23", "desccalca2": "15 + (lvl-1) * 115 / 19",
@@ -604,7 +617,10 @@ DESIGNED.update({
                   "descline3": "12", "desctexta3": "StrSkill20", "desccalca3": "(95+5*lvl)/2"}),
 })
 # skills only a summon has, no one's to learn: the Diablo II skill each is made from, and its columns (packed with the skill named first)
-SUMMON_SKILLS = {"Murphy's Curse": [("darkening:Murphy's Luck", "HydraMissile", {"srvmissile": "", "cltmissile": "", "ItemEffect": "1", "ItemCltEffect": "", "ItemCastSound": "", "ItemCastOverlay": "", "aurafilter": "42371"})],
+# what a guard of the King's Guard has by the rank, for King's Court too
+GUARD_ROW = {k: v for k, v in DESIGNED["King's Guard"][1].items()}
+SUMMON_SKILLS = {"The Mad King": [("darkening:King's Court", "Raise Skeleton", dict(GUARD_ROW, pettype="darkening_court", petmax=COURT, monanim="S2", calc3="100", stsound="", cltmissilea="", TargetCorpse=""))],
+                 "Murphy's Curse": [("darkening:Murphy's Luck", "HydraMissile", {"srvmissile": "", "cltmissile": "", "ItemEffect": "1", "ItemCltEffect": "", "ItemCastSound": "", "ItemCastOverlay": "", "aurafilter": "42371"})],
                  "Spooky Blessing": [("darkening:Spooky Mend", "HydraMissile", {"srvmissile": "", "cltmissile": "", "ItemEffect": "1", "ItemCltEffect": "", "ItemCastSound": "", "ItemCastOverlay": "", "aurafilter": "73731"})],
                  "Cryptic Blessing": [("darkening:Cryptic Seek", "HydraMissile", {"srvmissile": "", "cltmissile": "", "ItemEffect": "1", "ItemCltEffect": "", "ItemCastSound": "", "ItemCastOverlay": ""}),
                                       ("darkening:Cryptic Nova", "Nova", dict({"charclass": "", "skilldesc": "", "reqskill1": "", "reqlevel": "1", "srvmissilea": "d1s_cryptic_nova", "srvmissileb": "d1s_cryptic_nova",
@@ -624,7 +640,7 @@ TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat
               "Holy Bolt": {"EMin": "5", "EMinLev1": "5", "EMinLev2": "13", "EMax": "10", "EMaxLev1": "10", "EMaxLev2": "10"}}
 DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents", "Jester's Gambit", "Arcane Form", "Sweeping Palm", "Storm Palm", "Acid Touch", "Cyclone Palm", "Bursting Palm", "Epiphany", "Serenity", "Resurrect", "Bell of Light", "Hidden Paths"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"Fallen Knight"}
+WAITING = {"The Mad King"}
 WAITING_STATES = set()
 # Diablo's and the design's own spells that a staff may cast by itself (Enchantment) or Jester's Gambit may (skills.txt's ItemEffect: an item's cast); those
 # made from a Diablo II skill that has it have it already. Nova's and Flash's is the Assassin's there, a ring round the enemy: here round himself
@@ -663,6 +679,9 @@ DESIGNED_OVERLAYS += [("darkening_raisedead", None, {"Filename": "Extra\\RaiseDe
 # Fallen Knight: the star over a ring of blue fire that Blizzard drew for a necromancer's spell, and cut
 DESIGNED_OVERLAYS += [("darkening_knightrise", None, {"Filename": "Extra\\NecroMindCast", "Frames": "16", "Character": "all", "PreDraw": "1", "1ofN": "1", "Open": "1", "Beta": "1",
                                                       "AnimRate": "8", "Trans": "3", "Red": "255", "Green": "255", "Blue": "255", "NumDirections": "1"})]
+# The Mad King: the fire Blizzard drew for a greater mummy's spell, and cut
+DESIGNED_OVERLAYS += [("darkening_kingrise", None, {"Filename": "Extra\\GreaterMummyCast", "Frames": "16", "Character": "all", "PreDraw": "1", "1ofN": "1", "Open": "1", "Beta": "1",
+                                                    "AnimRate": "8", "Trans": "3", "Red": "255", "Green": "255", "Blue": "255", "Yoffset": "70", "NumDirections": "1"})]
 POINTS_GLOW = "progressive_fire_1"   # Diablo II's overlay.txt: Fists of Fire's, and the two after it for two and three points
 DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190"),
                    # the Rogue's trap points, counted and drawn as the Assassin's charges are (Iblis-Engine 0294)
@@ -873,7 +892,7 @@ DAMAGE = ["MinDam", "MaxDam", "DmgSymPerCalc", "EType", "EMin", "EMax", "EDmgSym
 # the model's own tree, class and prerequisites are not the Darkening's
 # the engine's own skills columns, which Diablo II's table lacks (Iblis-Engine 0312: Diablo's mana, tools/d1_spell_mana.py)
 ENGINE_COLS = ["ManaWhole", "ManaCharLevel"]
-DESIGNED_COLS = ["calc5", "calc6", "calc7", "OneTarget", "ManaCut", "ManaCutStat", "ManaCutMost", "ThroughStat", "PalmHit", "MissileSpread", "SureStat", "KeepsUnseen", "hitheals", "localdelay",
+DESIGNED_COLS = ["calc5", "calc6", "calc7", "OneTarget", "ManaCut", "ManaCutStat", "ManaCutMost", "ThroughStat", "PalmHit", "MissileSpread", "SureStat", "KeepsUnseen", "hitheals", "localdelay", "petraises",
                 "PassiveItype3", "PassiveItype4", "PassiveItype5"]   # Diablo II: Resurrected's, and Iblis-Engine 0297's to 0605's
 NOT_MODEL = ["skill", "Id", "charclass", "skilldesc", "reqlevel", "reqskill1", "reqskill2", "reqskill3",
              "reqstr", "reqdex", "reqint", "reqvit", "manashift", "mana", "lvlmana", "minmana", "HitShift"] + ENGINE_COLS
