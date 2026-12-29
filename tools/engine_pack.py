@@ -225,7 +225,7 @@ def spell_trans(kind):
 
 # the AIs of his bosses whose rows have no boss flag (the Butcher's, the Skeleton King's, Diablo's, the Arch-Lich's)
 BOSS_AIS = ("d1skelking", "d1cleaver", "d1diablo", "d1archlich", "NpcStationary")
-PASSIVES = ("Steady Aim", "Point Blank", "Weapon Master", "Arsenal", "Butcher's Reckoning", "Rout", "Iron Skin", "Oath of Service", "Bastion", "Staff Lore", "Enchantment", "Open Hand", "Staff Sweep")
+PASSIVES = ("Backstab", "Steady Aim", "Point Blank", "Weapon Master", "Arsenal", "Butcher's Reckoning", "Rout", "Iron Skin", "Oath of Service", "Bastion", "Staff Lore", "Enchantment", "Open Hand", "Staff Sweep")
 OWN_SKILLS = ("Item Repair", "Trap Disarm", "Staff Recharge", "Search")
 # book spells shown under another name (skills.darkening.txt "shown"): Hellfire's Search book is its own row
 SHOWN = {"Search Spell": "Search"}
@@ -1758,7 +1758,7 @@ def main():
         strings.update(STAT_STRINGS)
         if trees:
             strings.update({"DarkeningPinPoint": "With a Trap Point: ", "DarkeningPointStrength": "Each Trap Point: ",
-                            "DarkeningShots": " shots", "DarkeningIgnores": "Target's Defense Ignored: ", "DarkeningFallBack": "Leaps Back: ", "DarkeningEachCut": "Each Cut: ", "DarkeningOfWeapon": " percent of weapon damage", "DarkeningVenom": "Poison Damage: ", "DarkeningVenomTime": " over 4 seconds", "DarkeningFallSquares": " squares", "DarkeningSeenFrom": "Enemies see her from: ", "DarkeningSquares": " squares",
+                            "DarkeningShots": " shots", "DarkeningIgnores": "Target's Defense Ignored: ", "DarkeningFallBack": "Leaps Back: ", "DarkeningEachCut": "Each Cut: ", "DarkeningOfWeapon": " percent of weapon damage", "DarkeningBackstabPoint": "A kill with one earns a Trap Point", "DarkeningBackstabUnseen": "Out of Invisibility: within 3 seconds", "DarkeningVenom": "Poison Damage: ", "DarkeningVenomTime": " over 4 seconds", "DarkeningFallSquares": " squares", "DarkeningSeenFrom": "Enemies see her from: ", "DarkeningSquares": " squares",
                             "Oil Coating": "Burning Oil", "DarkeningHolds": "Snares hold for: ",
                             "DarkeningManaPoint": "Mana with each Trap Point: ",
                             "DarkeningRageHeal": "While he rages, life back a hit: ", "DarkeningSwordCrit": "Swords, critical strike: ",

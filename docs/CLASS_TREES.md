@@ -111,9 +111,9 @@ where each skill stands now**; the places named in the older sections below are 
 |---|---|---|---|---|
 | 1 | 1 | Quick Cut |  | Built. Two fast cuts, each at 75% to 170% of her weapon's damage. |
 | 1 | 3 | Infravision |  |  |
-| 6 | 1 | Venom Edge | Quick Cut | Built, waiting for the owner. Poisons her blade for 30 seconds: 10 to 300 damage over 4 seconds. |
+| 6 | 1 | Venom Edge | Quick Cut | Built. Poisons her blade for 30 seconds: 10 to 300 damage over 4 seconds. |
 | 6 | 3 | Telekinesis | Infravision |  |
-| 12 | 1 | Backstab | Venom Edge | **New.** Passive. 50% to 240% more damage from behind or from Invisibility. A kill with one earns a trap point. From: The Hidden. |
+| 12 | 1 | Backstab | Venom Edge | Built. Passive. 50% to 240% more damage from behind or out of Invisibility. A kill with one earns a trap point. From: The Hidden. |
 | 12 | 2 | Invisibility |  |  |
 | 18 | 2 | Fade | Invisibility | **New.** Vanishes and reappears 6 to 12 squares away, where she can see. From: Counselors. |
 | 18 | 3 | Succubus' Kiss |  | **New.** Passive. Her blade steals 4% to 14% of its damage as life. From: Succubi. |
@@ -886,7 +886,7 @@ screens. Its text and icon. Not checked: its damage in numbers, a crossbow, bein
 against 15.2 a plain blow at rank 1, 40.4 against 30.7 at rank 20. It kills black knights. A guest Rogue's cuts, their glints and the blood show on both players' screens. Its text and icon. Not checked: a dagger or an axe, a shield,
 other ranks, hostile players, sounds, the Windows build.
 
-- **Venom Edge** (Shadows, level 6; built 2026-12-29, its preview with the owner, so only a pack made with `--preview-skills` has it): for 30 seconds each melee blow of hers that lands poisons too, over four
+- **Venom Edge** (Shadows, level 6; built 2026-12-29, in since the owner saw it: "Continue", 2026-12-29): for 30 seconds each melee blow of hers that lands poisons too, over four
   seconds: 10 points at rank 1, 100 at 10, 300 at 20 (`VenomEdge` in native/src/darkening_warrior.cpp, with Iblis-Engine 0639's `WornPoison`). Diablo II's rules hold: a new dose takes the old one's place, it doesn't add
   to it. 8 mana, with a melee weapon in hand; arrows and traps don't carry it. It doesn't end her Invisibility. She raises her blade, holds it up and lowers it (her swing's first drawings; `BASH` in tools/player_sprites.py),
   since Diablo's magic pose has a blue flash. Three pictures Blizzard drew and cut: a ring of green lights that closes on her as she casts, a thin haze on the floor about her while it lasts (the end of a cloud of poison gas, half its size), and
@@ -895,6 +895,15 @@ other ranks, hostile players, sounds, the Windows build.
 **Checked** on the Linux build (2026-12-29). By traces in a throwaway build: 300 points over 100 frames at rank 20, 10 at rank 1, 30 % of it on a mummy that resists 70 %. One cut at rank 20 and the poison after it killed a
 black knight. Quick Cut carries it. With the venom on she changed to a bow, and her arrows killed a knight unpoisoned; it can't be cast with a bow. The haze is gone when the time is up. A guest Rogue's pose, ring, poison and kill show on both players'
 screens. Its text and icon. Not checked: that it leaves her unseen, traps, a weapon with poison of its own, hostile players, sounds, the Windows build.
+
+- **Backstab** (Shadows, level 12, a passive; in 2026-12-29 with no preview, since it brings no picture of its own): a melee blow at an enemy that has its back to her, within 67 degrees of straight behind it, does 50 % more damage at
+  rank 1 and 10 more a rank, 240 at 20. So does her first within three seconds of being Invisible, whichever way the enemy faces: her Invisibility ends as one within reach sees her, so "while Invisible" alone would never come
+  true (Claude's reading of the design). Quick Cut's second cut counts with its first. Arrows and traps don't. A kill with one earns a trap point, with or without Trap Disarm; one left to her venom doesn't.
+  The struck enemy shows Diablo II's own gold sign of a harder blow, as for the Warrior's Arsenal, in place of Quick Cut's glint or the venom's drops. `Backstab` in native/src/darkening_warrior.cpp, Iblis-Engine 0640.
+
+**Checked** on the Linux build (2026-12-29), at rank 20. By traces in throwaway builds: no blow at a knight or zombie facing her counted; her first out of Invisibility did and the next nine didn't; one at a zombie that was fighting
+another player did, killed it and gave a point, whose light both players saw. The sign on a struck knight, its text and icon. Not checked: the damage in numbers, other ranks, Quick Cut out of Invisibility, fleeing enemies, hostile
+players, the Windows build.
 
 **Checked** on the Linux build (2026-12-28), Rout at rank 20 among captains, who never run by themselves, set round him by a throwaway build: they ran when some of them died, others stood when it didn't come. All the kills were Leoric's and his
 guards'. The second of two players over TCP/IP on one computer has it, and the first sees them run. Iron Skin at rank 20: defense 160 from 200 dexterity's 50, and 24 to each of the four. Their texts and icons. Not checked: the chance counted, other ranks, hostile players, sounds, the Windows build.

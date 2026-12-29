@@ -106,3 +106,4 @@ darkening:Bone Arrow	6	8	1	1
 darkening:Fall Back	8	5	0	0
 darkening:Quick Cut	8	2	0	1
 darkening:Venom Edge	8	8	0	1
+darkening:Backstab	8	0	0	0

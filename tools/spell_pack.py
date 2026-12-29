@@ -323,6 +323,11 @@ DESIGNED = {
                   {"descatt": "2", "descdam": "7", "ddam calc1": "lvl * 5 - 30", "descline1": "1", "descline2": "2", "desctexta2": "StrSkill30", "desctextb2": "StrSkill23", "desccalca2": "toht",
                    "descline3": "3", "desctexta3": "DarkeningEachCut", "desctextb3": "DarkeningOfWeapon", "desccalca3": "70 + lvl * 5",
                    "descline4": "", "desctexta4": "", "desctextb4": "", "desccalca4": "", "descline5": "", "desctexta5": "", "desctextb5": "", "desccalca5": ""}),
+    # a melee blow from behind, or her first within three seconds of being unseen, is half again as hard and 10 % more a rank; a kill with one earns a trap
+    # point (native/src/darkening_warrior.cpp Backstab, with Iblis-Engine 0640): the stat is the rank
+    "Backstab": ("Critical Strike", {"passivestate": "darkening_backstab", "passivestat1": "darkening_backstab", "passivecalc1": "lvl", "Param1": "40", "Param2": "10"},
+                 {"descline1": "18", "desctexta1": "DarkeningBackstabPoint", "desctextb1": "", "desccalca1": "", "descline2": "18", "desctexta2": "DarkeningBackstabUnseen", "desctextb2": "", "desccalca2": "",
+                  "descline3": "2", "desctexta3": "StrSkill4", "desctextb3": "StrSkill23", "desccalca3": "par1 + lvl * par2"}),
     # venom on her blade for half a minute: Venom's way of casting, but her melee blows alone carry it, each 10 points over four seconds and at the 20th rank
     # 300 (native/src/darkening_warrior.cpp VenomEdge, with Iblis-Engine 0639's WornPoison; the state's stat is the rank)
     "Venom Edge": ("Venom", dict({k: "" for k in ("EType", "EMin", "EMax", "ELen", "HitShift", "aurastat2", "aurastatcalc2", "aurastat3", "aurastatcalc3", "Param1", "Param2", "ItemEffect")},
@@ -701,8 +706,8 @@ TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat
               "Holy Bolt": {"EMin": "5", "EMinLev1": "5", "EMinLev2": "13", "EMax": "10", "EMaxLev1": "10", "EMaxLev2": "10"}}
 DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents", "Jester's Gambit", "Arcane Form", "Sweeping Palm", "Storm Palm", "Acid Touch", "Cyclone Palm", "Bursting Palm", "Epiphany", "Arrow Trap", "Rallying Yell", "Warlord's Due", "Serenity", "Resurrect", "Bell of Light", "Hidden Paths"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"Venom Edge"}
-WAITING_STATES = {"darkening_venomedge", "darkening_venomhit", "darkening_venomcast"}
+WAITING = set()
+WAITING_STATES = set()
 # Diablo's and the design's own spells that a staff may cast by itself (Enchantment) or Jester's Gambit may (skills.txt's ItemEffect: an item's cast); those
 # made from a Diablo II skill that has it have it already. Nova's and Flash's is the Assassin's there, a ring round the enemy: here round himself
 ITEM_CASTS = {"Nova", "Flash", "Stone Curse", "Flame Wave", "Inferno", "Guardian", "Apocalypse", "Healing", "Mana", "the Magi", "Mana Shield", "Reflect", "Magma Spit", "Void Rift", "Doom Serpents"}
@@ -771,7 +776,7 @@ DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190
                    ("darkening_burningoil", "193", {"ArrowMissile": "d1s_oil_arrow"}),
                    ("darkening_weaponmaster", "195"),
                    ("darkening_sundered", "196", {"overlay1": "battlecry", "stat": "skill_armor_percent", "onsound": "darkening:armrfkd"}),
-                   ("darkening_arsenal", "197"), ("darkening_reckoning", "198"), ("darkening_rout", "235"), ("darkening_headsman", "236"), ("darkening_yell", "237", {"castoverlay": "darkening_yell"}), ("darkening_due", "238", {"overlay1": "darkening_due"}), ("darkening_quickcut", "239"), ("darkening_venomedge", "240", {"overlay1": "darkening_venomedge", "castoverlay": "darkening_venomcast", "stat": "darkening_venomedge"}),
+                   ("darkening_arsenal", "197"), ("darkening_reckoning", "198"), ("darkening_rout", "235"), ("darkening_headsman", "236"), ("darkening_yell", "237", {"castoverlay": "darkening_yell"}), ("darkening_due", "238", {"overlay1": "darkening_due"}), ("darkening_quickcut", "239"), ("darkening_venomedge", "240", {"overlay1": "darkening_venomedge", "castoverlay": "darkening_venomcast", "stat": "darkening_venomedge"}), ("darkening_backstab", "241"),
                    # the weapon he changed to, until its first blow lands; a sword drawn is heard
                    ("darkening_arsenalready", "199", {"onsound": "darkening:invsword"}),
                    ("darkening_itemcare", "201"),
@@ -823,7 +828,7 @@ DESIGNED_STATS = [dict(_PASSIVE, Stat="passive_still_critical", ID="382"), dict(
                   {"Stat": "darkening_trappoints", "ID": "384", "Signed": "1", "Send Bits": "4", "Divide": "1024", "*eol": "0"},
                   {"Stat": "state_rooted", "ID": "385", "Signed": "1", "Send Bits": "2", "Divide": "1024", "*eol": "0"},
                   {"Stat": "state_unseen", "ID": "386", "Signed": "1", "Send Bits": "6", "Divide": "1024", "*eol": "0"},
-                  dict(_PASSIVE, Stat="skill_slowerwear_percent", ID="394"), dict(_PASSIVE, Stat="darkening_arsenal", ID="392"), dict(_PASSIVE, Stat="darkening_reckoning", ID="393"), dict(_PASSIVE, Stat="darkening_rout", ID="411"), dict(_PASSIVE, Stat="darkening_headsman", ID="412"), dict(_PASSIVE, Stat="darkening_quickcut", ID="413"), dict(_PASSIVE, Stat="darkening_venomedge", ID="414"),
+                  dict(_PASSIVE, Stat="skill_slowerwear_percent", ID="394"), dict(_PASSIVE, Stat="darkening_arsenal", ID="392"), dict(_PASSIVE, Stat="darkening_reckoning", ID="393"), dict(_PASSIVE, Stat="darkening_rout", ID="411"), dict(_PASSIVE, Stat="darkening_headsman", ID="412"), dict(_PASSIVE, Stat="darkening_quickcut", ID="413"), dict(_PASSIVE, Stat="darkening_venomedge", ID="414"), dict(_PASSIVE, Stat="darkening_backstab", ID="415"),
                   dict(_PASSIVE, Stat="darkening_bastion", ID="397"), dict(_PASSIVE, Stat="darkening_stafflore", ID="398"), dict(_PASSIVE, Stat="darkening_enchantment", ID="399"), dict(_PASSIVE, Stat="darkening_arcane", ID="400"), dict(_PASSIVE, Stat="darkening_openhand", ID="401"), dict(_PASSIVE, Stat="darkening_staffsweep", ID="402"), dict(_PASSIVE, Stat="darkening_epiphany", ID="403"), dict(_PASSIVE, Stat="darkening_holy", ID="405"), dict(_PASSIVE, Stat="darkening_cryptic", ID="406"), dict(_PASSIVE, Stat="darkening_spooky", ID="407"), dict(_PASSIVE, Stat="state_misses_percent", ID="408"), dict(_PASSIVE, Stat="state_gold_percent", ID="409"), dict(_PASSIVE, Stat="darkening_murphy", ID="410"),
                   dict(_WEAPON, Stat="passive_axe_wounds", ID="390", itemeventfunc1="60"), dict(_WEAPON, Stat="passive_blunt_stun", ID="391", itemeventfunc1="61"),
                   {"Stat": "state_unharmed", "ID": "404", "Signed": "1", "Send Bits": "2", "Divide": "1024", "*eol": "0"},
