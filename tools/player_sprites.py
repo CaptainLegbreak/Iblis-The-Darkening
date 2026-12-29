@@ -72,8 +72,10 @@ MODES = [("DT", "dt", 1, 4, None), ("NU", "as", 3, 0, None), ("WL", "aw", 0, 2, 
 # the Warrior's throw of his shield (Ricochet Shield), in the build of the classes as Diablo II classes: his block, the shield brought up and
 # held out, as his mode S3: (class, mode): Diablo I animation, its frames in turn, the frame it leaves him at, delay
 # (with None for that last: whether or not he has a shield). And the Rogue thrown back, or leaping back by Fall Back: her walk's step with a foot in the
-# air, for Diablo's struck pose, which turns her from what she faces
-BASH = {("Warrior", "S3"): ("bl", (0, 1, 1, 1, 1, 0), 3, 1), ("Rogue", "KB"): ("aw", (2, 2, 2, 1, 1, 0), None, 0)}
+# air, for Diablo's struck pose, which turns her from what she faces. And the Rogue's Venom Edge: her blade raised as for a blow, held up and lowered, the
+# venom on it from the frame named last
+BASH = {("Warrior", "S3"): ("bl", (0, 1, 1, 1, 1, 0), 3, 1), ("Rogue", "KB"): ("aw", (2, 2, 2, 1, 1, 0), None, 0),
+        ("Rogue", "S3"): ("at", (0, 1, 2, 3, 4, 5, 5, 5, 5, 4, 3, 2, 1, 0), None, 0, 7)}
 WITH_BASH = False   # tools/engine_pack.py --classes diablo2
 RUN_SPEED = 307  # Diablo I has no run: the walk, half again as fast
 
@@ -189,7 +191,7 @@ def main():
                     if mode == "DD":
                         n = 1
                     if bash:
-                        jobs.append((mode, wclass, armour, path, len(bash[1]), bash[2], speed(delay)))
+                        jobs.append((mode, wclass, armour, path, len(bash[1]), bash[4] if len(bash) > 4 else bash[2], speed(delay)))
                         continue
                     f = None
                     if hit:

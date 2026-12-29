@@ -109,9 +109,9 @@ where each skill stands now**; the places named in the older sections below are 
 
 | Level | Column | Skill | After | |
 |---|---|---|---|---|
-| 1 | 1 | Quick Cut |  | Built, waiting for the owner. Two fast cuts, each at 75% to 170% of her weapon's damage. |
+| 1 | 1 | Quick Cut |  | Built. Two fast cuts, each at 75% to 170% of her weapon's damage. |
 | 1 | 3 | Infravision |  |  |
-| 6 | 1 | Venom Edge | Quick Cut | **New.** Poisons her blade for 30 seconds: 10 to 300 damage over 4 seconds. |
+| 6 | 1 | Venom Edge | Quick Cut | Built, waiting for the owner. Poisons her blade for 30 seconds: 10 to 300 damage over 4 seconds. |
 | 6 | 3 | Telekinesis | Infravision |  |
 | 12 | 1 | Backstab | Venom Edge | **New.** Passive. 50% to 240% more damage from behind or from Invisibility. A kill with one earns a trap point. From: The Hidden. |
 | 12 | 2 | Invisibility |  |  |
@@ -878,13 +878,23 @@ arrows break up on both players' screens. Its text and icon. Not checked: its da
 **Checked** on the Linux build (2026-12-29), at rank 20. By traces: 7 to 8 sub-tiles back where there was room, 1 before a torch stand. She lands standing, facing what she shot at. A guest Rogue's leap ends at the same spot on both players'
 screens. Its text and icon. Not checked: its damage in numbers, a crossbow, being thrown back by a monster, sounds, the Windows build, other ranks.
 
-- **Quick Cut** (Shadows, level 1; built 2026-12-29, its preview with the owner, so only a pack made with `--preview-skills` has it): two cuts at one enemy, about a third of a second apart. Each does 75 % of a
+- **Quick Cut** (Shadows, level 1; built 2026-12-29, in since the owner saw it: "Continue", 2026-12-29): two cuts at one enemy, about a third of a second apart. Each does 75 % of a
   plain blow at rank 1, 5 % more a rank, 170 at 20: `QuickCut` in native/src/darkening_warrior.cpp scales the blow itself, since Diablo II's own damage bonus adds to strength's and came out at about 114 % for 170.
   Attack rating 15 % more at rank 1, 110 at 20. 2 mana. Each cut that lands shows a small glint, the hit Blizzard drew for a curse and cut, at 45 % of its size.
 
 **Checked** on the Linux build (2026-12-29). By traces in a throwaway build: two cuts 8 frames apart, a round in about 22; the share applied was 75 at rank 1 and 170 at rank 20. Mean damage over few blows: 12.7 a cut
 against 15.2 a plain blow at rank 1, 40.4 against 30.7 at rank 20. It kills black knights. A guest Rogue's cuts, their glints and the blood show on both players' screens. Its text and icon. Not checked: a dagger or an axe, a shield,
 other ranks, hostile players, sounds, the Windows build.
+
+- **Venom Edge** (Shadows, level 6; built 2026-12-29, its preview with the owner, so only a pack made with `--preview-skills` has it): for 30 seconds each melee blow of hers that lands poisons too, over four
+  seconds: 10 points at rank 1, 100 at 10, 300 at 20 (`VenomEdge` in native/src/darkening_warrior.cpp, with Iblis-Engine 0639's `WornPoison`). Diablo II's rules hold: a new dose takes the old one's place, it doesn't add
+  to it. 8 mana, with a melee weapon in hand; arrows and traps don't carry it. It doesn't end her Invisibility. She raises her blade, holds it up and lowers it (her swing's first drawings; `BASH` in tools/player_sprites.py),
+  since Diablo's magic pose has a blue flash. Three pictures Blizzard drew and cut: a ring of green lights that closes on her as she casts, a thin haze on the floor about her while it lasts (the end of a cloud of poison gas, half its size), and
+  drops that fly from the wound, half size too; a quick cut shows its own glint instead. The puff and the green are Diablo II's own poison.
+
+**Checked** on the Linux build (2026-12-29). By traces in a throwaway build: 300 points over 100 frames at rank 20, 10 at rank 1, 30 % of it on a mummy that resists 70 %. One cut at rank 20 and the poison after it killed a
+black knight. Quick Cut carries it. With the venom on she changed to a bow, and her arrows killed a knight unpoisoned; it can't be cast with a bow. The haze is gone when the time is up. A guest Rogue's pose, ring, poison and kill show on both players'
+screens. Its text and icon. Not checked: that it leaves her unseen, traps, a weapon with poison of its own, hostile players, sounds, the Windows build.
 
 **Checked** on the Linux build (2026-12-28), Rout at rank 20 among captains, who never run by themselves, set round him by a throwaway build: they ran when some of them died, others stood when it didn't come. All the kills were Leoric's and his
 guards'. The second of two players over TCP/IP on one computer has it, and the first sees them run. Iron Skin at rank 20: defense 160 from 200 dexterity's 50, and 24 to each of the four. Their texts and icons. Not checked: the chance counted, other ranks, hostile players, sounds, the Windows build.

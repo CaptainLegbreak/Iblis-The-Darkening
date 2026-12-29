@@ -104,6 +104,18 @@ static void QuickCut(IblisWornEffect *p)
 	gpEngine->WornOverlay("darkening_quickcut", 1);
 }
 
+/* The Rogue's Venom Edge: while it is on her blade each melee blow of hers that lands poisons too, 10 points over four seconds, 300 at the 20th rank (the
+ * skill's text, tools/spell_pack.py VENOM, has these numbers too). The stat is the rank. Drops fly from the wound; a quick cut shows its glint instead */
+static int VenomDamage(int nRank) { return 10 + (nRank - 1) * (nRank + 9) * 10 / 19; }
+static void VenomEdge(IblisWornEffect *p)
+{
+	if (p->nEvent != IBLIS_WORN_HIT || p->bMissile)
+		return;
+	gpEngine->WornPoison(VenomDamage(p->nEffect) * 256, 4 * 25);
+	if (!gpEngine->WornSkill("darkening:Quick Cut"))
+		gpEngine->WornOverlay("darkening_venomhit", 1);
+}
+
 /* Rout (the Fallen, who run when one of them dies: monster.cpp M_FallenFear): a kill of his, 20 percent of the time and 2 more a rank, frightens the enemies
  * within four squares of the dead, for the fear's own row's time. The stat is the rank */
 static int RoutChance(int nRank) { return 18 + 2 * nRank; }
@@ -182,6 +194,8 @@ void RegisterWarrior(const IblisEngine *pEngine)
 	}
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, WornSkill) + sizeof(void *)))
 		pEngine->Register("worn.effect", "worn:darkening_quickcut", (void *)&QuickCut);
+	if (pEngine->nSize >= (int)(offsetof(IblisEngine, WornPoison) + sizeof(void *)))
+		pEngine->Register("worn.effect", "worn:darkening_venomedge", (void *)&VenomEdge);
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, WornSkill) + sizeof(void *)))
 		pEngine->Register("worn.effect", "worn:darkening_headsman", (void *)&Headsman);
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, CastAs) + sizeof(void *)))

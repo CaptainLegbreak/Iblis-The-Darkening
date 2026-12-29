@@ -1758,7 +1758,7 @@ def main():
         strings.update(STAT_STRINGS)
         if trees:
             strings.update({"DarkeningPinPoint": "With a Trap Point: ", "DarkeningPointStrength": "Each Trap Point: ",
-                            "DarkeningShots": " shots", "DarkeningIgnores": "Target's Defense Ignored: ", "DarkeningFallBack": "Leaps Back: ", "DarkeningEachCut": "Each Cut: ", "DarkeningOfWeapon": " percent of weapon damage", "DarkeningFallSquares": " squares", "DarkeningSeenFrom": "Enemies see her from: ", "DarkeningSquares": " squares",
+                            "DarkeningShots": " shots", "DarkeningIgnores": "Target's Defense Ignored: ", "DarkeningFallBack": "Leaps Back: ", "DarkeningEachCut": "Each Cut: ", "DarkeningOfWeapon": " percent of weapon damage", "DarkeningVenom": "Poison Damage: ", "DarkeningVenomTime": " over 4 seconds", "DarkeningFallSquares": " squares", "DarkeningSeenFrom": "Enemies see her from: ", "DarkeningSquares": " squares",
                             "Oil Coating": "Burning Oil", "DarkeningHolds": "Snares hold for: ",
                             "DarkeningManaPoint": "Mana with each Trap Point: ",
                             "DarkeningRageHeal": "While he rages, life back a hit: ", "DarkeningSwordCrit": "Swords, critical strike: ",

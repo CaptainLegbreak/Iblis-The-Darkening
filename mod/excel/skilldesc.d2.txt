@@ -95,7 +95,7 @@ darkening:Arrow Trap	lays an arrow trap that shoots	at the enemies who come near
 darkening:Bone Arrow	an arrow of sharpened bone	that slips past armor	drg	2	1	3		
 darkening:Fall Back	shoots, and leaps back	from where she shot	drg	2	3	2		
 darkening:Quick Cut	two quick cuts	at one enemy	drg	3	1	1		
-darkening:Venom Edge			drg	3	2	1	darkening:Quick Cut	
+darkening:Venom Edge	venom on her blade for a while:	what it cuts is poisoned	drg	3	2	1	darkening:Quick Cut	
 darkening:Backstab			drg	3	3	1	darkening:Venom Edge	
 darkening:Fade			drg	3	4	2	darkening:Unseen	
 darkening:Succubus' Kiss			drg	3	4	3		

@@ -250,6 +250,8 @@ EMBLEMS = {
                   line(30, 32, 20, 41, 4.4), line(20, 41, 30, 50, 4.4), line(46, 32, 36, 41, 4.4), line(36, 41, 46, 50, 4.4)],
     # a knife, and two cuts
     "Quick Cut": [poly((49, 6), (44, 22), (30, 36), (24, 30), (38, 14)), line(20, 27, 33, 40, 3.8), line(25, 35, 15, 45, 4.8), poly((6, 26), (24, 5), (12, 28)), poly((30, 50), (51, 30), (33, 54))],
+    # a blade, and venom dripping from it
+    "Venom Edge": [poly((50, 5), (46, 20), (25, 41), (15, 31), (36, 10)), line(12, 26, 30, 44, 4.0), line(18, 38, 8, 48, 5.0), disc(38, 40, 4.0), poly((38, 29), (42, 39), (34, 39)), disc(48, 50, 4.6), poly((48, 37), (52.5, 49), (43.5, 49))],
     # an arrow made of a bone
     "Bone Arrow": [poly((49, 7), (45, 24), (32, 11)), line(39, 17, 16, 40, 5.0), disc(11, 38, 5.0), disc(18, 45, 5.0), disc(33, 17, 3.4), disc(39, 23, 3.4)],
     # a man running for his life, the air behind him

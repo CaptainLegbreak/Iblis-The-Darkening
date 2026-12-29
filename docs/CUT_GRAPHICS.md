@@ -27,6 +27,7 @@ The effects' pictures (overlays and missiles) in 1.14d's archives that no row of
 | missiles `Extra\SpikefiendMamaMissle`, `Extra\BoneShieldExplode` (made smaller by the pack) | Bone Arrow |
 | overlay `Expansion\JumpCloud` (made smaller by the pack) | Fall Back |
 | missile `Extra\CurseHit` (made smaller by the pack) | Quick Cut |
+| overlays `Extra\AMGreenSpellSections`, `Extra\GooHit`; missile `Extra\PoisonGas` (the last two made smaller by the pack) | Venom Edge |
 
 ## Thought of for the skills to come (Claude's)
 
