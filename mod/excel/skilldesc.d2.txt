@@ -88,7 +88,7 @@ darkening:Iron Skin			dwr	2	2	3	darkening:Item Repair
 darkening:Rallying Yell			dwr	3	1	1		
 darkening:King's Guard	raises a corpse as a soldier	of the Skeleton King's guard	dwr	3	1	2		
 darkening:Oath of Service	his raised dead are stouter	and strike harder	dwr	3	2	2	darkening:King's Guard	
-darkening:Fallen Knight			dwr	3	4	2	darkening:Oath of Service	
+darkening:Fallen Knight	raises a corpse as one of	Lachdanan's black knights	dwr	3	4	2	darkening:Oath of Service	
 darkening:Warlord's Due			dwr	3	5	3	darkening:Blood Star	
 darkening:The Mad King			dwr	3	6	2	darkening:Fallen Knight	
 darkening:Arrow Trap			drg	1	1	1		
