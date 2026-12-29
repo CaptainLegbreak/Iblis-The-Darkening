@@ -248,6 +248,8 @@ EMBLEMS = {
     # an arrow one way, and she the other
     "Fall Back": [poly((51, 16), (38, 7), (38, 25)), line(39, 16, 10, 16, 4.0), line(10, 16, 5, 10, 3.0), line(10, 16, 5, 22, 3.0),
                   line(30, 32, 20, 41, 4.4), line(20, 41, 30, 50, 4.4), line(46, 32, 36, 41, 4.4), line(36, 41, 46, 50, 4.4)],
+    # a knife, and two cuts
+    "Quick Cut": [poly((49, 6), (44, 22), (30, 36), (24, 30), (38, 14)), line(20, 27, 33, 40, 3.8), line(25, 35, 15, 45, 4.8), poly((6, 26), (24, 5), (12, 28)), poly((30, 50), (51, 30), (33, 54))],
     # an arrow made of a bone
     "Bone Arrow": [poly((49, 7), (45, 24), (32, 11)), line(39, 17, 16, 40, 5.0), disc(11, 38, 5.0), disc(18, 45, 5.0), disc(33, 17, 3.4), disc(39, 23, 3.4)],
     # a man running for his life, the air behind him

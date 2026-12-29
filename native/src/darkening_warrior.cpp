@@ -95,6 +95,15 @@ static void Headsman(IblisWornEffect *p)
 	gnHeadsmanTarget = p->nTargetId;
 }
 
+/* The Rogue's Quick Cut: each cut does 75 percent of what her blow would, and 5 more a rank (the stat); a glint where it lands */
+static void QuickCut(IblisWornEffect *p)
+{
+	if (p->nEvent != IBLIS_WORN_HIT || p->bMissile || !gpEngine->WornSkill("darkening:Quick Cut"))
+		return;
+	p->nPercent = p->nPercent * (70 + 5 * p->nEffect) / 100;
+	gpEngine->WornOverlay("darkening_quickcut", 1);
+}
+
 /* Rout (the Fallen, who run when one of them dies: monster.cpp M_FallenFear): a kill of his, 20 percent of the time and 2 more a rank, frightens the enemies
  * within four squares of the dead, for the fear's own row's time. The stat is the rank */
 static int RoutChance(int nRank) { return 18 + 2 * nRank; }
@@ -171,6 +180,8 @@ void RegisterWarrior(const IblisEngine *pEngine)
 		pEngine->Register("skill.cast", "darkening:Rallying Yell", (void *)&RallyingYell);
 		pEngine->Register("skill.cast", "darkening:Warlord's Due", (void *)&WarlordsDue);
 	}
+	if (pEngine->nSize >= (int)(offsetof(IblisEngine, WornSkill) + sizeof(void *)))
+		pEngine->Register("worn.effect", "worn:darkening_quickcut", (void *)&QuickCut);
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, WornSkill) + sizeof(void *)))
 		pEngine->Register("worn.effect", "worn:darkening_headsman", (void *)&Headsman);
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, CastAs) + sizeof(void *)))
