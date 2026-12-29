@@ -215,6 +215,13 @@ static void Bastion(IblisWornEffect *p)
 	}
 }
 
+/* The Rogue's Succubus' Kiss: each melee blow of hers that lands steals 4 percent of its damage as life, 14 at the 20th rank (the stat), by Diablo II's rules */
+static void SuccubusKiss(IblisWornEffect *p)
+{
+	if (p->nEvent == IBLIS_WORN_HIT && !p->bMissile)
+		gpEngine->WornLeech(4 + (p->nEffect - 1) * 10 / 19);
+}
+
 /* The Rogue's Fade (the Counselors, who fade and are elsewhere): she is gone in a puff of smoke and back towards where it was cast, up to six squares off, twelve
  * at the 20th rank, never past what she sees; no closer than a square and a half, which is no way at all. It doesn't end her Invisibility. The skill's text
  * (tools/spell_pack.py) has these numbers too */
@@ -244,6 +251,8 @@ void RegisterWarrior(const IblisEngine *pEngine)
 	}
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, WornSkill) + sizeof(void *)))
 		pEngine->Register("worn.effect", "worn:darkening_quickcut", (void *)&QuickCut);
+	if (pEngine->nSize >= (int)(offsetof(IblisEngine, WornLeech) + sizeof(void *)))
+		pEngine->Register("worn.effect", "worn:darkening_kiss", (void *)&SuccubusKiss);
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, SkillSight) + sizeof(void *)))
 		pEngine->Register("skill.cast", "darkening:Fade", (void *)&FadeCast);
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, WornCharges) + sizeof(void *)))
