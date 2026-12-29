@@ -5,6 +5,8 @@
  *
  * Diablo's squares are 2x2 of Diablo II's sub-tiles; its random draws become draws from the caster's seed.
  */
+#include <tuple>
+#include <set>
 #include <string.h>
 #include <math.h>
 #include <ctype.h>
@@ -959,6 +961,95 @@ void MagmaFly(const IblisMissile *p)
 	}
 	MagmaLand(p);
 	gpSpells->MissileEnd();
+}
+
+/* The Rogue's Arrow Trap (the design's; the plate that sets off Diablo's wall traps, and their arrow): laid where she points, or at the last open floor before
+ * a wall, it shoots at the nearest enemy within twenty sub-tiles with nothing in the way, twice a second, 5 arrows at the first rank and 15 at the twentieth, and is
+ * gone with the last of them or after thirty seconds. The first arrow to hit gives her a trap point. The skill's text (tools/spell_pack.py) has these numbers too.
+ * The server alone shoots; a client's plate goes at its unseen sign */
+int ArrowTrapCast(const IblisSkillCast *p)
+{
+	return gpSpells->SkillMissile("d1s_atrap_seed", p->nX, p->nY, p->nTargetX, p->nTargetY);
+}
+void ArrowTrapLay(const IblisMissile *p)   /* pMemory as Magma Spit's */
+{
+	if (!p->bServer)
+		return;
+	const bool bWall = p->pMemory[1] && (p->nX != p->nAimX || p->nY != p->nAimY);
+	const int nX = bWall ? p->pMemory[1] : p->nX, nY = bWall ? p->pMemory[2] : p->nY;
+	gpSpells->SkillMissile("d1s_atrap_plate", nX, nY, nX, nY);
+}
+void ArrowTrapFly(const IblisMissile *p)
+{
+	const int nX = p->nAimX - p->nX, nY = p->nAimY - p->nY, nWay = nX * nX + nY * nY;
+	if (nWay > 0 && (!p->pMemory[0] || nWay < p->pMemory[0]) && p->nAge < p->nFrames - 2) {
+		p->pMemory[0] = nWay + 1;
+		p->pMemory[1] = p->nX;
+		p->pMemory[2] = p->nY;
+		return;
+	}
+	ArrowTrapLay(p);
+	gpSpells->MissileEnd();
+}
+/* the traps that have yet to give their point: by who laid them, and where */
+std::set<std::tuple<unsigned int, int, int>> &ArrowTrapsNew()
+{
+	static std::set<std::tuple<unsigned int, int, int>> t;
+	return t;
+}
+void ArrowTrapPlate(const IblisMissile *p)
+{
+	int nX, nY;
+	if (!p->bServer) {
+		if (gpSpells->MissileFindMissile("d1s_atrap_gone", 1, &nX, &nY))
+			gpSpells->MissileEnd();
+		return;
+	}
+	const auto tKey = std::make_tuple(p->nOwnerId, p->nStartX, p->nStartY);
+	int *m = p->pMemory;   /* the arrows shot, and the age at which it shoots next */
+	if (p->bFirst) {
+		ArrowTrapsNew().insert(tKey);
+		m[1] = 15;
+	}
+	if (p->nAge >= p->nFrames - 1)
+		ArrowTrapsNew().erase(tKey);
+	if (p->nAge < m[1])
+		return;
+	IblisFoundUnit aUnits[16];
+	const int nFound = gpSpells->MissileFindUnits(20, 2, 1, aUnits, 16);
+	for (int i = 0; i < nFound; i++) {
+		const int nFlags = gpSpells->SkillUnitMonster(aUnits[i].nUnitType, aUnits[i].nUnitId, 0);
+		int nLife = 0, nMost = 0;
+		if (nFlags < 0 || (nFlags & IBLIS_MONSTER_PLAYERS) || !gpSpells->SkillUnitLife(aUnits[i].nUnitType, aUnits[i].nUnitId, &nLife, &nMost) || nLife <= 0)
+			continue;
+		gpSpells->SkillMissile("d1s_atrap_arrow", p->nX, p->nY, aUnits[i].nX, aUnits[i].nY);
+		gpSpells->SkillMissile("d1s_atrap_press", p->nX, p->nY, p->nX, p->nY);
+		m[1] = p->nAge + 12;
+		if (++m[0] >= 5 + (p->nSkillLevel - 1) * 10 / 19) {
+			gpSpells->SkillMissile("d1s_atrap_gone", p->nX, p->nY, p->nX, p->nY);
+			gpSpells->MissileEnd();
+		}
+		return;
+	}
+	m[1] = p->nAge + 5;
+}
+void ArrowTrapArrow(const IblisMissile *p)
+{
+	if (p->bServer && p->bFirst) {
+		p->pMemory[0] = p->nStartX;
+		p->pMemory[1] = p->nStartY;
+	}
+}
+void ArrowTrapHit(const IblisMissileHit *pHit)
+{
+	if (pHit->nTargetType != IBLIS_UNIT_MONSTER || pHit->nSize < (int)sizeof(IblisMissileHit) || !pHit->pMemory)
+		return;
+	for (auto it = ArrowTrapsNew().begin(); it != ArrowTrapsNew().end(); ++it)   /* its first frame has moved the arrow off the plate a little */
+		if (std::get<0>(*it) == pHit->nOwnerId && abs(std::get<1>(*it) - pHit->pMemory[0]) <= 2 && abs(std::get<2>(*it) - pHit->pMemory[1]) <= 2) {
+			ArrowTrapsNew().erase(it);
+			TrapPoint();
+			return;
+		}
 }
 
 /* The Sorcerer's Void Rift (the design's own): a hole opened in the floor where he points. The engine draws in what stands within ten sub-tiles
@@ -2373,6 +2464,12 @@ void RegisterSpells(const IblisEngine *pEngine)
 	pEngine->Register("missile.move", "d1s_magma_ball", (void *)&MagmaFly);
 	RegisterSpell(pEngine, "darkening:Void Rift", (void *)&VoidCast);
 	pEngine->Register("missile.move", "d1s_void_rift", (void *)&VoidRift);
+	RegisterSpell(pEngine, "darkening:Arrow Trap", (void *)&ArrowTrapCast);
+	pEngine->Register("missile.move", "d1s_atrap_seed", (void *)&ArrowTrapFly);
+	pEngine->Register("missile.stop", "d1s_atrap_seed", (void *)&ArrowTrapLay);   /* at a wall */
+	pEngine->Register("missile.move", "d1s_atrap_plate", (void *)&ArrowTrapPlate);
+	pEngine->Register("missile.move", "d1s_atrap_arrow", (void *)&ArrowTrapArrow);
+	pEngine->Register("missile.hit", "d1s_atrap_arrow", (void *)&ArrowTrapHit);
 	pEngine->Register("missile.move", "d1s_void_seed", (void *)&VoidFly);
 	RegisterSpell(pEngine, "darkening:Doom Serpents", (void *)&SerpentsCast);
 	pEngine->Register("missile.move", "d1s_serpent_hunt", (void *)&SerpentHunt);
