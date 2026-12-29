@@ -242,6 +242,9 @@ EMBLEMS = {
     # a great drop of blood falling from a blade
     "Warlord's Due": [poly((28, 25), (36, 38), (36, 45), (28, 51), (20, 45), (20, 38)), line(6, 15, 40, 15, 6.0), poly((40, 12), (51, 15), (40, 18)), line(12, 8, 12, 22, 3.4), line(3, 15, 8, 15, 4.0),
                       line(27, 18, 27, 21, 3.0)],
+    # a plate in the floor, three arrows flying out of it
+    "Arrow Trap": [poly((28, 34), (49, 43), (28, 52), (7, 43)), line(28, 32, 28, 12, 2.8), poly((28, 3), (23, 13), (33, 13)), line(20, 32, 11, 18, 2.8), poly((6, 10), (6, 21), (15, 16)),
+                   line(36, 32, 45, 18, 2.8), poly((50, 10), (50, 21), (41, 16))],
     # a man running for his life, the air behind him
     "Rout": [disc(37, 11, 5.2), line(34, 18, 28, 32, 8.0, 6.4), line(35, 20, 43, 27, 3.8), line(43, 27, 49, 22, 3.2), line(33, 20, 23, 20, 3.8), line(23, 20, 19, 27, 3.2),
              line(29, 32, 39, 37, 5.0, 4.4), line(39, 37, 38, 48, 4.4, 3.8), line(28, 32, 23, 42, 5.0, 4.4), line(23, 42, 12, 43, 4.2, 3.4),

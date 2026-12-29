@@ -62,7 +62,7 @@ where each skill stands now**; the places named in the older sections below are 
 
 | Level | Column | Skill | After | |
 |---|---|---|---|---|
-| 1 | 1 | Rallying Yell |  | Built, waiting for the owner. Heals him and his allies for 3% to 12% of their life and speeds their attacks by 10% to 30% for 12 seconds. From: Fallen Ones' cry. |
+| 1 | 1 | Rallying Yell |  | Built. Heals him and his allies for 3% to 12% of their life and speeds their attacks by 10% to 30% for 12 seconds. From: Fallen Ones' cry. |
 | 1 | 2 | King's Guard |  | Built. Raises a skeleton soldier from a corpse. One at rank 1, up to five at rank 16. From: The Skeleton King's skeletons. |
 | 6 | 2 | Oath of Service | King's Guard | Built. Passive. His dead have 15% more life and damage, up to 130%. |
 | 6 | 3 | Blood Ritual |  |  |
@@ -70,7 +70,7 @@ where each skill stands now**; the places named in the older sections below are 
 | 12 | 3 | Blood Star | Blood Ritual |  |
 | 18 | 1 | Guardian |  |  |
 | 18 | 2 | Fallen Knight | Oath of Service | Built. Raises one black knight, worth about four guards. One at a time. From: Lachdanan. |
-| 24 | 3 | Warlord's Due | Blood Star | Built, waiting for the owner. Pays 15% of his life. He and his dead do 40% to 135% more damage for 10 seconds. From: The Warlord of Blood. |
+| 24 | 3 | Warlord's Due | Blood Star | Built. Pays 15% of his life. He and his dead do 40% to 135% more damage for 10 seconds. From: The Warlord of Blood. |
 | 30 | 2 | The Mad King | Fallen Knight | Built. Calls Leoric to fight for 20 to 39 seconds. He raises skeletons of his own. 90 seconds between calls. From: The Skeleton King. |
 
 ### Rogue
@@ -79,7 +79,7 @@ where each skill stands now**; the places named in the older sections below are 
 
 | Level | Column | Skill | After | |
 |---|---|---|---|---|
-| 1 | 1 | Arrow Trap |  | **New.** Sets one of the dungeon's own arrow traps on the floor. It fires 5 to 15 arrows, and its first hit earns a trap point. From: Diablo's wall traps. |
+| 1 | 1 | Arrow Trap |  | Built, waiting for the owner. Sets one of the dungeon's own arrow traps on the floor. It fires 5 to 15 arrows, and its first hit earns a trap point. From: Diablo's wall traps. |
 | 1 | 2 | Trap Disarm |  |  |
 | 6 | 1 | Rune of Fire | Arrow Trap |  |
 | 6 | 3 | Lightning Wall |  |  |
@@ -841,10 +841,10 @@ sound, the Windows build.
   great ones together. Over whom the doubled blow finds stands a red streak that Blizzard drew for something's death, and cut: it lies among the missiles (`Extra\DeathMissile`), so the pack, made from the player's own files, puts a copy where
   an overlay is looked for. A unit shows one sign a frame: when the blow kills and Rout answers, Rout's rays give way to the streak.
 
-- **Rallying Yell** (Blood Crown, level 1; built 2026-12-28, its preview with the owner, so only a pack made with `--preview-skills` has it): the Fallen's cry, with a Fallen One's own sound. He and his allies within 12 sub-tiles (22 at rank 20), players of his
+- **Rallying Yell** (Blood Crown, level 1; built 2026-12-28, in since the owner saw it: "Continue"): the Fallen's cry, with a Fallen One's own sound. He and his allies within 12 sub-tiles (22 at rank 20), players of his
   party, mercenaries and pets, get back 3 % of their life (12 at 20) and strike 10 % faster (30 at 20) for 12 seconds; mana 8, five seconds' rest, as he could otherwise heal without end. The ring that closes on each is the one Blizzard drew for
   Fanaticism's taking hold, and cut (`Extra\AuraFanaticCast`).
-- **Warlord's Due** (Blood Crown, level 24, after Blood Star; built 2026-12-28, its preview with the owner, held likewise): he pays 15 % of his full life, never the last point, and for ten seconds he and his dead (King's Guard, Fallen Knight, The Mad King and
+- **Warlord's Due** (Blood Crown, level 24, after Blood Star; built 2026-12-28, in since the owner saw it: "Continue"): he pays 15 % of his full life, never the last point, and for ten seconds he and his dead (King's Guard, Fallen Knight, The Mad King and
   his court, within 40 sub-tiles; a party's other Warrior's too) do 40 % more damage, 135 at rank 20, added to what they have; mana 5. Red wisps over each, a curse's that Blizzard drew among the missiles, and cut (`Extra\CurseEffectRed`).
 
 **Checked** on the Linux build (2026-12-28), both at rank 20, by traces in a throwaway build. Rallying Yell: attack rate 100 to 130 on him and each of five guards; of two players in a party over TCP/IP on one computer, the second's yell healed them both, him from
@@ -854,6 +854,15 @@ the knight, Leoric or a second player, sounds, the Windows build.
 **Checked** on the Linux build (2026-12-28), Headsman's Blow at rank 20, by a trace of each blow in a throwaway build on black knights given more life for it: 24 to 48 damage a blow, some near twice that (critical, by the look of it), from 3 to 6 with 200 strength; below a quarter the life they lost
 was twice the blow's, less what they take off every blow. On an ordinary black knight the streak stands over his head as the blow kills him. Rout goes off on his own kills. The second of two players over TCP/IP on one computer strikes with it. Its
 text and icon. Not checked: the streak on another player's screen, champions, uniques and bosses, other ranks, its sound, the Windows build.
+
+- **Arrow Trap** (Traps, level 1; built 2026-12-28, its preview with the owner, so only a pack made with `--preview-skills` has it): she lays the dungeon's own pressure plate (Diablo's
+  `prsrplt1`, three shades lighter so it shows on dark floors) where she points, or on this side of a wall in the way. It shoots the nearest enemy within 20 sub-tiles that nothing hides, one arrow every 12 frames, and is pressed
+  down as it does: 5 arrows at rank 1, 15 at 20, then it is gone. It waits 30 seconds at most. An arrow does 3 to 6, and 2 to 3 more a rank. Its first hit gives her a trap point. 5 mana, two seconds between traps. The arrow is
+  the big one the pack already draws, since Diablo's own is too dark to follow; the click and the arrow's sounds are Diablo's.
+
+**Checked** on the Linux build (2026-12-28). At rank 20, by traces in a throwaway build: 12 hits of 53 to 84 (the text says 41 to 63; the test Rogue's high stats are likely the rest, not traced), and one trap point from the plate, on its first hit; at rank 1, hits of 3 and 5. It killed black
+knights and went when its arrows were spent. Aimed past a wall, it lies on the near side. A guest Rogue's plates and arrows show on her screen and the host's, and a spent plate goes from both. Its text and icon. Not checked: sounds,
+the Windows build, a plate left the full 30 seconds, other ranks.
 
 **Checked** on the Linux build (2026-12-28), Rout at rank 20 among captains, who never run by themselves, set round him by a throwaway build: they ran when some of them died, others stood when it didn't come. All the kills were Leoric's and his
 guards'. The second of two players over TCP/IP on one computer has it, and the first sees them run. Iron Skin at rank 20: defense 160 from 200 dexterity's 50, and 24 to each of the four. Their texts and icons. Not checked: the chance counted, other ranks, hostile players, sounds, the Windows build.

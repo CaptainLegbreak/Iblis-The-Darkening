@@ -91,7 +91,7 @@ darkening:Oath of Service	his raised dead are stouter	and strike harder	dwr	3	2	
 darkening:Fallen Knight	raises a corpse as one of	Lachdanan's black knights	dwr	3	4	2	darkening:Oath of Service	
 darkening:Warlord's Due	his blood for harder blows,	his own and his raised dead's	dwr	3	5	3	darkening:Blood Star	
 darkening:The Mad King	calls Leoric to fight for a while	and he raises guards of his own	dwr	3	6	2	darkening:Fallen Knight	
-darkening:Arrow Trap			drg	1	1	1		
+darkening:Arrow Trap	lays an arrow trap that shoots	at the enemies who come near	drg	1	1	1		
 darkening:Bone Arrow			drg	2	1	3		
 darkening:Fall Back			drg	2	3	2		
 darkening:Quick Cut			drg	3	1	1		

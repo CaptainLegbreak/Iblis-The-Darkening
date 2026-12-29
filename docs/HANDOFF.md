@@ -29,11 +29,11 @@ it: the owner's decisions, each skill's numbers, what was checked and what wasn'
 | Monk, Prayer | Serenity, Resurrect, Bell of Light |
 | Monk, Shrines | Weird, Gloomy, Quiet, Holy, Cryptic and Spooky Blessing, Hidden Paths, Murphy's Curse: the Monk is complete (2026-12-28) |
 
-**Waiting for the owner:** Rallying Yell and Warlord's Due (their preview was sent 2026-12-28). A skill whose preview is with him goes in `WAITING` in tools/spell_pack.py, so that only a pack made with
+**Waiting for the owner:** Arrow Trap (its preview was sent 2026-12-28). A skill whose preview is with him goes in `WAITING` in tools/spell_pack.py, so that only a pack made with
 `--preview-skills` has it; when he says yes, it comes out of there and its notes in docs/CLASS_TREES.md change.
 
 **Next, in the owner's order:**
-1. The other classes' skills marked "New." in "Three trees each": the Warrior's nine (King's Guard, Oath of Service, Fallen Knight, The Mad King, Iron Skin, Rout and Headsman's Blow are in; Rallying Yell and Warlord's Due, the last of them, wait for his yes), then the Rogue's ten.
+1. The other classes' skills marked "New." in "Three trees each": the Warrior's nine are in; now the Rogue's ten (Arrow Trap waits for his yes; next Bone Arrow).
 2. The eleven cut quests, then the Black Reliquary in place of the open portal, then the Uber bosses.
 
 **How the skills are done:** one at a time. One with something to see is shown to the owner from every direction, beside what it is modelled on, before it goes

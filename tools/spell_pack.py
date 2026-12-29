@@ -631,6 +631,12 @@ DESIGNED.update({
     "Warlord's Due": ("Frozen Armor", {"stsound": "darkening:scurse", "dosound": "", "castoverlay": "", "InTown": "", "aurafilter": "73730"},
                       {"descline1": "1", "descline2": "12", "desctexta2": "StrSkill20", "desccalca2": "250", "descline3": "18", "desctexta3": "DarkeningDuePays", "desctextb3": "", "desccalca3": "",
                        "descline4": "2", "desctexta4": "DarkeningDueDamage", "desctextb4": "StrSkill23", "desccalca4": "35 + lvl * 5"}),
+    # the plate of Diablo's own arrow traps, laid where she points (native/src/darkening_spells.cpp ArrowTrap, which has these numbers too)
+    "Arrow Trap": ("Frozen Armor", {"stsound": "darkening:trap", "dosound": "", "castoverlay": "", "InTown": "", "anim": "SC", "seqtrans": "SC", "localdelay": "50", "ResultFlags": "4", "HitShift": "8", "enhanceable": "1",
+                                    "MinDam": "3", "MaxDam": "6", **{"MinLevDam%d" % i: "2" for i in range(1, 6)}, **{"MaxLevDam%d" % i: "3" for i in range(1, 6)}},
+                   {"descline1": "1", "descline2": "47", "desctexta2": "DarkeningArrowDamage", "desccalca2": "3 + (lvl - 1) * 2", "desccalcb2": "6 + (lvl - 1) * 3",
+                    "descline3": "5", "desctexta3": "DarkeningArrows", "desccalca3": "5 + (lvl - 1) * 10 / 19", "descline4": "18", "desctexta4": "DarkeningArrowPoint", "desctextb4": "", "desccalca4": "",
+                    "descline5": "12", "desctexta5": "DarkeningArrowStands", "desccalca5": "750"}),
     # the map around him (darkening_monk.cpp PathsCast and PathsLight, which have these numbers too)
     "Hidden Paths": ("Frozen Armor", {"stsound": "darkening:invisibl", "dosound": "", "castoverlay": "darkening_paths", "InTown": ""},
                      {"descline1": "1", "descline2": "3", "desctexta2": "DarkeningPathsReach", "desctextb2": "DarkeningPathsAround", "desccalca2": "18+2*lvl",
@@ -664,9 +670,9 @@ TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat
               # sooner than they were (the trees of 2026-12-25), so weaker at the first ranks and the same at the 20th
               "Blood Star": {"EMin": "8", "EMinLev1": "8", "EMinLev2": "10", "EMax": "16", "EMaxLev1": "8", "EMaxLev2": "10"},
               "Holy Bolt": {"EMin": "5", "EMinLev1": "5", "EMinLev2": "13", "EMax": "10", "EMaxLev1": "10", "EMaxLev2": "10"}}
-DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents", "Jester's Gambit", "Arcane Form", "Sweeping Palm", "Storm Palm", "Acid Touch", "Cyclone Palm", "Bursting Palm", "Epiphany", "Rallying Yell", "Warlord's Due", "Serenity", "Resurrect", "Bell of Light", "Hidden Paths"}   # their do function is a skill.cast behaviour, as NATIVE's
+DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents", "Jester's Gambit", "Arcane Form", "Sweeping Palm", "Storm Palm", "Acid Touch", "Cyclone Palm", "Bursting Palm", "Epiphany", "Arrow Trap", "Rallying Yell", "Warlord's Due", "Serenity", "Resurrect", "Bell of Light", "Hidden Paths"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"Rallying Yell", "Warlord's Due"}
+WAITING = {"Arrow Trap"}
 WAITING_STATES = set()
 # Diablo's and the design's own spells that a staff may cast by itself (Enchantment) or Jester's Gambit may (skills.txt's ItemEffect: an item's cast); those
 # made from a Diablo II skill that has it have it already. Nova's and Flash's is the Assassin's there, a ring round the enemy: here round himself
@@ -675,7 +681,7 @@ KEEPS_UNSEEN = {"Infravision", "Trap Disarm", "Telekinesis", "Oil Coating", "Uns
 PREVIEW = False   # --preview-skills
 NEW_ROWS = []     # those main made a row for: in no table of 1.0's
 # their missiles' names, short: Diablo II keeps 31 letters of one
-TAGS = {"Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat", "Sentinel": "d1s_sentinel", "Void Rift": "d1s_void", "Familiar": "d1s_familiar", "Doom Serpents": "d1s_serpent", "Jester's Gambit": "d1s_jester", "Arcane Form": "d1s_arcane", "Open Hand": "d1s_openhand", "Sweeping Palm": "d1s_sweep", "Storm Palm": "d1s_storm", "Flurry": "d1s_gloomrush", "Acid Touch": "d1s_acid", "Cyclone Palm": "d1s_cyclone", "Bursting Palm": "d1s_burst", "Staff Sweep": "d1s_staffsweep", "Epiphany": "d1s_epiphany", "Resurrect": "d1s_resurrect", "Bell of Light": "d1s_bell", "Serenity": "d1s_serenity", "Hidden Paths": "d1s_paths", "Holy Blessing": "d1s_holy", "Cryptic Blessing": "d1s_cryptic", "Spooky Blessing": "d1s_spooky", "Murphy's Curse": "d1s_murphy"}
+TAGS = {"Arrow Trap": "d1s_atrap", "Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat", "Sentinel": "d1s_sentinel", "Void Rift": "d1s_void", "Familiar": "d1s_familiar", "Doom Serpents": "d1s_serpent", "Jester's Gambit": "d1s_jester", "Arcane Form": "d1s_arcane", "Open Hand": "d1s_openhand", "Sweeping Palm": "d1s_sweep", "Storm Palm": "d1s_storm", "Flurry": "d1s_gloomrush", "Acid Touch": "d1s_acid", "Cyclone Palm": "d1s_cyclone", "Bursting Palm": "d1s_burst", "Staff Sweep": "d1s_staffsweep", "Epiphany": "d1s_epiphany", "Resurrect": "d1s_resurrect", "Bell of Light": "d1s_bell", "Serenity": "d1s_serenity", "Hidden Paths": "d1s_paths", "Holy Blessing": "d1s_holy", "Cryptic Blessing": "d1s_cryptic", "Spooky Blessing": "d1s_spooky", "Murphy's Curse": "d1s_murphy"}
 LATE += ["darkening:" + n for n in DESIGNED]
 LATE += [own for rows in SUMMON_SKILLS.values() for own, _, _ in rows]   # last of all: no save holds them
 # overlays of the design's, drawn from Diablo's missile art as Diablo II's are from its own: overlay.txt rows, and the art
@@ -896,6 +902,14 @@ EXTRA_MISSILES["Firebat Swarm"] = [
 # the eye's ball: Fireball's, with Fireball's own bursts, at one speed
 EXTRA_MISSILES["Sentinel"] = [("ball", "fireball", {"Vel": "20", "MaxVel": "20", "VelLev": "", "Light": "7", "Red": "255", "Green": "178", "Blue": "64", "TravelSound": "darkening:fbolt1",
                                                     "HitSound": "darkening:firimp2", "ExplosionMissile": "d1s_fireball_explodingarrowexp", "CltHitSubMissile1": "d1s_fireball_fireexplosion2"}, "fireba")]
+# Arrow Trap: what flies to the spot, unseen, and lays the plate at the first wall; the plate, the same pressed down as it fires, its arrow, and the unseen sign that it is spent
+EXTRA_MISSILES["Arrow Trap"] = [
+    ("seed", "multipleshotarrow", dict(_STILL, Vel="30", MaxVel="30", CollideType="6", CollideKill="1", LastCollide="1", ClientCol="1", Range="60"), None),
+    ("plate", "multipleshotarrow", dict(_STILL, Range="750", iblisfloor="1", Light="5", Red="255", Green="190", Blue="120"), "arrowplate"),
+    ("press", "multipleshotarrow", dict(_STILL, Range="6"), "arrowpress"),
+    ("arrow", "firebolt", {"ClientSend": "1", "Vel": "24", "MaxVel": "24", "VelLev": "", "Range": "40", "LevRange": "", "Light": "0", "LoopAnim": "0", "CollideType": "3", "TravelSound": "darkening:bfire", "HitSound": "darkening:bhit",
+                           "ExplosionMissile": "", "CltHitSubMissile1": "", "HitSubMissile1": "", "EType": "", "HitShift": ""}, "bigarrow"),
+    ("gone", "multipleshotarrow", dict(_STILL, Range="10"), None)]
 # the blood he gives: Diablo's own burst of it (MFILE_BLODBURS, which no spell of Diablo's uses)
 EXTRA_MISSILES["Blood Ritual"] = [("burst", "multipleshotarrow", dict(_STILL, Range="40", yoffset="16"), "blodburs")]
 ROW_EDITS.update({("Deadeye", m): {"SrcDamage": "128"} for m in ("multipleshotarrow", "multipleshotbolt")})
@@ -1373,6 +1387,7 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
         missile_pack.ART["bigarrow"] = ("bigarrow", 16, 1, 0)
         missile_pack.ART["flyshield"] = ("flyshield", 1, 8, 0)
         missile_pack.ART["snare"] = ("snare", 1, 10, 0)
+        missile_pack.ART["arrowplate"] = missile_pack.ART["arrowpress"] = ("prsrplt1", 1, 1, 0)
         missile_pack.ART["magmapool"] = ("magmapool", 1, 38, 0)
         missile_pack.ART["acidpool"] = ("acidpool", 1, 50, 0)
         for k in range(len(SERPENT_WAYS)):
@@ -1411,6 +1426,17 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
                 with open(path, "wb") as fh:
                     fh.write(dc6.write(files))
                 made_art[key] = (16, 1)
+                return made_art[key]
+            if key in ("arrowplate", "arrowpress"):   # the plate Diablo's arrow traps have on the floor (objects\\PrsrPlt1.CEL's second kind), up and pressed
+                import dc6
+                w, h, rows, ox, oy = dc6.read(open(os.path.join(art, "objects", "prsrplt1.dc6"), "rb").read())[0][1 if key == "arrowplate" else 2][:5]
+                worn = {b + i: b + max(0, i - 3) for b in range(128, 256, 16) for i in range(16)}   # three shades lighter, to show on a dungeon floor (Diablo's ramps run from light to dark)
+                rows = [[None if v is None else table[worn.get(v, v)] if table else worn.get(v, v) for v in row] for row in rows]
+                path = os.path.join(out, "data", "global", "missiles", "darkening", key + ".dc6")
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "wb") as fh:
+                    fh.write(dc6.write([[(w, h, rows, ox, oy + 16)]]))
+                made_art[key] = (1, 1)
                 return made_art[key]
             if key == "snare":   # the same arrow in the floor where it came down, the light of Hellfire's runes at its point
                 import dc6
