@@ -115,8 +115,8 @@ where each skill stands now**; the places named in the older sections below are 
 | 6 | 3 | Telekinesis | Infravision |  |
 | 12 | 1 | Backstab | Venom Edge | Built. Passive. 50% to 240% more damage from behind or out of Invisibility. A kill with one earns a trap point. From: The Hidden. |
 | 12 | 2 | Invisibility |  |  |
-| 18 | 2 | Fade | Invisibility | Built, waiting for the owner. Vanishes and reappears up to 6 to 12 squares away, where she can see. From: Counselors. |
-| 18 | 3 | Succubus' Kiss |  | **New.** Passive. Her blade steals 4% to 14% of its damage as life. From: Succubi. |
+| 18 | 2 | Fade | Invisibility | Built. Vanishes and reappears up to 6 to 12 squares away, where she can see. From: Counselors. |
+| 18 | 3 | Succubus' Kiss |  | Built. Passive. Her blade steals 4% to 14% of its damage as life. From: Succubi. |
 | 24 | 1 | Bat Dance | Backstab | **New.** Strikes for 60% to 250% more damage and springs three squares away. From: Winged Fiends. |
 | 30 | 2 | Thousand Cuts | Fade | **New.** Spends every trap point to dash from enemy to enemy: one cut, and one more a point, each 20% to 210% harder. |
 
@@ -905,12 +905,19 @@ screens. Its text and icon. Not checked: that it leaves her unseen, traps, a wea
 another player did, killed it and gave a point, whose light both players saw. The sign on a struck knight, its text and icon. Not checked: the damage in numbers, other ranks, Quick Cut out of Invisibility, fleeing enemies, hostile
 players, the Windows build.
 
-- **Fade** (Shadows, level 18; built 2026-12-29, its preview with the owner, so only a pack made with `--preview-skills` has it): she is gone in a puff of smoke and back towards where it was cast, up to 6 squares off at rank 1 and 12 at 20.
+- **Fade** (Shadows, level 18; built 2026-12-29, in since the owner saw it: "Yes", 2026-12-29): she is gone in a puff of smoke and back towards where it was cast, up to 6 squares off at rank 1 and 12 at 20.
   Never past what she sees: a wall or a pillar in the way stops her before it (Iblis-Engine 0642's `SkillSight`). 12 mana, nothing between uses. It doesn't end her Invisibility. The smoke, where she was and behind her where she is, Blizzard drew for a
   fire and cut (`Extra\FireSmoke`, a third bigger). She takes a step into it, in her walk's drawings, for Diablo's magic pose has a blue flash. `FadeCast` in native/src/darkening_warrior.cpp.
 
 **Checked** on the Linux build (2026-12-29). By traces: at most 12 sub-tiles, 6 squares, at rank 1 and 23 of 24 at rank 20, and short of the walls and a pillar she cast it past. She gets out from among black knights, who come after her
 again. Invisible, she stays so. A guest Rogue's fades, the smoke and where she lands show on both players' screens. Its text and icon. Not checked: with a bow in hand, doors, stairs, other ranks, sounds, the Windows build.
+
+- **Succubus' Kiss** (Shadows, level 18, a passive; in 2026-12-29 with no preview, since it brings no picture of its own): each melee blow of hers that lands gives her 4 % of its physical damage as life at rank 1, 14 at 20, by Diablo II's
+  own rules (Iblis-Engine 0643's `WornLeech`): half as much in Nightmare and a third in Hell, and less again by what the monster lets itself be drained. Arrows and traps give nothing, nor does her venom. Diablo II's red wisp shows on her as she drinks.
+  `SuccubusKiss` in native/src/darkening_warrior.cpp.
+
+**Checked** on the Linux build (2026-12-29). By traces in a throwaway build: 14 % on every melee blow at rank 20, 4 at rank 1, none on arrows. Its text and icon. Not checked: Nightmare and Hell, other ranks, with an item that steals life,
+the second of two players, the Windows build.
 
 **Checked** on the Linux build (2026-12-28), Rout at rank 20 among captains, who never run by themselves, set round him by a throwaway build: they ran when some of them died, others stood when it didn't come. All the kills were Leoric's and his
 guards'. The second of two players over TCP/IP on one computer has it, and the first sees them run. Iron Skin at rank 20: defense 160 from 200 dexterity's 50, and 24 to each of the four. Their texts and icons. Not checked: the chance counted, other ranks, hostile players, sounds, the Windows build.

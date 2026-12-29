@@ -98,7 +98,7 @@ darkening:Quick Cut	two quick cuts	at one enemy	drg	3	1	1
 darkening:Venom Edge	venom on her blade for a while:	what it cuts is poisoned	drg	3	2	1	darkening:Quick Cut	
 darkening:Backstab	passive - harder blows from behind	or out of Invisibility	drg	3	3	1	darkening:Venom Edge	
 darkening:Fade	vanishes in smoke, and is back	where she can see	drg	3	4	2	darkening:Unseen	
-darkening:Succubus' Kiss			drg	3	4	3		
+darkening:Succubus' Kiss	passive - her blade	drinks life	drg	3	4	3		
 darkening:Bat Dance			drg	3	5	1	darkening:Backstab	
 darkening:Thousand Cuts			drg	3	6	2	darkening:Fade	
 darkening:Flurry	rushes at an enemy in a clear line	and strikes it with his palm	dmk	1	2	1	darkening:Open Hand	
