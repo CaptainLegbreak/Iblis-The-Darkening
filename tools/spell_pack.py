@@ -323,6 +323,12 @@ DESIGNED = {
                   {"descatt": "2", "descdam": "7", "ddam calc1": "lvl * 5 - 30", "descline1": "1", "descline2": "2", "desctexta2": "StrSkill30", "desctextb2": "StrSkill23", "desccalca2": "toht",
                    "descline3": "3", "desctexta3": "DarkeningEachCut", "desctextb3": "DarkeningOfWeapon", "desccalca3": "70 + lvl * 5",
                    "descline4": "", "desctexta4": "", "desctextb4": "", "desccalca4": "", "descline5": "", "desctexta5": "", "desctextb5": "", "desccalca5": ""}),
+    # gone in a puff of smoke, as a Counselor fades, and back up to 6 squares off, 12 at the 20th rank, nowhere she can't see (native/src/darkening_warrior.cpp
+    # FadeCast, which has these numbers too, with Iblis-Engine 0642's SkillSight)
+    "Fade": ("Teleport", {"stsound": "darkening:invisibl", "dosound": "", "castoverlay": "", "InTown": "", "localdelay": "", "globaldelay": "", "delay": "", "warp": "1", "ItemEffect": "",
+                          "anim": "S4", "seqtrans": "S4"},
+             {"descline1": "1", "descline2": "3", "desctexta2": "DarkeningFadeReach", "desctextb2": "DarkeningSquares", "desccalca2": "6 + (lvl - 1) * 6 / 19",
+              "descline3": "", "desctexta3": "", "desctextb3": "", "desccalca3": ""}),
     # a melee blow from behind, or her first within three seconds of being unseen, is half again as hard and 10 % more a rank; a kill with one earns a trap
     # point (native/src/darkening_warrior.cpp Backstab, with Iblis-Engine 0640): the stat is the rank
     "Backstab": ("Critical Strike", {"passivestate": "darkening_backstab", "passivestat1": "darkening_backstab", "passivecalc1": "lvl", "Param1": "40", "Param2": "10"},
@@ -704,18 +710,18 @@ TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat
               # sooner than they were (the trees of 2026-12-25), so weaker at the first ranks and the same at the 20th
               "Blood Star": {"EMin": "8", "EMinLev1": "8", "EMinLev2": "10", "EMax": "16", "EMaxLev1": "8", "EMaxLev2": "10"},
               "Holy Bolt": {"EMin": "5", "EMinLev1": "5", "EMinLev2": "13", "EMax": "10", "EMaxLev1": "10", "EMaxLev2": "10"}}
-DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents", "Jester's Gambit", "Arcane Form", "Sweeping Palm", "Storm Palm", "Acid Touch", "Cyclone Palm", "Bursting Palm", "Epiphany", "Arrow Trap", "Rallying Yell", "Warlord's Due", "Serenity", "Resurrect", "Bell of Light", "Hidden Paths"}   # their do function is a skill.cast behaviour, as NATIVE's
+DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents", "Jester's Gambit", "Arcane Form", "Sweeping Palm", "Storm Palm", "Acid Touch", "Cyclone Palm", "Bursting Palm", "Epiphany", "Arrow Trap", "Rallying Yell", "Warlord's Due", "Serenity", "Resurrect", "Bell of Light", "Hidden Paths", "Fade"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = set()
+WAITING = {"Fade"}
 WAITING_STATES = set()
 # Diablo's and the design's own spells that a staff may cast by itself (Enchantment) or Jester's Gambit may (skills.txt's ItemEffect: an item's cast); those
 # made from a Diablo II skill that has it have it already. Nova's and Flash's is the Assassin's there, a ring round the enemy: here round himself
 ITEM_CASTS = {"Nova", "Flash", "Stone Curse", "Flame Wave", "Inferno", "Guardian", "Apocalypse", "Healing", "Mana", "the Magi", "Mana Shield", "Reflect", "Magma Spit", "Void Rift", "Doom Serpents"}
-KEEPS_UNSEEN = {"Infravision", "Venom Edge", "Trap Disarm", "Telekinesis", "Oil Coating", "Unseen"}   # hurting no one, they don't show her
+KEEPS_UNSEEN = {"Infravision", "Fade", "Venom Edge", "Trap Disarm", "Telekinesis", "Oil Coating", "Unseen"}   # hurting no one, they don't show her
 PREVIEW = False   # --preview-skills
 NEW_ROWS = []     # those main made a row for: in no table of 1.0's
 # their missiles' names, short: Diablo II keeps 31 letters of one
-TAGS = {"Fall Back": "d1s_fall", "Arrow Trap": "d1s_atrap", "Bone Arrow": "d1s_bone", "Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat", "Sentinel": "d1s_sentinel", "Void Rift": "d1s_void", "Familiar": "d1s_familiar", "Doom Serpents": "d1s_serpent", "Jester's Gambit": "d1s_jester", "Arcane Form": "d1s_arcane", "Open Hand": "d1s_openhand", "Sweeping Palm": "d1s_sweep", "Storm Palm": "d1s_storm", "Flurry": "d1s_gloomrush", "Acid Touch": "d1s_acid", "Cyclone Palm": "d1s_cyclone", "Bursting Palm": "d1s_burst", "Staff Sweep": "d1s_staffsweep", "Epiphany": "d1s_epiphany", "Resurrect": "d1s_resurrect", "Bell of Light": "d1s_bell", "Serenity": "d1s_serenity", "Hidden Paths": "d1s_paths", "Holy Blessing": "d1s_holy", "Cryptic Blessing": "d1s_cryptic", "Spooky Blessing": "d1s_spooky", "Murphy's Curse": "d1s_murphy"}
+TAGS = {"Fade": "d1s_fade", "Fall Back": "d1s_fall", "Arrow Trap": "d1s_atrap", "Bone Arrow": "d1s_bone", "Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat", "Sentinel": "d1s_sentinel", "Void Rift": "d1s_void", "Familiar": "d1s_familiar", "Doom Serpents": "d1s_serpent", "Jester's Gambit": "d1s_jester", "Arcane Form": "d1s_arcane", "Open Hand": "d1s_openhand", "Sweeping Palm": "d1s_sweep", "Storm Palm": "d1s_storm", "Flurry": "d1s_gloomrush", "Acid Touch": "d1s_acid", "Cyclone Palm": "d1s_cyclone", "Bursting Palm": "d1s_burst", "Staff Sweep": "d1s_staffsweep", "Epiphany": "d1s_epiphany", "Resurrect": "d1s_resurrect", "Bell of Light": "d1s_bell", "Serenity": "d1s_serenity", "Hidden Paths": "d1s_paths", "Holy Blessing": "d1s_holy", "Cryptic Blessing": "d1s_cryptic", "Spooky Blessing": "d1s_spooky", "Murphy's Curse": "d1s_murphy"}
 LATE += ["darkening:" + n for n in DESIGNED]
 LATE += [own for rows in SUMMON_SKILLS.values() for own, _, _ in rows]   # last of all: no save holds them
 # overlays of the design's, drawn from Diablo's missile art as Diablo II's are from its own: overlay.txt rows, and the art
@@ -958,6 +964,8 @@ EXTRA_MISSILES["Blood Ritual"] = [("burst", "multipleshotarrow", dict(_STILL, Ra
 EXTRA_MISSILES["Bone Arrow"] = [("burst", "multipleshotarrow", dict(_STILL, Range="11", Trans="1", AnimSpeed="16"), "boneburst")]
 SPELL_ART.update({("Bone Arrow", m): "bonearrow" for m in ("multipleshotarrow", "multipleshotbolt")})
 ROW_EDITS.update({("Bone Arrow", m): {"SrcDamage": "128"} for m in ("multipleshotarrow", "multipleshotbolt")})
+# Fade: a puff of smoke Blizzard drew for a fire, and cut, where she was and behind her where she is
+EXTRA_MISSILES["Fade"] = [("smoke", "multipleshotarrow", dict(_STILL, Range="20", Trans="1", AnimSpeed="16"), "fadesmoke")]
 # Fall Back: the cloud Blizzard drew for a jump, and cut
 EXTRA_MISSILES["Fall Back"] = [("cloud", "multipleshotarrow", dict(_STILL, Range="12", Trans="1", AnimSpeed="16"), "jumpcloud")]
 SPELL_ART.update({("Fall Back", m): "palearrow" for m in ("multipleshotarrow", "multipleshotbolt")})
@@ -965,6 +973,7 @@ ROW_EDITS.update({("Fall Back", m): {"SrcDamage": "128"} for m in ("multipleshot
 # the art above, from Diablo II's own files: the archive and the picture, how much of its size, how far up; frames with nothing in them at the start left out
 D2_ART = {"bonearrow": ("d2data", "missiles\\Extra\\SpikefiendMamaMissle", 0.7, 0), "boneburst": ("d2data", "missiles\\Extra\\BoneShieldExplode", 0.6, 30),
           "venombreath": ("d2data", "missiles\\Extra\\PoisonGas", 0.5, -24, tuple(range(29, 35)) + tuple(range(35, 29, -1))), "venomdrops": ("d2data", "overlays\\Extra\\GooHit", 0.5, 25),
+          "fadesmoke": ("d2data", "overlays\\Extra\\FireSmoke", 1.3, -50, tuple(range(6, 26))),
           "cutglint": ("d2data", "missiles\\Extra\\CurseHit", 0.45, 20),
           "jumpcloud": ("d2exp", "overlays\\expansion\\jumpcloud", 0.7, 0)}
 D2_DATA = None   # where Diablo II's archives are (engine_pack.py)
@@ -1462,7 +1471,7 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
     made_art = {}
     if TREES:
         missile_pack.ART["blodburs"] = ("blodburs", 1, 8, 1)
-        missile_pack.ART["bonearrow"] = missile_pack.ART["boneburst"] = missile_pack.ART["jumpcloud"] = ("", 1, 1, 0)
+        missile_pack.ART["bonearrow"] = missile_pack.ART["boneburst"] = missile_pack.ART["jumpcloud"] = missile_pack.ART["fadesmoke"] = ("", 1, 1, 0)
         missile_pack.ART["pinarrow"] = ("pinarrow", 1, 1, 0)
         missile_pack.ART["bigarrow"] = missile_pack.ART["palearrow"] = ("bigarrow", 16, 1, 0)
         missile_pack.ART["flyshield"] = ("flyshield", 1, 8, 0)

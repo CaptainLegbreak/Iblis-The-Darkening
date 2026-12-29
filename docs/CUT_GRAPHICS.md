@@ -28,6 +28,7 @@ The effects' pictures (overlays and missiles) in 1.14d's archives that no row of
 | overlay `Expansion\JumpCloud` (made smaller by the pack) | Fall Back |
 | missile `Extra\CurseHit` (made smaller by the pack) | Quick Cut |
 | overlays `Extra\AMGreenSpellSections`, `Extra\GooHit`; missile `Extra\PoisonGas` (the last two made smaller by the pack) | Venom Edge |
+| overlay `Extra\FireSmoke` (made bigger by the pack) | Fade |
 
 ## Thought of for the skills to come (Claude's)
 
