@@ -644,6 +644,12 @@ void DeadeyeHit(const IblisMissileHit *pHit)
 		SpendPoints(m);
 }
 
+/* The Rogue's Bone Arrow (the design's; Iblis-Engine 0636's DefenseIgnored): it breaks up in what it hits */
+void BoneArrowHit(const IblisMissileHit *pHit)
+{
+	gpSpells->SkillMissile("d1s_bone_burst", pHit->nTargetX, pHit->nTargetY, pHit->nTargetX, pHit->nTargetY);
+}
+
 /* The Rogue's Burning Oil (the design's, on Diablo's fire arrows; Iblis-Engine 0600): for 30 seconds, and 3 more a rank, every shot of hers
  * bursts into fire where it lands. Diablo's fire arrow does that by itself (MIS_FARROW: MI_LArrow turns it into MFILE_MAGBLOS, which burns
  * what is on its square). The burst's damage is this skill's own, at her rank, once, to each enemy within two sub-tiles */
@@ -2444,6 +2450,8 @@ void RegisterSpells(const IblisEngine *pEngine)
 	pEngine->Register("missile.stop", "d1s_trip_multipleshotbolt", (void *)&TripwireStop);
 	pEngine->Register("missile.hit", "d1s_trip_multipleshotarrow", (void *)&TripwireHit);
 	pEngine->Register("missile.hit", "d1s_trip_multipleshotbolt", (void *)&TripwireHit);
+	for (const char *szRow : { "d1s_bone_multipleshotarrow", "d1s_bone_multipleshotbolt" })
+		pEngine->Register("missile.hit", szRow, (void *)&BoneArrowHit);
 	for (const char *szRow : { "d1s_dead_multipleshotarrow", "d1s_dead_multipleshotbolt" }) {
 		pEngine->Register("missile.move", szRow, (void *)&DeadeyeArrow);
 		pEngine->Register("missile.stop", szRow, (void *)&DeadeyeStop);
