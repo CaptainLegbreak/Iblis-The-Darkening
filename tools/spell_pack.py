@@ -908,7 +908,7 @@ EXTRA_MISSILES["Arrow Trap"] = [
     ("plate", "multipleshotarrow", dict(_STILL, Range="750", iblisfloor="1", Light="5", Red="255", Green="190", Blue="120"), "arrowplate"),
     ("press", "multipleshotarrow", dict(_STILL, Range="6"), "arrowpress"),
     ("arrow", "firebolt", {"ClientSend": "1", "Vel": "24", "MaxVel": "24", "VelLev": "", "Range": "40", "LevRange": "", "Light": "0", "LoopAnim": "0", "CollideType": "3", "TravelSound": "darkening:bfire", "HitSound": "darkening:bhit",
-                           "ExplosionMissile": "", "CltHitSubMissile1": "", "HitSubMissile1": "", "EType": "", "HitShift": ""}, "bigarrow"),
+                           "ExplosionMissile": "", "CltHitSubMissile1": "", "HitSubMissile1": "", "EType": "", "HitShift": ""}, "palearrow"),
     ("gone", "multipleshotarrow", dict(_STILL, Range="10"), None)]
 # the blood he gives: Diablo's own burst of it (MFILE_BLODBURS, which no spell of Diablo's uses)
 EXTRA_MISSILES["Blood Ritual"] = [("burst", "multipleshotarrow", dict(_STILL, Range="40", yoffset="16"), "blodburs")]
@@ -1384,7 +1384,7 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
     if TREES:
         missile_pack.ART["blodburs"] = ("blodburs", 1, 8, 1)
         missile_pack.ART["pinarrow"] = ("pinarrow", 1, 1, 0)
-        missile_pack.ART["bigarrow"] = ("bigarrow", 16, 1, 0)
+        missile_pack.ART["bigarrow"] = missile_pack.ART["palearrow"] = ("bigarrow", 16, 1, 0)
         missile_pack.ART["flyshield"] = ("flyshield", 1, 8, 0)
         missile_pack.ART["snare"] = ("snare", 1, 10, 0)
         missile_pack.ART["arrowplate"] = missile_pack.ART["arrowpress"] = ("prsrplt1", 1, 1, 0)
@@ -1413,14 +1413,15 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
         if key not in made_art:
             if key not in missile_pack.ART:
                 return None
-            if key == "bigarrow":   # Diablo's arrow in flight twice its size, its shaft lighter, for Deadeye
+            if key in ("bigarrow", "palearrow"):   # Diablo's arrow in flight, its shaft lighter: twice its size for Deadeye, its own size for Arrow Trap
+                z = 2 if key == "bigarrow" else 1
                 import dc6
                 pale = {250: 243, 251: 245, 187: 247}
                 files = [None] * 16
                 for d, (w, h, rows, ox, oy) in enumerate(f[:5] for f in dc6.read(open(os.path.join(art, "missiles", "arrows.dc6"), "rb").read())[0]):
-                    big = [[None if v is None else table[pale.get(v, v)] if table else pale.get(v, v) for v in row for _ in (0, 1)]
-                           for row in rows for _ in (0, 1)]
-                    files[missile_pack.D2_ORDER[16][d]] = [(2 * w, 2 * h, big, ox - w // 2, oy + 16 + h // 2)]   # about its middle
+                    big = [[None if v is None else table[pale.get(v, v)] if table else pale.get(v, v) for v in row for _ in range(z)]
+                           for row in rows for _ in range(z)]
+                    files[missile_pack.D2_ORDER[16][d]] = [(z * w, z * h, big, ox - (z - 1) * w // 2, oy + 16 + (z - 1) * h // 2)]   # about its middle
                 path = os.path.join(out, "data", "global", "missiles", "darkening", key + ".dc6")
                 os.makedirs(os.path.dirname(path), exist_ok=True)
                 with open(path, "wb") as fh:
