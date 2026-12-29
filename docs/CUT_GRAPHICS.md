@@ -25,6 +25,7 @@ The effects' pictures (overlays and missiles) in 1.14d's archives that no row of
 | overlays `Extra\AuraFanaticCast` | Rallying Yell |
 | missiles `Extra\CurseEffectRed` (copied likewise) | Warlord's Due |
 | missiles `Extra\SpikefiendMamaMissle`, `Extra\BoneShieldExplode` (made smaller by the pack) | Bone Arrow |
+| overlay `Expansion\JumpCloud` (made smaller by the pack) | Fall Back |
 
 ## Thought of for the skills to come (Claude's)
 

@@ -1580,6 +1580,8 @@ def main():
             c["sprite"] = "whole"
             c["weaponSets"] = item_looks.weapon_sets()   # any game's items by their type (Iblis-Engine 0430)
             c["art"] = {"token": tokens[d["name"]]}
+            if trees and (d["name"], "KB") in player_sprites.BASH:
+                c["knockbackArt"] = True   # thrown back, or by Fall Back, in drawings of her own (Iblis-Engine 0638)
         if a.layer == "base":
             c.setdefault("art", {})["skillIcons"] = SKILL_ICONS
             c["art"]["sharedSkillIcons"] = SHARED_SKILL_ICONS   # Iblis-Engine 0438
@@ -1749,7 +1751,7 @@ def main():
         strings.update(STAT_STRINGS)
         if trees:
             strings.update({"DarkeningPinPoint": "With a Trap Point: ", "DarkeningPointStrength": "Each Trap Point: ",
-                            "DarkeningShots": " shots", "DarkeningIgnores": "Target's Defense Ignored: ", "DarkeningSeenFrom": "Enemies see her from: ", "DarkeningSquares": " squares",
+                            "DarkeningShots": " shots", "DarkeningIgnores": "Target's Defense Ignored: ", "DarkeningFallBack": "Leaps Back: ", "DarkeningFallSquares": " squares", "DarkeningSeenFrom": "Enemies see her from: ", "DarkeningSquares": " squares",
                             "Oil Coating": "Burning Oil", "DarkeningHolds": "Snares hold for: ",
                             "DarkeningManaPoint": "Mana with each Trap Point: ",
                             "DarkeningRageHeal": "While he rages, life back a hit: ", "DarkeningSwordCrit": "Swords, critical strike: ",

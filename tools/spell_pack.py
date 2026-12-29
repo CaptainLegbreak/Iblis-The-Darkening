@@ -246,6 +246,12 @@ DESIGNED = {
                                      "DefenseIgnored": "10", "LevDefenseIgnored": "2"},
                    {"descatt": "1", "descline1": "1", "descline2": "2", "desctexta2": "StrSkill4", "desctextb2": "StrSkill23", "desccalca2": "ln56",
                     "descline3": "3", "desctexta3": "DarkeningIgnores", "desctextb3": "StrSkill23", "desccalca3": "10 + (lvl - 1) * 2"}),
+    # one arrow at the weapon's damage, 5 % more a rank after the first, and she springs back four squares from the spot she shoots at (Iblis-Engine
+    # 0637: server do 186 with no aurarangecalc; calc2 in sub-tiles), a puff of dust where she leaves the ground (srvmissilec); two seconds' rest
+    "Fall Back": ("Multiple Shot", {"srvstfunc": "4", "srvdofunc": "186", "cltdofunc": "120", "calc1": "ln56", "calc2": "8", "calc3": "", "calc5": "", "Param1": "", "Param2": "", "Param3": "", "Param5": "0",
+                                    "Param6": "5", "SrcDam": "128", "aurarangecalc": "", "srvmissilec": "d1s_fall_cloud", "localdelay": "50"},
+                  {"descatt": "1", "descline1": "1", "descline2": "2", "desctexta2": "StrSkill4", "desctextb2": "StrSkill23", "desccalca2": "ln56",
+                   "descline3": "3", "desctexta3": "DarkeningFallBack", "desctextb3": "DarkeningFallSquares", "desccalca3": "4"}),
     # Strafe kept on one target (Iblis-Engine 0297's OneTarget; the next near one once it is dead): 4 shots, one more every 5
     # ranks, 8 at most, each at 3/4 of the weapon's damage and 5 % a rank; a quarter less mana for each trap point held (ManaCut),
     # which stays held
@@ -678,7 +684,7 @@ TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat
               "Holy Bolt": {"EMin": "5", "EMinLev1": "5", "EMinLev2": "13", "EMax": "10", "EMaxLev1": "10", "EMaxLev2": "10"}}
 DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents", "Jester's Gambit", "Arcane Form", "Sweeping Palm", "Storm Palm", "Acid Touch", "Cyclone Palm", "Bursting Palm", "Epiphany", "Arrow Trap", "Rallying Yell", "Warlord's Due", "Serenity", "Resurrect", "Bell of Light", "Hidden Paths"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"Bone Arrow"}
+WAITING = {"Fall Back"}
 WAITING_STATES = set()
 # Diablo's and the design's own spells that a staff may cast by itself (Enchantment) or Jester's Gambit may (skills.txt's ItemEffect: an item's cast); those
 # made from a Diablo II skill that has it have it already. Nova's and Flash's is the Assassin's there, a ring round the enemy: here round himself
@@ -687,7 +693,7 @@ KEEPS_UNSEEN = {"Infravision", "Trap Disarm", "Telekinesis", "Oil Coating", "Uns
 PREVIEW = False   # --preview-skills
 NEW_ROWS = []     # those main made a row for: in no table of 1.0's
 # their missiles' names, short: Diablo II keeps 31 letters of one
-TAGS = {"Arrow Trap": "d1s_atrap", "Bone Arrow": "d1s_bone", "Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat", "Sentinel": "d1s_sentinel", "Void Rift": "d1s_void", "Familiar": "d1s_familiar", "Doom Serpents": "d1s_serpent", "Jester's Gambit": "d1s_jester", "Arcane Form": "d1s_arcane", "Open Hand": "d1s_openhand", "Sweeping Palm": "d1s_sweep", "Storm Palm": "d1s_storm", "Flurry": "d1s_gloomrush", "Acid Touch": "d1s_acid", "Cyclone Palm": "d1s_cyclone", "Bursting Palm": "d1s_burst", "Staff Sweep": "d1s_staffsweep", "Epiphany": "d1s_epiphany", "Resurrect": "d1s_resurrect", "Bell of Light": "d1s_bell", "Serenity": "d1s_serenity", "Hidden Paths": "d1s_paths", "Holy Blessing": "d1s_holy", "Cryptic Blessing": "d1s_cryptic", "Spooky Blessing": "d1s_spooky", "Murphy's Curse": "d1s_murphy"}
+TAGS = {"Fall Back": "d1s_fall", "Arrow Trap": "d1s_atrap", "Bone Arrow": "d1s_bone", "Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat", "Sentinel": "d1s_sentinel", "Void Rift": "d1s_void", "Familiar": "d1s_familiar", "Doom Serpents": "d1s_serpent", "Jester's Gambit": "d1s_jester", "Arcane Form": "d1s_arcane", "Open Hand": "d1s_openhand", "Sweeping Palm": "d1s_sweep", "Storm Palm": "d1s_storm", "Flurry": "d1s_gloomrush", "Acid Touch": "d1s_acid", "Cyclone Palm": "d1s_cyclone", "Bursting Palm": "d1s_burst", "Staff Sweep": "d1s_staffsweep", "Epiphany": "d1s_epiphany", "Resurrect": "d1s_resurrect", "Bell of Light": "d1s_bell", "Serenity": "d1s_serenity", "Hidden Paths": "d1s_paths", "Holy Blessing": "d1s_holy", "Cryptic Blessing": "d1s_cryptic", "Spooky Blessing": "d1s_spooky", "Murphy's Curse": "d1s_murphy"}
 LATE += ["darkening:" + n for n in DESIGNED]
 LATE += [own for rows in SUMMON_SKILLS.values() for own, _, _ in rows]   # last of all: no save holds them
 # overlays of the design's, drawn from Diablo's missile art as Diablo II's are from its own: overlay.txt rows, and the art
@@ -922,8 +928,13 @@ EXTRA_MISSILES["Blood Ritual"] = [("burst", "multipleshotarrow", dict(_STILL, Ra
 EXTRA_MISSILES["Bone Arrow"] = [("burst", "multipleshotarrow", dict(_STILL, Range="11", Trans="1", AnimSpeed="16"), "boneburst")]
 SPELL_ART.update({("Bone Arrow", m): "bonearrow" for m in ("multipleshotarrow", "multipleshotbolt")})
 ROW_EDITS.update({("Bone Arrow", m): {"SrcDamage": "128"} for m in ("multipleshotarrow", "multipleshotbolt")})
-# the art above, from Diablo II's own files: the picture, how much of its size, how far up
-D2_ART = {"bonearrow": ("Extra\\SpikefiendMamaMissle", 0.7, 0), "boneburst": ("Extra\\BoneShieldExplode", 0.6, 30)}
+# Fall Back: the cloud Blizzard drew for a jump, and cut
+EXTRA_MISSILES["Fall Back"] = [("cloud", "multipleshotarrow", dict(_STILL, Range="12", Trans="1", AnimSpeed="16"), "jumpcloud")]
+SPELL_ART.update({("Fall Back", m): "palearrow" for m in ("multipleshotarrow", "multipleshotbolt")})
+ROW_EDITS.update({("Fall Back", m): {"SrcDamage": "128"} for m in ("multipleshotarrow", "multipleshotbolt")})
+# the art above, from Diablo II's own files: the archive and the picture, how much of its size, how far up; frames with nothing in them at the start left out
+D2_ART = {"bonearrow": ("d2data", "missiles\\Extra\\SpikefiendMamaMissle", 0.7, 0), "boneburst": ("d2data", "missiles\\Extra\\BoneShieldExplode", 0.6, 30),
+          "jumpcloud": ("d2exp", "overlays\\expansion\\jumpcloud", 0.7, 0)}
 D2_DATA = None   # where Diablo II's archives are (engine_pack.py)
 ROW_EDITS.update({("Deadeye", m): {"SrcDamage": "128"} for m in ("multipleshotarrow", "multipleshotbolt")})
 SPELL_ART.update({("Deadeye", m): "bigarrow" for m in ("multipleshotarrow", "multipleshotbolt")})
@@ -1396,7 +1407,7 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
     made_art = {}
     if TREES:
         missile_pack.ART["blodburs"] = ("blodburs", 1, 8, 1)
-        missile_pack.ART["bonearrow"] = missile_pack.ART["boneburst"] = ("", 1, 1, 0)
+        missile_pack.ART["bonearrow"] = missile_pack.ART["boneburst"] = missile_pack.ART["jumpcloud"] = ("", 1, 1, 0)
         missile_pack.ART["pinarrow"] = ("pinarrow", 1, 1, 0)
         missile_pack.ART["bigarrow"] = missile_pack.ART["palearrow"] = ("bigarrow", 16, 1, 0)
         missile_pack.ART["flyshield"] = ("flyshield", 1, 8, 0)
@@ -1430,8 +1441,8 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
             if key in D2_ART:
                 import dc6, dcc, struct
                 from mpq import MPQ
-                name, size, up = D2_ART[key]
-                data = MPQ(os.path.join(D2_DATA, "d2data.mpq")).read("data\\global\\missiles\\%s.dcc" % name)
+                archive, name, size, up = D2_ART[key]
+                data = MPQ(os.path.join(D2_DATA, archive + ".mpq")).read("data\\global\\%s.dcc" % name)
                 nd, nf = data[2], struct.unpack_from("<I", data, 3)[0]
                 files = []
                 for d in range(nd):
@@ -1441,11 +1452,13 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
                         w, h = max(1, round(f["w"] * size)), max(1, round(f["h"] * size))
                         files[-1].append((w, h, [[rows[min(f["h"] - 1, int((y + .5) / size))][min(f["w"] - 1, int((x + .5) / size))] or None for x in range(w)] for y in range(h)],
                                           round(f["L"] * size), round((f["T"] + f["h"] - 1) * size) - up))
+                while len(files[0]) > 1 and not any(any(r) for d in files for r in d[0][2]):
+                    files = [d[1:] for d in files]
                 path = os.path.join(out, "data", "global", "missiles", "darkening", key + ".dc6")
                 os.makedirs(os.path.dirname(path), exist_ok=True)
                 with open(path, "wb") as fh:
                     fh.write(dc6.write(files))
-                made_art[key] = (nd, nf)
+                made_art[key] = (nd, len(files[0]))
                 return made_art[key]
             if key in ("bigarrow", "palearrow"):   # Diablo's arrow in flight, its shaft lighter: twice its size for Deadeye, its own size for Arrow Trap
                 z = 2 if key == "bigarrow" else 1

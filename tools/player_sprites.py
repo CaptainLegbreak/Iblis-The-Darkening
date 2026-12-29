@@ -71,7 +71,9 @@ MODES = [("DT", "dt", 1, 4, None), ("NU", "as", 3, 0, None), ("WL", "aw", 0, 2, 
          ("S3", "qm", 0, 5, 10), ("S4", "at", 0, 1, 9), ("DD", "dt", 0, None, None), ("KB", "ht", 0, 6, None)]
 # the Warrior's throw of his shield (Ricochet Shield), in the build of the classes as Diablo II classes: his block, the shield brought up and
 # held out, as his mode S3: (class, mode): Diablo I animation, its frames in turn, the frame it leaves him at, delay
-BASH = {("Warrior", "S3"): ("bl", (0, 1, 1, 1, 1, 0), 3, 1)}
+# (with None for that last: whether or not he has a shield). And the Rogue thrown back, or leaping back by Fall Back: her walk's step with a foot in the
+# air, for Diablo's struck pose, which turns her from what she faces
+BASH = {("Warrior", "S3"): ("bl", (0, 1, 1, 1, 1, 0), 3, 1), ("Rogue", "KB"): ("aw", (2, 2, 2, 1, 1, 0), None, 0)}
 WITH_BASH = False   # tools/engine_pack.py --classes diablo2
 RUN_SPEED = 307  # Diablo I has no run: the walk, half again as fast
 
@@ -163,7 +165,7 @@ def main():
                 for mode, anim, delay, len_ix, hit in MODES:
                     bash = BASH.get((name, mode)) if WITH_BASH else None
                     if bash:   # as it leaves him he is drawn without it (Iblis-Engine 0613): standing
-                        anim, delay = bash[0] if shield else "as", bash[3]
+                        anim, delay = bash[0] if shield or bash[2] is None else "as", bash[3]
                     if mode in ("DT", "DD") and wclass != "hth":   # the engine asks with the base weapon class
                         continue
                     # the Diablo I file: this set, else the same without the shield, else bare-handed; a block
@@ -211,7 +213,7 @@ def main():
             if mode == "DD":
                 frames = [[d[nf - 1]] for d in frames]
             elif WITH_BASH and (name, mode) in BASH:
-                frames = [[d[k if path.endswith("bl.dc6") else 0] for k in BASH[(name, mode)][1]] for d in frames]
+                frames = [[d[k if path.endswith(BASH[(name, mode)][0] + ".dc6") else 0] for k in BASH[(name, mode)][1]] for d in frames]
                 frames = [d + [d[-1]] * (o["n"] - n) for d in frames]
             else:
                 frames = [d[:n] + [d[n - 1]] * (o["n"] - n) for d in frames]

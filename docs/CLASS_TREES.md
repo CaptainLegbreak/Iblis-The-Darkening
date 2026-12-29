@@ -95,11 +95,11 @@ where each skill stands now**; the places named in the older sections below are 
 | Level | Column | Skill | After | |
 |---|---|---|---|---|
 | 1 | 1 | Steady Aim |  |  |
-| 1 | 3 | Bone Arrow |  | Built, waiting for the owner. An arrow for 10% to 105% more damage that ignores 10% to 48% of the target's defense. From: Skeleton archers. |
+| 1 | 3 | Bone Arrow |  | Built. An arrow for 10% to 105% more damage that ignores 10% to 48% of the target's defense. From: Skeleton archers. |
 | 6 | 1 | Goat Volley | Steady Aim |  |
 | 6 | 3 | Burning Oil | Bone Arrow |  |
 | 12 | 1 | Pinning Shot | Goat Volley |  |
-| 12 | 2 | Fall Back |  | **New.** Fires at full damage, up to 95% more, and leaps back four squares. 2 seconds between uses. |
+| 12 | 2 | Fall Back |  | Built, waiting for the owner. Fires at full damage, up to 95% more, and leaps back four squares. 2 seconds between uses. |
 | 18 | 1 | Quickdraw | Pinning Shot |  |
 | 18 | 2 | Point Blank | Fall Back |  |
 | 24 | 2 | Tripwire Shot | Point Blank |  |
@@ -864,12 +864,19 @@ text and icon. Not checked: the streak on another player's screen, champions, un
 knights and went when its arrows were spent. Aimed past a wall, it lies on the near side. A guest Rogue's plates and arrows show on her screen and the host's, and a spent plate goes from both. Its text and icon. Not checked: sounds,
 the Windows build, a plate left the full 30 seconds, other ranks.
 
-- **Bone Arrow** (Marksman, level 1; built 2026-12-28, its preview with the owner, so only a pack made with `--preview-skills` has it): one arrow at the weapon's damage and 10 % more, 105 at rank 20, that
+- **Bone Arrow** (Marksman, level 1; built 2026-12-28, in since the owner saw it: "Continue", 2026-12-29): one arrow at the weapon's damage and 10 % more, 105 at rank 20, that
   passes over 10 % of what it hits' defense, 48 at rank 20 (Iblis-Engine 0636's `DefenseIgnored`; in full on bosses and players too). 2 mana, 6.7 at rank 20. The arrow is a spike of bone Blizzard drew
   for a great Spike Fiend and cut, at 7/10 of its size, about as long as Diablo's arrow; it breaks up in what it hits, a bone shield's cut end at 6/10.
 
 **Checked** on the Linux build (2026-12-28). By traces in a throwaway build: a black knight's defense of 183 counted as 165 at rank 1 and 96 at rank 20, and a weak Rogue's chance to hit was 35 % and 48 %. A guest Rogue's
 arrows break up on both players' screens. Its text and icon. Not checked: its damage in numbers, a crossbow, bosses, sounds, the Windows build.
+
+- **Fall Back** (Marksman, level 12; built 2026-12-29, its preview with the owner, so only a pack made with `--preview-skills` has it): one arrow at the weapon's damage, 5 % more a rank, 95 at 20, and she leaps back
+  four squares from the spot she shoots at, or as far as there is room, facing it (Iblis-Engine 0637), at every shot. 5 mana, two seconds between uses. Where she leaves the ground is the cloud Blizzard drew for a jump and cut,
+  at 7/10 of its size. She is drawn in her own step with a foot in the air (Iblis-Engine 0638's `knockbackArt`; `BASH` in tools/player_sprites.py), since Diablo's struck pose turns her aside; so she is too when a blow throws her back.
+
+**Checked** on the Linux build (2026-12-29), at rank 20. By traces: 7 to 8 sub-tiles back where there was room, 1 before a torch stand. She lands standing, facing what she shot at. A guest Rogue's leap ends at the same spot on both players'
+screens. Its text and icon. Not checked: its damage in numbers, a crossbow, being thrown back by a monster, sounds, the Windows build, other ranks.
 
 **Checked** on the Linux build (2026-12-28), Rout at rank 20 among captains, who never run by themselves, set round him by a throwaway build: they ran when some of them died, others stood when it didn't come. All the kills were Leoric's and his
 guards'. The second of two players over TCP/IP on one computer has it, and the first sees them run. Iron Skin at rank 20: defense 160 from 200 dexterity's 50, and 24 to each of the four. Their texts and icons. Not checked: the chance counted, other ranks, hostile players, sounds, the Windows build.
