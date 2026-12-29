@@ -213,6 +213,7 @@ TRIP_ARROWS = "max(1, stat('darkening_trappoints'.accr))"
 SENTINEL_BALLS = "par1 + lvl / par2"
 SERPENTS = "par1 + lvl / par2"
 GUARDS = "min(1 + lvl / 4, 5)"
+VENOM = "10 + (lvl - 1) * (lvl + 9) * 10 / 19"   # points of poison over four seconds: 10 to 300
 ROUT_TIME = "50 + (lvl - 1) * 75 / 19"   # two seconds to five
 COURT = "min(2 + lvl / 7, 4)"   # how many guards the Mad King has at once
 # what Oath of Service gives his dead, in percent, 0 without it: 15 at the first rank, 130 at the twentieth. It multiplies what they have
@@ -322,6 +323,13 @@ DESIGNED = {
                   {"descatt": "2", "descdam": "7", "ddam calc1": "lvl * 5 - 30", "descline1": "1", "descline2": "2", "desctexta2": "StrSkill30", "desctextb2": "StrSkill23", "desccalca2": "toht",
                    "descline3": "3", "desctexta3": "DarkeningEachCut", "desctextb3": "DarkeningOfWeapon", "desccalca3": "70 + lvl * 5",
                    "descline4": "", "desctexta4": "", "desctextb4": "", "desccalca4": "", "descline5": "", "desctexta5": "", "desctextb5": "", "desccalca5": ""}),
+    # venom on her blade for half a minute: Venom's way of casting, but her melee blows alone carry it, each 10 points over four seconds and at the 20th rank
+    # 300 (native/src/darkening_warrior.cpp VenomEdge, with Iblis-Engine 0639's WornPoison; the state's stat is the rank)
+    "Venom Edge": ("Venom", dict({k: "" for k in ("EType", "EMin", "EMax", "ELen", "HitShift", "aurastat2", "aurastatcalc2", "aurastat3", "aurastatcalc3", "Param1", "Param2", "ItemEffect")},
+                                 **{k: "" for m in ("EMinLev", "EMaxLev") for k in (m + n for n in "12345")},
+                                 **{"itypea1": "mele", "aurastate": "darkening_venomedge", "auralencalc": "750", "aurastat1": "darkening_venomedge", "aurastatcalc1": "lvl", "anim": "S3", "seqtrans": "S3"}),
+                   {"descline1": "1", "descline2": "12", "desctexta2": "StrSkill20", "desccalca2": "750", "descline3": "3", "desctexta3": "DarkeningVenom", "desctextb3": "DarkeningVenomTime",
+                    "desccalca3": VENOM}),
     # a blow on the armour (Bash's half more damage and 5 % a rank, with Stun's way of striking): what it lands on loses defence as Battle
     # Cry takes it, half and 2 % a rank for 12 seconds and 2.4 a rank, with Diablo's own sound of armour breaking. No curse: one laid on it leaves it
     "Sunder": ("Stun", {"calc1": "ln12", "auratargetstate": "darkening_sundered", "auralencalc": "ln56", "aurastat1": "skill_armor_percent",
@@ -693,12 +701,12 @@ TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat
               "Holy Bolt": {"EMin": "5", "EMinLev1": "5", "EMinLev2": "13", "EMax": "10", "EMaxLev1": "10", "EMaxLev2": "10"}}
 DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents", "Jester's Gambit", "Arcane Form", "Sweeping Palm", "Storm Palm", "Acid Touch", "Cyclone Palm", "Bursting Palm", "Epiphany", "Arrow Trap", "Rallying Yell", "Warlord's Due", "Serenity", "Resurrect", "Bell of Light", "Hidden Paths"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"Quick Cut"}
-WAITING_STATES = {"darkening_quickcut"}
+WAITING = {"Venom Edge"}
+WAITING_STATES = {"darkening_venomedge", "darkening_venomhit", "darkening_venomcast"}
 # Diablo's and the design's own spells that a staff may cast by itself (Enchantment) or Jester's Gambit may (skills.txt's ItemEffect: an item's cast); those
 # made from a Diablo II skill that has it have it already. Nova's and Flash's is the Assassin's there, a ring round the enemy: here round himself
 ITEM_CASTS = {"Nova", "Flash", "Stone Curse", "Flame Wave", "Inferno", "Guardian", "Apocalypse", "Healing", "Mana", "the Magi", "Mana Shield", "Reflect", "Magma Spit", "Void Rift", "Doom Serpents"}
-KEEPS_UNSEEN = {"Infravision", "Trap Disarm", "Telekinesis", "Oil Coating", "Unseen"}   # hurting no one, they don't show her
+KEEPS_UNSEEN = {"Infravision", "Venom Edge", "Trap Disarm", "Telekinesis", "Oil Coating", "Unseen"}   # hurting no one, they don't show her
 PREVIEW = False   # --preview-skills
 NEW_ROWS = []     # those main made a row for: in no table of 1.0's
 # their missiles' names, short: Diablo II keeps 31 letters of one
@@ -749,6 +757,11 @@ DESIGNED_OVERLAYS += [(n, None, {"Filename": "Extra\\" + art, "Frames": frames, 
 # Quick Cut: a curse's glint, cut, at less than half its size
 DESIGNED_OVERLAYS += [("darkening_quickcut", "cutglint", {"Frames": "10", "Character": "all", "1ofN": "1", "Open": "1", "Beta": "1", "AnimRate": "16", "Trans": "3",
                                                           "Red": "255", "Green": "255", "Blue": "255", "NumDirections": "1"})]
+# Venom Edge: a ring of green light closing on her as she casts, a thin haze of poison on the floor about her while it lasts (the picture's last frames, there and back), and drops flying from what she cuts, all three cut
+DESIGNED_OVERLAYS += [(n, art, dict({"Frames": frames, "Character": "all", "1ofN": "1", "Open": "1", "Beta": "1", "AnimRate": "8", "Trans": "3",
+                                     "Red": "255", "Green": "255", "Blue": "255", "NumDirections": "1"}, **cols))
+                      for n, art, frames, cols in (("darkening_venomcast", None, "16", {"Filename": "Extra\\AMGreenSpellSections", "PreDraw": "1"}),
+                                                   ("darkening_venomedge", "venombreath", "12", {"PreDraw": "1"}), ("darkening_venomhit", "venomdrops", "15", {"AnimRate": "16"}))]
 POINTS_GLOW = "progressive_fire_1"   # Diablo II's overlay.txt: Fists of Fire's, and the two after it for two and three points
 DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190"),
                    # the Rogue's trap points, counted and drawn as the Assassin's charges are (Iblis-Engine 0294)
@@ -758,7 +771,7 @@ DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190
                    ("darkening_burningoil", "193", {"ArrowMissile": "d1s_oil_arrow"}),
                    ("darkening_weaponmaster", "195"),
                    ("darkening_sundered", "196", {"overlay1": "battlecry", "stat": "skill_armor_percent", "onsound": "darkening:armrfkd"}),
-                   ("darkening_arsenal", "197"), ("darkening_reckoning", "198"), ("darkening_rout", "235"), ("darkening_headsman", "236"), ("darkening_yell", "237", {"castoverlay": "darkening_yell"}), ("darkening_due", "238", {"overlay1": "darkening_due"}), ("darkening_quickcut", "239"),
+                   ("darkening_arsenal", "197"), ("darkening_reckoning", "198"), ("darkening_rout", "235"), ("darkening_headsman", "236"), ("darkening_yell", "237", {"castoverlay": "darkening_yell"}), ("darkening_due", "238", {"overlay1": "darkening_due"}), ("darkening_quickcut", "239"), ("darkening_venomedge", "240", {"overlay1": "darkening_venomedge", "castoverlay": "darkening_venomcast", "stat": "darkening_venomedge"}),
                    # the weapon he changed to, until its first blow lands; a sword drawn is heard
                    ("darkening_arsenalready", "199", {"onsound": "darkening:invsword"}),
                    ("darkening_itemcare", "201"),
@@ -810,7 +823,7 @@ DESIGNED_STATS = [dict(_PASSIVE, Stat="passive_still_critical", ID="382"), dict(
                   {"Stat": "darkening_trappoints", "ID": "384", "Signed": "1", "Send Bits": "4", "Divide": "1024", "*eol": "0"},
                   {"Stat": "state_rooted", "ID": "385", "Signed": "1", "Send Bits": "2", "Divide": "1024", "*eol": "0"},
                   {"Stat": "state_unseen", "ID": "386", "Signed": "1", "Send Bits": "6", "Divide": "1024", "*eol": "0"},
-                  dict(_PASSIVE, Stat="skill_slowerwear_percent", ID="394"), dict(_PASSIVE, Stat="darkening_arsenal", ID="392"), dict(_PASSIVE, Stat="darkening_reckoning", ID="393"), dict(_PASSIVE, Stat="darkening_rout", ID="411"), dict(_PASSIVE, Stat="darkening_headsman", ID="412"), dict(_PASSIVE, Stat="darkening_quickcut", ID="413"),
+                  dict(_PASSIVE, Stat="skill_slowerwear_percent", ID="394"), dict(_PASSIVE, Stat="darkening_arsenal", ID="392"), dict(_PASSIVE, Stat="darkening_reckoning", ID="393"), dict(_PASSIVE, Stat="darkening_rout", ID="411"), dict(_PASSIVE, Stat="darkening_headsman", ID="412"), dict(_PASSIVE, Stat="darkening_quickcut", ID="413"), dict(_PASSIVE, Stat="darkening_venomedge", ID="414"),
                   dict(_PASSIVE, Stat="darkening_bastion", ID="397"), dict(_PASSIVE, Stat="darkening_stafflore", ID="398"), dict(_PASSIVE, Stat="darkening_enchantment", ID="399"), dict(_PASSIVE, Stat="darkening_arcane", ID="400"), dict(_PASSIVE, Stat="darkening_openhand", ID="401"), dict(_PASSIVE, Stat="darkening_staffsweep", ID="402"), dict(_PASSIVE, Stat="darkening_epiphany", ID="403"), dict(_PASSIVE, Stat="darkening_holy", ID="405"), dict(_PASSIVE, Stat="darkening_cryptic", ID="406"), dict(_PASSIVE, Stat="darkening_spooky", ID="407"), dict(_PASSIVE, Stat="state_misses_percent", ID="408"), dict(_PASSIVE, Stat="state_gold_percent", ID="409"), dict(_PASSIVE, Stat="darkening_murphy", ID="410"),
                   dict(_WEAPON, Stat="passive_axe_wounds", ID="390", itemeventfunc1="60"), dict(_WEAPON, Stat="passive_blunt_stun", ID="391", itemeventfunc1="61"),
                   {"Stat": "state_unharmed", "ID": "404", "Signed": "1", "Send Bits": "2", "Divide": "1024", "*eol": "0"},
@@ -946,6 +959,7 @@ SPELL_ART.update({("Fall Back", m): "palearrow" for m in ("multipleshotarrow", "
 ROW_EDITS.update({("Fall Back", m): {"SrcDamage": "128"} for m in ("multipleshotarrow", "multipleshotbolt")})
 # the art above, from Diablo II's own files: the archive and the picture, how much of its size, how far up; frames with nothing in them at the start left out
 D2_ART = {"bonearrow": ("d2data", "missiles\\Extra\\SpikefiendMamaMissle", 0.7, 0), "boneburst": ("d2data", "missiles\\Extra\\BoneShieldExplode", 0.6, 30),
+          "venombreath": ("d2data", "missiles\\Extra\\PoisonGas", 0.5, -24, tuple(range(29, 35)) + tuple(range(35, 29, -1))), "venomdrops": ("d2data", "overlays\\Extra\\GooHit", 0.5, 25),
           "cutglint": ("d2data", "missiles\\Extra\\CurseHit", 0.45, 20),
           "jumpcloud": ("d2exp", "overlays\\expansion\\jumpcloud", 0.7, 0)}
 D2_DATA = None   # where Diablo II's archives are (engine_pack.py)
@@ -1381,7 +1395,7 @@ def d2_frames(key):
     import dcc
     import struct
     from mpq import MPQ
-    archive, name, size, up = D2_ART[key]
+    archive, name, size, up = D2_ART[key][:4]
     data = MPQ(os.path.join(D2_DATA, archive + ".mpq")).read("data\\global\\%s.dcc" % name)
     nd, nf = data[2], struct.unpack_from("<I", data, 3)[0]
     files = []
@@ -1394,6 +1408,8 @@ def d2_frames(key):
                               round(f["L"] * size), round((f["T"] + f["h"] - 1) * size) - up))
     while len(files[0]) > 1 and not any(any(r) for d in files for r in d[0][2]):
         files = [d[1:] for d in files]
+    if len(D2_ART[key]) > 4:   # these of its frames, in this order
+        files = [[d[k] for k in D2_ART[key][4]] for d in files]
     return files
 
 
