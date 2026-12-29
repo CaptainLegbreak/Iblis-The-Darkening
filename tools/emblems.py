@@ -228,6 +228,10 @@ EMBLEMS = {
     "Oath of Service": [line(20, 7, 21, 15, 4.0), line(27, 5, 27, 14, 4.0), line(34, 6, 33, 15, 4.0), line(41, 10, 39, 17, 3.8),
                         line(21, 18, 22, 24, 4.0), line(27, 17, 28, 24, 4.0), line(33, 18, 33, 24, 4.0), line(39, 20, 37, 26, 3.8), line(12, 21, 20, 30, 4.4),
                         poly((21, 27), (38, 27), (36, 37), (24, 37)), line(25, 40, 24, 51, 4.4), line(34, 40, 35, 51, 4.4)],
+    # a horned helm, its visor two slits, over a broken sword
+    "Fallen Knight": [poly((17, 13), (28, 8), (39, 13), (40, 22), (31, 22), (31, 25), (39, 25), (37, 33), (28, 38), (19, 33), (17, 25), (25, 25), (25, 22), (16, 22)),
+                      line(16, 18, 8, 14, 4.6, 3.6), line(8, 14, 7, 4, 3.6, 1.0), line(40, 18, 48, 14, 4.6, 3.6), line(48, 14, 49, 4, 3.6, 1.0),
+                      line(8, 47, 25, 47, 3.8), line(31, 44, 47, 40, 3.8, 1.2), line(14, 42, 14, 52, 3.0)],
     # an arrow bursting on what is right before it
     "Point Blank": arrow(9, 47, 30, 26, head=9.0, feather=7.0) +
                    [line(33 + 5 * math.cos(math.radians(t)), 23 + 5 * math.sin(math.radians(t)),

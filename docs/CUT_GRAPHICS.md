@@ -18,6 +18,7 @@ The effects' pictures (overlays and missiles) in 1.14d's archives that no row of
 | overlays `Extra\AuraAbsorb`, `Extra\CurseEffectGreen` | Spooky Blessing |
 | overlays `Extra\EvilAura`, `Extra\AMRedSpellSections` | Murphy's Curse |
 | overlays `Extra\RaiseDead` | King's Guard |
+| overlays `Extra\NecroMindCast` | Fallen Knight |
 
 ## Thought of for the skills to come (Claude's)
 

@@ -560,6 +560,16 @@ DESIGNED.update({
                      {"descline1": "1", "descline2": "47", "desctexta2": "DarkeningGuardDamage", "desccalca2": "(3+edmn)*((100+(lvl-1)*par3)*(100+%s)/100)/100" % OATH, "desccalcb2": "(6+edmn)*((100+(lvl-1)*par3)*(100+%s)/100)/100" % OATH,
                       "descline3": "5", "desctexta3": "StrSkill22", "desccalca3": "5+lvl*par4", "descline4": "5", "desctexta4": "StrSkill21", "desccalca4": "5+lvl*par5",
                       "descline5": "13", "desccalca5": "(100 + (lvl-1)*par2) * (100 + %s) / 100 - 100" % OATH, "descline6": "5", "desctexta6": "DarkeningGuards", "desccalca6": GUARDS}),
+    # one of Lachdanan's knights (engine_pack.py's darkening_knight_pet), raised as a guard is, one at a time and worth about four of them
+    "Fallen Knight": ("Raise Skeleton", {"summon": "darkening_knight_pet", "pettype": "darkening_knight", "petmax": "1", "sumoverlay": "darkening_knightrise", "stsound": "darkening:golum",
+                                         "calc1": "(100 + (lvl-1)*par2) * (100 + %s) / 100 - 100" % OATH, "Param1": "", "Param2": "20", "Param3": "5",
+                                         "aurastat1": "damagepercent", "aurastatcalc1": "(100 + (lvl-1)*par3) * (100 + %s) / 100 - 100" % OATH, "aurastatcalc2": "100+lvl*par4", "aurastatcalc3": "100+lvl*par5",
+                                         "passivestat1": "", "passivecalc1": "", "passivestat2": "item_normaldamage", "passivecalc2": "edmn",
+                                         "HitShift": "8", "EMin": "0", "EMinLev1": "7", "EMinLev2": "8", "EMinLev3": "10", "EMinLev4": "12", "EMinLev5": "14"},
+                      {"descline1": "1", "descline2": "47", "desctexta2": "DarkeningKnightDamage",
+                       "desccalca2": "(40+edmn)*((100+(lvl-1)*par3)*(100+%s)/100)/100" % OATH, "desccalcb2": "(60+edmn)*((100+(lvl-1)*par3)*(100+%s)/100)/100" % OATH,
+                       "descline3": "5", "desctexta3": "StrSkill22", "desccalca3": "105+lvl*par4", "descline4": "5", "desctexta4": "StrSkill21", "desccalca4": "105+lvl*par5",
+                       "descline5": "13", "desccalca5": "(100 + (lvl-1)*par2) * (100 + %s) / 100 - 100" % OATH, "descline6": "18", "desctexta6": "DarkeningOneKnight"}),
     # his dead are stouter and hit harder: OATH, read by each skill that raises one as he raises it, as Skeleton Mastery is
     "Oath of Service": ("Skeleton Mastery", {"Param1": "", "Param2": "", "Param3": "", "Param4": ""},
                         {"descline1": "1", "descline2": "2", "desctexta2": "DarkeningOathDamage", "desctextb2": "StrSkill23", "desccalca2": "15 + (lvl-1) * 115 / 19",
@@ -614,7 +624,7 @@ TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat
               "Holy Bolt": {"EMin": "5", "EMinLev1": "5", "EMinLev2": "13", "EMax": "10", "EMaxLev1": "10", "EMaxLev2": "10"}}
 DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents", "Jester's Gambit", "Arcane Form", "Sweeping Palm", "Storm Palm", "Acid Touch", "Cyclone Palm", "Bursting Palm", "Epiphany", "Serenity", "Resurrect", "Bell of Light", "Hidden Paths"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = set()
+WAITING = {"Fallen Knight"}
 WAITING_STATES = set()
 # Diablo's and the design's own spells that a staff may cast by itself (Enchantment) or Jester's Gambit may (skills.txt's ItemEffect: an item's cast); those
 # made from a Diablo II skill that has it have it already. Nova's and Flash's is the Assassin's there, a ring round the enemy: here round himself
@@ -650,6 +660,9 @@ DESIGNED_OVERLAYS += [("darkening_paths", None, {"Filename": "Extra\\LightningCa
 # King's Guard: what Blizzard drew where the dead are raised, and cut
 DESIGNED_OVERLAYS += [("darkening_raisedead", None, {"Filename": "Extra\\RaiseDead", "Frames": "19", "Character": "all", "1ofN": "1", "Open": "1", "Beta": "1",
                                                      "AnimRate": "8", "Trans": "3", "Red": "255", "Green": "255", "Blue": "255", "NumDirections": "1"})]
+# Fallen Knight: the star over a ring of blue fire that Blizzard drew for a necromancer's spell, and cut
+DESIGNED_OVERLAYS += [("darkening_knightrise", None, {"Filename": "Extra\\NecroMindCast", "Frames": "16", "Character": "all", "PreDraw": "1", "1ofN": "1", "Open": "1", "Beta": "1",
+                                                      "AnimRate": "8", "Trans": "3", "Red": "255", "Green": "255", "Blue": "255", "NumDirections": "1"})]
 POINTS_GLOW = "progressive_fire_1"   # Diablo II's overlay.txt: Fists of Fire's, and the two after it for two and three points
 DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190"),
                    # the Rogue's trap points, counted and drawn as the Assassin's charges are (Iblis-Engine 0294)
