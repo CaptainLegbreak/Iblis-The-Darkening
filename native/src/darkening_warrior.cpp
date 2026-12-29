@@ -4,6 +4,7 @@
  * Part of the Darkening's native code: Sustainable Use License (native/LICENSE.md). */
 #include <stddef.h>
 #include <stdio.h>
+#include <string.h>
 
 #include "IblisModApi.h"
 #include "strength.h"
@@ -33,6 +34,52 @@ static void Reckoning(IblisWornEffect *p)
 {
 	if (p->nEvent == IBLIS_WORN_KILL)
 		gpEngine->WornStateLonger("darkening_bloodboil", p->nEffect, 30 * 25);
+}
+
+/* Rallying Yell (the Fallen Ones' cry): he and his allies within reach, players, mercenaries and pets, get back a part of their life and strike faster for twelve
+ * seconds. The skill's text (tools/spell_pack.py) has these numbers too */
+static int YellHeals(int nRank) { return 3 + (nRank - 1) * 9 / 19; }
+static int YellSpeed(int nRank) { return 10 + (nRank - 1) * 20 / 19; }
+static int YellReach(int nRank) { return 12 + nRank / 2; }   /* sub-tiles, Challenge's */
+static int YellOn(int nType, unsigned int nId, int nRank)
+{
+	char szStats[32];
+	int nLife = 0, nMaxLife = 0;
+	if (!gpEngine->SkillUnitLife(nType, nId, &nLife, &nMaxLife) || nLife <= 0)
+		return 0;
+	gpEngine->SkillHeal(nType, nId, nMaxLife * YellHeals(nRank) / 100 + 1, 0);
+	snprintf(szStats, sizeof(szStats), "attackrate=%d", YellSpeed(nRank));
+	return gpEngine->SkillStates(nType, nId, "darkening_yell", 300, szStats, NULL, 0, 0);
+}
+static int RallyingYell(const IblisSkillCast *p)
+{
+	IblisFoundUnit aUnits[64];
+	const int nFound = gpEngine->SkillAllies(YellReach(p->nSkillLevel), aUnits, 64);
+	const int nDone = YellOn(p->nCasterType, p->nCasterId, p->nSkillLevel);
+	for (int i = 0; i < nFound; i++)
+		YellOn(aUnits[i].nUnitType, aUnits[i].nUnitId, p->nSkillLevel);
+	return nDone;
+}
+
+/* Warlord's Due: he pays 15 percent of his life (never the last of it), and for ten seconds he and the dead raised by King's Guard, Fallen Knight and The Mad
+ * King (a party's other Warrior's too) deal more damage */
+static int DueDamage(int nRank) { return 35 + 5 * nRank; }
+static int WarlordsDue(const IblisSkillCast *p)
+{
+	char szStats[32];
+	snprintf(szStats, sizeof(szStats), "damagepercent=%d", DueDamage(p->nSkillLevel));
+	if (!gpEngine->SkillStates(p->nCasterType, p->nCasterId, "darkening_due", 250, szStats, NULL, 0, 0))
+		return 0;
+	gpEngine->SkillLifeCost(p->nMaxLife * 15 / 100);
+	IblisFoundUnit aUnits[64];
+	const int nFound = gpEngine->SkillAllies(40, aUnits, 64);
+	for (int i = 0; i < nFound; i++) {
+		const char *szClass = NULL;
+		if (gpEngine->SkillUnitMonster(aUnits[i].nUnitType, aUnits[i].nUnitId, &szClass) >= 0 && szClass
+		    && (!strcmp(szClass, "darkening_guard_pet") || !strcmp(szClass, "darkening_knight_pet") || !strcmp(szClass, "darkening_king_pet")))
+			gpEngine->SkillStates(aUnits[i].nUnitType, aUnits[i].nUnitId, "darkening_due", 250, szStats, NULL, 0, 0);
+	}
+	return 1;
 }
 
 /* Headsman's Blow: a melee blow of that skill does twice its damage to an enemy with less than a quarter of its life left, no champion, unique one or boss */
@@ -120,6 +167,10 @@ void RegisterWarrior(const IblisEngine *pEngine)
 	pEngine->Register("worn.effect", "worn:darkening_arsenal", (void *)&Arsenal);
 	pEngine->Register("worn.effect", "worn:darkening_reckoning", (void *)&Reckoning);
 	pEngine->Register("worn.effect", "worn:darkening_stone", (void *)&Stone);
+	if (pEngine->nSize >= (int)(offsetof(IblisEngine, SkillAllies) + sizeof(void *))) {
+		pEngine->Register("skill.cast", "darkening:Rallying Yell", (void *)&RallyingYell);
+		pEngine->Register("skill.cast", "darkening:Warlord's Due", (void *)&WarlordsDue);
+	}
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, WornSkill) + sizeof(void *)))
 		pEngine->Register("worn.effect", "worn:darkening_headsman", (void *)&Headsman);
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, CastAs) + sizeof(void *)))
