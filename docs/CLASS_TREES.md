@@ -99,7 +99,7 @@ where each skill stands now**; the places named in the older sections below are 
 | 6 | 1 | Goat Volley | Steady Aim |  |
 | 6 | 3 | Burning Oil | Bone Arrow |  |
 | 12 | 1 | Pinning Shot | Goat Volley |  |
-| 12 | 2 | Fall Back |  | Built, waiting for the owner. Fires at full damage, up to 95% more, and leaps back four squares. 2 seconds between uses. |
+| 12 | 2 | Fall Back |  | Built. Fires at full damage, up to 95% more, and leaps back four squares. 2 seconds between uses. |
 | 18 | 1 | Quickdraw | Pinning Shot |  |
 | 18 | 2 | Point Blank | Fall Back |  |
 | 24 | 2 | Tripwire Shot | Point Blank |  |
@@ -109,7 +109,7 @@ where each skill stands now**; the places named in the older sections below are 
 
 | Level | Column | Skill | After | |
 |---|---|---|---|---|
-| 1 | 1 | Quick Cut |  | **New.** Two fast cuts, each at 75% to 170% of her weapon's damage. |
+| 1 | 1 | Quick Cut |  | Built, waiting for the owner. Two fast cuts, each at 75% to 170% of her weapon's damage. |
 | 1 | 3 | Infravision |  |  |
 | 6 | 1 | Venom Edge | Quick Cut | **New.** Poisons her blade for 30 seconds: 10 to 300 damage over 4 seconds. |
 | 6 | 3 | Telekinesis | Infravision |  |
@@ -871,12 +871,20 @@ the Windows build, a plate left the full 30 seconds, other ranks.
 **Checked** on the Linux build (2026-12-28). By traces in a throwaway build: a black knight's defense of 183 counted as 165 at rank 1 and 96 at rank 20, and a weak Rogue's chance to hit was 35 % and 48 %. A guest Rogue's
 arrows break up on both players' screens. Its text and icon. Not checked: its damage in numbers, a crossbow, bosses, sounds, the Windows build.
 
-- **Fall Back** (Marksman, level 12; built 2026-12-29, its preview with the owner, so only a pack made with `--preview-skills` has it): one arrow at the weapon's damage, 5 % more a rank, 95 at 20, and she leaps back
+- **Fall Back** (Marksman, level 12; built 2026-12-29, in since the owner saw it: "Continue", 2026-12-29): one arrow at the weapon's damage, 5 % more a rank, 95 at 20, and she leaps back
   four squares from the spot she shoots at, or as far as there is room, facing it (Iblis-Engine 0637), at every shot. 5 mana, two seconds between uses. Where she leaves the ground is the cloud Blizzard drew for a jump and cut,
   at 7/10 of its size. She is drawn in her own step with a foot in the air (Iblis-Engine 0638's `knockbackArt`; `BASH` in tools/player_sprites.py), since Diablo's struck pose turns her aside; so she is too when a blow throws her back.
 
 **Checked** on the Linux build (2026-12-29), at rank 20. By traces: 7 to 8 sub-tiles back where there was room, 1 before a torch stand. She lands standing, facing what she shot at. A guest Rogue's leap ends at the same spot on both players'
 screens. Its text and icon. Not checked: its damage in numbers, a crossbow, being thrown back by a monster, sounds, the Windows build, other ranks.
+
+- **Quick Cut** (Shadows, level 1; built 2026-12-29, its preview with the owner, so only a pack made with `--preview-skills` has it): two cuts at one enemy, about a third of a second apart. Each does 75 % of a
+  plain blow at rank 1, 5 % more a rank, 170 at 20: `QuickCut` in native/src/darkening_warrior.cpp scales the blow itself, since Diablo II's own damage bonus adds to strength's and came out at about 114 % for 170.
+  Attack rating 15 % more at rank 1, 110 at 20. 2 mana. Each cut that lands shows a small glint, the hit Blizzard drew for a curse and cut, at 45 % of its size.
+
+**Checked** on the Linux build (2026-12-29). By traces in a throwaway build: two cuts 8 frames apart, a round in about 22; the share applied was 75 at rank 1 and 170 at rank 20. Mean damage over few blows: 12.7 a cut
+against 15.2 a plain blow at rank 1, 40.4 against 30.7 at rank 20. It kills black knights. A guest Rogue's cuts, their glints and the blood show on both players' screens. Its text and icon. Not checked: a dagger or an axe, a shield,
+other ranks, hostile players, sounds, the Windows build.
 
 **Checked** on the Linux build (2026-12-28), Rout at rank 20 among captains, who never run by themselves, set round him by a throwaway build: they ran when some of them died, others stood when it didn't come. All the kills were Leoric's and his
 guards'. The second of two players over TCP/IP on one computer has it, and the first sees them run. Iron Skin at rank 20: defense 160 from 200 dexterity's 50, and 24 to each of the four. Their texts and icons. Not checked: the chance counted, other ranks, hostile players, sounds, the Windows build.

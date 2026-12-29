@@ -1720,6 +1720,13 @@ def main():
                 for n, art_, cols in overlays:
                     if not art_:   # Diablo II's own art, which the row names
                         continue
+                    if art_ in spell_pack.D2_ART:   # Diablo II's own art, its size changed
+                        path = os.path.join(a.out, "data", "global", "overlays", "darkening", art_ + ".dc6")
+                        os.makedirs(os.path.dirname(path), exist_ok=True)
+                        import dc6
+                        with open(path, "wb") as fh:
+                            fh.write(dc6.write(spell_pack.d2_frames(art_)))
+                        continue
                     monster_pack.missile_pack.ART[art_] = (art_, 1, 1, 0)
                     nd, files = monster_pack.missile_pack.frames_of(ps_mod, os.path.join(art_root, "missiles"), art_, mtable)
                     path = os.path.join(a.out, "data", "global", "overlays", "darkening", art_ + ".dc6")
@@ -1751,7 +1758,7 @@ def main():
         strings.update(STAT_STRINGS)
         if trees:
             strings.update({"DarkeningPinPoint": "With a Trap Point: ", "DarkeningPointStrength": "Each Trap Point: ",
-                            "DarkeningShots": " shots", "DarkeningIgnores": "Target's Defense Ignored: ", "DarkeningFallBack": "Leaps Back: ", "DarkeningFallSquares": " squares", "DarkeningSeenFrom": "Enemies see her from: ", "DarkeningSquares": " squares",
+                            "DarkeningShots": " shots", "DarkeningIgnores": "Target's Defense Ignored: ", "DarkeningFallBack": "Leaps Back: ", "DarkeningEachCut": "Each Cut: ", "DarkeningOfWeapon": " percent of weapon damage", "DarkeningFallSquares": " squares", "DarkeningSeenFrom": "Enemies see her from: ", "DarkeningSquares": " squares",
                             "Oil Coating": "Burning Oil", "DarkeningHolds": "Snares hold for: ",
                             "DarkeningManaPoint": "Mana with each Trap Point: ",
                             "DarkeningRageHeal": "While he rages, life back a hit: ", "DarkeningSwordCrit": "Swords, critical strike: ",
