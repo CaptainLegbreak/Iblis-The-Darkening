@@ -40,7 +40,7 @@ where each skill stands now**; the places named in the older sections below are 
 | 12 | 2 | Horned Charge | Overlord's Blow |  |
 | 18 | 2 | Sunder | Horned Charge |  |
 | 18 | 3 | Arsenal | Weapon Master |  |
-| 24 | 2 | Headsman's Blow | Sunder | Built, waiting for the owner. One blow for 60% more damage, up to 288%. Doubled on an enemy under a quarter life, but not on champions, uniques or bosses. |
+| 24 | 2 | Headsman's Blow | Sunder | Built. One blow for 60% more damage, up to 288%. Doubled on an enemy under a quarter life, but not on champions, uniques or bosses. |
 | 30 | 1 | Butcher's Reckoning | Rout |  |
 
 **Bulwark**
@@ -62,7 +62,7 @@ where each skill stands now**; the places named in the older sections below are 
 
 | Level | Column | Skill | After | |
 |---|---|---|---|---|
-| 1 | 1 | Rallying Yell |  | **New.** Heals him and his allies for 3% to 12% of their life and speeds their attacks by 10% to 30% for 12 seconds. From: Fallen Ones' cry. |
+| 1 | 1 | Rallying Yell |  | Built, waiting for the owner. Heals him and his allies for 3% to 12% of their life and speeds their attacks by 10% to 30% for 12 seconds. From: Fallen Ones' cry. |
 | 1 | 2 | King's Guard |  | Built. Raises a skeleton soldier from a corpse. One at rank 1, up to five at rank 16. From: The Skeleton King's skeletons. |
 | 6 | 2 | Oath of Service | King's Guard | Built. Passive. His dead have 15% more life and damage, up to 130%. |
 | 6 | 3 | Blood Ritual |  |  |
@@ -70,7 +70,7 @@ where each skill stands now**; the places named in the older sections below are 
 | 12 | 3 | Blood Star | Blood Ritual |  |
 | 18 | 1 | Guardian |  |  |
 | 18 | 2 | Fallen Knight | Oath of Service | Built. Raises one black knight, worth about four guards. One at a time. From: Lachdanan. |
-| 24 | 3 | Warlord's Due | Blood Star | **New.** Pays 15% of his life. He and his dead do 40% to 135% more damage for 10 seconds. From: The Warlord of Blood. |
+| 24 | 3 | Warlord's Due | Blood Star | Built, waiting for the owner. Pays 15% of his life. He and his dead do 40% to 135% more damage for 10 seconds. From: The Warlord of Blood. |
 | 30 | 2 | The Mad King | Fallen Knight | Built. Calls Leoric to fight for 20 to 39 seconds. He raises skeletons of his own. 90 seconds between calls. From: The Skeleton King. |
 
 ### Rogue
@@ -836,10 +836,20 @@ sound, the Windows build.
 - **Iron Skin** (Bulwark, level 6, after Item Repair; in since 2026-12-28, a passive with nothing to see): Hellfire's cut Barbarian's hide. Diablo II's Iron Skin, 30 % more defense and 10 more a rank (220 at 20), and 5 % to fire, cold, lightning and
   poison resistance, 1 more a rank (24 at 20).
 
-- **Headsman's Blow** (Arms, level 24, after Sunder; built 2026-12-28, its preview with the owner, so only a pack made with `--preview-skills` has it): one blow, Diablo II's Bash without its throwing back, for 60 % more damage and 12 more a rank (288 at
+- **Headsman's Blow** (Arms, level 24, after Sunder; in since 2026-12-28, after the owner had seen its preview: "Continue"): one blow, Diablo II's Bash without its throwing back, for 60 % more damage and 12 more a rank (288 at
   20) and 28 % more attack rating, 8 more a rank; mana 10. It does twice its damage to an enemy with less than a quarter of its life left. The design left out bosses; champions and uniques are left out too, as the engine tells a behaviour of the
   great ones together. Over whom the doubled blow finds stands a red streak that Blizzard drew for something's death, and cut: it lies among the missiles (`Extra\DeathMissile`), so the pack, made from the player's own files, puts a copy where
   an overlay is looked for. A unit shows one sign a frame: when the blow kills and Rout answers, Rout's rays give way to the streak.
+
+- **Rallying Yell** (Blood Crown, level 1; built 2026-12-28, its preview with the owner, so only a pack made with `--preview-skills` has it): the Fallen's cry, with a Fallen One's own sound. He and his allies within 12 sub-tiles (22 at rank 20), players of his
+  party, mercenaries and pets, get back 3 % of their life (12 at 20) and strike 10 % faster (30 at 20) for 12 seconds; mana 8, five seconds' rest, as he could otherwise heal without end. The ring that closes on each is the one Blizzard drew for
+  Fanaticism's taking hold, and cut (`Extra\AuraFanaticCast`).
+- **Warlord's Due** (Blood Crown, level 24, after Blood Star; built 2026-12-28, its preview with the owner, held likewise): he pays 15 % of his full life, never the last point, and for ten seconds he and his dead (King's Guard, Fallen Knight, The Mad King and
+  his court, within 40 sub-tiles; a party's other Warrior's too) do 40 % more damage, 135 at rank 20, added to what they have; mana 5. Red wisps over each, a curse's that Blizzard drew among the missiles, and cut (`Extra\CurseEffectRed`).
+
+**Checked** on the Linux build (2026-12-28), both at rank 20, by traces in a throwaway build. Rallying Yell: attack rate 100 to 130 on him and each of five guards; of two players in a party over TCP/IP on one computer, the second's yell healed them both, him from
+1450 to 2411 of 8000, and both see the rings. Warlord's Due: 8000 life to 6800, damage 0 to 135 % on him and 435 to 570 on each of five guards, the wisps gone after ten seconds. Their texts and icons. Not checked: a mercenary, other ranks, Warlord's Due with
+the knight, Leoric or a second player, sounds, the Windows build.
 
 **Checked** on the Linux build (2026-12-28), Headsman's Blow at rank 20, by a trace of each blow in a throwaway build on black knights given more life for it: 24 to 48 damage a blow, some near twice that (critical, by the look of it), from 3 to 6 with 200 strength; below a quarter the life they lost
 was twice the blow's, less what they take off every blow. On an ordinary black knight the streak stands over his head as the blow kills him. Rout goes off on his own kills. The second of two players over TCP/IP on one computer strikes with it. Its

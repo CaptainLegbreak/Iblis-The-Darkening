@@ -622,6 +622,15 @@ DESIGNED.update({
                       {"descline1": "1", "descline2": "18", "desctexta2": "DarkeningHolyRest", "desctextb2": "", "desccalca2": "",
                        "descline3": "18", "desctexta3": "DarkeningHolyBelow", "desctextb3": "", "desccalca3": "",
                        "descline4": "3", "desctexta4": "DarkeningHolyChance", "desctextb4": "StrSkill23", "desccalca4": "ln34"}),
+    # the Fallen's cry: life and quicker blows for him and his (native/src/darkening_warrior.cpp RallyingYell, which has these numbers too)
+    "Rallying Yell": ("Frozen Armor", {"stsound": "darkening:falls1", "dosound": "", "castoverlay": "", "InTown": "", "localdelay": "125", "aurafilter": "73731"},
+                      {"descline1": "1", "descline2": "19", "desctexta2": "StrSkill18", "desccalca2": "12 + lvl / 2", "descline3": "12", "desctexta3": "StrSkill20", "desccalca3": "300",
+                       "descline4": "3", "desctexta4": "DarkeningYellSpeed", "desctextb4": "StrSkill23", "desccalca4": "10 + (lvl - 1) * 20 / 19",
+                       "descline5": "3", "desctexta5": "DarkeningYellHeals", "desctextb5": "DarkeningYellOfLife", "desccalca5": "3 + (lvl - 1) * 9 / 19"}),
+    # the Warlord of Blood's: his own blood for harder blows, his and his dead's (RallyingYell's neighbour WarlordsDue, which has these numbers too)
+    "Warlord's Due": ("Frozen Armor", {"stsound": "darkening:scurse", "dosound": "", "castoverlay": "", "InTown": "", "aurafilter": "73730"},
+                      {"descline1": "1", "descline2": "12", "desctexta2": "StrSkill20", "desccalca2": "250", "descline3": "18", "desctexta3": "DarkeningDuePays", "desctextb3": "", "desccalca3": "",
+                       "descline4": "2", "desctexta4": "DarkeningDueDamage", "desctextb4": "StrSkill23", "desccalca4": "35 + lvl * 5"}),
     # the map around him (darkening_monk.cpp PathsCast and PathsLight, which have these numbers too)
     "Hidden Paths": ("Frozen Armor", {"stsound": "darkening:invisibl", "dosound": "", "castoverlay": "darkening_paths", "InTown": ""},
                      {"descline1": "1", "descline2": "3", "desctexta2": "DarkeningPathsReach", "desctextb2": "DarkeningPathsAround", "desccalca2": "18+2*lvl",
@@ -655,9 +664,9 @@ TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat
               # sooner than they were (the trees of 2026-12-25), so weaker at the first ranks and the same at the 20th
               "Blood Star": {"EMin": "8", "EMinLev1": "8", "EMinLev2": "10", "EMax": "16", "EMaxLev1": "8", "EMaxLev2": "10"},
               "Holy Bolt": {"EMin": "5", "EMinLev1": "5", "EMinLev2": "13", "EMax": "10", "EMaxLev1": "10", "EMaxLev2": "10"}}
-DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents", "Jester's Gambit", "Arcane Form", "Sweeping Palm", "Storm Palm", "Acid Touch", "Cyclone Palm", "Bursting Palm", "Epiphany", "Serenity", "Resurrect", "Bell of Light", "Hidden Paths"}   # their do function is a skill.cast behaviour, as NATIVE's
+DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents", "Jester's Gambit", "Arcane Form", "Sweeping Palm", "Storm Palm", "Acid Touch", "Cyclone Palm", "Bursting Palm", "Epiphany", "Rallying Yell", "Warlord's Due", "Serenity", "Resurrect", "Bell of Light", "Hidden Paths"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"Headsman's Blow"}
+WAITING = {"Rallying Yell", "Warlord's Due"}
 WAITING_STATES = set()
 # Diablo's and the design's own spells that a staff may cast by itself (Enchantment) or Jester's Gambit may (skills.txt's ItemEffect: an item's cast); those
 # made from a Diablo II skill that has it have it already. Nova's and Flash's is the Assassin's there, a ring round the enemy: here round himself
@@ -702,10 +711,14 @@ DESIGNED_OVERLAYS += [("darkening_kingrise", None, {"Filename": "Extra\\GreaterM
 # Rout: the rays Blizzard drew for a warcry's curse, and cut, over whoever's death it was
 DESIGNED_OVERLAYS += [("darkening_rout", None, {"Filename": "Extra\\BattleCryCurse", "Frames": "15", "Character": "all", "1ofN": "1", "Open": "1", "Beta": "1",
                                                 "AnimRate": "8", "Trans": "3", "Red": "255", "Green": "255", "Blue": "255", "NumDirections": "1"})]
-MISSILES_ART = ("Extra\\DeathMissile",)
+MISSILES_ART = ("Extra\\DeathMissile", "Extra\\CurseEffectRed")
 # Headsman's Blow: a red streak Blizzard drew for something's death, and cut, down on whom the doubled blow finds
 DESIGNED_OVERLAYS += [("darkening_headsman", None, {"Filename": "Extra\\DeathMissile", "Frames": "10", "Character": "all", "1ofN": "1", "Open": "1", "Beta": "1", "Yoffset": "-118",
                                                     "AnimRate": "10", "Trans": "3", "Red": "255", "Green": "255", "Blue": "255", "NumDirections": "1"})]
+# Rallying Yell: the ring Blizzard drew closing on whom Fanaticism took, and cut. Warlord's Due: a curse's wisps in red, cut too
+DESIGNED_OVERLAYS += [(n, None, {"Filename": "Extra\\" + art, "Frames": frames, "Character": "all", "1ofN": "1", "Open": "1", "Beta": "1", "AnimRate": "8", "Trans": "3",
+                                 "Red": "255", "Green": "255", "Blue": "255", "NumDirections": "1"})
+                      for n, art, frames in (("darkening_yell", "AuraFanaticCast", "11"), ("darkening_due", "CurseEffectRed", "20"))]
 POINTS_GLOW = "progressive_fire_1"   # Diablo II's overlay.txt: Fists of Fire's, and the two after it for two and three points
 DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190"),
                    # the Rogue's trap points, counted and drawn as the Assassin's charges are (Iblis-Engine 0294)
@@ -715,7 +728,7 @@ DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190
                    ("darkening_burningoil", "193", {"ArrowMissile": "d1s_oil_arrow"}),
                    ("darkening_weaponmaster", "195"),
                    ("darkening_sundered", "196", {"overlay1": "battlecry", "stat": "skill_armor_percent", "onsound": "darkening:armrfkd"}),
-                   ("darkening_arsenal", "197"), ("darkening_reckoning", "198"), ("darkening_rout", "235"), ("darkening_headsman", "236"),
+                   ("darkening_arsenal", "197"), ("darkening_reckoning", "198"), ("darkening_rout", "235"), ("darkening_headsman", "236"), ("darkening_yell", "237", {"castoverlay": "darkening_yell"}), ("darkening_due", "238", {"overlay1": "darkening_due"}),
                    # the weapon he changed to, until its first blow lands; a sword drawn is heard
                    ("darkening_arsenalready", "199", {"onsound": "darkening:invsword"}),
                    ("darkening_itemcare", "201"),
