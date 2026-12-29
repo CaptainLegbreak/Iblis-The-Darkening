@@ -36,7 +36,7 @@ where each skill stands now**; the places named in the older sections below are 
 | 1 | 3 | Weapon Master |  |  |
 | 6 | 1 | Cleaver Frenzy | Rage |  |
 | 6 | 2 | Overlord's Blow |  |  |
-| 12 | 1 | Rout | Cleaver Frenzy | **New.** Passive. A kill can send enemies within four squares running: 20% chance for 2 seconds, up to 58% for 5. From: Fallen Ones, who bolt when one of them dies. |
+| 12 | 1 | Rout | Cleaver Frenzy | Built, waiting for the owner. Passive. A kill can send enemies within four squares running: 20% chance for 2 seconds, up to 58% for 5. From: Fallen Ones, who bolt when one of them dies. |
 | 12 | 2 | Horned Charge | Overlord's Blow |  |
 | 18 | 2 | Sunder | Horned Charge |  |
 | 18 | 3 | Arsenal | Weapon Master |  |
@@ -51,7 +51,7 @@ where each skill stands now**; the places named in the older sections below are 
 | 1 | 2 | Shield Glare |  |  |
 | 1 | 3 | Item Repair |  |  |
 | 6 | 1 | Reflect | Shield Wall |  |
-| 6 | 3 | Iron Skin | Item Repair | **New.** Passive. 30% more defense, up to 220%, and 5% to 24% to all resistances. From: Hellfire's cut Barbarian. |
+| 6 | 3 | Iron Skin | Item Repair | Built. Passive. 30% more defense, up to 220%, and 5% to 24% to all resistances. From: Hellfire's cut Barbarian. |
 | 12 | 2 | Challenge | Shield Glare |  |
 | 12 | 3 | Stone Skin | Iron Skin |  |
 | 18 | 3 | Etherealize | Stone Skin |  |
@@ -71,7 +71,7 @@ where each skill stands now**; the places named in the older sections below are 
 | 18 | 1 | Guardian |  |  |
 | 18 | 2 | Fallen Knight | Oath of Service | Built. Raises one black knight, worth about four guards. One at a time. From: Lachdanan. |
 | 24 | 3 | Warlord's Due | Blood Star | **New.** Pays 15% of his life. He and his dead do 40% to 135% more damage for 10 seconds. From: The Warlord of Blood. |
-| 30 | 2 | The Mad King | Fallen Knight | Built, waiting for the owner. Calls Leoric to fight for 20 to 39 seconds. He raises skeletons of his own. 90 seconds between calls. From: The Skeleton King. |
+| 30 | 2 | The Mad King | Fallen Knight | Built. Calls Leoric to fight for 20 to 39 seconds. He raises skeletons of his own. 90 seconds between calls. From: The Skeleton King. |
 
 ### Rogue
 
@@ -825,10 +825,20 @@ sound, the Windows build.
   over a ring that Blizzard drew for a necromancer's spell, and cut (`Extra\NecroMindCast`). At rank 20 in Normal, without the oath, he has 1440 life (300 at the first rank; 630 in Hell), 405 defense and attack rating, and deals 376 to 415;
   mana 20, 1 more a rank. The numbers are Claude's, for the design's "about four guards". Needs Iblis-Engine 0634, with which the guards too climb out of the ground from the first picture of it.
 
-- **The Mad King** (Blood Crown, level 30, after Fallen Knight; built 2026-12-28, its preview with the owner, so only a pack made with `--preview-skills` has it): Leoric himself, Diablo's Skeleton King in his own colours, stands up where he is called:
+- **The Mad King** (Blood Crown, level 30, after Fallen Knight; in since 2026-12-28, after the owner had seen its preview: "Yes"): Leoric himself, Diablo's Skeleton King in his own colours, stands up where he is called:
   he falls apart as he dies, and here that is played backwards, in the fire Blizzard drew for a greater mummy's spell, and cut (`Extra\GreaterMummyCast`). He stays 20 seconds and 1 more a rank (39 at 20), and can be called again 90 after he was called.
   With an enemy near he raises guards out of the bare ground, one every 4 seconds, 2 at once and 1 more every 7 ranks (4 at 14), each a King's Guard of the skill's own rank, counted apart from the Warrior's; when his time is up they fall with him. At
   rank 20 in Normal, without the oath, he has 3840 life (800 at the first rank; 1700 in Hell) and deals 678 to 756; mana 40, 1 more a rank. The numbers are Claude's. Oath of Service counts for him and for them. It needs Iblis-Engine 0635.
+
+- **Rout** (Arms, level 12, after Cleaver Frenzy; built 2026-12-28, its preview with the owner, so only a pack made with `--preview-skills` has it): Diablo's Fallen run when one of them dies. A passive: 20 % of the time and 2 more a rank (58 at 20),
+  a kill of his, or of one of his dead, frightens the enemies within four squares of whoever died, for 2 seconds, 5 at rank 20. The fear is Diablo II's Terror, with its sign, so whom Terror can't frighten isn't. Over the dead stand the rays that
+  Blizzard drew for a warcry's curse, and cut (`Extra\BattleCryCurse`). Until it is in, Butcher's Reckoning asks for Cleaver Frenzy.
+- **Iron Skin** (Bulwark, level 6, after Item Repair; in since 2026-12-28, a passive with nothing to see): Hellfire's cut Barbarian's hide. Diablo II's Iron Skin, 30 % more defense and 10 more a rank (220 at 20), and 5 % to fire, cold, lightning and
+  poison resistance, 1 more a rank (24 at 20).
+
+**Checked** on the Linux build (2026-12-28), Rout at rank 20 among captains, who never run by themselves, set round him by a throwaway build: they ran when some of them died, others stood when it didn't come. All the kills were Leoric's and his
+guards'. The second of two players over TCP/IP on one computer has it, and the first sees them run. Iron Skin at rank 20: defense 160 from 200 dexterity's 50, and 24 to each of the four. Their texts and icons. Not checked: the chance counted, a kill
+by his own hand, other ranks, hostile players, sounds, the Windows build.
 
 **Checked** on the Linux build (2026-12-28), The Mad King at rank 20 with the oath at 20, in Cathedral level 4, among captains and black knights set round him by a throwaway build: he rises, kills, and raised four guards in his 39 seconds, one of them
 after another had fallen, with at most three out at once; they fell with him; it can't be cast again until the 90 seconds have passed (tried once, at 51 left). He has 8832 life as he is made, as the text says. The second of two players over TCP/IP on

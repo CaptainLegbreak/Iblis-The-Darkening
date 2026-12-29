@@ -235,6 +235,13 @@ EMBLEMS = {
     # his crown, tall and broken, over two eyes in the dark
     "The Mad King": [poly((9, 34), (7, 12), (16, 22), (20, 7), (27, 20), (31, 11), (36, 21), (44, 9), (49, 14), (47, 34)), line(10, 39, 46, 39, 4.0),
                      poly((14, 45), (25, 48), (22, 52), (15, 50)), poly((42, 45), (31, 48), (34, 52), (41, 50))],
+    # a man running for his life, the air behind him
+    "Rout": [disc(37, 11, 5.2), line(34, 18, 28, 32, 8.0, 6.4), line(35, 20, 43, 27, 3.8), line(43, 27, 49, 22, 3.2), line(33, 20, 23, 20, 3.8), line(23, 20, 19, 27, 3.2),
+             line(29, 32, 39, 37, 5.0, 4.4), line(39, 37, 38, 48, 4.4, 3.8), line(28, 32, 23, 42, 5.0, 4.4), line(23, 42, 12, 43, 4.2, 3.4),
+             line(5, 14, 19, 14, 2.4), line(4, 33, 16, 33, 2.4), line(8, 24, 14, 24, 2.4)],
+    # a man's chest and arms of plates
+    "Iron Skin": [disc(28, 11, 5.5), poly((14, 18), (42, 18), (49, 25), (45, 38), (40, 37), (41, 28), (15, 28), (16, 37), (11, 38), (7, 25)),
+                  poly((17, 30), (39, 30), (37, 36), (19, 36)), poly((19, 38), (37, 38), (36, 43), (20, 43)), poly((20, 45), (36, 45), (35, 50), (21, 50))],
     # an arrow bursting on what is right before it
     "Point Blank": arrow(9, 47, 30, 26, head=9.0, feather=7.0) +
                    [line(33 + 5 * math.cos(math.radians(t)), 23 + 5 * math.sin(math.radians(t)),
