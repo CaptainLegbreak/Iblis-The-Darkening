@@ -43,7 +43,9 @@ extern "C" __declspec(dllimport) unsigned long __stdcall GetTickCount(void);
 
 extern const IblisEngine *gpEngine;
 int DarkeningOpenPentagram(unsigned int nSeed, int aSquares[][4], int nMax);   // darkening_native.cpp
-int DarkeningButcherExit(int nLevelId, int *pnX, int *pnY);   // the same
+int DarkeningExitAt(int nLevelId, int nExit, int *pnX, int *pnY);   // the same
+bool DarkeningHavenDoor(int nX, int nY);
+bool DarkeningHavenOpen(unsigned int nSeed, int nSet);
 
 namespace {
 
@@ -605,10 +607,14 @@ const CutTalk kCutTalk[] = {
 	{ CQ_BUTCHERCHAMBER, "TOWN_PEGBOY", "darkening:pegboy22" }, { CQ_BUTCHERCHAMBER, "TOWN_BMAID", "darkening:bmaid09" }, { CQ_BUTCHERCHAMBER, "TOWN_SMITH", "darkening:bsmith11" },
 	{ CQ_BUTCHERCHAMBER, "TOWN_DRUNK", "darkening:drunk11" }, { CQ_BUTCHERCHAMBER, "TOWN_HEALER", "darkening:healer09" }, { CQ_BUTCHERCHAMBER, "TOWN_STORY", "darkening:storyt11" },
 	{ CQ_BUTCHERCHAMBER, "TOWN_TAVERN", "darkening:tavown09" }, { CQ_BUTCHERCHAMBER, "TOWN_WITCH", "darkening:witch11" },
+	{ CQ_HORAZON, "TOWN_STORY", "darkening:storyt08" }, { CQ_HORAZON, "TOWN_BMAID", "darkening:bmaid07" }, { CQ_HORAZON, "TOWN_SMITH", "darkening:bsmith08" },
+	{ CQ_HORAZON, "TOWN_DRUNK", "darkening:drunk08" }, { CQ_HORAZON, "TOWN_HEALER", "darkening:healer06" }, { CQ_HORAZON, "TOWN_PEGBOY", "darkening:pegboy08" },
+	{ CQ_HORAZON, "TOWN_TAVERN", "darkening:tavown06" }, { CQ_HORAZON, "TOWN_WITCH", "darkening:witch08" },
 };
 const struct { int nQuest; const char *szName, *szLine; } kCutLog[] = {   /* the log: its name, and the line that began it, heard again by a click */
 	{ CQ_WORMLAIR, "Lair of the Worms", "darkening:healer23" },
 	{ CQ_BUTCHERCHAMBER, "The Butcher's Chamber", "darkening:pegboy21" },
+	{ CQ_HORAZON, "Horazon's Sanctum", "darkening:storyt08" },
 };
 const char *CutName(int nQuest)
 {
@@ -880,6 +886,7 @@ bool HealerQuestTalk(const IblisQuestEvent *pEvent);
 bool TavernQuestTalk(const IblisQuestEvent *pEvent);
 bool HealerWormTalk(const IblisQuestEvent *pEvent);   /* the Lair of the Worms, below */
 bool BoyButcherTalk(const IblisQuestEvent *pEvent);   /* the Butcher's Old Chamber, below */
+bool StoryHorazonTalk(const IblisQuestEvent *pEvent);   /* Horazon's Sanctum, below */
 bool TownerQuestTalk(const IblisQuestEvent *pEvent, const Store &st)
 {
 	if (!strcmp(st.szType, "TOWN_SMITH"))
@@ -896,6 +903,8 @@ bool TownerQuestTalk(const IblisQuestEvent *pEvent, const Store &st)
 		return BoyButcherTalk(pEvent);
 	if (strcmp(st.szType, "TOWN_STORY"))
 		return false;
+	if (StoryHorazonTalk(pEvent))
+		return true;
 	QuestState tState;
 	if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
 		return false;
@@ -2013,6 +2022,7 @@ bool HealerWormTalk(const IblisQuestEvent *pEvent)
 	WormDoor(tState);
 	return true;
 }
+static const char *CutVoice(const char *szClass, int nLine);   /* below */
 /* who has been in the cellar, by game (the level and the game's seed, as PoisonKills) */
 static std::map<unsigned long long, std::set<unsigned int>> &WormVisitors()
 {
@@ -2042,7 +2052,7 @@ void WormLairKill(const IblisQuestEvent *pEvent)
 		}
 		WormState(pEvent, tState, "the cellar clear");
 		gpEngine->QuestSound("darkening:questdon");
-		SoundLater(ClassSound(pEvent->szPlayerClass, 81), 30);
+		SoundLater(CutVoice(pEvent->szPlayerClass, 81), 30);
 	}
 }
 void WormChest(const IblisQuestEvent *pEvent)
@@ -2090,6 +2100,22 @@ bool BoyButcherTalk(const IblisQuestEvent *pEvent)
 	gpEngine->Log("quests: the Butcher's Chamber: Wirt has told of it");
 	return true;
 }
+enum { HZ_LEVER = 1, HZ_BLACKTONGUE = 2, HZ_GRIMSPIKE = 4 };
+struct HorazonGame {   /* what has happened in a game, by its seed */
+	bool bTome, bNamed;
+	int nDoor;
+	std::set<unsigned int> tSeen;
+};
+static std::map<unsigned int, HorazonGame> &HorazonGames()
+{
+	static std::map<unsigned int, HorazonGame> tGames;
+	return tGames;
+}
+/* the player's own line of the cut quests: the Monk has none, and takes the Warrior's, as Diablo II's classes do */
+static const char *CutVoice(const char *szClass, int nLine)
+{
+	return ClassSound(szClass && !strcmp(szClass, "dmk") ? "" : szClass, nLine);
+}
 /* a game begins: what is counted by a game's seed starts again (a character's next game can have the seed of his last). The first
  * player's unit id comes again only in a new game: a player who joins or rejoins one has a new id */
 static void NewGame(const IblisQuestEvent *pEvent)
@@ -2100,6 +2126,8 @@ static void NewGame(const IblisQuestEvent *pEvent)
 	if (tIds.count(pEvent->nPlayerId)) {
 		tIds.clear();
 		ButcherWays().erase(nSeed);
+		HorazonGames().erase(nSeed);
+		DarkeningHavenOpen(nSeed, 0);
 		for (auto it = PoisonKills().begin(); it != PoisonKills().end();)
 			it = (unsigned int)it->first == nSeed ? PoisonKills().erase(it) : std::next(it);
 		for (auto it = WormVisitors().begin(); it != WormVisitors().end();)
@@ -2109,7 +2137,7 @@ static void NewGame(const IblisQuestEvent *pEvent)
 }
 /* what the Butcher has kept: a unique at random (data/darkening/butcher_uniques.txt, tools/old_butcher.py) for a player who hasn't had one of
  * him in this difficulty: of level 1 to 20 on Normal, 21 to 45 on Nightmare, over 45 on Hell */
-static void ButcherHoard(const IblisQuestEvent *pEvent, unsigned int nPlayerId)
+static void ButcherHoard(const IblisQuestEvent *pEvent, unsigned int nPlayerId, const char *szQuest = "the Butcher's Chamber: he had kept ")
 {
 	struct Kept { std::string sName, sCode; int nLevel; };
 	static std::vector<Kept> tKept;
@@ -2138,7 +2166,7 @@ static void ButcherHoard(const IblisQuestEvent *pEvent, unsigned int nPlayerId)
 	nMix = nMix * 1664525u + 1013904223u + pEvent->nUnitId + nPlayerId * 7919u + (unsigned int)time(NULL);
 	const Kept &tOne = *tFit[(nMix >> 8) % tFit.size()];
 	SmithReward(pEvent, tOne.sCode.c_str(), tOne.nLevel, tOne.sName.c_str());
-	gpEngine->Log(("quests: the Butcher's Chamber: he had kept " + tOne.sName).c_str());
+	gpEngine->Log(("quests: " + std::string(szQuest) + tOne.sName).c_str());
 }
 /* the chamber's events; true when it has dealt with one */
 static bool ButcherChamberEvent(const IblisQuestEvent *pEvent)
@@ -2153,7 +2181,7 @@ static bool ButcherChamberEvent(const IblisQuestEvent *pEvent)
 	if (pEvent->nEvent == IBLIS_QUEST_PORTAL && pEvent->nPlayerId && DarkeningDungeonLevelOf(pEvent->nLevelId) == 2) {
 		int nX, nY;
 		if (ButcherWays().count(nSeed) || !ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState)
-		    || tState.aCut[CQ_BUTCHERCHAMBER].nActive == QUEST_INIT || !DarkeningButcherExit(pEvent->nLevelId, &nX, &nY))
+		    || tState.aCut[CQ_BUTCHERCHAMBER].nActive == QUEST_INIT || !DarkeningExitAt(pEvent->nLevelId, 4, &nX, &nY))
 			return true;
 		const int nMyX = (pEvent->nX - pEvent->nOriginX) >> 1, nMyY = (pEvent->nY - pEvent->nOriginY) >> 1;
 		snprintf(szLine, sizeof(szLine), "quests: the Butcher's Chamber: a town portal at %d,%d, the Butcher's room about %d,%d", nMyX, nMyY, nX, nY);
@@ -2198,6 +2226,162 @@ static bool ButcherChamberEvent(const IblisQuestEvent *pEvent)
 	}
 	gpEngine->Log("quests: the Butcher's Chamber done");
 	return false;
+}
+
+/* Horazon's Sanctum (a cut quest, The Darkening 2's; cut_quests.json Q_HORAZON, its places Belzebub's: docs/CUT_QUESTS.md). Once the
+ * player has seen dungeon level 8 Cain tells of it (storyt08). On level 8 an Arcane Tome lies by a marked floor: read, it begins the quest if
+ * Cain hasn't, and opens the way to the Sanctum. There Horazon's books are read out by the player (his cut lines: the warning 2, the Golem's 3, the
+ * Creature of Flame's 4, the journal 7); the lever opens the way to the Pit, where Blacktongue lies; his death opens the way on to the great
+ * hall. There a bound voice speaks (wlock01); the Book of Names calls Grimspike to the circle (5, then 6); the haven's door is shut (100 to
+ * 102) until both are dead (57). nVar1: 1 the lever thrown, 2 Blacktongue dead, 4 Grimspike dead, so that the ways open again in a later
+ * game; nVar2 1: the haven's chest had */
+static void HorazonState(const IblisQuestEvent *pEvent, const QuestState &tState, const char *szWhat)
+{
+	WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+	SendLog(tState);
+	const Quest &q = tState.aCut[CQ_HORAZON];
+	char szLine[160];
+	snprintf(szLine, sizeof(szLine), "quests: Horazon's Sanctum: %s: active %d, var1 %d, var2 %d", szWhat, q.nActive, q.nVar1, q.nVar2);
+	gpEngine->Log(szLine);
+}
+bool StoryHorazonTalk(const IblisQuestEvent *pEvent)
+{
+	QuestState tVisit, tState;
+	if (gpEngine->LevelIdByName("Darkening - Horazon's Sanctum") <= 0 || !ReadState(pEvent->nPlayerId, 0, tVisit)
+	    || !ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+		return false;
+	Quest &q = tState.aCut[CQ_HORAZON];
+	if (q.nActive != QUEST_INIT || !(tVisit.nVisited & (1u << 8)))
+		return false;
+	q.nActive = QUEST_ACTIVE;
+	q.bLog = 1;
+	HorazonState(pEvent, tState, "Cain");
+	CutLine("darkening:storyt08");
+	return true;
+}
+/* one of the two dead, for everyone who has been in the Sanctum in this game; the haven opens with the second */
+static void HorazonKill(const IblisQuestEvent *pEvent, HorazonGame &tGame, int nBit)
+{
+	for (const unsigned int nId : tGame.tSeen) {
+		QuestState tState;
+		if (!ReadState(nId, pEvent->nDifficulty, tState))
+			continue;
+		Quest &q = tState.aCut[CQ_HORAZON];
+		q.nVar1 |= nBit;
+		const bool bBoth = (q.nVar1 & (HZ_BLACKTONGUE | HZ_GRIMSPIKE)) == (HZ_BLACKTONGUE | HZ_GRIMSPIKE);
+		const bool bEnds = bBoth && q.nActive != QUEST_DONE;
+		if (bBoth) {
+			q.nActive = QUEST_DONE;
+			if (pEvent->nLevelId == gpEngine->LevelIdByName("Darkening - Horazon's Great Hall"))
+				DarkeningHavenOpen(SeedOf(pEvent), 1);
+		}
+		if (nId != pEvent->nPlayerId) {
+			WriteState(nId, pEvent->nDifficulty, tState);
+			continue;
+		}
+		HorazonState(pEvent, tState, nBit == HZ_BLACKTONGUE ? "Blacktongue dead" : "Grimspike dead");
+		if (bBoth)
+			SoundLater(CutVoice(pEvent->szPlayerClass, 57), 30);
+		if (bEnds)
+			gpEngine->QuestSound("darkening:questdon");
+	}
+}
+static bool HorazonEvent(const IblisQuestEvent *pEvent)
+{
+	const int nSanctum = gpEngine->LevelIdByName("Darkening - Horazon's Sanctum");
+	if (nSanctum <= 0 || pEvent->nLevelId <= 0)
+		return false;
+	const int nPit = gpEngine->LevelIdByName("Darkening - Horazon's Pit"), nHall = gpEngine->LevelIdByName("Darkening - Horazon's Great Hall");
+	const int nLevel = pEvent->nLevelId;
+	const bool bEntrance = nLevel != nSanctum && nLevel != nPit && nLevel != nHall && DarkeningDungeonLevelOf(nLevel) == 8;
+	if (!bEntrance && nLevel != nSanctum && nLevel != nPit && nLevel != nHall)
+		return false;
+	const unsigned int nSeed = SeedOf(pEvent);
+	HorazonGame &tGame = HorazonGames()[nSeed];
+	QuestState tState;
+	if (pEvent->nEvent == IBLIS_QUEST_ENTER && pEvent->nPlayerId) {
+		int nX, nY;
+		if (bEntrance) {
+			if (!tGame.bTome && DarkeningExitAt(nLevel, 3, &nX, &nY))
+				tGame.bTome = gpEngine->QuestObjectAdd("darkening:bloodbook", nX - 3, nY + 3) != 0;
+			return false;
+		}
+		tGame.tSeen.insert(pEvent->nPlayerId);
+		if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+			return false;
+		const Quest &q = tState.aCut[CQ_HORAZON];
+		if (nLevel == nSanctum && (q.nVar1 & HZ_LEVER)) {
+			gpEngine->ExitSet(nSanctum, 1, nPit);
+			gpEngine->ExitSet(nPit, 0, nSanctum);
+		}
+		if (nLevel == nPit && (q.nVar1 & HZ_BLACKTONGUE)) {
+			gpEngine->ExitSet(nPit, 1, nHall);
+			gpEngine->ExitSet(nHall, 0, nPit);
+		}
+		if (nLevel == nHall && (q.nVar1 & (HZ_BLACKTONGUE | HZ_GRIMSPIKE)) == (HZ_BLACKTONGUE | HZ_GRIMSPIKE))
+			DarkeningHavenOpen(nSeed, 1);
+		else if (nLevel == nHall && !tGame.bNamed)
+			gpEngine->QuestSoundLater("darkening:wlock01", 60);
+		return false;
+	}
+	if (pEvent->nEvent == IBLIS_QUEST_KILL && pEvent->szMonster) {
+		if (!_stricmp(pEvent->szMonster, "Blacktongue (2)")) {
+			HorazonKill(pEvent, tGame, HZ_BLACKTONGUE);
+			gpEngine->ExitSet(nPit, 1, nHall);
+			gpEngine->ExitSet(nHall, 0, nPit);
+		} else if (!_stricmp(pEvent->szMonster, "Grimspike (2)")) {
+			HorazonKill(pEvent, tGame, HZ_GRIMSPIKE);
+		}
+		return false;
+	}
+	if (pEvent->nEvent != IBLIS_QUEST_OBJECT || !pEvent->nPlayerId || !pEvent->szObject || !ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+		return false;
+	Quest &q = tState.aCut[CQ_HORAZON];
+	const int nX = (pEvent->nX - pEvent->nOriginX) >> 1, nY = (pEvent->nY - pEvent->nOriginY) >> 1;
+	if (strstr(pEvent->szObject, "bloodbook")) {
+		if (bEntrance) {
+			gpEngine->ExitSet(nLevel, 3, nSanctum);
+			gpEngine->ExitSet(nSanctum, 0, nLevel);
+			if (q.nActive == QUEST_INIT) {
+				q.nActive = QUEST_ACTIVE;
+				q.bLog = 1;
+				HorazonState(pEvent, tState, "the Arcane Tome");
+			}
+		} else if (nLevel == nSanctum) {   /* as ObjectLabel names them */
+			gpEngine->QuestSound(CutVoice(pEvent->szPlayerClass, nY > 70 ? 2 : nX < 30 ? 3 : nX > 60 ? 4 : 7));
+		} else if (nLevel == nHall && !tGame.bNamed) {
+			tGame.bNamed = true;
+			gpEngine->QuestSound(CutVoice(pEvent->szPlayerClass, 5));
+			const bool bCame = gpEngine->QuestSpawnMonster("Grimspike (2)", 44, 54) != 0;
+			gpEngine->Log(bCame ? "quests: Horazon's Sanctum: Grimspike comes" : "quests: Horazon's Sanctum: Grimspike could not come");
+			SoundLater(CutVoice(pEvent->szPlayerClass, 6), 190);
+		}
+		return true;
+	}
+	if (nLevel == nSanctum && strstr(pEvent->szObject, "lever")) {
+		q.nVar1 |= HZ_LEVER;
+		HorazonState(pEvent, tState, "the lever");
+		gpEngine->ExitSet(nSanctum, 1, nPit);
+		gpEngine->ExitSet(nPit, 0, nSanctum);
+		return true;
+	}
+	if (nLevel == nHall && strstr(pEvent->szObject, "door") && DarkeningHavenDoor(nX, nY) && !DarkeningHavenOpen(nSeed, -1)) {
+		gpEngine->QuestSound(CutVoice(pEvent->szPlayerClass, 100 + tGame.nDoor++ % 3));
+		return true;
+	}
+	if (nLevel == nHall && strstr(pEvent->szObject, "chest3") && !q.nVar2 && DarkeningHavenOpen(nSeed, -1)) {
+		q.nVar2 = 1;
+		HorazonState(pEvent, tState, "the haven's chest");
+		if (pEvent->nDifficulty == 2) {   /* the two the quest was given (cut_quests.json) want character level 70 */
+			SmithReward(pEvent, "d9f", 85, "The Arcane Torc");
+			SmithReward(pEvent, "f80", 85, "Devastator");
+		} else {
+			ButcherHoard(pEvent, pEvent->nPlayerId, "Horazon's Sanctum: the haven's ");
+			ButcherHoard(pEvent, pEvent->nPlayerId, "Horazon's Sanctum: the haven's ");
+		}
+		return true;
+	}
+	return !bEntrance;
 }
 
 /* inv.cpp InvGetItem's quest items, single player: picking up the Magic Rock or the Anvil of Fury makes its quest active
@@ -2685,7 +2869,7 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		PoisonWaterEvent(pEvent);
 	if (pEvent->nEvent == IBLIS_QUEST_JOIN && pEvent->nPlayerId)
 		NewGame(pEvent);
-	if (ButcherChamberEvent(pEvent))
+	if (ButcherChamberEvent(pEvent) || HorazonEvent(pEvent))
 		return;
 	if (pEvent->nEvent == IBLIS_QUEST_ENTER && pEvent->nPlayerId && IsWormLair(pEvent->nLevelId))
 		WormVisitors()[((unsigned long long)(unsigned)pEvent->nLevelId << 32) | (pEvent->nSize >= (int)(offsetof(IblisQuestEvent, nGameSeed) + sizeof(int)) ? pEvent->nGameSeed : 0)].insert(pEvent->nPlayerId);

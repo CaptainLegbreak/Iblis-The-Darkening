@@ -167,4 +167,7 @@ reconstruction of Diablo 1.09 and Hellfire 1.01), Copyright its authors, under t
 - The Butcher's Old Chamber (2026-12-29, The Darkening 2's): `CreateSetLevel` also makes Belzebub's cellar, read from the player's install, with its
   monsters and bodies placed here; level 2 has a closed exit in the Butcher's room (docs/CUT_QUESTS.md). The Butcher there thinks
   with `MAI_Cleaver` as it is; what it decides is done at a run, or with a quicker blow, by `ButcherBlow`.
+- Horazon's Sanctum (2026-12-29, The Darkening 2's): `CreateSetLevel` also makes Belzebub's walkways, Pit and great hall, read from the player's install,
+  with their books, lever, chest and monsters placed here (`CreateHorazons`); a square with no piece is solid. Level 8 has a marked floor and
+  a closed exit on it, laid after the level is made and only where the quest's levels are in the pack (`SanctumFloor`; docs/CUT_QUESTS.md).
 - `test/`: the check against DevilutionX's level fixtures (README.md).

@@ -24,6 +24,66 @@ MAPS = {'l1': ('l1data', ['voidpieces', 'pit', 'soul1', 'soul2']),
         'l3': ('l3data', ['iossent', 'iossisl', 'rofc96x96', 'rofo96x96', 'tunnelc48x48', 'tunnelo48x48']),
         'l4': ('l4data', ['hfent', 'temple1', 'temple2']),
         'town': ('towndata', ['forest48x48'])}
+FLOOR = 13            # the Cathedral's plain floor
+
+
+def sanctum(kit):
+    """Horazon's Sanctum, 40 by 40: Belzebub's voidpieces is a kit whose walkways it joins at random over the dark; here they are joined once,
+    ours, from its own pieces: the pillared platform one comes in on, a crossing, a walled room on each side, the great pillared platform
+    above and the gate beyond it. 0 is the dark"""
+    m = [[0] * 40 for _ in range(40)]
+
+    def floor(x0, y0, x1, y1):
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                m[y][x] = FLOOR
+
+    def piece(kx, ky, w, h, x, y):
+        for j in range(h):
+            m[y + j][x:x + w] = [kit[ky + j][kx + i] or FLOOR for i in range(w)]
+
+    def torch(x, y):
+        m[y][x], m[y + 1][x], m[y + 1][x + 1] = 129, 130, 128
+    floor(16, 31, 23, 38)                                     # the way in
+    piece(8, 1, 5, 5, 17, 32)
+    floor(19, 24, 20, 31)
+    floor(16, 17, 22, 23)                                     # the crossing
+    for x, y in ((17, 18), (18, 18), (20, 18), (21, 18), (17, 19), (21, 19), (17, 21), (21, 21), (17, 22), (18, 22), (20, 22), (21, 22)):
+        m[y][x] = 0
+    floor(12, 20, 15, 21), floor(12, 20, 13, 26), floor(8, 25, 13, 26)   # west, to the first room
+    floor(1, 22, 8, 28)
+    piece(15, 71, 5, 4, 2, 23)
+    floor(23, 19, 27, 20), floor(26, 14, 27, 20), floor(27, 14, 30, 15)  # east, to the second
+    floor(30, 11, 37, 18)
+    piece(16, 63, 4, 5, 32, 12)
+    floor(19, 13, 20, 16), floor(13, 13, 20, 14), floor(13, 9, 14, 14)   # north, to the great platform
+    floor(6, 2, 14, 9)
+    piece(21, 1, 6, 5, 7, 3)
+    floor(15, 4, 22, 5), floor(21, 4, 22, 8), floor(21, 7, 27, 8)        # and on to the gate
+    floor(27, 3, 33, 8)
+    piece(15, 2, 4, 4, 29, 4)
+    for x, y in ((22, 32), (7, 27), (30, 17), (6, 8), (33, 7), (15, 37)):
+        torch(x, y)
+    return m
+
+
+def hall(kit):
+    """the great hall of the kit, its circle and its four arms, the two long ones three squares shorter so that it fits Diablo's 40 by 40"""
+    rows = [list(kit[y][35:68]) for y in range(34, 79) if y not in (47, 48, 49, 65, 66, 67)]
+    rows[22][28] = DOOR   # the haven's, an open arch in the kit
+    return rows
+
+
+DOOR = 26   # the Cathedral's door in a wall along x
+
+
+def pit(rows):
+    """the Pit: where Belzebub's own secret doors shut its inner hall off, north and south, plain ones"""
+    rows = [list(r) for r in rows]
+    rows[8][16] = rows[23][18] = DOOR
+    return rows
+
+
 PALETTES = [('l3', 'l3data', 'l3hforge.pal'), ('town', 'towndata', 'forest.pal')]
 
 
@@ -40,6 +100,8 @@ def main(install, levels):
         for name in names:
             data = m.read('levels\\%s\\%s.dun' % (folder, name))
             w, h, rows = d1gfx.dun(data)
+            if name == 'pit':
+                rows = pit(rows)
             top = max(max(r) for r in rows)
             if top > len(til):
                 sys.exit('%s: megatile %d, and our %s has %d' % (name, top, tileset, len(til)))
@@ -50,6 +112,15 @@ def main(install, levels):
             with open(os.path.join(base, 'bz_%s.json' % name), 'w') as f:
                 json.dump(level, f)
             written += 1
+    base = os.path.join(levels, 'l1')
+    til, sol = d1gfx.megatiles(open(os.path.join(base, 'l1.til'), 'rb').read()), open(os.path.join(base, 'l1.sol'), 'rb').read()
+    kit = [list(r) for r in d1gfx.dun(m.read('levels\\l1data\\voidpieces.dun'))[2]]
+    for name, rows in (('sanctum', sanctum(kit)), ('hall', hall(kit))):
+        level = convert_levels.level_json('bz_' + name, 'l1', til, sol, len(rows[0]), len(rows), rows, {})
+        level.update({layer: [] for layer in convert_levels.LAYERS})
+        with open(os.path.join(base, 'bz_%s.json' % name), 'w') as f:
+            json.dump(level, f)
+        written += 1
     for tileset, folder, name in PALETTES:
         with open(os.path.join(levels, tileset, 'bz_' + name), 'wb') as f:
             f.write(m.read('levels\\%s\\%s' % (folder, name)))

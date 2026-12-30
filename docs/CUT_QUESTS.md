@@ -18,7 +18,7 @@ settled, unless the owner says otherwise. The levels are from Belzebub's own que
 |---|---|---|---|
 | Lair of the Worms | the southernmost house, "The Infested Cellar" | Diablo's own `lair.dun` | the same: built |
 | The Butcher's Old Chamber | a Town Portal cast in the Butcher's room, dungeon level 2 | `vilepit` (by its look and "Abominable Cellar" in the program; not seen in play) | `rnd5.dun`, played as level 3 |
-| Horazon's Sanctum | a telepad on dungeon level 8, then the Sanctum, then The Pit and back | `arcportal`, `voidpieces`, `pit` | dungeon level 14, our own rooms |
+| Horazon's Sanctum | a telepad on dungeon level 8, then the Sanctum, then The Pit and back | `arcportal`'s floor, `voidpieces`, `pit` | dungeon level 14, our own rooms |
 | Lights in the Wood (Andariel) | an entrance in the northwest of town, the Underground Passage, Forest's Edge; told of after dungeon level 11 | `tunnelc48x48` or `tunnelo48x48`, `forest48x48` | our own passage, woods and lair; after level 9 |
 | Island of the Sunless Sea | four stones in a chamber on dungeon level 12, then the island | `iossent`, `iossisl` | rocks on level 11, our own island |
 | Shadowfang (Fleshdoom) | Fleshdoom on dungeon level 13; a room with a lever and three stones on 14, then the River of Flame and its Hellforge | `hfent`, `rofc96x96`, `rofo96x96` | Fleshdoom on level 11, Act IV's Hellforge |
@@ -64,6 +64,29 @@ are Noktis's work: none goes into this repository. A released build that holds t
   (`data/darkening/butcher_uniques.txt`): of level 1 to 20 on Normal, 21 to 45 on Nightmare, over 45 on Hell; none that a quest gives.
 - On Hell the dying townsman by the cathedral speaks his earlier recording (deadguy2; owner, 2026-12-02).
 - **Chosen by Claude while building:** the Butcher's numbers, his look and his rage; how many of the others; the five bodies.
+
+## Horazon's Sanctum (built 2026-12-29; waiting for the owner)
+
+In the pack only with `--preview-skills` until he has seen it (`CUT_QUESTS_WAITING` in tools/engine_pack.py).
+
+- **Start:** once the character has seen dungeon level 8, Cain tells of it (storyt08); the log's entry plays it again, and seven others have a line
+  (bmaid07, bsmith08, drunk08, healer06, pegboy08, tavown06, witch08). Reading the tome on level 8 starts it too.
+- **The way in:** the Arcane Tome on dungeon level 8, beside the marked floor Belzebub's `arcportal` has. Reading it opens a red portal on that floor. The
+  floor is laid where the finished level has open ground, so nothing else on level 8 changes; the way is there again in each game by reading the tome.
+- **The Sanctum:** walkways in the dark, Belzebub's `voidpieces`. His file is a kit of pieces, not a map: `tools/belzebub_maps.py` joins them. Four
+  books speak the player's cut lines (the warning, the Tome of Knowledge, the Creature of Flame, Horazon's journal), and a lever opens the way to the Pit.
+- **The Pit** is Belzebub's `pit`. Blacktongue waits in its inner hall; his death opens the way to the great hall. Belzebub shut that hall off with secret
+  doors, which are plain ones here (one north, one south).
+- **Horazon's Great Hall**, from the same kit, its two long arms three tiles shorter to fit Diablo's 40 by 40. The haven in its corner is shut, and
+  its door says so (lines 100 to 102). The Book of Names calls Grimspike up in the stone circle (lines 5 and 6).
+- **Done** when both demons are dead, for everyone who has been in (line 57). The haven opens: Horazon's body, and a chest.
+- **Reward**, once for a character in each difficulty: The Arcane Torc and the Devastator on Hell, as the quest was given; they want character levels 70 and
+  69, so Normal and Nightmare give two uniques at random of the Butcher's hoard for that difficulty instead (Claude's proposal).
+- The lever and Blacktongue stay done for a character: his next game has those ways open. The demons are back in every game.
+- The three places are played as dungeon level 8 on the Cathedral's tiles. The demons are Diablo's own rows at that depth (`tools/old_butcher.py` DEMONS):
+  Blacktongue level 19 with 2.5 times his life, Grimspike level 21 with 1.25.
+- **Chosen by Claude while building:** how the pieces are joined, where the books, lever and exits are, which monsters stand where, the demons' numbers. The
+  Tome of Knowledge gives its line and no Golem.
 
 ## A new game counts afresh
 
