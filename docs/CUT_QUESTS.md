@@ -149,9 +149,7 @@ are Noktis's work: none goes into this repository. A released build that holds t
 - **Chosen by Claude while building:** what the stones and the lever do, Tremain's and Fleshdoom's places, his look and numbers, the monsters, and that Diablo II's Act IV
   forge is left alone.
 
-## The Fallen Angel (built 2026-12-30)
-
-In the pack only with `--preview-skills` until the owner has seen it (`CUT_QUESTS_WAITING` in tools/engine_pack.py).
+## The Fallen Angel (built 2026-12-30; in since the owner saw it: "Continue", 2026-12-30)
 
 - **Gillian** passes on what Farnham mumbled, once the character has seen dungeon level 14 (bmaid24); in the log, and seven others have a line (bsmith09, drunk09,
   healer07, pegboy09, storyt09, tavown07, witch09).

@@ -1022,7 +1022,7 @@ CAMP_TOKENS = {"WA", "PS", "RC", "CI", "GH", "DC", "RG", "CK", "CW"}
 # Diablo's cut quests that are built (The Darkening 2's; native/src/darkening_quests.cpp finds each by its level), and those whose preview
 # is with the owner: packed only with --preview-skills
 CUT_QUESTS = ("Lair of the Worms", "The Butcher's Chamber", "Horazon's Sanctum", "Lights in the Wood", "Island of the Sunless Sea", "Shadowfang", "The Fallen Angel")
-CUT_QUESTS_WAITING = {"The Fallen Angel"}
+CUT_QUESTS_WAITING = set()
 
 # Diablo's set levels (enums.h _setlevels) as mod/excel/levels.txt names them
 SET_LEVELS = {"King Leoric's Tomb": "set_level_1", "Chamber of Bone": "set_level_2", "Poisoned Water Supply": "set_level_4",
