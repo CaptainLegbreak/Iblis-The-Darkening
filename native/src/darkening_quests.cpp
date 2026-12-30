@@ -2061,13 +2061,17 @@ void WormLairKill(const IblisQuestEvent *pEvent)
 		SoundLater(CutVoice(pEvent->szPlayerClass, 81), 30);
 	}
 }
+static void ButcherHoard(const IblisQuestEvent *pEvent, unsigned int nPlayerId, const char *szQuest);   /* below */
 void WormChest(const IblisQuestEvent *pEvent)
 {
 	QuestState tState;
 	if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState) || tState.aCut[CQ_WORMLAIR].nVar2)
 		return;
 	tState.aCut[CQ_WORMLAIR].nVar2 = 1;
-	SmithReward(pEvent, "d9f", 12, "Heartsblood Pendant");
+	if (pEvent->nDifficulty == 2)   /* it wants character level 70: on Hell, and before that a unique of the difficulty's (owner, 2026-12-29) */
+		SmithReward(pEvent, "d9f", 85, "Heartsblood Pendant");
+	else
+		ButcherHoard(pEvent, pEvent->nPlayerId, "Lair of the Worms: the chest's ");
 	WormState(pEvent, tState, "the chest");
 }
 
