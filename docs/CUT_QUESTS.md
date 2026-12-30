@@ -208,9 +208,9 @@ The pack with them has `data/darkening/errands.txt` (tools/errands.py): which ar
 - **Chosen by Claude while building:** one visit in three; a kind counts in any of its three tiers; at least 50 gold for each level of the area from the caravan, or a
   beginner's three were worth almost nothing; the odds of the bargain; nothing on Wirt's list dearer than 1,000 gold.
 
-## Errands, the next four: into the dungeon (built 2026-12-30; waiting for the owner's word)
+## Errands, the next four: into the dungeon (built 2026-12-30; in since the owner saw them: "Continue", 2026-12-30)
 
-In the pack only with `--preview-skills` until then ("Errands (2)" in tools/engine_pack.py). They come, show and end as the first six do.
+"Errands (2)" in tools/engine_pack.py. They come, show and end as the first six do.
 
 - **Gillian's Dream:** she names a family of monsters met about as deep as the player has been. One of them slain with no weapon in the hands bursts into a rare item, two magic ones
   and three heaps of gold. At the next talk she tells of the dream again, and it is over. A skill or a pet of the player's counts too, so long as his hands are empty.
