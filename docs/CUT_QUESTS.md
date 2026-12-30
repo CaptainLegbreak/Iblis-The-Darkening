@@ -208,6 +208,18 @@ The pack with them has `data/darkening/errands.txt` (tools/errands.py): which ar
 - **Chosen by Claude while building:** one visit in three; a kind counts in any of its three tiers; at least 50 gold for each level of the area from the caravan, or a
   beginner's three were worth almost nothing; the odds of the bargain; nothing on Wirt's list dearer than 1,000 gold.
 
+## Errands, the next four: into the dungeon (built 2026-12-30; waiting for the owner's word)
+
+In the pack only with `--preview-skills` until then ("Errands (2)" in tools/engine_pack.py). They come, show and end as the first six do.
+
+- **Gillian's Dream:** she names a family of monsters met about as deep as the player has been. One of them slain with no weapon in the hands bursts into a rare item, two magic ones
+  and three heaps of gold. At the next talk she tells of the dream again, and it is over. A skill or a pet of the player's counts too, so long as his hands are empty.
+- **Ogden's Bounty:** a unique monster of Diablo's, named with its level, for gold (150 for each level of the area). It is one that this game has on a level the player hasn't entered in
+  it, and in every later game it is on its level until the bounty ends, put among the level's monsters as Diablo puts its quests' own. It drops the Beast's Horn, the proof.
+- **Pepin's Reagents** and **Adria's Reagents:** three to five Vials of Reagents each, which one monster in twelve drops while they are wanted. Pepin gives a magic item. Adria
+  gives three of **Adria's Potion** (Diablo's unused picture 16; all life and mana back), and from the next visit to town always sells it, for that difficulty.
+- **Chosen by Claude while building:** the chances, counts and sums; the potion's price, 1,000 gold; "Vial" for the design's Bundle of Reagents, as the unused picture shows a vial.
+
 ## A new game counts afresh
 
 A character's next game can have the last one's seed, and the native library counts a level's dead by seed: a cellar half cleared in one game

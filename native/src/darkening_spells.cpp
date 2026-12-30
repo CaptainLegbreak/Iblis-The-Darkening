@@ -1711,6 +1711,7 @@ static const struct { const char *szCode; int nKind; } kPotions[] = {
 	{ "d18", POTION_LIFE }, { "d4d", POTION_LIFE }, { "d1d", POTION_LIFE | POTION_FULL }, { "d4e", POTION_LIFE | POTION_FULL },
 	{ "d19", POTION_MANA }, { "d4f", POTION_MANA }, { "d1e", POTION_MANA | POTION_FULL }, { "d50", POTION_MANA | POTION_FULL },
 	{ "d51", POTION_LIFE | POTION_MANA | POTION_REJUV }, { "d52", POTION_LIFE | POTION_MANA | POTION_FULL },
+	{ "dap", POTION_LIFE | POTION_MANA | POTION_FULL },   /* Adria's Potion, The Darkening 2's (errands.h) */
 };
 
 static int PotionRoll(int nRange)

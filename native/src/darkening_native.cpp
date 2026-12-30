@@ -1746,12 +1746,29 @@ static void RestoreCutMonsters()
  * InitObjects calls ObjSetMicro too (AddL2Door and AddL3Door, for the Catacombs' and Caves' doors), so MakeLevel needs
  * it as much as a door's use does: without it, Catacombs 1, Caves 1 and Hell 1 crashed as they were made, reading
  * through a null pLevelPieces (2026-12-08). */
+/* Ogden's bounty (errands.h): the unique monsters a game has on their level whatever its draw of monsters, as Diablo makes sure of
+ * its quests' (GetLevelMTypes): set as the game begins, by its seed and difficulty, and the same for every copy of the level made */
+static std::map<unsigned long long, std::set<int>> &Bounties()
+{
+	static std::map<unsigned long long, std::set<int>> tBounties;
+	return tBounties;
+}
+static std::vector<int> gaBountyNow;   /* the types of the level being made */
+int DarkeningBountyType(int i)
+{
+	return i >= 0 && i < (int)gaBountyNow.size() ? gaBountyNow[i] : -1;
+}
 static void MakeLevel(int nLevel, unsigned int nGameSeed, int nDifficulty, int *pnAfterMonsters, int *pnBeforeThemes)
 {
 	RestoreCutMonsters();
 	gtAi.nLevelId = -1;   // Diablo's globals are this level's now
 	gbMaxPlayers = 1;
 	gnDifficulty = nDifficulty;
+	gaBountyNow.clear();
+	if (nLevel >= 1 && nLevel <= 16 && !Bounties().empty())
+		for (const int u : Bounties()[((unsigned long long)(unsigned)nDifficulty << 32) | nGameSeed])
+			if (UniqMonst[u].mlevel == nLevel)
+				gaBountyNow.push_back(UniqMonst[u].mtype);
 	SetRndSeed((int)nGameSeed);
 	for (int i = 0; i < NUMLEVELS; i++)
 		glSeedTbl[i] = GetRndSeed();
@@ -3363,6 +3380,79 @@ extern "C" int DarkeningGambleBase(int nLevel, int nType)
 	return l.empty() ? -1 : l[random_(24, (int)l.size())];
 }
 
+/* the errands' monsters. Diablo's sixteen levels are darkening_diablo.dll's, whose table of uniques has none of Hellfire's: it answers */
+#ifdef HELLFIRE
+#define ASK_DIABLO(type, name, args) \
+	{ \
+		typedef type; \
+		HMODULE hDiablo = LoadDiablo() ? GetModuleHandleA("darkening_diablo.dll") : NULL;   /* a game in town has made none of its levels yet */ \
+		AskFn pfn = hDiablo ? (AskFn)GetProcAddress(hDiablo, name) : NULL; \
+		if (pfn) \
+			return pfn args; \
+		return 0; \
+	}
+#endif
+/* a game begins: no bounties (u < 0), or one more */
+extern "C" __declspec(dllexport) int DarkeningBountySet(unsigned int nGameSeed, int nDifficulty, int u)
+{
+#ifdef HELLFIRE
+	ASK_DIABLO(int (*AskFn)(unsigned int, int, int), "DarkeningBountySet", (nGameSeed, nDifficulty, u))
+#else
+	const unsigned long long nKey = ((unsigned long long)(unsigned)nDifficulty << 32) | nGameSeed;
+	if (u < 0)
+		Bounties().erase(nKey);
+	else if (u > UMT_BUTCHER && u < 200)
+		Bounties()[nKey].insert(u);
+	return 1;
+#endif
+}
+/* the uniques of its own that a game has on a dungeon level, Diablo's quests' left out: how many */
+extern "C" __declspec(dllexport) int DarkeningBountyPlanned(int nDungeonLevel, unsigned int nGameSeed, int nDifficulty, int *anUniques, int nMax)
+{
+#ifdef HELLFIRE
+	ASK_DIABLO(int (*AskFn)(int, unsigned int, int, int *, int), "DarkeningBountyPlanned", (nDungeonLevel, nGameSeed, nDifficulty, anUniques, nMax))
+#else
+	int n = 0;
+	try {
+		int nAfterMonsters, nBeforeThemes;
+		MakeLevel(nDungeonLevel, nGameSeed, nDifficulty, &nAfterMonsters, &nBeforeThemes);
+	} catch (const Fatal &) {
+		return 0;
+	}
+	for (int a = 0; a < nummonsters && n < nMax; a++) {
+		const int u = monster[monstactive[a]]._uniqtype - 1;
+		if (u > UMT_BUTCHER && UniqMonst[u].mlevel == nDungeonLevel && MonsterRow(-1, UniqMonst[u].mName))
+			anUniques[n++] = u;
+	}
+	return n;
+#endif
+}
+/* a unique's monstats row, its name and the dungeon level it keeps to */
+extern "C" __declspec(dllexport) const char *DarkeningBountyRow(int u, const char **pszName, int *pnLevel)
+{
+#ifdef HELLFIRE
+	ASK_DIABLO(const char *(*AskFn)(int, const char **, int *), "DarkeningBountyRow", (u, pszName, pnLevel))
+#else
+	for (int i = 0; UniqMonst[i].mtype != -1; i++)
+		if (i == u) {
+			*pszName = UniqMonst[i].mName;
+			*pnLevel = UniqMonst[i].mlevel;
+			return MonsterRow(-1, UniqMonst[i].mName);
+		}
+	return NULL;
+#endif
+}
+/* a monster's type by its row, and whether Diablo may put a type on a dungeon level (GetLevelMTypes) */
+extern "C" int DarkeningMonsterTypeOf(const char *szMonster)
+{
+	int nUnique;
+	return MonsterOfRow(szMonster, &nUnique);
+}
+extern "C" int DarkeningTypeAt(int nType, int nDungeonLevel)
+{
+	return nType >= 0 && nType < MT_GOLEM && (MonstAvailTbl[nType] & 3) && nDungeonLevel >= 15 * monsterdata[nType].mMinDLvl / 30 + 1
+	    && nDungeonLevel <= 15 * monsterdata[nType].mMaxDLvl / 30 + 1;
+}
 /* the townspeople's errands (errands.h): whether a base is one that drops, Diablo's quest items and uniques' own bases left out */
 extern "C" int DarkeningBaseDrops(const char *szCode)
 {

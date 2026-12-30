@@ -185,4 +185,6 @@ reconstruction of Diablo 1.09 and Hellfire 1.01), Copyright its authors, under t
   install. drlg_l4.cpp's `L4BTYPES` is seen from outside for it; the table is unchanged.
 - Lazarus's lair (2026-12-30, both versions): objects.cpp `OperateBook` and `Obj_Circle` and monster.cpp `MAI_Lazurus` for the lair are run by `LairEvent`
   (darkening_quests.cpp) and `OpenLair` with `ObjChangeMapResync` as it is; the monsters' copy of the level opens with it.
+- Ogden's bounty (2026-12-30, The Darkening 2's): monster.cpp `GetLevelMTypes` adds the type of a game's bounty to its level (`DarkeningBountyType`), as it
+  adds Diablo's quests' own; without a bounty the levels are made as before, draw for draw.
 - `test/`: the check against DevilutionX's level fixtures (README.md).

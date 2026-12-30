@@ -239,6 +239,7 @@ int AddMonsterType(int type, int placeflag)
 	return i;
 }
 
+int DarkeningBountyType(int i);   /* darkening_native.cpp */
 void GetLevelMTypes()
 {
 	int i;
@@ -296,6 +297,8 @@ void GetLevelMTypes()
 			AddMonsterType(UniqMonst[UMT_LACHDAN].mtype, PLACE_UNIQUE);
 		if (QuestStatus(Q_WARLORD))
 			AddMonsterType(UniqMonst[UMT_WARLORD].mtype, PLACE_UNIQUE);
+		for (i = 0; DarkeningBountyType(i) >= 0; i++)   /* Ogden's bounty (The Darkening 2's; darkening_native.cpp) */
+			AddMonsterType(DarkeningBountyType(i), PLACE_UNIQUE);
 
 		if (gbMaxPlayers != 1 && currlevel == quests[Q_SKELKING]._qlevel) {
 

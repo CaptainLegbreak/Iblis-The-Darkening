@@ -26,6 +26,7 @@ extern "C" const char *DarkeningUniqueRow(const char *szName);   // darkening_na
 extern "C" const char *DarkeningAffixKey(int bPrefix, int nIndex);   // darkening_native.cpp: Diablo's affix as its row's key
 extern "C" const char *DarkeningAffixByName(int bPrefix, const char *szKey);   // darkening_native.cpp: NULL when no row
 extern "C" int DarkeningStockItem(IblisMonsterDrop *pDrop, int idx, int nClass, int nLevel, int nDlvl, int nDifficulty, int nQuality);
+extern "C" int DarkeningAdriaBrews(unsigned int nPlayerId, int nDifficulty);   // darkening_quests.cpp
 extern "C" int DarkeningGambleBase(int nLevel, int nType);   // both darkening_native.cpp
 int PLVal(int pv, int p1, int p2, int minv, int maxv);   // items.cpp (no header declares it)
 extern "C" ItemStruct dki_item[];   // items.cpp's item[] (src/items_names.h renames it; GetItemAttrs and SaveItemPower fill it)
@@ -1269,6 +1270,16 @@ static void StockMake(PlayerStores &s, const IblisQuestEvent *pEvent, int nDlvl)
 		StockAdd(t, pEvent, 1, s.aSmith[i].IDidx, -1, IBLIS_QUALITY_NORMAL, false, false);
 	for (int i = 0; i < WITCH_ITEMS && s.aWitch[i]._itype != ITYPE_NONE; i++)
 		StockAdd(t, pEvent, 6, s.aWitch[i].IDidx, -1, IBLIS_QUALITY_NORMAL, false, i < 3);
+	if (DarkeningAdriaBrews(pEvent->nPlayerId, pEvent->nDifficulty)) {   /* her own potion, once her errand for it is done; it never runs out */
+		StockItem i = {};
+		i.nTowner = 6;
+		i.bAlways = true;
+		i.nLevel = 15;
+		i.nQuality = IBLIS_QUALITY_NORMAL;
+		i.sItem = "dap";
+		i.nSeed = (unsigned int)GetRndSeed();
+		t.aItems.push_back(i);
+	}
 	for (int i = 0; i < 20 && s.aHeal[i]._itype != ITYPE_NONE; i++)
 		StockAdd(t, pEvent, 2, s.aHeal[i].IDidx, -1, IBLIS_QUALITY_NORMAL, false, i < 2);
 }
