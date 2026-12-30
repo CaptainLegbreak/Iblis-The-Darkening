@@ -193,9 +193,9 @@ The pack with it has `data/darkening/tremain.txt`.
   mended in the pack.
 - **Chosen by Claude while building:** the mace of Normal, the turns between his two quests, the gift for one who never took the charge.
 
-## Errands, the first six (built 2026-12-30; waiting for the owner's word)
+## Errands, the first six (built 2026-12-30; in since the owner saw them: "Yes continue", 2026-12-30)
 
-In the pack only with `--preview-skills` until then. The pack with them has `data/darkening/errands.txt` (tools/errands.py): which are in, and what they may ask for.
+The pack with them has `data/darkening/errands.txt` (tools/errands.py): which are in, and what they may ask for.
 
 - **How they come:** once dungeon level 2 has been seen, the first talk of a visit to town may open with a favour, one visit in three. One is open for each person at a time; the
   next is another than the last. It is in the quest log with what is wanted, and the person has a topic of its name. The topic's box shows what is wanted and what the player has,
