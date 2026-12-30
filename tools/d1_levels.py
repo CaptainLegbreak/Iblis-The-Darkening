@@ -499,8 +499,11 @@ SEA = ("Darkening - Island of the Sunless Sea", "Island of the Sunless Sea", ("s
 # DUN_MOST). Entered by a red portal in the room of the lever on level 14 (exit 3), left by the one back (exit 0)
 RIVER = ("Darkening - The River of Flame", "River of Flame", ("riverofflame", "l3", "l3/bz_l3hforge.pal", [[1, 31]], "set:14"))
 RIVER_SQUARES = 176
+# The Fallen Angel, "set:15": Belzebub's Temple of the Damned on Hell's tiles. Entered by a red portal amid the store of barrels on level 15 (exit 4), left by
+# the one back (exit 0)
+TEMPLE = ("Darkening - The Temple of the Damned", "Temple of the Damned", ("temple", "l4", "l4/l4_4.pal", [], "set:15"))
 CUT_LEVELS = [("Lair of the Worms", [WORMS]), ("The Butcher's Chamber", [BUTCHERS]), ("Horazon's Sanctum", SANCTUM),
-              ("Lights in the Wood", WOODS), ("Island of the Sunless Sea", [SEA]), ("Shadowfang", [RIVER])]
+              ("Lights in the Wood", WOODS), ("Island of the Sunless Sea", [SEA]), ("Shadowfang", [RIVER]), ("The Fallen Angel", [TEMPLE])]
 POISON = ("Darkening - Poisoned Water Supply", "Poisoned Water Supply", ("pwater", "l3", "l3/l3pfoul.pal", [[1, 31]], "set:4"))
 
 
@@ -573,7 +576,7 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places, cut=())
             exits = [{"to": None, "label": TRIG + "back", "labelValue": 12, "pieces": pieces(STAIR_PIECES["l3"][0])}]
         elif param == "set:12":
             exits = [{"to": None, "label": "darkening:ui:cut.passage", "pieces": pieces(TOWN_WARP_PIECES[1])}]
-        elif param in ("set:7", "set:10", "set:14"):
+        elif param in ("set:7", "set:10", "set:14", "set:15"):
             exits = [{"to": None, "as": "portal"}]
         elif param in ("set:8", "set:9"):
             exits = [{"to": None, "as": "portal"}, {"to": None, "as": "portal"}]
@@ -599,6 +602,8 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places, cut=())
                 # exit 3: the red portal to Lazarus's lair, at the quest's square (CheckQuests), opened by
                 # darkening.quests once Cain has the staff
                 exits.append({"to": None, "as": "portal"})
+                if "The Fallen Angel" in cut:
+                    exits.append({"to": None, "as": "portal"})   # exit 4, the Temple of the Damned's
             if level == 3:
                 # exit 3: the stairs to King Leoric's Tomb, the SKngDO piece's (native/src/darkening_native.cpp)
                 exits.append({"to": TOMB[0], "label": TRIG + "quest.0"})

@@ -105,10 +105,10 @@ enum { SET_LEVEL = 100 };
 /* 7, the Butcher's Old Chamber: Belzebub's cellar (tools/belzebub_maps.py's vilepit) */
 /* 8 to 10, Horazon's Sanctum, its Pit and its great hall, Belzebub's too (sanctum and hall made of its kit) */
 enum { SL_WORMLAIR = 6, SL_BUTCHERCHAMBER = 7, SL_SANCTUM = 8, SL_PIT = 9, SL_SANCTUMHALL = 10,
-	SL_PASSAGE = 11, SL_WOODS = 12, SL_SUNLESSSEA = 13, SL_RIVER = 14 };   /* 11 and 12, Lights in the Wood: Belzebub's Underground Passage and Forest's Edge */
+	SL_PASSAGE = 11, SL_WOODS = 12, SL_SUNLESSSEA = 13, SL_RIVER = 14, SL_TEMPLE = 15 };   /* 11 and 12, Lights in the Wood: Belzebub's Underground Passage and Forest's Edge */
 static bool IsWoods(int nSetLevel)
 {
-	return nSetLevel == SL_PASSAGE || nSetLevel == SL_WOODS || nSetLevel == SL_SUNLESSSEA || nSetLevel == SL_RIVER;   /* 13, the island, and 14, the River of Flame: laid the same way */
+	return nSetLevel == SL_PASSAGE || nSetLevel == SL_WOODS || nSetLevel == SL_SUNLESSSEA || nSetLevel == SL_RIVER || nSetLevel == SL_TEMPLE;   /* 13, the island, 14, the River of Flame, and 15, the Temple of the Damned: laid the same way */
 }
 static bool IsHorazons(int nSetLevel)
 {
@@ -151,6 +151,8 @@ static int DungeonLevel(int nLevel)
 		return 12;
 	if (nLevel == SET_LEVEL + SL_RIVER)
 		return 14;
+	if (nLevel == SET_LEVEL + SL_TEMPLE)
+		return 15;
 	if (IsWoods(nLevel - SET_LEVEL))
 		return 11;
 	return nLevel;
@@ -173,6 +175,8 @@ static int InitLevelType(int l)
 		return DTYPE_CAVES;
 	if (l == 0 || l == SET_LEVEL + SL_WOODS)
 		return DTYPE_TOWN;
+	if (l == SET_LEVEL + SL_TEMPLE)
+		return DTYPE_HELL;
 	if (l >= 1 && l <= 4)
 		return DTYPE_CATHEDRAL;
 	if (l >= 5 && l <= 8)
@@ -453,13 +457,14 @@ static void CreateHorazons()
 void ClrAllObjects();   /* objects.cpp */
 static void SunlessSea();
 static void RiverOfFlame();
+static void TempleOfTheDamned();
 static bool IsDoorPiece(int nLevelType, int nPiece);
 void AddL3Objs(int x1, int y1, int x2, int y2);
 enum { RIVER_MEGA = (DUN_MOST - 16) / 2 };   /* the River's own megatiles for the automap: dungeon[] holds 40 by 40 */
 static BYTE gaRiverMega[RIVER_MEGA][RIVER_MEGA];
 static void CreateWoods()
 {
-	const bool bWoods = setlvlnum == SL_WOODS, bRiver = setlvlnum == SL_RIVER, bSea = setlvlnum == SL_SUNLESSSEA;
+	const bool bWoods = setlvlnum == SL_WOODS, bRiver = setlvlnum == SL_RIVER, bSea = setlvlnum == SL_SUNLESSSEA, bTemple = setlvlnum == SL_TEMPLE;
 	const int nX0 = bRiver ? 10 : bSea ? 12 : bWoods ? 5 : 2, nY0 = bRiver ? 12 : bSea ? 12 : bWoods ? 3 : 4;   /* dungeon[]'s first megatile of the map's */
 	pLevelPieces = (BYTE *)gaLevelPieces;
 	memset(dPiece, 0, sizeof(dPiece));
@@ -470,7 +475,7 @@ static void CreateWoods()
 	memset(dFlags, 0, sizeof(dFlags));
 	memset(dPlayer, 0, sizeof(dPlayer));
 	memset(dItem, 0, sizeof(dItem));
-	WORD *pMap = (WORD *)LoadFileInMem(bWoods ? "Levels\\TownData\\Bz_Forest48x48.DUN" : bSea ? "Levels\\L3Data\\Bz_IosSisl.DUN" : bRiver ? "Levels\\L3Data\\Bz_RofO96x96.DUN" : "Levels\\L3Data\\Bz_TunnelO48x48.DUN", NULL);
+	WORD *pMap = (WORD *)LoadFileInMem(bTemple ? "Levels\\L4Data\\Bz_Temple1.DUN" : bWoods ? "Levels\\TownData\\Bz_Forest48x48.DUN" : bSea ? "Levels\\L3Data\\Bz_IosSisl.DUN" : bRiver ? "Levels\\L3Data\\Bz_RofO96x96.DUN" : "Levels\\L3Data\\Bz_TunnelO48x48.DUN", NULL);
 	const int nW = pMap[0], nH = pMap[1];
 	for (int j = 0; j < nH; j++)
 		for (int i = 0; i < nW; i++) {
@@ -495,7 +500,7 @@ static void CreateWoods()
 	FillSolidBlockTbls();
 	nSolidTable[0] = TRUE;
 	std::vector<std::pair<int, int>> aGo;
-	aGo.push_back(bRiver ? std::make_pair(19, 130) : bSea ? std::make_pair(23, 23) : bWoods ? std::make_pair(80, 29) : std::make_pair(25, 88));
+	aGo.push_back(bTemple ? std::make_pair(32, 81) : bRiver ? std::make_pair(19, 130) : bSea ? std::make_pair(23, 23) : bWoods ? std::make_pair(80, 29) : std::make_pair(25, 88));
 	while (!aGo.empty()) {
 		const int x = aGo.back().first, y = aGo.back().second;
 		aGo.pop_back();
@@ -516,6 +521,10 @@ static void CreateWoods()
 	}
 	if (bRiver) {
 		RiverOfFlame();
+		return;
+	}
+	if (bTemple) {
+		TempleOfTheDamned();
 		return;
 	}
 	if (!bWoods) {
@@ -601,6 +610,82 @@ static void RiverOfFlame()
 			n++;
 		}
 	}
+}
+/* the Temple of the Damned: Izual on the pentagram in its middle, alone in his hall; the hell's of the depth in the rest, none near where one comes in.
+ * The kinds and how many are ours */
+static void TempleOfTheDamned()
+{
+	static const int kKinds[4][2] = { { MT_RBLACK, 12 }, { MT_CABALIST, 9 }, { MT_HLSPWN, 12 }, { MT_SOLBRNR, 9 } };
+	for (const auto &k : kKinds) {
+		const int nType = AddMonsterType(k[0], PLACE_SCATTER);
+		for (int n = 0, nTry = 0; n < k[1] && nTry < 9000; nTry++) {
+			const int x = 2 + random_(0, 108), y = 2 + random_(0, 108);
+			if (!dTransVal[x][y] || (abs(x - 32) < 12 && abs(y - 81) < 12) || (abs(x - 61) < 14 && abs(y - 47) < 14) || dObject[x][y] || !MonstPlace(x, y))
+				continue;
+			PlaceMonster(nummonsters++, nType, x, y);
+			n++;
+		}
+	}
+}
+/* The Fallen Angel's store of barrels on dungeon level 15: the middle of three by three plain floor megatiles or more, away from the stairs, where the
+ * finished level has them; 0 when it is no such level. The barrels are the quest's to lay (darkening_quests.cpp), by their squares from the middle */
+extern const int kBarrels[8][2] = { { -2, -2 }, { 0, -2 }, { 2, -2 }, { 2, 0 }, { 2, 2 }, { 0, 2 }, { -2, 2 }, { -2, 0 } };
+extern const BYTE L4BTYPES[140];   /* drlg_l4.cpp */
+static int BarrelStore(int *pnX, int *pnY)
+{
+	if (setlevel || currlevel != 15 || gpEngine->LevelIdByName("Darkening - The Temple of the Damned") <= 0)
+		return 0;
+	/* the roomiest place there is; then with the floor's own variants that can be walked on, and then nearer the stairs: some level 15s have no better */
+	for (int nPass = 0; nPass < 5; nPass++) {
+		const int nSize = nPass < 3 ? 5 - nPass : 3, nAway = nPass < 4 ? 9 : 5;
+		for (int n = 0; n < 32 * 32; n++) {
+			const int i = 3 + (n * 7 + 11) % 1024 % 32, j = 3 + (n * 7 + 11) % 1024 / 32;
+			bool bOpen = i + nSize < 38 && j + nSize < 38;
+			for (int k = 0; k < nSize * nSize && bOpen; k++) {
+				const int a = i + k % nSize, b = j + k / nSize;
+				bOpen = dungeon[a][b] == 6 || (nPass > 2 && dungeon[a][b] < 140 && L4BTYPES[dungeon[a][b]] == 6);
+				for (int c = 0; c < 4 && bOpen && nPass > 2; c++)
+					bOpen = !nSolidTable[dPiece[16 + 2 * a + (c & 1)][16 + 2 * b + (c >> 1)]];
+			}
+			const int nX = 16 + 2 * i + nSize, nY = 16 + 2 * j + nSize;
+			for (int t = 0; t < numtrigs && bOpen; t++)
+				bOpen = abs(trigs[t]._tx - nX) > nAway || abs(trigs[t]._ty - nY) > nAway;
+			if (!bOpen)
+				continue;
+			*pnX = nX;
+			*pnY = nY;
+			return nSize;
+		}
+	}
+	return 0;
+}
+extern int gnForgeRoomX, gnForgeRoomY, gnCaveChamberX, gnCaveChamberY;
+const BYTE *DarkeningCaveChamber();
+extern const int kSeaStones[4][2], kForgeStones[3][2], kForgeLever[2];
+/* whether one of the cut quests' own objects or portals on the level comes on the square or beside it: Diablo's own object there would stand in it */
+static bool QuestSquare(int nX, int nY)
+{
+	const auto Near = [&](int x, int y) { return abs(x - nX) <= 1 && abs(y - nY) <= 1; };
+	int x, y;
+	if (setlevel)
+		return false;
+	if (BarrelStore(&x, &y))
+		return abs(x - nX) <= 3 && abs(y - nY) <= 3;
+	if (currlevel == 12 && DarkeningCaveChamber()) {
+		x = 32 + 2 * gnCaveChamberX, y = 21 + 2 * gnCaveChamberY;
+		for (const auto &a : kSeaStones)
+			if (Near(x + a[0], y + a[1]))
+				return true;
+		return Near(x, y);
+	}
+	if (currlevel == 14 && gpEngine->LevelIdByName("Darkening - The River of Flame") > 0) {
+		x = 25 + 2 * gnForgeRoomX, y = 21 + 2 * gnForgeRoomY;
+		for (const auto &a : kForgeStones)
+			if (Near(x + a[0], y + a[1]))
+				return true;
+		return Near(x, y) || Near(x + kForgeLever[0], y + kForgeLever[1]);
+	}
+	return false;
 }
 /* the room of the lever on dungeon level 14 for drlg_l4.cpp: Belzebub's hfent, the 8 by 11 of it that aren't plain floor. Freed by DRLG_FreeL4SP */
 WORD *DarkeningForgeRoom()
@@ -880,6 +965,8 @@ extern "C" void DarkeningCreateLevel(int nLevel)
 	default:
 		CreateL4Dungeon(glSeedTbl[currlevel], ENTRY_MAIN);
 		InitL4Triggers();
+		if (currlevel == 15)
+			FillSolidBlockTbls();   /* for BarrelStore */
 		break;
 	}
 }
@@ -1358,9 +1445,20 @@ static int DungeonMake(IblisLevelRequest *pRequest)
 			snprintf(szAt, sizeof(szAt), "the room of the lever at %d,%d", 16 + 2 * gnForgeRoomX, 16 + 2 * gnForgeRoomY);
 			gpEngine->Log(szAt);
 		}
+		/* The Fallen Angel: on level 15 a red portal in the middle of the store of barrels, exit 4, shut until all are broken */
+		int nStoreX, nStoreY;
+		if (pRequest->nExits < IBLIS_LEVEL_EXITS && BarrelStore(&nStoreX, &nStoreY)) {
+			IblisLevelExit &tExit = pRequest->aExits[pRequest->nExits++];
+			tExit.nExit = 4;
+			tExit.nX = nStoreX;
+			tExit.nY = nStoreY;
+			char szAt[80];
+			snprintf(szAt, sizeof(szAt), "the store of barrels at %d,%d", nStoreX, nStoreY);
+			gpEngine->Log(szAt);
+		}
 		/* Lights in the Wood: in the passage the cave mouth back to town (0) and the one to the woods (1); in the woods the way back (0) */
 		if (setlevel && IsWoods(setlvlnum) && pRequest->nExits + 1 < IBLIS_LEVEL_EXITS) {
-			static const int kAt[5][3] = { { 0, 24, 87 }, { 1, 20, 23 }, { 0, 79, 27 }, { 0, 93, 90 }, { 0, 19, 130 } };
+			static const int kAt[6][3] = { { 0, 24, 87 }, { 1, 20, 23 }, { 0, 79, 27 }, { 0, 93, 90 }, { 0, 19, 130 }, { 0, 32, 81 } };
 			for (int i = setlvlnum == SL_PASSAGE ? 0 : setlvlnum - SL_WOODS + 2; i < (setlvlnum == SL_PASSAGE ? 2 : setlvlnum - SL_WOODS + 3); i++) {
 				IblisLevelExit &tExit = pRequest->aExits[pRequest->nExits++];
 				tExit.nExit = kAt[i][0];
@@ -1827,6 +1925,12 @@ static int PlaceMonsters(IblisPopulateRequest *pRequest)
 		}
 		/* Fleshdoom (the cut quest Shadowfang's) on dungeon level 13, alone, on open ground well away from the stairs: drawn from numbers of its own, so that
 		 * the rest of the level is what it was */
+		if (nLevel == SET_LEVEL + SL_TEMPLE && pRequest->nSpawns < IBLIS_POPULATE_MAX) {   /* Izual, on the pentagram */
+			IblisSpawn &tSpawn = pRequest->pSpawns[pRequest->nSpawns++];
+			tSpawn.szMonster = "darkening:Izual";
+			tSpawn.nX = 61;
+			tSpawn.nY = 47;
+		}
 		if (nLevel == 13 && gpEngine->LevelIdByName("Darkening - The River of Flame") > 0) {
 			unsigned int nRoll = pRequest->nGameSeed ^ 0x5F1E5D00u;
 			for (int nTry = 0; nTry < 4000 && pRequest->nSpawns < IBLIS_POPULATE_MAX; nTry++) {
@@ -1868,6 +1972,8 @@ static int PlaceMonsters(IblisPopulateRequest *pRequest)
 				nNoRow++;
 				continue;
 			}
+			if (QuestSquare(tObject._ox, tObject._oy))   /* a quest's own object comes there */
+				continue;
 			IblisSpawn &tSpawn = pRequest->pSpawns[pRequest->nSpawns++];
 			tSpawn.szMonster = szRow;
 			tSpawn.nX = tObject._ox;
@@ -1972,6 +2078,8 @@ static int MonsterType(const char *szClass, int *pUnique)
 		sName = sName.substr(10);
 	if (sName == "fleshdoom")
 		sName = "blood knight";   /* the cut boss has Hellfire's Flesh Thing's body (tools/old_butcher.py) and a Blood Knight's mind, which Diablo 1.09's levels know too */
+	if (sName == "izual")
+		sName = "balrog";   /* the Fallen Angel's: a Balrog's mind and fire */
 	auto it = aTypes.find(sName);
 	if (it != aTypes.end())
 		return it->second;
@@ -4545,6 +4653,13 @@ static int UseStays(const IblisObjectOperate *)   /* the Hellforge: what it does
 {
 	return 1;
 }
+/* a barrel of the store on level 15 breaks as Diablo's do, with nothing in it: the barrel was the key */
+static int UseKeyBarrel(const IblisObjectOperate *pOperate)
+{
+	PlaySfxLoc(IS_BARREL, (pOperate->nX - pOperate->nOriginX) >> 1, (pOperate->nY - pOperate->nOriginY) >> 1);
+	gpEngine->ObjectSetMode(1, 0);
+	return 1;
+}
 static int UseForgeLever(const IblisObjectOperate *pOperate)   /* over once it has opened the way (the quest's event comes first) */
 {
 	if (DarkeningForgeWay(pOperate->nGameSeed))
@@ -6132,6 +6247,7 @@ extern "C" IBLIS_MOD_EXPORT int IblisModInit(const IblisEngine *pEngine)
 	pEngine->Register("monster.drop", "darkening.drop", (void *)&Drop);
 	pEngine->Register("automap.draw", "darkening.automap", (void *)&Automap);
 	pEngine->Register("object.operate", "darkening:cairn", (void *)&UseSeaStone);
+	pEngine->Register("object.operate", "darkening:key_barrel", (void *)&UseKeyBarrel);
 	pEngine->Register("object.operate", "darkening:forge_lever", (void *)&UseForgeLever);
 	pEngine->Register("object.operate", "darkening:hellforge", (void *)&UseStays);
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, ObjectSpawnMonster) + sizeof(void *)))

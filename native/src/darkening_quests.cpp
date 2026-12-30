@@ -47,6 +47,7 @@ int DarkeningExitAt(int nLevelId, int nExit, int *pnX, int *pnY);   // the same
 int DarkeningSeaStone(int nLevelId, int nX, int nY);   /* darkening_native.cpp, too */
 extern const int kSeaStones[4][2];
 extern const int kForgeStones[3][2], kForgeLever[2];
+extern const int kBarrels[8][2];
 bool DarkeningHavenDoor(int nX, int nY);
 bool DarkeningHavenOpen(unsigned int nSeed, int nSet);
 
@@ -622,6 +623,9 @@ const CutTalk kCutTalk[] = {
 	{ CQ_SHADOWFANG, "TOWN_BMAID", "darkening:bmaid15" }, { CQ_SHADOWFANG, "TOWN_SMITH", "darkening:bsmith16" }, { CQ_SHADOWFANG, "TOWN_DRUNK", "darkening:drunk16" },
 	{ CQ_SHADOWFANG, "TOWN_HEALER", "darkening:healer15" }, { CQ_SHADOWFANG, "TOWN_PEGBOY", "darkening:pegboy16" }, { CQ_SHADOWFANG, "TOWN_STORY", "darkening:storyt17" },
 	{ CQ_SHADOWFANG, "TOWN_TAVERN", "darkening:tavown15" }, { CQ_SHADOWFANG, "TOWN_WITCH", "darkening:witch17" },
+	{ CQ_IZUAL, "TOWN_BMAID", "darkening:bmaid24" }, { CQ_IZUAL, "TOWN_SMITH", "darkening:bsmith09" }, { CQ_IZUAL, "TOWN_DRUNK", "darkening:drunk09" },
+	{ CQ_IZUAL, "TOWN_HEALER", "darkening:healer07" }, { CQ_IZUAL, "TOWN_PEGBOY", "darkening:pegboy09" }, { CQ_IZUAL, "TOWN_STORY", "darkening:storyt09" },
+	{ CQ_IZUAL, "TOWN_TAVERN", "darkening:tavown07" }, { CQ_IZUAL, "TOWN_WITCH", "darkening:witch09" },
 };
 const struct { int nQuest; const char *szName, *szLine; } kCutLog[] = {   /* the log: its name, and the line that began it, heard again by a click */
 	{ CQ_WORMLAIR, "Lair of the Worms", "darkening:healer23" },
@@ -630,6 +634,7 @@ const struct { int nQuest; const char *szName, *szLine; } kCutLog[] = {   /* the
 	{ CQ_ANDARIEL, "Lights in the Wood", "darkening:bmaid21" },
 	{ CQ_SUNLESSSEA, "Island of the Sunless Sea", "darkening:drunk22" },
 	{ CQ_SHADOWFANG, "Shadowfang", "darkening:priest05" },
+	{ CQ_IZUAL, "The Fallen Angel", "darkening:bmaid24" },
 };
 const char *CutName(int nQuest)
 {
@@ -903,6 +908,7 @@ bool HealerWormTalk(const IblisQuestEvent *pEvent);   /* the Lair of the Worms, 
 bool BoyButcherTalk(const IblisQuestEvent *pEvent);   /* the Butcher's Old Chamber, below */
 bool StoryHorazonTalk(const IblisQuestEvent *pEvent);   /* Horazon's Sanctum, below */
 bool BarmaidWoodsTalk(const IblisQuestEvent *pEvent);   /* Lights in the Wood, below */
+bool BarmaidIzualTalk(const IblisQuestEvent *pEvent);   /* The Fallen Angel, below */
 void WoodsWay(const QuestState &tState);
 bool DrunkSeaTalk(const IblisQuestEvent *pEvent);   /* the Island of the Sunless Sea, below */
 bool TownerQuestTalk(const IblisQuestEvent *pEvent, const Store &st)
@@ -914,7 +920,7 @@ bool TownerQuestTalk(const IblisQuestEvent *pEvent, const Store &st)
 	if (!strcmp(st.szType, "TOWN_TAVERN"))
 		return TavernQuestTalk(pEvent);
 	if (!strcmp(st.szType, "TOWN_BMAID"))
-		return BarmaidQuestTalk(pEvent) || BarmaidWoodsTalk(pEvent);
+		return BarmaidQuestTalk(pEvent) || BarmaidWoodsTalk(pEvent) || BarmaidIzualTalk(pEvent);
 	if (!strcmp(st.szType, "TOWN_WITCH"))
 		return WitchQuestTalk(pEvent);
 	if (!strcmp(st.szType, "TOWN_PEGBOY"))
@@ -2145,6 +2151,16 @@ static std::map<unsigned int, SeaGame> &SeaGames()
 	static std::map<unsigned int, SeaGame> tGames;
 	return tGames;
 }
+struct IzualGame {   /* The Fallen Angel's */
+	bool bBarrels, bWay;
+	int nBroken;
+	std::set<unsigned int> tSeen;
+};
+static std::map<unsigned int, IzualGame> &IzualGames()
+{
+	static std::map<unsigned int, IzualGame> tGames;
+	return tGames;
+}
 struct ShadowGame {   /* Shadowfang's */
 	bool bRoom, bWay, bForge, bBurnt;
 	int nLit;
@@ -2173,6 +2189,7 @@ static void NewGame(const IblisQuestEvent *pEvent)
 		HorazonGames().erase(nSeed);
 		SeaGames().erase(nSeed);
 		ShadowGames().erase(nSeed);
+		IzualGames().erase(nSeed);
 		DarkeningHavenOpen(nSeed, 0);
 		for (auto it = PoisonKills().begin(); it != PoisonKills().end();)
 			it = (unsigned int)it->first == nSeed ? PoisonKills().erase(it) : std::next(it);
@@ -2691,6 +2708,130 @@ static bool ShadowEvent(const IblisQuestEvent *pEvent)
 		return true;
 	}
 	return false;
+}
+
+/* The Fallen Angel (a cut quest, The Darkening 2's; cut_quests.json Q_IZUAL, its places Belzebub's: docs/CUT_QUESTS.md). Once the player has seen dungeon
+ * level 14 Gillian passes on what Farnham mumbled (bmaid24). On level 15 stand eight barrels in a ring. One broken, Gillian thinks again: the barrel was the
+ * key (bmaid25). All broken, a red portal opens in their midst to the Temple of the Damned, where Izual is; he dead, the quest is done for everyone who has
+ * been there (line 85), and Gillian closes the tale (bmaid26). nVar1 1: a barrel broken, 2: the way open, as it then is in his later games, 4: bmaid25 said, 8:
+ * bmaid26 said; nVar2 1: the blade, or what stands for it, had */
+enum { IZ_BARREL = 1, IZ_WAY = 2, IZ_KEY = 4, IZ_TOLD = 8 };
+static int TempleOfTheDamned()
+{
+	return gpEngine->LevelIdByName("Darkening - The Temple of the Damned");
+}
+static void IzualState(const IblisQuestEvent *pEvent, const QuestState &tState, const char *szWhat)
+{
+	WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+	SendLog(tState);
+	const Quest &q = tState.aCut[CQ_IZUAL];
+	char szLine[160];
+	snprintf(szLine, sizeof(szLine), "quests: The Fallen Angel: %s: active %d, var1 %d, var2 %d", szWhat, q.nActive, q.nVar1, q.nVar2);
+	gpEngine->Log(szLine);
+}
+bool BarmaidIzualTalk(const IblisQuestEvent *pEvent)
+{
+	QuestState tVisit, tState;
+	if (TempleOfTheDamned() <= 0 || !ReadState(pEvent->nPlayerId, 0, tVisit) || !ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+		return false;
+	Quest &q = tState.aCut[CQ_IZUAL];
+	if (q.nActive == QUEST_INIT && (tVisit.nVisited & (1u << 14))) {
+		q.nActive = QUEST_ACTIVE;
+		q.bLog = 1;
+		CutLine("darkening:bmaid24");
+	} else if (q.nActive == QUEST_ACTIVE && (q.nVar1 & IZ_BARREL) && !(q.nVar1 & (IZ_WAY | IZ_KEY))) {
+		q.nVar1 |= IZ_KEY;
+		CutLine("darkening:bmaid25");
+	} else if (q.nActive == QUEST_DONE && !(q.nVar1 & IZ_TOLD)) {
+		q.nVar1 |= IZ_TOLD;
+		CutLine("darkening:bmaid26");
+	} else
+		return false;
+	IzualState(pEvent, tState, "Gillian");
+	return true;
+}
+static bool IzualEvent(const IblisQuestEvent *pEvent)
+{
+	const int nTemple = TempleOfTheDamned(), nLevel = pEvent->nLevelId;
+	if (nTemple <= 0 || nLevel <= 0 || (nLevel != nTemple && nLevel != gpEngine->LevelIdByName("Darkening - Hell 3")))
+		return false;
+	IzualGame &tGame = IzualGames()[SeedOf(pEvent)];
+	QuestState tState;
+	if (nLevel == nTemple) {
+		if (pEvent->nEvent == IBLIS_QUEST_ENTER && pEvent->nPlayerId)
+			tGame.tSeen.insert(pEvent->nPlayerId);
+		if (pEvent->nEvent != IBLIS_QUEST_KILL || !pEvent->szMonster || _stricmp(pEvent->szMonster, "darkening:Izual"))
+			return false;
+		if (pEvent->nPlayerId)
+			tGame.tSeen.insert(pEvent->nPlayerId);
+		for (const unsigned int nId : tGame.tSeen) {
+			if (!ReadState(nId, pEvent->nDifficulty, tState))
+				continue;
+			Quest &q = tState.aCut[CQ_IZUAL];
+			const bool bWasDone = q.nActive == QUEST_DONE;
+			if (!q.nVar2) {
+				q.nVar2 = 1;
+				if (pEvent->nDifficulty == 2)   /* it wants character level 75 */
+					SmithReward(pEvent, "f7d", 85, "Heirloom Azurewrath");
+				else
+					ButcherHoard(pEvent, nId, "The Fallen Angel: he kept ");
+			} else if (bWasDone)
+				continue;
+			q.nActive = QUEST_DONE;
+			if (nId != pEvent->nPlayerId) {
+				WriteState(nId, pEvent->nDifficulty, tState);
+				continue;
+			}
+			IzualState(pEvent, tState, "Izual is freed");
+			if (!bWasDone)
+				gpEngine->QuestSound("darkening:questdon");
+			SoundLater(CutVoice(pEvent->szPlayerClass, 85), 30);
+		}
+		return false;
+	}
+	if (!pEvent->nPlayerId || !ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+		return false;
+	Quest &q = tState.aCut[CQ_IZUAL];
+	const auto Way = [&]() {
+		gpEngine->ExitSet(nLevel, 4, nTemple);
+		gpEngine->ExitSet(nTemple, 0, nLevel);
+		tGame.bWay = true;
+	};
+	int nX, nY;
+	if (!DarkeningExitAt(nLevel, 4, &nX, &nY))
+		return false;
+	if (pEvent->nEvent == IBLIS_QUEST_ENTER) {
+		if ((q.nVar1 & IZ_WAY) && !tGame.bWay)
+			Way();
+		if (!tGame.bBarrels && !tGame.bWay)
+			for (const auto &b : kBarrels)
+				gpEngine->QuestObjectAdd("darkening:key_barrel", nX + b[0], nY + b[1]);
+		tGame.bBarrels = true;
+		return false;
+	}
+	if (pEvent->nEvent != IBLIS_QUEST_OBJECT || !pEvent->szObject || !strstr(pEvent->szObject, "key_barrel"))
+		return false;
+	const int nMyX = (pEvent->nX - pEvent->nOriginX) >> 1, nMyY = (pEvent->nY - pEvent->nOriginY) >> 1;
+	int nBest = 0, nFar = 1000;   /* the nearest of the eight: Diablo II may lay one a sub-tile off */
+	for (int i = 0; i < 8; i++) {
+		const int d = abs(nX + kBarrels[i][0] - nMyX) + abs(nY + kBarrels[i][1] - nMyY);
+		if (d < nFar)
+			nFar = d, nBest = i;
+	}
+	tGame.nBroken |= 1 << nBest;
+	const Quest tWas = q;
+	q.nVar1 |= IZ_BARREL;
+	if (q.nActive == QUEST_INIT) {
+		q.nActive = QUEST_ACTIVE;
+		q.bLog = 1;
+	}
+	if (tGame.nBroken == 255 && !tGame.bWay) {
+		Way();
+		q.nVar1 |= IZ_WAY;
+	}
+	if (memcmp(&q, &tWas, sizeof(q)))
+		IzualState(pEvent, tState, q.nVar1 & IZ_WAY ? "every barrel broken" : "a barrel broken");
+	return true;
 }
 
 static bool HorazonEvent(const IblisQuestEvent *pEvent)
@@ -3276,7 +3417,7 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		PoisonWaterEvent(pEvent);
 	if (pEvent->nEvent == IBLIS_QUEST_JOIN && pEvent->nPlayerId)
 		NewGame(pEvent);
-	if (ButcherChamberEvent(pEvent) || HorazonEvent(pEvent) || WoodsEvent(pEvent) || SeaEvent(pEvent) || ShadowEvent(pEvent))
+	if (ButcherChamberEvent(pEvent) || HorazonEvent(pEvent) || WoodsEvent(pEvent) || SeaEvent(pEvent) || ShadowEvent(pEvent) || IzualEvent(pEvent))
 		return;
 	if (pEvent->nEvent == IBLIS_QUEST_ENTER && pEvent->nPlayerId && IsWormLair(pEvent->nLevelId))
 		WormVisitors()[((unsigned long long)(unsigned)pEvent->nLevelId << 32) | (pEvent->nSize >= (int)(offsetof(IblisQuestEvent, nGameSeed) + sizeof(int)) ? pEvent->nGameSeed : 0)].insert(pEvent->nPlayerId);

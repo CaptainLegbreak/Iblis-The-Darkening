@@ -149,6 +149,21 @@ are Noktis's work: none goes into this repository. A released build that holds t
 - **Chosen by Claude while building:** what the stones and the lever do, Tremain's and Fleshdoom's places, his look and numbers, the monsters, and that Diablo II's Act IV
   forge is left alone.
 
+## The Fallen Angel (built 2026-12-30)
+
+In the pack only with `--preview-skills` until the owner has seen it (`CUT_QUESTS_WAITING` in tools/engine_pack.py).
+
+- **Gillian** passes on what Farnham mumbled, once the character has seen dungeon level 14 (bmaid24); in the log, and seven others have a line (bsmith09, drunk09,
+  healer07, pegboy09, storyt09, tavown07, witch09).
+- **The barrels:** eight stand in a ring on dungeon level 15. After the first is broken Gillian thinks again: the barrel was the key (bmaid25). With all eight broken a
+  red portal opens in their midst, and it stays open for that character. The place is searched for on the finished level; of 2,000 level 15s none is without one.
+- **The Temple of the Damned** is Belzebub's `temple1`, under Diablo's `l4_4` palette. 12 Blood Knights, 9 Cabalists, 12 Hell Spawn and 9 Soul Burners.
+- **Izual** waits on the pentagram: Diablo's Balrog a quarter bigger and ashen blue, with a Balrog's mind and fire (his fire burns as his blow strikes) and two and a
+  half times the life his row had (`tools/old_butcher.py` izual). He speaks his own cut line on sight (izual01).
+- **Reward**, for everyone who has been there, once a difficulty: Azurewrath on Hell, Diablo II's own, as it wants character level 75; on Normal and Nightmare a unique at
+  random of the difficulty's. Azurewrath is left out of the old Butcher's hoard. Gillian closes the tale (bmaid26).
+- **Chosen by Claude while building:** the ring and its number of barrels, that they open a portal, the monsters, Izual's look and numbers.
+
 ## A new game counts afresh
 
 A character's next game can have the last one's seed, and the native library counts a level's dead by seed: a cellar half cleared in one game

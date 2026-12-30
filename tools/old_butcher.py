@@ -138,6 +138,25 @@ def fleshdoom(out, pal_path, tk, msh, msr, arecs):
           {"AI": "d1skelsd", "Velocity": "5", "Run": "9", "Level": "29", "aidel": "5"})
 
 
+# Izual of The Fallen Angel: Diablo's Balrog (owner, 2026-12-01), whose body his row has, a quarter bigger and the ashen blue of a burnt angel, with a Balrog's
+# mind and fire, and two and a half times the life his row had
+IZUAL = "darkening:Izual"
+
+
+def ashen(c):
+    light = c.max(-1, keepdims=True)
+    return light * np.array([.52, .66, .92]) * .85 + c * .15
+
+
+def izual(out, pal_path, tk, msh, msr, arecs):
+    balrog = dict(zip(msh, next(r for r in msr if r[0] == "Balrog")))
+    of_mind = {c: v for c, v in balrog.items() if c in ("AI", "Velocity", "Run") or c.startswith(("Miss", "Sk", "S1", "S2", "aip", "El1"))}
+    his = dict(zip(msh, next(r for r in msr if r[0] == IZUAL)))
+    for d in ("", "(N)", "(H)"):   # his fire burns as his blow strikes
+        of_mind.update({"El1MinD" + d: his["A1MinD" + d], "El1MaxD" + d: his["A1MaxD" + d]})
+    grown(out, pal_path, tk, msh, msr, arecs, IZUAL, 1.25, ashen, 2.5, {}, of_mind)
+
+
 def grown(out, pal_path, tk, msh, msr, arecs, who, size, tint, life, quick={}, cols={}):
     """a boss with another's body: bigger, in another colour, under a token of his own (tk), with life times his row's"""
     i = next(k for k, r in enumerate(msr) if r[0] == who)
@@ -164,7 +183,7 @@ def grown(out, pal_path, tk, msh, msr, arecs, who, size, tint, life, quick={}, c
     msr[i] = [row.get(c, "") for c in msh]
 
 
-def hoard(out, h, rows):
+def hoard(out, h, rows, izual=False):
     """data/darkening/butcher_uniques.txt: what he may drop the first time in each difficulty (native/src/darkening_quests.cpp): the uniques a
     monster can drop, each with its base and its level; not those a quest gives"""
     here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "rules", "darkening", "cut_quests.json")
@@ -172,6 +191,8 @@ def hoard(out, h, rows):
     # Diablo's quests' (Devilution quests.cpp and items.cpp SpawnUnique: the Butcher's, Leoric's, the Halls of the Blind's, ...)
     left |= {"The Butcher's Cleaver", "Butcher's Cleaver", "The Undead Crown", "Empyrean Band", "Optic Amulet", "Ring of Truth", "Harlequin Crest",
              "Heirloom Harlequin Crest", "Veil of Steel", "Arkaine's Valor", "Griswold's Edge", "Auric Amulet"}
+    if izual:   # The Fallen Angel gives Diablo II's Azurewrath, whose row's name differs from the quest's
+        left.add("Heirloom Azurewrath")
     lines = ["unique\tcode\tlevel"]
     for r in rows:
         x = dict(zip(h, r))

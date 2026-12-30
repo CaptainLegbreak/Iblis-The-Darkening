@@ -122,6 +122,7 @@ const BYTE L4PENTA2[] = {
 };
 
 /** Maps tile IDs to their corresponding undecorated tile ID. */
+extern const BYTE L4BTYPES[140];   /* the Darkening's: darkening_native.cpp reads it (see ../../CHANGES.md) */
 const BYTE L4BTYPES[140] = {
 	0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
 	10, 11, 12, 13, 14, 15, 16, 17, 0, 0,
