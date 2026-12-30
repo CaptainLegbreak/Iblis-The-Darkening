@@ -1021,15 +1021,16 @@ CAMP_TOKENS = {"WA", "PS", "RC", "CI", "GH", "DC", "RG", "CK", "CW"}
 
 # Diablo's cut quests that are built (The Darkening 2's; native/src/darkening_quests.cpp finds each by its level), and those whose preview
 # is with the owner: packed only with --preview-skills
-CUT_QUESTS = ("Lair of the Worms", "The Butcher's Chamber", "Horazon's Sanctum", "Lights in the Wood", "Island of the Sunless Sea", "Shadowfang")
-CUT_QUESTS_WAITING = set()
+CUT_QUESTS = ("Lair of the Worms", "The Butcher's Chamber", "Horazon's Sanctum", "Lights in the Wood", "Island of the Sunless Sea", "Shadowfang", "The Fallen Angel")
+CUT_QUESTS_WAITING = {"The Fallen Angel"}
 
 # Diablo's set levels (enums.h _setlevels) as mod/excel/levels.txt names them
 SET_LEVELS = {"King Leoric's Tomb": "set_level_1", "Chamber of Bone": "set_level_2", "Poisoned Water Supply": "set_level_4",
               "Lazarus' Lair": "set_level_5", "Lair of the Worms": "caves_1",
               "The Butcher's Chamber": "cathedral_3", "Horazon's Sanctum": "catacombs_4", "Horazon's Pit": "catacombs_4",
               "Horazon's Great Hall": "catacombs_4", "Underground Passage": "caves_3",
-              "Forest's Edge": "caves_3", "Island of the Sunless Sea": "caves_4", "The River of Flame": "hell_2"}   # the cut quests': of dungeon levels 9, 3, 8, 11, 12 and 14
+              "Forest's Edge": "caves_3", "Island of the Sunless Sea": "caves_4", "The River of Flame": "hell_2",
+              "The Temple of the Damned": "hell_3"}   # the cut quests': of dungeon levels 9, 3, 8, 11, 12, 14 and 15
 
 
 def area_levels(mod, out, report):
@@ -1681,6 +1682,8 @@ def main():
         art_root = os.path.join(a.art, "data", "global", "darkening", "art")
         mtable = ps_mod.remap_table(os.path.join(art_root, "pal", "levels_towndata_town.dat"), a.d2_pal)
         mreport = []
+        if "The Fallen Angel" in cut:   # his own line, when first seen, as the Butcher's
+            monster_pack.INIT_SOUNDS["Izual"] = "darkening:izual01"
         if "Shadowfang" in cut:   # what is left of Tremain: every colour to a coal of its own brightness
             bgr = open(a.d2_pal, "rb").read()
             pal_ = [tuple(bgr[3 * v:3 * v + 3][::-1]) for v in range(256)]
@@ -1719,6 +1722,11 @@ def main():
             orows.append([stone.get(c, "") for c in obh])
             with open(os.path.join(a.out, "data", "global", "excel", "objtype.txt"), "a", encoding="latin-1", newline="") as f:
                 f.write("Darkening standing stone\t%s\t0\r\n" % stone["Token"])
+        if "The Fallen Angel" in cut:   # the store's barrels: Diablo's, under a name of their own, with nothing of Diablo II's in them
+            keg = list(next(r for r in orows if r[obh.index("Name")] == "darkening:barrel"))
+            keg[obh.index("Name")], keg[obh.index("OperateFn")] = "darkening:key_barrel", "0"
+            keg[obh.index("PopulateFn")] = "0"
+            orows.append(keg)
         if "Shadowfang" in cut:
             # Diablo II's own Hellforge, with nothing of its quest, and Diablo's lever under a name of its own, so that it does only what the quest says
             forge = dict(zip(oh_, next(r for r in orows_ if r[oh_.index("Name")] == "Hellforge")))
@@ -1819,6 +1827,8 @@ def main():
                             "darkening_trappoints": "to Most Trap Points Held"})
         if "Island of the Sunless Sea" in cut:
             strings.update({"darkening:ui:cut.sea": "To the Sunless Sea", "darkening:cairn": "Standing Stone"})
+        if "The Fallen Angel" in cut:
+            strings["darkening:key_barrel"] = strings.get("darkening:barrel", "Barrel")
         if "Shadowfang" in cut:
             strings.update({"darkening:forge_lever": "Lever", "darkening:hellforge": "Hellforge", "darkening:ui:cut.tremain": "Tremain the Priest"})
         if "Lights in the Wood" in cut:
@@ -2198,6 +2208,10 @@ def main():
             import old_butcher
             old_butcher.andariel(a.out, a.d2_pal, next(free), msh, msr, m2h, m2r, arecs)
             report.append("monstats\t%s: Andariel, bigger and crimson" % old_butcher.ANDARIEL)
+        if "The Fallen Angel" in cut:
+            import old_butcher
+            old_butcher.izual(a.out, a.d2_pal, next(free), msh, msr, arecs)
+            report.append("monstats\tIzual: the Balrog, bigger, ashen blue, with its fire")
         if "Shadowfang" in cut:
             import old_butcher
             old_butcher.fleshdoom(a.out, a.d2_pal, next(free), msh, msr, arecs)

@@ -138,6 +138,22 @@ def fleshdoom(out, pal_path, tk, msh, msr, arecs):
           {"AI": "d1skelsd", "Velocity": "5", "Run": "9", "Level": "29", "aidel": "5"})
 
 
+# Izual of The Fallen Angel: Diablo's Balrog (owner, 2026-12-01), whose body his row has, a quarter bigger and the ashen blue of a burnt angel, with a Balrog's
+# mind and fire, and two and a half times the life his row had
+IZUAL = "darkening:Izual"
+
+
+def ashen(c):
+    light = c.max(-1, keepdims=True)
+    return light * np.array([.52, .66, .92]) * .85 + c * .15
+
+
+def izual(out, pal_path, tk, msh, msr, arecs):
+    balrog = dict(zip(msh, next(r for r in msr if r[0] == "Balrog")))
+    of_mind = {c: v for c, v in balrog.items() if c in ("AI", "Velocity", "Run") or c.startswith(("Miss", "Sk", "S1", "S2", "aip"))}
+    grown(out, pal_path, tk, msh, msr, arecs, IZUAL, 1.25, ashen, 2.5, {}, of_mind)
+
+
 def grown(out, pal_path, tk, msh, msr, arecs, who, size, tint, life, quick={}, cols={}):
     """a boss with another's body: bigger, in another colour, under a token of his own (tk), with life times his row's"""
     i = next(k for k, r in enumerate(msr) if r[0] == who)
