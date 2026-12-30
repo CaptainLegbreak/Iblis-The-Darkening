@@ -557,11 +557,11 @@ static void SunlessSea()
 /* the chamber's megatiles for drlg_l3.cpp */
 const BYTE *DarkeningCaveChamber()
 {
-	static BYTE aChamber[64];
+	static BYTE aChamber[100];
 	if (setlevel || currlevel != 12 || gpEngine->LevelIdByName("Darkening - Island of the Sunless Sea") <= 0)
 		return NULL;
 	WORD *pMap = (WORD *)LoadFileInMem("Levels\\L3Data\\Bz_IosSent.DUN", NULL);
-	for (int i = 0; i < 64; i++)
+	for (int i = 0; i < 100; i++)
 		aChamber[i] = (BYTE)pMap[2 + i];
 	mem_free_dbg(pMap);
 	return aChamber;
@@ -569,8 +569,8 @@ const BYTE *DarkeningCaveChamber()
 extern int gnCaveChamberX, gnCaveChamberY;
 static bool InCaveChamber(int x, int y)
 {
-	return !setlevel && currlevel == 12 && DarkeningCaveChamber() && x >= 16 + 2 * gnCaveChamberX && x < 32 + 2 * gnCaveChamberX
-	    && y >= 16 + 2 * gnCaveChamberY && y < 32 + 2 * gnCaveChamberY;
+	return !setlevel && currlevel == 12 && DarkeningCaveChamber() && x >= 16 + 2 * gnCaveChamberX && x < 36 + 2 * gnCaveChamberX
+	    && y >= 16 + 2 * gnCaveChamberY && y < 36 + 2 * gnCaveChamberY;
 }
 
 /* whether level 12's stairs down, the chamber's four stones and its cave mouth can all be walked to from the stairs up; doors count as open */
@@ -603,7 +603,7 @@ static bool ChamberReached()
 	bool bDown = false;
 	for (int k = 0; k < 25 && nDownX > 2 && nDownY > 2; k++)
 		bDown = bDown || aSeen[nDownX + k % 5 - 2][nDownY + k / 5 - 2];
-	return bDown && aSeen[nX + 13][nY + 4] && aSeen[nX + 7][nY + 6] && aSeen[nX + 12][nY + 13];
+	return bDown && aSeen[nX + 18][nY + 6] && aSeen[nX + 7][nY + 10] && aSeen[nX + 12][nY + 17];
 }
 
 /* setmaps.cpp LoadSetMap for SL_VILEBETRAYER (the quest's state is the player's: its _qvar2 waits for the quests),
@@ -1260,8 +1260,8 @@ static int DungeonMake(IblisLevelRequest *pRequest)
 		if (!setlevel && currlevel == 12 && DarkeningCaveChamber() && pRequest->nExits < IBLIS_LEVEL_EXITS) {
 			IblisLevelExit &tExit = pRequest->aExits[pRequest->nExits++];
 			tExit.nExit = 3;
-			tExit.nX = 16 + 2 * gnCaveChamberX + 14;
-			tExit.nY = 16 + 2 * gnCaveChamberY + 1;
+			tExit.nX = 16 + 2 * gnCaveChamberX + 16;
+			tExit.nY = 16 + 2 * gnCaveChamberY + 5;
 			char szAt[80];
 			snprintf(szAt, sizeof(szAt), "the chamber of the four stones at %d,%d", 16 + 2 * gnCaveChamberX, 16 + 2 * gnCaveChamberY);
 			gpEngine->Log(szAt);
@@ -4401,15 +4401,15 @@ extern "C" __declspec(dllexport) int DarkeningTryDisarm(int nLevelId, unsigned i
 
 int FindValidShrine(int i);   /* objects.cpp */
 /* The Sunless Sea's standing stones on level 12: of the four the three together light up; the one apart doesn't. Which one, by its square from the
- * chamber's corner (0 to 3, 3 the false one; -1 none) */
-extern const int kSeaStones[4][2] = { { 6, 4 }, { 8, 5 }, { 6, 7 }, { 12, 12 } };
+ * cave mouth (0 to 3, 3 the false one; -1 none) */
+extern const int kSeaStones[4][2] = { { -10, 3 }, { -8, 4 }, { -10, 6 }, { -4, 11 } };
 int DarkeningSeaStone(int nLevelId, int nX, int nY)
 {
 	int nMouthX, nMouthY;
 	if (!DarkeningExitAt(nLevelId, 3, &nMouthX, &nMouthY))
 		return -1;
 	for (int i = 0; i < 4; i++)
-		if (abs(nMouthX - 14 + kSeaStones[i][0] - nX) <= 1 && abs(nMouthY - 1 + kSeaStones[i][1] - nY) <= 1)
+		if (abs(nMouthX + kSeaStones[i][0] - nX) <= 1 && abs(nMouthY + kSeaStones[i][1] - nY) <= 1)
 			return i;
 	return -1;
 }

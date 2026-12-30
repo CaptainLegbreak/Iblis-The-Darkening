@@ -114,6 +114,9 @@ In the pack only with `--preview-skills` until he has seen it (`CUT_QUESTS_WAITI
   others have a line (bmaid14, bsmith15, healer14, pegboy15, storyt16, tavown14, witch16). The stones start it too.
 - **The chamber** is Belzebub's `iossent`, on dungeon level 12, set in open floor as Diablo sets the Anvil (`drlg_l3.cpp` DRLG_L3Chamber). A level whose
   lava has run through it, or whose stairs, stones or cave mouth can't be reached, is made again.
+- **The cave mouth** in his map is two pieces of wall alone on open floor, with no rock behind ("this cave entrance is sideways, you need to be on the lookout
+  for such graphical bugs", owner, 2026-12-30). `tools/belzebub_maps.py` (chamber) sets it in the face of a hill of rock joined to the chamber, wall on
+  both sides, 10 megatiles by 10 in all, and stops if any of the Caves maps has two walls side by side that don't join (open_joins).
 - **The four stones** are Diablo II's own Cairn Stone, under the name "Standing Stone". The three together, "a trinity of rocks", light up when touched;
   all three lit, the cave mouth beside them is open, for good for that character. The one apart brings two Storm Riders, once a game.
 - **The island** is his `iossisl`, its lava under Diablo's palette of the cleansed Poisoned Water, open water all round. The player says he has never been

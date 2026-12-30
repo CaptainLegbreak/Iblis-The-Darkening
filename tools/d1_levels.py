@@ -560,8 +560,8 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places, cut=())
             exits = [{"to": None, "label": TRIG + "ForceL3Trig.4", "pieces": pieces(STAIR_PIECES["l3"][0])}]
         elif param == "set:11":
             mouth = pieces(STAIR_PIECES["l3"][1])
-            exits = [{"to": None, "label": TRIG + "ForceL3Trig.4", "pieces": mouth, "near": 8},
-                     {"to": None, "label": "darkening:ui:cut.woods", "pieces": mouth, "near": 8}]
+            exits = [{"to": None, "label": TRIG + "ForceL3Trig.4", "pieces": mouth, "near": 8, "reach": 2},
+                     {"to": None, "label": "darkening:ui:cut.woods", "pieces": mouth, "near": 8, "reach": 2}]
         elif param == "set:13":
             exits = [{"to": None, "label": TRIG + "back", "labelValue": 12, "pieces": pieces(STAIR_PIECES["l3"][0])}]
         elif param == "set:12":
@@ -604,7 +604,7 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places, cut=())
                 exits.append({"to": None, "as": "portal"})   # exit 3, the Sanctum's
             if level == 12 and SEA[1] in cut:
                 exits[1]["near"] = 8   # its stairs down and the chamber's cave mouth look alike
-                exits.append({"to": None, "label": "darkening:ui:cut.sea", "pieces": pieces(STAIR_PIECES["l3"][1]), "near": 8})
+                exits.append({"to": None, "label": "darkening:ui:cut.sea", "pieces": pieces(STAIR_PIECES["l3"][1]), "near": 8, "reach": 2})   # reach: pointing at the opening itself
             if level == 6:
                 # exit 3: the stairs to the Chamber of Bone, at the quest's square (DrawSChamber), walled until the
                 # Mythical Book opens them (native/src/darkening_native.cpp)

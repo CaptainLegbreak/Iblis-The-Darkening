@@ -2462,7 +2462,7 @@ static bool SeaEvent(const IblisQuestEvent *pEvent)
 		int nX, nY;
 		if (pEvent->nEvent == IBLIS_QUEST_ENTER && DarkeningExitAt(nLevel, 3, &nX, &nY)) {
 			for (int i = 0; i < 4 && !tGame.bStones; i++)
-				gpEngine->QuestObjectAdd("darkening:cairn", nX - 14 + kSeaStones[i][0], nY - 1 + kSeaStones[i][1]);
+				gpEngine->QuestObjectAdd("darkening:cairn", nX + kSeaStones[i][0], nY + kSeaStones[i][1]);
 			tGame.bStones = true;
 			if ((q.nVar1 & 1) && !tGame.bWay)
 				Way(nLevel);

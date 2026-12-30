@@ -87,6 +87,35 @@ def pit(rows):
 PALETTES = [('l3', 'l3data', 'l3hforge.pal'), ('town', 'towndata', 'forest.pal')]
 
 
+def chamber(rows):
+    """The chamber of the four stones: his cave mouth is two pieces of wall alone on open floor, with no rock behind them, so it looks sideways
+    (owner, 2026-12-30). Ours is two columns wider and two rows higher: a hill of rock joined to the chamber's north-east corner, and the cave
+    mouth in the middle of its face, with wall on both sides as Diablo's own have."""
+    top = [[7, 7, 7, 7, 7, 5, 2, 2, 14, 7], [7, 7, 7, 7, 7, 4, 8, 8, 9, 7], list(rows[0][:5]) + [6, 8, 8, 47, 7]]
+    ours = ((3, 8, 46, 7), (4, 8, 9, 7), (13, 10, 12, 7), (14, 7, 7, 7), (12, 7, 7, 7), (7, 7, 7, 7), (7, 7, 7, 7))
+    return top + [list(r[:6]) + list(o) for r, o in zip(rows[1:], ours)]
+
+
+# the Caves' plain walls and stair faces: which corners of the megatile are floor, 8 north, 4 east, 2 west, 1 south
+CORNERS = {8: (0,), 11: (1,), 3: (2,), 10: (3,), 1: (4,), 9: (5,), 12: (6, 7), 6: (8,), 13: (9, 11), 4: (10,), 2: (12,), 14: (13,), 5: (14,),
+           7: (15,), 47: (5,), 46: (5,)}
+JOINS_SEEN = {('rof', (38, 65))}   # by the River of Flame's lava, drawn and looked at: one smooth rock
+
+
+def open_joins(rows):
+    """-> the places where two of the Caves' walls stand side by side and don't join."""
+    bad = []
+    for y, row in enumerate(rows):
+        for x, t in enumerate(row):
+            for dx, dy, ends in ((1, 0, ((4, 8), (1, 2))), (0, 1, ((2, 8), (1, 4)))):
+                if y + dy >= len(rows) or x + dx >= len(row):
+                    continue
+                a, b = CORNERS.get(t), CORNERS.get(rows[y + dy][x + dx])
+                if a and b and not any(all(bool(p & i) == bool(q & j) for i, j in ends) for p in a for q in b):
+                    bad.append((x, y, t, rows[y + dy][x + dx]))
+    return bad
+
+
 def main(install, levels):
     path = os.path.join(install, 'Data', 'game_data', 'data.mpq')
     if not os.path.exists(path):
@@ -102,6 +131,12 @@ def main(install, levels):
             w, h, rows = d1gfx.dun(data)
             if name == 'pit':
                 rows = pit(rows)
+            if name == 'iossent':
+                rows = chamber(rows)
+                w, h = len(rows[0]), len(rows)
+            bad = [j for j in open_joins(rows) if (name[:3], j[:2]) not in JOINS_SEEN] if tileset == 'l3' else []
+            if bad:
+                sys.exit('%s: walls that do not join: %s' % (name, bad))
             top = max(max(r) for r in rows)
             if top > len(til):
                 sys.exit('%s: megatile %d, and our %s has %d' % (name, top, tileset, len(til)))
