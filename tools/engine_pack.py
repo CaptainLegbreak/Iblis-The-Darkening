@@ -1015,6 +1015,10 @@ def class_items(mod, out, strings, d2_itemtypes, report):
     report.append("class items\t" + ", ".join(c["name"] for c in crows))
 
 
+# Diablo II's people and beasts of the Rogue Encampment, where a game starts: once one has been seen the game draws an object with his code as him (the
+# Purifying Spring was Warriv until 2026-12-30)
+CAMP_TOKENS = {"WA", "PS", "RC", "CI", "GH", "DC", "RG", "CK", "CW"}
+
 # Diablo's cut quests that are built (The Darkening 2's; native/src/darkening_quests.cpp finds each by its level), and those whose preview
 # is with the owner: packed only with --preview-skills
 # Diablo II's people and beasts of the Rogue Encampment, where a game starts: once one has been seen the game draws an object with his code as him (the
