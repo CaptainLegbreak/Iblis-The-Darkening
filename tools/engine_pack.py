@@ -1015,6 +1015,10 @@ def class_items(mod, out, strings, d2_itemtypes, report):
     report.append("class items\t" + ", ".join(c["name"] for c in crows))
 
 
+# Diablo II's people and beasts of the Rogue Encampment, where a game starts: once one has been seen the game draws an object with his code as him (the
+# Purifying Spring was Warriv until 2026-12-30)
+CAMP_TOKENS = {"WA", "PS", "RC", "CI", "GH", "DC", "RG", "CK", "CW"}
+
 # Diablo's cut quests that are built (The Darkening 2's; native/src/darkening_quests.cpp finds each by its level), and those whose preview
 # is with the owner: packed only with --preview-skills
 CUT_QUESTS = ("Lair of the Worms", "The Butcher's Chamber", "Horazon's Sanctum", "Lights in the Wood", "Island of the Sunless Sea")
@@ -1693,7 +1697,7 @@ def main():
         obh, obr = read(os.path.join(excel, "objects.txt"))
         oxh, oxr = read(os.path.join(excel, "objects.darkening.txt"))
         orows = object_pack.main(art_root, a.out, d2o["objects"], d2o["objtype"], obh, obr, oxh, oxr, a.d2_pal, report, deferred,
-                                 {r[msh.index("Code")] for r in msr} | {SENTINEL_TOKEN})
+                                 {r[msh.index("Code")] for r in msr} | {SENTINEL_TOKEN} | CAMP_TOKENS)
         ocols = ["description - not loaded"] + [c for c in obh if c != "description - not loaded"]
         if trees:
             # Diablo's chests open without a key; the row they were made from is one Diablo II may lock, and then calls a "Locked Chest" (1.0's
