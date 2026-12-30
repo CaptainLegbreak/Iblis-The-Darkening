@@ -162,9 +162,7 @@ are Noktis's work: none goes into this repository. A released build that holds t
   random of the difficulty's. Azurewrath is left out of the old Butcher's hoard. Gillian closes the tale (bmaid26).
 - **Chosen by Claude while building:** the ring and its number of barrels, that they open a portal, the monsters, Izual's look and numbers.
 
-## The Strange Map (built 2026-12-30)
-
-In the pack only with `--preview-skills` until the owner has seen it (`CUT_QUESTS_WAITING` in tools/engine_pack.py).
+## The Strange Map (built 2026-12-30; in since the owner saw it: "Continue", 2026-12-30)
 
 - **The map** lies in the great chest at the Unholy Altar, Lazarus's lair, which is there only in a pack with the quest (`data/darkening/strange_map.txt`). It is Diablo's own unused
   Map of the Stars (`dsm`). The chest gives it to a character who hasn't begun the quest and for whom Diablo still lives in that difficulty.
