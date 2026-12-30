@@ -44,6 +44,8 @@ extern "C" __declspec(dllimport) unsigned long __stdcall GetTickCount(void);
 extern const IblisEngine *gpEngine;
 int DarkeningOpenPentagram(unsigned int nSeed, int aSquares[][4], int nMax);   // darkening_native.cpp
 int DarkeningExitAt(int nLevelId, int nExit, int *pnX, int *pnY);   // the same
+int DarkeningSeaStone(int nLevelId, int nX, int nY);   /* darkening_native.cpp, too */
+extern const int kSeaStones[4][2];
 bool DarkeningHavenDoor(int nX, int nY);
 bool DarkeningHavenOpen(unsigned int nSeed, int nSet);
 
@@ -613,12 +615,16 @@ const CutTalk kCutTalk[] = {
 	{ CQ_ANDARIEL, "TOWN_BMAID", "darkening:bmaid22" }, { CQ_ANDARIEL, "TOWN_SMITH", "darkening:bsmith06" }, { CQ_ANDARIEL, "TOWN_DRUNK", "darkening:drunk06" },
 	{ CQ_ANDARIEL, "TOWN_HEALER", "darkening:healer04" }, { CQ_ANDARIEL, "TOWN_PEGBOY", "darkening:pegboy06" }, { CQ_ANDARIEL, "TOWN_STORY", "darkening:storyt06" },
 	{ CQ_ANDARIEL, "TOWN_TAVERN", "darkening:tavown04" }, { CQ_ANDARIEL, "TOWN_WITCH", "darkening:witch06" },
+	{ CQ_SUNLESSSEA, "TOWN_DRUNK", "darkening:drunk22" }, { CQ_SUNLESSSEA, "TOWN_BMAID", "darkening:bmaid14" }, { CQ_SUNLESSSEA, "TOWN_SMITH", "darkening:bsmith15" },
+	{ CQ_SUNLESSSEA, "TOWN_HEALER", "darkening:healer14" }, { CQ_SUNLESSSEA, "TOWN_PEGBOY", "darkening:pegboy15" }, { CQ_SUNLESSSEA, "TOWN_STORY", "darkening:storyt16" },
+	{ CQ_SUNLESSSEA, "TOWN_TAVERN", "darkening:tavown14" }, { CQ_SUNLESSSEA, "TOWN_WITCH", "darkening:witch16" },
 };
 const struct { int nQuest; const char *szName, *szLine; } kCutLog[] = {   /* the log: its name, and the line that began it, heard again by a click */
 	{ CQ_WORMLAIR, "Lair of the Worms", "darkening:healer23" },
 	{ CQ_BUTCHERCHAMBER, "The Butcher's Chamber", "darkening:pegboy21" },
 	{ CQ_HORAZON, "Horazon's Sanctum", "darkening:storyt08" },
 	{ CQ_ANDARIEL, "Lights in the Wood", "darkening:bmaid21" },
+	{ CQ_SUNLESSSEA, "Island of the Sunless Sea", "darkening:drunk22" },
 };
 const char *CutName(int nQuest)
 {
@@ -893,6 +899,7 @@ bool BoyButcherTalk(const IblisQuestEvent *pEvent);   /* the Butcher's Old Chamb
 bool StoryHorazonTalk(const IblisQuestEvent *pEvent);   /* Horazon's Sanctum, below */
 bool BarmaidWoodsTalk(const IblisQuestEvent *pEvent);   /* Lights in the Wood, below */
 void WoodsWay(const QuestState &tState);
+bool DrunkSeaTalk(const IblisQuestEvent *pEvent);   /* the Island of the Sunless Sea, below */
 bool TownerQuestTalk(const IblisQuestEvent *pEvent, const Store &st)
 {
 	if (!strcmp(st.szType, "TOWN_SMITH"))
@@ -907,6 +914,8 @@ bool TownerQuestTalk(const IblisQuestEvent *pEvent, const Store &st)
 		return WitchQuestTalk(pEvent);
 	if (!strcmp(st.szType, "TOWN_PEGBOY"))
 		return BoyButcherTalk(pEvent);
+	if (!strcmp(st.szType, "TOWN_DRUNK"))
+		return DrunkSeaTalk(pEvent);
 	if (strcmp(st.szType, "TOWN_STORY"))
 		return false;
 	if (StoryHorazonTalk(pEvent))
@@ -2121,6 +2130,16 @@ static std::map<unsigned int, HorazonGame> &HorazonGames()
 	static std::map<unsigned int, HorazonGame> tGames;
 	return tGames;
 }
+struct SeaGame {   /* the Sunless Sea's, likewise */
+	bool bStones, bWay;
+	int nLit;
+	std::set<unsigned int> tSeen;
+};
+static std::map<unsigned int, SeaGame> &SeaGames()
+{
+	static std::map<unsigned int, SeaGame> tGames;
+	return tGames;
+}
 /* the player's own line of the cut quests: the Monk has none, and takes the Warrior's, as Diablo II's classes do */
 static const char *CutVoice(const char *szClass, int nLine)
 {
@@ -2137,6 +2156,7 @@ static void NewGame(const IblisQuestEvent *pEvent)
 		tIds.clear();
 		ButcherWays().erase(nSeed);
 		HorazonGames().erase(nSeed);
+		SeaGames().erase(nSeed);
 		DarkeningHavenOpen(nSeed, 0);
 		for (auto it = PoisonKills().begin(); it != PoisonKills().end();)
 			it = (unsigned int)it->first == nSeed ? PoisonKills().erase(it) : std::next(it);
@@ -2387,6 +2407,104 @@ static bool WoodsEvent(const IblisQuestEvent *pEvent)
 		if (!bWasDone)
 			gpEngine->QuestSound("darkening:questdon");
 		SoundLater(CutVoice(pEvent->szPlayerClass, 84), 30);
+	}
+	return false;
+}
+
+/* The Island of the Sunless Sea (a cut quest, The Darkening 2's; cut_quests.json Q_SUNLESSSEA, its places Belzebub's: docs/CUT_QUESTS.md). Once the
+ * player has seen dungeon level 11 Farnham tells of it (drunk22). On level 12, in a chamber of its own (drlg_l3.cpp), stand four stones: the
+ * three together, "a trinity of rocks", light up when touched, and then the chamber's cave mouth is open; the one apart brings two demons. On the island
+ * the player says he has never been there (90); the chest on the great ring ends the quest for him. nVar1 1: the way found, so that it is open
+ * in his later games; nVar2 1: the chest had */
+static void SeaState(const IblisQuestEvent *pEvent, const QuestState &tState, const char *szWhat)
+{
+	WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+	SendLog(tState);
+	const Quest &q = tState.aCut[CQ_SUNLESSSEA];
+	char szLine[160];
+	snprintf(szLine, sizeof(szLine), "quests: the Sunless Sea: %s: active %d, var1 %d, var2 %d", szWhat, q.nActive, q.nVar1, q.nVar2);
+	gpEngine->Log(szLine);
+}
+static int SunlessSea()
+{
+	return gpEngine->LevelIdByName("Darkening - Island of the Sunless Sea");
+}
+bool DrunkSeaTalk(const IblisQuestEvent *pEvent)
+{
+	QuestState tVisit, tState;
+	if (SunlessSea() <= 0 || !ReadState(pEvent->nPlayerId, 0, tVisit) || !ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+		return false;
+	Quest &q = tState.aCut[CQ_SUNLESSSEA];
+	if (q.nActive != QUEST_INIT || !(tVisit.nVisited & (1u << 11)))
+		return false;
+	q.nActive = QUEST_ACTIVE;
+	q.bLog = 1;
+	SeaState(pEvent, tState, "Farnham");
+	CutLine("darkening:drunk22");
+	return true;
+}
+static bool SeaEvent(const IblisQuestEvent *pEvent)
+{
+	const int nSea = SunlessSea(), nLevel = pEvent->nLevelId;
+	if (nSea <= 0 || nLevel <= 0 || (nLevel != nSea && DarkeningDungeonLevelOf(nLevel) != 12))
+		return false;
+	SeaGame &tGame = SeaGames()[SeedOf(pEvent)];
+	QuestState tState;
+	if (!pEvent->nPlayerId || !ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+		return false;
+	Quest &q = tState.aCut[CQ_SUNLESSSEA];
+	const auto Way = [&](int nFrom) {
+		gpEngine->ExitSet(nFrom, 3, nSea);
+		gpEngine->ExitSet(nSea, 0, nFrom);
+		tGame.bWay = true;
+	};
+	if (nLevel != nSea) {
+		int nX, nY;
+		if (pEvent->nEvent == IBLIS_QUEST_ENTER && DarkeningExitAt(nLevel, 3, &nX, &nY)) {
+			for (int i = 0; i < 4 && !tGame.bStones; i++)
+				gpEngine->QuestObjectAdd("darkening:cairn", nX - 14 + kSeaStones[i][0], nY - 1 + kSeaStones[i][1]);
+			tGame.bStones = true;
+			if ((q.nVar1 & 1) && !tGame.bWay)
+				Way(nLevel);
+			return false;
+		}
+		if (pEvent->nEvent != IBLIS_QUEST_OBJECT || !pEvent->szObject || !strstr(pEvent->szObject, "cairn"))
+			return false;
+		const int nMyX = (pEvent->nX - pEvent->nOriginX) >> 1, nMyY = (pEvent->nY - pEvent->nOriginY) >> 1, nStone = DarkeningSeaStone(nLevel, nMyX, nMyY);
+		if (nStone == 3 && !(tGame.nLit & 8)) {
+			tGame.nLit |= 8;
+			gpEngine->QuestSpawnMonster("Storm Rider", nMyX + 1, nMyY + 1);
+			gpEngine->QuestSpawnMonster("Storm Rider", nMyX - 1, nMyY + 1);
+			gpEngine->Log("quests: the Sunless Sea: the wrong stone");
+		}
+		if (nStone < 0 || nStone > 2)
+			return true;
+		tGame.nLit |= 1 << nStone;
+		if ((tGame.nLit & 7) != 7 || tGame.bWay)
+			return true;
+		Way(nLevel);
+		q.nVar1 |= 1;
+		if (q.nActive == QUEST_INIT) {
+			q.nActive = QUEST_ACTIVE;
+			q.bLog = 1;
+		}
+		SeaState(pEvent, tState, "the trinity of rocks");
+		return true;
+	}
+	if (pEvent->nEvent == IBLIS_QUEST_ENTER) {
+		if (tGame.tSeen.insert(pEvent->nPlayerId).second && q.nActive != QUEST_DONE)
+			SoundLater(CutVoice(pEvent->szPlayerClass, 90), 40);
+		return false;
+	}
+	if (pEvent->nEvent == IBLIS_QUEST_OBJECT && pEvent->szObject && strstr(pEvent->szObject, "chest3") && !q.nVar2) {
+		q.nVar2 = 1;
+		q.nActive = QUEST_DONE;
+		SeaState(pEvent, tState, "the island's chest");
+		if (pEvent->nDifficulty == 2)   /* it wants character level 61 */
+			SmithReward(pEvent, "d9c", 85, "Wellspring");
+		else
+			ButcherHoard(pEvent, pEvent->nPlayerId, "the Sunless Sea: the chest's ");
+		gpEngine->QuestSound("darkening:questdon");
 	}
 	return false;
 }
@@ -2974,7 +3092,7 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		PoisonWaterEvent(pEvent);
 	if (pEvent->nEvent == IBLIS_QUEST_JOIN && pEvent->nPlayerId)
 		NewGame(pEvent);
-	if (ButcherChamberEvent(pEvent) || HorazonEvent(pEvent) || WoodsEvent(pEvent))
+	if (ButcherChamberEvent(pEvent) || HorazonEvent(pEvent) || WoodsEvent(pEvent) || SeaEvent(pEvent))
 		return;
 	if (pEvent->nEvent == IBLIS_QUEST_ENTER && pEvent->nPlayerId && IsWormLair(pEvent->nLevelId))
 		WormVisitors()[((unsigned long long)(unsigned)pEvent->nLevelId << 32) | (pEvent->nSize >= (int)(offsetof(IblisQuestEvent, nGameSeed) + sizeof(int)) ? pEvent->nGameSeed : 0)].insert(pEvent->nPlayerId);

@@ -1017,15 +1017,15 @@ def class_items(mod, out, strings, d2_itemtypes, report):
 
 # Diablo's cut quests that are built (The Darkening 2's; native/src/darkening_quests.cpp finds each by its level), and those whose preview
 # is with the owner: packed only with --preview-skills
-CUT_QUESTS = ("Lair of the Worms", "The Butcher's Chamber", "Horazon's Sanctum", "Lights in the Wood")
-CUT_QUESTS_WAITING = set()
+CUT_QUESTS = ("Lair of the Worms", "The Butcher's Chamber", "Horazon's Sanctum", "Lights in the Wood", "Island of the Sunless Sea")
+CUT_QUESTS_WAITING = {"Island of the Sunless Sea"}
 
 # Diablo's set levels (enums.h _setlevels) as mod/excel/levels.txt names them
 SET_LEVELS = {"King Leoric's Tomb": "set_level_1", "Chamber of Bone": "set_level_2", "Poisoned Water Supply": "set_level_4",
               "Lazarus' Lair": "set_level_5", "Lair of the Worms": "caves_1",
               "The Butcher's Chamber": "cathedral_3", "Horazon's Sanctum": "catacombs_4", "Horazon's Pit": "catacombs_4",
               "Horazon's Great Hall": "catacombs_4", "Underground Passage": "caves_3",
-              "Forest's Edge": "caves_3"}   # the cut quests': of dungeon levels 9, 3, 8 and 11
+              "Forest's Edge": "caves_3", "Island of the Sunless Sea": "caves_4"}   # the cut quests': of dungeon levels 9, 3, 8, 11 and 12
 
 
 def area_levels(mod, out, report):
@@ -1702,6 +1702,14 @@ def main():
             for r in orows:
                 if r[NAME].startswith("darkening:"):
                     r[LOCK] = "0"
+        if "Island of the Sunless Sea" in cut:
+            # the four stones on level 12: Diablo II's Cairn Stone (its first, StoneAlpha) under a name of our own, with nothing of its quest
+            stone = dict(zip(oh_, next(r for r in orows_ if r[oh_.index("Name")] == "StoneAlpha")))
+            stone.update({"Name": "darkening:cairn", "description - not loaded": "Darkening standing stone", "Id": "", "OperateFn": "0", "InitFn": "0", "AutoMap": "0",
+                          "SubClass": "0", "Selectable2": "0"})
+            orows.append([stone.get(c, "") for c in obh])
+            with open(os.path.join(a.out, "data", "global", "excel", "objtype.txt"), "a", encoding="latin-1", newline="") as f:
+                f.write("Darkening standing stone\t%s\t0\r\n" % stone["Token"])
         write(os.path.join(a.out, "patches", "base", "objects.patch.txt"), ocols,
               [[r[obh.index(c)] for c in ocols] for r in orows])
         # Diablo I's spells (tools/spell_pack.py): the ones with a Diablo II model, castable; their missiles
@@ -1787,6 +1795,8 @@ def main():
                             "DarkeningCastDelay": "Casting Delay: ", "DarkeningStrikes": "Strikes: ", "DarkeningEnemies": " enemies",
                             "DarkeningStoneCrash": "Weakness after Rage shortened by: ",
                             "darkening_trappoints": "to Most Trap Points Held"})
+        if "Island of the Sunless Sea" in cut:
+            strings.update({"darkening:ui:cut.sea": "To the Sunless Sea", "darkening:cairn": "Standing Stone"})
         if "Lights in the Wood" in cut:
             strings.update({"darkening:ui:cut.passage": "Down to Underground Passage", "darkening:ui:cut.woods": "To Forest's Edge"})
         if a.layer == "base":

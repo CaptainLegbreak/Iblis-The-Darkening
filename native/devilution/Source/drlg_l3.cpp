@@ -2231,6 +2231,31 @@ BOOL DRLG_L3Anvil()
 	return FALSE;
 }
 
+/* Added for the Darkening (see ../../CHANGES.md): Belzebub's chamber of the four stones, 8 by 8, set in open floor on dungeon level 12 as the Anvil is
+ * on its level. DarkeningCaveChamber gives its megatiles on that level, in a pack with the quest, else NULL */
+const BYTE *DarkeningCaveChamber();
+int gnCaveChamberX, gnCaveChamberY;
+static BOOL DRLG_L3Chamber(const BYTE *pChamber)
+{
+	const int n = random_(0, (DMAXX - 8) * (DMAXY - 8));
+	for (int t = 0; t < (DMAXX - 8) * (DMAXY - 8); t++) {
+		const int at = (n + t) % ((DMAXX - 8) * (DMAXY - 8)), sx = at % (DMAXX - 8), sy = at / (DMAXX - 8);
+		BOOL found = TRUE;
+		for (int k = 0; k < 64 && found; k++)
+			found = dungeon[sx + k % 8][sy + k / 8] == 7 && dflags[sx + k % 8][sy + k / 8] == 0;
+		if (!found)
+			continue;
+		for (int k = 0; k < 64; k++) {
+			dungeon[sx + k % 8][sy + k / 8] = pChamber[k];
+			dflags[sx + k % 8][sy + k / 8] |= DLRG_PROTECTED;
+		}
+		gnCaveChamberX = sx;
+		gnCaveChamberY = sy;
+		return FALSE;
+	}
+	return TRUE;
+}
+
 void FixL3Warp()
 {
 	int j, i;
@@ -2323,6 +2348,9 @@ static void DRLG_L3(int entry)
 	BOOL found;
 	int i, j, x1, x2, y1;
 
+	const BYTE *pChamber = DarkeningCaveChamber();   /* the Darkening's: above */
+	int nChamberTry = 0;
+again:
 	lavapool = FALSE;
 
 	do {
@@ -2344,6 +2372,11 @@ static void DRLG_L3(int entry)
 					x2 = x1 + 12;
 					y2 = y1 + 12;
 					DRLG_L3FloorArea(x1, y1, x2, y2);
+				}
+				if (pChamber) {
+					x1 = random_(0, 14) + 10;
+					y1 = random_(0, 14) + 10;
+					DRLG_L3FloorArea(x1, y1, x1 + 9, y1 + 9);
 				}
 				DRLG_L3FillDiags();
 				DRLG_L3FillSingles();
@@ -2450,6 +2483,9 @@ static void DRLG_L3(int entry)
 			if (!genok && QuestStatus(Q_ANVIL)) {
 				genok = DRLG_L3Anvil();
 			}
+			if (!genok && pChamber) {
+				genok = DRLG_L3Chamber(pChamber);
+			}
 		} while (genok == TRUE);
 #ifdef HELLFIRE
 		if (currlevel < 17) {
@@ -2507,6 +2543,13 @@ static void DRLG_L3(int entry)
 #endif
 		DRLG_L3River();
 
+	if (pChamber && nChamberTry++ < 100) {   /* the pool and the river mind no DLRG_PROTECTED: made again if either has run through the chamber */
+		for (int k = 0; k < 64; k++) {
+			const BYTE b = dungeon[gnCaveChamberX + k % 8][gnCaveChamberY + k / 8];
+			if (b != pChamber[k] && b >= 15 && b <= 45)
+				goto again;
+		}
+	}
 	if (QuestStatus(Q_ANVIL)) {
 		dungeon[setpc_x + 7][setpc_y + 5] = 7;
 		dungeon[setpc_x + 8][setpc_y + 5] = 7;
@@ -2525,6 +2568,8 @@ static void DRLG_L3(int entry)
 	if (currlevel < 17) {
 #endif
 		DRLG_L3Wood();
+		for (int k = 0; pChamber && k < 64; k++)   /* and its fences back, which DRLG_L3Wood takes for its own */
+			dungeon[gnCaveChamberX + k % 8][gnCaveChamberY + k / 8] = pChamber[k];
 		DRLG_L3PlaceRndSet(L3TITE1, 10);
 		DRLG_L3PlaceRndSet(L3TITE2, 10);
 		DRLG_L3PlaceRndSet(L3TITE3, 10);

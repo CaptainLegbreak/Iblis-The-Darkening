@@ -20,7 +20,8 @@ import sys
 # (tools/belzebub_maps.py)
 CUT_DUNS = {'Lair of the Worms': {'l3': ['lair']}, "The Butcher's Chamber": {'l2': ['bz_vilepit']},
             "Horazon's Sanctum": {'l1': ['bz_sanctum', 'bz_pit', 'bz_hall']},
-            "Lights in the Wood": {'l3': ['bz_tunnelo48x48'], 'town': ['bz_forest48x48']}}
+            "Lights in the Wood": {'l3': ['bz_tunnelo48x48'], 'town': ['bz_forest48x48']},
+            "Island of the Sunless Sea": {'l3': ['bz_iossent', 'bz_iossisl']}}
 DUNS = {
     'l1': ['banner1', 'banner2', 'skngdo', 'rnd6', 'vile1', 'vile2', 'sklkng1', 'sklkng2'],   # sklkng: Leoric's tomb   # vile1, vile2: Lazarus's lair (LoadSetMap)
     'l2': ['blind1', 'blind2', 'blood1', 'blood2', 'bonestr1', 'bonestr2', 'bonecha1', 'bonecha2'],   # bonecha: the Chamber of Bone

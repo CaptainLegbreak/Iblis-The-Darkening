@@ -105,10 +105,10 @@ enum { SET_LEVEL = 100 };
 /* 7, the Butcher's Old Chamber: Belzebub's cellar (tools/belzebub_maps.py's vilepit) */
 /* 8 to 10, Horazon's Sanctum, its Pit and its great hall, Belzebub's too (sanctum and hall made of its kit) */
 enum { SL_WORMLAIR = 6, SL_BUTCHERCHAMBER = 7, SL_SANCTUM = 8, SL_PIT = 9, SL_SANCTUMHALL = 10,
-	SL_PASSAGE = 11, SL_WOODS = 12 };   /* 11 and 12, Lights in the Wood: Belzebub's Underground Passage and Forest's Edge */
+	SL_PASSAGE = 11, SL_WOODS = 12, SL_SUNLESSSEA = 13 };   /* 11 and 12, Lights in the Wood: Belzebub's Underground Passage and Forest's Edge */
 static bool IsWoods(int nSetLevel)
 {
-	return nSetLevel == SL_PASSAGE || nSetLevel == SL_WOODS;
+	return nSetLevel == SL_PASSAGE || nSetLevel == SL_WOODS || nSetLevel == SL_SUNLESSSEA;   /* 13, the island: laid the same way */
 }
 static bool IsHorazons(int nSetLevel)
 {
@@ -147,6 +147,8 @@ static int DungeonLevel(int nLevel)
 		return 3;
 	if (IsHorazons(nLevel - SET_LEVEL))
 		return 8;
+	if (nLevel == SET_LEVEL + SL_SUNLESSSEA)
+		return 12;
 	if (IsWoods(nLevel - SET_LEVEL))
 		return 11;
 	return nLevel;
@@ -157,7 +159,7 @@ static int InitLevelType(int l)
 {
 	if (l == SET_LEVEL + SL_BONECHAMB || l == SET_LEVEL + SL_BUTCHERCHAMBER)
 		return DTYPE_CATACOMBS;   /* a set level's: LoadSetMap's (questlist _qlvltype) */
-	if (l == SET_LEVEL + SL_POISONWATER || l == SET_LEVEL + SL_WORMLAIR || l == SET_LEVEL + SL_PASSAGE)
+	if (l == SET_LEVEL + SL_POISONWATER || l == SET_LEVEL + SL_WORMLAIR || l == SET_LEVEL + SL_PASSAGE || l == SET_LEVEL + SL_SUNLESSSEA)
 		return DTYPE_CAVES;
 	if (l == 0 || l == SET_LEVEL + SL_WOODS)
 		return DTYPE_TOWN;
@@ -438,19 +440,26 @@ static void CreateHorazons()
  * 40, so the squares are laid here and dungeon[] (the automap's) gets the 40 by 40 all that can be walked lies in. In the woods the heap
  * of rocks at the east edge is opened as Diablo opens the town's way to the Caves (tools/convert_levels.py's "caves"). Monsters stand only where one
  * can walk to from the way in; they, Andariel's place and the dead are ours */
+void ClrAllObjects();   /* objects.cpp */
+static void SunlessSea();
 static void CreateWoods()
 {
-	const bool bWoods = setlvlnum == SL_WOODS;
-	const int nX0 = bWoods ? 5 : 2, nY0 = bWoods ? 3 : 4;   /* dungeon[]'s first megatile of the map's */
+	const bool bWoods = setlvlnum == SL_WOODS, bSea = setlvlnum == SL_SUNLESSSEA;
+	const int nX0 = bSea ? 12 : bWoods ? 5 : 2, nY0 = bSea ? 12 : bWoods ? 3 : 4;   /* dungeon[]'s first megatile of the map's */
 	pLevelPieces = (BYTE *)gaLevelPieces;
 	memset(dPiece, 0, sizeof(dPiece));
 	memset(dungeon, 0, sizeof(dungeon));
 	memset(dTransVal, 0, sizeof(dTransVal));
-	WORD *pMap = (WORD *)LoadFileInMem(bWoods ? "Levels\\TownData\\Bz_Forest48x48.DUN" : "Levels\\L3Data\\Bz_TunnelO48x48.DUN", NULL);
+	memset(dObject, 0, sizeof(dObject));   /* what LoadL3Dungeon's InitDungeon clears: a level is made more than once */
+	memset(dMonster, 0, sizeof(dMonster));
+	memset(dFlags, 0, sizeof(dFlags));
+	memset(dPlayer, 0, sizeof(dPlayer));
+	memset(dItem, 0, sizeof(dItem));
+	WORD *pMap = (WORD *)LoadFileInMem(bWoods ? "Levels\\TownData\\Bz_Forest48x48.DUN" : bSea ? "Levels\\L3Data\\Bz_IosSisl.DUN" : "Levels\\L3Data\\Bz_TunnelO48x48.DUN", NULL);
 	const int nW = pMap[0], nH = pMap[1];
 	for (int j = 0; j < nH; j++)
 		for (int i = 0; i < nW; i++) {
-			const int nTile = pMap[2 + i + j * nW], x = 16 + 2 * (i - nX0), y = 16 + 2 * (j - nY0);
+			const int nTile = bSea && !pMap[2 + i + j * nW] ? 33 : pMap[2 + i + j * nW], x = 16 + 2 * (i - nX0), y = 16 + 2 * (j - nY0);
 			if (nTile <= 0 || x < 0 || y < 0 || x + 1 >= MAXDUNX || y + 1 >= MAXDUNY)
 				continue;
 			const WORD *pTile = (const WORD *)&pMegaTiles[(nTile - 1) * 8];
@@ -469,7 +478,7 @@ static void CreateWoods()
 	FillSolidBlockTbls();
 	nSolidTable[0] = TRUE;
 	std::vector<std::pair<int, int>> aGo;
-	aGo.push_back(bWoods ? std::make_pair(80, 29) : std::make_pair(25, 88));
+	aGo.push_back(bSea ? std::make_pair(23, 23) : bWoods ? std::make_pair(80, 29) : std::make_pair(25, 88));
 	while (!aGo.empty()) {
 		const int x = aGo.back().first, y = aGo.back().second;
 		aGo.pop_back();
@@ -480,9 +489,14 @@ static void CreateWoods()
 			aGo.push_back(std::make_pair(x + k % 3 - 1, y + k / 3 - 1));
 	}
 	numtrigs = 0;
+	ClrAllObjects();   /* as SetMapObjects begins: the list of free places, empty in a process that has made no level yet */
 	AddMonsterType(MT_GOLEM, PLACE_SPECIAL);   /* the players' golems have the first four places, as SetMapMonsters gives them */
 	for (int i = 0; i < MAX_PLRS; i++)
 		AddMonster(1, 0, 0, 0, FALSE);
+	if (bSea) {
+		SunlessSea();
+		return;
+	}
 	if (!bWoods) {
 		Scatter(MT_SUCCUBUS, 7, 24, 87);
 		Scatter(MT_BMAGMA, 9, 24, 87);
@@ -507,6 +521,89 @@ static void CreateWoods()
 	Scatter(MT_SUCCUBUS, 8, 79, 27);
 	Scatter(MT_GLOOM, 12, 79, 27);
 	Scatter(MT_HORNED, 9, 79, 27);
+}
+
+/* the Island of the Sunless Sea: on the great ring of land in the north, where the watchmen healed, two fountains, the chest and Diablo's unused
+ * angels, and no monster; on the way there, along the spits of land, the caves' of the depth */
+static void SunlessSea()
+{
+	const auto Put = [](int nType, int nX, int nY) {
+		for (int r = 0; r < 3; r++)
+			for (int y = nY - r; y <= nY + r; y++)
+				for (int x = nX - r; x <= nX + r; x++)
+					if (dTransVal[x][y] && dObject[x][y] == 0) {
+						AddObject(nType, x, y);
+						return;
+					}
+	};
+	Put(OBJ_CHEST3, 23, 23);
+	Put(OBJ_BLOODFTN, 20, 26);
+	Put(OBJ_PURIFYINGFTN, 26, 20);
+	static const int kAngels[6][2] = { { 19, 19 }, { 27, 27 }, { 12, 23 }, { 23, 12 }, { 23, 35 }, { 35, 23 } };
+	for (const auto &a : kAngels)
+		Put(OBJ_ANGEL, a[0], a[1]);
+	static const int kKinds[3][2] = { { MT_FROSTC, 10 }, { MT_STORM, 9 }, { MT_NSNAKE, 9 } };
+	for (const auto &k : kKinds) {
+		const int nType = AddMonsterType(k[0], PLACE_SCATTER);
+		for (int n = 0, nTry = 0; n < k[1] && nTry < 9000; nTry++) {
+			const int x = 2 + random_(0, 106), y = 2 + random_(0, 102);
+			if (!dTransVal[x][y] || (x < 46 && y < 46) || (abs(x - 93) < 10 && abs(y - 90) < 10) || dObject[x][y] || !MonstPlace(x, y))
+				continue;
+			PlaceMonster(nummonsters++, nType, x, y);
+			n++;
+		}
+	}
+}
+/* the chamber's megatiles for drlg_l3.cpp */
+const BYTE *DarkeningCaveChamber()
+{
+	static BYTE aChamber[64];
+	if (setlevel || currlevel != 12 || gpEngine->LevelIdByName("Darkening - Island of the Sunless Sea") <= 0)
+		return NULL;
+	WORD *pMap = (WORD *)LoadFileInMem("Levels\\L3Data\\Bz_IosSent.DUN", NULL);
+	for (int i = 0; i < 64; i++)
+		aChamber[i] = (BYTE)pMap[2 + i];
+	mem_free_dbg(pMap);
+	return aChamber;
+}
+extern int gnCaveChamberX, gnCaveChamberY;
+static bool InCaveChamber(int x, int y)
+{
+	return !setlevel && currlevel == 12 && DarkeningCaveChamber() && x >= 16 + 2 * gnCaveChamberX && x < 32 + 2 * gnCaveChamberX
+	    && y >= 16 + 2 * gnCaveChamberY && y < 32 + 2 * gnCaveChamberY;
+}
+
+/* whether level 12's stairs down, the chamber's four stones and its cave mouth can all be walked to from the stairs up; doors count as open */
+static bool IsDoorPiece(int nLevelType, int nPiece);
+static bool ChamberReached()
+{
+	static BYTE aSeen[MAXDUNX][MAXDUNY];
+	memset(aSeen, 0, sizeof(aSeen));
+	FillSolidBlockTbls();
+	const auto Open = [](int x, int y) { return x > 0 && y > 0 && x < MAXDUNX - 1 && y < MAXDUNY - 1 && dPiece[x][y] && (!nSolidTable[dPiece[x][y]] || IsDoorPiece(leveltype, dPiece[x][y])); };
+	std::vector<std::pair<int, int>> aGo;
+	int nDownX = 0, nDownY = 0;
+	for (int t = 0; t < numtrigs; t++) {
+		if (trigs[t]._tmsg == WM_DIABPREVLVL)
+			for (int k = 0; k < 25; k++)
+				aGo.push_back(std::make_pair(trigs[t]._tx + k % 5 - 2, trigs[t]._ty + k / 5 - 2));
+		else if (trigs[t]._tmsg == WM_DIABNEXTLVL && !InCaveChamber(trigs[t]._tx, trigs[t]._ty))
+			nDownX = trigs[t]._tx, nDownY = trigs[t]._ty;
+	}
+	while (!aGo.empty()) {
+		const int x = aGo.back().first, y = aGo.back().second;
+		aGo.pop_back();
+		if (!Open(x, y) || aSeen[x][y])
+			continue;
+		aSeen[x][y] = 1;
+		for (int k = 0; k < 9; k++)
+			aGo.push_back(std::make_pair(x + k % 3 - 1, y + k / 3 - 1));
+	}
+	const int nX = 16 + 2 * gnCaveChamberX, nY = 16 + 2 * gnCaveChamberY;
+	bool bDown = false;
+	for (int k = 0; k < 25 && nDownX > 2 && nDownY > 2; k++)
+		bDown = bDown || aSeen[nDownX + k % 5 - 2][nDownY + k / 5 - 2];
+	return bDown && aSeen[nX + 13][nY + 4] && aSeen[nX + 7][nY + 6] && aSeen[nX + 12][nY + 13];
 }
 
 /* setmaps.cpp LoadSetMap for SL_VILEBETRAYER (the quest's state is the player's: its _qvar2 waits for the quests),
@@ -695,6 +792,10 @@ extern "C" void DarkeningCreateLevel(int nLevel)
 	case DTYPE_CAVES:
 		CreateL3Dungeon(glSeedTbl[currlevel], ENTRY_MAIN);
 		InitL3Triggers();
+		for (int nTry = 1; nTry < 40 && DarkeningCaveChamber() && !ChamberReached(); nTry++) {   /* the chamber has cut the caves in two: another */
+			CreateL3Dungeon(glSeedTbl[currlevel] + nTry * 7919, ENTRY_MAIN);
+			InitL3Triggers();
+		}
 		break;
 	default:
 		CreateL4Dungeon(glSeedTbl[currlevel], ENTRY_MAIN);
@@ -1043,7 +1144,7 @@ static int DungeonMake(IblisLevelRequest *pRequest)
 		static const int kExitMessages[3] = { WM_DIABPREVLVL, WM_DIABNEXTLVL, WM_DIABTWARPUP };
 		for (int nExit = 0; nExit < 3; nExit++) {
 			for (int t = 0; t < numtrigs; t++) {
-				if (trigs[t]._tmsg == kExitMessages[nExit]) {
+				if (trigs[t]._tmsg == kExitMessages[nExit] && !InCaveChamber(trigs[t]._tx, trigs[t]._ty)) {   /* the chamber's cave mouth is exit 3 */
 					IblisLevelExit &tExit = pRequest->aExits[pRequest->nExits++];
 					tExit.nExit = nExit;
 					tExit.nX = trigs[t]._tx;
@@ -1155,10 +1256,20 @@ static int DungeonMake(IblisLevelRequest *pRequest)
 				tExit.nY = kAt[setlvlnum - SL_SANCTUM][i][1];
 			}
 		}
+		/* the Island of the Sunless Sea: on level 12 the chamber's cave mouth, exit 3, shut until the three right stones are touched */
+		if (!setlevel && currlevel == 12 && DarkeningCaveChamber() && pRequest->nExits < IBLIS_LEVEL_EXITS) {
+			IblisLevelExit &tExit = pRequest->aExits[pRequest->nExits++];
+			tExit.nExit = 3;
+			tExit.nX = 16 + 2 * gnCaveChamberX + 14;
+			tExit.nY = 16 + 2 * gnCaveChamberY + 1;
+			char szAt[80];
+			snprintf(szAt, sizeof(szAt), "the chamber of the four stones at %d,%d", 16 + 2 * gnCaveChamberX, 16 + 2 * gnCaveChamberY);
+			gpEngine->Log(szAt);
+		}
 		/* Lights in the Wood: in the passage the cave mouth back to town (0) and the one to the woods (1); in the woods the way back (0) */
 		if (setlevel && IsWoods(setlvlnum) && pRequest->nExits + 1 < IBLIS_LEVEL_EXITS) {
-			static const int kAt[3][3] = { { 0, 24, 87 }, { 1, 20, 23 }, { 0, 79, 27 } };
-			for (int i = setlvlnum == SL_WOODS ? 2 : 0; i < (setlvlnum == SL_WOODS ? 3 : 2); i++) {
+			static const int kAt[4][3] = { { 0, 24, 87 }, { 1, 20, 23 }, { 0, 79, 27 }, { 0, 93, 90 } };
+			for (int i = setlvlnum == SL_PASSAGE ? 0 : setlvlnum - SL_WOODS + 2; i < (setlvlnum == SL_PASSAGE ? 2 : setlvlnum - SL_WOODS + 3); i++) {
 				IblisLevelExit &tExit = pRequest->aExits[pRequest->nExits++];
 				tExit.nExit = kAt[i][0];
 				tExit.nX = kAt[i][1];
@@ -4289,6 +4400,26 @@ extern "C" __declspec(dllexport) int DarkeningTryDisarm(int nLevelId, unsigned i
 }
 
 int FindValidShrine(int i);   /* objects.cpp */
+/* The Sunless Sea's standing stones on level 12: of the four the three together light up; the one apart doesn't. Which one, by its square from the
+ * chamber's corner (0 to 3, 3 the false one; -1 none) */
+extern const int kSeaStones[4][2] = { { 6, 4 }, { 8, 5 }, { 6, 7 }, { 12, 12 } };
+int DarkeningSeaStone(int nLevelId, int nX, int nY)
+{
+	int nMouthX, nMouthY;
+	if (!DarkeningExitAt(nLevelId, 3, &nMouthX, &nMouthY))
+		return -1;
+	for (int i = 0; i < 4; i++)
+		if (abs(nMouthX - 14 + kSeaStones[i][0] - nX) <= 1 && abs(nMouthY - 1 + kSeaStones[i][1] - nY) <= 1)
+			return i;
+	return -1;
+}
+static int UseSeaStone(const IblisObjectOperate *pOperate)
+{
+	const int nStone = DarkeningSeaStone(pOperate->nLevelId, (pOperate->nX - pOperate->nOriginX) >> 1, (pOperate->nY - pOperate->nOriginY) >> 1);
+	if (nStone >= 0 && nStone < 3)
+		gpEngine->ObjectSetMode(2, 0);
+	return 1;
+}
 static int UseObjectFor(const IblisObjectOperate *pOperate);
 static int UseObject(const IblisObjectOperate *pOperate)
 {
@@ -5852,6 +5983,7 @@ extern "C" IBLIS_MOD_EXPORT int IblisModInit(const IblisEngine *pEngine)
 	pEngine->Register("level.populate", "darkening.monsters", (void *)&PlaceMonsters);
 	pEngine->Register("monster.drop", "darkening.drop", (void *)&Drop);
 	pEngine->Register("automap.draw", "darkening.automap", (void *)&Automap);
+	pEngine->Register("object.operate", "darkening:cairn", (void *)&UseSeaStone);
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, ObjectSpawnMonster) + sizeof(void *)))
 		for (int ot = 0; ot < (int)(sizeof(kObjectRow) / sizeof(kObjectRow[0])); ot++)   /* Diablo's barrels, chests and sarcophagi; the others fall back */
 			if (const char *szRow = kObjectRow[ot])

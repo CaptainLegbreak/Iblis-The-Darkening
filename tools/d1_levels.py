@@ -327,7 +327,7 @@ def write_ds1(path, w_tiles, h_tiles, dark=False):
     # every cell a floor (Diablo II builds a preset's rooms where it has floors): the level type's main 5, sub 0
     # (Tristram's grass, the cell value its own map uses most), under the pillars, which cover it
     # (dark: the cells there and hidden, bit 31, so that where the pillars leave a gap there is nothing: Horazon's Sanctum,
-    # the cave mouth in Forest's Edge)
+    # the cave mouths in Forest's Edge and the chamber on level 12)
     floor = struct.pack("<I", 0x805000C2 if dark else 0x5000C2) * (w * h)
     body = empty + empty + floor + empty                                     # wall, orientation, floor, shadow
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -491,9 +491,12 @@ WOODS = [("Darkening - Underground Passage", "Underground Passage", ("passage", 
          ("Darkening - Forest's Edge", "Forest's Edge", ("woods", "town", "town/bz_forest.pal", [], "set:12"))]
 WOOD_CRACK = {"to": None, "at": [13, 60], "label": "darkening:ui:cut.passage", "pieces": TOWN_WARP_PIECES[2], "near": 8}
 WOOD_CRACK_AT = (8, 58)   # its first square; Hell's is at 36, 78, ten squares by two (and two more of plain grass)
+# The Island of the Sunless Sea, from "set:13": Belzebub's island on the Caves' tiles, its lava water under Diablo's palette of the cleansed Poisoned
+# Water. Entered by the cave mouth in his chamber on level 12 (exit 3), shut until the right stones are touched
+SEA = ("Darkening - Island of the Sunless Sea", "Island of the Sunless Sea", ("sunlesssea", "l3", "l3/l3pwater.pal", [[1, 31]], "set:13"))
 # the cut quests (tools/engine_pack.py CUT_QUESTS) and their levels, in the order they were built, which their ids keep
 CUT_LEVELS = [("Lair of the Worms", [WORMS]), ("The Butcher's Chamber", [BUTCHERS]), ("Horazon's Sanctum", SANCTUM),
-              ("Lights in the Wood", WOODS)]
+              ("Lights in the Wood", WOODS), ("Island of the Sunless Sea", [SEA])]
 POISON = ("Darkening - Poisoned Water Supply", "Poisoned Water Supply", ("pwater", "l3", "l3/l3pfoul.pal", [[1, 31]], "set:4"))
 
 
@@ -541,7 +544,7 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places, cut=())
         preset_rows.append({"Name": row_name, "Def": "", "LevelId": row_name, "Populate": 0, "Logicals": 0,
                             "Outdoors": 1, "Animate": 0, "KillEdge": 0, "FillBlanks": 0, "SizeX": 0, "SizeY": 0,
                             "AutoMap": 0, "Scan": 0, "Pops": 0, "PopPad": 0, "Files": 1,
-                            "File1": "Darkening\\dark.ds1" if param in ("set:8", "set:10", "set:12") else "Darkening\\dungeon.ds1", "File2": 0, "File3": 0, "File4": 0,
+                            "File1": "Darkening\\dark.ds1" if param in ("set:8", "set:10", "set:12") or (param == "diablo:12" and SEA[1] in cut) else "Darkening\\dungeon.ds1", "File2": 0, "File3": 0, "File4": 0,
                             "File5": 0, "File6": 0, "Dt1Mask": 63, "Expansion": 0})
         # exit 0 up, 1 down, 2 up to town (darkening.dungeon's order); "to": null is a closed exit; the first of each four: up to Tristram from the
         # Cathedral, the others' first up to the set before; Hellfire's two are entered by Old Tristram's exits 4
@@ -559,6 +562,8 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places, cut=())
             mouth = pieces(STAIR_PIECES["l3"][1])
             exits = [{"to": None, "label": TRIG + "ForceL3Trig.4", "pieces": mouth, "near": 8},
                      {"to": None, "label": "darkening:ui:cut.woods", "pieces": mouth, "near": 8}]
+        elif param == "set:13":
+            exits = [{"to": None, "label": TRIG + "back", "labelValue": 12, "pieces": pieces(STAIR_PIECES["l3"][0])}]
         elif param == "set:12":
             exits = [{"to": None, "label": "darkening:ui:cut.passage", "pieces": pieces(TOWN_WARP_PIECES[1])}]
         elif param in ("set:7", "set:10"):
@@ -597,6 +602,9 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places, cut=())
                     exits.append({"to": None, "as": "portal"})   # exit 4, the Butcher's Old Chamber's
             if level == 8 and "Horazon's Sanctum" in cut:
                 exits.append({"to": None, "as": "portal"})   # exit 3, the Sanctum's
+            if level == 12 and SEA[1] in cut:
+                exits[1]["near"] = 8   # its stairs down and the chamber's cave mouth look alike
+                exits.append({"to": None, "label": "darkening:ui:cut.sea", "pieces": pieces(STAIR_PIECES["l3"][1]), "near": 8})
             if level == 6:
                 # exit 3: the stairs to the Chamber of Bone, at the quest's square (DrawSChamber), walled until the
                 # Mythical Book opens them (native/src/darkening_native.cpp)
