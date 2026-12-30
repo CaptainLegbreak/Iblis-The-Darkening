@@ -1684,7 +1684,7 @@ def main():
         codes = {r[msh.index("Code")].upper() for r in msr} | {t.upper() for t in d2_object_tokens}
         codes |= {x[d2t_ms.index("Code")].upper() for d2t_ms, d2t_mr in [read_text(d2t["monstats"])] for x in d2t_mr if len(x) > d2t_ms.index("Code")}
         free = (t for t in (a_ + b_ for a_ in reversed(monster_pack.TOKEN_FIRST) for b_ in "ZYXWVUTSRQPONMLKJIHGFEDCBA9876543210") if t not in codes)
-        SENTINEL_TOKEN, SPIRIT_TOKEN, GUARD_TOKEN, KNIGHT_TOKEN, KING_TOKEN = (next(free) for _ in range(5))
+        SENTINEL_TOKEN, SPIRIT_TOKEN, GUARD_TOKEN, KNIGHT_TOKEN, KING_TOKEN, BUTCHER_TOKEN = (next(free) for _ in range(6))
         # Diablo I's objects (tools/object_pack.py; docs/AUDIT.md 2.1 step 2): rows from 583, their art, objtype.txt.
         # Keyed by the unread description column, as Name repeats (the spawners' places are all "dummy").
         import object_pack
@@ -2127,6 +2127,13 @@ def main():
             body = dict(zip(m2h, next(r for r in m2r if r[0] == monster[msh.index("MonStatsEx")])))
             body.update({"Id": key, "corpseSel": "", "revive": "", "Bleed": "", "localBlood": "", "KnockDist": ""}, **cols)
             m2r.append([body.get(c, "") for c in m2h])
+        if "The Butcher's Chamber" in cut:
+            # the Butcher of the old chamber (owner, 2026-12-29: "a stronger butcher fight"; tools/old_butcher.py): Diablo's own, bigger and bloodier
+            import old_butcher
+            old_butcher.main(a.out, a.d2_pal, BUTCHER_TOKEN, msh, msr, m2h, m2r, arecs)
+            uh_, ur_ = read(os.path.join(a.out, "patches", "base", "uniqueitems.patch.txt"))
+            old_butcher.hoard(a.out, uh_, ur_)
+            report.append("monstats\t%s: the Butcher of his old chamber" % old_butcher.ID)
         if trees and any(r[skh.index("skill")] == "darkening:King's Guard" for r in skr):
             # Diablo's Skeleton Captain as the King's Guard, his red bones white so that he isn't taken for one of the captains he fights: the Necromancer's
             # skeleton's row (its pet AI, the player's side), a body of his own that leaves no corpse to raise again. His walk is quickened to keep up

@@ -34,7 +34,7 @@ it: the owner's decisions, each skill's numbers, what was checked and what wasn'
 
 **Next, in the owner's order:**
 1. The other classes' skills marked "New." in "Three trees each": done (the Rogue's last, Thousand Cuts, 2026-12-29).
-2. The eleven cut quests, one at a time (docs/CUT_QUESTS.md; begun 2026-12-29: Lair of the Worms is in; the Butcher's Old Chamber is built, its preview with the owner and its reward his to choose; the places are Belzebub's, that page's table), then the Black Reliquary in place of the open portal, then the Uber bosses.
+2. The eleven cut quests, one at a time (docs/CUT_QUESTS.md; begun 2026-12-29: Lair of the Worms is in; the Butcher's Old Chamber is built, with a stronger Butcher (owner, 2026-12-29), its preview and its reward with the owner; the places are Belzebub's, that page's table), then the Black Reliquary in place of the open portal, then the Uber bosses.
 
 **How the skills are done:** one at a time. One with something to see is shown to the owner from every direction, beside what it is modelled on, before it goes
 into his game; a passive goes straight in. Its art must not cover the character (owner, 2026-12-26, of Bursting Palm's blood): draw it under everyone. **Cut graphics first**
