@@ -4,11 +4,11 @@
  * things, says the reminder again or lets the errand go. In the quest log it is named with what is wanted.
  *
  * The pack's data/darkening/errands.txt (tools/errands.py) says which errands are in, and the things they may ask for: b a base (code, level, price, name, w or a),
- * m a potion or a scroll (code, level, price, name), a an affix (p or s, its row's name, level, as shown). A thing wanted is a row's place in it; a base is wanted by
+ * f a family of monsters (Diablo's types, from-to, and its name), m a potion or a scroll (code, level, price, name), a an affix (p or s, its row's name, level, as shown). A thing wanted is a row's place in it; a base is wanted by
  * its family, any of the three tiers. Kept per character and difficulty in the quest state, aErrands.
  *
  * Part of darkening_quests.cpp, in its namespace. */
-enum { ER_CARAVAN = 2, ER_WEAPON = 3, ER_ARMOUR = 4, ER_ENCHANT = 5, ER_LIST = 10, ER_SALE = 11 };   /* their order in cut_quests.json, from 1 */
+enum { ER_DREAM = 1, ER_REAGENTS = 8, ER_BOUNTY = 14, ER_POTIONS = 16, ER_CARAVAN = 2, ER_WEAPON = 3, ER_ARMOUR = 4, ER_ENCHANT = 5, ER_LIST = 10, ER_SALE = 11 };   /* their order in cut_quests.json, from 1 */
 enum { EP_SMITH = 0, EP_HEALER, EP_TAVERN, EP_WITCH, EP_BMAID, EP_PEGBOY };
 const struct ErrandInfo {
 	int nErrand, nWho;
@@ -20,13 +20,18 @@ const struct ErrandInfo {
 	{ ER_ARMOUR, EP_SMITH, "Griswold's Armor", "darkening:bsmith33", "darkening:bsmith34", "darkening:bsmith35" },
 	{ ER_ENCHANT, EP_SMITH, "Griswold's Study", "darkening:bsmith36", "darkening:bsmith37", "darkening:bsmith38" },
 	{ ER_LIST, EP_PEGBOY, "Wirt's List", "darkening:pegboy25", "darkening:pegboy26", "darkening:pegboy27" },
+	{ ER_DREAM, EP_BMAID, "Gillian's Dream", "darkening:bmaid29", "darkening:bmaid29", "darkening:bmaid30" },
+	{ ER_REAGENTS, EP_HEALER, "Pepin's Reagents", "darkening:healer31", "darkening:healer32", "darkening:healer33" },
+	{ ER_BOUNTY, EP_TAVERN, "Ogden's Bounty", "darkening:tavown30", "darkening:tavown31", "darkening:tavown32" },
+	{ ER_POTIONS, EP_WITCH, "Adria's Reagents", "darkening:witch27", "darkening:witch28", "darkening:witch29" },
 	{ ER_SALE, EP_PEGBOY, "Wirt's Bargain", "darkening:pegboy28", "darkening:pegboy28", 0 },
 };
 const char *const kErrandPeople[] = { "TOWN_SMITH", "TOWN_HEALER", "TOWN_TAVERN", "TOWN_WITCH", "TOWN_BMAID", "TOWN_PEGBOY" };
 enum { MENU_ERRAND = 200, ERRAND_TOPIC = 30000, ERRAND_GIVE_ROW = 16, ERRAND_AGAIN_ROW = 18, ERRAND_FORGET_ROW = 20, ERRAND_SALE_GOLD = 1000 };
 
+const char *const kReagents = "drg", *const kHorn = "dbh", *const kAdriasPotion = "dap";
 struct ErrandThing {
-	char cKind;   /* b, m, a */
+	char cKind;   /* b, m, a, f */
 	char cPart;   /* w or a of a base; p or s of an affix */
 	int nLevel, nCost;
 	std::string sCode, sName;
@@ -60,7 +65,7 @@ const ErrandTable &Errands()
 				f.back() += c;
 		if (f[0] == "in" && f.size() >= 2)
 			pTable->aIn.insert(atoi(f[1].c_str()));
-		else if ((f[0] == "b" || f[0] == "m" || f[0] == "a") && f.size() >= 6) {
+		else if ((f[0] == "b" || f[0] == "m" || f[0] == "a" || f[0] == "f") && f.size() >= 6) {
 			ErrandThing t;
 			t.cKind = f[0][0];
 			t.cPart = f[1].empty() ? 0 : f[1][0];
@@ -109,6 +114,12 @@ void ErrandLogLine(int nWho, const Errand &e, bool bShown)
 	const ErrandThing *pWants = ErrandWants(e, 0);
 	if (pWants && (e.nErrand == ER_WEAPON || e.nErrand == ER_ARMOUR || e.nErrand == ER_ENCHANT))
 		s += (pWants->cKind == 'a' ? std::string(":") + pWants->cPart + ":" : std::string(":")) + pWants->sCode;
+	if (pWants && e.nErrand == ER_DREAM)
+		s += ":" + pWants->sName;
+	const char *szName;
+	int nLevel;
+	if (e.nErrand == ER_BOUNTY && DarkeningBountyRow(e.aPick[0], &szName, &nLevel))
+		s += std::string(":") + szName;
 	gpEngine->QuestLogSet(s.c_str(), 50 + nWho, bShown, p->szStart, p->szStart, 5);
 }
 void ErrandLog(const QuestState &tState)
@@ -147,7 +158,7 @@ std::vector<ErrandItem> ErrandItems()
 		memset(&t.tInfo, 0, sizeof(t.tInfo));
 		t.tInfo.nSize = sizeof(t.tInfo);
 		for (const ErrandThing &r : Errands().aThings)
-			if (r.cKind != 'a' && !_stricmp(r.sCode.c_str(), aItems[i].szCode))
+			if ((r.cKind == 'b' || r.cKind == 'm') && !_stricmp(r.sCode.c_str(), aItems[i].szCode))
 				t.pThing = &r;
 		gpEngine->UserItemInfo(aItems[i].nItemId, &t.tInfo);
 		if (t.pThing) {
@@ -249,6 +260,24 @@ void ShowErrand(Talk &t, const QuestState &tState, const char *szNote = 0)
 		ErrandRow(8, "Something very special", 0);
 		ErrandRow(10, szNote ? szNote : "No questions, no returns", szNote ? IBLIS_MENU_RED : 0);
 		ErrandRow(ERRAND_GIVE_ROW, "Buy it for 1000 gold", S);
+	} else if (e.nErrand == ER_REAGENTS || e.nErrand == ER_POTIONS) {
+		const int nHas = gpEngine->QuestPlayerItem(kReagents, 0);
+		ErrandRow(8, "Vials of Reagents: " + std::to_string(nHas) + " of " + std::to_string(e.aPick[0]), nHas >= e.aPick[0] ? BLUE : GOLD);
+		ErrandRow(10, "The monsters below carry them", 0);
+		if (nHas >= e.aPick[0])
+			ErrandRow(ERRAND_GIVE_ROW, "Hand them over", S);
+	} else if (e.nErrand == ER_BOUNTY) {
+		const char *szName;
+		int nLevel;
+		if (DarkeningBountyRow(e.aPick[0], &szName, &nLevel)) {
+			ErrandRow(8, std::string("Slay ") + szName, GOLD);
+			ErrandRow(10, "on level " + std::to_string(nLevel) + " of the dungeon, and bring its horn", 0);
+		}
+		if (gpEngine->QuestPlayerItem(kHorn, 0) > 0)
+			ErrandRow(ERRAND_GIVE_ROW, "Show him the horn", S);
+	} else if (pWants && e.nErrand == ER_DREAM) {
+		ErrandRow(8, "Slay with your bare hands", 0);
+		ErrandRow(10, pWants->sName, GOLD);
 	} else if (pWants) {
 		const std::vector<int> aChoices = ErrandChoices(e, aItems);
 		ErrandRow(6, e.nErrand == ER_ENCHANT ? "A magic item with the enchantment" : "To improve, plain or magic:", 0);
@@ -294,20 +323,31 @@ static void ErrandPay(const IblisQuestEvent *pEvent, int nGold)
 	gpEngine->QuestDrop(&tDrop, (pEvent->nX - pEvent->nOriginX) >> 1, ((pEvent->nY - pEvent->nOriginY) >> 1) + 1);
 }
 /* an item of the player's depth at his feet, unidentified as one that drops is */
-static bool ErrandItemDrop(const IblisQuestEvent *pEvent, int nQuality, int nDeepest)
+static bool ErrandItemDrop(const IblisQuestEvent *pEvent, int nQuality, int nDeepest, int nAside = 0)
 {
 	IblisMonsterDrop tDrop;
 	const unsigned int nSeed = GetTickCount() * 2654435761u ^ (unsigned int)time(NULL) ^ pEvent->nPlayerId;
 	DarkeningDropFor(pEvent->nPlayerId);
-	const int nMade = DarkeningErrandItem(&tDrop, DarkeningAreaLevel(nDeepest, pEvent->nDifficulty, pEvent->nPlayerLevel) + 4, nDeepest, pEvent->nDifficulty, nQuality, nSeed);
+	const int nMade = DarkeningErrandItem(&tDrop, DarkeningAreaLevel(nDeepest, pEvent->nDifficulty, pEvent->nPlayerLevel) + 4, nDeepest, pEvent->nDifficulty, nQuality, nSeed + 7919u * nAside);
 	DarkeningDropFor(0);
-	if (!nMade || !gpEngine->QuestDrop(&tDrop, (pEvent->nX - pEvent->nOriginX) >> 1, ((pEvent->nY - pEvent->nOriginY) >> 1) + 1))
+	if (!nMade || !gpEngine->QuestDrop(&tDrop, ((pEvent->nX - pEvent->nOriginX) >> 1) + nAside, ((pEvent->nY - pEvent->nOriginY) >> 1) + 1))
 		return false;
 	char szLine[160];
 	snprintf(szLine, sizeof(szLine), "quests: %s's reward: %s, quality %d, level %d, %s", pEvent->szPlayerName, tDrop.szItem, tDrop.nQuality, tDrop.nItemLevel,
 	    tDrop.szUnique ? tDrop.szUnique : "no unique");
 	gpEngine->Log(szLine);
 	return true;
+}
+/* a thing with no powers of its own, beside where the event is */
+static void ErrandPlain(const IblisQuestEvent *pEvent, const char *szItem, int nAside)
+{
+	IblisMonsterDrop tDrop = {};
+	tDrop.nSize = sizeof(tDrop);
+	tDrop.nDifficulty = pEvent->nDifficulty;
+	tDrop.szItem = szItem;
+	tDrop.nItemLevel = 1;
+	tDrop.nQuality = IBLIS_QUALITY_NORMAL;
+	gpEngine->QuestDrop(&tDrop, ((pEvent->nX - pEvent->nOriginX) >> 1) + nAside, ((pEvent->nY - pEvent->nOriginY) >> 1) + 1);
 }
 static int ErrandDeepest(const IblisQuestEvent *pEvent)
 {
@@ -372,7 +412,32 @@ void ErrandMenu(const IblisQuestEvent *pEvent)
 		t.nStore = -1;
 		return;
 	}
-	if (e.nErrand == ER_CARAVAN || e.nErrand == ER_LIST) {
+	if (e.nErrand == ER_DREAM)
+		return;
+	if (e.nErrand == ER_REAGENTS || e.nErrand == ER_POTIONS) {
+		if (nRow != ERRAND_GIVE_ROW || gpEngine->QuestPlayerItem(kReagents, 0) < e.aPick[0]) {
+			ShowErrand(t, tState);
+			return;
+		}
+		if (e.nErrand == ER_REAGENTS && !ErrandItemDrop(pEvent, IBLIS_QUALITY_MAGIC, nDeepest)) {
+			ShowErrand(t, tState);
+			return;
+		}
+		for (int i = 0; i < e.aPick[0]; i++)
+			gpEngine->QuestPlayerItem(kReagents, 1);
+		if (e.nErrand == ER_POTIONS) {   /* a sample, and she sells it from the player's next visit to town */
+			for (int i = 0; i < 3; i++)
+				ErrandPlain(pEvent, kAdriasPotion, i - 1);
+			tState.aCut[CQ_ERRANDS].nVar1 |= 1;
+		}
+	} else if (e.nErrand == ER_BOUNTY) {
+		if (nRow != ERRAND_GIVE_ROW || gpEngine->QuestPlayerItem(kHorn, 0) < 1) {
+			ShowErrand(t, tState);
+			return;
+		}
+		gpEngine->QuestPlayerItem(kHorn, 1);
+		ErrandPay(pEvent, 150 * DarkeningAreaLevel(nDeepest, pEvent->nDifficulty, pEvent->nPlayerLevel));
+	} else if (e.nErrand == ER_CARAVAN || e.nErrand == ER_LIST) {
 		int aFound[5], nPay = 0;
 		if (nRow != ERRAND_GIVE_ROW || ErrandMatch(e, aItems, aFound) != e.nCount) {
 			ShowErrand(t, tState);
@@ -422,7 +487,121 @@ void ErrandMenu(const IblisQuestEvent *pEvent)
 	ShowTalk(t, tState);
 }
 
-bool HasStoreBox();   /* darkening_quests.cpp, below */
+bool HasStoreBox();   /* darkening_quests.cpp, below, and the next two */
+static unsigned int SeedOf(const IblisQuestEvent *pEvent);
+
+/* the types of a family of monsters ("4-7 12-15"): whether a type is of it, and whether one may be met about as deep as the player has been */
+static bool ErrandIsFamily(const ErrandThing &r, int nType)
+{
+	for (const char *p = r.sCode.c_str(); *p;) {
+		int nFrom, nTo, n = 0;
+		if (sscanf(p, "%d-%d%n", &nFrom, &nTo, &n) != 2)
+			break;
+		if (nType >= nFrom && nType <= nTo)
+			return true;
+		for (p += n; *p == ' '; p++)
+			;
+	}
+	return false;
+}
+static bool ErrandFamilyNear(const ErrandThing &r, int nDeepest)
+{
+	for (int nType = 0; nType < 110; nType++)
+		for (int d = nDeepest > 4 ? nDeepest - 3 : 1; ErrandIsFamily(r, nType) && d <= nDeepest && d <= 15; d++)
+			if (DarkeningTypeAt(nType, d))
+				return true;
+	return false;
+}
+/* the dungeon levels entered in a game, by its seed */
+static std::map<unsigned int, std::set<int>> &ErrandEntered()
+{
+	static std::map<unsigned int, std::set<int>> tEntered;
+	return tEntered;
+}
+/* Ogden's creature: a unique this game has on a level nobody has entered in it, down to one below the deepest the player has seen */
+static int ErrandBounty(const IblisQuestEvent *pEvent, int nDeepest)
+{
+	std::vector<int> aLevels;
+	for (int d = nDeepest > 6 ? nDeepest - 5 : 2; d <= nDeepest + 1 && d <= 15; d++)
+		if (!ErrandEntered()[SeedOf(pEvent)].count(d))
+			aLevels.push_back(d);
+	while (!aLevels.empty()) {
+		const int i = ErrandRoll((int)aLevels.size());
+		int anUniques[32];
+		const int n = DarkeningBountyPlanned(aLevels[i], SeedOf(pEvent), pEvent->nDifficulty, anUniques, 32);
+		if (n > 0)
+			return anUniques[ErrandRoll(n)];
+		aLevels.erase(aLevels.begin() + i);
+	}
+	return -1;
+}
+/* a game begins: Ogden's creature is on its level in it, if the bounty is still open */
+void ErrandGame(const IblisQuestEvent *pEvent)
+{
+	QuestState tState;
+	ErrandEntered().erase(SeedOf(pEvent));
+	if (!CutQuestsOn())
+		return;
+	DarkeningBountySet(SeedOf(pEvent), pEvent->nDifficulty, -1);
+	if (ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState) && tState.aErrands[EP_TAVERN].nErrand == ER_BOUNTY)
+		DarkeningBountySet(SeedOf(pEvent), pEvent->nDifficulty, tState.aErrands[EP_TAVERN].aPick[0]);
+}
+static bool ErrandBareHands()
+{
+	IblisUserItem aItems[128];
+	const int n = gpEngine->UserItems(aItems, 128);
+	for (int i = 0; i < n && i < 128; i++)
+		if (aItems[i].nPlace == 0 && (aItems[i].nBodyLocation == 4 || aItems[i].nBodyLocation == 5))   /* bodylocs.txt rarm, larm */
+			for (const ErrandThing &r : Errands().aThings)
+				if (r.cKind == 'b' && r.cPart == 'w' && !_stricmp(r.sCode.c_str(), aItems[i].szCode))
+					return false;
+	return true;
+}
+/* a level entered; a monster dead by the player: Gillian's bursts, some carry reagents while they are wanted, Ogden's leaves its horn */
+void ErrandEvent(const IblisQuestEvent *pEvent)
+{
+	if (Errands().aIn.empty())
+		return;
+	const int nDungeon = DarkeningDungeonLevelOf(pEvent->nLevelId);
+	if (pEvent->nEvent == IBLIS_QUEST_ENTER) {
+		if (nDungeon > 0)
+			ErrandEntered()[SeedOf(pEvent)].insert(nDungeon);
+		return;
+	}
+	QuestState tState;
+	if (nDungeon < 1 || !pEvent->szMonster || !ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+		return;
+	const Errand &tPepin = tState.aErrands[EP_HEALER], &tAdria = tState.aErrands[EP_WITCH], &tOgden = tState.aErrands[EP_TAVERN];
+	const int nWanted = (tPepin.nErrand == ER_REAGENTS ? tPepin.aPick[0] : 0) + (tAdria.nErrand == ER_POTIONS ? tAdria.aPick[0] : 0);
+	if (nWanted && ErrandRoll(12) == 0 && gpEngine->QuestPlayerItem(kReagents, 0) < nWanted)
+		ErrandPlain(pEvent, kReagents, 0);
+	const char *szName;
+	int nLevel;
+	if (tOgden.nErrand == ER_BOUNTY && gpEngine->QuestPlayerItem(kHorn, 0) < 1)
+		if (const char *szRow = DarkeningBountyRow(tOgden.aPick[0], &szName, &nLevel))
+			if (!_stricmp(szRow, pEvent->szMonster)) {
+				ErrandPlain(pEvent, kHorn, 0);
+				gpEngine->QuestSoundLater("darkening:questdon", 10);
+				gpEngine->Log("quests: Ogden's creature is dead, and its horn lies there");
+			}
+	Errand &tDream = tState.aErrands[EP_BMAID];
+	const ErrandThing *pFamily = tDream.nErrand == ER_DREAM && !tDream.nStep ? ErrandWants(tDream, 0) : 0;
+	if (pFamily && ErrandIsFamily(*pFamily, DarkeningMonsterTypeOf(pEvent->szMonster)) && ErrandBareHands()) {
+		tDream.nStep = 1;
+		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+		const int nX = (pEvent->nX - pEvent->nOriginX) >> 1, nY = (pEvent->nY - pEvent->nOriginY) >> 1, nDeepest = ErrandDeepest(pEvent);
+		gpEngine->QuestMissile("d1_hive_exp", nX, nY);
+		for (int i = -1; i <= 1; i++) {
+			ErrandItemDrop(pEvent, i ? IBLIS_QUALITY_MAGIC : IBLIS_QUALITY_RARE, nDeepest, i);
+			IblisMonsterDrop tGold = {};
+			tGold.nSize = sizeof(tGold);
+			tGold.nDifficulty = pEvent->nDifficulty;
+			tGold.nGold = (10 + ErrandRoll(11)) * DarkeningAreaLevel(nDeepest, pEvent->nDifficulty, pEvent->nPlayerLevel);
+			gpEngine->QuestDrop(&tGold, nX + i, nY - 1);
+		}
+		gpEngine->Log("quests: Gillian's grandmother dreamt true");
+	}
+}
 /* the first talk of a visit to town: whether the person asks a favour, one visit in three when none of theirs is open; true when it was asked */
 bool ErrandAsked(const IblisQuestEvent *pEvent, const Store &st)
 {
@@ -430,8 +609,14 @@ bool ErrandAsked(const IblisQuestEvent *pEvent, const Store &st)
 	Talk &t = TalkOf(pEvent->nPlayerId);
 	if (nWho < 0 || (t.nErrandAsked & (1 << nWho)) || !HasStoreBox() || gpEngine->nSize < (int)(offsetof(IblisEngine, UserItemBestAffix) + sizeof(void *)))
 		return false;
-	t.nErrandAsked |= 1 << nWho;
 	QuestState tState;
+	if (nWho == EP_BMAID && ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState) && tState.aErrands[nWho].nErrand == ER_DREAM && tState.aErrands[nWho].nStep) {
+		ErrandEnd(pEvent, tState, nWho, "done");
+		CutLine("darkening:bmaid30");
+		t.nErrandAsked |= 1 << nWho;
+		return true;
+	}
+	t.nErrandAsked |= 1 << nWho;
 	const int nDeepest = ErrandDeepest(pEvent);
 	if (nDeepest < 2 || !ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState) || tState.aErrands[nWho].nErrand || ErrandRoll(3))
 		return false;
@@ -439,6 +624,10 @@ bool ErrandAsked(const IblisQuestEvent *pEvent, const Store &st)
 	for (const ErrandInfo &e : kErrands)   /* another than the last, where there is one */
 		if (e.nWho == nWho && Errands().aIn.count(e.nErrand) && e.nErrand != tState.aErrands[nWho].nLast)
 			aCan.push_back(&e);
+	if (aCan.empty())   /* one with a single errand asks it again */
+		for (const ErrandInfo &e : kErrands)
+			if (e.nWho == nWho && Errands().aIn.count(e.nErrand))
+				aCan.push_back(&e);
 	if (aCan.empty())
 		return false;
 	const ErrandInfo &tInfo = *aCan[ErrandRoll((int)aCan.size())];
@@ -448,16 +637,29 @@ bool ErrandAsked(const IblisQuestEvent *pEvent, const Store &st)
 	e.nLast = tState.aErrands[nWho].nLast;
 	/* what it asks for: things of up to the player's level; the enchantments low ones, "something easy" */
 	const int nLevel = DarkeningAreaLevel(nDeepest, pEvent->nDifficulty, pEvent->nPlayerLevel);
-	const int nWant = e.nErrand == ER_CARAVAN ? 3 : e.nErrand == ER_LIST ? 3 + ErrandRoll(3) : e.nErrand == ER_SALE ? 0 : 1;
+	const int nWant = e.nErrand == ER_CARAVAN ? 3 : e.nErrand == ER_LIST ? 3 + ErrandRoll(3)
+	    : e.nErrand == ER_SALE || e.nErrand == ER_REAGENTS || e.nErrand == ER_POTIONS || e.nErrand == ER_BOUNTY ? 0 : 1;
+	if (e.nErrand == ER_REAGENTS || e.nErrand == ER_POTIONS)
+		e.aPick[0] = (unsigned short)(3 + ErrandRoll(3));
+	if (e.nErrand == ER_BOUNTY) {
+		const int u = ErrandBounty(pEvent, nDeepest);
+		if (u < 0)
+			return false;
+		e.aPick[0] = (unsigned short)u;
+		while (gpEngine->QuestPlayerItem(kHorn, 0) > 0 && gpEngine->QuestPlayerItem(kHorn, 1) > 0)   /* another creature's is no proof */
+			;
+	}
 	const std::vector<ErrandThing> &aThings = Errands().aThings;
 	for (int i = 0; i < nWant; i++) {
-		const char cKind = e.nErrand == ER_ENCHANT ? 'a' : e.nErrand == ER_LIST && i + 1 < nWant ? 'm' : 'b';
+		const char cKind = e.nErrand == ER_ENCHANT ? 'a' : e.nErrand == ER_DREAM ? 'f' : e.nErrand == ER_LIST && i + 1 < nWant ? 'm' : 'b';
 		std::vector<int> aFit;
 		for (size_t k = 0; k < aThings.size(); k++) {
 			const ErrandThing &r = aThings[k];
 			if (r.cKind != cKind || r.cPart == 'x' || r.nLevel > (nLevel < 14 ? 14 : cKind == 'a' && nLevel > 24 ? 24 : nLevel))
 				continue;
 			if (cKind == 'b' && ((r.sCode[0] | 32) != 'd' || !DarkeningBaseDrops(r.sCode.c_str())))   /* a family by its first tier */
+				continue;
+			if (cKind == 'f' && !ErrandFamilyNear(r, nDeepest))
 				continue;
 			if ((e.nErrand == ER_WEAPON && r.cPart != 'w') || (e.nErrand == ER_ARMOUR && r.cPart != 'a'))
 				continue;
@@ -479,6 +681,10 @@ bool ErrandAsked(const IblisQuestEvent *pEvent, const Store &st)
 	for (int i = 0; i < e.nCount; i++)
 		if (const ErrandThing *p = ErrandWants(e, i))
 			s += (i ? ", " : ": ") + p->sName;
+	const char *szName;
+	int nTheirs;
+	if (e.nErrand == ER_BOUNTY && DarkeningBountyRow(e.aPick[0], &szName, &nTheirs))
+		s += std::string(": ") + szName + ", level " + std::to_string(nTheirs);
 	gpEngine->Log(s.c_str());
 	return true;
 }

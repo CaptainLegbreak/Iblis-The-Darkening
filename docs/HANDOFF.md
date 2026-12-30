@@ -29,12 +29,12 @@ it: the owner's decisions, each skill's numbers, what was checked and what wasn'
 | Monk, Prayer | Serenity, Resurrect, Bell of Light |
 | Monk, Shrines | Weird, Gloomy, Quiet, Holy, Cryptic and Spooky Blessing, Hidden Paths, Murphy's Curse: the Monk is complete (2026-12-28) |
 
-**Waiting for the owner:** nothing (2026-12-30). A cut quest he hasn't seen goes in `CUT_QUESTS_WAITING` in tools/engine_pack.py. A skill whose preview is with him goes in `WAITING` in tools/spell_pack.py, so that only a pack made with
+**Waiting for the owner:** the next four Errands, Gillian's dream, Ogden's bounty, Pepin's and Adria's reagents (film sent 2026-12-30). A cut quest he hasn't seen goes in `CUT_QUESTS_WAITING` in tools/engine_pack.py. A skill whose preview is with him goes in `WAITING` in tools/spell_pack.py, so that only a pack made with
 `--preview-skills` has it; when he says yes, it comes out of there and its notes in docs/CLASS_TREES.md change.
 
 **Next, in the owner's order:**
 1. The other classes' skills marked "New." in "Three trees each": done (the Rogue's last, Thousand Cuts, 2026-12-29).
-2. The eleven cut quests, one at a time (docs/CUT_QUESTS.md; begun 2026-12-29: Lair of the Worms is in; so is the Butcher's Old Chamber, with a stronger Butcher; Horazon's Sanctum is in; so is Lights in the Wood, Andariel's; so is the Island of the Sunless Sea; so is Shadowfang; so is The Fallen Angel; so is The Strange Map; so is Tremain's Charge; the first six of the eighteen Errands are in, native/src/errands.h, the other twelve follow in groups; the places are Belzebub's, that page's table), then the Black Reliquary in place of the open portal, then the Uber bosses.
+2. The eleven cut quests, one at a time (docs/CUT_QUESTS.md; begun 2026-12-29: Lair of the Worms is in; so is the Butcher's Old Chamber, with a stronger Butcher; Horazon's Sanctum is in; so is Lights in the Wood, Andariel's; so is the Island of the Sunless Sea; so is Shadowfang; so is The Fallen Angel; so is The Strange Map; so is Tremain's Charge; the first six of the eighteen Errands are in, native/src/errands.h, four more are built and held; the last eight follow in groups; the places are Belzebub's, that page's table), then the Black Reliquary in place of the open portal, then the Uber bosses.
 
 **How the skills are done:** one at a time. One with something to see is shown to the owner from every direction, beside what it is modelled on, before it goes
 into his game; a passive goes straight in. Its art must not cover the character (owner, 2026-12-26, of Bursting Palm's blood): draw it under everyone. **Cut graphics first**

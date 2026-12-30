@@ -117,6 +117,11 @@ extern "C" int DarkeningMonsterTalk(int nLevelId, unsigned int nGameSeed, int nD
     int nY, int *pnNext);   /* darkening_native.cpp */
 extern "C" int DarkeningMonsterDropFor(IblisMonsterDrop *pDrop);   /* darkening_native.cpp */
 extern "C" int DarkeningBaseDrops(const char *szCode);   /* darkening_native.cpp, and the next two: the errands' */
+extern "C" int DarkeningBountySet(unsigned int nGameSeed, int nDifficulty, int u);   /* and these: their monsters */
+extern "C" int DarkeningBountyPlanned(int nDungeonLevel, unsigned int nGameSeed, int nDifficulty, int *anUniques, int nMax);
+extern "C" const char *DarkeningBountyRow(int u, const char **pszName, int *pnLevel);
+extern "C" int DarkeningMonsterTypeOf(const char *szMonster);
+extern "C" int DarkeningTypeAt(int nType, int nDungeonLevel);
 extern "C" int DarkeningAreaLevel(int nDlvl, int nDifficulty, int nPlayerLevel);
 extern "C" int DarkeningErrandItem(IblisMonsterDrop *pDrop, int nLevel, int nDlvl, int nDifficulty, int nQuality, unsigned int nSeed);
 extern "C" int DarkeningMonsterSetTalk(int nLevelId, unsigned int nGameSeed, int nDifficulty, unsigned int nUnitId, const char *szClass,
@@ -878,6 +883,14 @@ void ShowTalk(Talk &t, const QuestState &tState, int nSelected = -1)
 }
 
 #include "errands.h"
+}   /* the anonymous namespace: darkening_stores.cpp asks */
+/* Adria sells her own potion once her errand for it is done */
+extern "C" int DarkeningAdriaBrews(unsigned int nPlayerId, int nDifficulty)
+{
+	QuestState tState;
+	return !Errands().aIn.empty() && ReadState(nPlayerId, nDifficulty, tState) && (tState.aCut[CQ_ERRANDS].nVar1 & 1);
+}
+namespace {
 const char *ErrandTitle(const QuestState &tState, const char *szType)
 {
 	const ErrandInfo *p = ErrandOpen(tState, szType);
@@ -2268,6 +2281,8 @@ static void NewGame(const IblisQuestEvent *pEvent)
 		for (auto it = WormVisitors().begin(); it != WormVisitors().end();)
 			it = (unsigned int)it->first == nSeed ? WormVisitors().erase(it) : std::next(it);
 	}
+	if (tIds.empty())
+		ErrandGame(pEvent);
 	tIds.insert(pEvent->nPlayerId);
 }
 /* what the Butcher has kept: a unique at random (data/darkening/butcher_uniques.txt, tools/old_butcher.py) for a player who hasn't had one of
@@ -3741,6 +3756,8 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		PoisonWaterEvent(pEvent);
 	if (pEvent->nEvent == IBLIS_QUEST_JOIN && pEvent->nPlayerId)
 		NewGame(pEvent);
+	if ((pEvent->nEvent == IBLIS_QUEST_KILL || pEvent->nEvent == IBLIS_QUEST_ENTER) && pEvent->nPlayerId)
+		ErrandEvent(pEvent);
 	if (ButcherChamberEvent(pEvent) || HorazonEvent(pEvent) || WoodsEvent(pEvent) || SeaEvent(pEvent) || ShadowEvent(pEvent) || IzualEvent(pEvent) || LairEvent(pEvent) || MapEvent(pEvent))
 		return;
 	if (pEvent->nEvent == IBLIS_QUEST_ENTER && pEvent->nPlayerId && IsWormLair(pEvent->nLevelId))

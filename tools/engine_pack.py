@@ -1022,8 +1022,8 @@ CAMP_TOKENS = {"WA", "PS", "RC", "CI", "GH", "DC", "RG", "CK", "CW"}
 # Diablo's cut quests that are built (The Darkening 2's; native/src/darkening_quests.cpp finds each by its level), and those whose preview
 # is with the owner: packed only with --preview-skills
 CUT_QUESTS = ("Lair of the Worms", "The Butcher's Chamber", "Horazon's Sanctum", "Lights in the Wood", "Island of the Sunless Sea", "Shadowfang", "The Fallen Angel",
-              "The Strange Map", "Tremain's Charge", "Errands")
-CUT_QUESTS_WAITING = set()
+              "The Strange Map", "Tremain's Charge", "Errands", "Errands (2)")
+CUT_QUESTS_WAITING = {"Errands (2)"}
 
 # Diablo's set levels (enums.h _setlevels) as mod/excel/levels.txt names them
 SET_LEVELS = {"King Leoric's Tomb": "set_level_1", "Chamber of Bone": "set_level_2", "Poisoned Water Supply": "set_level_4",
@@ -2373,7 +2373,7 @@ def main():
         shops(a.out, strings, report)
     if trees:
         import errands
-        done = errands.build(a.out, strings, cut, read)
+        done = errands.build(a.out, strings, cut, read, write)
         if done:
             strings["darkening:pegboy27"] = strings["darkening:pegboy27"].replace("Eren boy", "errand boy")   # the machine's hearing
             report.append(done)
