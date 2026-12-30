@@ -32,8 +32,10 @@
 #include <ctype.h>
 #include <stddef.h>
 #include <stdlib.h>
+#include <time.h>
 #include <iterator>
 #include <map>
+#include <vector>
 #include <set>
 #ifdef _WIN32   /* on Linux native/linux/windows.h has it */
 extern "C" __declspec(dllimport) unsigned long __stdcall GetTickCount(void);
@@ -2056,8 +2058,8 @@ void WormChest(const IblisQuestEvent *pEvent)
 /* The Butcher's Old Chamber (a cut quest, The Darkening 2's; cut_quests.json Q_BUTCHERCHAMBER, its place Belzebub's: docs/CUT_QUESTS.md).
  * With the Butcher's quest done, Wirt tells of it backwards (pegboy21): the quest active, in the log. While it is, a town portal opened
  * in the Butcher's room (within 5 squares of its middle: the room is 8 by 8) opens a red one instead, into the chamber (level 2's exit 4),
- * and once a game the first time in the Butcher's unused video plays. Its monsters all dead, the quest is done for everyone who has been
- * there in this game. The way stands for the game; another town portal there is a common one. nVar1 1: told. */
+ * and once a game the first time in the Butcher's unused video plays. The Butcher dead there (stronger than on level 2: tools/old_butcher.py), the quest is
+ * done for everyone who has been there in this game, and each gets what he had kept, once a difficulty (nVar2 1). The way stands for the game; another town portal there is a common one. nVar1 1: told. */
 static std::set<unsigned int> &ButcherWays()   /* the games (by seed) whose red portal is open */
 {
 	static std::set<unsigned int> tWays;
@@ -2105,6 +2107,39 @@ static void NewGame(const IblisQuestEvent *pEvent)
 	}
 	tIds.insert(pEvent->nPlayerId);
 }
+/* what the Butcher has kept: a unique at random (data/darkening/butcher_uniques.txt, tools/old_butcher.py) for a player who hasn't had one of
+ * him in this difficulty: of level 1 to 20 on Normal, 21 to 45 on Nightmare, over 45 on Hell */
+static void ButcherHoard(const IblisQuestEvent *pEvent, unsigned int nPlayerId)
+{
+	struct Kept { std::string sName, sCode; int nLevel; };
+	static std::vector<Kept> tKept;
+	if (tKept.empty()) {
+		unsigned int nSize = 0;
+		const char *pText = (const char *)gpEngine->ReadFile("data\\darkening\\butcher_uniques.txt", &nSize);
+		std::string sAll(pText ? pText : "", pText ? nSize : 0);
+		for (size_t i = sAll.find('\n'); i != std::string::npos && i + 1 < sAll.size(); i = sAll.find('\n', i + 1)) {
+			const std::string sLine = sAll.substr(i + 1, sAll.find_first_of("\r\n", i + 1) - i - 1);
+			const size_t a = sLine.find('\t'), b = a == std::string::npos ? a : sLine.find('\t', a + 1);
+			if (b != std::string::npos)
+				tKept.push_back({ sLine.substr(0, a), sLine.substr(a + 1, b - a - 1), atoi(sLine.c_str() + b + 1) });
+		}
+	}
+	static const int kLevels[3][2] = { { 1, 20 }, { 21, 45 }, { 46, 200 } };
+	const int nHow = pEvent->nDifficulty < 0 || pEvent->nDifficulty > 2 ? 0 : pEvent->nDifficulty;
+	std::vector<const Kept *> tFit;
+	for (const Kept &k : tKept)
+		if (k.nLevel >= kLevels[nHow][0] && k.nLevel <= kLevels[nHow][1])
+			tFit.push_back(&k);
+	if (tFit.empty()) {
+		gpEngine->Log("quests: the Butcher's Chamber: no unique to give");
+		return;
+	}
+	static unsigned int nMix = 0x9E3779B9u;
+	nMix = nMix * 1664525u + 1013904223u + pEvent->nUnitId + nPlayerId * 7919u + (unsigned int)time(NULL);
+	const Kept &tOne = *tFit[(nMix >> 8) % tFit.size()];
+	SmithReward(pEvent, tOne.sCode.c_str(), tOne.nLevel, tOne.sName.c_str());
+	gpEngine->Log(("quests: the Butcher's Chamber: he had kept " + tOne.sName).c_str());
+}
 /* the chamber's events; true when it has dealt with one */
 static bool ButcherChamberEvent(const IblisQuestEvent *pEvent)
 {
@@ -2141,17 +2176,22 @@ static bool ButcherChamberEvent(const IblisQuestEvent *pEvent)
 	}
 	if (pEvent->nEvent != IBLIS_QUEST_KILL)
 		return false;
-	const int nKills = ++PoisonKills()[nKey], nPlaced = DarkeningLevelMonsters(nChamber, nSeed, pEvent->nDifficulty);
-	snprintf(szLine, sizeof(szLine), "quests: the Butcher's Chamber: %d of %d dead (%s)", nKills, nPlaced, pEvent->szMonster ? pEvent->szMonster : "");
-	gpEngine->Log(szLine);
-	if (nPlaced < 0 || nKills < nPlaced)
-		return false;
+	if (!pEvent->szMonster || _stricmp(pEvent->szMonster, "The Butcher (3)"))
+		return false;   /* the others there are no part of it */
 	for (const unsigned int nId : WormVisitors()[nKey]) {
-		if (!ReadState(nId, pEvent->nDifficulty, tState) || tState.aCut[CQ_BUTCHERCHAMBER].nActive == QUEST_DONE)
+		if (!ReadState(nId, pEvent->nDifficulty, tState))
 			continue;
-		tState.aCut[CQ_BUTCHERCHAMBER].nActive = QUEST_DONE;
+		Quest &q = tState.aCut[CQ_BUTCHERCHAMBER];
+		const bool bWasDone = q.nActive == QUEST_DONE;
+		if (!q.nVar2) {
+			q.nVar2 = 1;
+			ButcherHoard(pEvent, nId);
+		} else if (bWasDone) {
+			continue;
+		}
+		q.nActive = QUEST_DONE;
 		WriteState(nId, pEvent->nDifficulty, tState);
-		if (nId != pEvent->nPlayerId)
+		if (nId != pEvent->nPlayerId || bWasDone)
 			continue;
 		SendLog(tState);
 		gpEngine->QuestSound("darkening:questdon");

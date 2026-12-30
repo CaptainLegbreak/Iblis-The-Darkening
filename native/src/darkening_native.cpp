@@ -291,7 +291,8 @@ BOOL MonstPlace(int xp, int yp);
 
 /* The Butcher's Old Chamber: Belzebub's cellar as a set level is made (the Chamber of Bone's way). The map has no monsters: the
  * owner's (2026-12-02), Night Clan goat men and archers with Black Death zombies, are set here, none within 9 squares of the
- * portal in; bodies on their stakes, as in the Butcher's room, stand in the great room. Counts and places are ours. */
+ * portal in nor in the great room: there, among bodies on their stakes, the Butcher himself waits, stronger than in his room on level
+ * 2 (owner, 2026-12-29; tools/old_butcher.py, ButcherBlow below). Counts and places are ours. */
 static void CreateButcherChamber()
 {
 	static BYTE kRooms[] = { 39, 26, 57, 47,  45, 56, 54, 68,  26, 48, 36, 60,  62, 42, 71, 60,  62, 61, 71, 68 };
@@ -307,12 +308,18 @@ static void CreateButcherChamber()
 	for (const auto &b : kBodies)
 		if (!nSolidTable[dPiece[b[1]][b[2]]] && dObject[b[1]][b[2]] == 0)
 			AddObject(b[0], b[1], b[2]);
-	static const int kKinds[3][2] = { { MT_GGOATMC, 8 }, { MT_GGOATBW, 5 }, { MT_YZOMBIE, 6 } };
+	static const int kKinds[3][2] = { { MT_GGOATMC, 5 }, { MT_GGOATBW, 3 }, { MT_YZOMBIE, 4 } };
+	const int nButcher = AddMonsterType(MT_CLEAVER, PLACE_SCATTER);
+	for (int y = 36, bSet = 0; y < 42 && !bSet; y++)
+		if (MonstPlace(47, y)) {
+			PlaceMonster(nummonsters++, nButcher, 47, y);
+			bSet = 1;
+		}
 	for (const auto &k : kKinds) {
 		const int nType = AddMonsterType(k[0], PLACE_SCATTER);
 		for (int n = 0, nTry = 0; n < k[1] && nTry < 4000; nTry++) {
 			const int x = 26 + random_(0, 46), y = 26 + random_(0, 43);
-			if (dTransVal[x][y] == 0 || (abs(x - 48) < 9 && abs(y - 64) < 9) || dObject[x][y] || !MonstPlace(x, y))
+			if (dTransVal[x][y] == 0 || (abs(x - 48) < 9 && abs(y - 64) < 9) || (x >= 39 && x <= 59 && y <= 47) || dObject[x][y] || !MonstPlace(x, y))
 				continue;
 			PlaceMonster(nummonsters, nType, x, y);
 			nummonsters++;
@@ -1308,6 +1315,8 @@ static int PlaceMonsters(IblisPopulateRequest *pRequest)
 				szRow = MonsterRow(-1, UniqMonst[tMonster._uniqtype - 1].mName);
 			if (!szRow)
 				szRow = MonsterRow(tMonster.MType->mtype, tMonster.MData->mName);
+			if (nLevel == SET_LEVEL + SL_BUTCHERCHAMBER && tMonster.MType->mtype == MT_CLEAVER)
+				szRow = "The Butcher (3)";   /* tools/old_butcher.py */
 			if (!szRow) {
 				nMissing++;
 				continue;
@@ -1629,6 +1638,24 @@ static bool FadesPlay()
 	return gpEngine->nSize >= (int)(offsetof(IblisEngine, AiState) + sizeof(void *)) && gpEngine->AiAnimate && gpEngine->AiState;
 }
 
+/* The Butcher of his old chamber: his mind is Diablo's (MAI_Cleaver: at the player, and a blow beside him), but he runs at one more than
+ * four squares off, and below half his life he rages for good: always at a run, his blow the quick one (A2). 1 when he has acted */
+static int ButcherBlow(const IblisMonster *pMonster, const MonsterStruct &m)
+{
+	if (!pMonster->szClass || _stricmp(pMonster->szClass, "The Butcher (3)"))
+		return 0;
+	const bool bRage = pMonster->nHitPoints * 2 <= pMonster->nMaxHitPoints;
+	if (bRage && pMonster->pMemory && !pMonster->pMemory[0]) {
+		pMonster->pMemory[0] = 1;
+		gpEngine->Log("the Butcher rages");
+	}
+	if (m._mmode == MM_ATTACK)
+		return bRage && gpEngine->AiAttack(IBLIS_MODE_ATTACK2);
+	if (m._mmode == MM_WALK || m._mmode == MM_WALK2 || m._mmode == MM_WALK3)
+		return pMonster->nTargetId && (bRage || pMonster->nTargetDistance > 8) && gpEngine->AiApproach(1);
+	return 0;
+}
+
 static void Think(const IblisMonster *pMonster)
 {
 	const int nX = (pMonster->nX - pMonster->nOriginX) >> 1, nY = (pMonster->nY - pMonster->nOriginY) >> 1;
@@ -1780,6 +1807,14 @@ static void Think(const IblisMonster *pMonster)
 	}
 	if (FadesPlay())   /* hidden: not drawn and not under the cursor, as scrollrt.cpp and cursor.cpp */
 		gpEngine->AiState("invis", m._mFlags & MFLAG_HIDDEN ? 1 : 0);
+	if (ButcherBlow(pMonster, m)) {
+		if (m._mmode != MM_STAND) {
+			m._mVar1 = m._mmode;
+			m._mVar2 = 0;
+		}
+		m._mmode = MM_STAND;
+		return;
+	}
 	switch (m._mmode) {
 	case MM_FADEIN:
 	case MM_FADEOUT: {   /* the special animation, or it backwards (MFLAG_LOCK_ANIMATION): mode S2, made by
@@ -2340,6 +2375,8 @@ static int DropFor(IblisMonsterDrop *pDrop);
 static int Drop(IblisMonsterDrop *pDrop)
 {
 	gnDropPlayer = pDrop->nSize >= (int)(offsetof(IblisMonsterDrop, nPlayerId) + sizeof(unsigned int)) ? pDrop->nPlayerId : 0;
+	if (pDrop->szMonster && !_stricmp(pDrop->szMonster, "The Butcher (3)"))
+		pDrop->szMonster = "The Butcher (2)";   /* the old chamber's: his Cleaver too (his hoard is darkening_quests.cpp's) */
 	const int nResult = DropFor(pDrop);
 	gnDropPlayer = 0;
 	return nResult;

@@ -55,10 +55,15 @@ are Noktis's work: none goes into this repository. A released build that holds t
 - **The way in:** a town portal opened in the Butcher's room on dungeon level 2 becomes a red one, in the middle of the room (Iblis-Engine 0647; the
   level's exit 4). It stands for the game, and a town portal there after that is a common one. Elsewhere portals are as ever.
 - **The chamber** is Belzebub's `vilepit`, played as dungeon level 3. Going in the first time in a game plays the Butcher's unused video (fbutch3.smk).
-- **The fight** (owner, 2026-12-02): 8 Night Clan goat men, 5 Night Clan archers and 6 Black Deaths, among bodies on their stakes.
-- **Done** when all 19 are dead, for everyone who has been in. **The reward is still the owner's to choose:** it gives nothing yet.
+- **The fight** (owner, 2026-12-29: "I think this hidden butcher cut location should be a stronger butcher fight"): the Butcher himself waits in
+  the great room among bodies on their stakes, a fifth bigger and bloodier than on level 2 (`tools/old_butcher.py`, "The Butcher (3)"): three levels
+  more, 1.75 times his life, blows a quarter harder. He runs at a player who keeps away. Below half his life he rages for good: always at a run,
+  redder, his swing half as fast again. In the other rooms stand 5 Night Clan goat men, 3 archers and 4 Black Deaths (the owner's kinds, 2026-12-02).
+- **Done** when he is dead, for everyone who has been in; the others needn't die.
+- **Reward** (Claude's proposal, the owner to say): his Cleaver as ever, and once a difficulty for each player a unique at random that he had kept
+  (`data/darkening/butcher_uniques.txt`): of level 1 to 20 on Normal, 21 to 45 on Nightmare, over 45 on Hell; none that a quest gives.
 - On Hell the dying townsman by the cathedral speaks his earlier recording (deadguy2; owner, 2026-12-02).
-- **Chosen by Claude while building:** how many of each monster, that they lie anywhere but by the portal, and the five bodies.
+- **Chosen by Claude while building:** the Butcher's numbers, his look and his rage; how many of the others; the five bodies.
 
 ## A new game counts afresh
 

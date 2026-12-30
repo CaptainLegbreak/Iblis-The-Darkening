@@ -28,7 +28,7 @@ Maintainers build the pack for players from a full pack (the Python steps below)
     python tools/build.py --d2 <Diablo II>/patch_d2.mpq      # out/pack/darkening/; run again until pack_assets says done
     python tools/belzebub_maps.py <"Diablo 1 HD MOD"> out/pack/darkening/data/global/darkening/art/levels   # The Darkening 2 only: its quests' maps
 
-Pillow is needed.
+Pillow is needed, and numpy for The Darkening 2 (tools/old_butcher.py).
 
 ## The pack for Iblis Engine's mod loader
 

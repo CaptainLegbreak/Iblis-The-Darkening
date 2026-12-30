@@ -165,5 +165,6 @@ reconstruction of Diablo 1.09 and Hellfire 1.01), Copyright its authors, under t
 - Lair of the Worms (2026-12-29, The Darkening 2's): `CreateSetLevel` also loads the unused `Lair.DUN`, with `MonstConvTbl`'s 93 and 94 read as the
   Wyrm and the Cave Slug while it does, and places Warmaggot the Mad and a chest (docs/CUT_QUESTS.md). The table itself is unchanged.
 - The Butcher's Old Chamber (2026-12-29, The Darkening 2's): `CreateSetLevel` also makes Belzebub's cellar, read from the player's install, with its
-  monsters and bodies placed here; level 2 has a closed exit in the Butcher's room (docs/CUT_QUESTS.md).
+  monsters and bodies placed here; level 2 has a closed exit in the Butcher's room (docs/CUT_QUESTS.md). The Butcher there thinks
+  with `MAI_Cleaver` as it is; what it decides is done at a run, or with a quicker blow, by `ButcherBlow`.
 - `test/`: the check against DevilutionX's level fixtures (README.md).
