@@ -43,6 +43,7 @@ extern "C" __declspec(dllimport) unsigned long __stdcall GetTickCount(void);
 
 extern const IblisEngine *gpEngine;
 int DarkeningLairStage(unsigned int nSeed, int nStage);   /* darkening_native.cpp */
+int DarkeningStrangeMapOn();   /* darkening_native.cpp */
 int DarkeningOpenPentagram(unsigned int nSeed, int aSquares[][4], int nMax);   // darkening_native.cpp
 int DarkeningExitAt(int nLevelId, int nExit, int *pnX, int *pnY);   // the same
 int DarkeningSeaStone(int nLevelId, int nX, int nY);   /* darkening_native.cpp, too */
@@ -627,7 +628,19 @@ const CutTalk kCutTalk[] = {
 	{ CQ_IZUAL, "TOWN_BMAID", "darkening:bmaid24" }, { CQ_IZUAL, "TOWN_SMITH", "darkening:bsmith09" }, { CQ_IZUAL, "TOWN_DRUNK", "darkening:drunk09" },
 	{ CQ_IZUAL, "TOWN_HEALER", "darkening:healer07" }, { CQ_IZUAL, "TOWN_PEGBOY", "darkening:pegboy09" }, { CQ_IZUAL, "TOWN_STORY", "darkening:storyt09" },
 	{ CQ_IZUAL, "TOWN_TAVERN", "darkening:tavown07" }, { CQ_IZUAL, "TOWN_WITCH", "darkening:witch09" },
+	{ CQ_STRANGEMAP, "TOWN_STORY", "darkening:storyt22" }, { CQ_STRANGEMAP, "TOWN_BMAID", "darkening:bmaid20" }, { CQ_STRANGEMAP, "TOWN_SMITH", "darkening:bsmith20" },
+	{ CQ_STRANGEMAP, "TOWN_HEALER", "darkening:healer19" }, { CQ_STRANGEMAP, "TOWN_PEGBOY", "darkening:pegboy20" }, { CQ_STRANGEMAP, "TOWN_TAVERN", "darkening:tavown20" },
+	{ CQ_STRANGEMAP, "TOWN_WITCH", "darkening:witch21" },
+	{ CQ_STRANGEMAP, "", "darkening:storyt24" }, { CQ_STRANGEMAP, "", "darkening:storyt00" },   /* Cain's, at their time (CutLineOf) */
 };
+int CutLineOf(const char *szLine)
+{
+	for (int i = 0; i < (int)(sizeof(kCutTalk) / sizeof(kCutTalk[0])); i++)
+		if (!strcmp(kCutTalk[i].szLine, szLine))
+			return CUT_LINE + i;
+	return -1;
+}
+enum { SM_READ = 1, SM_URGED = 2, SM_FULL = 4 };   /* the Strange Map's nVar1, below */
 const struct { int nQuest; const char *szName, *szLine; } kCutLog[] = {   /* the log: its name, and the line that began it, heard again by a click */
 	{ CQ_WORMLAIR, "Lair of the Worms", "darkening:healer23" },
 	{ CQ_BUTCHERCHAMBER, "The Butcher's Chamber", "darkening:pegboy21" },
@@ -636,6 +649,7 @@ const struct { int nQuest; const char *szName, *szLine; } kCutLog[] = {   /* the
 	{ CQ_SUNLESSSEA, "Island of the Sunless Sea", "darkening:drunk22" },
 	{ CQ_SHADOWFANG, "Shadowfang", "darkening:priest05" },
 	{ CQ_IZUAL, "The Fallen Angel", "darkening:bmaid24" },
+	{ CQ_STRANGEMAP, "The Strange Map", "darkening:storyt22" },
 };
 const char *CutName(int nQuest)
 {
@@ -654,7 +668,7 @@ bool CutQuestsOn()
 }
 void CutLine(const char *szLine)
 {
-	QuestMessage(szLine, szLine, 5);
+	QuestMessage(szLine, szLine, !strcmp(szLine, "darkening:storyt22") ? 2 : 5);   /* his long telling of who he is, at its own speed */
 }
 void CutMessage(int nLine)
 {
@@ -667,7 +681,10 @@ void CutLog(const QuestState &tState)
 		return;
 	for (const auto &l : kCutLog) {
 		const Quest &q = tState.aCut[l.nQuest];
-		gpEngine->QuestLogSet(l.szName, 32 + l.nQuest, q.nActive == QUEST_ACTIVE && q.bLog, l.szLine, l.szLine, 5);
+		const bool bMap = l.nQuest == CQ_STRANGEMAP;   /* in the log once Cain has read it */
+		const char *szLine = bMap && (q.nVar1 & SM_FULL) ? "darkening:storyt24" : l.szLine;
+		gpEngine->QuestLogSet(l.szName, 32 + l.nQuest, q.nActive == QUEST_ACTIVE && q.bLog && (!bMap || (q.nVar1 & SM_READ)), szLine, szLine,
+		    !strcmp(szLine, "darkening:storyt22") ? 2 : 5);
 	}
 }
 
@@ -806,8 +823,16 @@ void ShowTalk(Talk &t, const QuestState &tState, int nSelected = -1)
 		const Quest &q = tState.aCut[kCutTalk[i].nQuest];
 		if (q.nActive == QUEST_ACTIVE && q.bLog && nQuests < 8 && !strcmp(st.szType, kCutTalk[i].szType)) {
 			aTexts[nQuests] = CUT_LINE + i;
+			if (kCutTalk[i].nQuest == CQ_STRANGEMAP && !strcmp(st.szType, "TOWN_STORY") && (q.nVar1 & SM_FULL))
+				aTexts[nQuests] = CutLineOf("darkening:storyt24");
 			aszNames[nQuests++] = CutName(kCutTalk[i].nQuest);
 		}
+	}
+	/* the Strange Map never found: Cain's cut line on Diablo, whom Diablo's own table gives no topic (the owner, 2026-12-02) */
+	if (DarkeningStrangeMapOn() && !strcmp(st.szType, "TOWN_STORY") && tState.aCut[CQ_STRANGEMAP].nActive == QUEST_INIT
+	    && tState.aQuests[Q_DIABLO].nActive == QUEST_ACTIVE && tState.aQuests[Q_DIABLO].bLog && nQuests < 8) {
+		aTexts[nQuests] = CutLineOf("darkening:storyt00");
+		aszNames[nQuests++] = "darkening:ui:quests.global.5";
 	}
 	int sn = nQuests > 6 ? 14 - (nQuests >> 1) : 15 - nQuests;
 	const int la = nQuests > 6 ? 1 : 2;
@@ -908,6 +933,7 @@ bool TavernQuestTalk(const IblisQuestEvent *pEvent);
 bool HealerWormTalk(const IblisQuestEvent *pEvent);   /* the Lair of the Worms, below */
 bool BoyButcherTalk(const IblisQuestEvent *pEvent);   /* the Butcher's Old Chamber, below */
 bool StoryHorazonTalk(const IblisQuestEvent *pEvent);   /* Horazon's Sanctum, below */
+bool StoryMapTalk(const IblisQuestEvent *pEvent);   /* the Strange Map, below */
 bool BarmaidWoodsTalk(const IblisQuestEvent *pEvent);   /* Lights in the Wood, below */
 bool BarmaidIzualTalk(const IblisQuestEvent *pEvent);   /* The Fallen Angel, below */
 void WoodsWay(const QuestState &tState);
@@ -959,7 +985,7 @@ bool TownerQuestTalk(const IblisQuestEvent *pEvent, const Store &st)
 		    qb.nActive, qb.nVar1, qb.bLog);
 		gpEngine->Log(szLine);
 	}
-	return bShown;
+	return bShown || StoryMapTalk(pEvent);
 }
 
 /* TalkToTowner's Griswold, single player (Diablo 1.09's towners.cpp), at most one message a talk (_tMsgSaid):
@@ -2157,6 +2183,12 @@ struct IzualGame {   /* The Fallen Angel's */
 	int nBroken;
 	std::set<unsigned int> tSeen;
 };
+/* The Strange Map: the players for whom a game's chest has given it */
+static std::map<unsigned int, std::set<unsigned int>> &MapGames()
+{
+	static std::map<unsigned int, std::set<unsigned int>> tGames;
+	return tGames;
+}
 static std::map<unsigned int, IzualGame> &IzualGames()
 {
 	static std::map<unsigned int, IzualGame> tGames;
@@ -2192,6 +2224,7 @@ static void NewGame(const IblisQuestEvent *pEvent)
 		ShadowGames().erase(nSeed);
 		IzualGames().erase(nSeed);
 		DarkeningLairStage(nSeed, 0);
+		MapGames().erase(nSeed);
 		DarkeningHavenOpen(nSeed, 0);
 		for (auto it = PoisonKills().begin(); it != PoisonKills().end();)
 			it = (unsigned int)it->first == nSeed ? PoisonKills().erase(it) : std::next(it);
@@ -2836,6 +2869,118 @@ static bool IzualEvent(const IblisQuestEvent *pEvent)
 	return true;
 }
 
+/* The Strange Map (a cut quest, The Darkening 2's; cut_quests.json Q_STRANGEMAP: docs/CUT_QUESTS.md). The great chest at the Unholy Altar holds Diablo's
+ * unused Map of the Stars. Cain reads it (storyt22). From Lazarus's death an hour of play runs, counted in minutes (nVar2; Iblis-Engine 0648); the map, used,
+ * shows its stars that far on (Diablo's 31 pictures, two minutes each). Once in that time Cain urges the player on (storyt23). The hour gone, the film Diablo
+ * never played, Cain's last word on it (storyt24), and Diablo is "The Dark Lord (2)", a quarter stronger (tools/engine_pack.py), until he is dead in that
+ * difficulty. nVar1: SM_READ Cain has read it, SM_URGED storyt23 said, SM_FULL the hour gone */
+static const char *const kStrangeMap = "dsm";
+const int STRANGE_MAP_MINUTES = 60;
+static void MapState(const IblisQuestEvent *pEvent, const QuestState &tState, const char *szWhat)
+{
+	WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+	SendLog(tState);
+	const Quest &q = tState.aCut[CQ_STRANGEMAP];
+	char szLine[160];
+	snprintf(szLine, sizeof(szLine), "quests: the Strange Map: %s: active %d, var1 %d, minute %d", szWhat, q.nActive, q.nVar1, q.nVar2);
+	gpEngine->Log(szLine);
+}
+static bool MapRuns(const QuestState &tState)
+{
+	const Quest &q = tState.aCut[CQ_STRANGEMAP];
+	return q.nActive == QUEST_ACTIVE && !(q.nVar1 & SM_FULL) && tState.aQuests[Q_BETRAYER].nActive == QUEST_DONE && tState.aQuests[Q_DIABLO].nActive != QUEST_DONE;
+}
+bool StoryMapTalk(const IblisQuestEvent *pEvent)
+{
+	QuestState tState;
+	if (!DarkeningStrangeMapOn() || !ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+		return false;
+	Quest &q = tState.aCut[CQ_STRANGEMAP];
+	if (q.nActive != QUEST_ACTIVE)
+		return false;
+	if (!(q.nVar1 & SM_READ) && QuestHasItem(kStrangeMap)) {
+		q.nVar1 |= SM_READ;
+		MapState(pEvent, tState, "Cain reads it");
+		CutLine((q.nVar1 & SM_FULL) ? "darkening:storyt24" : "darkening:storyt22");
+		return true;
+	}
+	if ((q.nVar1 & SM_READ) && !(q.nVar1 & SM_URGED) && MapRuns(tState)) {
+		q.nVar1 |= SM_URGED;
+		MapState(pEvent, tState, "Cain urges haste");
+		CutLine("darkening:storyt23");
+		return true;
+	}
+	return false;
+}
+/* Diablo at the height of his power, for the game */
+static void DiabloFull()
+{
+	const int nHell4 = gpEngine->LevelIdByName("Darkening - Hell 4");
+	if (nHell4 > 0 && gpEngine->QuestMonsterSwap(nHell4, "The Dark Lord", "The Dark Lord (2)"))
+		gpEngine->Log("quests: the Strange Map: Diablo is at his full power");
+}
+static bool MapEvent(const IblisQuestEvent *pEvent)
+{
+	QuestState tState;
+	if (!DarkeningStrangeMapOn() || !pEvent->nPlayerId)
+		return false;
+	const bool bItem = pEvent->szItem && !_stricmp(pEvent->szItem, kStrangeMap);
+	const bool bChest = pEvent->nEvent == IBLIS_QUEST_OBJECT && pEvent->szObject && strstr(pEvent->szObject, "chest3")
+	    && pEvent->nLevelId == gpEngine->LevelIdByName("Darkening - Lazarus' Lair");
+	const bool bEnter = pEvent->nEvent == IBLIS_QUEST_ENTER && pEvent->nLevelId == gpEngine->LevelIdByName("Darkening - Hell 4");
+	if (!bItem && !bChest && !bEnter && pEvent->nEvent != IBLIS_QUEST_MINUTE)
+		return false;
+	if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+		return false;
+	Quest &q = tState.aCut[CQ_STRANGEMAP];
+	if (bEnter) {
+		if (q.nActive == QUEST_ACTIVE && (q.nVar1 & SM_FULL))
+			DiabloFull();
+		return false;
+	}
+	if (bChest) {
+		if (q.nActive != QUEST_INIT || tState.aQuests[Q_DIABLO].nActive == QUEST_DONE || !MapGames()[SeedOf(pEvent)].insert(pEvent->nPlayerId).second)
+			return false;
+		IblisMonsterDrop tDrop = {};
+		tDrop.nSize = sizeof(tDrop);
+		tDrop.nDifficulty = pEvent->nDifficulty;
+		tDrop.szItem = kStrangeMap;
+		tDrop.nItemLevel = 1;
+		gpEngine->Log(gpEngine->QuestDrop(&tDrop, (pEvent->nX - pEvent->nOriginX) >> 1, ((pEvent->nY - pEvent->nOriginY) >> 1) + 1)
+		    ? "quests: the Strange Map lies by the chest" : "quests: the Strange Map could not be made");
+		return false;
+	}
+	if (pEvent->nEvent == IBLIS_QUEST_PICKUP) {
+		if (q.nActive == QUEST_INIT) {
+			q.nActive = QUEST_ACTIVE;
+			q.bLog = 1;
+			MapState(pEvent, tState, "picked up");
+		}
+		return true;
+	}
+	if (pEvent->nEvent == IBLIS_QUEST_USE) {
+		const int nPicture = q.nVar2 / 2;
+		char szKey[16];
+		snprintf(szKey, sizeof(szKey), "pictureMap%d", nPicture > 30 ? 30 : nPicture);
+		gpEngine->QuestPicture((q.nVar1 & SM_FULL) ? "pictureMapDoom" : szKey);
+		return true;
+	}
+	if (pEvent->nEvent != IBLIS_QUEST_MINUTE)
+		return false;   /* dropped: it can be picked up again */
+	if (!MapRuns(tState))
+		return true;
+	if (++q.nVar2 < STRANGE_MAP_MINUTES) {
+		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+		return true;
+	}
+	q.nVar1 |= SM_FULL;
+	MapState(pEvent, tState, "the hour is gone");
+	DiabloFull();
+	gpEngine->QuestCinematic("doom", 0);
+	CutLine("darkening:storyt24");
+	return true;
+}
+
 static bool HorazonEvent(const IblisQuestEvent *pEvent)
 {
 	const int nSanctum = gpEngine->LevelIdByName("Darkening - Horazon's Sanctum");
@@ -3466,7 +3611,7 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		PoisonWaterEvent(pEvent);
 	if (pEvent->nEvent == IBLIS_QUEST_JOIN && pEvent->nPlayerId)
 		NewGame(pEvent);
-	if (ButcherChamberEvent(pEvent) || HorazonEvent(pEvent) || WoodsEvent(pEvent) || SeaEvent(pEvent) || ShadowEvent(pEvent) || IzualEvent(pEvent) || LairEvent(pEvent))
+	if (ButcherChamberEvent(pEvent) || HorazonEvent(pEvent) || WoodsEvent(pEvent) || SeaEvent(pEvent) || ShadowEvent(pEvent) || IzualEvent(pEvent) || LairEvent(pEvent) || MapEvent(pEvent))
 		return;
 	if (pEvent->nEvent == IBLIS_QUEST_ENTER && pEvent->nPlayerId && IsWormLair(pEvent->nLevelId))
 		WormVisitors()[((unsigned long long)(unsigned)pEvent->nLevelId << 32) | (pEvent->nSize >= (int)(offsetof(IblisQuestEvent, nGameSeed) + sizeof(int)) ? pEvent->nGameSeed : 0)].insert(pEvent->nPlayerId);
@@ -3680,6 +3825,10 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
 			return;
 		tState.aQuests[Q_DIABLO].nActive = QUEST_DONE;
+		if (tState.aCut[CQ_STRANGEMAP].nActive == QUEST_ACTIVE) {
+			tState.aCut[CQ_STRANGEMAP].nActive = QUEST_DONE;
+			gpEngine->Log("quests: the Strange Map: Diablo is dead");
+		}
 		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
 		SendLog(tState);
 		const char *szClass = pEvent->szPlayerClass;

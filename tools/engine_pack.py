@@ -1021,8 +1021,9 @@ CAMP_TOKENS = {"WA", "PS", "RC", "CI", "GH", "DC", "RG", "CK", "CW"}
 
 # Diablo's cut quests that are built (The Darkening 2's; native/src/darkening_quests.cpp finds each by its level), and those whose preview
 # is with the owner: packed only with --preview-skills
-CUT_QUESTS = ("Lair of the Worms", "The Butcher's Chamber", "Horazon's Sanctum", "Lights in the Wood", "Island of the Sunless Sea", "Shadowfang", "The Fallen Angel")
-CUT_QUESTS_WAITING = set()
+CUT_QUESTS = ("Lair of the Worms", "The Butcher's Chamber", "Horazon's Sanctum", "Lights in the Wood", "Island of the Sunless Sea", "Shadowfang", "The Fallen Angel",
+              "The Strange Map")
+CUT_QUESTS_WAITING = {"The Strange Map"}
 
 # Diablo's set levels (enums.h _setlevels) as mod/excel/levels.txt names them
 SET_LEVELS = {"King Leoric's Tomb": "set_level_1", "Chamber of Bone": "set_level_2", "Poisoned Water Supply": "set_level_4",
@@ -1344,6 +1345,17 @@ def normal_bases(head, rows):
             r[code] = "d" + r[code][1:]
             n += 1
     return n
+
+
+def star_maps(out, art_root, mtable, ui_art):
+    """The Strange Map's pictures (items\\map\\mapz0000 to mapz0030, and mapzdoom), shown over the view as the Cathedral Map is"""
+    import dc6
+    for n in list(range(31)) + ["Doom"]:
+        src = os.path.join(art_root, "items", "map", "mapzdoom.dc6" if n == "Doom" else "mapz%04d.dc6" % n)
+        fr = [(f[0], f[1], [[None if v is None else mtable[v] for v in row] for row in f[2]]) for f in dc6.read(open(src, "rb").read())[0]]
+        with open(os.path.join(out, "data", "global", "ui", "Darkening", "StarMap%s.dc6" % n), "wb") as fh:
+            fh.write(dc6.write([fr], offset=lambda w, h: (0, 0)))
+        ui_art["pictureMap%s" % n] = "Darkening\\StarMap%s" % n
 
 
 def main():
@@ -1829,6 +1841,10 @@ def main():
             strings.update({"darkening:ui:cut.sea": "To the Sunless Sea", "darkening:cairn": "Standing Stone"})
         if "The Fallen Angel" in cut:
             strings["darkening:key_barrel"] = strings.get("darkening:barrel", "Barrel")
+        if "The Strange Map" in cut:   # its lines' words are in Diablo's own text table
+            for n, line in ((134, "storyt22"), (135, "storyt23"), (136, "storyt24"), (137, "tavown20"), (138, "healer19"), (139, "bmaid20"), (140, "bsmith20"),
+                            (142, "witch21"), (143, "pegboy20")):
+                strings["darkening:" + line] = strings["darkening:text:%d" % n]
         if "Shadowfang" in cut:
             strings.update({"darkening:forge_lever": "Lever", "darkening:hellforge": "Hellforge", "darkening:ui:cut.tremain": "Tremain the Priest"})
         if "Lights in the Wood" in cut:
@@ -2212,6 +2228,24 @@ def main():
             import old_butcher
             old_butcher.izual(a.out, a.d2_pal, next(free), msh, msr, arecs)
             report.append("monstats\tIzual: the Balrog, bigger, ashen blue, with its fire")
+        if "The Strange Map" in cut:
+            # Diablo when the hour is gone: a quarter more life and damage (owner, 2026-12-01); and the map itself, picked up and read as the Cathedral Map
+            lord = dict(zip(msh, next(r for r in msr if r[0] == "The Dark Lord")))
+            lord.update({"Id": "The Dark Lord (2)", "BaseId": "The Dark Lord (2)", "NextInClass": ""})
+            for c in msh:
+                if re.match(r"(min|max)HP|(A1|A2|S1|El[123])M(in|ax)D", c, re.I) and lord.get(c):
+                    lord[c] = str(round(int(lord[c]) * 1.25))
+            msr.append([lord.get(c, "") for c in msh])
+            cp = os.path.join(a.out, "patches", "base", "misc.patch.txt")
+            ch_, cr_ = read(cp)
+            cathedral, stars = (next(r for r in cr_ if r[ch_.index("code")] == c) for c in ("d16", "dsm"))
+            for c in ("useable", "flippyfile", "dropsound", "usesound", "dropsfxframe"):
+                if c in ch_:
+                    stars[ch_.index(c)] = cathedral[ch_.index(c)]
+            write(cp, ch_, cr_)
+            with open(os.path.join(a.out, "data", "darkening", "strange_map.txt"), "w", newline="") as f:
+                f.write("the Strange Map is in this pack\r\n")
+            report.append("monstats\tThe Dark Lord (2): Diablo at the height of his power")
         if "Shadowfang" in cut:
             import old_butcher
             old_butcher.fleshdoom(a.out, a.d2_pal, next(free), msh, msr, arecs)
@@ -2431,6 +2465,9 @@ def main():
                 "diablo-rogue": {"title": ui + "rogue", "movies": [gendata + "diabvic3.smk", gendata + "diabend.smk"]},
                 "diablo-sorcerer": {"title": ui + "sorcerer", "movies": [gendata + "diabvic1.smk", gendata + "diabend.smk"]}}
             manifest["cinematics"]["lazarus"] = [gendata + "fprst3.smk"]   # MAI_Lazurus, as the player stands before the altar
+            if "The Strange Map" in cut:   # the map's stars, 31 pictures and the red last one (native/src/darkening_quests.cpp), and the film of the hour gone
+                manifest["cinematics"]["doom"] = [gendata + "doom.smk"]
+                star_maps(a.out, art_root, mtable, manifest["uiArt"])
             if "The Butcher's Chamber" in cut:
                 manifest["cinematics"]["butcher-chamber"] = [gendata + "fbutch3.smk"]   # recorded for Diablo and never played
     if a.native:
