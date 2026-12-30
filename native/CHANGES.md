@@ -175,7 +175,7 @@ reconstruction of Diablo 1.09 and Hellfire 1.01), Copyright its authors, under t
 - objects.cpp `SetupObject` (2026-12-29): the search for the object's picture stops at the list's end. It ran past it for an object whose file isn't loaded for
   the level, which the cut quests' levels have; Diablo's own levels never do.
 - The Island of the Sunless Sea (2026-12-30, The Darkening 2's): drlg_l3.cpp sets Belzebub's chamber in dungeon level 12 (`DRLG_L3Chamber`), only in a
-  pack with the quest: without it the caves are made as before, draw for draw. The island is laid by `CreateWoods` (docs/CUT_QUESTS.md).
+  pack with the quest: without it the caves are made as before, draw for draw. The chamber is 10 by 10 since the owner found its cave mouth standing alone (2026-12-30). The island is laid by `CreateWoods` (docs/CUT_QUESTS.md).
 - `CreateWoods` (2026-12-30) clears the object list and the squares' marks first, as `LoadL3Dungeon` does: in a game whose first level made was Forest's Edge its dead
   men all lay on one square.
 - `test/`: the check against DevilutionX's level fixtures (README.md).
