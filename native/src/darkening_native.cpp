@@ -103,20 +103,25 @@ enum { SET_LEVEL = 100 };
 /* the cut quests' levels, past Diablo's five: 6, the Lair of the Worms (levels\l3data\lair.dun, which the finished game never
  * loads; rules/darkening/cut_quests.json). The Darkening 2's alone: 1.0 has no place that names them */
 /* 7, the Butcher's Old Chamber: Belzebub's cellar (tools/belzebub_maps.py's vilepit) */
-enum { SL_WORMLAIR = 6, SL_BUTCHERCHAMBER = 7 };
+/* 8 to 10, Horazon's Sanctum, its Pit and its great hall, Belzebub's too (sanctum and hall made of its kit) */
+enum { SL_WORMLAIR = 6, SL_BUTCHERCHAMBER = 7, SL_SANCTUM = 8, SL_PIT = 9, SL_SANCTUMHALL = 10 };
+static bool IsHorazons(int nSetLevel)
+{
+	return nSetLevel >= SL_SANCTUM && nSetLevel <= SL_SANCTUMHALL;
+}
 static int ParamLevel(const char *szParam)
 {
 	if (strncmp(szParam, "diablo:", 7) == 0)
 		szParam += 7;
 	if (strncmp(szParam, "set:", 4) == 0)
 		return atoi(szParam + 4) == SL_VILEBETRAYER || atoi(szParam + 4) == SL_BONECHAMB || atoi(szParam + 4) == SL_POISONWATER
-		    || atoi(szParam + 4) == SL_SKELKING || atoi(szParam + 4) == SL_WORMLAIR || atoi(szParam + 4) == SL_BUTCHERCHAMBER ? SET_LEVEL + atoi(szParam + 4) : 0;
+		    || atoi(szParam + 4) == SL_SKELKING || atoi(szParam + 4) == SL_WORMLAIR || atoi(szParam + 4) == SL_BUTCHERCHAMBER || IsHorazons(atoi(szParam + 4)) ? SET_LEVEL + atoi(szParam + 4) : 0;
 	return atoi(szParam);
 }
 static bool IsSetLevel(int nLevel)
 {
 	return nLevel == SET_LEVEL + SL_VILEBETRAYER || nLevel == SET_LEVEL + SL_BONECHAMB || nLevel == SET_LEVEL + SL_POISONWATER
-	    || nLevel == SET_LEVEL + SL_SKELKING || nLevel == SET_LEVEL + SL_WORMLAIR || nLevel == SET_LEVEL + SL_BUTCHERCHAMBER;
+	    || nLevel == SET_LEVEL + SL_SKELKING || nLevel == SET_LEVEL + SL_WORMLAIR || nLevel == SET_LEVEL + SL_BUTCHERCHAMBER || IsHorazons(nLevel - SET_LEVEL);
 }
 /* the dungeon level a level's monsters, items and drops are of: a set level's, its quest's (questlist _qlevel) */
 static int DungeonLevel(int nLevel)
@@ -133,6 +138,8 @@ static int DungeonLevel(int nLevel)
 		return 9;    /* the cut quest's (cut_quests.json dlvl) */
 	if (nLevel == SET_LEVEL + SL_BUTCHERCHAMBER)
 		return 3;
+	if (IsHorazons(nLevel - SET_LEVEL))
+		return 8;
 	return nLevel;
 }
 
@@ -287,6 +294,8 @@ static WORD gaLevelPieces[16 * 4096];
 int AddMonsterType(int type, int placeflag);   /* monster.cpp's own, which its header doesn't declare */
 void PlaceUniqueMonst(int uniqindex, int miniontype, int bosspacksize);
 void PlaceMonster(int i, int mtype, int x, int y);
+bool DarkeningHavenDoor(int nX, int nY);   /* below */
+bool DarkeningHavenOpen(unsigned int nSeed, int nSet);
 BOOL MonstPlace(int xp, int yp);
 
 /* The Butcher's Old Chamber: Belzebub's cellar as a set level is made (the Chamber of Bone's way). The map has no monsters: the
@@ -325,6 +334,90 @@ static void CreateButcherChamber()
 			nummonsters++;
 			n++;
 		}
+	}
+	numtrigs = 0;
+}
+
+/* n of a monster type on free squares of the made level, none within 8 squares of nX, nY (where one comes in) */
+static void Scatter(int nMonster, int nCount, int nAwayX, int nAwayY)
+{
+	const int nType = AddMonsterType(nMonster, PLACE_SCATTER);
+	for (int n = 0, nTry = 0; n < nCount && nTry < 6000; nTry++) {
+		const int x = 16 + random_(0, 80), y = 16 + random_(0, 80);
+		if (dTransVal[x][y] == 0 || dPiece[x][y] == 0 || (abs(x - nAwayX) < 9 && abs(y - nAwayY) < 9) || dObject[x][y] || !MonstPlace(x, y))
+			continue;
+		PlaceMonster(nummonsters++, nType, x, y);
+		n++;
+	}
+}
+/* a unique of Diablo's on the free square nearest nX, nY, alone */
+static void SetBoss(const char *szName, int nX, int nY)
+{
+	for (int u = 0; UniqMonst[u].mtype != -1; u++) {
+		if (strcmp(UniqMonst[u].mName, szName))
+			continue;
+		const int nType = AddMonsterType(UniqMonst[u].mtype, PLACE_UNIQUE);
+		for (int r = 0; r < 6; r++)
+			for (int y = nY - r; y <= nY + r; y++)
+				for (int x = nX - r; x <= nX + r; x++)
+					if (MonstPlace(x, y)) {
+						PlaceMonster(nummonsters, nType, x, y);
+						monster[nummonsters]._uniqtype = u + 1;
+						monster[nummonsters]._mAi = UniqMonst[u].mAi;
+						nummonsters++;
+						return;
+					}
+		return;
+	}
+}
+/* Horazon's Sanctum (docs/CUT_QUESTS.md): the walkways, the Pit and the great hall, Belzebub's (tools/belzebub_maps.py), on the
+ * Cathedral's tiles. What a map leaves empty is the dark: no piece, and nobody walks there. Every square one can walk is of one see-through
+ * region with the walls about it. The books are Diablo's Books of Blood, which open and do nothing of themselves: what each says, the
+ * lever and the doors of the haven are darkening_quests.cpp's. The monsters and all places are ours */
+static void CreateHorazons()
+{
+	static const char *const kMaps[3] = { "Levels\\L1Data\\Bz_Sanctum.DUN", "Levels\\L1Data\\Bz_Pit.DUN", "Levels\\L1Data\\Bz_Hall.DUN" };
+	const char *szMap = kMaps[setlvlnum - SL_SANCTUM];
+	pLevelPieces = (BYTE *)gaLevelPieces;
+	LoadPreL1Dungeon(szMap, 50, 50);
+	LoadL1Dungeon(szMap, 50, 50);
+	FillSolidBlockTbls();
+	if (setlvlnum != SL_PIT) {
+		BYTE *pMap = LoadFileInMem(szMap, NULL);
+		for (int x = 0; x < MAXDUNX; x++)
+			for (int y = 0; y < MAXDUNY; y++) {
+				const int i = (x - 16) >> 1, j = (y - 16) >> 1;
+				if (x < 16 || y < 16 || i >= pMap[0] || j >= pMap[2] || !pMap[4 + 2 * (i + j * pMap[0])])
+					dPiece[x][y] = 0;
+			}
+		mem_free_dbg(pMap);
+	}
+	nSolidTable[0] = TRUE;
+	for (int x = 1; x < MAXDUNX - 1; x++)
+		for (int y = 1; y < MAXDUNY - 1; y++)
+			for (int k = 0; k < 9 && !dTransVal[x][y]; k++)
+				if (dPiece[x][y] && dPiece[x + k % 3 - 1][y + k / 3 - 1] && !nSolidTable[dPiece[x + k % 3 - 1][y + k / 3 - 1]])
+					dTransVal[x][y] = 1;
+	AddL1Objs(0, 0, MAXDUNX, MAXDUNY);
+	if (setlvlnum == SL_SANCTUM) {
+		AddObject(OBJ_BLOODBOOK, 58, 78);   /* the warning */
+		AddObject(OBJ_BLOODBOOK, 24, 65);   /* the Golem's */
+		AddObject(OBJ_BLOODBOOK, 83, 44);   /* the Creature of Flame's */
+		AddObject(OBJ_BLOODBOOK, 35, 27);   /* the journal */
+		AddObject(OBJ_LEVER, 82, 27);
+		Scatter(MT_STALKER, 9, 54, 84);
+		Scatter(MT_BLINK, 10, 54, 84);
+		Scatter(MT_XSKELSD, 7, 54, 84);
+	} else if (setlvlnum == SL_PIT) {
+		SetBoss("Blacktongue", 45, 47);
+		Scatter(MT_XSKELSD, 11, 22, 48);
+		Scatter(MT_XSKELBW, 8, 22, 48);
+	} else {
+		AddObject(OBJ_BLOODBOOK, 48, 58);   /* the names */
+		AddObject(OBJ_CHEST3, 73, 64);
+		AddObject(OBJ_DECAP, 70, 63);       /* what is left of him */
+		Scatter(MT_STALKER, 8, 42, 82);
+		Scatter(MT_GARGOYLE, 6, 42, 82);
 	}
 	numtrigs = 0;
 }
@@ -431,12 +524,56 @@ static void CreateSetLevel(int nLevel)
 		CreateButcherChamber();
 		return;
 	}
+	if (IsHorazons(setlvlnum)) {
+		CreateHorazons();
+		return;
+	}
 	LoadPreL1Dungeon("Levels\\L1Data\\Vile1.DUN", 35, 36);
 	LoadL1Dungeon("Levels\\L1Data\\Vile2.DUN", 35, 36);
 	AddL1Objs(0, 0, MAXDUNX, MAXDUNY);
 	AddVileObjs();
 	SetMapTrans("Levels\\L1Data\\Vile1.DUN");
 	numtrigs = 0;   /* InitNoTriggers */
+}
+
+/* Horazon's portal on level 8 (Belzebub's Arcane Entrance Sector): the marked floor, two megatiles by three, laid on the first open floor of
+ * the made level at least 12 squares from every stair, its tome beside it. gnSanctumX is 0 with no such floor, and in a pack without the Sanctum */
+static int gnSanctumX, gnSanctumY;
+static void SanctumFloor()
+{
+	static const BYTE kFloor[3][2] = { { 94, 99 }, { 93, 98 }, { 92, 97 } };
+	gnSanctumX = gnSanctumY = 0;
+	if (gpEngine->LevelIdByName("Darkening - Horazon's Sanctum") <= 0)
+		return;
+	for (int n = 0; n < 34 * 34; n++) {
+		const int i = 2 + (n * 7 + 11) % 34, j = 2 + (n * 7 + 11) / 34 % 34;
+		bool bOpen = true;
+		for (int y = -1; y <= 3 && bOpen; y++)
+			for (int x = -1; x <= 2 && bOpen; x++)
+				bOpen = dungeon[i + x][j + y] == 3;
+		const int nX = 2 * i + 18, nY = 2 * j + 19;
+		for (int t = 0; t < numtrigs && bOpen; t++)
+			bOpen = abs(trigs[t]._tx - nX) > 11 || abs(trigs[t]._ty - nY) > 11;
+		if (!bOpen)
+			continue;
+		for (int y = 0; y < 3; y++)
+			for (int x = 0; x < 2; x++) {
+				const WORD *pTile = (const WORD *)&pMegaTiles[(kFloor[y][x] - 1) * 8];
+				const int nMx = 2 * (i + x) + 16, nMy = 2 * (j + y) + 16;
+				dungeon[i + x][j + y] = kFloor[y][x];
+				dPiece[nMx][nMy] = (int)(pTile[0]) + 1;
+				dPiece[nMx + 1][nMy] = (int)(pTile[1]) + 1;
+				dPiece[nMx][nMy + 1] = (int)(pTile[2]) + 1;
+				dPiece[nMx + 1][nMy + 1] = (int)(pTile[3]) + 1;
+			}
+		gnSanctumX = nX;
+		gnSanctumY = nY;
+		char szLog[80];
+		sprintf(szLog, "Horazon's portal on level 8: its floor at %d,%d", nX, nY);
+		gpEngine->Log(szLog);
+		return;
+	}
+	gpEngine->Log("no open floor on level 8 for Horazon's portal");
 }
 
 /* diablo.cpp LoadLvlGFX (the megatiles) and CreateLevel for currlevel, with glSeedTbl and the quests set */
@@ -461,6 +598,8 @@ extern "C" void DarkeningCreateLevel(int nLevel)
 	case DTYPE_CATACOMBS:
 		CreateL2Dungeon(glSeedTbl[currlevel], ENTRY_MAIN);
 		InitL2Triggers();
+		if (nLevel == 8)
+			SanctumFloor();
 		break;
 	case DTYPE_CAVES:
 		CreateL3Dungeon(glSeedTbl[currlevel], ENTRY_MAIN);
@@ -711,15 +850,16 @@ extern "C" int DarkeningWarpTarget(int nLevelId, int nX, int nY, int *pnX, int *
 	*pnY = o->second.second + 2 * nBestY + 1;
 	return 1;
 }
-/* where a level's red portal in the Butcher's room is (its exit 4), by engine level id, as the level was last made */
+/* where a level's exits past the stairs are (3: the Sanctum's portal on level 8; 4: the one in the Butcher's room), by 16 times the engine's
+ * level id and the exit, as the level was last made */
 static std::map<int, std::pair<int, int> > &ButcherExits()
 {
 	static std::map<int, std::pair<int, int> > tExits;
 	return tExits;
 }
-int DarkeningButcherExit(int nLevelId, int *pnX, int *pnY)
+int DarkeningExitAt(int nLevelId, int nExit, int *pnX, int *pnY)
 {
-	const auto it = ButcherExits().find(nLevelId);
+	const auto it = ButcherExits().find(16 * nLevelId + nExit);
 	if (it == ButcherExits().end())
 		return 0;
 	*pnX = it->second.first;
@@ -737,8 +877,8 @@ static int Dungeon(IblisLevelRequest *pRequest)
 			WarpExit e = { pRequest->aExits[i].nExit, pRequest->aExits[i].nX, pRequest->aExits[i].nY };
 			if (e.nExit <= 2)
 				tExits.push_back(e);
-			if (e.nExit == 4)
-				ButcherExits()[pRequest->nLevelId] = std::make_pair(e.nX, e.nY);
+			if (e.nExit >= 3)
+				ButcherExits()[16 * pRequest->nLevelId + e.nExit] = std::make_pair(e.nX, e.nY);
 		}
 		WarpLevels()[pRequest->nLevelId] = ParamLevel(pRequest->szParam);
 	}
@@ -789,7 +929,7 @@ static int DungeonMake(IblisLevelRequest *pRequest)
 			for (int x = 0; x < MAXDUNX; x++) {
 				const int nPiece = dPiece[x][y];
 				pRequest->pPillars[x + MAXDUNX * y] = nPiece > 0 ? (unsigned short)(nPiece - 1) : 0xFFFF;
-				pRequest->pSol[x + MAXDUNX * y] = nPiece > 0 && (DWORD)nPiece <= nSol ? pSol[nPiece - 1] : 0;
+				pRequest->pSol[x + MAXDUNX * y] = nPiece > 0 && (DWORD)nPiece <= nSol ? pSol[nPiece - 1] : setlevel && IsHorazons(setlvlnum) ? 1 : 0;
 				if (IsDoorPiece(leveltype, nPiece))
 					pRequest->pSol[x + MAXDUNX * y] &= ~1;
 				if (bTrans)	/* the square's see-through region (engine 0173) */
@@ -906,6 +1046,23 @@ static int DungeonMake(IblisLevelRequest *pRequest)
 			IblisLevelExit &tExit = pRequest->aExits[pRequest->nExits++];
 			tExit.nExit = 4;
 			ButcherSquare(tExit.nX, tExit.nY);
+		}
+		/* Horazon's Sanctum: on level 8 a portal on the marked floor, exit 3, closed until the tome beside it is read; in the Sanctum the one
+		 * back (0) and, by the lever, the one to the Pit (1); in the Pit back (0) and on to the hall (1); in the hall back (0) */
+		if (!setlevel && currlevel == 8 && gnSanctumX > 0 && pRequest->nExits < IBLIS_LEVEL_EXITS) {
+			IblisLevelExit &tExit = pRequest->aExits[pRequest->nExits++];
+			tExit.nExit = 3;
+			tExit.nX = gnSanctumX;
+			tExit.nY = gnSanctumY;
+		}
+		if (setlevel && IsHorazons(setlvlnum) && pRequest->nExits + 1 < IBLIS_LEVEL_EXITS) {
+			static const int kAt[3][2][2] = { { { 54, 84 }, { 78, 31 } }, { { 22, 48 }, { 69, 49 } }, { { 42, 82 }, { 0, 0 } } };
+			for (int i = 0; i < 2 && kAt[setlvlnum - SL_SANCTUM][i][0]; i++) {
+				IblisLevelExit &tExit = pRequest->aExits[pRequest->nExits++];
+				tExit.nExit = i;
+				tExit.nX = kAt[setlvlnum - SL_SANCTUM][i][0];
+				tExit.nY = kAt[setlvlnum - SL_SANCTUM][i][1];
+			}
 		}
 		if (setlevel && setlvlnum == SL_BUTCHERCHAMBER && pRequest->nExits < IBLIS_LEVEL_EXITS) {
 			IblisLevelExit &tExit = pRequest->aExits[pRequest->nExits++];
@@ -1266,6 +1423,17 @@ extern "C" __declspec(dllexport) int DarkeningTrappedAt(int nLevelId, unsigned i
 /* GetObjectStr: for the Rogue, a trapped object is "Trapped <its name>" in red (COL_RED; Diablo II's colour 1) */
 static int ObjectLabel(const IblisObjectLabel *pLabel)
 {
+	/* Horazon's books: Diablo's Books of Blood by another name */
+	const auto itSet = gaLevelParams.find(pLabel->nLevelId);
+	if (pLabel->szObject && strstr(pLabel->szObject, "bloodbook") && itSet != gaLevelParams.end()) {
+		const int nLevel = ParamLevel(itSet->second.c_str() + (itSet->second.compare(0, 7, "diablo:") ? 0 : 7));
+		if (nLevel == 8 || IsHorazons(nLevel - SET_LEVEL)) {
+			const int nY = (pLabel->nY - pLabel->nOriginY) >> 1, nX = (pLabel->nX - pLabel->nOriginX) >> 1;
+			snprintf(pLabel->szOut, pLabel->nOut, "%s", nLevel == 8 ? "Arcane Tome" : nLevel == SET_LEVEL + SL_SANCTUMHALL ? "Book of Names"
+			    : nY > 70 ? "Tome of Warning" : nX < 30 ? "Tome of Knowledge" : nX > 60 ? "The Creature of Flame" : "Horazon's Journal");
+			return 1;
+		}
+	}
 	if (pLabel->nSize < (int)(offsetof(IblisObjectLabel, pnColor) + sizeof(int *)) || !pLabel->szPlayerClass
 	    || strcmp(pLabel->szPlayerClass, "drg") != 0)   /* the Rogue's playerclass.txt code */
 		return 0;
@@ -1275,6 +1443,22 @@ static int ObjectLabel(const IblisObjectLabel *pLabel)
 	snprintf(pLabel->szOut, pLabel->nOut, "Trapped %s", pLabel->szName);
 	*pLabel->pnColor = 1;
 	return 1;
+}
+
+/* the haven in Horazon's great hall, the room in its corner: its door, and whether it is open in a game (nSet 1: it opens, 0: it is shut
+ * again, a new game; -1 asks) */
+bool DarkeningHavenDoor(int nX, int nY)
+{
+	return nX >= 64 && nY >= 56;
+}
+bool DarkeningHavenOpen(unsigned int nSeed, int nSet)
+{
+	static std::set<unsigned int> tOpen;
+	if (nSet == 1)
+		tOpen.insert(nSeed);
+	else if (nSet == 0)
+		tOpen.erase(nSeed);
+	return tOpen.count(nSeed) != 0;
 }
 
 static int PlaceMonsters(IblisPopulateRequest *pRequest)
@@ -1317,6 +1501,8 @@ static int PlaceMonsters(IblisPopulateRequest *pRequest)
 				szRow = MonsterRow(tMonster.MType->mtype, tMonster.MData->mName);
 			if (nLevel == SET_LEVEL + SL_BUTCHERCHAMBER && tMonster.MType->mtype == MT_CLEAVER)
 				szRow = "The Butcher (3)";   /* tools/old_butcher.py */
+			if (nLevel == SET_LEVEL + SL_PIT && tMonster._uniqtype)
+				szRow = "Blacktongue (2)";   /* tools/old_butcher.py's too */
 			if (!szRow) {
 				nMissing++;
 				continue;
@@ -2377,6 +2563,10 @@ static int Drop(IblisMonsterDrop *pDrop)
 	gnDropPlayer = pDrop->nSize >= (int)(offsetof(IblisMonsterDrop, nPlayerId) + sizeof(unsigned int)) ? pDrop->nPlayerId : 0;
 	if (pDrop->szMonster && !_stricmp(pDrop->szMonster, "The Butcher (3)"))
 		pDrop->szMonster = "The Butcher (2)";   /* the old chamber's: his Cleaver too (his hoard is darkening_quests.cpp's) */
+	else if (pDrop->szMonster && !_stricmp(pDrop->szMonster, "Blacktongue (2)"))
+		pDrop->szMonster = "Blacktongue";       /* the Sanctum's two, as Diablo's */
+	else if (pDrop->szMonster && !_stricmp(pDrop->szMonster, "Grimspike (2)"))
+		pDrop->szMonster = "Grimspike";
 	const int nResult = DropFor(pDrop);
 	gnDropPlayer = 0;
 	return nResult;
@@ -4061,6 +4251,12 @@ static int UseObjectFor(const IblisObjectOperate *pOperate)
 		return 0;
 	}
 	ObjectStruct &o = pUsed->tObject;
+	/* the haven's door, and its chest from a player who teleports past the door */
+	if (nLevel == SET_LEVEL + SL_SANCTUMHALL && DarkeningHavenDoor(o._ox, o._oy) && !DarkeningHavenOpen(pOperate->nGameSeed, -1)) {
+		snprintf(szLine, sizeof(szLine), "%s at %d,%d: the haven's, shut", pOperate->szObject, o._ox, o._oy);
+		gpEngine->Log(szLine);
+		return 1;
+	}
 	switch (o._otype) {
 	case OBJ_L1LDOOR: case OBJ_L1RDOOR: case OBJ_L2LDOOR: case OBJ_L2RDOOR: case OBJ_L3LDOOR: case OBJ_L3RDOOR: {
 		const int nChanged = UseDoor(*pLevel, *pUsed, nLevel);

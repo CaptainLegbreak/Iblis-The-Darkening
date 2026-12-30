@@ -18,7 +18,8 @@ import sys
 # the DUNs Devilution's generators and their quest set pieces load (drlg_l1.cpp ... drlg_l4.cpp, quests.cpp)
 # the cut quests', The Darkening 2's alone (main's cut: the names of those in the pack): lair is Diablo's own, bz_ are Belzebub's
 # (tools/belzebub_maps.py)
-CUT_DUNS = {'Lair of the Worms': {'l3': ['lair']}, "The Butcher's Chamber": {'l2': ['bz_vilepit']}}
+CUT_DUNS = {'Lair of the Worms': {'l3': ['lair']}, "The Butcher's Chamber": {'l2': ['bz_vilepit']},
+            "Horazon's Sanctum": {'l1': ['bz_sanctum', 'bz_pit', 'bz_hall']}}
 DUNS = {
     'l1': ['banner1', 'banner2', 'skngdo', 'rnd6', 'vile1', 'vile2', 'sklkng1', 'sklkng2'],   # sklkng: Leoric's tomb   # vile1, vile2: Lazarus's lair (LoadSetMap)
     'l2': ['blind1', 'blind2', 'blood1', 'blood2', 'bonestr1', 'bonestr2', 'bonecha1', 'bonecha2'],   # bonecha: the Chamber of Bone

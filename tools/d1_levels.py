@@ -319,13 +319,14 @@ def arches_dc6(levels, tileset, out):
             "at": [[piece - 1, x, y, frame - 1] for piece, x, y, frame in ARCHES[tileset]]}
 
 
-def write_ds1(path, w_tiles, h_tiles):
+def write_ds1(path, w_tiles, h_tiles, dark=False):
     w, h = w_tiles + 1, h_tiles + 1
     head = struct.pack("<8i", 18, w - 1, h - 1, 0, 0, 0, 1, 1)   # version, size, act, tag type, files, walls, floors
     empty = b"\0" * (4 * w * h)
     # every cell a floor (Diablo II builds a preset's rooms where it has floors): the level type's main 5, sub 0
     # (Tristram's grass, the cell value its own map uses most), under the pillars, which cover it
-    floor = struct.pack("<I", 0x5000C2) * (w * h)
+    # (dark: the cells there and hidden, bit 31, so that where the pillars leave a gap there is nothing: Horazon's Sanctum)
+    floor = struct.pack("<I", 0x805000C2 if dark else 0x5000C2) * (w * h)
     body = empty + empty + floor + empty                                     # wall, orientation, floor, shadow
     os.makedirs(os.path.dirname(path), exist_ok=True)
     open(path, "wb").write(head + body + struct.pack("<2i", 0, 0))          # no objects, no paths
@@ -476,6 +477,13 @@ WORMS_DOOR = {"to": None, "at": [73, 79], "label": "darkening:ui:cut.cellar", "p
 # red portal in the Butcher's room, opened by a town portal cast there (native/src/darkening_quests.cpp ButcherChamberEvent), left by
 # the one back (exit 0)
 BUTCHERS = ("Darkening - The Butcher's Chamber", "The Butcher's Chamber", ("butchers", "l2", "l2/l2_2.pal", [], "set:7"))
+# Horazon's Sanctum, from "set:8" to "set:10": Belzebub's walkways, Pit and great hall on the Cathedral's tiles. Red portals lead from one to the
+# next, each opened in its turn (native/src/darkening_quests.cpp HorazonEvent); the first, level 8's exit 3, on a marked floor
+SANCTUM = [("Darkening - Horazon's Sanctum", "Horazon's Sanctum", ("sanctum", "l1", "l1/l1_4.pal", [], "set:8")),
+           ("Darkening - Horazon's Pit", "The Pit", ("sanctumpit", "l1", "l1/l1_4.pal", [], "set:9")),
+           ("Darkening - Horazon's Great Hall", "Horazon's Great Hall", ("sanctumhall", "l1", "l1/l1_4.pal", [], "set:10"))]
+# the cut quests (tools/engine_pack.py CUT_QUESTS) and their levels, in the order they were built, which their ids keep
+CUT_LEVELS = [("Lair of the Worms", [WORMS]), ("The Butcher's Chamber", [BUTCHERS]), ("Horazon's Sanctum", SANCTUM)]
 POISON = ("Darkening - Poisoned Water Supply", "Poisoned Water Supply", ("pwater", "l3", "l3/l3pfoul.pal", [[1, 31]], "set:4"))
 
 
@@ -484,6 +492,8 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places, cut=())
     and their exits (up, down) to the levels beside them; Old Tristram's stairs lead to the first."""
     tiles = -(-2 * DUNGEON_SQUARES // 5)
     write_ds1(os.path.join(out, "data", "global", "tiles", "darkening", "dungeon.ds1"), tiles, tiles)
+    if "Horazon's Sanctum" in cut:
+        write_ds1(os.path.join(out, "data", "global", "tiles", "darkening", "dark.ds1"), tiles, tiles, dark=True)
     names = dungeon_names()
     town = next(p for p in places if p["level"] == "Darkening - Old Tristram")
     town["exits"] = ([{"to": names[0][0], "at": TOWN_STAIRS, "label": TRIG + "ForceTownTrig.2",
@@ -495,7 +505,7 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places, cut=())
                         for to, at, label, lst in TOWN_HELLFIRE]
                      + ([dict(WORMS_DOOR)] if WORMS[1] in cut else []))
     town["populate"] = "darkening.town"   # its people (native/src/darkening_quests.cpp PlaceTown)
-    for n, (row_name, shown, (name, tileset, pal, cycle, param)) in enumerate(names + [LAIR, CHAMBER, POISON, TOMB] + [c for c in (WORMS, BUTCHERS) if c[1] in cut]):
+    for n, (row_name, shown, (name, tileset, pal, cycle, param)) in enumerate(names + [LAIR, CHAMBER, POISON, TOMB] + [c for quest, lvls in CUT_LEVELS if quest in cut for c in lvls]):
         if tileset not in done:
             done[tileset] = tileset_dc6(levels, tileset, out)
         variants = PALETTE_VARIANTS.get(tileset) if not param.startswith("set:") else None
@@ -515,7 +525,7 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places, cut=())
         preset_rows.append({"Name": row_name, "Def": "", "LevelId": row_name, "Populate": 0, "Logicals": 0,
                             "Outdoors": 1, "Animate": 0, "KillEdge": 0, "FillBlanks": 0, "SizeX": 0, "SizeY": 0,
                             "AutoMap": 0, "Scan": 0, "Pops": 0, "PopPad": 0, "Files": 1,
-                            "File1": "Darkening\\dungeon.ds1", "File2": 0, "File3": 0, "File4": 0,
+                            "File1": "Darkening\\dark.ds1" if param in ("set:8", "set:10") else "Darkening\\dungeon.ds1", "File2": 0, "File3": 0, "File4": 0,
                             "File5": 0, "File6": 0, "Dt1Mask": 63, "Expansion": 0})
         # exit 0 up, 1 down, 2 up to town (darkening.dungeon's order); "to": null is a closed exit; the first of each four: up to Tristram from the
         # Cathedral, the others' first up to the set before; Hellfire's two are entered by Old Tristram's exits 4
@@ -529,8 +539,10 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places, cut=())
             exits = [{"to": names[1][0], "label": TRIG + "back", "labelValue": 2}]
         elif param == "set:6":
             exits = [{"to": None, "label": TRIG + "ForceL3Trig.4", "pieces": pieces(STAIR_PIECES["l3"][0])}]
-        elif param == "set:7":
+        elif param in ("set:7", "set:10"):
             exits = [{"to": None, "as": "portal"}]
+        elif param in ("set:8", "set:9"):
+            exits = [{"to": None, "as": "portal"}, {"to": None, "as": "portal"}]
         elif param == "set:2":
             # the Chamber of Bone: its stairs back to level 6 (exit 0)
             exits = [{"to": names[5][0], "label": TRIG + "back", "labelValue": 6}]
@@ -561,6 +573,8 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places, cut=())
                 exits.append({"to": POISON[0], "label": TRIG + "quest.3"})
                 if BUTCHERS[1] in cut:
                     exits.append({"to": None, "as": "portal"})   # exit 4, the Butcher's Old Chamber's
+            if level == 8 and "Horazon's Sanctum" in cut:
+                exits.append({"to": None, "as": "portal"})   # exit 3, the Sanctum's
             if level == 6:
                 # exit 3: the stairs to the Chamber of Bone, at the quest's square (DrawSChamber), walled until the
                 # Mythical Book opens them (native/src/darkening_native.cpp)

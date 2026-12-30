@@ -88,6 +88,22 @@ def main(out, pal_path, tk, msh, msr, m2h, m2r, arecs):
     m2r.append([body.get(c, "") for c in m2h])
 
 
+# Horazon's two demons in his Sanctum (The Darkening 2's; native/src/darkening_quests.cpp HorazonEvent): Diablo's own uniques, whom the finished
+# game set on dungeon levels 12 and up, at the levels of a quest of dungeon level 8, with more life than theirs as they stand alone
+DEMONS = {"Blacktongue": (("19", "47", "80"), 2.5), "Grimspike": (("21", "49", "81"), 1.25)}
+
+
+def demons(msh, msr):
+    for name, (levels, life) in DEMONS.items():
+        row = dict(zip(msh, next(r for r in msr if r[0] == name)))
+        row.update({"Id": name + " (2)", "BaseId": name + " (2)", "NextInClass": ""})
+        for d, level in zip(("", "(N)", "(H)"), levels):
+            row["Level" + d] = level
+            for k in ("minHP", "maxHP") if not d else ("MinHP", "MaxHP"):
+                row[k + d] = str(round(int(row[k + d]) * life))
+        msr.append([row.get(c, "") for c in msh])
+
+
 def hoard(out, h, rows):
     """data/darkening/butcher_uniques.txt: what he may drop the first time in each difficulty (native/src/darkening_quests.cpp): the uniques a
     monster can drop, each with its base and its level; not those a quest gives"""
