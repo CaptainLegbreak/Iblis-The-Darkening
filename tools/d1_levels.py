@@ -331,7 +331,7 @@ def write_ds1(path, w_tiles, h_tiles):
     open(path, "wb").write(head + body + struct.pack("<2i", 0, 0))          # no objects, no paths
 
 
-def main(levels, out, d2_pal, leave_out=(), cut=False):
+def main(levels, out, d2_pal, leave_out=(), cut=()):
     """-> (levels rows, lvlprest rows, places)."""
     level_rows, preset_rows, places, done = [], [], [], {}
     for name, (lj, tileset, pal, row_name, shown, way_from, town, inside, cycle) in LEVELS_DONE.items():
@@ -472,10 +472,14 @@ TOMB = ("Darkening - King Leoric's Tomb", "Skeleton King's Lair", ("skelking", "
 # its stairs (exit 0, "Up to town")
 WORMS = ("Darkening - Lair of the Worms", "Lair of the Worms", ("wormlair", "l3", "l3/l3_1.pal", [[1, 31]], "set:6"))
 WORMS_DOOR = {"to": None, "at": [73, 79], "label": "darkening:ui:cut.cellar", "pieces": [218] + list(range(480, 488)), "near": 3}   # the door's wall, and the empty squares its picture stands before
+# The Butcher's Old Chamber, from "set:7": Belzebub's cellar (tools/belzebub_maps.py) on the Catacombs' tiles. Entered by level 2's exit 4, a
+# red portal in the Butcher's room, opened by a town portal cast there (native/src/darkening_quests.cpp ButcherChamberEvent), left by
+# the one back (exit 0)
+BUTCHERS = ("Darkening - The Butcher's Chamber", "The Butcher's Chamber", ("butchers", "l2", "l2/l2_2.pal", [], "set:7"))
 POISON = ("Darkening - Poisoned Water Supply", "Poisoned Water Supply", ("pwater", "l3", "l3/l3pfoul.pal", [[1, 31]], "set:4"))
 
 
-def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places, cut=False):
+def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places, cut=()):
     """The generated levels: one preset map of Diablo I's 112 x 112 squares for them all, a row and a place each,
     and their exits (up, down) to the levels beside them; Old Tristram's stairs lead to the first."""
     tiles = -(-2 * DUNGEON_SQUARES // 5)
@@ -489,9 +493,9 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places, cut=Fal
                      + [{"to": None if to in CLOSED_HELLFIRE else to, "at": at, "label": TRIG + label,
                          "pieces": pieces(lst)}
                         for to, at, label, lst in TOWN_HELLFIRE]
-                     + ([dict(WORMS_DOOR)] if cut else []))
+                     + ([dict(WORMS_DOOR)] if WORMS[1] in cut else []))
     town["populate"] = "darkening.town"   # its people (native/src/darkening_quests.cpp PlaceTown)
-    for n, (row_name, shown, (name, tileset, pal, cycle, param)) in enumerate(names + [LAIR, CHAMBER, POISON, TOMB] + ([WORMS] if cut else [])):
+    for n, (row_name, shown, (name, tileset, pal, cycle, param)) in enumerate(names + [LAIR, CHAMBER, POISON, TOMB] + [c for c in (WORMS, BUTCHERS) if c[1] in cut]):
         if tileset not in done:
             done[tileset] = tileset_dc6(levels, tileset, out)
         variants = PALETTE_VARIANTS.get(tileset) if not param.startswith("set:") else None
@@ -525,6 +529,8 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places, cut=Fal
             exits = [{"to": names[1][0], "label": TRIG + "back", "labelValue": 2}]
         elif param == "set:6":
             exits = [{"to": None, "label": TRIG + "ForceL3Trig.4", "pieces": pieces(STAIR_PIECES["l3"][0])}]
+        elif param == "set:7":
+            exits = [{"to": None, "as": "portal"}]
         elif param == "set:2":
             # the Chamber of Bone: its stairs back to level 6 (exit 0)
             exits = [{"to": names[5][0], "label": TRIG + "back", "labelValue": 6}]
@@ -553,6 +559,8 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places, cut=Fal
             if level == 2:
                 # exit 3: the stairs to the Poisoned Water Supply, the PWATERIN miniset's (native/src/darkening_native.cpp)
                 exits.append({"to": POISON[0], "label": TRIG + "quest.3"})
+                if BUTCHERS[1] in cut:
+                    exits.append({"to": None, "as": "portal"})   # exit 4, the Butcher's Old Chamber's
             if level == 6:
                 # exit 3: the stairs to the Chamber of Bone, at the quest's square (DrawSChamber), walled until the
                 # Mythical Book opens them (native/src/darkening_native.cpp)

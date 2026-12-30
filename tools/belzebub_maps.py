@@ -45,6 +45,8 @@ def main(install, levels):
                 sys.exit('%s: megatile %d, and our %s has %d' % (name, top, tileset, len(til)))
             level = convert_levels.level_json('bz_' + name, tileset, til, sol, w, h, [list(r) for r in rows],
                                               convert_levels.dun_layers(data, w, h))
+            for layer in convert_levels.LAYERS:   # Belzebub's have none; Diablo's own loaders read them all the same
+                level.setdefault(layer, [])
             with open(os.path.join(base, 'bz_%s.json' % name), 'w') as f:
                 json.dump(level, f)
             written += 1

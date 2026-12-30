@@ -48,6 +48,23 @@ are Noktis's work: none goes into this repository. A released build that holds t
 - **Chosen by Claude while building:** Warmaggot's place and the chest's, both in the nest at the far end (Lair.DUN names neither); the
   worms are back in every new game, as every level's monsters are; the last kill's credit shared.
 
+## The Butcher's Old Chamber (built 2026-12-29; its preview is with the owner)
+
+- **Start:** the Butcher's quest done, Wirt whispers of it backwards (pegboy21). In the log as "The Butcher's Chamber"; while it is open Wirt spells
+  it out again (pegboy22) and seven others have a line (bmaid09, bsmith11, drunk11, healer09, storyt11, tavown09, witch11).
+- **The way in:** a town portal opened in the Butcher's room on dungeon level 2 becomes a red one, in the middle of the room (Iblis-Engine 0647; the
+  level's exit 4). It stands for the game, and a town portal there after that is a common one. Elsewhere portals are as ever.
+- **The chamber** is Belzebub's `vilepit`, played as dungeon level 3. Going in the first time in a game plays the Butcher's unused video (fbutch3.smk).
+- **The fight** (owner, 2026-12-02): 8 Night Clan goat men, 5 Night Clan archers and 6 Black Deaths, among bodies on their stakes.
+- **Done** when all 19 are dead, for everyone who has been in. **The reward is still the owner's to choose:** it gives nothing yet.
+- On Hell the dying townsman by the cathedral speaks his earlier recording (deadguy2; owner, 2026-12-02).
+- **Chosen by Claude while building:** how many of each monster, that they lie anywhere but by the portal, and the five bodies.
+
+## A new game counts afresh
+
+A character's next game can have the last one's seed, and the native library counts a level's dead by seed: a cellar half cleared in one game
+finished early in the next, as did the Poisoned Water in 1.0. The counts are cleared when a new game starts (2026-12-29).
+
 ## Also in The Darkening 2
 
 - Diablo's chests are no longer called "Locked Chest" by Diablo II's rule: they always opened without a key.

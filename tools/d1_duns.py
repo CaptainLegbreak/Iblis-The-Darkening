@@ -16,8 +16,9 @@ import struct
 import sys
 
 # the DUNs Devilution's generators and their quest set pieces load (drlg_l1.cpp ... drlg_l4.cpp, quests.cpp)
-# lair: a cut quest's, The Darkening 2's alone (main's cut)
-CUT_DUNS = {'l3': ['lair']}
+# the cut quests', The Darkening 2's alone (main's cut: the names of those in the pack): lair is Diablo's own, bz_ are Belzebub's
+# (tools/belzebub_maps.py)
+CUT_DUNS = {'Lair of the Worms': {'l3': ['lair']}, "The Butcher's Chamber": {'l2': ['bz_vilepit']}}
 DUNS = {
     'l1': ['banner1', 'banner2', 'skngdo', 'rnd6', 'vile1', 'vile2', 'sklkng1', 'sklkng2'],   # sklkng: Leoric's tomb   # vile1, vile2: Lazarus's lair (LoadSetMap)
     'l2': ['blind1', 'blind2', 'blood1', 'blood2', 'bonestr1', 'bonestr2', 'bonecha1', 'bonecha2'],   # bonecha: the Chamber of Bone
@@ -41,16 +42,16 @@ def dun_bytes(level):
     return struct.pack('<%dH' % len(words), *words)
 
 
-def main(levels, out, cut=False):
+def main(levels, out, cut=()):
     written = 0
     for tileset, names in DUNS.items():
-        names = names + (CUT_DUNS.get(tileset, []) if cut else [])
+        names = names + [n for q, d in CUT_DUNS.items() if q in cut for n in d.get(tileset, [])]
         odir = os.path.join(out, 'data', 'global', 'darkening', 'levels', 'dun', tileset)
         os.makedirs(odir, exist_ok=True)
         for name in names:
             src = os.path.join(levels, tileset, name + '.json')
             if not os.path.exists(src):
-                sys.exit('%s is missing: convert the levels first (tools/convert_levels.py)' % src)
+                sys.exit('%s is missing: convert the levels first (tools/%s)' % (src, 'belzebub_maps.py' if name.startswith('bz_') else 'convert_levels.py'))
             open(os.path.join(odir, name + '.dun'), 'wb').write(dun_bytes(json.load(open(src))))
             written += 1
     print('d1_duns: %d DUN layouts written' % written)

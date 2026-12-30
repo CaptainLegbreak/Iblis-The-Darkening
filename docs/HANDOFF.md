@@ -34,13 +34,13 @@ it: the owner's decisions, each skill's numbers, what was checked and what wasn'
 
 **Next, in the owner's order:**
 1. The other classes' skills marked "New." in "Three trees each": done (the Rogue's last, Thousand Cuts, 2026-12-29).
-2. The eleven cut quests, one at a time (docs/CUT_QUESTS.md; begun 2026-12-29: Lair of the Worms is in; the Butcher's Old Chamber is next; the places are Belzebub's, that page's table), then the Black Reliquary in place of the open portal, then the Uber bosses.
+2. The eleven cut quests, one at a time (docs/CUT_QUESTS.md; begun 2026-12-29: Lair of the Worms is in; the Butcher's Old Chamber is built, its preview with the owner and its reward his to choose; the places are Belzebub's, that page's table), then the Black Reliquary in place of the open portal, then the Uber bosses.
 
 **How the skills are done:** one at a time. One with something to see is shown to the owner from every direction, beside what it is modelled on, before it goes
 into his game; a passive goes straight in. Its art must not cover the character (owner, 2026-12-26, of Bursting Palm's blood): draw it under everyone. **Cut graphics first**
 (owner, 2026-12-28): an invented skill's picture is looked for among those Diablo II has and never uses, before one is drawn (docs/CUT_GRAPHICS.md lists them, `tools/cut_graphics.py` finds them again).
 
-**The engine side:** Iblis-Engine's patches 0600 to 0646, all on its main and in its docs/DIFFERENCES.md. The next free number in this work's block is 0647.
+**The engine side:** Iblis-Engine's patches 0600 to 0647, all on its main and in its docs/DIFFERENCES.md. The next free number in this work's block is 0648.
 (The engine asked at most 16 worn behaviours until 0627; now 64.)
 
 **On the owner's PC** (`D:\Diablo II`, md5s read there 2026-12-26): `IblisEngine64-Darkening2.exe` 604f500a89ce0b06293571e3a9931ba8 and
