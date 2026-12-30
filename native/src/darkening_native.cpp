@@ -3380,6 +3380,37 @@ extern "C" int DarkeningGambleBase(int nLevel, int nType)
 	return l.empty() ? -1 : l[random_(24, (int)l.size())];
 }
 
+/* a free place for an errand's thing on a level (errands.h), nArea squares each way, another for each nSalt */
+extern "C" __declspec(dllexport) int DarkeningErrandSpot(int nLevelId, unsigned int nGameSeed, int nDifficulty, int nArea, int nSalt, int *pnX, int *pnY)
+{
+	const auto itParam = gaLevelParams.find(nLevelId);
+	if (itParam == gaLevelParams.end())
+		return 0;
+#ifdef HELLFIRE
+	if (itParam->second.compare(0, 7, "diablo:") == 0) {
+		typedef int (*SpotFn)(int, unsigned int, int, int, int, int *, int *);
+		HMODULE hDiablo = LoadDiablo() ? GetModuleHandleA("darkening_diablo.dll") : NULL;
+		SpotFn pfn = hDiablo ? (SpotFn)GetProcAddress(hDiablo, "DarkeningErrandSpot") : NULL;
+		return pfn ? pfn(nLevelId, nGameSeed, nDifficulty, nArea, nSalt, pnX, pnY) : 0;
+	}
+#endif
+	if (!LoadAiLevel(nLevelId, nGameSeed, nDifficulty))
+		return 0;
+	SetRndSeed(nGameSeed ^ (unsigned int)(nLevelId * 7919) ^ (unsigned int)nSalt * 2654435761u);
+	for (int nTries = 1; nTries < 20000; nTries++) {
+		const int x = random_(0, MAXDUNX), y = random_(0, MAXDUNY);
+		bool bFree = true;
+		for (int i = 0; i < nArea && bFree; i++)
+			for (int j = 0; j < nArea && bFree; j++)
+				bFree = x + i < MAXDUNX && y + j < MAXDUNY && FloorItemPlace(x + i, y + j);
+		if (bFree) {
+			*pnX = x + nArea / 2;
+			*pnY = y + nArea / 2;
+			return 1;
+		}
+	}
+	return 0;
+}
 /* the errands' monsters. Diablo's sixteen levels are darkening_diablo.dll's, whose table of uniques has none of Hellfire's: it answers */
 #ifdef HELLFIRE
 #define ASK_DIABLO(type, name, args) \
@@ -4827,6 +4858,22 @@ static int UseKeyBarrel(const IblisObjectOperate *pOperate)
 {
 	PlaySfxLoc(IS_BARREL, (pOperate->nX - pOperate->nOriginX) >> 1, (pOperate->nY - pOperate->nOriginY) >> 1);
 	gpEngine->ObjectSetMode(1, 0);
+	return 1;
+}
+/* the errands' pool (it stays, to be used again) and the Wanderer's Chest (shut till its key opens it): errands.h has done the rest */
+bool DarkeningErrandChest(unsigned int nSeed);   /* darkening_quests.cpp */
+static int UseClearwater(const IblisObjectOperate *pOperate)
+{
+	PlaySfxLoc(LS_FOUNTAIN, (pOperate->nX - pOperate->nOriginX) >> 1, (pOperate->nY - pOperate->nOriginY) >> 1);
+	return 1;
+}
+static int UseWanderersChest(const IblisObjectOperate *pOperate)
+{
+	if (DarkeningErrandChest(pOperate->nGameSeed)) {
+		PlaySfxLoc(IS_CHEST, (pOperate->nX - pOperate->nOriginX) >> 1, (pOperate->nY - pOperate->nOriginY) >> 1);
+		gpEngine->ObjectSetMode(2, 0);
+	} else
+		gpEngine->ObjectSetMode(0, 1);
 	return 1;
 }
 static int UseForgeLever(const IblisObjectOperate *pOperate)   /* over once it has opened the way (the quest's event comes first) */
@@ -6423,6 +6470,8 @@ extern "C" IBLIS_MOD_EXPORT int IblisModInit(const IblisEngine *pEngine)
 	pEngine->Register("object.operate", "darkening:cairn", (void *)&UseSeaStone);
 	pEngine->Register("object.operate", "darkening:key_barrel", (void *)&UseKeyBarrel);
 	pEngine->Register("object.operate", "darkening:forge_lever", (void *)&UseForgeLever);
+	pEngine->Register("object.operate", "darkening:clearwater", (void *)&UseClearwater);
+	pEngine->Register("object.operate", "darkening:wanderers_chest", (void *)&UseWanderersChest);
 	pEngine->Register("object.operate", "darkening:hellforge", (void *)&UseStays);
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, ObjectSpawnMonster) + sizeof(void *)))
 		for (int ot = 0; ot < (int)(sizeof(kObjectRow) / sizeof(kObjectRow[0])); ot++)   /* Diablo's barrels, chests and sarcophagi; the others fall back */

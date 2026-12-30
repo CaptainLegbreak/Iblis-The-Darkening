@@ -220,6 +220,19 @@ The pack with them has `data/darkening/errands.txt` (tools/errands.py): which ar
   gives three of **Adria's Potion** (Diablo's unused picture 16; all life and mana back), and from the next visit to town always sells it, for that difficulty.
 - **Chosen by Claude while building:** the chances, counts and sums; the potion's price, 1,000 gold; "Vial" for the design's Bundle of Reagents, as the unused picture shows a vial.
 
+## Errands, the next three: lost things (built 2026-12-30; waiting for the owner's word)
+
+"Errands (3)" in tools/engine_pack.py. They come, show and end as the first ones do. Each names a dungeon level from four above to one below the deepest the player has been
+to (15 at the most); what is looked for lies there in every game until it is found.
+
+- **Griswold's Figurine:** the Iron Figurine lies on the named level. Griswold takes it, then names a base; an item of that base is joined with the metal: it can't break, and
+  has 5, 10 or 15 more of each attribute for a normal, exceptional or elite base, its own powers kept (Iblis-Engine 0653).
+- **Pepin's Clearwater:** he gives three empty flasks, and new ones for any lost. The Pool of Clearwater on the named level fills them. He gives an elixir for the three.
+- **The Wanderer's Chest:** Ogden tells of a key on one level; once it is found the quest log names the chest's level, another one. The chest opens to the key alone: a unique
+  item (a rare one where there is none to give) and three heaps of gold. Ogden has a line for the key when it is shown to him on the way.
+- **Chosen by Claude while building:** the levels, the numbers, the reward; the pool is Diablo's Purifying Spring and the chest one of its chests; the figurine is Diablo II's
+  jade figurine in iron grey, the key Diablo II's own, the full flask Diablo's in blue (Diablo's unused pictures for the first two show an amulet and a spearhead).
+
 ## A new game counts afresh
 
 A character's next game can have the last one's seed, and the native library counts a level's dead by seed: a cellar half cleared in one game
