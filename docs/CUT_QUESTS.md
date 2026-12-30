@@ -106,6 +106,24 @@ are Noktis's work: none goes into this repository. A released build that holds t
 - Both are played as dungeon level 11. The automap shows the woods' rocks, water and walls as dots: Diablo has no map for the town's tiles.
 - **Chosen by Claude while building:** the crack's place, the heap that opens, Andariel's place, look and life, which monsters and how many.
 
+## The Island of the Sunless Sea (built 2026-12-30; waiting for the owner)
+
+In the pack only with `--preview-skills` until he has seen it (`CUT_QUESTS_WAITING` in tools/engine_pack.py).
+
+- **Start:** once the character has seen dungeon level 11, Farnham tells of the island where angels watch (drunk22). In the log; until it is done he and seven
+  others have a line (bmaid14, bsmith15, healer14, pegboy15, storyt16, tavown14, witch16). The stones start it too.
+- **The chamber** is Belzebub's `iossent`, on dungeon level 12, set in open floor as Diablo sets the Anvil (`drlg_l3.cpp` DRLG_L3Chamber). A level whose
+  lava has run through it, or whose stairs, stones or cave mouth can't be reached, is made again.
+- **The four stones** are Diablo II's own Cairn Stone, under the name "Standing Stone". The three together, "a trinity of rocks", light up when touched;
+  all three lit, the cave mouth beside them is open, for good for that character. The one apart brings two Storm Riders, once a game.
+- **The island** is his `iossisl`, its lava under Diablo's palette of the cleansed Poisoned Water, open water all round. The player says he has never been
+  there (90). On the great ring in the north stand Diablo's unused angel statues, a Blood Fountain and a Purifying Spring, and no monster; on the spits of
+  land before it, 10 Frost Chargers, 9 Storm Riders and 9 Cave Vipers.
+- **Done** when the chest on the ring is opened, for whoever opens it.
+- **Reward**, once a difficulty: Wellspring on Hell, as it wants character level 61; before that a unique at random of the difficulty's.
+- Played as dungeon level 12. The automap leaves out the outermost edges: the island is bigger than Diablo's 40 by 40.
+- **Chosen by Claude while building:** which stones, the false one's demons, the monsters, where the angels, fountains and chest stand.
+
 ## A new game counts afresh
 
 A character's next game can have the last one's seed, and the native library counts a level's dead by seed: a cellar half cleared in one game
