@@ -34,7 +34,7 @@ northwest of town it opens are found when that quest is built.
 `tools/belzebub_maps.py` reads the maps from the player's own Belzebub install when the art pack is made; all are of Diablo I's megatiles. They
 are Noktis's work: none goes into this repository. A released build that holds them needs his permission and a credit.
 
-## Lair of the Worms (built 2026-12-29; its preview is with the owner)
+## Lair of the Worms (built 2026-12-29; in since the owner saw it: "Do it", 2026-12-29)
 
 - **Start:** once the character has seen dungeon level 9, Pepin tells of the worms (healer23, his cut recording). The quest is in the log,
   where a click plays the tale again, and the cellar's door opens. Until the cellar is clear Pepin and seven others have a line about it in
