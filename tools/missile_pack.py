@@ -72,6 +72,8 @@ MISSILES = {
     "necromorb": ("ms_reb", 16, 256, "mag", "ex_red3", 8, {}),
     "bonedemon": ("ms_blb", 16, 256, "mag", "ex_blu3", 8, {}),
     "krull": ("krull", 16, 256, "fire", None, 0, {}),
+    # Diablo's lays three still flames on the three squares ahead (AddFlamec, AddFlame); here one flame goes over them, through whom it burns
+    "breath": ("inferno", 9, 16, "fire", None, 8, {"CollideKill": "0", "LoopAnim": "0", "Flicker": "4", "Green": "178", "Blue": "64", "TravelSound": "sorceress_inferno"}),
     "cbolt": ("miniltng", 8, 256, "ltng", None, 5, {}),
     "lightning": ("lghning", 32, 256, "ltng", None, 0, {"CollideKill": "0"}),
     "lightning2": ("thinlght", 32, 256, "ltng", None, 0, {"CollideKill": "0"}),
@@ -91,6 +93,7 @@ def ranged(ai, mint, name):
           "AI_PSYCHORB": "psychorb", "AI_NECROMORB": "necromorb", "AI_FIREBAT": "firebolt",
           "AI_TORCHANT": "fireball", "AI_FIREMAN": "krull"}
     s1 = {"AI_ACID": "acid%d" % min(3, max(0, mint)), "AI_ACIDUNIQ": "acid%d" % min(3, max(0, mint)),
+          "AI_MEGA": "breath",   # the Balrogs' and their kind's Inferno (MAI_Mega: MIS_FLAMEC), left out until 2026-12-30
           "AI_MAGMA": "magmaball", "AI_STORM": "lightning2", "AI_BONEDEMON": "bonedemon"}
     if ai in a2:
         return "A2", a2[ai]
