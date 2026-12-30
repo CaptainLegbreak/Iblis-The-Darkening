@@ -106,9 +106,7 @@ are Noktis's work: none goes into this repository. A released build that holds t
 - Both are played as dungeon level 11. The automap shows the woods' rocks, water and walls as dots: Diablo has no map for the town's tiles.
 - **Chosen by Claude while building:** the crack's place, the heap that opens, Andariel's place, look and life, which monsters and how many.
 
-## The Island of the Sunless Sea (built 2026-12-30; waiting for the owner)
-
-In the pack only with `--preview-skills` until he has seen it (`CUT_QUESTS_WAITING` in tools/engine_pack.py).
+## The Island of the Sunless Sea (built 2026-12-30; in since the owner saw it, its cave mouth mended: "continue", 2026-12-30)
 
 - **Start:** once the character has seen dungeon level 11, Farnham tells of the island where angels watch (drunk22). In the log; until it is done he and seven
   others have a line (bmaid14, bsmith15, healer14, pegboy15, storyt16, tavown14, witch16). The stones start it too.
