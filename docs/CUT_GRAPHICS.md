@@ -30,6 +30,7 @@ The effects' pictures (overlays and missiles) in 1.14d's archives that no row of
 | overlays `Extra\AMGreenSpellSections`, `Extra\GooHit`; missile `Extra\PoisonGas` (the last two made smaller by the pack) | Venom Edge |
 | overlay `Extra\FireSmoke` (made bigger by the pack) | Fade |
 | missile `DustCloud01` (made smaller by the pack) | Bat Dance |
+| overlay `Extra\HolyWind` (made smaller by the pack) | Thousand Cuts |
 
 ## Thought of for the skills to come (Claude's)
 

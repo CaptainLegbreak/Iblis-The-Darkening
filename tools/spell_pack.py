@@ -330,6 +330,16 @@ DESIGNED = {
                   {"descatt": "1", "descline1": "1", "descline2": "3", "desctexta2": "DarkeningSpringBack", "desctextb2": "DarkeningFallSquares", "desccalca2": "3",
                    "descline3": "2", "desctexta3": "StrSkill30", "desctextb3": "StrSkill23", "desccalca3": "toht",
                    "descline4": "2", "desctexta4": "StrSkill4", "desctextb4": "StrSkill23", "desccalca4": "ln12", "descline5": "", "desctexta5": "", "desctextb5": "", "desccalca5": ""}),
+    # one hard blow at each of several enemies: she dashes to the one she aims at and on to the next, once more for each trap point she held, which are spent as the
+    # first falls (Iblis-Engine 0645's DashOn and DashCharges), with a gust of wind where she was and a glint on each wound (native/src/darkening_warrior.cpp
+    # ThousandCuts, for which its passive state is)
+    "Thousand Cuts": ("Bash", {"calc1": "ln12", "calc2": "", "Param1": "20", "Param2": "10", "Param3": "", "Param4": "", "Param7": "", "Param8": "", "ToHitCalc": "10 + lvl * 5", "ResultFlags": "", "HitClass": "",
+                               "ItemEffect": "", "stsoundclass": "", "stsound": "", "HitShift": "8", "SrcDam": "128", "DashOn": "12", "DashCharges": "darkening_trappoints", "interrupt": "", "srvmissilec": "d1s_cuts_gust",
+                               "passivestate": "darkening_cuts", "passivestat1": "darkening_cuts", "passivecalc1": "lvl"},
+                      {"descatt": "1", "descline1": "1", "descline2": "3", "desctexta2": "DarkeningFadeReach", "desctextb2": "DarkeningSquares", "desccalca2": "6",
+                       "descline3": "2", "desctexta3": "StrSkill30", "desctextb3": "StrSkill23", "desccalca3": "toht",
+                       "descline4": "2", "desctexta4": "StrSkill4", "desctextb4": "StrSkill23", "desccalca4": "ln12",
+                       "descline5": "18", "desctexta5": "DarkeningCutsPoint", "desctextb5": "", "desccalca5": ""}),
     # her melee blows give her some of what they take, as the Succubi's bolts might (native/src/darkening_warrior.cpp SuccubusKiss, which has these numbers too, with
     # Iblis-Engine 0643's WornLeech): the stat is the rank
     "Succubus' Kiss": ("Critical Strike", {"passivestate": "darkening_kiss", "passivestat1": "darkening_kiss", "passivecalc1": "lvl", "Param1": "", "Param2": ""},
@@ -724,8 +734,8 @@ TREE_EXTRA = {"Item Repair": {"passivestate": "darkening_itemcare", "passivestat
               "Holy Bolt": {"EMin": "5", "EMinLev1": "5", "EMinLev2": "13", "EMax": "10", "EMaxLev1": "10", "EMaxLev2": "10"}}
 DESIGNED_NATIVE = {"Oil Coating", "Unseen", "Blood Ritual", "Shield Glare", "Stone Skin", "Etherealize", "Challenge", "Ricochet Shield", "Identify", "Magma Spit", "Void Rift", "Doom Serpents", "Jester's Gambit", "Arcane Form", "Sweeping Palm", "Storm Palm", "Acid Touch", "Cyclone Palm", "Bursting Palm", "Epiphany", "Arrow Trap", "Rallying Yell", "Warlord's Due", "Serenity", "Resurrect", "Bell of Light", "Hidden Paths", "Fade"}   # their do function is a skill.cast behaviour, as NATIVE's
 # built, but the preview is with the owner: packed only with tools/engine_pack.py --preview-skills
-WAITING = {"Bat Dance"}
-WAITING_STATES = set()
+WAITING = {"Thousand Cuts"}
+WAITING_STATES = {"darkening_cuts"}
 # Diablo's and the design's own spells that a staff may cast by itself (Enchantment) or Jester's Gambit may (skills.txt's ItemEffect: an item's cast); those
 # made from a Diablo II skill that has it have it already. Nova's and Flash's is the Assassin's there, a ring round the enemy: here round himself
 ITEM_CASTS = {"Nova", "Flash", "Stone Curse", "Flame Wave", "Inferno", "Guardian", "Apocalypse", "Healing", "Mana", "the Magi", "Mana Shield", "Reflect", "Magma Spit", "Void Rift", "Doom Serpents"}
@@ -733,7 +743,7 @@ KEEPS_UNSEEN = {"Infravision", "Fade", "Venom Edge", "Trap Disarm", "Telekinesis
 PREVIEW = False   # --preview-skills
 NEW_ROWS = []     # those main made a row for: in no table of 1.0's
 # their missiles' names, short: Diablo II keeps 31 letters of one
-TAGS = {"Bat Dance": "d1s_bat", "Fade": "d1s_fade", "Fall Back": "d1s_fall", "Arrow Trap": "d1s_atrap", "Bone Arrow": "d1s_bone", "Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat", "Sentinel": "d1s_sentinel", "Void Rift": "d1s_void", "Familiar": "d1s_familiar", "Doom Serpents": "d1s_serpent", "Jester's Gambit": "d1s_jester", "Arcane Form": "d1s_arcane", "Open Hand": "d1s_openhand", "Sweeping Palm": "d1s_sweep", "Storm Palm": "d1s_storm", "Flurry": "d1s_gloomrush", "Acid Touch": "d1s_acid", "Cyclone Palm": "d1s_cyclone", "Bursting Palm": "d1s_burst", "Staff Sweep": "d1s_staffsweep", "Epiphany": "d1s_epiphany", "Resurrect": "d1s_resurrect", "Bell of Light": "d1s_bell", "Serenity": "d1s_serenity", "Hidden Paths": "d1s_paths", "Holy Blessing": "d1s_holy", "Cryptic Blessing": "d1s_cryptic", "Spooky Blessing": "d1s_spooky", "Murphy's Curse": "d1s_murphy"}
+TAGS = {"Thousand Cuts": "d1s_cuts", "Bat Dance": "d1s_bat", "Fade": "d1s_fade", "Fall Back": "d1s_fall", "Arrow Trap": "d1s_atrap", "Bone Arrow": "d1s_bone", "Goat Volley": "d1s_goat", "Pinning Shot": "d1s_pin", "Quickdraw": "d1s_quick", "Tripwire Shot": "d1s_trip", "Deadeye": "d1s_dead", "Oil Coating": "d1s_oil", "Blood Ritual": "d1s_ritual", "Shield Glare": "d1s_glare", "Stone Skin": "d1s_stone", "Etherealize": "d1s_ethereal", "Challenge": "d1s_challenge", "Ricochet Shield": "d1s_ricochet", "Identify": "d1s_identify", "Magma Spit": "d1s_magma", "Mind Mace": "d1s_mindmace", "Firebat Swarm": "d1s_firebat", "Sentinel": "d1s_sentinel", "Void Rift": "d1s_void", "Familiar": "d1s_familiar", "Doom Serpents": "d1s_serpent", "Jester's Gambit": "d1s_jester", "Arcane Form": "d1s_arcane", "Open Hand": "d1s_openhand", "Sweeping Palm": "d1s_sweep", "Storm Palm": "d1s_storm", "Flurry": "d1s_gloomrush", "Acid Touch": "d1s_acid", "Cyclone Palm": "d1s_cyclone", "Bursting Palm": "d1s_burst", "Staff Sweep": "d1s_staffsweep", "Epiphany": "d1s_epiphany", "Resurrect": "d1s_resurrect", "Bell of Light": "d1s_bell", "Serenity": "d1s_serenity", "Hidden Paths": "d1s_paths", "Holy Blessing": "d1s_holy", "Cryptic Blessing": "d1s_cryptic", "Spooky Blessing": "d1s_spooky", "Murphy's Curse": "d1s_murphy"}
 LATE += ["darkening:" + n for n in DESIGNED]
 LATE += [own for rows in SUMMON_SKILLS.values() for own, _, _ in rows]   # last of all: no save holds them
 # overlays of the design's, drawn from Diablo's missile art as Diablo II's are from its own: overlay.txt rows, and the art
@@ -794,7 +804,7 @@ DESIGNED_STATES = [("darkening_steadyaim", "189"), ("darkening_pointblank", "190
                    ("darkening_burningoil", "193", {"ArrowMissile": "d1s_oil_arrow"}),
                    ("darkening_weaponmaster", "195"),
                    ("darkening_sundered", "196", {"overlay1": "battlecry", "stat": "skill_armor_percent", "onsound": "darkening:armrfkd"}),
-                   ("darkening_arsenal", "197"), ("darkening_reckoning", "198"), ("darkening_rout", "235"), ("darkening_headsman", "236"), ("darkening_yell", "237", {"castoverlay": "darkening_yell"}), ("darkening_due", "238", {"overlay1": "darkening_due"}), ("darkening_quickcut", "239"), ("darkening_venomedge", "240", {"overlay1": "darkening_venomedge", "castoverlay": "darkening_venomcast", "stat": "darkening_venomedge"}), ("darkening_backstab", "241"), ("darkening_kiss", "242"),
+                   ("darkening_arsenal", "197"), ("darkening_reckoning", "198"), ("darkening_rout", "235"), ("darkening_headsman", "236"), ("darkening_yell", "237", {"castoverlay": "darkening_yell"}), ("darkening_due", "238", {"overlay1": "darkening_due"}), ("darkening_quickcut", "239"), ("darkening_venomedge", "240", {"overlay1": "darkening_venomedge", "castoverlay": "darkening_venomcast", "stat": "darkening_venomedge"}), ("darkening_backstab", "241"), ("darkening_kiss", "242"), ("darkening_cuts", "243"),
                    # the weapon he changed to, until its first blow lands; a sword drawn is heard
                    ("darkening_arsenalready", "199", {"onsound": "darkening:invsword"}),
                    ("darkening_itemcare", "201"),
@@ -846,7 +856,7 @@ DESIGNED_STATS = [dict(_PASSIVE, Stat="passive_still_critical", ID="382"), dict(
                   {"Stat": "darkening_trappoints", "ID": "384", "Signed": "1", "Send Bits": "4", "Divide": "1024", "*eol": "0"},
                   {"Stat": "state_rooted", "ID": "385", "Signed": "1", "Send Bits": "2", "Divide": "1024", "*eol": "0"},
                   {"Stat": "state_unseen", "ID": "386", "Signed": "1", "Send Bits": "6", "Divide": "1024", "*eol": "0"},
-                  dict(_PASSIVE, Stat="skill_slowerwear_percent", ID="394"), dict(_PASSIVE, Stat="darkening_arsenal", ID="392"), dict(_PASSIVE, Stat="darkening_reckoning", ID="393"), dict(_PASSIVE, Stat="darkening_rout", ID="411"), dict(_PASSIVE, Stat="darkening_headsman", ID="412"), dict(_PASSIVE, Stat="darkening_quickcut", ID="413"), dict(_PASSIVE, Stat="darkening_venomedge", ID="414"), dict(_PASSIVE, Stat="darkening_backstab", ID="415"), dict(_PASSIVE, Stat="darkening_kiss", ID="416"),
+                  dict(_PASSIVE, Stat="skill_slowerwear_percent", ID="394"), dict(_PASSIVE, Stat="darkening_arsenal", ID="392"), dict(_PASSIVE, Stat="darkening_reckoning", ID="393"), dict(_PASSIVE, Stat="darkening_rout", ID="411"), dict(_PASSIVE, Stat="darkening_headsman", ID="412"), dict(_PASSIVE, Stat="darkening_quickcut", ID="413"), dict(_PASSIVE, Stat="darkening_venomedge", ID="414"), dict(_PASSIVE, Stat="darkening_backstab", ID="415"), dict(_PASSIVE, Stat="darkening_kiss", ID="416"), dict(_PASSIVE, Stat="darkening_cuts", ID="417"),
                   dict(_PASSIVE, Stat="darkening_bastion", ID="397"), dict(_PASSIVE, Stat="darkening_stafflore", ID="398"), dict(_PASSIVE, Stat="darkening_enchantment", ID="399"), dict(_PASSIVE, Stat="darkening_arcane", ID="400"), dict(_PASSIVE, Stat="darkening_openhand", ID="401"), dict(_PASSIVE, Stat="darkening_staffsweep", ID="402"), dict(_PASSIVE, Stat="darkening_epiphany", ID="403"), dict(_PASSIVE, Stat="darkening_holy", ID="405"), dict(_PASSIVE, Stat="darkening_cryptic", ID="406"), dict(_PASSIVE, Stat="darkening_spooky", ID="407"), dict(_PASSIVE, Stat="state_misses_percent", ID="408"), dict(_PASSIVE, Stat="state_gold_percent", ID="409"), dict(_PASSIVE, Stat="darkening_murphy", ID="410"),
                   dict(_WEAPON, Stat="passive_axe_wounds", ID="390", itemeventfunc1="60"), dict(_WEAPON, Stat="passive_blunt_stun", ID="391", itemeventfunc1="61"),
                   {"Stat": "state_unharmed", "ID": "404", "Signed": "1", "Send Bits": "2", "Divide": "1024", "*eol": "0"},
@@ -978,6 +988,8 @@ SPELL_ART.update({("Bone Arrow", m): "bonearrow" for m in ("multipleshotarrow", 
 ROW_EDITS.update({("Bone Arrow", m): {"SrcDamage": "128"} for m in ("multipleshotarrow", "multipleshotbolt")})
 # Bat Dance: the dust Blizzard drew for something's landing, and cut
 EXTRA_MISSILES["Bat Dance"] = [("dust", "multipleshotarrow", dict(_STILL, Range="16", Trans="1", AnimSpeed="8"), "batdust")]
+# Thousand Cuts: a gust of wind Blizzard drew for a holy aura, and cut
+EXTRA_MISSILES["Thousand Cuts"] = [("gust", "multipleshotarrow", dict(_STILL, Range="14", Trans="1", AnimSpeed="16"), "cutgust")]
 # Fade: a puff of smoke Blizzard drew for a fire, and cut, where she was and behind her where she is
 EXTRA_MISSILES["Fade"] = [("smoke", "multipleshotarrow", dict(_STILL, Range="20", Trans="1", AnimSpeed="16"), "fadesmoke")]
 # Fall Back: the cloud Blizzard drew for a jump, and cut
@@ -987,6 +999,7 @@ ROW_EDITS.update({("Fall Back", m): {"SrcDamage": "128"} for m in ("multipleshot
 # the art above, from Diablo II's own files: the archive and the picture, how much of its size, how far up; frames with nothing in them at the start left out
 D2_ART = {"bonearrow": ("d2data", "missiles\\Extra\\SpikefiendMamaMissle", 0.7, 0), "boneburst": ("d2data", "missiles\\Extra\\BoneShieldExplode", 0.6, 30),
           "venombreath": ("d2data", "missiles\\Extra\\PoisonGas", 0.5, -24, tuple(range(29, 35)) + tuple(range(35, 29, -1))), "venomdrops": ("d2data", "overlays\\Extra\\GooHit", 0.5, 25),
+          "cutgust": ("d2data", "overlays\\Extra\\HolyWind", 0.5, -20),
           "batdust": ("d2data", "missiles\\DustCloud01", 0.7, 0),
           "fadesmoke": ("d2data", "overlays\\Extra\\FireSmoke", 1.3, -50, tuple(range(6, 26))),
           "cutglint": ("d2data", "missiles\\Extra\\CurseHit", 0.45, 20),
@@ -1023,8 +1036,8 @@ DAMAGE = ["MinDam", "MaxDam", "DmgSymPerCalc", "EType", "EMin", "EMax", "EDmgSym
 # the model's own tree, class and prerequisites are not the Darkening's
 # the engine's own skills columns, which Diablo II's table lacks (Iblis-Engine 0312: Diablo's mana, tools/d1_spell_mana.py)
 ENGINE_COLS = ["ManaWhole", "ManaCharLevel"]
-DESIGNED_COLS = ["calc5", "calc6", "calc7", "OneTarget", "ManaCut", "ManaCutStat", "ManaCutMost", "ThroughStat", "PalmHit", "MissileSpread", "SureStat", "DefenseIgnored", "LevDefenseIgnored", "SpringBack", "KeepsUnseen", "hitheals", "localdelay", "petraises",
-                "PassiveItype3", "PassiveItype4", "PassiveItype5"]   # Diablo II: Resurrected's, and Iblis-Engine 0297's to 0644's
+DESIGNED_COLS = ["calc5", "calc6", "calc7", "OneTarget", "ManaCut", "ManaCutStat", "ManaCutMost", "ThroughStat", "PalmHit", "MissileSpread", "SureStat", "DefenseIgnored", "LevDefenseIgnored", "SpringBack", "DashOn", "DashCharges", "KeepsUnseen", "hitheals", "localdelay", "petraises",
+                "PassiveItype3", "PassiveItype4", "PassiveItype5"]   # Diablo II: Resurrected's, and Iblis-Engine 0297's to 0645's
 NOT_MODEL = ["skill", "Id", "charclass", "skilldesc", "reqlevel", "reqskill1", "reqskill2", "reqskill3",
              "reqstr", "reqdex", "reqint", "reqvit", "manashift", "mana", "lvlmana", "minmana", "HitShift"] + ENGINE_COLS
 
@@ -1486,7 +1499,7 @@ def main(ps, missile_pack, art, out, d2_skills, d2_missiles, table, report, d2_s
     made_art = {}
     if TREES:
         missile_pack.ART["blodburs"] = ("blodburs", 1, 8, 1)
-        missile_pack.ART["bonearrow"] = missile_pack.ART["boneburst"] = missile_pack.ART["jumpcloud"] = missile_pack.ART["fadesmoke"] = missile_pack.ART["batdust"] = ("", 1, 1, 0)
+        missile_pack.ART["bonearrow"] = missile_pack.ART["boneburst"] = missile_pack.ART["jumpcloud"] = missile_pack.ART["fadesmoke"] = missile_pack.ART["batdust"] = missile_pack.ART["cutgust"] = ("", 1, 1, 0)
         missile_pack.ART["pinarrow"] = ("pinarrow", 1, 1, 0)
         missile_pack.ART["bigarrow"] = missile_pack.ART["palearrow"] = ("bigarrow", 16, 1, 0)
         missile_pack.ART["flyshield"] = ("flyshield", 1, 8, 0)
