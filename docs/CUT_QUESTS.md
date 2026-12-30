@@ -44,7 +44,8 @@ are Noktis's work: none goes into this repository. A released build that holds t
   so they are read as the Wyrm and the Cave Slug for this level only: 18 Wyrms and 6 Cave Slugs, and Warmaggot the Mad.
 - **Done** when all 25 are dead: everyone who has been down in that game has it, whoever struck last. The player says line 81; Pepin thanks
   him (healer25).
-- **Reward:** the chest in the nest holds the Heartsblood Pendant, once for a character in each difficulty. After that it is a chest like any other.
+- **Reward:** the chest in the nest holds, once for a character in each difficulty, the Heartsblood Pendant on Hell, as it wants character level 70, and a
+  unique at random of the difficulty's before that (owner, 2026-12-29: "yes"; until then the pendant on every difficulty). After that it is a chest like any other.
 - **Chosen by Claude while building:** Warmaggot's place and the chest's, both in the nest at the far end (Lair.DUN names neither); the
   worms are back in every new game, as every level's monsters are; the last kill's credit shared.
 
@@ -86,9 +87,7 @@ are Noktis's work: none goes into this repository. A released build that holds t
 - **Chosen by Claude while building:** how the pieces are joined, where the books, lever and exits are, which monsters stand where, the demons' numbers. The
   Tome of Knowledge gives its line and no Golem.
 
-## Lights in the Wood (built 2026-12-29; waiting for the owner)
-
-In the pack only with `--preview-skills` until he has seen it (`CUT_QUESTS_WAITING` in tools/engine_pack.py).
+## Lights in the Wood (built 2026-12-29; in since the owner saw it: "yes", 2026-12-29, the reward's rule with it)
 
 - **Start:** once the character has seen dungeon level 11, Gillian tells of the vanished men (bmaid21). In the log as "Lights in the Wood"; while it is
   open she presses again (bmaid22) and seven others have a line (bsmith06, drunk06, healer04, pegboy06, storyt06, tavown04, witch06).
@@ -106,8 +105,6 @@ In the pack only with `--preview-skills` until he has seen it (`CUT_QUESTS_WAITI
   Horazon's Sanctum.
 - Both are played as dungeon level 11. The automap shows the woods' rocks, water and walls as dots: Diablo has no map for the town's tiles.
 - **Chosen by Claude while building:** the crack's place, the heap that opens, Andariel's place, look and life, which monsters and how many.
-
-Open: the Heartsblood Pendant of the Lair of the Worms wants character level 70 too, and is given on every difficulty.
 
 ## A new game counts afresh
 
