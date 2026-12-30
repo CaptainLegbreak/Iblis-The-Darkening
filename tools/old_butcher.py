@@ -29,7 +29,7 @@ def nearest(pal):
     return rgb, table.reshape(32, 32, 32)
 
 
-def bigger(frame, rgb, table, blood):
+def bigger(frame, rgb, table, blood, SIZE=SIZE, tint=None):
     """a frame (width, height, rows, x, y) SIZE times bigger, smoothed; blood: how far its warm colours go to blood red"""
     w, h, rows, ox, oy = frame[:5]
     px = np.array([[v or 0 for v in line] for line in rows], dtype=np.int32).reshape(h, w)
@@ -49,7 +49,10 @@ def bigger(frame, rgb, table, blood):
     light = c.max(-1)
     warm = np.clip((c[..., 0] - c[..., 2]) / np.maximum(light, 1), 0, 1) * blood
     red = np.stack([light * 1.05, light * .16, light * .12], -1)
-    c = np.clip(c + (red - c) * warm[..., None], 0, 255).astype(int) >> 3
+    c = np.clip(c + (red - c) * warm[..., None], 0, 255)
+    if tint is not None:
+        c = np.clip(tint(c), 0, 255)
+    c = c.astype(int) >> 3
     out = np.where(cover >= .5, table[c[..., 0], c[..., 1], c[..., 2]], 0)
     return W, H, [[int(v) or None for v in line] for line in out], round(ox * SIZE), round(oy * SIZE)
 
@@ -102,6 +105,43 @@ def demons(msh, msr):
             for k in ("minHP", "maxHP") if not d else ("MinHP", "MaxHP"):
                 row[k + d] = str(round(int(row[k + d]) * life))
         msr.append([row.get(c, "") for c in msh])
+
+
+# Andariel of Lights in the Wood (The Darkening 2's): the row the cut quests have had for her, Diablo's Succubus (Adria's witch06), a third bigger
+# and crimson, with more life: she stands with four succubi of her own
+ANDARIEL, ANDARIEL_SIZE, ANDARIEL_LIFE = "darkening:Andariel", 1.35, 2.5
+
+
+def crimson(c):
+    """her skin paler, her wings and shadows dark red"""
+    light = c.max(-1, keepdims=True)
+    red = np.concatenate([light * 1.1, light * .22, light * .2], -1)
+    pale = np.clip((light - 130) / 90, 0, 1) * .75
+    return c * pale + red * (1 - pale)
+
+
+def andariel(out, pal_path, tk, msh, msr, m2h, m2r, arecs):
+    i = next(k for k, r in enumerate(msr) if r[0] == ANDARIEL)
+    row = dict(zip(msh, msr[i] + [""] * (len(msh) - len(msr[i]))))
+    of, home = row["Code"], os.path.join(out, "data", "global", "monsters")
+    rgb, table = nearest(open(pal_path, "rb").read())
+    for rec in [r for r in arecs if r[0][:2] == of and r[0].endswith("HTH")]:
+        mode = rec[0][2:4]
+        dirs = dc6.read(open(os.path.join(home, of, "TR", "%sTRLIT%sHTH.dc6" % (of, mode)), "rb").read())
+        cof = bytearray(open(os.path.join(home, of, "COF", "%s%sHTH.cof" % (of, mode)), "rb").read())
+        struct.pack_into("<4i", cof, 8, *(round(v * ANDARIEL_SIZE) for v in struct.unpack_from("<4i", cof, 8)))
+        drawn = [[bigger(f, rgb, table, 0, ANDARIEL_SIZE, crimson) for f in d] for d in dirs]
+        for path, data in (("TR", "%sTRLIT%sHTH.dc6" % (tk, mode)), dc6.write(drawn)), (("COF", "%s%sHTH.cof" % (tk, mode)), bytes(cof)):
+            path = os.path.join(home, tk, *path)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "wb") as fh:
+                fh.write(data)
+        arecs.append(["%s%sHTH" % (tk, mode)] + rec[1:])
+    row["Code"] = tk
+    for d in ("", "(N)", "(H)"):
+        for k in ("minHP", "maxHP") if not d else ("MinHP", "MaxHP"):
+            row[k + d] = str(round(int(row[k + d]) * ANDARIEL_LIFE))
+    msr[i] = [row.get(c, "") for c in msh]
 
 
 def hoard(out, h, rows):

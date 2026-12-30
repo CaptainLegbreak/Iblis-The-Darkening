@@ -1017,14 +1017,15 @@ def class_items(mod, out, strings, d2_itemtypes, report):
 
 # Diablo's cut quests that are built (The Darkening 2's; native/src/darkening_quests.cpp finds each by its level), and those whose preview
 # is with the owner: packed only with --preview-skills
-CUT_QUESTS = ("Lair of the Worms", "The Butcher's Chamber", "Horazon's Sanctum")
-CUT_QUESTS_WAITING = set()
+CUT_QUESTS = ("Lair of the Worms", "The Butcher's Chamber", "Horazon's Sanctum", "Lights in the Wood")
+CUT_QUESTS_WAITING = {"Lights in the Wood"}
 
 # Diablo's set levels (enums.h _setlevels) as mod/excel/levels.txt names them
 SET_LEVELS = {"King Leoric's Tomb": "set_level_1", "Chamber of Bone": "set_level_2", "Poisoned Water Supply": "set_level_4",
               "Lazarus' Lair": "set_level_5", "Lair of the Worms": "caves_1",
               "The Butcher's Chamber": "cathedral_3", "Horazon's Sanctum": "catacombs_4", "Horazon's Pit": "catacombs_4",
-              "Horazon's Great Hall": "catacombs_4"}   # the cut quests': of dungeon levels 9, 3 and 8
+              "Horazon's Great Hall": "catacombs_4", "Underground Passage": "caves_3",
+              "Forest's Edge": "caves_3"}   # the cut quests': of dungeon levels 9, 3, 8 and 11
 
 
 def area_levels(mod, out, report):
@@ -1786,6 +1787,8 @@ def main():
                             "DarkeningCastDelay": "Casting Delay: ", "DarkeningStrikes": "Strikes: ", "DarkeningEnemies": " enemies",
                             "DarkeningStoneCrash": "Weakness after Rage shortened by: ",
                             "darkening_trappoints": "to Most Trap Points Held"})
+        if "Lights in the Wood" in cut:
+            strings.update({"darkening:ui:cut.passage": "Down to Underground Passage", "darkening:ui:cut.woods": "To Forest's Edge"})
         if a.layer == "base":
             # Diablo's way: a spell is no class's own and sits on no skill page; any of the four learns it from a
             # book (the book.use behaviour, native/src/darkening_items.cpp)
@@ -2139,6 +2142,10 @@ def main():
             import old_butcher
             old_butcher.demons(msh, msr)
             report.append("monstats\tBlacktongue (2), Grimspike (2): Horazon's two demons, of dungeon level 8")
+        if "Lights in the Wood" in cut:
+            import old_butcher
+            old_butcher.andariel(a.out, a.d2_pal, next(free), msh, msr, m2h, m2r, arecs)
+            report.append("monstats\t%s: Andariel, bigger and crimson" % old_butcher.ANDARIEL)
         if trees and any(r[skh.index("skill")] == "darkening:King's Guard" for r in skr):
             # Diablo's Skeleton Captain as the King's Guard, his red bones white so that he isn't taken for one of the captains he fights: the Necromancer's
             # skeleton's row (its pet AI, the player's side), a body of his own that leaves no corpse to raise again. His walk is quickened to keep up

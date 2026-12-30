@@ -1253,7 +1253,8 @@ void SetupObject(int i, int x, int y, int ot)
 	object[i]._ox = x;
 	object[i]._oy = y;
 	j = 0;
-	while (ObjFileList[j] != ofi) {
+	/* Changed for the Darkening (see ../../CHANGES.md): stops at the list's end when the file isn't loaded for the level */
+	while (j < 39 && ObjFileList[j] != ofi) {
 		j++;
 	}
 	object[i]._oAnimData = pObjCels[j];

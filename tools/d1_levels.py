@@ -57,6 +57,7 @@ LEVEL_FIELDS = {
 # Old Tristram's day (the owner, 2026-12-09); Diablo II's own inside levels give white at intensity 0, which leaves
 # only the lights, so these rows do the same.
 DARK = {"Intensity": 0, "Red": 255, "Green": 255, "Blue": 255}
+MOONLIT = {"Intensity": 60, "Red": 130, "Green": 150, "Blue": 220}   # Forest's Edge, at night under the sky
 # No EntryFile: Diablo shows no "Entering ..." picture when the player comes into a level, so these rows name none and
 # the engine draws none (Iblis-Engine 0015: a level whose title picture can't be read shows nothing). They named
 # Diablo II's Tristram's (A1L39) until 2026-12-09, so every level read "Entering Tristram".
@@ -325,7 +326,8 @@ def write_ds1(path, w_tiles, h_tiles, dark=False):
     empty = b"\0" * (4 * w * h)
     # every cell a floor (Diablo II builds a preset's rooms where it has floors): the level type's main 5, sub 0
     # (Tristram's grass, the cell value its own map uses most), under the pillars, which cover it
-    # (dark: the cells there and hidden, bit 31, so that where the pillars leave a gap there is nothing: Horazon's Sanctum)
+    # (dark: the cells there and hidden, bit 31, so that where the pillars leave a gap there is nothing: Horazon's Sanctum,
+    # the cave mouth in Forest's Edge)
     floor = struct.pack("<I", 0x805000C2 if dark else 0x5000C2) * (w * h)
     body = empty + empty + floor + empty                                     # wall, orientation, floor, shadow
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -482,8 +484,16 @@ BUTCHERS = ("Darkening - The Butcher's Chamber", "The Butcher's Chamber", ("butc
 SANCTUM = [("Darkening - Horazon's Sanctum", "Horazon's Sanctum", ("sanctum", "l1", "l1/l1_4.pal", [], "set:8")),
            ("Darkening - Horazon's Pit", "The Pit", ("sanctumpit", "l1", "l1/l1_4.pal", [], "set:9")),
            ("Darkening - Horazon's Great Hall", "Horazon's Great Hall", ("sanctumhall", "l1", "l1/l1_4.pal", [], "set:10"))]
+# Lights in the Wood, "set:11" and "set:12": Belzebub's Underground Passage on the Caves' tiles, a cave mouth at each end, and Forest's Edge on
+# Tristram's, under his forest's palette. The way down is a crack in the ground across the river in the northwest of town (exit 7, WOOD_CRACK):
+# the look of Diablo's own warp to Hell, laid again by the square set "woods" once Gillian has told of the lights
+WOODS = [("Darkening - Underground Passage", "Underground Passage", ("passage", "l3", "l3/l3_1.pal", [[1, 31]], "set:11")),
+         ("Darkening - Forest's Edge", "Forest's Edge", ("woods", "town", "town/bz_forest.pal", [], "set:12"))]
+WOOD_CRACK = {"to": None, "at": [13, 60], "label": "darkening:ui:cut.passage", "pieces": TOWN_WARP_PIECES[2], "near": 8}
+WOOD_CRACK_AT = (8, 58)   # its first square; Hell's is at 36, 78, ten squares by two (and two more of plain grass)
 # the cut quests (tools/engine_pack.py CUT_QUESTS) and their levels, in the order they were built, which their ids keep
-CUT_LEVELS = [("Lair of the Worms", [WORMS]), ("The Butcher's Chamber", [BUTCHERS]), ("Horazon's Sanctum", SANCTUM)]
+CUT_LEVELS = [("Lair of the Worms", [WORMS]), ("The Butcher's Chamber", [BUTCHERS]), ("Horazon's Sanctum", SANCTUM),
+              ("Lights in the Wood", WOODS)]
 POISON = ("Darkening - Poisoned Water Supply", "Poisoned Water Supply", ("pwater", "l3", "l3/l3pfoul.pal", [[1, 31]], "set:4"))
 
 
@@ -492,7 +502,7 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places, cut=())
     and their exits (up, down) to the levels beside them; Old Tristram's stairs lead to the first."""
     tiles = -(-2 * DUNGEON_SQUARES // 5)
     write_ds1(os.path.join(out, "data", "global", "tiles", "darkening", "dungeon.ds1"), tiles, tiles)
-    if "Horazon's Sanctum" in cut:
+    if cut:
         write_ds1(os.path.join(out, "data", "global", "tiles", "darkening", "dark.ds1"), tiles, tiles, dark=True)
     names = dungeon_names()
     town = next(p for p in places if p["level"] == "Darkening - Old Tristram")
@@ -504,6 +514,12 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places, cut=())
                          "pieces": pieces(lst)}
                         for to, at, label, lst in TOWN_HELLFIRE]
                      + ([dict(WORMS_DOOR)] if WORMS[1] in cut else []))
+    if "Lights in the Wood" in cut:
+        town["exits"][3]["near"] = 8   # Hell's warp and the crack look alike
+        town["exits"].append(dict(WOOD_CRACK, pieces=pieces(WOOD_CRACK["pieces"])))   # exit 7, after the cellar's 6
+        assert len(town["exits"]) == 8
+        town["squareSets"] = dict(town["squareSets"], woods=[[x - 36 + WOOD_CRACK_AT[0], y - 78 + WOOD_CRACK_AT[1], p, sol]
+                                                             for x, y, p, sol in town["squareSets"]["hell"] if x < 46])
     town["populate"] = "darkening.town"   # its people (native/src/darkening_quests.cpp PlaceTown)
     for n, (row_name, shown, (name, tileset, pal, cycle, param)) in enumerate(names + [LAIR, CHAMBER, POISON, TOMB] + [c for quest, lvls in CUT_LEVELS if quest in cut for c in lvls]):
         if tileset not in done:
@@ -520,12 +536,12 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places, cut=())
         row = dict(LEVEL_FIELDS)
         row.update({"Name": row_name, "Id": "", **place_offset(len(level_rows)), "SizeX": tiles,
                     "SizeY": tiles, "SizeX(N)": tiles, "SizeY(N)": tiles, "SizeX(H)": tiles, "SizeY(H)": tiles,
-                    "LevelName": shown, "LevelWarp": shown, "IsInside": 1, "Rain": 0, **DARK})
+                    "LevelName": shown, "LevelWarp": shown, "IsInside": 1, "Rain": 0, **(MOONLIT if param == "set:12" else DARK)})
         level_rows.append(row)
         preset_rows.append({"Name": row_name, "Def": "", "LevelId": row_name, "Populate": 0, "Logicals": 0,
                             "Outdoors": 1, "Animate": 0, "KillEdge": 0, "FillBlanks": 0, "SizeX": 0, "SizeY": 0,
                             "AutoMap": 0, "Scan": 0, "Pops": 0, "PopPad": 0, "Files": 1,
-                            "File1": "Darkening\\dark.ds1" if param in ("set:8", "set:10") else "Darkening\\dungeon.ds1", "File2": 0, "File3": 0, "File4": 0,
+                            "File1": "Darkening\\dark.ds1" if param in ("set:8", "set:10", "set:12") else "Darkening\\dungeon.ds1", "File2": 0, "File3": 0, "File4": 0,
                             "File5": 0, "File6": 0, "Dt1Mask": 63, "Expansion": 0})
         # exit 0 up, 1 down, 2 up to town (darkening.dungeon's order); "to": null is a closed exit; the first of each four: up to Tristram from the
         # Cathedral, the others' first up to the set before; Hellfire's two are entered by Old Tristram's exits 4
@@ -539,6 +555,12 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places, cut=())
             exits = [{"to": names[1][0], "label": TRIG + "back", "labelValue": 2}]
         elif param == "set:6":
             exits = [{"to": None, "label": TRIG + "ForceL3Trig.4", "pieces": pieces(STAIR_PIECES["l3"][0])}]
+        elif param == "set:11":
+            mouth = pieces(STAIR_PIECES["l3"][1])
+            exits = [{"to": None, "label": TRIG + "ForceL3Trig.4", "pieces": mouth, "near": 8},
+                     {"to": None, "label": "darkening:ui:cut.woods", "pieces": mouth, "near": 8}]
+        elif param == "set:12":
+            exits = [{"to": None, "label": "darkening:ui:cut.passage", "pieces": pieces(TOWN_WARP_PIECES[1])}]
         elif param in ("set:7", "set:10"):
             exits = [{"to": None, "as": "portal"}]
         elif param in ("set:8", "set:9"):

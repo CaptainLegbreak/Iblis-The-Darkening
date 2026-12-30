@@ -19,7 +19,7 @@ settled, unless the owner says otherwise. The levels are from Belzebub's own que
 | Lair of the Worms | the southernmost house, "The Infested Cellar" | Diablo's own `lair.dun` | the same: built |
 | The Butcher's Old Chamber | a Town Portal cast in the Butcher's room, dungeon level 2 | `vilepit` (by its look and "Abominable Cellar" in the program; not seen in play) | `rnd5.dun`, played as level 3 |
 | Horazon's Sanctum | a telepad on dungeon level 8, then the Sanctum, then The Pit and back | `arcportal`'s floor, `voidpieces`, `pit` | dungeon level 14, our own rooms |
-| Lights in the Wood (Andariel) | an entrance in the northwest of town, the Underground Passage, Forest's Edge; told of after dungeon level 11 | `tunnelc48x48` or `tunnelo48x48`, `forest48x48` | our own passage, woods and lair; after level 9 |
+| Lights in the Wood (Andariel) | an entrance in the northwest of town, the Underground Passage, Forest's Edge; told of after dungeon level 11 | `tunnelo48x48` (the closed one is in four pieces), `forest48x48` | our own passage, woods and lair; after level 9 |
 | Island of the Sunless Sea | four stones in a chamber on dungeon level 12, then the island | `iossent`, `iossisl` | rocks on level 11, our own island |
 | Shadowfang (Fleshdoom) | Fleshdoom on dungeon level 13; a room with a lever and three stones on 14, then the River of Flame and its Hellforge | `hfent`, `rofc96x96`, `rofo96x96` | Fleshdoom on level 11, Act IV's Hellforge |
 | The Fallen Angel (Izual) | a room of barrels on dungeon level 15, then the Temple of the Damned | `temple1`, `temple2` | the Black Pit |
@@ -28,8 +28,8 @@ settled, unless the owner says otherwise. The levels are from Belzebub's own que
 Tremain's Charge follows Lazarus's quest; the errands, the Wandering Trader and the Uber bosses are not in Belzebub's list and stay as designed.
 
 Still open: Belzebub also has Wirt's Lost Treasure as a quest (the Secret Tunnel and the Soulstone Chamber: the `tunnel` maps, `soul1`, `soul2`). Ours was
-folded into Grave Matters (2026-12-02) and stays so until the owner says otherwise. Which `tunnel` map is Andariel's passage and where exactly in the
-northwest of town it opens are found when that quest is built.
+folded into Grave Matters (2026-12-02) and stays so until the owner says otherwise. Where in the northwest of town Belzebub's passage opens his town map doesn't show; ours is
+below.
 
 `tools/belzebub_maps.py` reads the maps from the player's own Belzebub install when the art pack is made; all are of Diablo I's megatiles. They
 are Noktis's work: none goes into this repository. A released build that holds them needs his permission and a credit.
@@ -85,6 +85,29 @@ are Noktis's work: none goes into this repository. A released build that holds t
   Blacktongue level 19 with 2.5 times his life, Grimspike level 21 with 1.25.
 - **Chosen by Claude while building:** how the pieces are joined, where the books, lever and exits are, which monsters stand where, the demons' numbers. The
   Tome of Knowledge gives its line and no Golem.
+
+## Lights in the Wood (built 2026-12-29; waiting for the owner)
+
+In the pack only with `--preview-skills` until he has seen it (`CUT_QUESTS_WAITING` in tools/engine_pack.py).
+
+- **Start:** once the character has seen dungeon level 11, Gillian tells of the vanished men (bmaid21). In the log as "Lights in the Wood"; while it is
+  open she presses again (bmaid22) and seven others have a line (bsmith06, drunk06, healer04, pegboy06, storyt06, tavown04, witch06).
+- **The way down:** a crack glowing red opens in the northwest of town, across the footbridge near Wirt, "Down to Underground Passage" (the town's
+  exit 7; `tools/d1_levels.py` WOOD_CRACK). The design (2026-12-02) asked for Hellfire's crack at the Hive, but that is painted into the riverbank;
+  this is Diablo's own, of the warp to Hell, laid by a square set of the town's.
+- **The Underground Passage** is Belzebub's `tunnelo48x48`, a cave mouth at each end: 7 succubi, 9 Hell Stones, 6 Poison Spitters.
+- **Forest's Edge** is his `forest48x48` under his forest palette, at night with a little moonlight. One comes out of a heap of rocks at its east edge, opened as
+  Diablo opens the town's way to the Caves. Andariel stands in the clearing by the old gate, across the river, with four succubi and the missing men dead
+  about her; 8 more succubi, 12 Glooms and 9 Horned Demons are in the woods.
+- **There is no separate lair:** Belzebub has her in the forest, and his places hold. The red portal and the lair of our design are left out.
+- **Andariel** is the Succubus (Adria's witch06), a third bigger and crimson, level 23, with 2.5 times the life her row had (`tools/old_butcher.py` andariel).
+- **Done** when she is dead, for everyone who has been in the woods in that game (line 84). Gillian thanks him (bmaid23).
+- **Reward**, once a difficulty: the Pendant of Truth on Hell, as it wants character level 70; before that a unique at random of the difficulty's, as in
+  Horazon's Sanctum.
+- Both are played as dungeon level 11. The automap shows the woods' rocks, water and walls as dots: Diablo has no map for the town's tiles.
+- **Chosen by Claude while building:** the crack's place, the heap that opens, Andariel's place, look and life, which monsters and how many.
+
+Open: the Heartsblood Pendant of the Lair of the Worms wants character level 70 too, and is given on every difficulty.
 
 ## A new game counts afresh
 

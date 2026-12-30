@@ -610,11 +610,15 @@ const CutTalk kCutTalk[] = {
 	{ CQ_HORAZON, "TOWN_STORY", "darkening:storyt08" }, { CQ_HORAZON, "TOWN_BMAID", "darkening:bmaid07" }, { CQ_HORAZON, "TOWN_SMITH", "darkening:bsmith08" },
 	{ CQ_HORAZON, "TOWN_DRUNK", "darkening:drunk08" }, { CQ_HORAZON, "TOWN_HEALER", "darkening:healer06" }, { CQ_HORAZON, "TOWN_PEGBOY", "darkening:pegboy08" },
 	{ CQ_HORAZON, "TOWN_TAVERN", "darkening:tavown06" }, { CQ_HORAZON, "TOWN_WITCH", "darkening:witch08" },
+	{ CQ_ANDARIEL, "TOWN_BMAID", "darkening:bmaid22" }, { CQ_ANDARIEL, "TOWN_SMITH", "darkening:bsmith06" }, { CQ_ANDARIEL, "TOWN_DRUNK", "darkening:drunk06" },
+	{ CQ_ANDARIEL, "TOWN_HEALER", "darkening:healer04" }, { CQ_ANDARIEL, "TOWN_PEGBOY", "darkening:pegboy06" }, { CQ_ANDARIEL, "TOWN_STORY", "darkening:storyt06" },
+	{ CQ_ANDARIEL, "TOWN_TAVERN", "darkening:tavown04" }, { CQ_ANDARIEL, "TOWN_WITCH", "darkening:witch06" },
 };
 const struct { int nQuest; const char *szName, *szLine; } kCutLog[] = {   /* the log: its name, and the line that began it, heard again by a click */
 	{ CQ_WORMLAIR, "Lair of the Worms", "darkening:healer23" },
 	{ CQ_BUTCHERCHAMBER, "The Butcher's Chamber", "darkening:pegboy21" },
 	{ CQ_HORAZON, "Horazon's Sanctum", "darkening:storyt08" },
+	{ CQ_ANDARIEL, "Lights in the Wood", "darkening:bmaid21" },
 };
 const char *CutName(int nQuest)
 {
@@ -887,6 +891,8 @@ bool TavernQuestTalk(const IblisQuestEvent *pEvent);
 bool HealerWormTalk(const IblisQuestEvent *pEvent);   /* the Lair of the Worms, below */
 bool BoyButcherTalk(const IblisQuestEvent *pEvent);   /* the Butcher's Old Chamber, below */
 bool StoryHorazonTalk(const IblisQuestEvent *pEvent);   /* Horazon's Sanctum, below */
+bool BarmaidWoodsTalk(const IblisQuestEvent *pEvent);   /* Lights in the Wood, below */
+void WoodsWay(const QuestState &tState);
 bool TownerQuestTalk(const IblisQuestEvent *pEvent, const Store &st)
 {
 	if (!strcmp(st.szType, "TOWN_SMITH"))
@@ -896,7 +902,7 @@ bool TownerQuestTalk(const IblisQuestEvent *pEvent, const Store &st)
 	if (!strcmp(st.szType, "TOWN_TAVERN"))
 		return TavernQuestTalk(pEvent);
 	if (!strcmp(st.szType, "TOWN_BMAID"))
-		return BarmaidQuestTalk(pEvent);
+		return BarmaidQuestTalk(pEvent) || BarmaidWoodsTalk(pEvent);
 	if (!strcmp(st.szType, "TOWN_WITCH"))
 		return WitchQuestTalk(pEvent);
 	if (!strcmp(st.szType, "TOWN_PEGBOY"))
@@ -2286,6 +2292,101 @@ static void HorazonKill(const IblisQuestEvent *pEvent, HorazonGame &tGame, int n
 			gpEngine->QuestSound("darkening:questdon");
 	}
 }
+/* Lights in the Wood (a cut quest, The Darkening 2's; cut_quests.json Q_ANDARIEL, its places Belzebub's: docs/CUT_QUESTS.md). Once the player
+ * has seen dungeon level 11 Gillian tells of the men the lights have drawn (bmaid21): the quest active, in the log, and the crack in the
+ * northwest of town open (its exit 7, the square set "woods"), down to the Underground Passage and through it to Forest's Edge. There
+ * Andariel dead ends it for everyone who has been in the woods in this game: the player's line 84, and what she had, once a difficulty (nVar2 1): the
+ * Pendant of Truth on Hell, which wants character level 70, and one of the uniques of the difficulty before that. Gillian thanks him (bmaid23), nVar1 2 */
+static int Woods()
+{
+	return gpEngine->LevelIdByName("Darkening - Forest's Edge");
+}
+void WoodsWay(const QuestState &tState)
+{
+	const int nWoods = Woods(), nTown = gpEngine->LevelIdByName("Darkening - Old Tristram"), nPassage = gpEngine->LevelIdByName("Darkening - Underground Passage");
+	if (nWoods <= 0 || nPassage <= 0 || nTown <= 0)
+		return;
+	const bool bOpen = tState.aCut[CQ_ANDARIEL].nActive != QUEST_INIT;
+	if (gpEngine->nSize >= (int)(offsetof(IblisEngine, QuestSquares) + sizeof(void *)) && gpEngine->QuestSquares)
+		gpEngine->QuestSquares(nTown, "woods", bOpen ? 1 : 0);
+	if (!bOpen)
+		return;
+	gpEngine->ExitSet(nTown, 7, nPassage);
+	gpEngine->ExitSet(nPassage, 0, nTown);
+	gpEngine->ExitSet(nPassage, 1, nWoods);
+	gpEngine->ExitSet(nWoods, 0, nPassage);
+}
+static void WoodsState(const IblisQuestEvent *pEvent, const QuestState &tState, const char *szWhat)
+{
+	WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+	SendLog(tState);
+	const Quest &q = tState.aCut[CQ_ANDARIEL];
+	char szLine[160];
+	snprintf(szLine, sizeof(szLine), "quests: Lights in the Wood: %s: active %d, var1 %d, var2 %d", szWhat, q.nActive, q.nVar1, q.nVar2);
+	gpEngine->Log(szLine);
+}
+bool BarmaidWoodsTalk(const IblisQuestEvent *pEvent)
+{
+	QuestState tVisit, tState;
+	if (Woods() <= 0 || !ReadState(pEvent->nPlayerId, 0, tVisit) || !ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+		return false;
+	Quest &q = tState.aCut[CQ_ANDARIEL];
+	if (q.nActive == QUEST_INIT && (tVisit.nVisited & (1u << 11))) {
+		q.nActive = QUEST_ACTIVE;
+		q.bLog = 1;
+		q.nVar1 = 1;
+		CutLine("darkening:bmaid21");
+	} else if (q.nActive == QUEST_DONE && q.nVar1 != 2) {
+		q.nVar1 = 2;
+		CutLine("darkening:bmaid23");
+	} else
+		return false;
+	WoodsState(pEvent, tState, "Gillian");
+	WoodsWay(tState);
+	return true;
+}
+static bool WoodsEvent(const IblisQuestEvent *pEvent)
+{
+	const int nWoods = Woods();
+	if (nWoods > 0 && pEvent->nEvent == IBLIS_QUEST_ENTER && pEvent->nPlayerId && pEvent->nLevelId == gpEngine->LevelIdByName("Darkening - Underground Passage")) {
+		QuestState tState;   /* the ways are the town's to open (TownWarps); here too, for whoever comes in otherwise */
+		if (ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState) && tState.aCut[CQ_ANDARIEL].nActive != QUEST_INIT)
+			WoodsWay(tState);
+	}
+	if (nWoods <= 0 || pEvent->nLevelId != nWoods)
+		return false;
+	const unsigned long long nKey = ((unsigned long long)(unsigned)nWoods << 32) | SeedOf(pEvent);
+	if (pEvent->nEvent == IBLIS_QUEST_ENTER && pEvent->nPlayerId)
+		WormVisitors()[nKey].insert(pEvent->nPlayerId);
+	if (pEvent->nEvent != IBLIS_QUEST_KILL || !pEvent->szMonster || _stricmp(pEvent->szMonster, "darkening:Andariel"))
+		return false;
+	for (const unsigned int nId : WormVisitors()[nKey]) {
+		QuestState tState;
+		if (!ReadState(nId, pEvent->nDifficulty, tState))
+			continue;
+		Quest &q = tState.aCut[CQ_ANDARIEL];
+		const bool bWasDone = q.nActive == QUEST_DONE;
+		if (!q.nVar2) {
+			q.nVar2 = 1;
+			if (pEvent->nDifficulty == 2)
+				SmithReward(pEvent, "d9f", 85, "Pendant of Truth");
+			else
+				ButcherHoard(pEvent, nId, "Lights in the Wood: she had ");
+		} else if (bWasDone)
+			continue;
+		q.nActive = QUEST_DONE;
+		if (nId != pEvent->nPlayerId) {
+			WriteState(nId, pEvent->nDifficulty, tState);
+			continue;
+		}
+		WoodsState(pEvent, tState, "Andariel dead");
+		if (!bWasDone)
+			gpEngine->QuestSound("darkening:questdon");
+		SoundLater(CutVoice(pEvent->szPlayerClass, 84), 30);
+	}
+	return false;
+}
+
 static bool HorazonEvent(const IblisQuestEvent *pEvent)
 {
 	const int nSanctum = gpEngine->LevelIdByName("Darkening - Horazon's Sanctum");
@@ -2869,7 +2970,7 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		PoisonWaterEvent(pEvent);
 	if (pEvent->nEvent == IBLIS_QUEST_JOIN && pEvent->nPlayerId)
 		NewGame(pEvent);
-	if (ButcherChamberEvent(pEvent) || HorazonEvent(pEvent))
+	if (ButcherChamberEvent(pEvent) || HorazonEvent(pEvent) || WoodsEvent(pEvent))
 		return;
 	if (pEvent->nEvent == IBLIS_QUEST_ENTER && pEvent->nPlayerId && IsWormLair(pEvent->nLevelId))
 		WormVisitors()[((unsigned long long)(unsigned)pEvent->nLevelId << 32) | (pEvent->nSize >= (int)(offsetof(IblisQuestEvent, nGameSeed) + sizeof(int)) ? pEvent->nGameSeed : 0)].insert(pEvent->nPlayerId);
@@ -3538,6 +3639,7 @@ void TownWarps(const IblisQuestEvent *pEvent)
 		gpEngine->ExitSet(nCrypt, 2, nTown);
 	}
 	WormDoor(tQuests);
+	WoodsWay(tQuests);
 	if (CutQuestsOn())
 		SendLog(tQuests);   /* the cellar may have been cleared by another player */
 	TownLook(tOpen, bHive, bCrypt);
