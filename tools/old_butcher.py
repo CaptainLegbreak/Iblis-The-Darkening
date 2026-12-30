@@ -183,7 +183,7 @@ def grown(out, pal_path, tk, msh, msr, arecs, who, size, tint, life, quick={}, c
     msr[i] = [row.get(c, "") for c in msh]
 
 
-def hoard(out, h, rows):
+def hoard(out, h, rows, izual=False):
     """data/darkening/butcher_uniques.txt: what he may drop the first time in each difficulty (native/src/darkening_quests.cpp): the uniques a
     monster can drop, each with its base and its level; not those a quest gives"""
     here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "rules", "darkening", "cut_quests.json")
@@ -191,6 +191,8 @@ def hoard(out, h, rows):
     # Diablo's quests' (Devilution quests.cpp and items.cpp SpawnUnique: the Butcher's, Leoric's, the Halls of the Blind's, ...)
     left |= {"The Butcher's Cleaver", "Butcher's Cleaver", "The Undead Crown", "Empyrean Band", "Optic Amulet", "Ring of Truth", "Harlequin Crest",
              "Heirloom Harlequin Crest", "Veil of Steel", "Arkaine's Valor", "Griswold's Edge", "Auric Amulet"}
+    if izual:   # The Fallen Angel gives Diablo II's Azurewrath, whose row's name differs from the quest's
+        left.add("Heirloom Azurewrath")
     lines = ["unique\tcode\tlevel"]
     for r in rows:
         x = dict(zip(h, r))

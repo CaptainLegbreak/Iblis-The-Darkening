@@ -180,4 +180,7 @@ reconstruction of Diablo 1.09 and Hellfire 1.01), Copyright its authors, under t
   level arrays are `DUN_MOST` (176) each way; drlg_l4.cpp sets the room of the lever in dungeon level 14's first room, only in a pack with the quest.
 - `CreateWoods` (2026-12-30) clears the object list and the squares' marks first, as `LoadL3Dungeon` does: in a game whose first level made was Forest's Edge its dead
   men all lay on one square.
+- The Fallen Angel (2026-12-30, The Darkening 2's): level 15 has eight barrels and a closed exit in their midst, laid after the level is made (`BarrelStore`), only
+  in a pack with the quest; Diablo's own objects keep off the quests' squares on levels 12, 14 and 15. The Temple of the Damned is Belzebub's, read from the player's
+  install. drlg_l4.cpp's `L4BTYPES` is seen from outside for it; the table is unchanged.
 - `test/`: the check against DevilutionX's level fixtures (README.md).

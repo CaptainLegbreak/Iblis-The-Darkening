@@ -2198,7 +2198,7 @@ def main():
             import old_butcher
             old_butcher.main(a.out, a.d2_pal, BUTCHER_TOKEN, msh, msr, m2h, m2r, arecs)
             uh_, ur_ = read(os.path.join(a.out, "patches", "base", "uniqueitems.patch.txt"))
-            old_butcher.hoard(a.out, uh_, ur_)
+            old_butcher.hoard(a.out, uh_, ur_, "The Fallen Angel" in cut)
             report.append("monstats\t%s: the Butcher of his old chamber" % old_butcher.ID)
         if "Horazon's Sanctum" in cut:
             import old_butcher
