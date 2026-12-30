@@ -3363,6 +3363,33 @@ extern "C" int DarkeningGambleBase(int nLevel, int nType)
 	return l.empty() ? -1 : l[random_(24, (int)l.size())];
 }
 
+/* the townspeople's errands (errands.h): whether a base is one that drops, Diablo's quest items and uniques' own bases left out */
+extern "C" int DarkeningBaseDrops(const char *szCode)
+{
+	for (int i = 0; szCode && AllItemsList[i].iLoc != ILOC_INVALID; i++) {
+		const char *c = ItemCode(i);
+		if (c && !_stricmp(c, szCode) && AllItemsList[i].iRnd != IDROP_NEVER && AllItemsList[i].iMiscId != IMISC_UNIQUE && StrengthBase(i, 0))
+			return 1;
+	}
+	return 0;
+}
+/* the level of the things about a player: the monsters' where he has been, but not far over his own */
+extern "C" int DarkeningAreaLevel(int nDlvl, int nDifficulty, int nPlayerLevel)
+{
+	const int nLevel = StrengthArea(nDlvl > 16 ? 16 : nDlvl < 1 ? 1 : nDlvl, nDifficulty);
+	return nLevel > nPlayerLevel + 3 ? nPlayerLevel + 3 : nLevel;
+}
+/* a weapon or an armour of a quality, as Wirt's gamble makes one */
+extern "C" int DarkeningErrandItem(IblisMonsterDrop *pDrop, int nLevel, int nDlvl, int nDifficulty, int nQuality, unsigned int nSeed)
+{
+	SetRndSeed((int)nSeed);
+	nLevel = nLevel < 12 ? 12 : nLevel > 99 ? 99 : nLevel;
+	for (int nTry = 0; nTry < 20; nTry++)
+		if (DarkeningStockItem(pDrop, DarkeningGambleBase(nLevel, -1), -1, nLevel, nDlvl, nDifficulty, nQuality) && pDrop->nQuality == nQuality)
+			return 1;
+	return 0;
+}
+
 static int SetupDrop(IblisMonsterDrop *pDrop, int idx, int lvl, int uper, BOOL bGood, int nDlvl)
 {
 	const ItemDataStruct &tItem = AllItemsList[idx];
