@@ -48,7 +48,7 @@ are Noktis's work: none goes into this repository. A released build that holds t
 - **Chosen by Claude while building:** Warmaggot's place and the chest's, both in the nest at the far end (Lair.DUN names neither); the
   worms are back in every new game, as every level's monsters are; the last kill's credit shared.
 
-## The Butcher's Old Chamber (built 2026-12-29; its preview is with the owner)
+## The Butcher's Old Chamber (built 2026-12-29; in since the owner saw it: "yes", 2026-12-29, the fight and the reward)
 
 - **Start:** the Butcher's quest done, Wirt whispers of it backwards (pegboy21). In the log as "The Butcher's Chamber"; while it is open Wirt spells
   it out again (pegboy22) and seven others have a line (bmaid09, bsmith11, drunk11, healer09, storyt11, tavown09, witch11).
@@ -60,7 +60,7 @@ are Noktis's work: none goes into this repository. A released build that holds t
   more, 1.75 times his life, blows a quarter harder. He runs at a player who keeps away. Below half his life he rages for good: always at a run,
   redder, his swing half as fast again. In the other rooms stand 5 Night Clan goat men, 3 archers and 4 Black Deaths (the owner's kinds, 2026-12-02).
 - **Done** when he is dead, for everyone who has been in; the others needn't die.
-- **Reward** (Claude's proposal, the owner to say): his Cleaver as ever, and once a difficulty for each player a unique at random that he had kept
+- **Reward** (Claude's proposal; owner: "yes", 2026-12-29): his Cleaver as ever, and once a difficulty for each player a unique at random that he had kept
   (`data/darkening/butcher_uniques.txt`): of level 1 to 20 on Normal, 21 to 45 on Nightmare, over 45 on Hell; none that a quest gives.
 - On Hell the dying townsman by the cathedral speaks his earlier recording (deadguy2; owner, 2026-12-02).
 - **Chosen by Claude while building:** the Butcher's numbers, his look and his rage; how many of the others; the five bodies.
