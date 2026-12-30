@@ -42,6 +42,7 @@ extern "C" __declspec(dllimport) unsigned long __stdcall GetTickCount(void);
 #endif
 
 extern const IblisEngine *gpEngine;
+int DarkeningLairStage(unsigned int nSeed, int nStage);   /* darkening_native.cpp */
 int DarkeningOpenPentagram(unsigned int nSeed, int aSquares[][4], int nMax);   // darkening_native.cpp
 int DarkeningExitAt(int nLevelId, int nExit, int *pnX, int *pnY);   // the same
 int DarkeningSeaStone(int nLevelId, int nX, int nY);   /* darkening_native.cpp, too */
@@ -2190,6 +2191,7 @@ static void NewGame(const IblisQuestEvent *pEvent)
 		SeaGames().erase(nSeed);
 		ShadowGames().erase(nSeed);
 		IzualGames().erase(nSeed);
+		DarkeningLairStage(nSeed, 0);
 		DarkeningHavenOpen(nSeed, 0);
 		for (auto it = PoisonKills().begin(); it != PoisonKills().end();)
 			it = (unsigned int)it->first == nSeed ? PoisonKills().erase(it) : std::next(it);
@@ -3402,6 +3404,53 @@ static void StartingStaffCharges(const IblisQuestEvent *pEvent)
 	}
 }
 
+/* Lazarus's lair (objects.cpp OperateBook and Obj_Circle, monster.cpp MAI_Lazurus, single player). Each of its two books of Vileness, read, opens its half
+ * and takes the reader to the cell above it (27,29 or 43,29). Both read, the circle at 35,36 opens the altar room and takes him before the altar (35,46), var1 4.
+ * There Lazarus's film plays, he speaks (TEXT_VILE13), the south opens and he and his two fight, var1 6. Differences: a book counts from wherever it can be read,
+ * not only from the circle before it; he fights as his speech starts, as the Warlord does, not once it is over. */
+static void LairOpens(const IblisQuestEvent *pEvent, int nStage)
+{
+	static int aSquares[4096][4];
+	const int n = DarkeningQuestMapChange(pEvent->nLevelId, pEvent->nGameSeed, pEvent->nDifficulty, Q_BETRAYER, nStage, aSquares, 4096);
+	for (int i = 0; i < n; i++)
+		gpEngine->QuestLevelSquare(pEvent->nLevelId, aSquares[i][0], aSquares[i][1], aSquares[i][2], aSquares[i][3]);
+	char szLine[120];
+	snprintf(szLine, sizeof(szLine), "quests: Lazarus's lair: open to %d, %d squares", DarkeningLairStage(pEvent->nGameSeed, -1), n);
+	gpEngine->Log(szLine);
+}
+static bool LairEvent(const IblisQuestEvent *pEvent)
+{
+	if (!pEvent->nPlayerId || pEvent->nLevelId <= 0 || pEvent->nLevelId != gpEngine->LevelIdByName("Darkening - Lazarus' Lair")
+	    || pEvent->nSize < (int)(offsetof(IblisQuestEvent, nTargetY) + sizeof(int)))
+		return false;
+	const bool bWatch = gpEngine->nSize >= (int)(offsetof(IblisEngine, QuestWatch) + sizeof(void *)) && gpEngine->QuestWatch;   /* Iblis-Engine 0649 */
+	const int nStage = DarkeningLairStage(pEvent->nGameSeed, -1);
+	const bool bBook = pEvent->nEvent == IBLIS_QUEST_OBJECT && pEvent->szObject && strstr(pEvent->szObject, "book2l");
+	if (bBook) {
+		const bool bWest = ((pEvent->nX - pEvent->nOriginX) >> 1) < 36;
+		if (nStage & (bWest ? 1 : 2))
+			return true;
+		if (bWatch)
+			gpEngine->QuestWatch(pEvent->nLevelId, 35, 36, 1);
+		LairOpens(pEvent, bWest ? 1 : 2);
+		gpEngine->UserTeleport(bWest ? 27 : 43, 29);
+		if (bWatch || (nStage | (bWest ? 1 : 2)) != 3)
+			return true;
+	} else if (pEvent->nEvent != IBLIS_QUEST_STEP || (nStage & 7) != 3)
+		return false;
+	LairOpens(pEvent, 4);
+	gpEngine->UserTeleport(35, 46);
+	gpEngine->QuestCinematic("lazarus", 0);   /* PlayInGameMovie("gendata\\fprst3.smk") */
+	LairOpens(pEvent, 8);
+	TextMessage(35);   /* TEXT_VILE13 */
+	QuestState tState;
+	if (ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState) && tState.aQuests[Q_BETRAYER].nActive == QUEST_ACTIVE) {
+		tState.aQuests[Q_BETRAYER].nVar1 = 6;
+		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+	}
+	return true;
+}
+
 void QuestEvent(const IblisQuestEvent *pEvent)
 {
 	gszLogClass = pEvent->nSize >= (int)(offsetof(IblisQuestEvent, szPlayerClass) + sizeof(void *)) && pEvent->szPlayerClass ? pEvent->szPlayerClass : "";
@@ -3417,7 +3466,7 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		PoisonWaterEvent(pEvent);
 	if (pEvent->nEvent == IBLIS_QUEST_JOIN && pEvent->nPlayerId)
 		NewGame(pEvent);
-	if (ButcherChamberEvent(pEvent) || HorazonEvent(pEvent) || WoodsEvent(pEvent) || SeaEvent(pEvent) || ShadowEvent(pEvent) || IzualEvent(pEvent))
+	if (ButcherChamberEvent(pEvent) || HorazonEvent(pEvent) || WoodsEvent(pEvent) || SeaEvent(pEvent) || ShadowEvent(pEvent) || IzualEvent(pEvent) || LairEvent(pEvent))
 		return;
 	if (pEvent->nEvent == IBLIS_QUEST_ENTER && pEvent->nPlayerId && IsWormLair(pEvent->nLevelId))
 		WormVisitors()[((unsigned long long)(unsigned)pEvent->nLevelId << 32) | (pEvent->nSize >= (int)(offsetof(IblisQuestEvent, nGameSeed) + sizeof(int)) ? pEvent->nGameSeed : 0)].insert(pEvent->nPlayerId);

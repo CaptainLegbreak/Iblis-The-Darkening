@@ -183,4 +183,6 @@ reconstruction of Diablo 1.09 and Hellfire 1.01), Copyright its authors, under t
 - The Fallen Angel (2026-12-30, The Darkening 2's): level 15 has eight barrels and a closed exit in their midst, laid after the level is made (`BarrelStore`), only
   in a pack with the quest; Diablo's own objects keep off the quests' squares on levels 12, 14 and 15. The Temple of the Damned is Belzebub's, read from the player's
   install. drlg_l4.cpp's `L4BTYPES` is seen from outside for it; the table is unchanged.
+- Lazarus's lair (2026-12-30, both versions): objects.cpp `OperateBook` and `Obj_Circle` and monster.cpp `MAI_Lazurus` for the lair are run by `LairEvent`
+  (darkening_quests.cpp) and `OpenLair` with `ObjChangeMapResync` as it is; the monsters' copy of the level opens with it.
 - `test/`: the check against DevilutionX's level fixtures (README.md).
