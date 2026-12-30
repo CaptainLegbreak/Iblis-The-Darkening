@@ -88,6 +88,13 @@ struct Quest {
 enum { Q_ROCK = 0, Q_MUSHROOM = 1, Q_GARBUD = 2, Q_LTBANNER = 7, Q_ZHAR = 3, Q_VEIL = 4, Q_WARLORD = 11, Q_BLIND = 8, Q_BLOOD = 9, Q_ANVIL = 10, Q_SKELKING = 12, Q_PWATER = 13, Q_SCHAMB = 14, Q_DIABLO = 5, Q_BUTCHER = 6, Q_BETRAYER = 15, Q_GRAVE = 16, Q_FARMER = 17, Q_DEFILER = 20, Q_NAKRUL = 21, Q_CORNSTN = 22, Q_JERSEY = 23 };   /* Diablo's quest ids (Devilution enums.h quest_id) */
 /* the cut quests, The Darkening 2's (rules/darkening/cut_quests.json, in its order) */
 enum { CQ_STRANGEMAP = 0, CQ_BUTCHERCHAMBER, CQ_UBERS, CQ_WORMLAIR, CQ_SHADOWFANG, CQ_TREMAIN, CQ_SUNLESSSEA, CQ_IZUAL, CQ_ANDARIEL, CQ_HORAZON, CQ_ERRANDS, CQ_TRADER };
+struct Errand {
+	unsigned char nErrand;   /* errands.h ER_..., 0 none open */
+	unsigned char nLast;     /* the one before it */
+	unsigned char nCount;    /* how many of aPick */
+	unsigned char nStep;
+	unsigned short aPick[6];   /* what is wanted: rows of data/darkening/errands.txt */
+};
 struct QuestState {
 	unsigned int nVersion;   /* 3 (2: no nVisited; 1: the town warps alone) */
 	unsigned int nTownWarps; /* Diablo's pTownWarps: 1 Catacombs, 2 Caves, 4 Hell */
@@ -95,6 +102,7 @@ struct QuestState {
 	unsigned int nVisited;   /* Diablo's _pLvlVisited: bit n for dungeon level n (1 to 24) */
 	unsigned int aUniques[4];   /* version 4: Diablo's UniqueItemFlag, bit n for UniqueItemList's n (the uniques made) */
 	Quest aCut[16];          /* version 5, The Darkening 2's alone: the cut quests, by CQ_... (nVar1, nVar2: each quest's own) */
+	Errand aErrands[6];      /* version 6: the townspeople's errands (errands.h) */
 };
 bool CutQuestsOn();   /* below */
 void OpenPentagram(const IblisQuestEvent *pEvent, const QuestState &tState);
@@ -108,6 +116,9 @@ enum { QUEST_FARMER_REWARDED = 10 };
 extern "C" int DarkeningMonsterTalk(int nLevelId, unsigned int nGameSeed, int nDifficulty, unsigned int nUnitId, const char *szClass, int nX,
     int nY, int *pnNext);   /* darkening_native.cpp */
 extern "C" int DarkeningMonsterDropFor(IblisMonsterDrop *pDrop);   /* darkening_native.cpp */
+extern "C" int DarkeningBaseDrops(const char *szCode);   /* darkening_native.cpp, and the next two: the errands' */
+extern "C" int DarkeningAreaLevel(int nDlvl, int nDifficulty, int nPlayerLevel);
+extern "C" int DarkeningErrandItem(IblisMonsterDrop *pDrop, int nLevel, int nDlvl, int nDifficulty, int nQuality, unsigned int nSeed);
 extern "C" int DarkeningMonsterSetTalk(int nLevelId, unsigned int nGameSeed, int nDifficulty, unsigned int nUnitId, const char *szClass,
     int nX, int nY, int nText);   /* darkening_native.cpp */
 extern "C" int DarkeningQuestItemSpot(int nLevelId, unsigned int nGameSeed, int nDifficulty, int nArea, int *pnX, int *pnY);   /* darkening_native.cpp */
@@ -149,7 +160,7 @@ bool ReadState(unsigned int nPlayerId, int nDifficulty, QuestState &tState)
 	const int nSize = gpEngine->StateRead(ModId(), nPlayerId, nDifficulty, &tState, sizeof(tState));
 	if (nSize < 0)
 		return false;   // no such player
-	if (nSize < (int)(2 * sizeof(unsigned int)) || tState.nVersion < 1 || tState.nVersion > 5)
+	if (nSize < (int)(2 * sizeof(unsigned int)) || tState.nVersion < 1 || tState.nVersion > 6)
 		memset(&tState, 0, sizeof(tState));
 	else if (tState.nVersion == 1)   /* the town warps alone: no quests yet */
 		memset(tState.aQuests, 0, sizeof(tState.aQuests));
@@ -159,7 +170,9 @@ bool ReadState(unsigned int nPlayerId, int nDifficulty, QuestState &tState)
 		memset(tState.aUniques, 0, sizeof(tState.aUniques));
 	if (tState.nVersion < 5)   /* no cut quests yet */
 		memset(tState.aCut, 0, sizeof(tState.aCut));
-	tState.nVersion = CutQuestsOn() ? 5 : 4;
+	if (tState.nVersion < 6)   /* no errands yet */
+		memset(tState.aErrands, 0, sizeof(tState.aErrands));
+	tState.nVersion = CutQuestsOn() ? 6 : 4;
 	return true;
 }
 
@@ -677,6 +690,9 @@ void CutMessage(int nLine)
 	if (nLine >= 0 && nLine < (int)(sizeof(kCutTalk) / sizeof(kCutTalk[0])))
 		CutLine(kCutTalk[nLine].szLine);
 }
+void ErrandLog(const QuestState &tState);   /* errands.h, and the next two */
+const struct ErrandInfo *ErrandOpen(const QuestState &tState, const char *szType);
+const char *ErrandTitle(const QuestState &tState, const char *szType);
 void CutLog(const QuestState &tState)
 {
 	if (!CutQuestsOn())
@@ -688,6 +704,7 @@ void CutLog(const QuestState &tState)
 		gpEngine->QuestLogSet(l.szName, 32 + l.nQuest, q.nActive == QUEST_ACTIVE && q.bLog && (!bMap || (q.nVar1 & SM_READ)), szLine, szLine,
 		    !strcmp(szLine, "darkening:storyt22") ? 2 : 5);
 	}
+	ErrandLog(tState);
 }
 
 /* the talk a player is in: whose store, and the gossip menu's rows (S_StartTalk) */
@@ -701,6 +718,7 @@ struct Talk {
 	unsigned int nCowClicks;  /* CowSFX's sgdwCowClicks and sgnCowMsg, the player's */
 	int nCowMsg;
 	unsigned int dwCowUntil;  /* when the cow sound playing ends (effect_is_playing) */
+	int nErrandAsked;         /* the townspeople (bits, errands.h EP_...) who have had their chance to ask a favour this visit */
 };
 Talk gaTalks[16];
 Talk &TalkOf(unsigned int nPlayerId)
@@ -720,6 +738,7 @@ unsigned int gnSeedMix = 0x2545F491u;
 void TalkSeeds(unsigned int nPlayerId)
 {
 	Talk &t = TalkOf(nPlayerId);
+	t.nErrandAsked = 0;
 	for (unsigned int &n : t.aSeed) {
 		gnSeedMix = gnSeedMix * 1103515245u + 12345u + nPlayerId;
 		n = gnSeedMix;
@@ -836,6 +855,11 @@ void ShowTalk(Talk &t, const QuestState &tState, int nSelected = -1)
 		aTexts[nQuests] = CutLineOf("darkening:storyt00");
 		aszNames[nQuests++] = "darkening:ui:quests.global.5";
 	}
+	const char *szErrand = nQuests < 8 ? ErrandTitle(tState, st.szType) : 0;
+	if (szErrand) {
+		aTexts[nQuests] = 30000;   /* errands.h ERRAND_TOPIC */
+		aszNames[nQuests++] = szErrand;
+	}
 	int sn = nQuests > 6 ? 14 - (nQuests >> 1) : 15 - nQuests;
 	const int la = nQuests > 6 ? 1 : 2;
 	gpEngine->QuestMenuLine(2, st.szTalkKey, 0, C | GOLD, -1);
@@ -843,11 +867,21 @@ void ShowTalk(Talk &t, const QuestState &tState, int nSelected = -1)
 	t.nGossipRow = sn - 2;
 	gpEngine->QuestMenuLine(t.nGossipRow, "darkening:ui:stores.S_StartTalk.5", 0, C | BLUE | S, -1);
 	for (int i = 0; i < nQuests; i++, sn += la) {
-		gpEngine->QuestMenuLine(sn, aszNames[i], 0, C | S, -1);
+		if (aszNames[i] == szErrand)
+			gpEngine->QuestMenuText(sn, szErrand, 0, C | S, -1);
+		else
+			gpEngine->QuestMenuLine(sn, aszNames[i], 0, C | S, -1);
 		t.aQuestRow[sn] = aTexts[i];
 	}
 	gpEngine->QuestMenuLine(22, "darkening:ui:stores.S_StartTalk.6", 0, C | S, -1);
 	gpEngine->QuestMenuShow(MENU_GOSSIP + t.nStore, 0, nSelected);
+}
+
+#include "errands.h"
+const char *ErrandTitle(const QuestState &tState, const char *szType)
+{
+	const ErrandInfo *p = ErrandOpen(tState, szType);
+	return p ? p->szTitle : 0;
 }
 
 /* Hellfire's S_StartHealer: Pepin heals the player as his menu opens (IS_CAST8 when he was hurt); the life is the
@@ -3489,7 +3523,7 @@ bool StoreTalk(const IblisQuestEvent *pEvent)
 		if (!IsMonster(pEvent->szMonster, kStores[i].szTowner))
 			continue;
 		gpEngine->QuestTalkTaken();
-		if (TownerQuestTalk(pEvent, kStores[i]))
+		if (TownerQuestTalk(pEvent, kStores[i]) || ErrandAsked(pEvent, kStores[i]))
 			return true;
 		if (!HasStoreBox())
 			return true;
@@ -3548,6 +3582,10 @@ void StoreMenu(const IblisQuestEvent *pEvent)
 		t.nStore = -1;
 		return;
 	}
+	if (nMenu == MENU_ERRAND) {
+		ErrandMenu(pEvent);
+		return;
+	}
 	gnBackStore = t.nStore;
 	if (StoresMenu(pEvent, 0, nMenu, nRow, &BackToStore))
 		return;
@@ -3571,6 +3609,10 @@ void StoreMenu(const IblisQuestEvent *pEvent)
 			else
 				TextMessage(st.nGossipFrom + nText);
 			ShowTalk(t, tState, nRow);
+			return;
+		}
+		if (nRow > 0 && nRow < 24 && t.aQuestRow[nRow] == ERRAND_TOPIC) {
+			ShowErrand(t, tState);
 			return;
 		}
 		if (nRow > 0 && nRow < 24 && t.aQuestRow[nRow] >= 0) {

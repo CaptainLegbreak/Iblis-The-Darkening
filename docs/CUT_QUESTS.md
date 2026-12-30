@@ -193,6 +193,21 @@ The pack with it has `data/darkening/tremain.txt`.
   mended in the pack.
 - **Chosen by Claude while building:** the mace of Normal, the turns between his two quests, the gift for one who never took the charge.
 
+## Errands, the first six (built 2026-12-30; waiting for the owner's word)
+
+In the pack only with `--preview-skills` until then. The pack with them has `data/darkening/errands.txt` (tools/errands.py): which are in, and what they may ask for.
+
+- **How they come:** once dungeon level 2 has been seen, the first talk of a visit to town may open with a favour, one visit in three. One is open for each person at a time; the
+  next is another than the last. It is in the quest log with what is wanted, and the person has a topic of its name. The topic's box shows what is wanted and what the player has,
+  takes it, says the reminder again, or lets the errand go. Kept per difficulty.
+- **Griswold's Caravan:** three kinds of weapon or armour, plain or magic, never rarer. He pays twice what the shops would.
+- **Griswold's Weapon, Griswold's Armor:** one of a named kind, of any quality but elite, comes back a tier up and whole, its powers kept (Iblis-Engine 0652).
+- **Griswold's Study:** a magic item with a named low enchantment comes back with that enchantment at its highest roll.
+- **Wirt's List:** three to five potions, scrolls and one plain weapon or armour, for a rare item, one time in ten a unique, unidentified at the player's feet.
+- **Wirt's Bargain:** 1,000 gold for an unidentified item: 30 in 100 plain, 45 magic, 20 rare, 5 unique.
+- **Chosen by Claude while building:** one visit in three; a kind counts in any of its three tiers; at least 50 gold for each level of the area from the caravan, or a
+  beginner's three were worth almost nothing; the odds of the bargain; nothing on Wirt's list dearer than 1,000 gold.
+
 ## A new game counts afresh
 
 A character's next game can have the last one's seed, and the native library counts a level's dead by seed: a cellar half cleared in one game
