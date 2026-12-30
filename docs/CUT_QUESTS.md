@@ -178,9 +178,9 @@ are Noktis's work: none goes into this repository. A released build that holds t
 - **Chosen by Claude while building:** he stays at full power until he is dead in that difficulty, not for one game only, or leaving the game would undo the lost hour; the hour runs whether
   or not Cain has read the map.
 
-## Tremain's Charge (built 2026-12-30)
+## Tremain's Charge (built 2026-12-30; in since the owner saw it: "Continue", 2026-12-30)
 
-In the pack only with `--preview-skills` until the owner has seen it (`CUT_QUESTS_WAITING` in tools/engine_pack.py; the pack with it has `data/darkening/tremain.txt`).
+The pack with it has `data/darkening/tremain.txt`.
 
 - **It runs beside Lazarus's quest**, which stays as Diablo has it. Once Cain has sent the player after Lazarus, Tremain asks for a champion (priest01); in the log. Until Lazarus is
   dead he urges haste (priest02), turn about with Fleshdoom when both quests are open. Cain has a topic on it, his unused storyt03.
