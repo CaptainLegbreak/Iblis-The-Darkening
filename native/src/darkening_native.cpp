@@ -104,7 +104,12 @@ enum { SET_LEVEL = 100 };
  * loads; rules/darkening/cut_quests.json). The Darkening 2's alone: 1.0 has no place that names them */
 /* 7, the Butcher's Old Chamber: Belzebub's cellar (tools/belzebub_maps.py's vilepit) */
 /* 8 to 10, Horazon's Sanctum, its Pit and its great hall, Belzebub's too (sanctum and hall made of its kit) */
-enum { SL_WORMLAIR = 6, SL_BUTCHERCHAMBER = 7, SL_SANCTUM = 8, SL_PIT = 9, SL_SANCTUMHALL = 10 };
+enum { SL_WORMLAIR = 6, SL_BUTCHERCHAMBER = 7, SL_SANCTUM = 8, SL_PIT = 9, SL_SANCTUMHALL = 10,
+	SL_PASSAGE = 11, SL_WOODS = 12 };   /* 11 and 12, Lights in the Wood: Belzebub's Underground Passage and Forest's Edge */
+static bool IsWoods(int nSetLevel)
+{
+	return nSetLevel == SL_PASSAGE || nSetLevel == SL_WOODS;
+}
 static bool IsHorazons(int nSetLevel)
 {
 	return nSetLevel >= SL_SANCTUM && nSetLevel <= SL_SANCTUMHALL;
@@ -115,13 +120,15 @@ static int ParamLevel(const char *szParam)
 		szParam += 7;
 	if (strncmp(szParam, "set:", 4) == 0)
 		return atoi(szParam + 4) == SL_VILEBETRAYER || atoi(szParam + 4) == SL_BONECHAMB || atoi(szParam + 4) == SL_POISONWATER
-		    || atoi(szParam + 4) == SL_SKELKING || atoi(szParam + 4) == SL_WORMLAIR || atoi(szParam + 4) == SL_BUTCHERCHAMBER || IsHorazons(atoi(szParam + 4)) ? SET_LEVEL + atoi(szParam + 4) : 0;
+		    || atoi(szParam + 4) == SL_SKELKING || atoi(szParam + 4) == SL_WORMLAIR || atoi(szParam + 4) == SL_BUTCHERCHAMBER || IsHorazons(atoi(szParam + 4))
+		    || IsWoods(atoi(szParam + 4)) ? SET_LEVEL + atoi(szParam + 4) : 0;
 	return atoi(szParam);
 }
 static bool IsSetLevel(int nLevel)
 {
 	return nLevel == SET_LEVEL + SL_VILEBETRAYER || nLevel == SET_LEVEL + SL_BONECHAMB || nLevel == SET_LEVEL + SL_POISONWATER
-	    || nLevel == SET_LEVEL + SL_SKELKING || nLevel == SET_LEVEL + SL_WORMLAIR || nLevel == SET_LEVEL + SL_BUTCHERCHAMBER || IsHorazons(nLevel - SET_LEVEL);
+	    || nLevel == SET_LEVEL + SL_SKELKING || nLevel == SET_LEVEL + SL_WORMLAIR || nLevel == SET_LEVEL + SL_BUTCHERCHAMBER || IsHorazons(nLevel - SET_LEVEL)
+	    || IsWoods(nLevel - SET_LEVEL);
 }
 /* the dungeon level a level's monsters, items and drops are of: a set level's, its quest's (questlist _qlevel) */
 static int DungeonLevel(int nLevel)
@@ -140,6 +147,8 @@ static int DungeonLevel(int nLevel)
 		return 3;
 	if (IsHorazons(nLevel - SET_LEVEL))
 		return 8;
+	if (IsWoods(nLevel - SET_LEVEL))
+		return 11;
 	return nLevel;
 }
 
@@ -148,9 +157,9 @@ static int InitLevelType(int l)
 {
 	if (l == SET_LEVEL + SL_BONECHAMB || l == SET_LEVEL + SL_BUTCHERCHAMBER)
 		return DTYPE_CATACOMBS;   /* a set level's: LoadSetMap's (questlist _qlvltype) */
-	if (l == SET_LEVEL + SL_POISONWATER || l == SET_LEVEL + SL_WORMLAIR)
+	if (l == SET_LEVEL + SL_POISONWATER || l == SET_LEVEL + SL_WORMLAIR || l == SET_LEVEL + SL_PASSAGE)
 		return DTYPE_CAVES;
-	if (l == 0)
+	if (l == 0 || l == SET_LEVEL + SL_WOODS)
 		return DTYPE_TOWN;
 	if (l >= 1 && l <= 4)
 		return DTYPE_CATHEDRAL;
@@ -251,6 +260,9 @@ static const char *TilesetFile(int nLevel, const char *szExtension, char *szBuff
 		break;
 	case DTYPE_CAVES:
 		szSet = nLevel < 17 || IsSetLevel(nLevel) ? "Levels\\L3Data\\L3" : "NLevels\\L6Data\\L6";
+		break;
+	case DTYPE_TOWN:
+		szSet = "Levels\\TownData\\Town";
 		break;
 	default:
 		szSet = "Levels\\L4Data\\L4";
@@ -422,6 +434,81 @@ static void CreateHorazons()
 	numtrigs = 0;
 }
 
+/* Lights in the Wood (docs/CUT_QUESTS.md): Belzebub's two maps (tools/belzebub_maps.py), each 48 by 48 megatiles where Diablo's dungeon[] has
+ * 40, so the squares are laid here and dungeon[] (the automap's) gets the 40 by 40 all that can be walked lies in. In the woods the heap
+ * of rocks at the east edge is opened as Diablo opens the town's way to the Caves (tools/convert_levels.py's "caves"). Monsters stand only where one
+ * can walk to from the way in; they, Andariel's place and the dead are ours */
+static void CreateWoods()
+{
+	const bool bWoods = setlvlnum == SL_WOODS;
+	const int nX0 = bWoods ? 5 : 2, nY0 = bWoods ? 3 : 4;   /* dungeon[]'s first megatile of the map's */
+	pLevelPieces = (BYTE *)gaLevelPieces;
+	memset(dPiece, 0, sizeof(dPiece));
+	memset(dungeon, 0, sizeof(dungeon));
+	memset(dTransVal, 0, sizeof(dTransVal));
+	WORD *pMap = (WORD *)LoadFileInMem(bWoods ? "Levels\\TownData\\Bz_Forest48x48.DUN" : "Levels\\L3Data\\Bz_TunnelO48x48.DUN", NULL);
+	const int nW = pMap[0], nH = pMap[1];
+	for (int j = 0; j < nH; j++)
+		for (int i = 0; i < nW; i++) {
+			const int nTile = pMap[2 + i + j * nW], x = 16 + 2 * (i - nX0), y = 16 + 2 * (j - nY0);
+			if (nTile <= 0 || x < 0 || y < 0 || x + 1 >= MAXDUNX || y + 1 >= MAXDUNY)
+				continue;
+			const WORD *pTile = (const WORD *)&pMegaTiles[(nTile - 1) * 8];
+			for (int k = 0; k < 4; k++)
+				dPiece[x + (k & 1)][y + (k >> 1)] = pTile[k] + 1;
+			if (i >= nX0 && j >= nY0 && i < nX0 + DMAXX && j < nY0 + DMAXY)
+				dungeon[i - nX0][j - nY0] = (BYTE)(bWoods && nTile > 255 ? 255 : nTile);
+		}
+	mem_free_dbg(pMap);
+	if (bWoods) {
+		static const int kMouth[2][4] = { { 1209, 1211, 1205, 1207 }, { 1210, 1212, 1206, 1208 } };
+		for (int x = 0; x < 2; x++)
+			for (int y = 0; y < 4; y++)
+				dPiece[78 + x][26 + y] = kMouth[x][y] + 1;
+	}
+	FillSolidBlockTbls();
+	nSolidTable[0] = TRUE;
+	std::vector<std::pair<int, int>> aGo;
+	aGo.push_back(bWoods ? std::make_pair(80, 29) : std::make_pair(25, 88));
+	while (!aGo.empty()) {
+		const int x = aGo.back().first, y = aGo.back().second;
+		aGo.pop_back();
+		if (x < 1 || y < 1 || x >= MAXDUNX - 1 || y >= MAXDUNY - 1 || dTransVal[x][y] || nSolidTable[dPiece[x][y]])
+			continue;
+		dTransVal[x][y] = 1;
+		for (int k = 0; k < 9; k++)
+			aGo.push_back(std::make_pair(x + k % 3 - 1, y + k / 3 - 1));
+	}
+	numtrigs = 0;
+	AddMonsterType(MT_GOLEM, PLACE_SPECIAL);   /* the players' golems have the first four places, as SetMapMonsters gives them */
+	for (int i = 0; i < MAX_PLRS; i++)
+		AddMonster(1, 0, 0, 0, FALSE);
+	if (!bWoods) {
+		Scatter(MT_SUCCUBUS, 7, 24, 87);
+		Scatter(MT_BMAGMA, 9, 24, 87);
+		Scatter(MT_RACID, 6, 24, 87);
+		return;
+	}
+	static const int kDead[4][2] = { { 21, 25 }, { 28, 31 }, { 22, 33 }, { 31, 24 } };
+	for (const auto &d : kDead)
+		if (dTransVal[d[0]][d[1]] && dObject[d[0]][d[1]] == 0)
+			AddObject(OBJ_DECAP, d[0], d[1]);
+	SetBoss("Witchfire the Unholy", 25, 28);   /* her mind and place in Diablo's tables; the monster is tools/old_butcher.py's andariel */
+	const int nMaid = AddMonsterType(MT_SUCCUBUS, PLACE_SCATTER);
+	static const int kMaids[4][2] = { { 20, 28 }, { 30, 28 }, { 25, 23 }, { 26, 34 } };
+	for (const auto &m : kMaids)
+		for (int k = 0, bSet = 0; k < 9 && !bSet; k++) {
+			const int x = m[0] + k % 3 - 1, y = m[1] + k / 3 - 1;
+			if (!dTransVal[x][y] || dObject[x][y] || !MonstPlace(x, y))
+				continue;
+			PlaceMonster(nummonsters++, nMaid, x, y);
+			bSet = 1;
+		}
+	Scatter(MT_SUCCUBUS, 8, 79, 27);
+	Scatter(MT_GLOOM, 12, 79, 27);
+	Scatter(MT_HORNED, 9, 79, 27);
+}
+
 /* setmaps.cpp LoadSetMap for SL_VILEBETRAYER (the quest's state is the player's: its _qvar2 waits for the quests),
  * after InitLevelMonsters as LoadGameLevel has it: Vile2.DUN's monsters and objects come with it (LoadL1Dungeon's
  * SetMapMonsters, SetMapObjects: Lazarus, Red Vex, Black Jade) */
@@ -526,6 +613,10 @@ static void CreateSetLevel(int nLevel)
 	}
 	if (IsHorazons(setlvlnum)) {
 		CreateHorazons();
+		return;
+	}
+	if (IsWoods(setlvlnum)) {
+		CreateWoods();
 		return;
 	}
 	LoadPreL1Dungeon("Levels\\L1Data\\Vile1.DUN", 35, 36);
@@ -929,7 +1020,7 @@ static int DungeonMake(IblisLevelRequest *pRequest)
 			for (int x = 0; x < MAXDUNX; x++) {
 				const int nPiece = dPiece[x][y];
 				pRequest->pPillars[x + MAXDUNX * y] = nPiece > 0 ? (unsigned short)(nPiece - 1) : 0xFFFF;
-				pRequest->pSol[x + MAXDUNX * y] = nPiece > 0 && (DWORD)nPiece <= nSol ? pSol[nPiece - 1] : setlevel && IsHorazons(setlvlnum) ? 1 : 0;
+				pRequest->pSol[x + MAXDUNX * y] = nPiece > 0 && (DWORD)nPiece <= nSol ? pSol[nPiece - 1] : setlevel && (IsHorazons(setlvlnum) || IsWoods(setlvlnum)) ? 1 : 0;
 				if (IsDoorPiece(leveltype, nPiece))
 					pRequest->pSol[x + MAXDUNX * y] &= ~1;
 				if (bTrans)	/* the square's see-through region (engine 0173) */
@@ -1062,6 +1153,16 @@ static int DungeonMake(IblisLevelRequest *pRequest)
 				tExit.nExit = i;
 				tExit.nX = kAt[setlvlnum - SL_SANCTUM][i][0];
 				tExit.nY = kAt[setlvlnum - SL_SANCTUM][i][1];
+			}
+		}
+		/* Lights in the Wood: in the passage the cave mouth back to town (0) and the one to the woods (1); in the woods the way back (0) */
+		if (setlevel && IsWoods(setlvlnum) && pRequest->nExits + 1 < IBLIS_LEVEL_EXITS) {
+			static const int kAt[3][3] = { { 0, 24, 87 }, { 1, 20, 23 }, { 0, 79, 27 } };
+			for (int i = setlvlnum == SL_WOODS ? 2 : 0; i < (setlvlnum == SL_WOODS ? 3 : 2); i++) {
+				IblisLevelExit &tExit = pRequest->aExits[pRequest->nExits++];
+				tExit.nExit = kAt[i][0];
+				tExit.nX = kAt[i][1];
+				tExit.nY = kAt[i][2];
 			}
 		}
 		if (setlevel && setlvlnum == SL_BUTCHERCHAMBER && pRequest->nExits < IBLIS_LEVEL_EXITS) {
@@ -1503,6 +1604,8 @@ static int PlaceMonsters(IblisPopulateRequest *pRequest)
 				szRow = "The Butcher (3)";   /* tools/old_butcher.py */
 			if (nLevel == SET_LEVEL + SL_PIT && tMonster._uniqtype)
 				szRow = "Blacktongue (2)";   /* tools/old_butcher.py's too */
+			if (nLevel == SET_LEVEL + SL_WOODS && tMonster._uniqtype)
+				szRow = "darkening:Andariel";
 			if (!szRow) {
 				nMissing++;
 				continue;
@@ -2567,6 +2670,8 @@ static int Drop(IblisMonsterDrop *pDrop)
 		pDrop->szMonster = "Blacktongue";       /* the Sanctum's two, as Diablo's */
 	else if (pDrop->szMonster && !_stricmp(pDrop->szMonster, "Grimspike (2)"))
 		pDrop->szMonster = "Grimspike";
+	else if (pDrop->szMonster && !_stricmp(pDrop->szMonster, "darkening:Andariel"))
+		pDrop->szMonster = "Witchfire the Unholy";
 	const int nResult = DropFor(pDrop);
 	gnDropPlayer = 0;
 	return nResult;
@@ -5196,7 +5301,16 @@ static void Automap(const IblisAutomap *pMap)
 		AutomapLevel tAm = {};
 		char szName[64];
 		DWORD dwTiles = 0;
-		try {
+		if (nLevel == SET_LEVEL + SL_WOODS)   /* Diablo has no map of the town's tiles: rocks, water and walls are dots */
+			for (int x = 0; x < DMAXX; x++)
+				for (int y = 0; y < DMAXY; y++) {
+					int nShut = 0;
+					for (int k = 0; k < 4; k++)
+						nShut += pMap->pSol[16 + 2 * x + (k & 1) + pMap->nWidth * (16 + 2 * y + (k >> 1))] & 1;
+					if (nShut >= 3)
+						tAm.aType[pMap->pMegatiles[x * DMAXY + y]] = MAPFLAG_DIRT << 8;
+				}
+		else try {
 			BYTE *pAFile = LoadFileInMem(TilesetFile(nLevel, "AMP", szName, sizeof(szName)), &dwTiles);
 			dwTiles /= 2;
 			for (DWORD i = 1; i <= dwTiles && i < 512; i++)

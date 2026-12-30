@@ -170,4 +170,8 @@ reconstruction of Diablo 1.09 and Hellfire 1.01), Copyright its authors, under t
 - Horazon's Sanctum (2026-12-29, The Darkening 2's): `CreateSetLevel` also makes Belzebub's walkways, Pit and great hall, read from the player's install,
   with their books, lever, chest and monsters placed here (`CreateHorazons`); a square with no piece is solid. Level 8 has a marked floor and
   a closed exit on it, laid after the level is made and only where the quest's levels are in the pack (`SanctumFloor`; docs/CUT_QUESTS.md).
+- Lights in the Wood (2026-12-29, The Darkening 2's): `CreateSetLevel` also makes Belzebub's passage and forest, read from the player's install; at 48 by 48
+  megatiles they don't fit `dungeon[]`, so `CreateWoods` lays the squares itself (docs/CUT_QUESTS.md).
+- objects.cpp `SetupObject` (2026-12-29): the search for the object's picture stops at the list's end. It ran past it for an object whose file isn't loaded for
+  the level, which the cut quests' levels have; Diablo's own levels never do.
 - `test/`: the check against DevilutionX's level fixtures (README.md).
