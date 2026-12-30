@@ -125,6 +125,30 @@ are Noktis's work: none goes into this repository. A released build that holds t
 - Played as dungeon level 12. The automap leaves out the outermost edges: the island is bigger than Diablo's 40 by 40.
 - **Chosen by Claude while building:** which stones, the false one's demons, the monsters, where the angels, fountains and chest stand.
 
+## Shadowfang (built 2026-12-30; waiting for the owner)
+
+In the pack only with `--preview-skills` until he has seen it (`CUT_QUESTS_WAITING` in tools/engine_pack.py).
+
+- **Tremain**, Diablo I's cut priest in his own cut sprite, stands by the church. Once the character has seen dungeon level 12 he tells of the demon he drove out
+  of a man (priest05); in the log, and eight others have a line (bmaid15, bsmith16, drunk16, healer15, pegboy16, storyt17, tavown15, witch17). Before and after
+  that he only prays (priest00).
+- **Fleshdoom** stands on dungeon level 13 in every game, alone, well away from the stairs: Hellfire's unused Flesh Thing, a fifth bigger and raw red, a third
+  quicker to strike, and he runs (`tools/old_butcher.py` fleshdoom; the mind is a Blood Knight's). Twice the life his row had.
+- **The sword** falls for everyone who has been on the level and hasn't ended the quest. It has a base of its own (`dsf`), so that no other sword counts for it, and is
+  worth nothing to a shop. The loose Shadowfang that any monster could drop is gone from this pack. The player says 86 on taking it. It can be kept.
+- **Without it** Tremain urges the player on (priest06); **with it** he takes it to end it and burns (priest07), and the sword stays with the player. His burnt
+  body lies there for that game; in later games he is gone.
+- **The way** is on dungeon level 14, in Belzebub's room of the lever (`hfent`, the 8 by 11 of it that aren't plain floor, set in the first room as Diablo sets the
+  Warlord's): three standing stones light up when touched, and then, once Tremain is dead, the lever opens a red portal in the room's court. It stays open for
+  that character.
+- **The River of Flame** is his `rofo96x96` under his Hellforge palette, played as dungeon level 14: 16 Hell Stones, 16 Doom Fires, 12 Soul Burners, 6 Vortex Lords,
+  and four Balrogs before the forge's pen. The map is 96 megatiles across where Diablo's levels are 40, so this level alone is 176 squares each way
+  (`DUN_MOST`, native/CHANGES.md). The automap has all of it, but only its first 40 by 40 megatiles are remembered when the game is left.
+- **The Hellforge** is Diablo II's own. The sword cast in, the quest is done. The player says 93 on the way there.
+- **Reward**, once a difficulty: The Glimmering Blade on Nightmare and Hell, as it wants character level 43; on Normal a unique at random of the difficulty's.
+- **Chosen by Claude while building:** what the stones and the lever do, Tremain's and Fleshdoom's places, his look and numbers, the monsters, and that Diablo II's Act IV
+  forge is left alone.
+
 ## A new game counts afresh
 
 A character's next game can have the last one's seed, and the native library counts a level's dead by seed: a cellar half cleared in one game

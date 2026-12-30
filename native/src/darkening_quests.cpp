@@ -2647,7 +2647,9 @@ static bool ShadowEvent(const IblisQuestEvent *pEvent)
 		q.nVar2 = 1;
 		ShadowState(pEvent, tState, "the sword is destroyed");
 		const int nX = (pEvent->nX - pEvent->nOriginX) >> 1, nY = (pEvent->nY - pEvent->nOriginY) >> 1;
-		gpEngine->QuestMissile("d1_hive_exp", nX, nY);
+		static const int kBlasts[4][2] = { { 2, 2 }, { 3, 0 }, { 0, 3 }, { -1, -1 } };   /* before it, so that it doesn't hide them */
+		for (const auto &b : kBlasts)
+			gpEngine->QuestMissile("d1_hive_exp", nX + b[0], nY + b[1]);
 		if (pEvent->nDifficulty > 0)   /* it wants character level 43 */
 			SmithReward(pEvent, "e7d", 85, "The Glimmering Blade");
 		else
@@ -4029,4 +4031,10 @@ void RegisterQuests(const IblisEngine *pEngine)
 	pEngine->Register("quest.event", "darkening.quests", (void *)&QuestEvent);
 	pEngine->Register("level.populate", "darkening.town", (void *)&PlaceTown);
 	pEngine->Register("item.use", "d14", (void *)&DrinkSpectralElixir);   /* the Spectral Elixir's code (mod/excel/misc.txt) */
+}
+
+/* the lever on level 14 has opened the way to the River of Flame in this game */
+bool DarkeningForgeWay(unsigned int nSeed)
+{
+	return ShadowGames()[nSeed].bWay;
 }

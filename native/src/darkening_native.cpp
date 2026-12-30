@@ -1954,6 +1954,8 @@ static int MonsterType(const char *szClass, int *pUnique)
 	std::string sName = Lower(szClass);
 	if (sName.compare(0, 10, "darkening:") == 0)
 		sName = sName.substr(10);
+	if (sName == "fleshdoom")
+		sName = "blood knight";   /* the cut boss has Hellfire's Flesh Thing's body (tools/old_butcher.py) and a Blood Knight's mind, which Diablo 1.09's levels know too */
 	auto it = aTypes.find(sName);
 	if (it != aTypes.end())
 		return it->second;
@@ -2144,6 +2146,8 @@ static bool FadesPlay()
  * four squares off, and below half his life he rages for good: always at a run, his blow the quick one (A2). 1 when he has acted */
 static int ButcherBlow(const IblisMonster *pMonster, const MonsterStruct &m)
 {
+	if (pMonster->szClass && !_stricmp(pMonster->szClass, "Fleshdoom"))   /* Shadowfang's demon, "cruel and quick": he runs at one more than three squares off */
+		return (m._mmode == MM_WALK || m._mmode == MM_WALK2 || m._mmode == MM_WALK3) && pMonster->nTargetId && pMonster->nTargetDistance > 6 && gpEngine->AiApproach(1);
 	if (!pMonster->szClass || _stricmp(pMonster->szClass, "The Butcher (3)"))
 		return 0;
 	const bool bRage = pMonster->nHitPoints * 2 <= pMonster->nMaxHitPoints;
@@ -4518,10 +4522,17 @@ int DarkeningSeaStone(int nLevelId, int nX, int nY)
 }
 /* Shadowfang's room on level 14: three standing stones about the lever's end of it, each lit by a touch; and the lever, which goes over once they are. By
  * their squares from the portal's */
-extern const int kForgeStones[3][2] = { { 1, 9 }, { 4, 12 }, { 1, 15 } }, kForgeLever[2] = { -6, 12 };
+extern const int kForgeStones[3][2] = { { 0, 14 }, { 4, 14 }, { 4, 10 } }, kForgeLever[2] = { -6, 12 };
 extern "C" int DarkeningDungeonLevelOf(int nLevelId);
-static int UseStays(const IblisObjectOperate *)   /* the Hellforge and the lever: what they do is the quest's (darkening_quests.cpp) */
+bool DarkeningForgeWay(unsigned int nSeed);   /* darkening_quests.cpp */
+static int UseStays(const IblisObjectOperate *)   /* the Hellforge: what it does is the quest's (darkening_quests.cpp) */
 {
+	return 1;
+}
+static int UseForgeLever(const IblisObjectOperate *pOperate)   /* over once it has opened the way (the quest's event comes first) */
+{
+	if (DarkeningForgeWay(pOperate->nGameSeed))
+		gpEngine->ObjectSetMode(2, 0);
 	return 1;
 }
 static int UseSeaStone(const IblisObjectOperate *pOperate)
@@ -6105,7 +6116,7 @@ extern "C" IBLIS_MOD_EXPORT int IblisModInit(const IblisEngine *pEngine)
 	pEngine->Register("monster.drop", "darkening.drop", (void *)&Drop);
 	pEngine->Register("automap.draw", "darkening.automap", (void *)&Automap);
 	pEngine->Register("object.operate", "darkening:cairn", (void *)&UseSeaStone);
-	pEngine->Register("object.operate", "darkening:forge_lever", (void *)&UseStays);
+	pEngine->Register("object.operate", "darkening:forge_lever", (void *)&UseForgeLever);
 	pEngine->Register("object.operate", "darkening:hellforge", (void *)&UseStays);
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, ObjectSpawnMonster) + sizeof(void *)))
 		for (int ot = 0; ot < (int)(sizeof(kObjectRow) / sizeof(kObjectRow[0])); ot++)   /* Diablo's barrels, chests and sarcophagi; the others fall back */

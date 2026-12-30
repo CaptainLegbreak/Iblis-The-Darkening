@@ -1021,9 +1021,6 @@ CAMP_TOKENS = {"WA", "PS", "RC", "CI", "GH", "DC", "RG", "CK", "CW"}
 
 # Diablo's cut quests that are built (The Darkening 2's; native/src/darkening_quests.cpp finds each by its level), and those whose preview
 # is with the owner: packed only with --preview-skills
-# Diablo II's people and beasts of the Rogue Encampment, where a game starts: once one has been seen the game draws an object with his code as him (the
-# Purifying Spring was Warriv until 2026-12-30)
-CAMP_TOKENS = {"WA", "PS", "RC", "CI", "GH", "DC", "RG", "CK", "CW"}
 CUT_QUESTS = ("Lair of the Worms", "The Butcher's Chamber", "Horazon's Sanctum", "Lights in the Wood", "Island of the Sunless Sea", "Shadowfang")
 CUT_QUESTS_WAITING = {"Shadowfang"}
 
@@ -2174,7 +2171,7 @@ def main():
             wp = os.path.join(a.out, "patches", "base", "weapons.patch.txt")
             wh, wr = read(wp)
             blade = dict(zip(wh, next(r for r in wr if r[wh.index("code")] == "e7f")))
-            blade.update({k: v for k, v in {"code": "dsf", "spawnable": "0", "rarity": "0", "cost": "0", "gamble cost": "0", "normcode": "dsf", "ubercode": "dsf", "ultracode": "dsf"}.items() if k in wh})
+            blade.update({k: v for k, v in {"code": "dsf", "namestr": "Shadowfang", "spawnable": "0", "rarity": "0", "cost": "0", "gamble cost": "0", "normcode": "dsf", "ubercode": "dsf", "ultracode": "dsf"}.items() if k in wh})
             wr.append([blade.get(c, "") for c in wh])
             write(wp, wh, wr)
             up_ = os.path.join(a.out, "patches", "base", "uniqueitems.patch.txt")
@@ -2201,6 +2198,10 @@ def main():
             import old_butcher
             old_butcher.andariel(a.out, a.d2_pal, next(free), msh, msr, m2h, m2r, arecs)
             report.append("monstats\t%s: Andariel, bigger and crimson" % old_butcher.ANDARIEL)
+        if "Shadowfang" in cut:
+            import old_butcher
+            old_butcher.fleshdoom(a.out, a.d2_pal, next(free), msh, msr, arecs)
+            report.append("monstats\tFleshdoom: Hellfire's Flesh Thing, bigger, raw red and quick")
         if trees and any(r[skh.index("skill")] == "darkening:King's Guard" for r in skr):
             # Diablo's Skeleton Captain as the King's Guard, his red bones white so that he isn't taken for one of the captains he fights: the Necromancer's
             # skeleton's row (its pet AI, the player's side), a body of his own that leaves no corpse to raise again. His walk is quickened to keep up
