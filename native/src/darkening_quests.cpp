@@ -631,6 +631,7 @@ const CutTalk kCutTalk[] = {
 	{ CQ_STRANGEMAP, "TOWN_STORY", "darkening:storyt22" }, { CQ_STRANGEMAP, "TOWN_BMAID", "darkening:bmaid20" }, { CQ_STRANGEMAP, "TOWN_SMITH", "darkening:bsmith20" },
 	{ CQ_STRANGEMAP, "TOWN_HEALER", "darkening:healer19" }, { CQ_STRANGEMAP, "TOWN_PEGBOY", "darkening:pegboy20" }, { CQ_STRANGEMAP, "TOWN_TAVERN", "darkening:tavown20" },
 	{ CQ_STRANGEMAP, "TOWN_WITCH", "darkening:witch21" },
+	{ CQ_TREMAIN, "TOWN_STORY", "darkening:storyt03" },
 	{ CQ_STRANGEMAP, "", "darkening:storyt24" }, { CQ_STRANGEMAP, "", "darkening:storyt00" },   /* Cain's, at their time (CutLineOf) */
 };
 int CutLineOf(const char *szLine)
@@ -650,6 +651,7 @@ const struct { int nQuest; const char *szName, *szLine; } kCutLog[] = {   /* the
 	{ CQ_SHADOWFANG, "Shadowfang", "darkening:priest05" },
 	{ CQ_IZUAL, "The Fallen Angel", "darkening:bmaid24" },
 	{ CQ_STRANGEMAP, "The Strange Map", "darkening:storyt22" },
+	{ CQ_TREMAIN, "Tremain's Charge", "darkening:priest01" },
 };
 const char *CutName(int nQuest)
 {
@@ -938,6 +940,7 @@ bool BarmaidWoodsTalk(const IblisQuestEvent *pEvent);   /* Lights in the Wood, b
 bool BarmaidIzualTalk(const IblisQuestEvent *pEvent);   /* The Fallen Angel, below */
 void WoodsWay(const QuestState &tState);
 bool DrunkSeaTalk(const IblisQuestEvent *pEvent);   /* the Island of the Sunless Sea, below */
+const char *PriestGossip(const IblisQuestEvent *pEvent, const char *szType);   /* Tremain's Charge, below */
 bool TownerQuestTalk(const IblisQuestEvent *pEvent, const Store &st)
 {
 	if (!strcmp(st.szType, "TOWN_SMITH"))
@@ -2583,8 +2586,84 @@ static bool SeaEvent(const IblisQuestEvent *pEvent)
  * himself and burns (priest07), and it is left to the player to cast it into the Hellforge. The way there is on level 14: three stones lit, the
  * lever opens a red portal to the River of Flame, and at its far end stands the forge. nVar1 1: Fleshdoom dead, 2: the sword had, 4: Tremain dead, 8: the
  * way open, as it then is in his later games; nVar2 1: the sword destroyed */
-enum { SF_FLESHDOOM = 1, SF_SWORD = 2, SF_TREMAIN = 4, SF_WAY = 8 };
 static const char kShadowfang[] = "dsf";   /* a base of its own (tools/engine_pack.py), so that no other sword counts for it */
+/* Tremain's Charge (a cut quest, The Darkening 2's; cut_quests.json Q_TREMAIN) runs beside Diablo's own Lazarus quest, which stays as it is. Cain sent after
+ * Lazarus, Tremain asks for a champion (priest01), urges haste (priest02), and once Lazarus is dead gives Lightforge, his order's mace (priest03); told of the boy
+ * on the altar he fears for Albrecht (priest04), and then only prays. If he burns with Shadowfang first, the mace lies by his body (the owner, 2026-12-02).
+ * nVar1 1: the mace given, 2: priest04 said */
+enum { TC_GIFT = 1, TC_FEARS = 2 };
+static bool TremainOn()
+{
+	static int nOn = -1;
+	if (nOn < 0) {
+		unsigned int nSize = 0;
+		nOn = gpEngine->ReadFile("data\\darkening\\tremain.txt", &nSize) != 0;
+	}
+	return nOn != 0;
+}
+/* the townspeople's unused lines about him, one each: among their gossip while he lives */
+const char *PriestGossip(const IblisQuestEvent *pEvent, const char *szType)
+{
+	static const char *const kLines[][2] = { { "TOWN_BMAID", "darkening:bmaid38" }, { "TOWN_SMITH", "darkening:bsmith54" }, { "TOWN_DRUNK", "darkening:drunk33" },
+		{ "TOWN_HEALER", "darkening:healer44" }, { "TOWN_PEGBOY", "darkening:pegboy41" }, { "TOWN_STORY", "darkening:storyt32" }, { "TOWN_TAVERN", "darkening:tavown42" },
+		{ "TOWN_WITCH", "darkening:witch48" } };
+	QuestState tState;
+	if (!TremainOn() || !ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState) || (tState.aCut[CQ_SHADOWFANG].nVar1 & 4 /* SF_TREMAIN */))
+		return 0;
+	for (const auto &l : kLines)
+		if (!strcmp(l[0], szType))
+			return l[1];
+	return 0;
+}
+static void Lightforge(const IblisQuestEvent *pEvent, QuestState &tState, const char *szWhat)
+{
+	Quest &q = tState.aCut[CQ_TREMAIN];
+	q.nActive = QUEST_DONE;
+	q.nVar1 |= TC_GIFT;
+	if (pEvent->nDifficulty == 0)   /* one that a character of Normal's level can wield (tools/engine_pack.py) */
+		SmithReward(pEvent, "e88", 45, "Lightforge (Normal)");
+	else
+		SmithReward(pEvent, "f88", 85, "Lightforge");
+	WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+	SendLog(tState);
+	gpEngine->Log(szWhat);
+}
+/* what he has to say of Lazarus; false when nothing, or when it is Fleshdoom's turn */
+static bool ChargeTalk(const IblisQuestEvent *pEvent, QuestState &tState)
+{
+	if (!TremainOn())
+		return false;
+	Quest &q = tState.aCut[CQ_TREMAIN];
+	const Quest &qb = tState.aQuests[Q_BETRAYER], &qs = tState.aCut[CQ_SHADOWFANG];
+	if (qb.nActive == QUEST_DONE && !(q.nVar1 & TC_GIFT)) {
+		Lightforge(pEvent, tState, "quests: Tremain's Charge: Lazarus dead, Lightforge given");
+		CutLine("darkening:priest03");
+		return true;
+	}
+	if (qs.nActive == QUEST_ACTIVE && QuestHasItem(kShadowfang))
+		return false;
+	if ((q.nVar1 & (TC_GIFT | TC_FEARS)) == TC_GIFT) {
+		q.nVar1 |= TC_FEARS;
+		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+		CutLine("darkening:priest04");
+		return true;
+	}
+	if (q.nActive == QUEST_INIT && qb.nActive == QUEST_ACTIVE) {
+		q.nActive = QUEST_ACTIVE;
+		q.bLog = 1;
+		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+		SendLog(tState);
+		gpEngine->Log("quests: Tremain's Charge: begun");
+		CutLine("darkening:priest01");
+		return true;
+	}
+	static std::map<unsigned int, int> tTurns;   /* two things to press for: turn about */
+	if (q.nActive != QUEST_ACTIVE || qb.nActive == QUEST_DONE || (qs.nActive == QUEST_ACTIVE && ++tTurns[pEvent->nPlayerId] % 2 == 0))
+		return false;
+	CutLine("darkening:priest02");
+	return true;
+}
+enum { SF_FLESHDOOM = 1, SF_SWORD = 2, SF_TREMAIN = 4, SF_WAY = 8 };
 static int RiverOfFlame()
 {
 	return gpEngine->LevelIdByName("Darkening - The River of Flame");
@@ -2605,6 +2684,8 @@ static void PriestTalk(const IblisQuestEvent *pEvent)
 	QuestState tVisit, tState;
 	if (RiverOfFlame() <= 0 || !ReadState(pEvent->nPlayerId, 0, tVisit) || !ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
 		return;
+	if (ChargeTalk(pEvent, tState))
+		return;
 	Quest &q = tState.aCut[CQ_SHADOWFANG];
 	if (q.nActive == QUEST_INIT && (tVisit.nVisited & (1u << 12))) {
 		q.nActive = QUEST_ACTIVE;
@@ -2618,6 +2699,8 @@ static void PriestTalk(const IblisQuestEvent *pEvent)
 		const int nX = (pEvent->nX - pEvent->nOriginX) >> 1, nY = (pEvent->nY - pEvent->nOriginY) >> 1;
 		gpEngine->QuestMissile("d1_hive_exp", nX, nY);
 		ShadowGames()[SeedOf(pEvent)].bBurnt = true;
+		if (TremainOn() && !(tState.aCut[CQ_TREMAIN].nVar1 & TC_GIFT))
+			Lightforge(pEvent, tState, "quests: Tremain's Charge: he is dead, and Lightforge lies by him");
 		gpEngine->QuestMonsterSwap(pEvent->nLevelId, "darkening:town_priest", "darkening:town_priest_burnt");
 	} else if (q.nActive == QUEST_ACTIVE && (q.nVar1 & SF_FLESHDOOM)) {
 		CutLine("darkening:priest06");
@@ -3481,7 +3564,12 @@ void StoreMenu(const IblisQuestEvent *pEvent)
 		if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
 			memset(&tState, 0, sizeof(tState));
 		if (nRow == t.nGossipRow) {   /* S_TalkEnter's gossip: the same one while the seed holds */
-			TextMessage(st.nGossipFrom + SeededRandom(t.aSeed[t.nStore], st.nGossipTo - st.nGossipFrom + 1));
+			const char *szPriest = PriestGossip(pEvent, st.szType);
+			const int nText = SeededRandom(t.aSeed[t.nStore], st.nGossipTo - st.nGossipFrom + (szPriest ? 2 : 1));
+			if (nText > st.nGossipTo - st.nGossipFrom)
+				CutLine(szPriest);
+			else
+				TextMessage(st.nGossipFrom + nText);
 			ShowTalk(t, tState, nRow);
 			return;
 		}

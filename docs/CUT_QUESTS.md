@@ -178,6 +178,21 @@ are Noktis's work: none goes into this repository. A released build that holds t
 - **Chosen by Claude while building:** he stays at full power until he is dead in that difficulty, not for one game only, or leaving the game would undo the lost hour; the hour runs whether
   or not Cain has read the map.
 
+## Tremain's Charge (built 2026-12-30)
+
+In the pack only with `--preview-skills` until the owner has seen it (`CUT_QUESTS_WAITING` in tools/engine_pack.py; the pack with it has `data/darkening/tremain.txt`).
+
+- **It runs beside Lazarus's quest**, which stays as Diablo has it. Once Cain has sent the player after Lazarus, Tremain asks for a champion (priest01); in the log. Until Lazarus is
+  dead he urges haste (priest02), turn about with Fleshdoom when both quests are open. Cain has a topic on it, his unused storyt03.
+- **Lazarus dead**, Tremain gives **Lightforge** (priest03), once a difficulty, also to one who never took the charge. At the next talk, told of the boy on the altar, he fears for Albrecht
+  (priest04). After that he only prays.
+- **If he burns with Shadowfang first**, the mace lies by his body and the charge is over (the owner, 2026-12-02).
+- **The mace:** on Nightmare and Hell the one that also drops (character level 69). On Normal one of its own, "Lightforge (Normal)", with the same powers on that difficulty's mace
+  (level 29), which drops nowhere. Unidentified, as Diablo's own quest uniques are.
+- **Gossip:** the townspeople's eight unused lines about him are among their gossip while he lives. Their words are a machine's hearing, not yet checked by ear; two misheard names are
+  mended in the pack.
+- **Chosen by Claude while building:** the mace of Normal, the turns between his two quests, the gift for one who never took the charge.
+
 ## A new game counts afresh
 
 A character's next game can have the last one's seed, and the native library counts a level's dead by seed: a cellar half cleared in one game
