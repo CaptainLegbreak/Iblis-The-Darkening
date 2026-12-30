@@ -29,12 +29,12 @@ it: the owner's decisions, each skill's numbers, what was checked and what wasn'
 | Monk, Prayer | Serenity, Resurrect, Bell of Light |
 | Monk, Shrines | Weird, Gloomy, Quiet, Holy, Cryptic and Spooky Blessing, Hidden Paths, Murphy's Curse: the Monk is complete (2026-12-28) |
 
-**Waiting for the owner:** Thousand Cuts (its preview was sent 2026-12-29). A skill whose preview is with him goes in `WAITING` in tools/spell_pack.py, so that only a pack made with
+**Waiting for the owner:** nothing (2026-12-29). A skill whose preview is with him goes in `WAITING` in tools/spell_pack.py, so that only a pack made with
 `--preview-skills` has it; when he says yes, it comes out of there and its notes in docs/CLASS_TREES.md change.
 
 **Next, in the owner's order:**
-1. The other classes' skills marked "New." in "Three trees each": the Warrior's nine are in; now the Rogue's ten (Arrow Trap, Bone Arrow, Fall Back, Quick Cut, Venom Edge, Backstab, Fade, Succubus' Kiss and Bat Dance are in; Thousand Cuts, the last, waits for his yes).
-2. The eleven cut quests, then the Black Reliquary in place of the open portal, then the Uber bosses.
+1. The other classes' skills marked "New." in "Three trees each": done (the Rogue's last, Thousand Cuts, 2026-12-29).
+2. The eleven cut quests, one at a time (begun 2026-12-29 with Lair of the Worms), then the Black Reliquary in place of the open portal, then the Uber bosses.
 
 **How the skills are done:** one at a time. One with something to see is shown to the owner from every direction, beside what it is modelled on, before it goes
 into his game; a passive goes straight in. Its art must not cover the character (owner, 2026-12-26, of Bursting Palm's blood): draw it under everyone. **Cut graphics first**
