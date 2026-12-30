@@ -6,6 +6,34 @@ quest is on when the pack has its level, and `tools/engine_pack.py`'s `CUT_QUEST
 seen its preview. A character's progress is `QuestState::aCut` (version 5 of the saved state; 1.0 goes on writing version 4, and either is
 read).
 
+## The places
+
+Owner, 2026-12-29: "for these cut content quests I want you to copy the locations from the belzebub mod". So each quest happens where Belzebub
+(Noktis's "Diablo 1 HD MOD") has it. Where this table and `rules/darkening/cut_quests.json` name different places, this table holds; it also
+replaces the owner's earlier choices of place there (Izual's Black Pit, 2026-12-02, among them). The stories, lines and rewards stay as
+settled, unless the owner says otherwise. The levels are from Belzebub's own quest list
+(mod.diablo.noktis.pl, Documentation v3.0, "Quests"), the maps from the owner's install.
+
+| Quest | Belzebub's place | Its map | Was |
+|---|---|---|---|
+| Lair of the Worms | the southernmost house, "The Infested Cellar" | Diablo's own `lair.dun` | the same: built |
+| The Butcher's Old Chamber | a Town Portal cast in the Butcher's room, dungeon level 2 | `vilepit` (by its look and "Abominable Cellar" in the program; not seen in play) | `rnd5.dun`, played as level 3 |
+| Horazon's Sanctum | a telepad on dungeon level 8, then the Sanctum, then The Pit and back | `arcportal`, `voidpieces`, `pit` | dungeon level 14, our own rooms |
+| Lights in the Wood (Andariel) | an entrance in the northwest of town, the Underground Passage, Forest's Edge; told of after dungeon level 11 | `tunnelc48x48` or `tunnelo48x48`, `forest48x48` | our own passage, woods and lair; after level 9 |
+| Island of the Sunless Sea | four stones in a chamber on dungeon level 12, then the island | `iossent`, `iossisl` | rocks on level 11, our own island |
+| Shadowfang (Fleshdoom) | Fleshdoom on dungeon level 13; a room with a lever and three stones on 14, then the River of Flame and its Hellforge | `hfent`, `rofc96x96`, `rofo96x96` | Fleshdoom on level 11, Act IV's Hellforge |
+| The Fallen Angel (Izual) | a room of barrels on dungeon level 15, then the Temple of the Damned | `temple1`, `temple2` | the Black Pit |
+| The Strange Map | the great chest at the Unholy Altar, from level 16 | Diablo's | the same |
+
+Tremain's Charge follows Lazarus's quest; the errands, the Wandering Trader and the Uber bosses are not in Belzebub's list and stay as designed.
+
+Still open: Belzebub also has Wirt's Lost Treasure as a quest (the Secret Tunnel and the Soulstone Chamber: the `tunnel` maps, `soul1`, `soul2`). Ours was
+folded into Grave Matters (2026-12-02) and stays so until the owner says otherwise. Which `tunnel` map is Andariel's passage and where exactly in the
+northwest of town it opens are found when that quest is built.
+
+`tools/belzebub_maps.py` reads the maps from the player's own Belzebub install when the art pack is made; all are of Diablo I's megatiles. They
+are Noktis's work: none goes into this repository. A released build that holds them needs his permission and a credit.
+
 ## Lair of the Worms (built 2026-12-29; its preview is with the owner)
 
 - **Start:** once the character has seen dungeon level 9, Pepin tells of the worms (healer23, his cut recording). The quest is in the log,

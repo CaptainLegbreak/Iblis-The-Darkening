@@ -95,7 +95,8 @@ enter Diablo I's world in 1.0 (they just can't read spellbooks). For 1.0:
   partner in Old Tristram stays Diablo II's red portal, as the owner asked ("only on diablo 2s side"). The
   Black Reliquary and the Countess's quest wait.
 - **Left out for now:** Diablo's cut quests (`cut_quests.txt`) and the Uber bosses with their arenas (the
-  Pandemonium-style event). The Darkening 2 brings the cut quests back one at a time from 2026-12-29 (docs/CUT_QUESTS.md).
+  Pandemonium-style event). The Darkening 2 brings the cut quests back one at a time from 2026-12-29 (docs/CUT_QUESTS.md), in
+  the places Belzebub has them (owner, 2026-12-29).
 - **Items:** every item change the Darkening made stays (owner, 2026-12-06): Hellfire's cut items restored as
   uniques, the Heirloom signatures, the drops, the spellbooks' grimoire prices. The Uber bosses' rewards and keys stay
   in the tables with no way to get them until the Ubers come back.
