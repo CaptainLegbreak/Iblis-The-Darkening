@@ -125,9 +125,7 @@ are Noktis's work: none goes into this repository. A released build that holds t
 - Played as dungeon level 12. The automap leaves out the outermost edges: the island is bigger than Diablo's 40 by 40.
 - **Chosen by Claude while building:** which stones, the false one's demons, the monsters, where the angels, fountains and chest stand.
 
-## Shadowfang (built 2026-12-30; waiting for the owner)
-
-In the pack only with `--preview-skills` until he has seen it (`CUT_QUESTS_WAITING` in tools/engine_pack.py).
+## Shadowfang (built 2026-12-30; in since the owner saw it: "continue", 2026-12-30)
 
 - **Tremain**, Diablo I's cut priest in his own cut sprite, stands by the church. Once the character has seen dungeon level 12 he tells of the demon he drove out
   of a man (priest05); in the log, and eight others have a line (bmaid15, bsmith16, drunk16, healer15, pegboy16, storyt17, tavown15, witch17). Before and after
