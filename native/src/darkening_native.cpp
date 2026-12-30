@@ -102,20 +102,21 @@ int random_(BYTE idx, int v)
 enum { SET_LEVEL = 100 };
 /* the cut quests' levels, past Diablo's five: 6, the Lair of the Worms (levels\l3data\lair.dun, which the finished game never
  * loads; rules/darkening/cut_quests.json). The Darkening 2's alone: 1.0 has no place that names them */
-enum { SL_WORMLAIR = 6 };
+/* 7, the Butcher's Old Chamber: Belzebub's cellar (tools/belzebub_maps.py's vilepit) */
+enum { SL_WORMLAIR = 6, SL_BUTCHERCHAMBER = 7 };
 static int ParamLevel(const char *szParam)
 {
 	if (strncmp(szParam, "diablo:", 7) == 0)
 		szParam += 7;
 	if (strncmp(szParam, "set:", 4) == 0)
 		return atoi(szParam + 4) == SL_VILEBETRAYER || atoi(szParam + 4) == SL_BONECHAMB || atoi(szParam + 4) == SL_POISONWATER
-		    || atoi(szParam + 4) == SL_SKELKING || atoi(szParam + 4) == SL_WORMLAIR ? SET_LEVEL + atoi(szParam + 4) : 0;
+		    || atoi(szParam + 4) == SL_SKELKING || atoi(szParam + 4) == SL_WORMLAIR || atoi(szParam + 4) == SL_BUTCHERCHAMBER ? SET_LEVEL + atoi(szParam + 4) : 0;
 	return atoi(szParam);
 }
 static bool IsSetLevel(int nLevel)
 {
 	return nLevel == SET_LEVEL + SL_VILEBETRAYER || nLevel == SET_LEVEL + SL_BONECHAMB || nLevel == SET_LEVEL + SL_POISONWATER
-	    || nLevel == SET_LEVEL + SL_SKELKING || nLevel == SET_LEVEL + SL_WORMLAIR;
+	    || nLevel == SET_LEVEL + SL_SKELKING || nLevel == SET_LEVEL + SL_WORMLAIR || nLevel == SET_LEVEL + SL_BUTCHERCHAMBER;
 }
 /* the dungeon level a level's monsters, items and drops are of: a set level's, its quest's (questlist _qlevel) */
 static int DungeonLevel(int nLevel)
@@ -130,13 +131,15 @@ static int DungeonLevel(int nLevel)
 		return 3;    /* Q_SKELKING */
 	if (nLevel == SET_LEVEL + SL_WORMLAIR)
 		return 9;    /* the cut quest's (cut_quests.json dlvl) */
+	if (nLevel == SET_LEVEL + SL_BUTCHERCHAMBER)
+		return 3;
 	return nLevel;
 }
 
 /* multi.cpp InitLevelType, as it is */
 static int InitLevelType(int l)
 {
-	if (l == SET_LEVEL + SL_BONECHAMB)
+	if (l == SET_LEVEL + SL_BONECHAMB || l == SET_LEVEL + SL_BUTCHERCHAMBER)
 		return DTYPE_CATACOMBS;   /* a set level's: LoadSetMap's (questlist _qlvltype) */
 	if (l == SET_LEVEL + SL_POISONWATER || l == SET_LEVEL + SL_WORMLAIR)
 		return DTYPE_CAVES;
@@ -283,6 +286,41 @@ static void SetMapTrans(const char *sFileName)
 static WORD gaLevelPieces[16 * 4096];
 int AddMonsterType(int type, int placeflag);   /* monster.cpp's own, which its header doesn't declare */
 void PlaceUniqueMonst(int uniqindex, int miniontype, int bosspacksize);
+void PlaceMonster(int i, int mtype, int x, int y);
+BOOL MonstPlace(int xp, int yp);
+
+/* The Butcher's Old Chamber: Belzebub's cellar as a set level is made (the Chamber of Bone's way). The map has no monsters: the
+ * owner's (2026-12-02), Night Clan goat men and archers with Black Death zombies, are set here, none within 9 squares of the
+ * portal in; bodies on their stakes, as in the Butcher's room, stand in the great room. Counts and places are ours. */
+static void CreateButcherChamber()
+{
+	static BYTE kRooms[] = { 39, 26, 57, 47,  45, 56, 54, 68,  26, 48, 36, 60,  62, 42, 71, 60,  62, 61, 71, 68 };
+	static BYTE kHall[] = { 37, 48, 61, 55,  37, 56, 44, 60,  55, 56, 61, 60 };
+	LoadPreL2Dungeon("Levels\\L2Data\\Bz_VilePit.DUN", 48, 64);
+	LoadL2Dungeon("Levels\\L2Data\\Bz_VilePit.DUN", 48, 64);
+	DRLG_AreaTrans(sizeof(kHall) / 4, kHall);
+	DRLG_ListTrans(sizeof(kRooms) / 4, kRooms);
+	pLevelPieces = (BYTE *)gaLevelPieces;
+	AddL2Objs(0, 0, MAXDUNX, MAXDUNY);
+	FillSolidBlockTbls();
+	static const int kBodies[5][3] = { { OBJ_TORTURE1, 44, 34 }, { OBJ_TORTURE2, 52, 32 }, { OBJ_TORTURE3, 48, 30 }, { OBJ_TORTURE4, 43, 40 }, { OBJ_TORTURE5, 53, 39 } };
+	for (const auto &b : kBodies)
+		if (!nSolidTable[dPiece[b[1]][b[2]]] && dObject[b[1]][b[2]] == 0)
+			AddObject(b[0], b[1], b[2]);
+	static const int kKinds[3][2] = { { MT_GGOATMC, 8 }, { MT_GGOATBW, 5 }, { MT_YZOMBIE, 6 } };
+	for (const auto &k : kKinds) {
+		const int nType = AddMonsterType(k[0], PLACE_SCATTER);
+		for (int n = 0, nTry = 0; n < k[1] && nTry < 4000; nTry++) {
+			const int x = 26 + random_(0, 46), y = 26 + random_(0, 43);
+			if (dTransVal[x][y] == 0 || (abs(x - 48) < 9 && abs(y - 64) < 9) || dObject[x][y] || !MonstPlace(x, y))
+				continue;
+			PlaceMonster(nummonsters, nType, x, y);
+			nummonsters++;
+			n++;
+		}
+	}
+	numtrigs = 0;
+}
 
 /* setmaps.cpp LoadSetMap for SL_VILEBETRAYER (the quest's state is the player's: its _qvar2 waits for the quests),
  * after InitLevelMonsters as LoadGameLevel has it: Vile2.DUN's monsters and objects come with it (LoadL1Dungeon's
@@ -380,6 +418,10 @@ static void CreateSetLevel(int nLevel)
 		SetObjMapRange(ObjIndex(37, 30), 17, 0, 21, 5, 1);
 		SetObjMapRange(ObjIndex(37, 46), 13, 0, 16, 5, 2);
 		numtrigs = 0;
+		return;
+	}
+	if (setlvlnum == SL_BUTCHERCHAMBER) {
+		CreateButcherChamber();
 		return;
 	}
 	LoadPreL1Dungeon("Levels\\L1Data\\Vile1.DUN", 35, 36);
@@ -550,6 +592,21 @@ static int PentagramSquares(int aSquares[][4], int nMax, int *pnDownX, int *pnDo
 
 /* For darkening.quests (darkening_quests.cpp): dungeon level 15's open pentagram for the game seed nSeed, the level
  * made again here (Diablo's globals are this level's afterwards, not the AI's). Returns the count of squares. */
+/* a free square nearest the middle of the Butcher's room (2 * setpc + 19 to 26, DrawButcher), with a free one below it to step to */
+static void ButcherSquare(int &nX, int &nY)
+{
+	const int cx = 2 * setpc_x + 22, cy = 2 * setpc_y + 22;
+	nX = cx;
+	nY = cy;
+	for (int r = 0; r < 4; r++)
+		for (int y = cy - r; y <= cy + r; y++)
+			for (int x = cx - r; x <= cx + r; x++)
+				if (!nSolidTable[dPiece[x][y]] && !dObject[x][y] && !nSolidTable[dPiece[x + 1][y + 1]] && !dObject[x + 1][y + 1]) {
+					nX = x;
+					nY = y;
+					return;
+				}
+}
 int DarkeningOpenPentagram(unsigned int nSeed, int aSquares[][4], int nMax)
 {
 	gtAi.nLevelId = -1;
@@ -647,6 +704,21 @@ extern "C" int DarkeningWarpTarget(int nLevelId, int nX, int nY, int *pnX, int *
 	*pnY = o->second.second + 2 * nBestY + 1;
 	return 1;
 }
+/* where a level's red portal in the Butcher's room is (its exit 4), by engine level id, as the level was last made */
+static std::map<int, std::pair<int, int> > &ButcherExits()
+{
+	static std::map<int, std::pair<int, int> > tExits;
+	return tExits;
+}
+int DarkeningButcherExit(int nLevelId, int *pnX, int *pnY)
+{
+	const auto it = ButcherExits().find(nLevelId);
+	if (it == ButcherExits().end())
+		return 0;
+	*pnX = it->second.first;
+	*pnY = it->second.second;
+	return 1;
+}
 static int DungeonMake(IblisLevelRequest *pRequest);
 static int Dungeon(IblisLevelRequest *pRequest)
 {
@@ -658,6 +730,8 @@ static int Dungeon(IblisLevelRequest *pRequest)
 			WarpExit e = { pRequest->aExits[i].nExit, pRequest->aExits[i].nX, pRequest->aExits[i].nY };
 			if (e.nExit <= 2)
 				tExits.push_back(e);
+			if (e.nExit == 4)
+				ButcherExits()[pRequest->nLevelId] = std::make_pair(e.nX, e.nY);
 		}
 		WarpLevels()[pRequest->nLevelId] = ParamLevel(pRequest->szParam);
 	}
@@ -816,6 +890,21 @@ static int DungeonMake(IblisLevelRequest *pRequest)
 			tExit.nExit = 0;
 			tExit.nX = 70;
 			tExit.nY = 39;
+		}
+		/* the Butcher's Old Chamber: on level 2, a red portal in the middle of the Butcher's room (DrawButcher's square), exit 4,
+		 * closed until a town portal is cast there (only in a pack with the chamber: an exit its manifest doesn't name stops the
+		 * game); in it, the one back, on the marked floor, exit 0 */
+		if (!setlevel && currlevel == quests[Q_BUTCHER]._qlevel && QuestStatus(Q_BUTCHER) && pRequest->nExits < IBLIS_LEVEL_EXITS
+		    && gpEngine->LevelIdByName("Darkening - The Butcher's Chamber") > 0) {
+			IblisLevelExit &tExit = pRequest->aExits[pRequest->nExits++];
+			tExit.nExit = 4;
+			ButcherSquare(tExit.nX, tExit.nY);
+		}
+		if (setlevel && setlvlnum == SL_BUTCHERCHAMBER && pRequest->nExits < IBLIS_LEVEL_EXITS) {
+			IblisLevelExit &tExit = pRequest->aExits[pRequest->nExits++];
+			tExit.nExit = 0;
+			tExit.nX = 48;
+			tExit.nY = 64;
 		}
 		if (setlevel && setlvlnum == SL_VILEBETRAYER && pRequest->nExits < IBLIS_LEVEL_EXITS) {
 			IblisLevelExit &tExit = pRequest->aExits[pRequest->nExits++];

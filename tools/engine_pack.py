@@ -1017,12 +1017,13 @@ def class_items(mod, out, strings, d2_itemtypes, report):
 
 # Diablo's cut quests that are built (The Darkening 2's; native/src/darkening_quests.cpp finds each by its level), and those whose preview
 # is with the owner: packed only with --preview-skills
-CUT_QUESTS = ("Lair of the Worms",)
-CUT_QUESTS_WAITING = set()
+CUT_QUESTS = ("Lair of the Worms", "The Butcher's Chamber")
+CUT_QUESTS_WAITING = {"The Butcher's Chamber"}
 
 # Diablo's set levels (enums.h _setlevels) as mod/excel/levels.txt names them
 SET_LEVELS = {"King Leoric's Tomb": "set_level_1", "Chamber of Bone": "set_level_2", "Poisoned Water Supply": "set_level_4",
-              "Lazarus' Lair": "set_level_5", "Lair of the Worms": "caves_1"}   # the worms' cellar: a cut quest's, of dungeon level 9
+              "Lazarus' Lair": "set_level_5", "Lair of the Worms": "caves_1",
+              "The Butcher's Chamber": "cathedral_3"}   # the cut quests': of dungeon levels 9 and 3
 
 
 def area_levels(mod, out, report):
@@ -1640,9 +1641,9 @@ def main():
         sys.path.insert(0, HERE)
         import d1_levels
         lrows, prows, places = d1_levels.main(d1levels, a.out, a.d2_pal,
-                                              BASE_LEAVES_PLACES if a.layer == "base" else (), cut="Lair of the Worms" in cut)
+                                              BASE_LEAVES_PLACES if a.layer == "base" else (), cut=cut)
         import d1_duns
-        d1_duns.main(d1levels, a.out, cut="Lair of the Worms" in cut)   # the DUN layouts the dungeon generators load
+        d1_duns.main(d1levels, a.out, cut=cut)   # the DUN layouts the dungeon generators load
         # each level's name and portal label are string keys: a key no table has shows as itself with Diablo II's
         # "not translated" mark (" -no", seen as "Hive Level 1 -n" on Old Tristram's portals), so the names are strings too
         for r in lrows:
@@ -2340,6 +2341,8 @@ def main():
                 "diablo-warrior": {"title": ui + "warrior", "movies": [gendata + "diabvic2.smk", gendata + "diabend.smk"]},
                 "diablo-rogue": {"title": ui + "rogue", "movies": [gendata + "diabvic3.smk", gendata + "diabend.smk"]},
                 "diablo-sorcerer": {"title": ui + "sorcerer", "movies": [gendata + "diabvic1.smk", gendata + "diabend.smk"]}}
+            if "The Butcher's Chamber" in cut:
+                manifest["cinematics"]["butcher-chamber"] = [gendata + "fbutch3.smk"]   # recorded for Diablo and never played
     if a.native:
         # Diablo I's dungeon generators (native/README.md): the places above name darkening.dungeon
         os.makedirs(os.path.join(a.out, "native"), exist_ok=True)
@@ -2362,9 +2365,10 @@ def main():
                 # not its data\local: the string tables tools/build.py made before the engine's own strings
                 # (strings\darkening.json) carry no CRC, and 1.14d halts on them (D2Lang STRTABLE_LoadTblFile, 2026-12-13)
                 # nor an _old folder, where files set aside on the owner's PC wait (CLAUDE.md): never part of the mod
+                # nor Belzebub's maps as tools/belzebub_maps.py leaves them: a pack has only those its quests play in (tools/d1_duns.py)
                 shutil.copytree(src, os.path.join(a.out, sub), dirs_exist_ok=True,
                                 ignore=lambda d, names: (["local"] if os.path.samefile(d, src) else []) +
-                                [n for n in names if n.lower() == "_old"])
+                                [n for n in names if n.lower() == "_old" or n.startswith("bz_")])
         # Diablo's music under data\global\sfx, where Diablo II reads a mod's sounds.txt rows' files (rules/pack.json put
         # it under data\global\darkening\media until 2026-12-10)
         old_music = os.path.join(a.out, "data", "global", "darkening", "media", "music")

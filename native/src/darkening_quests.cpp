@@ -32,6 +32,7 @@
 #include <ctype.h>
 #include <stddef.h>
 #include <stdlib.h>
+#include <iterator>
 #include <map>
 #include <set>
 #ifdef _WIN32   /* on Linux native/linux/windows.h has it */
@@ -40,6 +41,7 @@ extern "C" __declspec(dllimport) unsigned long __stdcall GetTickCount(void);
 
 extern const IblisEngine *gpEngine;
 int DarkeningOpenPentagram(unsigned int nSeed, int aSquares[][4], int nMax);   // darkening_native.cpp
+int DarkeningButcherExit(int nLevelId, int *pnX, int *pnY);   // the same
 
 namespace {
 
@@ -219,6 +221,8 @@ void QuestMessage(const char *szKey, const char *szSound, int nSpeed)
 		gpEngine->QuestText(szKey, szSound);
 }
 
+static int ButcherChamber();   /* its level, 0 in a pack without it; below */
+void CutLine(const char *szLine);
 void ButcherTalk(const IblisQuestEvent *pEvent, Quest &q)
 {
 	if (q.nActive == QUEST_ACTIVE && q.nVar1 == 1) {
@@ -229,7 +233,10 @@ void ButcherTalk(const IblisQuestEvent *pEvent, Quest &q)
 		q.nActive = QUEST_ACTIVE;
 		q.bLog = 1;
 		q.nVar1 = 1;
-		QuestMessage("darkening:text:63", "darkening:wound01", 5);   /* TEXT_BUTCH9 (textdat.inc: speed 5, TSFX_WOUND) */
+		if (pEvent->nDifficulty == 2 && ButcherChamber() > 0)
+			CutLine("darkening:deadguy2");   /* on Hell, his earlier recording (owner, 2026-12-02), The Darkening 2's with the Butcher's Chamber */
+		else
+			QuestMessage("darkening:text:63", "darkening:wound01", 5);   /* TEXT_BUTCH9 (textdat.inc: speed 5, TSFX_WOUND) */
 	}
 }
 
@@ -593,9 +600,13 @@ const CutTalk kCutTalk[] = {
 	{ CQ_WORMLAIR, "TOWN_HEALER", "darkening:healer24" }, { CQ_WORMLAIR, "TOWN_BMAID", "darkening:bmaid05" }, { CQ_WORMLAIR, "TOWN_SMITH", "darkening:bsmith05" },
 	{ CQ_WORMLAIR, "TOWN_DRUNK", "darkening:drunk05" }, { CQ_WORMLAIR, "TOWN_PEGBOY", "darkening:pegboy05" }, { CQ_WORMLAIR, "TOWN_STORY", "darkening:storyt05" },
 	{ CQ_WORMLAIR, "TOWN_TAVERN", "darkening:tavown03" }, { CQ_WORMLAIR, "TOWN_WITCH", "darkening:witch05" },
+	{ CQ_BUTCHERCHAMBER, "TOWN_PEGBOY", "darkening:pegboy22" }, { CQ_BUTCHERCHAMBER, "TOWN_BMAID", "darkening:bmaid09" }, { CQ_BUTCHERCHAMBER, "TOWN_SMITH", "darkening:bsmith11" },
+	{ CQ_BUTCHERCHAMBER, "TOWN_DRUNK", "darkening:drunk11" }, { CQ_BUTCHERCHAMBER, "TOWN_HEALER", "darkening:healer09" }, { CQ_BUTCHERCHAMBER, "TOWN_STORY", "darkening:storyt11" },
+	{ CQ_BUTCHERCHAMBER, "TOWN_TAVERN", "darkening:tavown09" }, { CQ_BUTCHERCHAMBER, "TOWN_WITCH", "darkening:witch11" },
 };
 const struct { int nQuest; const char *szName, *szLine; } kCutLog[] = {   /* the log: its name, and the line that began it, heard again by a click */
 	{ CQ_WORMLAIR, "Lair of the Worms", "darkening:healer23" },
+	{ CQ_BUTCHERCHAMBER, "The Butcher's Chamber", "darkening:pegboy21" },
 };
 const char *CutName(int nQuest)
 {
@@ -866,6 +877,7 @@ bool SmithQuestTalk(const IblisQuestEvent *pEvent);
 bool HealerQuestTalk(const IblisQuestEvent *pEvent);
 bool TavernQuestTalk(const IblisQuestEvent *pEvent);
 bool HealerWormTalk(const IblisQuestEvent *pEvent);   /* the Lair of the Worms, below */
+bool BoyButcherTalk(const IblisQuestEvent *pEvent);   /* the Butcher's Old Chamber, below */
 bool TownerQuestTalk(const IblisQuestEvent *pEvent, const Store &st)
 {
 	if (!strcmp(st.szType, "TOWN_SMITH"))
@@ -878,6 +890,8 @@ bool TownerQuestTalk(const IblisQuestEvent *pEvent, const Store &st)
 		return BarmaidQuestTalk(pEvent);
 	if (!strcmp(st.szType, "TOWN_WITCH"))
 		return WitchQuestTalk(pEvent);
+	if (!strcmp(st.szType, "TOWN_PEGBOY"))
+		return BoyButcherTalk(pEvent);
 	if (strcmp(st.szType, "TOWN_STORY"))
 		return false;
 	QuestState tState;
@@ -2039,6 +2053,113 @@ void WormChest(const IblisQuestEvent *pEvent)
 	WormState(pEvent, tState, "the chest");
 }
 
+/* The Butcher's Old Chamber (a cut quest, The Darkening 2's; cut_quests.json Q_BUTCHERCHAMBER, its place Belzebub's: docs/CUT_QUESTS.md).
+ * With the Butcher's quest done, Wirt tells of it backwards (pegboy21): the quest active, in the log. While it is, a town portal opened
+ * in the Butcher's room (within 5 squares of its middle: the room is 8 by 8) opens a red one instead, into the chamber (level 2's exit 4),
+ * and once a game the first time in the Butcher's unused video plays. Its monsters all dead, the quest is done for everyone who has been
+ * there in this game. The way stands for the game; another town portal there is a common one. nVar1 1: told. */
+static std::set<unsigned int> &ButcherWays()   /* the games (by seed) whose red portal is open */
+{
+	static std::set<unsigned int> tWays;
+	return tWays;
+}
+static unsigned int SeedOf(const IblisQuestEvent *pEvent)
+{
+	return pEvent->nSize >= (int)(offsetof(IblisQuestEvent, nGameSeed) + sizeof(int)) ? pEvent->nGameSeed : 0;
+}
+static int ButcherChamber()
+{
+	return gpEngine->LevelIdByName("Darkening - The Butcher's Chamber");
+}
+bool BoyButcherTalk(const IblisQuestEvent *pEvent)
+{
+	QuestState tState;
+	if (ButcherChamber() <= 0 || !ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+		return false;
+	Quest &q = tState.aCut[CQ_BUTCHERCHAMBER];
+	if (q.nActive != QUEST_INIT || tState.aQuests[Q_BUTCHER].nActive != QUEST_DONE)
+		return false;
+	q.nActive = QUEST_ACTIVE;
+	q.bLog = 1;
+	q.nVar1 = 1;
+	WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+	SendLog(tState);
+	CutLine("darkening:pegboy21");
+	gpEngine->Log("quests: the Butcher's Chamber: Wirt has told of it");
+	return true;
+}
+/* a game begins: what is counted by a game's seed starts again (a character's next game can have the seed of his last). The first
+ * player's unit id comes again only in a new game: a player who joins or rejoins one has a new id */
+static void NewGame(const IblisQuestEvent *pEvent)
+{
+	static std::map<unsigned int, std::set<unsigned int>> tJoined;
+	const unsigned int nSeed = SeedOf(pEvent);
+	std::set<unsigned int> &tIds = tJoined[nSeed];
+	if (tIds.count(pEvent->nPlayerId)) {
+		tIds.clear();
+		ButcherWays().erase(nSeed);
+		for (auto it = PoisonKills().begin(); it != PoisonKills().end();)
+			it = (unsigned int)it->first == nSeed ? PoisonKills().erase(it) : std::next(it);
+		for (auto it = WormVisitors().begin(); it != WormVisitors().end();)
+			it = (unsigned int)it->first == nSeed ? WormVisitors().erase(it) : std::next(it);
+	}
+	tIds.insert(pEvent->nPlayerId);
+}
+/* the chamber's events; true when it has dealt with one */
+static bool ButcherChamberEvent(const IblisQuestEvent *pEvent)
+{
+	const int nChamber = ButcherChamber();
+	if (nChamber <= 0)
+		return false;
+	const unsigned int nSeed = SeedOf(pEvent);
+	const unsigned long long nKey = ((unsigned long long)(unsigned)nChamber << 32) | nSeed;
+	char szLine[160];
+	QuestState tState;
+	if (pEvent->nEvent == IBLIS_QUEST_PORTAL && pEvent->nPlayerId && DarkeningDungeonLevelOf(pEvent->nLevelId) == 2) {
+		int nX, nY;
+		if (ButcherWays().count(nSeed) || !ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState)
+		    || tState.aCut[CQ_BUTCHERCHAMBER].nActive == QUEST_INIT || !DarkeningButcherExit(pEvent->nLevelId, &nX, &nY))
+			return true;
+		const int nMyX = (pEvent->nX - pEvent->nOriginX) >> 1, nMyY = (pEvent->nY - pEvent->nOriginY) >> 1;
+		snprintf(szLine, sizeof(szLine), "quests: the Butcher's Chamber: a town portal at %d,%d, the Butcher's room about %d,%d", nMyX, nMyY, nX, nY);
+		gpEngine->Log(szLine);
+		if (abs(nMyX - nX) > 4 || abs(nMyY - nY) > 4)
+			return true;
+		gpEngine->QuestTalkTaken();
+		ButcherWays().insert(nSeed);
+		gpEngine->ExitSet(pEvent->nLevelId, 4, nChamber);
+		gpEngine->ExitSet(nChamber, 0, pEvent->nLevelId);
+		return true;
+	}
+	if (pEvent->nLevelId != nChamber)
+		return false;
+	if (pEvent->nEvent == IBLIS_QUEST_ENTER && pEvent->nPlayerId) {
+		if (WormVisitors()[nKey].insert(pEvent->nPlayerId).second
+		    && gpEngine->nSize >= (int)(offsetof(IblisEngine, QuestCinematic) + sizeof(void *)) && gpEngine->QuestCinematic)
+			gpEngine->QuestCinematic("butcher-chamber", 0);
+		return false;
+	}
+	if (pEvent->nEvent != IBLIS_QUEST_KILL)
+		return false;
+	const int nKills = ++PoisonKills()[nKey], nPlaced = DarkeningLevelMonsters(nChamber, nSeed, pEvent->nDifficulty);
+	snprintf(szLine, sizeof(szLine), "quests: the Butcher's Chamber: %d of %d dead (%s)", nKills, nPlaced, pEvent->szMonster ? pEvent->szMonster : "");
+	gpEngine->Log(szLine);
+	if (nPlaced < 0 || nKills < nPlaced)
+		return false;
+	for (const unsigned int nId : WormVisitors()[nKey]) {
+		if (!ReadState(nId, pEvent->nDifficulty, tState) || tState.aCut[CQ_BUTCHERCHAMBER].nActive == QUEST_DONE)
+			continue;
+		tState.aCut[CQ_BUTCHERCHAMBER].nActive = QUEST_DONE;
+		WriteState(nId, pEvent->nDifficulty, tState);
+		if (nId != pEvent->nPlayerId)
+			continue;
+		SendLog(tState);
+		gpEngine->QuestSound("darkening:questdon");
+	}
+	gpEngine->Log("quests: the Butcher's Chamber done");
+	return false;
+}
+
 /* inv.cpp InvGetItem's quest items, single player: picking up the Magic Rock or the Anvil of Fury makes its quest active
  * (not yet in the log) and, once Griswold has asked for it, the player says so (PS_WARR87, PS_WARR89) */
 void QuestPickup(const IblisQuestEvent *pEvent)
@@ -2522,6 +2643,10 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		LeoricEvent(pEvent);
 	if ((pEvent->nEvent == IBLIS_QUEST_ENTER && pEvent->nPlayerId || pEvent->nEvent == IBLIS_QUEST_KILL) && IsPoisonWater(pEvent->nLevelId))
 		PoisonWaterEvent(pEvent);
+	if (pEvent->nEvent == IBLIS_QUEST_JOIN && pEvent->nPlayerId)
+		NewGame(pEvent);
+	if (ButcherChamberEvent(pEvent))
+		return;
 	if (pEvent->nEvent == IBLIS_QUEST_ENTER && pEvent->nPlayerId && IsWormLair(pEvent->nLevelId))
 		WormVisitors()[((unsigned long long)(unsigned)pEvent->nLevelId << 32) | (pEvent->nSize >= (int)(offsetof(IblisQuestEvent, nGameSeed) + sizeof(int)) ? pEvent->nGameSeed : 0)].insert(pEvent->nPlayerId);
 	if (pEvent->nEvent == IBLIS_QUEST_KILL && IsWormLair(pEvent->nLevelId))

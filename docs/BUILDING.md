@@ -26,6 +26,7 @@ Maintainers build the pack for players from a full pack (the Python steps below)
     python tools/extract_media.py --listfile <listfile> <path>/DIABDAT.MPQ <path>/hellfire/*.mpq
     python tools/classic_inventory.py
     python tools/build.py --d2 <Diablo II>/patch_d2.mpq      # out/pack/darkening/; run again until pack_assets says done
+    python tools/belzebub_maps.py <"Diablo 1 HD MOD"> out/pack/darkening/data/global/darkening/art/levels   # The Darkening 2 only: its quests' maps
 
 Pillow is needed.
 
