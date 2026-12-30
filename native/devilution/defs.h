@@ -34,7 +34,7 @@
 #define LEVEL_ARRAY(type, name)	type(*name)[MAXDUNY]
 #define LEVEL_INT				short
 #else
-#define LEVEL_ARRAY(type, name)	type name[MAXDUNX][MAXDUNY]
+#define LEVEL_ARRAY(type, name)	type name[DUN_MOST][DUN_MOST]
 #define LEVEL_INT				int
 #endif
 
@@ -74,8 +74,11 @@
 #define MAX_SEND_STR_LEN		80
 
 #define MAXDEAD					31
-#define MAXDUNX					112
-#define MAXDUNY					112
+/* Changed for the Darkening (see CHANGES.md): 112 on every level of Diablo's and Hellfire's, DUN_MOST on the River of Flame; the arrays have room for it */
+#define DUN_MOST				176
+extern int gnDunSize;
+#define MAXDUNX					(gnDunSize)
+#define MAXDUNY					(gnDunSize)
 #define MAXITEMS				127
 #define MAXBELTITEMS			8
 #define MAXLIGHTS				32

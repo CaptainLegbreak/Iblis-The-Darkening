@@ -1017,15 +1017,18 @@ def class_items(mod, out, strings, d2_itemtypes, report):
 
 # Diablo's cut quests that are built (The Darkening 2's; native/src/darkening_quests.cpp finds each by its level), and those whose preview
 # is with the owner: packed only with --preview-skills
-CUT_QUESTS = ("Lair of the Worms", "The Butcher's Chamber", "Horazon's Sanctum", "Lights in the Wood", "Island of the Sunless Sea")
-CUT_QUESTS_WAITING = set()
+# Diablo II's people and beasts of the Rogue Encampment, where a game starts: once one has been seen the game draws an object with his code as him (the
+# Purifying Spring was Warriv until 2026-12-30)
+CAMP_TOKENS = {"WA", "PS", "RC", "CI", "GH", "DC", "RG", "CK", "CW"}
+CUT_QUESTS = ("Lair of the Worms", "The Butcher's Chamber", "Horazon's Sanctum", "Lights in the Wood", "Island of the Sunless Sea", "Shadowfang")
+CUT_QUESTS_WAITING = {"Shadowfang"}
 
 # Diablo's set levels (enums.h _setlevels) as mod/excel/levels.txt names them
 SET_LEVELS = {"King Leoric's Tomb": "set_level_1", "Chamber of Bone": "set_level_2", "Poisoned Water Supply": "set_level_4",
               "Lazarus' Lair": "set_level_5", "Lair of the Worms": "caves_1",
               "The Butcher's Chamber": "cathedral_3", "Horazon's Sanctum": "catacombs_4", "Horazon's Pit": "catacombs_4",
               "Horazon's Great Hall": "catacombs_4", "Underground Passage": "caves_3",
-              "Forest's Edge": "caves_3", "Island of the Sunless Sea": "caves_4"}   # the cut quests': of dungeon levels 9, 3, 8, 11 and 12
+              "Forest's Edge": "caves_3", "Island of the Sunless Sea": "caves_4", "The River of Flame": "hell_2"}   # the cut quests': of dungeon levels 9, 3, 8, 11, 12 and 14
 
 
 def area_levels(mod, out, report):
@@ -1677,6 +1680,11 @@ def main():
         art_root = os.path.join(a.art, "data", "global", "darkening", "art")
         mtable = ps_mod.remap_table(os.path.join(art_root, "pal", "levels_towndata_town.dat"), a.d2_pal)
         mreport = []
+        if "Shadowfang" in cut:   # what is left of Tremain: every colour to a coal of its own brightness
+            bgr = open(a.d2_pal, "rb").read()
+            pal_ = [tuple(bgr[3 * v:3 * v + 3][::-1]) for v in range(256)]
+            coal = [tuple((3 * r + 5 * g + 2 * b) // 10 * k // 100 for k in (42, 36, 33)) for r, g, b in pal_]
+            monster_pack.PRIEST = [0] + [min(range(1, 255), key=lambda c: sum((x - y) ** 2 for x, y in zip(pal_[c], want))) for want in coal[1:]]
         d2o = {t: read_first([MPQ(os.path.join(a.d2_data, n)) for n in ("Patch_D2.mpq", "d2exp.mpq", "d2data.mpq")],
                              "data\\global\\excel\\%s.txt" % t).decode("latin-1") for t in ("objects", "objtype")}
         oh_, orows_ = read_text(d2o["objects"])
@@ -1693,7 +1701,7 @@ def main():
         obh, obr = read(os.path.join(excel, "objects.txt"))
         oxh, oxr = read(os.path.join(excel, "objects.darkening.txt"))
         orows = object_pack.main(art_root, a.out, d2o["objects"], d2o["objtype"], obh, obr, oxh, oxr, a.d2_pal, report, deferred,
-                                 {r[msh.index("Code")] for r in msr} | {SENTINEL_TOKEN})
+                                 {r[msh.index("Code")] for r in msr} | {SENTINEL_TOKEN} | CAMP_TOKENS)
         ocols = ["description - not loaded"] + [c for c in obh if c != "description - not loaded"]
         if trees:
             # Diablo's chests open without a key; the row they were made from is one Diablo II may lock, and then calls a "Locked Chest" (1.0's
@@ -1710,6 +1718,19 @@ def main():
             orows.append([stone.get(c, "") for c in obh])
             with open(os.path.join(a.out, "data", "global", "excel", "objtype.txt"), "a", encoding="latin-1", newline="") as f:
                 f.write("Darkening standing stone\t%s\t0\r\n" % stone["Token"])
+        if "Shadowfang" in cut:
+            # Diablo II's own Hellforge, with nothing of its quest, and Diablo's lever under a name of its own, so that it does only what the quest says
+            forge = dict(zip(oh_, next(r for r in orows_ if r[oh_.index("Name")] == "Hellforge")))
+            forge.update({"Name": "darkening:hellforge", "description - not loaded": "Darkening Hellforge", "Id": "", "OperateFn": "0", "InitFn": "0", "PopulateFn": "0",
+                          "AutoMap": "0", "SubClass": "0", "Selectable2": "0", "Act": "31"})
+            orows.append([forge.get(c, "") for c in obh])
+            lever = list(next(r for r in orows if r[obh.index("Name")] == "darkening:lever"))
+            lever[obh.index("Name")] = "darkening:forge_lever"
+            if "Id" in obh:
+                lever[obh.index("Id")] = ""
+            orows.append(lever)
+            with open(os.path.join(a.out, "data", "global", "excel", "objtype.txt"), "a", encoding="latin-1", newline="") as f:
+                f.write("Darkening Hellforge\t%s\t0\r\n" % forge["Token"])
         write(os.path.join(a.out, "patches", "base", "objects.patch.txt"), ocols,
               [[r[obh.index(c)] for c in ocols] for r in orows])
         # Diablo I's spells (tools/spell_pack.py): the ones with a Diablo II model, castable; their missiles
@@ -1797,6 +1818,8 @@ def main():
                             "darkening_trappoints": "to Most Trap Points Held"})
         if "Island of the Sunless Sea" in cut:
             strings.update({"darkening:ui:cut.sea": "To the Sunless Sea", "darkening:cairn": "Standing Stone"})
+        if "Shadowfang" in cut:
+            strings.update({"darkening:forge_lever": "Lever", "darkening:hellforge": "Hellforge", "darkening:ui:cut.tremain": "Tremain the Priest"})
         if "Lights in the Wood" in cut:
             strings.update({"darkening:ui:cut.passage": "Down to Underground Passage", "darkening:ui:cut.woods": "To Forest's Edge"})
         if a.layer == "base":
@@ -2141,6 +2164,24 @@ def main():
             body = dict(zip(m2h, next(r for r in m2r if r[0] == monster[msh.index("MonStatsEx")])))
             body.update({"Id": key, "corpseSel": "", "revive": "", "Bleed": "", "localBlood": "", "KnockDist": ""}, **cols)
             m2r.append([body.get(c, "") for c in m2h])
+        if "Shadowfang" in cut:
+            # the sword Fleshdoom drops: a base of its own, the bastard sword's, so that no other sword is taken for it, made for no other drop and worth
+            # nothing to a shop (cut_quests.json noSell); the one that dropped anywhere goes
+            wp = os.path.join(a.out, "patches", "base", "weapons.patch.txt")
+            wh, wr = read(wp)
+            blade = dict(zip(wh, next(r for r in wr if r[wh.index("code")] == "e7f")))
+            blade.update({k: v for k, v in {"code": "dsf", "spawnable": "0", "rarity": "0", "cost": "0", "gamble cost": "0", "normcode": "dsf", "ubercode": "dsf", "ultracode": "dsf"}.items() if k in wh})
+            wr.append([blade.get(c, "") for c in wh])
+            write(wp, wh, wr)
+            up_ = os.path.join(a.out, "patches", "base", "uniqueitems.patch.txt")
+            uh_, ur_ = read(up_)
+            loose = next(r for r in ur_ if r[0] == "Heirloom Shadowfang")
+            fang = dict(zip(uh_, loose))
+            fang.update({"index": "Shadowfang", "code": "dsf", "cost mult": "0", "cost add": "0"})
+            loose[uh_.index("enabled")] = "0"
+            ur_.append([fang.get(c, "") for c in uh_])
+            write(up_, uh_, ur_)
+            report.append("uniqueitems\tShadowfang: Fleshdoom's, on a base of its own (dsf)")
         if "The Butcher's Chamber" in cut:
             # the Butcher of the old chamber (owner, 2026-12-29: "a stronger butcher fight"; tools/old_butcher.py): Diablo's own, bigger and bloodier
             import old_butcher

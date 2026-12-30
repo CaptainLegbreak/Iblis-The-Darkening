@@ -46,6 +46,7 @@ int DarkeningOpenPentagram(unsigned int nSeed, int aSquares[][4], int nMax);   /
 int DarkeningExitAt(int nLevelId, int nExit, int *pnX, int *pnY);   // the same
 int DarkeningSeaStone(int nLevelId, int nX, int nY);   /* darkening_native.cpp, too */
 extern const int kSeaStones[4][2];
+extern const int kForgeStones[3][2], kForgeLever[2];
 bool DarkeningHavenDoor(int nX, int nY);
 bool DarkeningHavenOpen(unsigned int nSeed, int nSet);
 
@@ -618,6 +619,9 @@ const CutTalk kCutTalk[] = {
 	{ CQ_SUNLESSSEA, "TOWN_DRUNK", "darkening:drunk22" }, { CQ_SUNLESSSEA, "TOWN_BMAID", "darkening:bmaid14" }, { CQ_SUNLESSSEA, "TOWN_SMITH", "darkening:bsmith15" },
 	{ CQ_SUNLESSSEA, "TOWN_HEALER", "darkening:healer14" }, { CQ_SUNLESSSEA, "TOWN_PEGBOY", "darkening:pegboy15" }, { CQ_SUNLESSSEA, "TOWN_STORY", "darkening:storyt16" },
 	{ CQ_SUNLESSSEA, "TOWN_TAVERN", "darkening:tavown14" }, { CQ_SUNLESSSEA, "TOWN_WITCH", "darkening:witch16" },
+	{ CQ_SHADOWFANG, "TOWN_BMAID", "darkening:bmaid15" }, { CQ_SHADOWFANG, "TOWN_SMITH", "darkening:bsmith16" }, { CQ_SHADOWFANG, "TOWN_DRUNK", "darkening:drunk16" },
+	{ CQ_SHADOWFANG, "TOWN_HEALER", "darkening:healer15" }, { CQ_SHADOWFANG, "TOWN_PEGBOY", "darkening:pegboy16" }, { CQ_SHADOWFANG, "TOWN_STORY", "darkening:storyt17" },
+	{ CQ_SHADOWFANG, "TOWN_TAVERN", "darkening:tavown15" }, { CQ_SHADOWFANG, "TOWN_WITCH", "darkening:witch17" },
 };
 const struct { int nQuest; const char *szName, *szLine; } kCutLog[] = {   /* the log: its name, and the line that began it, heard again by a click */
 	{ CQ_WORMLAIR, "Lair of the Worms", "darkening:healer23" },
@@ -625,6 +629,7 @@ const struct { int nQuest; const char *szName, *szLine; } kCutLog[] = {   /* the
 	{ CQ_HORAZON, "Horazon's Sanctum", "darkening:storyt08" },
 	{ CQ_ANDARIEL, "Lights in the Wood", "darkening:bmaid21" },
 	{ CQ_SUNLESSSEA, "Island of the Sunless Sea", "darkening:drunk22" },
+	{ CQ_SHADOWFANG, "Shadowfang", "darkening:priest05" },
 };
 const char *CutName(int nQuest)
 {
@@ -2140,6 +2145,16 @@ static std::map<unsigned int, SeaGame> &SeaGames()
 	static std::map<unsigned int, SeaGame> tGames;
 	return tGames;
 }
+struct ShadowGame {   /* Shadowfang's */
+	bool bRoom, bWay, bForge, bBurnt;
+	int nLit;
+	std::set<unsigned int> tSeen;
+};
+static std::map<unsigned int, ShadowGame> &ShadowGames()
+{
+	static std::map<unsigned int, ShadowGame> tGames;
+	return tGames;
+}
 /* the player's own line of the cut quests: the Monk has none, and takes the Warrior's, as Diablo II's classes do */
 static const char *CutVoice(const char *szClass, int nLine)
 {
@@ -2157,6 +2172,7 @@ static void NewGame(const IblisQuestEvent *pEvent)
 		ButcherWays().erase(nSeed);
 		HorazonGames().erase(nSeed);
 		SeaGames().erase(nSeed);
+		ShadowGames().erase(nSeed);
 		DarkeningHavenOpen(nSeed, 0);
 		for (auto it = PoisonKills().begin(); it != PoisonKills().end();)
 			it = (unsigned int)it->first == nSeed ? PoisonKills().erase(it) : std::next(it);
@@ -2505,6 +2521,172 @@ static bool SeaEvent(const IblisQuestEvent *pEvent)
 		else
 			ButcherHoard(pEvent, pEvent->nPlayerId, "the Sunless Sea: the chest's ");
 		gpEngine->QuestSound("darkening:questdon");
+	}
+	return false;
+}
+
+/* Shadowfang (a cut quest, The Darkening 2's; cut_quests.json Q_SHADOWFANG, its places Belzebub's: docs/CUT_QUESTS.md). Once the player has seen
+ * dungeon level 12 Tremain, the priest by the church, tells of the demon Fleshdoom (priest05), who stands on level 13 in every game and drops
+ * Shadowfang for a player who still has it to destroy and doesn't carry it. Without it Tremain urges him on (priest06); with it he takes it to end it
+ * himself and burns (priest07), and it is left to the player to cast it into the Hellforge. The way there is on level 14: three stones lit, the
+ * lever opens a red portal to the River of Flame, and at its far end stands the forge. nVar1 1: Fleshdoom dead, 2: the sword had, 4: Tremain dead, 8: the
+ * way open, as it then is in his later games; nVar2 1: the sword destroyed */
+enum { SF_FLESHDOOM = 1, SF_SWORD = 2, SF_TREMAIN = 4, SF_WAY = 8 };
+static const char kShadowfang[] = "dsf";   /* a base of its own (tools/engine_pack.py), so that no other sword counts for it */
+static int RiverOfFlame()
+{
+	return gpEngine->LevelIdByName("Darkening - The River of Flame");
+}
+static void ShadowState(const IblisQuestEvent *pEvent, const QuestState &tState, const char *szWhat)
+{
+	WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+	SendLog(tState);
+	const Quest &q = tState.aCut[CQ_SHADOWFANG];
+	char szLine[160];
+	snprintf(szLine, sizeof(szLine), "quests: Shadowfang: %s: active %d, var1 %d, var2 %d", szWhat, q.nActive, q.nVar1, q.nVar2);
+	gpEngine->Log(szLine);
+}
+/* Tremain's talk */
+static void PriestTalk(const IblisQuestEvent *pEvent)
+{
+	gpEngine->QuestTalkTaken();
+	QuestState tVisit, tState;
+	if (RiverOfFlame() <= 0 || !ReadState(pEvent->nPlayerId, 0, tVisit) || !ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+		return;
+	Quest &q = tState.aCut[CQ_SHADOWFANG];
+	if (q.nActive == QUEST_INIT && (tVisit.nVisited & (1u << 12))) {
+		q.nActive = QUEST_ACTIVE;
+		q.bLog = 1;
+		ShadowState(pEvent, tState, "Tremain");
+		CutLine("darkening:priest05");
+	} else if (q.nActive == QUEST_ACTIVE && QuestHasItem(kShadowfang)) {
+		q.nVar1 |= SF_FLESHDOOM | SF_SWORD | SF_TREMAIN;
+		ShadowState(pEvent, tState, "Tremain burns");
+		CutLine("darkening:priest07");
+		const int nX = (pEvent->nX - pEvent->nOriginX) >> 1, nY = (pEvent->nY - pEvent->nOriginY) >> 1;
+		gpEngine->QuestMissile("d1_hive_exp", nX, nY);
+		ShadowGames()[SeedOf(pEvent)].bBurnt = true;
+		gpEngine->QuestMonsterSwap(pEvent->nLevelId, "darkening:town_priest", "darkening:town_priest_burnt");
+	} else if (q.nActive == QUEST_ACTIVE && (q.nVar1 & SF_FLESHDOOM)) {
+		CutLine("darkening:priest06");
+	} else if (q.nActive == QUEST_ACTIVE) {
+		CutLine("darkening:priest05");
+	} else {
+		CutLine("darkening:priest00");
+	}
+}
+static bool ShadowEvent(const IblisQuestEvent *pEvent)
+{
+	const int nRiver = RiverOfFlame(), nLevel = pEvent->nLevelId;
+	if (nRiver <= 0 || !pEvent->nPlayerId)
+		return false;
+	QuestState tState;
+	const int nTown = gpEngine->LevelIdByName("Darkening - Old Tristram");
+	if (pEvent->nEvent == IBLIS_QUEST_JOIN || (pEvent->nEvent == IBLIS_QUEST_ENTER && nLevel == nTown)) {   /* he who died at peace doesn't come back */
+		if (ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState) && (tState.aCut[CQ_SHADOWFANG].nVar1 & SF_TREMAIN) && !ShadowGames()[SeedOf(pEvent)].bBurnt)
+			gpEngine->QuestMonsterRemove(nTown, "darkening:town_priest");
+		return false;
+	}
+	if (pEvent->nEvent == IBLIS_QUEST_TALK && !_stricmp(pEvent->szMonster ? pEvent->szMonster : "", "darkening:town_priest")) {
+		PriestTalk(pEvent);
+		return true;
+	}
+	if (pEvent->nEvent == IBLIS_QUEST_PICKUP && pEvent->szItem && !_stricmp(pEvent->szItem, kShadowfang)) {
+		if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+			return false;
+		Quest &q = tState.aCut[CQ_SHADOWFANG];
+		if (q.nActive != QUEST_DONE && !(q.nVar1 & SF_SWORD)) {
+			q.nVar1 |= SF_FLESHDOOM | SF_SWORD;
+			ShadowState(pEvent, tState, "the sword");
+			SoundLater(CutVoice(pEvent->szPlayerClass, 86), 10);
+		}
+		return false;
+	}
+	const int nDungeon = DarkeningDungeonLevelOf(nLevel);
+	if (nLevel != nRiver && nDungeon != 13 && nDungeon != 14)
+		return false;
+	ShadowGame &tGame = ShadowGames()[SeedOf(pEvent)];
+	if (pEvent->nEvent == IBLIS_QUEST_ENTER && nDungeon == 13)
+		tGame.tSeen.insert(pEvent->nPlayerId);
+	if (pEvent->nEvent == IBLIS_QUEST_KILL && nDungeon == 13 && pEvent->szMonster && !_stricmp(pEvent->szMonster, "Fleshdoom")) {
+		tGame.tSeen.insert(pEvent->nPlayerId);
+		for (unsigned int nId : tGame.tSeen) {
+			QuestState tOne;
+			if (!ReadState(nId, pEvent->nDifficulty, tOne) || tOne.aCut[CQ_SHADOWFANG].nActive == QUEST_DONE)
+				continue;
+			if (nId == pEvent->nPlayerId && QuestHasItem(kShadowfang))
+				continue;
+			tOne.aCut[CQ_SHADOWFANG].nVar1 |= SF_FLESHDOOM;
+			WriteState(nId, pEvent->nDifficulty, tOne);
+			SmithReward(pEvent, kShadowfang, 51, "Shadowfang");
+			gpEngine->Log("quests: Shadowfang: Fleshdoom is dead, and the sword lies there");
+		}
+		return false;
+	}
+	if (nDungeon != 14 || !ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+		return false;
+	Quest &q = tState.aCut[CQ_SHADOWFANG];
+	const auto Way = [&](int nFrom) {
+		gpEngine->ExitSet(nFrom, 3, nRiver);
+		gpEngine->ExitSet(nRiver, 0, nFrom);
+		tGame.bWay = true;
+	};
+	if (nLevel == nRiver) {
+		if (pEvent->nEvent == IBLIS_QUEST_ENTER) {
+			if (!tGame.bForge)
+				tGame.bForge = gpEngine->QuestObjectAdd("darkening:hellforge", 147, 29) != 0;
+			if (q.nActive == QUEST_ACTIVE && QuestHasItem(kShadowfang))
+				SoundLater(CutVoice(pEvent->szPlayerClass, 93), 40);
+		}
+		if (pEvent->nEvent != IBLIS_QUEST_OBJECT || !pEvent->szObject || !strstr(pEvent->szObject, "hellforge"))
+			return false;
+		if (q.nActive == QUEST_DONE || !QuestHasItem(kShadowfang))
+			return true;
+		gpEngine->QuestPlayerItem(kShadowfang, 1);
+		q.nActive = QUEST_DONE;
+		q.nVar2 = 1;
+		ShadowState(pEvent, tState, "the sword is destroyed");
+		const int nX = (pEvent->nX - pEvent->nOriginX) >> 1, nY = (pEvent->nY - pEvent->nOriginY) >> 1;
+		gpEngine->QuestMissile("d1_hive_exp", nX, nY);
+		if (pEvent->nDifficulty > 0)   /* it wants character level 43 */
+			SmithReward(pEvent, "e7d", 85, "The Glimmering Blade");
+		else
+			ButcherHoard(pEvent, pEvent->nPlayerId, "Shadowfang: the Hellforge's ");
+		gpEngine->QuestSoundLater("darkening:questdon", 20);
+		return true;
+	}
+	int nX, nY;
+	if (pEvent->nEvent == IBLIS_QUEST_ENTER && DarkeningExitAt(nLevel, 3, &nX, &nY)) {
+		if (!tGame.bRoom) {
+			for (const auto &a : kForgeStones)
+				gpEngine->QuestObjectAdd("darkening:cairn", nX + a[0], nY + a[1]);
+			gpEngine->QuestObjectAdd("darkening:forge_lever", nX + kForgeLever[0], nY + kForgeLever[1]);
+			tGame.bRoom = true;
+		}
+		if ((q.nVar1 & SF_WAY) && !tGame.bWay)
+			Way(nLevel);
+		return false;
+	}
+	if (pEvent->nEvent != IBLIS_QUEST_OBJECT || !pEvent->szObject)
+		return false;
+	if (strstr(pEvent->szObject, "cairn") && DarkeningExitAt(nLevel, 3, &nX, &nY)) {
+		const int nMyX = (pEvent->nX - pEvent->nOriginX) >> 1, nMyY = (pEvent->nY - pEvent->nOriginY) >> 1;
+		for (int i = 0; i < 3; i++)
+			if (abs(nX + kForgeStones[i][0] - nMyX) <= 1 && abs(nY + kForgeStones[i][1] - nMyY) <= 1)
+				tGame.nLit |= 1 << i;
+		return true;
+	}
+	if (strstr(pEvent->szObject, "forge_lever")) {
+		if (tGame.bWay)
+			return true;
+		if (tGame.nLit != 7 || !(q.nVar1 & SF_TREMAIN)) {
+			gpEngine->QuestSound(CutVoice(pEvent->szPlayerClass, 13));   /* "I can't do that" */
+			return true;
+		}
+		Way(nLevel);
+		q.nVar1 |= SF_WAY;
+		ShadowState(pEvent, tState, "the lever");
+		return true;
 	}
 	return false;
 }
@@ -3092,7 +3274,7 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		PoisonWaterEvent(pEvent);
 	if (pEvent->nEvent == IBLIS_QUEST_JOIN && pEvent->nPlayerId)
 		NewGame(pEvent);
-	if (ButcherChamberEvent(pEvent) || HorazonEvent(pEvent) || WoodsEvent(pEvent) || SeaEvent(pEvent))
+	if (ButcherChamberEvent(pEvent) || HorazonEvent(pEvent) || WoodsEvent(pEvent) || SeaEvent(pEvent) || ShadowEvent(pEvent))
 		return;
 	if (pEvent->nEvent == IBLIS_QUEST_ENTER && pEvent->nPlayerId && IsWormLair(pEvent->nLevelId))
 		WormVisitors()[((unsigned long long)(unsigned)pEvent->nLevelId << 32) | (pEvent->nSize >= (int)(offsetof(IblisQuestEvent, nGameSeed) + sizeof(int)) ? pEvent->nGameSeed : 0)].insert(pEvent->nPlayerId);
@@ -3812,6 +3994,10 @@ int PlaceTown(IblisPopulateRequest *pRequest)
 	pRequest->nSpawns = 0;
 	for (const IblisSpawn &t : kTowners)
 		pRequest->pSpawns[pRequest->nSpawns++] = t;
+	if (RiverOfFlame() > 0) {   /* Tremain, the cut priest, by the church (Shadowfang's quest) */
+		static const IblisSpawn tPriest = { "darkening:town_priest", 29, 36 };
+		pRequest->pSpawns[pRequest->nSpawns++] = tPriest;
+	}
 	return 1;
 }
 
