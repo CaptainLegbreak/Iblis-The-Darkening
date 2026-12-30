@@ -117,8 +117,8 @@ where each skill stands now**; the places named in the older sections below are 
 | 12 | 2 | Invisibility |  |  |
 | 18 | 2 | Fade | Invisibility | Built. Vanishes and reappears up to 6 to 12 squares away, where she can see. From: Counselors. |
 | 18 | 3 | Succubus' Kiss |  | Built. Passive. Her blade steals 4% to 14% of its damage as life. From: Succubi. |
-| 24 | 1 | Bat Dance | Backstab | Built, waiting for the owner. Strikes for 60% to 250% more damage and springs three squares away. From: Winged Fiends. |
-| 30 | 2 | Thousand Cuts | Fade | **New.** Spends every trap point to dash from enemy to enemy: one cut, and one more a point, each 20% to 210% harder. |
+| 24 | 1 | Bat Dance | Backstab | Built. Strikes for 60% to 250% more damage and springs three squares away. From: Winged Fiends. |
+| 30 | 2 | Thousand Cuts | Fade | Built, waiting for the owner. Spends every trap point to dash from enemy to enemy: one cut, and one more a point, each 20% to 210% harder. |
 
 ### Sorcerer
 
@@ -919,12 +919,21 @@ again. Invisible, she stays so. A guest Rogue's fades, the smoke and where she l
 **Checked** on the Linux build (2026-12-29). By traces in a throwaway build: 14 % on every melee blow at rank 20, 4 at rank 1, none on arrows. Its text and icon. Not checked: Nightmare and Hell, other ranks, with an item that steals life,
 the second of two players, the Windows build.
 
-- **Bat Dance** (Shadows, level 24, after Backstab; built 2026-12-29, waiting for the owner): a strike with the blade for 60 % more damage at rank 1 and 250 at 20, attack bonus 15 % to 110, and she springs three squares (6 sub-tiles) away, whether
+- **Bat Dance** (Shadows, level 24, after Backstab; built 2026-12-29, in since the owner saw it: "Continue", 2026-12-29): a strike with the blade for 60 % more damage at rank 1 and 250 at 20, attack bonus 15 % to 110, and she springs three squares (6 sub-tiles) away, whether
   or not it lands (Iblis-Engine 0644's `SpringBack`). Straight back where there is room, else to a side; ringed by enemies she stays, or gets a step. 5 mana, nothing between uses. The puff of dust where she leaves the ground is Blizzard's, cut
   (missile `DustCloud01`, made smaller).
 
 **Checked** on the Linux build (2026-12-29). By traces in a throwaway build: 6 sub-tiles back from black knights where there was room, a diagonal with one behind her, a step or none in a ring of them. A guest Rogue's strikes, leaps and dust show on
 both players' screens. Its text and icon. Not checked: the damage in numbers, other ranks, a miss, hostile players, sounds, the Windows build.
+
+- **Thousand Cuts** (Shadows, level 30, after Fade; built 2026-12-29, waiting for the owner): she is beside the enemy she aims at, up to 6 squares off, and cuts it; then past the next one and cuts that, one more for each trap point she held: four
+  cuts with three points, more with a cloak (Iblis-Engine 0645's `DashOn` and `DashCharges`). Each does 20 % more damage at rank 1 and 210 at 20, attack bonus 15 % to 110. The points go as the first cut falls; a swing at no one keeps them. She takes the
+  nearest she hasn't cut yet, never through a wall or a door, and one alone takes them all. 10 mana in all; no blow staggers her and what is clicked waits until she is done (both Claude's). About 0.4 seconds a cut. A gust of wind is left where she
+  was, Blizzard's and cut (`Extra\HolyWind`, half size), and Quick Cut's glint is on each wound (`ThousandCuts` in native/src/darkening_warrior.cpp).
+
+**Checked** on the Linux build (2026-12-29). By traces in a throwaway build: with four points given to her, five cuts ten frames apart on five of six black knights, on five of eight in a tight crowd, and all five on one alone; mana for the first cut
+only; clicks on bare floor don't break it. With three real points, from an arrow trap, four cuts and no point left, then one cut a use. A guest Rogue's dashes and cuts show on both players' screens. Its text and icon. Not checked: the damage in numbers,
+other ranks, bosses, hostile players (she goes on to monsters alone), with Venom Edge on, sounds, the Windows build.
 
 **Checked** on the Linux build (2026-12-28), Rout at rank 20 among captains, who never run by themselves, set round him by a throwaway build: they ran when some of them died, others stood when it didn't come. All the kills were Leoric's and his
 guards'. The second of two players over TCP/IP on one computer has it, and the first sees them run. Iron Skin at rank 20: defense 160 from 200 dexterity's 50, and 24 to each of the four. Their texts and icons. Not checked: the chance counted, other ranks, hostile players, sounds, the Windows build.

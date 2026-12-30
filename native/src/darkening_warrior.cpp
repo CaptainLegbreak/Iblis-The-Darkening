@@ -140,6 +140,13 @@ static void QuickCut(IblisWornEffect *p)
 		gpEngine->WornOverlay("darkening_quickcut", 1);
 }
 
+/* The Rogue's Thousand Cuts: a glint on each wound, as Quick Cut's; the cuts and the dashes are the engine's (its skills.txt DashOn, Iblis-Engine 0645) */
+static void ThousandCuts(IblisWornEffect *p)
+{
+	if (p->nEvent == IBLIS_WORN_HIT && !p->bMissile && gpEngine->WornSkill("darkening:Thousand Cuts") && !BackstabSign(p))
+		gpEngine->WornOverlay("darkening_quickcut", 1);
+}
+
 /* The Rogue's Venom Edge: while it is on her blade each melee blow of hers that lands poisons too, 10 points over four seconds, 300 at the 20th rank (the
  * skill's text, tools/spell_pack.py VENOM, has these numbers too). The stat is the rank. Drops fly from the wound; a quick cut shows its glint instead */
 static int VenomDamage(int nRank) { return 10 + (nRank - 1) * (nRank + 9) * 10 / 19; }
@@ -148,7 +155,7 @@ static void VenomEdge(IblisWornEffect *p)
 	if (p->nEvent != IBLIS_WORN_HIT || p->bMissile)
 		return;
 	gpEngine->WornPoison(VenomDamage(p->nEffect) * 256, 4 * 25);
-	if (!BackstabSign(p) && !gpEngine->WornSkill("darkening:Quick Cut"))
+	if (!BackstabSign(p) && !gpEngine->WornSkill("darkening:Quick Cut") && !gpEngine->WornSkill("darkening:Thousand Cuts"))
 		gpEngine->WornOverlay("darkening_venomhit", 1);
 }
 
@@ -249,8 +256,10 @@ void RegisterWarrior(const IblisEngine *pEngine)
 		pEngine->Register("skill.cast", "darkening:Rallying Yell", (void *)&RallyingYell);
 		pEngine->Register("skill.cast", "darkening:Warlord's Due", (void *)&WarlordsDue);
 	}
-	if (pEngine->nSize >= (int)(offsetof(IblisEngine, WornSkill) + sizeof(void *)))
+	if (pEngine->nSize >= (int)(offsetof(IblisEngine, WornSkill) + sizeof(void *))) {
 		pEngine->Register("worn.effect", "worn:darkening_quickcut", (void *)&QuickCut);
+		pEngine->Register("worn.effect", "worn:darkening_cuts", (void *)&ThousandCuts);
+	}
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, WornLeech) + sizeof(void *)))
 		pEngine->Register("worn.effect", "worn:darkening_kiss", (void *)&SuccubusKiss);
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, SkillSight) + sizeof(void *)))
