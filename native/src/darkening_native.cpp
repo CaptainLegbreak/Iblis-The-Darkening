@@ -288,6 +288,17 @@ static const char *TilesetFile(int nLevel, const char *szExtension, char *szBuff
 	return szBuffer;
 }
 
+/* The Strange Map (a cut quest, The Darkening 2's) has no level of its own: its pack has this file */
+int DarkeningStrangeMapOn()
+{
+	static int nOn = -1;
+	if (nOn < 0) {
+		unsigned int nSize = 0;
+		nOn = gpEngine->ReadFile("data\\darkening\\strange_map.txt", &nSize) != 0;
+	}
+	return nOn;
+}
+
 /* setmaps.cpp AddVileObjs: the lair's magic circles' map ranges (ObjIndex: devilution_stubs.cpp) */
 static void AddVileObjs()
 {
@@ -868,6 +879,8 @@ static void CreateSetLevel(int nLevel)
 	LoadL1Dungeon("Levels\\L1Data\\Vile2.DUN", 35, 36);
 	AddL1Objs(0, 0, MAXDUNX, MAXDUNY);
 	AddVileObjs();
+	if (DarkeningStrangeMapOn())
+		AddObject(OBJ_CHEST3, 37, 46);   /* the great chest at the Unholy Altar, the Strange Map's (docs/CUT_QUESTS.md) */
 	SetMapTrans("Levels\\L1Data\\Vile1.DUN");
 	numtrigs = 0;   /* InitNoTriggers */
 }

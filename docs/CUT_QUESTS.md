@@ -162,6 +162,24 @@ are Noktis's work: none goes into this repository. A released build that holds t
   random of the difficulty's. Azurewrath is left out of the old Butcher's hoard. Gillian closes the tale (bmaid26).
 - **Chosen by Claude while building:** the ring and its number of barrels, that they open a portal, the monsters, Izual's look and numbers.
 
+## The Strange Map (built 2026-12-30)
+
+In the pack only with `--preview-skills` until the owner has seen it (`CUT_QUESTS_WAITING` in tools/engine_pack.py).
+
+- **The map** lies in the great chest at the Unholy Altar, Lazarus's lair, which is there only in a pack with the quest (`data/darkening/strange_map.txt`). It is Diablo's own unused
+  Map of the Stars (`dsm`). The chest gives it to a character who hasn't begun the quest and for whom Diablo still lives in that difficulty.
+- **Cain** reads it (storyt22: who he is, and that Diablo will be all but invincible when its two stars align); it is in the log from then. Six others have a line (bmaid20, bsmith20,
+  healer19, pegboy20, tavown20, witch21); the words are Diablo's own text table's.
+- **The hour** runs from Lazarus's death, or from finding the map if he is dead already: 60 minutes of play in that difficulty, counted by the game's frames, so not while paused
+  (Iblis-Engine 0648, 0651), and kept with the character. The map, used, shows its stars that far on: Diablo's 31 unused pictures, two minutes each. Cain urges haste once
+  (storyt23).
+- **Diablo dead within the hour:** the quest is done, and he was met before his full power.
+- **The hour gone:** the film Diablo never played (`gendata\doom.smk`), Cain's last word on it (storyt24), the map's red picture, and Diablo is "The Dark Lord (2)": a quarter more
+  life and damage (the owner's, 2026-12-01).
+- **The map never found**, Lazarus dead: Cain has a topic on Diablo, his unused storyt00 (the owner's, 2026-12-02).
+- **Chosen by Claude while building:** he stays at full power until he is dead in that difficulty, not for one game only, or leaving the game would undo the lost hour; the hour runs whether
+  or not Cain has read the map.
+
 ## A new game counts afresh
 
 A character's next game can have the last one's seed, and the native library counts a level's dead by seed: a cellar half cleared in one game
