@@ -1022,8 +1022,8 @@ CAMP_TOKENS = {"WA", "PS", "RC", "CI", "GH", "DC", "RG", "CK", "CW"}
 # Diablo's cut quests that are built (The Darkening 2's; native/src/darkening_quests.cpp finds each by its level), and those whose preview
 # is with the owner: packed only with --preview-skills
 CUT_QUESTS = ("Lair of the Worms", "The Butcher's Chamber", "Horazon's Sanctum", "Lights in the Wood", "Island of the Sunless Sea", "Shadowfang", "The Fallen Angel",
-              "The Strange Map")
-CUT_QUESTS_WAITING = set()
+              "The Strange Map", "Tremain's Charge")
+CUT_QUESTS_WAITING = {"Tremain's Charge"}
 
 # Diablo's set levels (enums.h _setlevels) as mod/excel/levels.txt names them
 SET_LEVELS = {"King Leoric's Tomb": "set_level_1", "Chamber of Bone": "set_level_2", "Poisoned Water Supply": "set_level_4",
@@ -1841,6 +1841,10 @@ def main():
             strings.update({"darkening:ui:cut.sea": "To the Sunless Sea", "darkening:cairn": "Standing Stone"})
         if "The Fallen Angel" in cut:
             strings["darkening:key_barrel"] = strings.get("darkening:barrel", "Barrel")
+        if "Tremain's Charge" in cut:
+            strings["Lightforge (Normal)"] = "Lightforge"
+            for line in ("tavown42", "drunk33"):   # the machine's hearing of two names
+                strings["darkening:" + line] = strings["darkening:" + line].replace("Trimain", "Tremain").replace("hell-spon", "hellspawn")
         if "The Strange Map" in cut:   # its lines' words are in Diablo's own text table
             for n, line in ((134, "storyt22"), (135, "storyt23"), (136, "storyt24"), (137, "tavown20"), (138, "healer19"), (139, "bmaid20"), (140, "bsmith20"),
                             (142, "witch21"), (143, "pegboy20")):
@@ -2228,6 +2232,17 @@ def main():
             import old_butcher
             old_butcher.izual(a.out, a.d2_pal, next(free), msh, msr, arecs)
             report.append("monstats\tIzual: the Balrog, bigger, ashen blue, with its fire")
+        if "Tremain's Charge" in cut:
+            # Lightforge as Tremain gives it on Normal: the same powers on the mace of that difficulty, worn at its base's level (the one that drops is Hell's)
+            up_ = os.path.join(a.out, "patches", "base", "uniqueitems.patch.txt")
+            uh_, ur_ = read(up_)
+            mace = dict(zip(uh_, next(r for r in ur_ if r[0] == "Lightforge")))
+            mace.update({"index": "Lightforge (Normal)", "code": "e88", "lvl": "29", "lvl req": "29", "rarity": "0", "cost add": "20000"})
+            ur_.append([mace.get(c, "") for c in uh_])
+            write(up_, uh_, ur_)
+            with open(os.path.join(a.out, "data", "darkening", "tremain.txt"), "w", newline="") as f:
+                f.write("Tremain's Charge is in this pack\r\n")
+            report.append("uniqueitems\tLightforge (Normal): Tremain's gift on Normal")
         if "The Strange Map" in cut:
             # Diablo when the hour is gone: a quarter more life and damage (owner, 2026-12-01); and the map itself, picked up and read as the Cathedral Map
             lord = dict(zip(msh, next(r for r in msr if r[0] == "The Dark Lord")))
