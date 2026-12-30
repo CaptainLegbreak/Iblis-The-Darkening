@@ -2430,6 +2430,7 @@ def main():
                 "diablo-warrior": {"title": ui + "warrior", "movies": [gendata + "diabvic2.smk", gendata + "diabend.smk"]},
                 "diablo-rogue": {"title": ui + "rogue", "movies": [gendata + "diabvic3.smk", gendata + "diabend.smk"]},
                 "diablo-sorcerer": {"title": ui + "sorcerer", "movies": [gendata + "diabvic1.smk", gendata + "diabend.smk"]}}
+            manifest["cinematics"]["lazarus"] = [gendata + "fprst3.smk"]   # MAI_Lazurus, as the player stands before the altar
             if "The Butcher's Chamber" in cut:
                 manifest["cinematics"]["butcher-chamber"] = [gendata + "fbutch3.smk"]   # recorded for Diablo and never played
     if a.native:

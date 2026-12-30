@@ -220,6 +220,12 @@ For the Darkening this means:
   Diablo: the way back is a red portal at 35,32 from the start (Diablo opens it when Lazarus dies, M_StartKill), the
   player comes in on it (Diablo: 35,36) and goes back onto the portal on level 15 (Diablo: one square off it,
   `ReturnLvlX/Y`), and the portal back is named "Hell Level 3" (Diablo: "level 15").
+- **Lazarus's altar room opens** (2026-12-30, both versions): until then the lair's two Books of Vileness did nothing, so its altar room stayed shut
+  and Lazarus, and with him Diablo, could not be reached on foot. As in Diablo now (`LairEvent`): each book opens its half and takes the reader to the cell
+  above; both read, the middle circle (35,36) opens the altar room and takes him before the altar; Lazarus's film (`fprst3.smk`), his speech (TEXT_VILE13),
+  the south opens, and he, Red Vex and BlackJade fight (their minds waited for `_qvar1` 6). Needs Iblis-Engine 0649 (the circle; without it the second book
+  does its work) and 0650 (the floor opened can be walked on). Differences from Diablo: a book counts from wherever it can be read, not only from its
+  circle, and he fights as his speech starts, as the Warlord does.
 - **Level 15's way down** (2026-12-09): level 15 is made with the pentagram closed (L4PENTA, Diablo's quest not active)
   and its exit 1 on the open pentagram's piece 370 (InitL4Triggers), closed in the manifest. When Lazarus dies, and
   whenever the player comes into level 15 or the lair after that, `darkening.quests` makes level 15 again for the

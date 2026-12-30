@@ -1836,6 +1836,10 @@ static int ObjectLabel(const IblisObjectLabel *pLabel)
 			return 1;
 		}
 	}
+	if (pLabel->szObject && strstr(pLabel->szObject, "book2l") && itSet != gaLevelParams.end() && ParamLevel(itSet->second.c_str()) == SET_LEVEL + SL_VILEBETRAYER) {
+		snprintf(pLabel->szOut, pLabel->nOut, "Book of Vileness");   /* GetObjectStr's, in the lair */
+		return 1;
+	}
 	if (pLabel->nSize < (int)(offsetof(IblisObjectLabel, pnColor) + sizeof(int *)) || !pLabel->szPlayerClass
 	    || strcmp(pLabel->szPlayerClass, "drg") != 0)   /* the Rogue's playerclass.txt code */
 		return 0;
@@ -2143,6 +2147,26 @@ static void MakeLevel(int nLevel, unsigned int nGameSeed, int nDifficulty, int *
  * each unit takes the slot of the monster it was placed as (AiSlot), with that monster's pack (leader, packsize) and
  * its square in dMonster, where Diablo's routines look for the others: the Fallen's rally and flight, a unique's pack
  * keeping together (GroupUnity, DirOK) */
+/* how far Lazarus's lair is open in a game (by its seed), for the monsters' copy of it too: 1 and 2 the two books' halves (OperateBook), 4 the altar room
+ * (Obj_Circle), 8 the south (MAI_Lazurus, his speech over), from when he and his two fight (var1 6). nStage -1 asks, 0 forgets, else added */
+int DarkeningLairStage(unsigned int nSeed, int nStage)
+{
+	static std::map<unsigned int, int> tStages;
+	if (nStage == 0)
+		tStages.erase(nSeed);
+	else if (nStage > 0)
+		tStages[nSeed] |= nStage;
+	const auto it = tStages.find(nSeed);
+	return it == tStages.end() ? 0 : it->second;
+}
+void ObjChangeMapResync(int x1, int y1, int x2, int y2);
+static void OpenLair(int nStage)
+{
+	static const int kRanges[4][4] = { { 1, 1, 9, 10 }, { 11, 1, 20, 10 }, { 7, 11, 13, 18 }, { 1, 18, 20, 24 } };   /* AddVileObjs's, and MAI_Lazurus's */
+	for (int i = 0; i < 4; i++)
+		if (nStage & (1 << i))
+			ObjChangeMapResync(kRanges[i][0], kRanges[i][1], kRanges[i][2], kRanges[i][3]);
+}
 static int LoadAiLevel(int nLevelId, unsigned int nSeed, int nDifficulty)
 {
 	const auto it = gaLevelParams.find(nLevelId);
@@ -2164,6 +2188,21 @@ static int LoadAiLevel(int nLevelId, unsigned int nSeed, int nDifficulty)
 	} catch (const Fatal &) {
 		gtAi.nLevelId = -1;
 		return 0;
+	}
+	if (nLevel == SET_LEVEL + SL_VILEBETRAYER) {
+		const int nStage = DarkeningLairStage(nSeed, -1);
+		OpenLair(nStage);
+		if (nStage & 8) {
+			quests[Q_BETRAYER]._qvar1 = 6;
+			for (int a = 0; a < nummonsters; a++) {
+				MonsterStruct &m = monster[monstactive[a]];
+				if (m._uniqtype - 1 == UMT_LAZURUS || m._uniqtype - 1 == UMT_RED_VEX || m._uniqtype - 1 == UMT_BLACKJADE) {
+					m._mgoal = MGOAL_NORMAL;
+					m._msquelch = UCHAR_MAX;
+					m.mtalkmsg = 0;
+				}
+			}
+		}
 	}
 	gtAi.nLevelId = nLevelId;
 	gtAi.nSeed = nSeed;
@@ -4773,8 +4812,10 @@ static int UseObjectFor(const IblisObjectOperate *pOperate)
 		gpEngine->Log(szLine);
 		return 1;
 	}
-	if (o._otype == OBJ_BOOK2L && nLevel != SET_LEVEL + SL_BONECHAMB)
-		return 0;   /* the lair's Book of Vileness waits on Lazarus's quest (its circles) */
+	if (o._otype == OBJ_BOOK2L && nLevel != SET_LEVEL + SL_BONECHAMB) {   /* the lair's Book of Vileness: what it opens is darkening_quests.cpp's (LairEvent) */
+		gpEngine->ObjectSetMode(2, 0);
+		return 1;
+	}
 	if (o._otype == OBJ_BOOK2L && nLevel == SET_LEVEL + SL_BONECHAMB) {
 		/* OperateBook in the Chamber of Bone, the Ancient Tome: Guardian learnt, one level up (to 15 at most), "Arcane
 		 * knowledge gained!" (InitDiabloMsg EMSG_BONECHAMB), once a character: darkening_quests.cpp marks the quest done
@@ -5897,7 +5938,8 @@ extern "C" __declspec(dllexport) int DarkeningQuestMapChange(int nLevelId, unsig
 	}
 	const int nLevel = ParamLevel(szParam);
 	if (!((nQuest == Q_LTBANNER && nLevel == 4 && nStage >= 1) || (nQuest == 21 /* Q_NAKRUL */ && nLevel == 24)
-	        || (nQuest == Q_BLIND && nLevel == 7) || (nQuest == Q_WARLORD && nLevel == 13) || (nQuest == Q_SCHAMB && nLevel == 6)))
+	        || (nQuest == Q_BLIND && nLevel == 7) || (nQuest == Q_WARLORD && nLevel == 13) || (nQuest == Q_SCHAMB && nLevel == 6)
+	        || (nQuest == Q_BETRAYER && nLevel == SET_LEVEL + SL_VILEBETRAYER)))
 		return 0;
 	gtAi.nLevelId = -1;   /* Diablo's squares are this level's now: the AI's level is made again when next needed */
 	try {
@@ -5927,6 +5969,8 @@ extern "C" __declspec(dllexport) int DarkeningQuestMapChange(int nLevelId, unsig
 	 * over the Book of the Blind's range (AddBookLever: setpc_x, setpc_y to setpc_x + setpc_w + 1, setpc_y + setpc_h + 1)
 	 * and the Steel Tome's (to setpc_x + setpc_w, setpc_y + setpc_h), OperateSChambBk's ObjChangeMapResync over the
 	 * Mythical Book's (AddSCambBook: as the Blind's); only the pieces, as ObjChangeMapResync puts them */
+	if (nQuest == Q_BETRAYER)
+		OpenLair(DarkeningLairStage(nGameSeed, nStage));
 	if (nQuest == Q_BLIND || nQuest == Q_SCHAMB || nQuest == Q_WARLORD) {
 		if (setpc_w <= 0)
 			return 0;
