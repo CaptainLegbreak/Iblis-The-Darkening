@@ -331,7 +331,7 @@ def write_ds1(path, w_tiles, h_tiles):
     open(path, "wb").write(head + body + struct.pack("<2i", 0, 0))          # no objects, no paths
 
 
-def main(levels, out, d2_pal, leave_out=()):
+def main(levels, out, d2_pal, leave_out=(), cut=False):
     """-> (levels rows, lvlprest rows, places)."""
     level_rows, preset_rows, places, done = [], [], [], {}
     for name, (lj, tileset, pal, row_name, shown, way_from, town, inside, cycle) in LEVELS_DONE.items():
@@ -386,7 +386,7 @@ def main(levels, out, d2_pal, leave_out=()):
         places.append(place)
         print("%s: %d x %d squares (%d x %d tiles), tileset %s with %d pillars" % (name, w, h, tiles_w, tiles_h,
                                                                                    tileset, done[tileset]))
-    dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places)
+    dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places, cut)
     # Diablo has no run: every player walks, in its dungeons (owner, 2026-12-10; Iblis-Engine 0315 "walkOnly") and, since
     # the owner on 2026-12-14 ("Characters move too fast in tristram. The characters should always use their town walk
     # animation in town even when running"), in its town too, with the town walk
@@ -466,10 +466,16 @@ CHAMBER = ("Darkening - Chamber of Bone", "Chamber of Bone", ("bonechamb", "l2",
 # from "set:1"; its name as quest_level_names gives it. Entered by level 3's exit 3, the SKngDO piece's stairs ("To
 # King Leoric's Tomb"), left by its exit 0 at 82,42
 TOMB = ("Darkening - King Leoric's Tomb", "Skeleton King's Lair", ("skelking", "l1", "l1/l1_2.pal", [], "set:1"))
+# The Darkening 2's cut quests' levels (rules/darkening/cut_quests.json areas; main's cut): the Lair of the Worms, the cellar of the
+# house opposite Pepin's (lair.dun, which the finished game never loads, on the Caves' tiles), from "set:6". Entered by Old
+# Tristram's exit 6 at the house's door, both ways closed until Pepin tells of it (native/src/darkening_quests.cpp WormDoor), left by
+# its stairs (exit 0, "Up to town")
+WORMS = ("Darkening - Lair of the Worms", "Lair of the Worms", ("wormlair", "l3", "l3/l3_1.pal", [[1, 31]], "set:6"))
+WORMS_DOOR = {"to": None, "at": [73, 79], "label": "darkening:ui:cut.cellar", "pieces": [218] + list(range(480, 488)), "near": 3}   # the door's wall, and the empty squares its picture stands before
 POISON = ("Darkening - Poisoned Water Supply", "Poisoned Water Supply", ("pwater", "l3", "l3/l3pfoul.pal", [[1, 31]], "set:4"))
 
 
-def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places):
+def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places, cut=False):
     """The generated levels: one preset map of Diablo I's 112 x 112 squares for them all, a row and a place each,
     and their exits (up, down) to the levels beside them; Old Tristram's stairs lead to the first."""
     tiles = -(-2 * DUNGEON_SQUARES // 5)
@@ -482,9 +488,10 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places):
                         for at, label, lst in zip(TOWN_WARPS, TOWN_WARP_LABELS, TOWN_WARP_PIECES)]
                      + [{"to": None if to in CLOSED_HELLFIRE else to, "at": at, "label": TRIG + label,
                          "pieces": pieces(lst)}
-                        for to, at, label, lst in TOWN_HELLFIRE])
+                        for to, at, label, lst in TOWN_HELLFIRE]
+                     + ([dict(WORMS_DOOR)] if cut else []))
     town["populate"] = "darkening.town"   # its people (native/src/darkening_quests.cpp PlaceTown)
-    for n, (row_name, shown, (name, tileset, pal, cycle, param)) in enumerate(names + [LAIR, CHAMBER, POISON, TOMB]):
+    for n, (row_name, shown, (name, tileset, pal, cycle, param)) in enumerate(names + [LAIR, CHAMBER, POISON, TOMB] + ([WORMS] if cut else [])):
         if tileset not in done:
             done[tileset] = tileset_dc6(levels, tileset, out)
         variants = PALETTE_VARIANTS.get(tileset) if not param.startswith("set:") else None
@@ -516,6 +523,8 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places):
         elif param == "set:4":
             # the Poisoned Water Supply: its stairs back to level 2 (exit 0)
             exits = [{"to": names[1][0], "label": TRIG + "back", "labelValue": 2}]
+        elif param == "set:6":
+            exits = [{"to": None, "label": TRIG + "ForceL3Trig.4", "pieces": pieces(STAIR_PIECES["l3"][0])}]
         elif param == "set:2":
             # the Chamber of Bone: its stairs back to level 6 (exit 0)
             exits = [{"to": names[5][0], "label": TRIG + "back", "labelValue": 6}]

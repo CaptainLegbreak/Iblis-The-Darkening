@@ -1015,9 +1015,14 @@ def class_items(mod, out, strings, d2_itemtypes, report):
     report.append("class items\t" + ", ".join(c["name"] for c in crows))
 
 
+# Diablo's cut quests that are built (The Darkening 2's; native/src/darkening_quests.cpp finds each by its level), and those whose preview
+# is with the owner: packed only with --preview-skills
+CUT_QUESTS = ("Lair of the Worms",)
+CUT_QUESTS_WAITING = {"Lair of the Worms"}
+
 # Diablo's set levels (enums.h _setlevels) as mod/excel/levels.txt names them
 SET_LEVELS = {"King Leoric's Tomb": "set_level_1", "Chamber of Bone": "set_level_2", "Poisoned Water Supply": "set_level_4",
-              "Lazarus' Lair": "set_level_5"}
+              "Lazarus' Lair": "set_level_5", "Lair of the Worms": "caves_1"}   # the worms' cellar: a cut quest's, of dungeon level 9
 
 
 def area_levels(mod, out, report):
@@ -1363,6 +1368,7 @@ def main():
     ap.add_argument("--d2-keys", help="JSON {table: [key column, [Diablo II keys]]} to check new keys against")
     a = ap.parse_args()
     trees = a.classes == "diablo2"
+    cut = {q for q in CUT_QUESTS if trees and (a.preview_skills or q not in CUT_QUESTS_WAITING)}   # the cut quests in this pack
     if trees and a.layer != "base":
         ap.error("--classes diablo2 is for the base layer")
     if trees and a.convert and not a.private:
@@ -1634,9 +1640,9 @@ def main():
         sys.path.insert(0, HERE)
         import d1_levels
         lrows, prows, places = d1_levels.main(d1levels, a.out, a.d2_pal,
-                                              BASE_LEAVES_PLACES if a.layer == "base" else ())
+                                              BASE_LEAVES_PLACES if a.layer == "base" else (), cut="Lair of the Worms" in cut)
         import d1_duns
-        d1_duns.main(d1levels, a.out)   # the DUN layouts the dungeon generators load
+        d1_duns.main(d1levels, a.out, cut="Lair of the Worms" in cut)   # the DUN layouts the dungeon generators load
         # each level's name and portal label are string keys: a key no table has shows as itself with Diablo II's
         # "not translated" mark (" -no", seen as "Hive Level 1 -n" on Old Tristram's portals), so the names are strings too
         for r in lrows:
@@ -1686,6 +1692,13 @@ def main():
         orows = object_pack.main(art_root, a.out, d2o["objects"], d2o["objtype"], obh, obr, oxh, oxr, a.d2_pal, report, deferred,
                                  {r[msh.index("Code")] for r in msr} | {SENTINEL_TOKEN})
         ocols = ["description - not loaded"] + [c for c in obh if c != "description - not loaded"]
+        if trees:
+            # Diablo's chests open without a key; the row they were made from is one Diablo II may lock, and then calls a "Locked Chest" (1.0's
+            # pack stays as it was)
+            LOCK, NAME = obh.index("Lockable"), obh.index("Name")
+            for r in orows:
+                if r[NAME].startswith("darkening:"):
+                    r[LOCK] = "0"
         write(os.path.join(a.out, "patches", "base", "objects.patch.txt"), ocols,
               [[r[obh.index(c)] for c in ocols] for r in orows])
         # Diablo I's spells (tools/spell_pack.py): the ones with a Diablo II model, castable; their missiles
@@ -1758,7 +1771,7 @@ def main():
         strings.update(STAT_STRINGS)
         if trees:
             strings.update({"DarkeningPinPoint": "With a Trap Point: ", "DarkeningPointStrength": "Each Trap Point: ",
-                            "DarkeningShots": " shots", "DarkeningIgnores": "Target's Defense Ignored: ", "DarkeningFallBack": "Leaps Back: ", "DarkeningEachCut": "Each Cut: ", "DarkeningOfWeapon": " percent of weapon damage", "DarkeningBackstabPoint": "A kill with one earns a Trap Point", "DarkeningBackstabUnseen": "Out of Invisibility: within 3 seconds", "DarkeningFadeReach": "Reaches: ", "DarkeningCutsPoint": "One more Cut for each Trap Point, all spent", "DarkeningSpringBack": "Springs Back: ", "DarkeningKiss": "Life Stolen: ", "DarkeningKissOf": " percent of a melee hit", "DarkeningVenom": "Poison Damage: ", "DarkeningVenomTime": " over 4 seconds", "DarkeningFallSquares": " squares", "DarkeningSeenFrom": "Enemies see her from: ", "DarkeningSquares": " squares",
+                            "DarkeningShots": " shots", "DarkeningIgnores": "Target's Defense Ignored: ", "DarkeningFallBack": "Leaps Back: ", "DarkeningEachCut": "Each Cut: ", "DarkeningOfWeapon": " percent of weapon damage", "DarkeningBackstabPoint": "A kill with one earns a Trap Point", "DarkeningBackstabUnseen": "Out of Invisibility: within 3 seconds", "DarkeningFadeReach": "Reaches: ", "darkening:ui:cut.cellar": "Down to the cellar", "DarkeningCutsPoint": "One more Cut for each Trap Point, all spent", "DarkeningSpringBack": "Springs Back: ", "DarkeningKiss": "Life Stolen: ", "DarkeningKissOf": " percent of a melee hit", "DarkeningVenom": "Poison Damage: ", "DarkeningVenomTime": " over 4 seconds", "DarkeningFallSquares": " squares", "DarkeningSeenFrom": "Enemies see her from: ", "DarkeningSquares": " squares",
                             "Oil Coating": "Burning Oil", "DarkeningHolds": "Snares hold for: ",
                             "DarkeningManaPoint": "Mana with each Trap Point: ",
                             "DarkeningRageHeal": "While he rages, life back a hit: ", "DarkeningSwordCrit": "Swords, critical strike: ",

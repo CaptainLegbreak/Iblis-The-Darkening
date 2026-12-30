@@ -100,19 +100,22 @@ int random_(BYTE idx, int v)
  * SET_LEVEL + N here, made as LoadSetMap makes it, its dungeon level the quest's (currlevel stays the level the way
  * in stands in, as StartNewLvl's WM_DIABSETLVL leaves it) */
 enum { SET_LEVEL = 100 };
+/* the cut quests' levels, past Diablo's five: 6, the Lair of the Worms (levels\l3data\lair.dun, which the finished game never
+ * loads; rules/darkening/cut_quests.json). The Darkening 2's alone: 1.0 has no place that names them */
+enum { SL_WORMLAIR = 6 };
 static int ParamLevel(const char *szParam)
 {
 	if (strncmp(szParam, "diablo:", 7) == 0)
 		szParam += 7;
 	if (strncmp(szParam, "set:", 4) == 0)
 		return atoi(szParam + 4) == SL_VILEBETRAYER || atoi(szParam + 4) == SL_BONECHAMB || atoi(szParam + 4) == SL_POISONWATER
-		    || atoi(szParam + 4) == SL_SKELKING ? SET_LEVEL + atoi(szParam + 4) : 0;
+		    || atoi(szParam + 4) == SL_SKELKING || atoi(szParam + 4) == SL_WORMLAIR ? SET_LEVEL + atoi(szParam + 4) : 0;
 	return atoi(szParam);
 }
 static bool IsSetLevel(int nLevel)
 {
 	return nLevel == SET_LEVEL + SL_VILEBETRAYER || nLevel == SET_LEVEL + SL_BONECHAMB || nLevel == SET_LEVEL + SL_POISONWATER
-	    || nLevel == SET_LEVEL + SL_SKELKING;
+	    || nLevel == SET_LEVEL + SL_SKELKING || nLevel == SET_LEVEL + SL_WORMLAIR;
 }
 /* the dungeon level a level's monsters, items and drops are of: a set level's, its quest's (questlist _qlevel) */
 static int DungeonLevel(int nLevel)
@@ -125,6 +128,8 @@ static int DungeonLevel(int nLevel)
 		return 2;    /* Q_PWATER */
 	if (nLevel == SET_LEVEL + SL_SKELKING)
 		return 3;    /* Q_SKELKING */
+	if (nLevel == SET_LEVEL + SL_WORMLAIR)
+		return 9;    /* the cut quest's (cut_quests.json dlvl) */
 	return nLevel;
 }
 
@@ -133,7 +138,7 @@ static int InitLevelType(int l)
 {
 	if (l == SET_LEVEL + SL_BONECHAMB)
 		return DTYPE_CATACOMBS;   /* a set level's: LoadSetMap's (questlist _qlvltype) */
-	if (l == SET_LEVEL + SL_POISONWATER)
+	if (l == SET_LEVEL + SL_POISONWATER || l == SET_LEVEL + SL_WORMLAIR)
 		return DTYPE_CAVES;
 	if (l == 0)
 		return DTYPE_TOWN;
@@ -276,6 +281,8 @@ static void SetMapTrans(const char *sFileName)
 
 /* pLevelPieces' micros (MakeLevel's comment below): the set levels' doors need them as they are made too */
 static WORD gaLevelPieces[16 * 4096];
+int AddMonsterType(int type, int placeflag);   /* monster.cpp's own, which its header doesn't declare */
+void PlaceUniqueMonst(int uniqindex, int miniontype, int bosspacksize);
 
 /* setmaps.cpp LoadSetMap for SL_VILEBETRAYER (the quest's state is the player's: its _qvar2 waits for the quests),
  * after InitLevelMonsters as LoadGameLevel has it: Vile2.DUN's monsters and objects come with it (LoadL1Dungeon's
@@ -322,6 +329,38 @@ static void CreateSetLevel(int nLevel)
 		pLevelPieces = (BYTE *)gaLevelPieces;
 		LoadPreL3Dungeon("Levels\\L3Data\\Foulwatr.DUN", 19, 50);
 		LoadL3Dungeon("Levels\\L3Data\\Foulwatr.DUN", 20, 50);
+		numtrigs = 0;
+		return;
+	}
+	if (setlvlnum == SL_WORMLAIR) {
+		/* as LoadSetMap makes the Poisoned Water. The map's 94 and 95 are the Wyrm and the Cave Slug: Diablo's table has the
+		 * Cave Viper and the Fire Drake there now, as the worms were cut and the numbers moved on. Warmaggot the Mad, whom no
+		 * level of the finished game has, lies in the far nest with the chest behind him (both places are ours) */
+		pLevelPieces = (BYTE *)gaLevelPieces;
+		LoadPreL3Dungeon("Levels\\L3Data\\Lair.DUN", 0, 0);
+		const auto n94 = MonstConvTbl[93], n95 = MonstConvTbl[94];
+		MonstConvTbl[93] = MT_WYRM;
+		MonstConvTbl[94] = MT_CAVSLUG;
+		LoadL3Dungeon("Levels\\L3Data\\Lair.DUN", 0, 0);
+		MonstConvTbl[93] = n94;
+		MonstConvTbl[94] = n95;
+		FillSolidBlockTbls();
+		for (int u = 0; UniqMonst[u].mtype != -1; u++) {
+			if (strcmp(UniqMonst[u].mName, "Warmaggot the Mad"))
+				continue;
+			AddMonsterType(UniqMonst[u].mtype, PLACE_UNIQUE);
+			const int m = nummonsters;
+			PlaceUniqueMonst(u, 0, 0);
+			if (nummonsters == m + 1 && dMonster[31][35] == 0) {
+				MonsterStruct &t = monster[m];
+				dMonster[t._mx][t._my] = 0;
+				t._mx = t._moldx = t._mfutx = 31;
+				t._my = t._moldy = t._mfuty = 35;
+				dMonster[31][35] = m + 1;
+			}
+			break;
+		}
+		AddObject(OBJ_CHEST3, 30, 33);
 		numtrigs = 0;
 		return;
 	}
@@ -760,6 +799,17 @@ static int DungeonMake(IblisLevelRequest *pRequest)
 			tExit.nExit = 0;
 			tExit.nX = 30;
 			tExit.nY = 83;
+		}
+		if (setlevel && setlvlnum == SL_WORMLAIR && pRequest->nExits < IBLIS_LEVEL_EXITS) {   /* its stairs up, as InitL3Triggers finds a level's */
+			for (int j = 0, bFound = 0; j < MAXDUNY && !bFound; j++)
+				for (int i = 0; i < MAXDUNX && !bFound; i++)
+					if (dPiece[i][j] == 171) {
+						IblisLevelExit &tExit = pRequest->aExits[pRequest->nExits++];
+						tExit.nExit = 0;
+						tExit.nX = i;
+						tExit.nY = j;
+						bFound = 1;
+					}
 		}
 		if (setlevel && setlvlnum == SL_BONECHAMB && pRequest->nExits < IBLIS_LEVEL_EXITS) {
 			IblisLevelExit &tExit = pRequest->aExits[pRequest->nExits++];

@@ -74,13 +74,17 @@ struct Quest {
 	unsigned char nVar2;     /* _qvar2 (0 in states written before 2026-12-11, as Diablo starts it) */
 };
 enum { Q_ROCK = 0, Q_MUSHROOM = 1, Q_GARBUD = 2, Q_LTBANNER = 7, Q_ZHAR = 3, Q_VEIL = 4, Q_WARLORD = 11, Q_BLIND = 8, Q_BLOOD = 9, Q_ANVIL = 10, Q_SKELKING = 12, Q_PWATER = 13, Q_SCHAMB = 14, Q_DIABLO = 5, Q_BUTCHER = 6, Q_BETRAYER = 15, Q_GRAVE = 16, Q_FARMER = 17, Q_DEFILER = 20, Q_NAKRUL = 21, Q_CORNSTN = 22, Q_JERSEY = 23 };   /* Diablo's quest ids (Devilution enums.h quest_id) */
+/* the cut quests, The Darkening 2's (rules/darkening/cut_quests.json, in its order) */
+enum { CQ_STRANGEMAP = 0, CQ_BUTCHERCHAMBER, CQ_UBERS, CQ_WORMLAIR, CQ_SHADOWFANG, CQ_TREMAIN, CQ_SUNLESSSEA, CQ_IZUAL, CQ_ANDARIEL, CQ_HORAZON, CQ_ERRANDS, CQ_TRADER };
 struct QuestState {
 	unsigned int nVersion;   /* 3 (2: no nVisited; 1: the town warps alone) */
 	unsigned int nTownWarps; /* Diablo's pTownWarps: 1 Catacombs, 2 Caves, 4 Hell */
 	Quest aQuests[24];       /* by Diablo's quest id */
 	unsigned int nVisited;   /* Diablo's _pLvlVisited: bit n for dungeon level n (1 to 24) */
 	unsigned int aUniques[4];   /* version 4: Diablo's UniqueItemFlag, bit n for UniqueItemList's n (the uniques made) */
+	Quest aCut[16];          /* version 5, The Darkening 2's alone: the cut quests, by CQ_... (nVar1, nVar2: each quest's own) */
 };
+bool CutQuestsOn();   /* below */
 void OpenPentagram(const IblisQuestEvent *pEvent, const QuestState &tState);
 extern "C" int DarkeningDungeonLevelOf(int nLevelId);   /* darkening_native.cpp */
 extern "C" const char *DarkeningItemCode(int nIndex);   /* darkening_native.cpp: Diablo's item index as the base code */
@@ -133,7 +137,7 @@ bool ReadState(unsigned int nPlayerId, int nDifficulty, QuestState &tState)
 	const int nSize = gpEngine->StateRead(ModId(), nPlayerId, nDifficulty, &tState, sizeof(tState));
 	if (nSize < 0)
 		return false;   // no such player
-	if (nSize < (int)(2 * sizeof(unsigned int)) || tState.nVersion < 1 || tState.nVersion > 4)
+	if (nSize < (int)(2 * sizeof(unsigned int)) || tState.nVersion < 1 || tState.nVersion > 5)
 		memset(&tState, 0, sizeof(tState));
 	else if (tState.nVersion == 1)   /* the town warps alone: no quests yet */
 		memset(tState.aQuests, 0, sizeof(tState.aQuests));
@@ -141,7 +145,9 @@ bool ReadState(unsigned int nPlayerId, int nDifficulty, QuestState &tState)
 		tState.nVisited = 0;
 	if (tState.nVersion < 4)   /* no uniques kept as made yet */
 		memset(tState.aUniques, 0, sizeof(tState.aUniques));
-	tState.nVersion = 4;
+	if (tState.nVersion < 5)   /* no cut quests yet */
+		memset(tState.aCut, 0, sizeof(tState.aCut));
+	tState.nVersion = CutQuestsOn() ? 5 : 4;
 	return true;
 }
 
@@ -166,7 +172,8 @@ extern "C" int DarkeningUniqueTaken(unsigned int nPlayerId, int nDifficulty, int
 
 void WriteState(unsigned int nPlayerId, int nDifficulty, const QuestState &tState)
 {
-	gpEngine->StateWrite(ModId(), nPlayerId, nDifficulty, &tState, sizeof(tState));
+	/* 1.0's stays as it was, version 4 */
+	gpEngine->StateWrite(ModId(), nPlayerId, nDifficulty, &tState, tState.nVersion < 5 ? (int)offsetof(QuestState, aCut) : (int)sizeof(tState));
 }
 
 /* the Diablo square the player clicked to drop an item (Iblis-Engine 0339's nTargetX, nTargetY: Diablo's InvPutItem checks
@@ -369,6 +376,7 @@ int ClassBookText(const char *szClass, int nWarrior, int nRogue, int nSorcerer, 
 	return nWarrior;
 }
 void TextSoundOf(int nText, const char **pszSound, int *pnSpeed);   /* text_sounds.txt's, below */
+void CutLog(const QuestState &tState);   /* the cut quests', below */
 void SendLog(const QuestState &tState)
 {
 	if (gpEngine->nSize < (int)(offsetof(IblisEngine, QuestLogSet) + sizeof(void *)) || !gpEngine->QuestLogSet)
@@ -402,6 +410,7 @@ void SendLog(const QuestState &tState)
 		}
 		gpEngine->QuestLogSet(l.szName, l.nQuest, q.nActive == QUEST_ACTIVE && q.bLog, l.szText, l.szSound, l.nSpeed);
 	}
+	CutLog(tState);
 }
 
 /* Diablo's stores (Devilution stores.cpp, towners.cpp TalkToTowner, TownerTalk), on Iblis-Engine 0153's store box: a
@@ -508,9 +517,15 @@ void TextSoundOf(int nText, const char **pszSound, int *pnSpeed)
 }
 
 /* InitQTextMsg(n): the text scrolled in Diablo's quest box when it scrolls, and its speech */
+void CutMessage(int nLine);   /* below */
+const int CUT_LINE = 1000;    /* a townsperson's line of a cut quest: kCutTalk's index past this */
 void TextMessage(int nText)
 {
 	LoadTexts();
+	if (nText >= CUT_LINE) {
+		CutMessage(nText - CUT_LINE);
+		return;
+	}
 	if (nText < 0 || nText >= 400)
 		return;
 	const TextInfo &t = gaTexts[nText];
@@ -565,6 +580,55 @@ int QuestTalkText(const char *szType, const char *szQuest)
 		q++;
 	}
 	return -1;
+}
+
+/* the cut quests' lines (rules/darkening/cut_quests.json speech): recorded and never in Diablo's text table, each a string and a
+ * sound of the same key. Who says what about a quest that is active, in "Talk to ..."'s list as Diablo's own quests' lines are */
+struct CutTalk {
+	int nQuest;            /* CQ_... */
+	const char *szType;    /* as Store's */
+	const char *szLine;
+};
+const CutTalk kCutTalk[] = {
+	{ CQ_WORMLAIR, "TOWN_HEALER", "darkening:healer24" }, { CQ_WORMLAIR, "TOWN_BMAID", "darkening:bmaid05" }, { CQ_WORMLAIR, "TOWN_SMITH", "darkening:bsmith05" },
+	{ CQ_WORMLAIR, "TOWN_DRUNK", "darkening:drunk05" }, { CQ_WORMLAIR, "TOWN_PEGBOY", "darkening:pegboy05" }, { CQ_WORMLAIR, "TOWN_STORY", "darkening:storyt05" },
+	{ CQ_WORMLAIR, "TOWN_TAVERN", "darkening:tavown03" }, { CQ_WORMLAIR, "TOWN_WITCH", "darkening:witch05" },
+};
+const struct { int nQuest; const char *szName, *szLine; } kCutLog[] = {   /* the log: its name, and the line that began it, heard again by a click */
+	{ CQ_WORMLAIR, "Lair of the Worms", "darkening:healer23" },
+};
+const char *CutName(int nQuest)
+{
+	for (const auto &l : kCutLog)
+		if (l.nQuest == nQuest)
+			return l.szName;
+	return "";
+}
+/* The Darkening 2: its pack has the quests' levels */
+bool CutQuestsOn()
+{
+	static int nOn = -1;
+	if (nOn < 0)
+		nOn = gpEngine->LevelIdByName("Darkening - Lair of the Worms") > 0;
+	return nOn != 0;
+}
+void CutLine(const char *szLine)
+{
+	QuestMessage(szLine, szLine, 5);
+}
+void CutMessage(int nLine)
+{
+	if (nLine >= 0 && nLine < (int)(sizeof(kCutTalk) / sizeof(kCutTalk[0])))
+		CutLine(kCutTalk[nLine].szLine);
+}
+void CutLog(const QuestState &tState)
+{
+	if (!CutQuestsOn())
+		return;
+	for (const auto &l : kCutLog) {
+		const Quest &q = tState.aCut[l.nQuest];
+		gpEngine->QuestLogSet(l.szName, 32 + l.nQuest, q.nActive == QUEST_ACTIVE && q.bLog, l.szLine, l.szLine, 5);
+	}
 }
 
 /* the talk a player is in: whose store, and the gossip menu's rows (S_StartTalk) */
@@ -698,6 +762,13 @@ void ShowTalk(Talk &t, const QuestState &tState, int nSelected = -1)
 			aszNames[nQuests++] = qt.szName;
 		}
 	}
+	for (int i = 0; CutQuestsOn() && i < (int)(sizeof(kCutTalk) / sizeof(kCutTalk[0])); i++) {
+		const Quest &q = tState.aCut[kCutTalk[i].nQuest];
+		if (q.nActive == QUEST_ACTIVE && q.bLog && nQuests < 8 && !strcmp(st.szType, kCutTalk[i].szType)) {
+			aTexts[nQuests] = CUT_LINE + i;
+			aszNames[nQuests++] = CutName(kCutTalk[i].nQuest);
+		}
+	}
 	int sn = nQuests > 6 ? 14 - (nQuests >> 1) : 15 - nQuests;
 	const int la = nQuests > 6 ? 1 : 2;
 	gpEngine->QuestMenuLine(2, st.szTalkKey, 0, C | GOLD, -1);
@@ -794,12 +865,13 @@ bool HasStoreBox()
 bool SmithQuestTalk(const IblisQuestEvent *pEvent);
 bool HealerQuestTalk(const IblisQuestEvent *pEvent);
 bool TavernQuestTalk(const IblisQuestEvent *pEvent);
+bool HealerWormTalk(const IblisQuestEvent *pEvent);   /* the Lair of the Worms, below */
 bool TownerQuestTalk(const IblisQuestEvent *pEvent, const Store &st)
 {
 	if (!strcmp(st.szType, "TOWN_SMITH"))
 		return SmithQuestTalk(pEvent);
 	if (!strcmp(st.szType, "TOWN_HEALER"))
-		return HealerQuestTalk(pEvent) || HealerMushroomTalk(pEvent);
+		return HealerQuestTalk(pEvent) || HealerMushroomTalk(pEvent) || HealerWormTalk(pEvent);
 	if (!strcmp(st.szType, "TOWN_TAVERN"))
 		return TavernQuestTalk(pEvent);
 	if (!strcmp(st.szType, "TOWN_BMAID"))
@@ -1879,6 +1951,94 @@ void PoisonWaterEvent(const IblisQuestEvent *pEvent)
 	gpEngine->Log("quests: the Poisoned Water done");
 }
 
+/* Lair of the Worms (a cut quest, The Darkening 2's; rules/darkening/cut_quests.json Q_WORMLAIR). Once the player has seen dungeon
+ * level 9 Pepin tells him of the worms in the cellar of the house opposite his own (healer23): the quest active, in the log, and
+ * its door open (the town's exit 6). While worms are left Pepin fears them (healer24, in his talk). The cellar's worms all dead,
+ * the player says so (his line 81, recorded and never used) and the quest is done; Pepin's next talk thanks him (healer25), var1 2.
+ * The chest in the far nest gives the Heartsblood Pendant once a difficulty, var2 1. The worms are there again in every game. */
+static bool IsWormLair(int nLevelId)
+{
+	return nLevelId > 0 && gpEngine->LevelIdByName("Darkening - Lair of the Worms") == nLevelId;
+}
+void WormDoor(const QuestState &tState)
+{
+	if (!CutQuestsOn() || tState.aCut[CQ_WORMLAIR].nActive == QUEST_INIT)
+		return;
+	const int nTown = gpEngine->LevelIdByName("Darkening - Old Tristram"), nLair = gpEngine->LevelIdByName("Darkening - Lair of the Worms");
+	gpEngine->ExitSet(nTown, 6, nLair);
+	gpEngine->ExitSet(nLair, 0, nTown);
+}
+static void WormState(const IblisQuestEvent *pEvent, const QuestState &tState, const char *szWhat)
+{
+	WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+	SendLog(tState);
+	const Quest &q = tState.aCut[CQ_WORMLAIR];
+	char szLine[160];
+	snprintf(szLine, sizeof(szLine), "quests: %s: Lair of the Worms: %s: active %d, var1 %d, var2 %d", pEvent->szPlayerName, szWhat, q.nActive, q.nVar1, q.nVar2);
+	gpEngine->Log(szLine);
+}
+bool HealerWormTalk(const IblisQuestEvent *pEvent)
+{
+	QuestState tVisit, tState;
+	if (!CutQuestsOn() || !ReadState(pEvent->nPlayerId, 0, tVisit) || !ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+		return false;
+	Quest &q = tState.aCut[CQ_WORMLAIR];
+	if (q.nActive == QUEST_INIT && (tVisit.nVisited & (1u << 9))) {
+		q.nActive = QUEST_ACTIVE;
+		q.bLog = 1;
+		q.nVar1 = 1;
+		CutLine("darkening:healer23");
+	} else if (q.nActive == QUEST_DONE && q.nVar1 != 2) {
+		q.nVar1 = 2;
+		CutLine("darkening:healer25");
+	} else
+		return false;
+	WormState(pEvent, tState, "Pepin");
+	WormDoor(tState);
+	return true;
+}
+/* who has been in the cellar, by game (the level and the game's seed, as PoisonKills) */
+static std::map<unsigned long long, std::set<unsigned int>> &WormVisitors()
+{
+	static std::map<unsigned long long, std::set<unsigned int>> tVisitors;
+	return tVisitors;
+}
+void WormLairKill(const IblisQuestEvent *pEvent)
+{
+	const unsigned int nSeed = pEvent->nSize >= (int)(offsetof(IblisQuestEvent, nGameSeed) + sizeof(int)) ? pEvent->nGameSeed : 0;
+	const int nKills = ++PoisonKills()[((unsigned long long)(unsigned)pEvent->nLevelId << 32) | nSeed];
+	const int nPlaced = DarkeningLevelMonsters(pEvent->nLevelId, nSeed, pEvent->nDifficulty);
+	char szLine[160];
+	snprintf(szLine, sizeof(szLine), "quests: Lair of the Worms: %d of %d dead (%s)", nKills, nPlaced, pEvent->szMonster ? pEvent->szMonster : "");
+	gpEngine->Log(szLine);
+	if (nPlaced < 0 || nKills < nPlaced)
+		return;
+	/* everyone who has been down in this game has cleared it, whoever's the last kill was (nobody's, too) */
+	for (const unsigned int nId : WormVisitors()[((unsigned long long)(unsigned)pEvent->nLevelId << 32) | nSeed]) {
+		QuestState tState;
+		if (!ReadState(nId, pEvent->nDifficulty, tState) || tState.aCut[CQ_WORMLAIR].nActive == QUEST_DONE)
+			continue;
+		tState.aCut[CQ_WORMLAIR].nActive = QUEST_DONE;
+		if (nId != pEvent->nPlayerId) {   /* his log follows when he is next in town (TownWarps) */
+			WriteState(nId, pEvent->nDifficulty, tState);
+			gpEngine->Log("quests: Lair of the Worms: done for another player too");
+			continue;
+		}
+		WormState(pEvent, tState, "the cellar clear");
+		gpEngine->QuestSound("darkening:questdon");
+		SoundLater(ClassSound(pEvent->szPlayerClass, 81), 30);
+	}
+}
+void WormChest(const IblisQuestEvent *pEvent)
+{
+	QuestState tState;
+	if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState) || tState.aCut[CQ_WORMLAIR].nVar2)
+		return;
+	tState.aCut[CQ_WORMLAIR].nVar2 = 1;
+	SmithReward(pEvent, "d9f", 12, "Heartsblood Pendant");
+	WormState(pEvent, tState, "the chest");
+}
+
 /* inv.cpp InvGetItem's quest items, single player: picking up the Magic Rock or the Anvil of Fury makes its quest active
  * (not yet in the log) and, once Griswold has asked for it, the player says so (PS_WARR87, PS_WARR89) */
 void QuestPickup(const IblisQuestEvent *pEvent)
@@ -2362,6 +2522,14 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		LeoricEvent(pEvent);
 	if ((pEvent->nEvent == IBLIS_QUEST_ENTER && pEvent->nPlayerId || pEvent->nEvent == IBLIS_QUEST_KILL) && IsPoisonWater(pEvent->nLevelId))
 		PoisonWaterEvent(pEvent);
+	if (pEvent->nEvent == IBLIS_QUEST_ENTER && pEvent->nPlayerId && IsWormLair(pEvent->nLevelId))
+		WormVisitors()[((unsigned long long)(unsigned)pEvent->nLevelId << 32) | (pEvent->nSize >= (int)(offsetof(IblisQuestEvent, nGameSeed) + sizeof(int)) ? pEvent->nGameSeed : 0)].insert(pEvent->nPlayerId);
+	if (pEvent->nEvent == IBLIS_QUEST_KILL && IsWormLair(pEvent->nLevelId))
+		WormLairKill(pEvent);
+	if (pEvent->nEvent == IBLIS_QUEST_OBJECT && pEvent->nPlayerId && pEvent->szObject && strstr(pEvent->szObject, "chest3") && IsWormLair(pEvent->nLevelId)) {
+		WormChest(pEvent);
+		return;
+	}
 	if (pEvent->nEvent == IBLIS_QUEST_ENTER && pEvent->nPlayerId) {
 		QuestState tVisit;
 		const int nDungeon = DarkeningDungeonLevelOf(pEvent->nLevelId);
@@ -3020,6 +3188,9 @@ void TownWarps(const IblisQuestEvent *pEvent)
 		gpEngine->ExitSet(nTown, 5, nCrypt);
 		gpEngine->ExitSet(nCrypt, 2, nTown);
 	}
+	WormDoor(tQuests);
+	if (CutQuestsOn())
+		SendLog(tQuests);   /* the cellar may have been cleared by another player */
 	TownLook(tOpen, bHive, bCrypt);
 	BetrayerPortal(pEvent);
 }
