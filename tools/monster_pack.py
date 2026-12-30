@@ -131,6 +131,11 @@ TOWNERS = [("TOWN_DEADGUY", "butch", "deadguy", 6, "Wounded Townsman", 0, -1, -1
            ("TOWN_COW_NW", "animals", "cow", 3, "darkening:ui:towners.InitCows.0", 0, -1, 3),
            ("TOWN_COW_N", "animals", "cow", 3, "darkening:ui:towners.InitCows.0", 0, -1, 4),
            ("TOWN_FARMER", "farmer", "farmrn2", 3, "Lester the farmer", 0, -1, -1)]
+# The Darkening 2's, with Shadowfang's quest (tools/engine_pack.py sets PRIEST to a colour table for the second): Tremain, Diablo I's own cut sprite of the
+# priest, and what the sword leaves of him: the slain townsman, burnt
+PRIESTS = [("TOWN_PRIEST", "priest", "priest8", 6, "darkening:ui:cut.tremain", 0, -1, -1),
+           ("TOWN_PRIEST_BURNT", "butch", "deadguy", 6, "darkening:ui:cut.tremain", 1, -1, -1)]
+PRIEST = None
 # Diablo's AnimOrder (towners.cpp TownCtrlMsg steps a towner through its row's frames, from 1, up to its -1), as the
 # exe has it (tools/exearrays.py; Griswold's row keeps the exe's 15, 5, 1, which devilution notes as a bug)
 TOWNER_ANIM = os.path.join(HERE, "..", "mod", "darkening", "towner_anim.txt")
@@ -447,7 +452,7 @@ def main(art, out, d2_tables, table, report, avoid=()):
     # its one animation as NU in all eight directions (Diablo draws a towner the same whichever way), a monstats2 row
     # and an NPC row that stands still; darkening.town places them and darkening.quests answers their talk
     orders = anim_orders()
-    for tid, folder, cel, delay, name_str, keep, order, direction in TOWNERS:
+    for tid, folder, cel, delay, name_str, keep, order, direction in TOWNERS + (PRIESTS if PRIEST else []):
         path = os.path.join(art, "towners", folder, cel + ".dc6")
         if not os.path.exists(path):
             report.append("towners: no converted art for %s (%s)" % (tid, path))
@@ -460,6 +465,8 @@ def main(art, out, d2_tables, table, report, avoid=()):
                 struct.pack_into("<i", blk, 16, oy + 16)
                 if table:
                     ps.remap_block(blk, table)
+                if tid == "TOWN_PRIEST_BURNT":
+                    ps.remap_block(blk, PRIEST)
         if direction >= 0:   # one way of an eight-direction file, in every direction
             frames = [frames[direction]] * 8
         frames = (frames * 8)[:8] if len(frames) == 1 else frames

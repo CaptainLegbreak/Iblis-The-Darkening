@@ -187,9 +187,21 @@ static void InitL4Dungeon()
 	}
 }
 
+/* Added for the Darkening (see ../../CHANGES.md): Belzebub's room of the lever on dungeon level 14, 8 by 11 (its first word pair the size), in a pack with
+ * Shadowfang's quest, else NULL; set in the first room as the Warlord's is on 13 */
+WORD *DarkeningForgeRoom();
+int gnForgeRoomX, gnForgeRoomY;
+static BOOL gbForgeRoom;
+
 void DRLG_LoadL4SP()
 {
 	setloadflag = FALSE;
+	gbForgeRoom = FALSE;
+	if (BYTE *pRoom = (BYTE *)DarkeningForgeRoom()) {
+		pSetPiece = pRoom;
+		setloadflag = TRUE;
+		gbForgeRoom = TRUE;
+	}
 	if (QuestStatus(Q_WARLORD)) {
 		pSetPiece = LoadFileInMem("Levels\\L4Data\\Warlord.DUN", NULL);
 		setloadflag = TRUE;
@@ -1180,6 +1192,9 @@ static void L4firstRoom()
 		} else if (currlevel == quests[Q_BETRAYER]._qlevel && gbMaxPlayers != 1) {
 			w = 11;
 			h = 11;
+		} else if (gbForgeRoom) {   /* the Darkening's */
+			w = 10;
+			h = 13;
 		} else {
 			w = random_(0, 5) + 2;
 			h = random_(0, 5) + 2;
@@ -1212,9 +1227,11 @@ static void L4firstRoom()
 		l4holdx = x;
 		l4holdy = y;
 	}
-	if (QuestStatus(Q_WARLORD) || currlevel == quests[Q_BETRAYER]._qlevel && gbMaxPlayers != 1) {
+	if (QuestStatus(Q_WARLORD) || currlevel == quests[Q_BETRAYER]._qlevel && gbMaxPlayers != 1 || gbForgeRoom) {
 		SP4x1 = x + 1;
 		SP4y1 = y + 1;
+		gnForgeRoomX = SP4x1;
+		gnForgeRoomY = SP4y1;
 		SP4x2 = SP4x1 + w;
 		SP4y2 = SP4y1 + h;
 	} else {
@@ -1597,7 +1614,7 @@ static void DRLG_L4(int entry)
 		if (currlevel == 16) {
 			L4SaveQuads();
 		}
-		if (QuestStatus(Q_WARLORD) || currlevel == quests[Q_BETRAYER]._qlevel && gbMaxPlayers != 1) {
+		if (QuestStatus(Q_WARLORD) || currlevel == quests[Q_BETRAYER]._qlevel && gbMaxPlayers != 1 || gbForgeRoom) {
 			for (spi = SP4x1; spi < SP4x2; spi++) {
 				for (spj = SP4y1; spj < SP4y2; spj++) {
 					dflags[spi][spj] = 1;

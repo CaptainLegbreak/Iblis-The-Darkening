@@ -495,8 +495,12 @@ WOOD_CRACK_AT = (8, 58)   # its first square; Hell's is at 36, 78, ten squares b
 # Water. Entered by the cave mouth in his chamber on level 12 (exit 3), shut until the right stones are touched
 SEA = ("Darkening - Island of the Sunless Sea", "Island of the Sunless Sea", ("sunlesssea", "l3", "l3/l3pwater.pal", [[1, 31]], "set:13"))
 # the cut quests (tools/engine_pack.py CUT_QUESTS) and their levels, in the order they were built, which their ids keep
+# Shadowfang, "set:14": Belzebub's River of Flame on the Caves' tiles under his Hellforge palette, 176 squares each way (native/src/darkening_native.cpp
+# DUN_MOST). Entered by a red portal in the room of the lever on level 14 (exit 3), left by the one back (exit 0)
+RIVER = ("Darkening - The River of Flame", "River of Flame", ("riverofflame", "l3", "l3/bz_l3hforge.pal", [[1, 31]], "set:14"))
+RIVER_SQUARES = 176
 CUT_LEVELS = [("Lair of the Worms", [WORMS]), ("The Butcher's Chamber", [BUTCHERS]), ("Horazon's Sanctum", SANCTUM),
-              ("Lights in the Wood", WOODS), ("Island of the Sunless Sea", [SEA])]
+              ("Lights in the Wood", WOODS), ("Island of the Sunless Sea", [SEA]), ("Shadowfang", [RIVER])]
 POISON = ("Darkening - Poisoned Water Supply", "Poisoned Water Supply", ("pwater", "l3", "l3/l3pfoul.pal", [[1, 31]], "set:4"))
 
 
@@ -507,6 +511,8 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places, cut=())
     write_ds1(os.path.join(out, "data", "global", "tiles", "darkening", "dungeon.ds1"), tiles, tiles)
     if cut:
         write_ds1(os.path.join(out, "data", "global", "tiles", "darkening", "dark.ds1"), tiles, tiles, dark=True)
+    if "Shadowfang" in cut:
+        write_ds1(os.path.join(out, "data", "global", "tiles", "darkening", "river.ds1"), *[-(-2 * RIVER_SQUARES // 5)] * 2, dark=True)
     names = dungeon_names()
     town = next(p for p in places if p["level"] == "Darkening - Old Tristram")
     town["exits"] = ([{"to": names[0][0], "at": TOWN_STAIRS, "label": TRIG + "ForceTownTrig.2",
@@ -537,14 +543,15 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places, cut=())
                                            + bytes(remap_table(os.path.join(levels, one), d2_pal)))
             pal_names.append("data\\global\\darkening\\levels\\%s" % pal_name)
         row = dict(LEVEL_FIELDS)
-        row.update({"Name": row_name, "Id": "", **place_offset(len(level_rows)), "SizeX": tiles,
-                    "SizeY": tiles, "SizeX(N)": tiles, "SizeY(N)": tiles, "SizeX(H)": tiles, "SizeY(H)": tiles,
+        across = -(-2 * RIVER_SQUARES // 5) if param == "set:14" else tiles
+        row.update({"Name": row_name, "Id": "", **place_offset(len(level_rows)), "SizeX": across,
+                    "SizeY": across, "SizeX(N)": across, "SizeY(N)": across, "SizeX(H)": across, "SizeY(H)": across,
                     "LevelName": shown, "LevelWarp": shown, "IsInside": 1, "Rain": 0, **(MOONLIT if param == "set:12" else DARK)})
         level_rows.append(row)
         preset_rows.append({"Name": row_name, "Def": "", "LevelId": row_name, "Populate": 0, "Logicals": 0,
                             "Outdoors": 1, "Animate": 0, "KillEdge": 0, "FillBlanks": 0, "SizeX": 0, "SizeY": 0,
                             "AutoMap": 0, "Scan": 0, "Pops": 0, "PopPad": 0, "Files": 1,
-                            "File1": "Darkening\\dark.ds1" if param in ("set:8", "set:10", "set:12") or (param == "diablo:12" and SEA[1] in cut) else "Darkening\\dungeon.ds1", "File2": 0, "File3": 0, "File4": 0,
+                            "File1": "Darkening\\river.ds1" if param == "set:14" else "Darkening\\dark.ds1" if param in ("set:8", "set:10", "set:12") or (param == "diablo:12" and SEA[1] in cut) else "Darkening\\dungeon.ds1", "File2": 0, "File3": 0, "File4": 0,
                             "File5": 0, "File6": 0, "Dt1Mask": 63, "Expansion": 0})
         # exit 0 up, 1 down, 2 up to town (darkening.dungeon's order); "to": null is a closed exit; the first of each four: up to Tristram from the
         # Cathedral, the others' first up to the set before; Hellfire's two are entered by Old Tristram's exits 4
@@ -566,7 +573,7 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places, cut=())
             exits = [{"to": None, "label": TRIG + "back", "labelValue": 12, "pieces": pieces(STAIR_PIECES["l3"][0])}]
         elif param == "set:12":
             exits = [{"to": None, "label": "darkening:ui:cut.passage", "pieces": pieces(TOWN_WARP_PIECES[1])}]
-        elif param in ("set:7", "set:10"):
+        elif param in ("set:7", "set:10", "set:14"):
             exits = [{"to": None, "as": "portal"}]
         elif param in ("set:8", "set:9"):
             exits = [{"to": None, "as": "portal"}, {"to": None, "as": "portal"}]
@@ -605,6 +612,8 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places, cut=())
             if level == 12 and SEA[1] in cut:
                 exits[1]["near"] = 8   # its stairs down and the chamber's cave mouth look alike
                 exits.append({"to": None, "label": "darkening:ui:cut.sea", "pieces": pieces(STAIR_PIECES["l3"][1]), "near": 8, "reach": 2})   # reach: pointing at the opening itself
+            if level == 14 and "Shadowfang" in cut:
+                exits.append({"to": None, "as": "portal"})   # exit 3, the River of Flame's
             if level == 6:
                 # exit 3: the stairs to the Chamber of Bone, at the quest's square (DrawSChamber), walled until the
                 # Mythical Book opens them (native/src/darkening_native.cpp)

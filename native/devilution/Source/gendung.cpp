@@ -46,7 +46,7 @@ BYTE pdungeon[DMAXX][DMAXY] = { 0 };
  */
 LEVEL_ARRAY(char, dDead) = { 0 };
 /** Specifies the dungeon piece information for a given coordinate and block number, optimized for diagonal access. */
-MICROS dpiece_defs_map_1[MAXDUNX * MAXDUNY] = { 0 };
+MICROS dpiece_defs_map_1[DUN_MOST * DUN_MOST] = { 0 };
 LEVEL_ARRAY(char, dPreLight) = { 0 };
 char TransVal = 0;
 int MicroTileLen = 0;
@@ -157,7 +157,7 @@ int dminx = 0;
 /** Specifies the minimum Y-coordinate of the map. */
 int dminy = 0;
 /** Specifies the dungeon piece information for a given coordinate and block number. */
-MICROS dpiece_defs_map_2[MAXDUNX][MAXDUNY] = { 0 };
+MICROS dpiece_defs_map_2[DUN_MOST][DUN_MOST] = { 0 };
 
 void FillSolidBlockTbls()
 {

@@ -105,10 +105,10 @@ enum { SET_LEVEL = 100 };
 /* 7, the Butcher's Old Chamber: Belzebub's cellar (tools/belzebub_maps.py's vilepit) */
 /* 8 to 10, Horazon's Sanctum, its Pit and its great hall, Belzebub's too (sanctum and hall made of its kit) */
 enum { SL_WORMLAIR = 6, SL_BUTCHERCHAMBER = 7, SL_SANCTUM = 8, SL_PIT = 9, SL_SANCTUMHALL = 10,
-	SL_PASSAGE = 11, SL_WOODS = 12, SL_SUNLESSSEA = 13 };   /* 11 and 12, Lights in the Wood: Belzebub's Underground Passage and Forest's Edge */
+	SL_PASSAGE = 11, SL_WOODS = 12, SL_SUNLESSSEA = 13, SL_RIVER = 14 };   /* 11 and 12, Lights in the Wood: Belzebub's Underground Passage and Forest's Edge */
 static bool IsWoods(int nSetLevel)
 {
-	return nSetLevel == SL_PASSAGE || nSetLevel == SL_WOODS || nSetLevel == SL_SUNLESSSEA;   /* 13, the island: laid the same way */
+	return nSetLevel == SL_PASSAGE || nSetLevel == SL_WOODS || nSetLevel == SL_SUNLESSSEA || nSetLevel == SL_RIVER;   /* 13, the island, and 14, the River of Flame: laid the same way */
 }
 static bool IsHorazons(int nSetLevel)
 {
@@ -149,9 +149,19 @@ static int DungeonLevel(int nLevel)
 		return 8;
 	if (nLevel == SET_LEVEL + SL_SUNLESSSEA)
 		return 12;
+	if (nLevel == SET_LEVEL + SL_RIVER)
+		return 14;
 	if (IsWoods(nLevel - SET_LEVEL))
 		return 11;
 	return nLevel;
+}
+
+/* the level's squares across and down (MAXDUNX, MAXDUNY): Diablo's 112, but for the River of Flame, whose map is twice as wide; set whenever a level's squares
+ * become the ones worked on */
+int gnDunSize = 112;
+static void DunSizeOf(int nLevel)
+{
+	gnDunSize = nLevel == SET_LEVEL + SL_RIVER ? DUN_MOST : 112;
 }
 
 /* multi.cpp InitLevelType, as it is */
@@ -159,7 +169,7 @@ static int InitLevelType(int l)
 {
 	if (l == SET_LEVEL + SL_BONECHAMB || l == SET_LEVEL + SL_BUTCHERCHAMBER)
 		return DTYPE_CATACOMBS;   /* a set level's: LoadSetMap's (questlist _qlvltype) */
-	if (l == SET_LEVEL + SL_POISONWATER || l == SET_LEVEL + SL_WORMLAIR || l == SET_LEVEL + SL_PASSAGE || l == SET_LEVEL + SL_SUNLESSSEA)
+	if (l == SET_LEVEL + SL_POISONWATER || l == SET_LEVEL + SL_WORMLAIR || l == SET_LEVEL + SL_PASSAGE || l == SET_LEVEL + SL_SUNLESSSEA || l == SET_LEVEL + SL_RIVER)
 		return DTYPE_CAVES;
 	if (l == 0 || l == SET_LEVEL + SL_WOODS)
 		return DTYPE_TOWN;
@@ -442,10 +452,15 @@ static void CreateHorazons()
  * can walk to from the way in; they, Andariel's place and the dead are ours */
 void ClrAllObjects();   /* objects.cpp */
 static void SunlessSea();
+static void RiverOfFlame();
+static bool IsDoorPiece(int nLevelType, int nPiece);
+void AddL3Objs(int x1, int y1, int x2, int y2);
+enum { RIVER_MEGA = (DUN_MOST - 16) / 2 };   /* the River's own megatiles for the automap: dungeon[] holds 40 by 40 */
+static BYTE gaRiverMega[RIVER_MEGA][RIVER_MEGA];
 static void CreateWoods()
 {
-	const bool bWoods = setlvlnum == SL_WOODS, bSea = setlvlnum == SL_SUNLESSSEA;
-	const int nX0 = bSea ? 12 : bWoods ? 5 : 2, nY0 = bSea ? 12 : bWoods ? 3 : 4;   /* dungeon[]'s first megatile of the map's */
+	const bool bWoods = setlvlnum == SL_WOODS, bRiver = setlvlnum == SL_RIVER, bSea = setlvlnum == SL_SUNLESSSEA;
+	const int nX0 = bRiver ? 10 : bSea ? 12 : bWoods ? 5 : 2, nY0 = bRiver ? 12 : bSea ? 12 : bWoods ? 3 : 4;   /* dungeon[]'s first megatile of the map's */
 	pLevelPieces = (BYTE *)gaLevelPieces;
 	memset(dPiece, 0, sizeof(dPiece));
 	memset(dungeon, 0, sizeof(dungeon));
@@ -455,11 +470,11 @@ static void CreateWoods()
 	memset(dFlags, 0, sizeof(dFlags));
 	memset(dPlayer, 0, sizeof(dPlayer));
 	memset(dItem, 0, sizeof(dItem));
-	WORD *pMap = (WORD *)LoadFileInMem(bWoods ? "Levels\\TownData\\Bz_Forest48x48.DUN" : bSea ? "Levels\\L3Data\\Bz_IosSisl.DUN" : "Levels\\L3Data\\Bz_TunnelO48x48.DUN", NULL);
+	WORD *pMap = (WORD *)LoadFileInMem(bWoods ? "Levels\\TownData\\Bz_Forest48x48.DUN" : bSea ? "Levels\\L3Data\\Bz_IosSisl.DUN" : bRiver ? "Levels\\L3Data\\Bz_RofO96x96.DUN" : "Levels\\L3Data\\Bz_TunnelO48x48.DUN", NULL);
 	const int nW = pMap[0], nH = pMap[1];
 	for (int j = 0; j < nH; j++)
 		for (int i = 0; i < nW; i++) {
-			const int nTile = bSea && !pMap[2 + i + j * nW] ? 33 : pMap[2 + i + j * nW], x = 16 + 2 * (i - nX0), y = 16 + 2 * (j - nY0);
+			const int nTile = bSea && !pMap[2 + i + j * nW] ? 33 : bRiver && !pMap[2 + i + j * nW] ? 8 : pMap[2 + i + j * nW], x = 16 + 2 * (i - nX0), y = 16 + 2 * (j - nY0);
 			if (nTile <= 0 || x < 0 || y < 0 || x + 1 >= MAXDUNX || y + 1 >= MAXDUNY)
 				continue;
 			const WORD *pTile = (const WORD *)&pMegaTiles[(nTile - 1) * 8];
@@ -467,6 +482,8 @@ static void CreateWoods()
 				dPiece[x + (k & 1)][y + (k >> 1)] = pTile[k] + 1;
 			if (i >= nX0 && j >= nY0 && i < nX0 + DMAXX && j < nY0 + DMAXY)
 				dungeon[i - nX0][j - nY0] = (BYTE)(bWoods && nTile > 255 ? 255 : nTile);
+			if (bRiver && i >= nX0 && j >= nY0 && i < nX0 + RIVER_MEGA && j < nY0 + RIVER_MEGA)
+				gaRiverMega[i - nX0][j - nY0] = (BYTE)nTile;
 		}
 	mem_free_dbg(pMap);
 	if (bWoods) {
@@ -478,11 +495,11 @@ static void CreateWoods()
 	FillSolidBlockTbls();
 	nSolidTable[0] = TRUE;
 	std::vector<std::pair<int, int>> aGo;
-	aGo.push_back(bSea ? std::make_pair(23, 23) : bWoods ? std::make_pair(80, 29) : std::make_pair(25, 88));
+	aGo.push_back(bRiver ? std::make_pair(19, 130) : bSea ? std::make_pair(23, 23) : bWoods ? std::make_pair(80, 29) : std::make_pair(25, 88));
 	while (!aGo.empty()) {
 		const int x = aGo.back().first, y = aGo.back().second;
 		aGo.pop_back();
-		if (x < 1 || y < 1 || x >= MAXDUNX - 1 || y >= MAXDUNY - 1 || dTransVal[x][y] || nSolidTable[dPiece[x][y]])
+		if (x < 1 || y < 1 || x >= MAXDUNX - 1 || y >= MAXDUNY - 1 || dTransVal[x][y] || (nSolidTable[dPiece[x][y]] && !(bRiver && IsDoorPiece(DTYPE_CAVES, dPiece[x][y]))))
 			continue;
 		dTransVal[x][y] = 1;
 		for (int k = 0; k < 9; k++)
@@ -495,6 +512,10 @@ static void CreateWoods()
 		AddMonster(1, 0, 0, 0, FALSE);
 	if (bSea) {
 		SunlessSea();
+		return;
+	}
+	if (bRiver) {
+		RiverOfFlame();
 		return;
 	}
 	if (!bWoods) {
@@ -554,6 +575,48 @@ static void SunlessSea()
 		}
 	}
 }
+/* the River of Flame: his gates; demons of fire on the way, none near where one comes in, and four Balrogs before the forge's pen. The kinds, how many
+ * and the guard are ours */
+static void RiverOfFlame()
+{
+	AddL3Objs(0, 0, MAXDUNX, MAXDUNY);
+	static const int kGuard[4][2] = { { 141, 38 }, { 156, 38 }, { 145, 41 }, { 153, 41 } };
+	const int nBalrog = AddMonsterType(MT_BALROG, PLACE_SCATTER);
+	for (const auto &g : kGuard)
+		for (int k = 0; k < 9; k++) {
+			const int x = g[0] + k % 3 - 1, y = g[1] + k / 3 - 1;
+			if (!dTransVal[x][y] || dObject[x][y] || !MonstPlace(x, y))
+				continue;
+			PlaceMonster(nummonsters++, nBalrog, x, y);
+			break;
+		}
+	static const int kKinds[4][2] = { { MT_WMAGMA, 16 }, { MT_DOOMFIRE, 16 }, { MT_SOLBRNR, 12 }, { MT_VTEXLRD, 6 } };
+	for (const auto &k : kKinds) {
+		const int nType = AddMonsterType(k[0], PLACE_SCATTER);
+		for (int n = 0, nTry = 0; n < k[1] && nTry < 20000; nTry++) {
+			const int x = 2 + random_(0, MAXDUNX - 4), y = 2 + random_(0, MAXDUNY - 4);
+			if (!dTransVal[x][y] || (abs(x - 19) < 14 && abs(y - 130) < 14) || (x > 138 && y < 40) || dObject[x][y] || !MonstPlace(x, y))
+				continue;
+			PlaceMonster(nummonsters++, nType, x, y);
+			n++;
+		}
+	}
+}
+/* the room of the lever on dungeon level 14 for drlg_l4.cpp: Belzebub's hfent, the 8 by 11 of it that aren't plain floor. Freed by DRLG_FreeL4SP */
+WORD *DarkeningForgeRoom()
+{
+	if (setlevel || currlevel != 14 || gpEngine->LevelIdByName("Darkening - The River of Flame") <= 0)
+		return NULL;
+	WORD *pMap = (WORD *)LoadFileInMem("Levels\\L4Data\\Bz_HfEnt.DUN", NULL);
+	const int nW = pMap[0];
+	for (int j = 0; j < 11; j++)   /* shortened in place: every row moves towards the start */
+		for (int i = 0; i < 8; i++)
+			pMap[2 + i + j * 8] = pMap[2 + i + j * nW];
+	pMap[0] = 8;
+	pMap[1] = 11;
+	return pMap;
+}
+extern int gnForgeRoomX, gnForgeRoomY;
 /* the chamber's megatiles for drlg_l3.cpp */
 const BYTE *DarkeningCaveChamber()
 {
@@ -577,7 +640,7 @@ static bool InCaveChamber(int x, int y)
 static bool IsDoorPiece(int nLevelType, int nPiece);
 static bool ChamberReached()
 {
-	static BYTE aSeen[MAXDUNX][MAXDUNY];
+	static BYTE aSeen[DUN_MOST][DUN_MOST];
 	memset(aSeen, 0, sizeof(aSeen));
 	FillSolidBlockTbls();
 	const auto Open = [](int x, int y) { return x > 0 && y > 0 && x < MAXDUNX - 1 && y < MAXDUNY - 1 && dPiece[x][y] && (!nSolidTable[dPiece[x][y]] || IsDoorPiece(leveltype, dPiece[x][y])); };
@@ -767,6 +830,7 @@ static void SanctumFloor()
 /* diablo.cpp LoadLvlGFX (the megatiles) and CreateLevel for currlevel, with glSeedTbl and the quests set */
 extern "C" void DarkeningCreateLevel(int nLevel)
 {
+	DunSizeOf(nLevel);
 	if (IsSetLevel(nLevel)) {
 		CreateSetLevel(nLevel);
 		return;
@@ -1133,11 +1197,13 @@ static int DungeonMake(IblisLevelRequest *pRequest)
 		pSol = NULL;
 		/* the megatiles, for the automap (engine 0309; an older engine's request has none) */
 		if (pRequest->nSize >= (int)(offsetof(IblisLevelRequest, nMegaHeight) + sizeof(pRequest->nMegaHeight)) && pRequest->pMegatiles) {
-			for (int x = 0; x < DMAXX; x++)
-				for (int y = 0; y < DMAXY; y++)
-					pRequest->pMegatiles[x * DMAXY + y] = dungeon[x][y];
-			pRequest->nMegaWidth = DMAXX;
-			pRequest->nMegaHeight = DMAXY;
+			const bool bRiver = setlevel && setlvlnum == SL_RIVER;
+			const int nMega = bRiver ? RIVER_MEGA : DMAXX;
+			for (int x = 0; x < nMega; x++)
+				for (int y = 0; y < nMega; y++)
+					pRequest->pMegatiles[x * nMega + y] = bRiver ? gaRiverMega[x][y] : dungeon[x][y];
+			pRequest->nMegaWidth = nMega;
+			pRequest->nMegaHeight = nMega;
 		}
 		/* the stairs, the first of each kind */
 		pRequest->nExits = 0;
@@ -1266,9 +1332,19 @@ static int DungeonMake(IblisLevelRequest *pRequest)
 			snprintf(szAt, sizeof(szAt), "the chamber of the four stones at %d,%d", 16 + 2 * gnCaveChamberX, 16 + 2 * gnCaveChamberY);
 			gpEngine->Log(szAt);
 		}
+		/* Shadowfang: on level 14, in the court of the room of the lever, a red portal to the River of Flame, exit 3, shut until the lever is pulled */
+		if (!setlevel && currlevel == 14 && gpEngine->LevelIdByName("Darkening - The River of Flame") > 0 && pRequest->nExits < IBLIS_LEVEL_EXITS) {
+			IblisLevelExit &tExit = pRequest->aExits[pRequest->nExits++];
+			tExit.nExit = 3;
+			tExit.nX = 16 + 2 * gnForgeRoomX + 9;
+			tExit.nY = 16 + 2 * gnForgeRoomY + 5;
+			char szAt[80];
+			snprintf(szAt, sizeof(szAt), "the room of the lever at %d,%d", 16 + 2 * gnForgeRoomX, 16 + 2 * gnForgeRoomY);
+			gpEngine->Log(szAt);
+		}
 		/* Lights in the Wood: in the passage the cave mouth back to town (0) and the one to the woods (1); in the woods the way back (0) */
 		if (setlevel && IsWoods(setlvlnum) && pRequest->nExits + 1 < IBLIS_LEVEL_EXITS) {
-			static const int kAt[4][3] = { { 0, 24, 87 }, { 1, 20, 23 }, { 0, 79, 27 }, { 0, 93, 90 } };
+			static const int kAt[5][3] = { { 0, 24, 87 }, { 1, 20, 23 }, { 0, 79, 27 }, { 0, 93, 90 }, { 0, 19, 130 } };
 			for (int i = setlvlnum == SL_PASSAGE ? 0 : setlvlnum - SL_WOODS + 2; i < (setlvlnum == SL_PASSAGE ? 2 : setlvlnum - SL_WOODS + 3); i++) {
 				IblisLevelExit &tExit = pRequest->aExits[pRequest->nExits++];
 				tExit.nExit = kAt[i][0];
@@ -1733,6 +1809,30 @@ static int PlaceMonsters(IblisPopulateRequest *pRequest)
 			tSpawn.nX = tMonster._mx;
 			tSpawn.nY = tMonster._my;
 		}
+		/* Fleshdoom (the cut quest Shadowfang's) on dungeon level 13, alone, on open ground well away from the stairs: drawn from numbers of its own, so that
+		 * the rest of the level is what it was */
+		if (nLevel == 13 && gpEngine->LevelIdByName("Darkening - The River of Flame") > 0) {
+			unsigned int nRoll = pRequest->nGameSeed ^ 0x5F1E5D00u;
+			for (int nTry = 0; nTry < 4000 && pRequest->nSpawns < IBLIS_POPULATE_MAX; nTry++) {
+				nRoll = nRoll * 1103515245u + 12345u;
+				const int x = 17 + (nRoll >> 8) % 78, y = 17 + (nRoll >> 17) % 78;
+				bool bOpen = true;
+				for (int t = 0; t < numtrigs && bOpen; t++)
+					bOpen = abs(trigs[t]._tx - x) > 18 || abs(trigs[t]._ty - y) > 18;
+				for (int k = 0; k < 25 && bOpen; k++)
+					bOpen = MonstPlace(x + k % 5 - 2, y + k / 5 - 2) && !dObject[x + k % 5 - 2][y + k / 5 - 2];
+				if (!bOpen)
+					continue;
+				IblisSpawn &tSpawn = pRequest->pSpawns[pRequest->nSpawns++];
+				tSpawn.szMonster = "Fleshdoom";
+				tSpawn.nX = x;
+				tSpawn.nY = y;
+				char szAt[64];
+				snprintf(szAt, sizeof(szAt), "Fleshdoom stands at %d,%d", x, y);
+				gpEngine->Log(szAt);
+				break;
+			}
+		}
 		const int nMonsterSpawns = pRequest->nSpawns;
 		/* the objects (objects.cpp InitObjects, themes.cpp CreateThemeRooms), each as "object:<its row>" (Iblis-Engine
 		 * 0099); a kind the Darkening has no row for is left out */
@@ -1854,6 +1954,8 @@ static int MonsterType(const char *szClass, int *pUnique)
 	std::string sName = Lower(szClass);
 	if (sName.compare(0, 10, "darkening:") == 0)
 		sName = sName.substr(10);
+	if (sName == "fleshdoom")
+		sName = "blood knight";   /* the cut boss has Hellfire's Flesh Thing's body (tools/old_butcher.py) and a Blood Knight's mind, which Diablo 1.09's levels know too */
 	auto it = aTypes.find(sName);
 	if (it != aTypes.end())
 		return it->second;
@@ -1919,13 +2021,15 @@ static void MakeLevel(int nLevel, unsigned int nGameSeed, int nDifficulty, int *
  * keeping together (GroupUnity, DirOK) */
 static int LoadAiLevel(int nLevelId, unsigned int nSeed, int nDifficulty)
 {
-	if (gtAi.nLevelId == nLevelId && gtAi.nSeed == nSeed && gtAi.nDifficulty == nDifficulty)
-		return 1;
 	const auto it = gaLevelParams.find(nLevelId);
 	if (it == gaLevelParams.end())
 		return 0;
 	const char *szParam = it->second.c_str();
 	const int nLevel = ParamLevel(szParam);
+	if (gtAi.nLevelId == nLevelId && gtAi.nSeed == nSeed && gtAi.nDifficulty == nDifficulty) {
+		DunSizeOf(nLevel);
+		return 1;
+	}
 	if ((nLevel < 1 || nLevel > 24) && !IsSetLevel(nLevel))
 		return 0;
 	try {
@@ -2042,6 +2146,8 @@ static bool FadesPlay()
  * four squares off, and below half his life he rages for good: always at a run, his blow the quick one (A2). 1 when he has acted */
 static int ButcherBlow(const IblisMonster *pMonster, const MonsterStruct &m)
 {
+	if (pMonster->szClass && !_stricmp(pMonster->szClass, "Fleshdoom"))   /* Shadowfang's demon, "cruel and quick": he runs at one more than three squares off */
+		return (m._mmode == MM_WALK || m._mmode == MM_WALK2 || m._mmode == MM_WALK3) && pMonster->nTargetId && pMonster->nTargetDistance > 6 && gpEngine->AiApproach(1);
 	if (!pMonster->szClass || _stricmp(pMonster->szClass, "The Butcher (3)"))
 		return 0;
 	const bool bRage = pMonster->nHitPoints * 2 <= pMonster->nMaxHitPoints;
@@ -3456,6 +3562,7 @@ static void ObjectUseful(int nDlvl)
 /* the level's objects, made again once per level and game */
 static UsedLevel *ObjectsOf(int nLevelId, int nLevel, unsigned int nGameSeed, int nDifficulty)
 {
+	DunSizeOf(nLevel);
 	const unsigned long long nKey = ((unsigned long long)(unsigned)nLevelId << 32) | nGameSeed;
 	auto it = LevelObjects().find(nKey);
 	if (it != LevelObjects().end())
@@ -3481,7 +3588,7 @@ static UsedLevel *ObjectsOf(int nLevelId, int nLevel, unsigned int nGameSeed, in
 			tUsed.szSkeleton = MonsterRow(monster[nSkeleton].MType->mtype, monster[nSkeleton].MData->mName);
 		aObjects.push_back(tUsed);
 	}
-	tLevel.aPieces.assign(&dPiece[0][0], &dPiece[0][0] + MAXDUNX * MAXDUNY);
+	tLevel.aPieces.assign(&dPiece[0][0], &dPiece[0][0] + DUN_MOST * DUN_MOST);
 	tLevel.aDungeon.assign(&dungeon[0][0], &dungeon[0][0] + DMAXX * DMAXY);
 	tLevel.aPreDungeon.assign(&pdungeon[0][0], &pdungeon[0][0] + DMAXX * DMAXY);
 	tLevel.nSetX = setpc_x;
@@ -3758,7 +3865,7 @@ static int UseShrine(ObjectStruct &o, int nLevel, int nDifficulty, const std::ve
 			j++;
 			if (j > MAXDUNX * MAXDUNY)
 				return 1;
-		} while (nSolidTable[aPieces[xx * MAXDUNY + yy]] || aObject[xx * MAXDUNY + yy] || gpEngine->ObjectSquareTaken(xx, yy));
+		} while (nSolidTable[aPieces[xx * DUN_MOST + yy]] || aObject[xx * MAXDUNY + yy] || gpEngine->ObjectSquareTaken(xx, yy));
 		gpEngine->UserTeleport(xx, yy);
 		return 1;
 	}
@@ -4041,7 +4148,7 @@ static int UseDoor(UsedLevel &tLevel, UsedObject &tUsed, int nLevel)
 	int nChanged = 0;
 	for (int x = 0; x < MAXDUNX; x++)
 		for (int y = 0; y < MAXDUNY; y++) {
-			int &nOld = tLevel.aPieces[x * MAXDUNY + y];
+			int &nOld = tLevel.aPieces[x * DUN_MOST + y];
 			const int nPiece = dPiece[x][y];
 			if (nPiece == nOld)
 				continue;
@@ -4136,7 +4243,7 @@ static int UseLever(UsedLevel &tLevel, UsedObject &tUsed, int nLevel, int *pnFir
 	int nChanged = 0;
 	for (int x = 0; x < MAXDUNX; x++)
 		for (int y = 0; y < MAXDUNY; y++) {
-			int &nOld = tLevel.aPieces[x * MAXDUNY + y];
+			int &nOld = tLevel.aPieces[x * DUN_MOST + y];
 			const int nPiece = dPiece[x][y];
 			if (nPiece == nOld)
 				continue;
@@ -4413,8 +4520,27 @@ int DarkeningSeaStone(int nLevelId, int nX, int nY)
 			return i;
 	return -1;
 }
+/* Shadowfang's room on level 14: three standing stones about the lever's end of it, each lit by a touch; and the lever, which goes over once they are. By
+ * their squares from the portal's */
+extern const int kForgeStones[3][2] = { { 0, 14 }, { 4, 14 }, { 4, 10 } }, kForgeLever[2] = { -6, 12 };
+extern "C" int DarkeningDungeonLevelOf(int nLevelId);
+bool DarkeningForgeWay(unsigned int nSeed);   /* darkening_quests.cpp */
+static int UseStays(const IblisObjectOperate *)   /* the Hellforge: what it does is the quest's (darkening_quests.cpp) */
+{
+	return 1;
+}
+static int UseForgeLever(const IblisObjectOperate *pOperate)   /* over once it has opened the way (the quest's event comes first) */
+{
+	if (DarkeningForgeWay(pOperate->nGameSeed))
+		gpEngine->ObjectSetMode(2, 0);
+	return 1;
+}
 static int UseSeaStone(const IblisObjectOperate *pOperate)
 {
+	if (DarkeningDungeonLevelOf(pOperate->nLevelId) == 14) {
+		gpEngine->ObjectSetMode(2, 0);
+		return 1;
+	}
 	const int nStone = DarkeningSeaStone(pOperate->nLevelId, (pOperate->nX - pOperate->nOriginX) >> 1, (pOperate->nY - pOperate->nOriginY) >> 1);
 	if (nStone >= 0 && nStone < 3)
 		gpEngine->ObjectSetMode(2, 0);
@@ -4839,7 +4965,7 @@ extern BYTE RadiusAdj[23];   // lighting_vision.cpp
 
 struct AutomapLevel {
 	WORD aType[512];               // automaptype, from the tileset's AMP
-	BYTE aView[DMAXX][DMAXY];      // automapview
+	BYTE aView[RIVER_MEGA][RIVER_MEGA];      // automapview; the River of Flame has more than Diablo's 40 by 40 (the save keeps those 40)
 };
 static std::map<unsigned long long, AutomapLevel> &AutomapLevels()
 {
@@ -4965,14 +5091,19 @@ struct AutomapDraw {
 	int nOrigin;         /* the square of the map's first tile: 16 in a dungeon (Diablo's), 8 in the town (DevilutionX's) */
 };
 
+static int AmMost(const AutomapDraw &d)   /* megatiles each way: Diablo's 40, more on the River of Flame */
+{
+	return d.pGrid || d.pMap->nMegaWidth < DMAXX ? DMAXX : d.pMap->nMegaWidth;
+}
 static WORD AmType(const AutomapDraw &d, int x, int y, BOOL view)
 {
 	WORD rv, flags;
-	if (view && x == -1 && y >= 0 && y < DMAXY && d.pAm->aView[0][y])
+	const int nMost = AmMost(d);
+	if (view && x == -1 && y >= 0 && y < nMost && d.pAm->aView[0][y])
 		return (AmType(d, 0, y, FALSE) & (MAPFLAG_DIRT << 8)) ? 0 : MAPFLAG_DIRT << 8;
-	if (view && y == -1 && x >= 0 && x < DMAXY && d.pAm->aView[x][0])
+	if (view && y == -1 && x >= 0 && x < nMost && d.pAm->aView[x][0])
 		return (AmType(d, x, 0, FALSE) & (MAPFLAG_DIRT << 8)) ? 0 : MAPFLAG_DIRT << 8;
-	if (x < 0 || x >= DMAXX || y < 0 || y >= DMAXX)
+	if (x < 0 || x >= nMost || y < 0 || y >= nMost)
 		return 0;
 	if (!d.pAm->aView[x][y] && view)
 		return 0;
@@ -4995,9 +5126,10 @@ static WORD AmType(const AutomapDraw &d, int x, int y, BOOL view)
 
 static void AmSetView(const AutomapDraw &d, int x, int y)
 {
-	BYTE (*view)[DMAXY] = d.pAm->aView;
+	BYTE (*view)[RIVER_MEGA] = d.pAm->aView;
+	const int nMost = AmMost(d);
 	const int xx = (x - d.nOrigin) >> 1, yy = (y - d.nOrigin) >> 1;
-	if (xx < 0 || xx >= DMAXX || yy < 0 || yy >= DMAXY)
+	if (xx < 0 || xx >= nMost || yy < 0 || yy >= nMost)
 		return;
 	if (!view[xx][yy])
 		AmSave().bDirty = true;
@@ -5005,7 +5137,7 @@ static void AmSetView(const AutomapDraw &d, int x, int y)
 	const WORD maptype = AmType(d, xx, yy, FALSE), solid = maptype & 0x4000;
 	/* devilution's SetAutomapView; a neighbour past the map's edge is skipped */
 	const auto Mark = [&](int ax, int ay) {
-		if (ax >= 0 && ay >= 0 && ax < DMAXX && ay < DMAXY) {
+		if (ax >= 0 && ay >= 0 && ax < nMost && ay < nMost) {
 			if (!view[ax][ay])
 				AmSave().bDirty = true;
 			view[ax][ay] = TRUE;
@@ -5495,8 +5627,8 @@ static void Automap(const IblisAutomap *pMap)
 	 * across, its diamond AmLine64 x AmLine32 */
 	const int cx = (pMap->nLeft + pMap->nRight) / 2, cy = (pMap->nTop + pMap->nBottom) / 2;
 	const int nTX256 = (pMap->nX256 - 16 * 256 - 256) / 2, nTY256 = (pMap->nY256 - 16 * 256 - 256) / 2;   /* megatiles, centre 0 */
-	for (int mx = 0; mx < DMAXX; mx++) {
-		for (int my = 0; my < DMAXY; my++) {
+	for (int mx = 0; mx < AmMost(d); mx++) {
+		for (int my = 0; my < AmMost(d); my++) {
 			const WORD maptype = AmType(d, mx, my, TRUE);
 			if (!maptype)
 				continue;
@@ -5595,7 +5727,7 @@ extern "C" __declspec(dllexport) int DarkeningQuestMapObjects(int nLevelId, unsi
 		x2 = setpc_x + setpc_w + 1;
 		y2 = setpc_y + setpc_h + 1;
 	}
-	static int aWas[MAXDUNX][MAXDUNY];
+	static int aWas[DUN_MOST][DUN_MOST];
 	memcpy(aWas, dPiece, sizeof(aWas));
 	ObjChangeMapResync(x1, y1, x2, y2);
 	int n = 0;
@@ -5649,7 +5781,7 @@ extern "C" __declspec(dllexport) int DarkeningQuestMapChange(int nLevelId, unsig
 	}
 	if (!pMegaTiles)
 		return 0;
-	static int aWas[MAXDUNX][MAXDUNY];
+	static int aWas[DUN_MOST][DUN_MOST];
 	memcpy(aWas, dPiece, sizeof(aWas));
 	if (nQuest == Q_LTBANNER) {
 		if (setpc_w <= 0)
@@ -5984,6 +6116,8 @@ extern "C" IBLIS_MOD_EXPORT int IblisModInit(const IblisEngine *pEngine)
 	pEngine->Register("monster.drop", "darkening.drop", (void *)&Drop);
 	pEngine->Register("automap.draw", "darkening.automap", (void *)&Automap);
 	pEngine->Register("object.operate", "darkening:cairn", (void *)&UseSeaStone);
+	pEngine->Register("object.operate", "darkening:forge_lever", (void *)&UseForgeLever);
+	pEngine->Register("object.operate", "darkening:hellforge", (void *)&UseStays);
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, ObjectSpawnMonster) + sizeof(void *)))
 		for (int ot = 0; ot < (int)(sizeof(kObjectRow) / sizeof(kObjectRow[0])); ot++)   /* Diablo's barrels, chests and sarcophagi; the others fall back */
 			if (const char *szRow = kObjectRow[ot])

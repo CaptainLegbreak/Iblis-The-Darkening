@@ -121,7 +121,26 @@ def crimson(c):
 
 
 def andariel(out, pal_path, tk, msh, msr, m2h, m2r, arecs):
-    i = next(k for k, r in enumerate(msr) if r[0] == ANDARIEL)
+    grown(out, pal_path, tk, msh, msr, arecs, ANDARIEL, ANDARIEL_SIZE, crimson, ANDARIEL_LIFE)
+
+
+# Shadowfang's Fleshdoom: Hellfire's unused Flesh Thing, whose body his row has, a fifth bigger and raw red; "cruel and quick" (Adria's witch17; Extra Fast,
+# owner, 2026-12-02): he runs, and strikes a third quicker. Of dungeon level 13, with twice the life his row had
+FLESHDOOM = "Fleshdoom"
+
+
+def raw(c):
+    return np.stack([c[..., 0] * .92 + 4, c[..., 1] * .38, c[..., 2] * .34], -1)
+
+
+def fleshdoom(out, pal_path, tk, msh, msr, arecs):
+    grown(out, pal_path, tk, msh, msr, arecs, FLESHDOOM, 1.2, raw, 2, {"WL": 1.5, "RN": 1.5, "A1": 1.34},
+          {"AI": "d1skelsd", "Velocity": "5", "Run": "9", "Level": "29", "aidel": "5"})
+
+
+def grown(out, pal_path, tk, msh, msr, arecs, who, size, tint, life, quick={}, cols={}):
+    """a boss with another's body: bigger, in another colour, under a token of his own (tk), with life times his row's"""
+    i = next(k for k, r in enumerate(msr) if r[0] == who)
     row = dict(zip(msh, msr[i] + [""] * (len(msh) - len(msr[i]))))
     of, home = row["Code"], os.path.join(out, "data", "global", "monsters")
     rgb, table = nearest(open(pal_path, "rb").read())
@@ -129,18 +148,19 @@ def andariel(out, pal_path, tk, msh, msr, m2h, m2r, arecs):
         mode = rec[0][2:4]
         dirs = dc6.read(open(os.path.join(home, of, "TR", "%sTRLIT%sHTH.dc6" % (of, mode)), "rb").read())
         cof = bytearray(open(os.path.join(home, of, "COF", "%s%sHTH.cof" % (of, mode)), "rb").read())
-        struct.pack_into("<4i", cof, 8, *(round(v * ANDARIEL_SIZE) for v in struct.unpack_from("<4i", cof, 8)))
-        drawn = [[bigger(f, rgb, table, 0, ANDARIEL_SIZE, crimson) for f in d] for d in dirs]
+        struct.pack_into("<4i", cof, 8, *(round(v * size) for v in struct.unpack_from("<4i", cof, 8)))
+        drawn = [[bigger(f, rgb, table, 0, size, tint) for f in d] for d in dirs]
         for path, data in (("TR", "%sTRLIT%sHTH.dc6" % (tk, mode)), dc6.write(drawn)), (("COF", "%s%sHTH.cof" % (tk, mode)), bytes(cof)):
             path = os.path.join(home, tk, *path)
             os.makedirs(os.path.dirname(path), exist_ok=True)
             with open(path, "wb") as fh:
                 fh.write(data)
-        arecs.append(["%s%sHTH" % (tk, mode)] + rec[1:])
+        arecs.append(["%s%sHTH" % (tk, mode), rec[1], round(rec[2] * quick.get(mode, 1))] + rec[3:])
     row["Code"] = tk
+    row.update(cols)
     for d in ("", "(N)", "(H)"):
         for k in ("minHP", "maxHP") if not d else ("MinHP", "MaxHP"):
-            row[k + d] = str(round(int(row[k + d]) * ANDARIEL_LIFE))
+            row[k + d] = str(round(int(row[k + d]) * life))
     msr[i] = [row.get(c, "") for c in msh]
 
 
