@@ -120,6 +120,7 @@ extern "C" int DarkeningBaseDrops(const char *szCode);   /* darkening_native.cpp
 extern "C" int DarkeningBountySet(unsigned int nGameSeed, int nDifficulty, int u);   /* and these: their monsters */
 extern "C" int DarkeningBountyPlanned(int nDungeonLevel, unsigned int nGameSeed, int nDifficulty, int *anUniques, int nMax);
 extern "C" const char *DarkeningBountyRow(int u, const char **pszName, int *pnLevel);
+extern "C" int DarkeningErrandSpot(int nLevelId, unsigned int nGameSeed, int nDifficulty, int nArea, int nSalt, int *pnX, int *pnY);
 extern "C" int DarkeningMonsterTypeOf(const char *szMonster);
 extern "C" int DarkeningTypeAt(int nType, int nDungeonLevel);
 extern "C" int DarkeningAreaLevel(int nDlvl, int nDifficulty, int nPlayerLevel);
@@ -3756,7 +3757,7 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		PoisonWaterEvent(pEvent);
 	if (pEvent->nEvent == IBLIS_QUEST_JOIN && pEvent->nPlayerId)
 		NewGame(pEvent);
-	if ((pEvent->nEvent == IBLIS_QUEST_KILL || pEvent->nEvent == IBLIS_QUEST_ENTER) && pEvent->nPlayerId)
+	if ((pEvent->nEvent == IBLIS_QUEST_KILL || pEvent->nEvent == IBLIS_QUEST_ENTER || pEvent->nEvent == IBLIS_QUEST_OBJECT || pEvent->nEvent == IBLIS_QUEST_PICKUP) && pEvent->nPlayerId)
 		ErrandEvent(pEvent);
 	if (ButcherChamberEvent(pEvent) || HorazonEvent(pEvent) || WoodsEvent(pEvent) || SeaEvent(pEvent) || ShadowEvent(pEvent) || IzualEvent(pEvent) || LairEvent(pEvent) || MapEvent(pEvent))
 		return;
@@ -4520,6 +4521,10 @@ void RegisterQuests(const IblisEngine *pEngine)
 }
 
 /* the lever on level 14 has opened the way to the River of Flame in this game */
+bool DarkeningErrandChest(unsigned int nSeed)
+{
+	return ErrandChests().count(nSeed) != 0;
+}
 bool DarkeningForgeWay(unsigned int nSeed)
 {
 	return ShadowGames()[nSeed].bWay;
