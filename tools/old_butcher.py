@@ -150,7 +150,10 @@ def ashen(c):
 
 def izual(out, pal_path, tk, msh, msr, arecs):
     balrog = dict(zip(msh, next(r for r in msr if r[0] == "Balrog")))
-    of_mind = {c: v for c, v in balrog.items() if c in ("AI", "Velocity", "Run") or c.startswith(("Miss", "Sk", "S1", "S2", "aip"))}
+    of_mind = {c: v for c, v in balrog.items() if c in ("AI", "Velocity", "Run") or c.startswith(("Miss", "Sk", "S1", "S2", "aip", "El1"))}
+    his = dict(zip(msh, next(r for r in msr if r[0] == IZUAL)))
+    for d in ("", "(N)", "(H)"):   # his fire burns as his blow strikes
+        of_mind.update({"El1MinD" + d: his["A1MinD" + d], "El1MaxD" + d: his["A1MaxD" + d]})
     grown(out, pal_path, tk, msh, msr, arecs, IZUAL, 1.25, ashen, 2.5, {}, of_mind)
 
 
