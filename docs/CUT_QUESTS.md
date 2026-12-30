@@ -72,6 +72,8 @@ are Noktis's work: none goes into this repository. A released build that holds t
   (bmaid07, bsmith08, drunk08, healer06, pegboy08, tavown06, witch08). Reading the tome on level 8 starts it too.
 - **The way in:** the Arcane Tome on dungeon level 8, beside the marked floor Belzebub's `arcportal` has. Reading it opens a red portal on that floor. The
   floor is laid where the finished level has open ground, so nothing else on level 8 changes; the way is there again in each game by reading the tome.
+  Mended 2026-12-30: about half of level 8s (558 of 1,000) had no floor plain and wide enough, so no portal and no quest in that game. The search now takes
+  floor nearer the stairs, or with less room round it, when there is nothing better: none of 1,000 is without it.
 - **The Sanctum:** walkways in the dark, Belzebub's `voidpieces`. His file is a kit of pieces, not a map: `tools/belzebub_maps.py` joins them. Four
   books speak the player's cut lines (the warning, the Tome of Knowledge, the Creature of Flame, Horazon's journal), and a lever opens the way to the Pit.
 - **The Pit** is Belzebub's `pit`. Blacktongue waits in its inner hall; his death opens the way to the great hall. Belzebub shut that hall off with secret

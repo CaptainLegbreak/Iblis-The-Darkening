@@ -872,24 +872,40 @@ static void CreateSetLevel(int nLevel)
 	numtrigs = 0;   /* InitNoTriggers */
 }
 
-/* Horazon's portal on level 8 (Belzebub's Arcane Entrance Sector): the marked floor, two megatiles by three, laid on the first open floor of
- * the made level at least 12 squares from every stair, its tome beside it. gnSanctumX is 0 with no such floor, and in a pack without the Sanctum */
+/* Horazon's portal on level 8 (Belzebub's Arcane Entrance Sector): the marked floor, two megatiles by three, laid on open floor of the
+ * made level, 12 squares from every stair where it can be, its tome beside it. gnSanctumX is 0 with no such floor, and in a pack without the Sanctum */
 static int gnSanctumX, gnSanctumY;
+extern BYTE BTYPESL2[161];   /* drlg_l2.cpp */
 static void SanctumFloor()
 {
 	static const BYTE kFloor[3][2] = { { 94, 99 }, { 93, 98 }, { 92, 97 } };
 	gnSanctumX = gnSanctumY = 0;
 	if (gpEngine->LevelIdByName("Darkening - Horazon's Sanctum") <= 0)
 		return;
-	for (int n = 0; n < 34 * 34; n++) {
-		const int i = 2 + (n * 7 + 11) % 34, j = 2 + (n * 7 + 11) / 34 % 34;
-		bool bOpen = true;
-		for (int y = -1; y <= 3 && bOpen; y++)
-			for (int x = -1; x <= 2 && bOpen; x++)
-				bOpen = dungeon[i + x][j + y] == 3;
+	/* Two by three megatiles of plain floor with floor all round, away from the stairs; where there is none (more than half of level 8s: 2026-12-30), nearer
+	 * the stairs; then with only the tome's megatile, at the south-west corner, open beside it; then on the floor's variants too */
+	FillSolidBlockTbls();
+	const auto Floor = [](int i, int j, bool bAny) {
+		if (dungeon[i][j] == 3)
+			return true;
+		if (!bAny || dungeon[i][j] >= 161 || BTYPESL2[dungeon[i][j]] != 3)
+			return false;
+		for (int c = 0; c < 4; c++)
+			if (nSolidTable[dPiece[16 + 2 * i + (c & 1)][16 + 2 * j + (c >> 1)]])
+				return false;
+		return true;
+	};
+	static const struct { int nRim, nAway; bool bAny; } kTries[6] = { { 1, 11, false }, { 1, 6, false }, { 0, 11, false }, { 0, 6, false }, { 0, 6, true }, { 0, 4, true } };
+	for (int n = 0; n < 6 * 34 * 34; n++) {
+		const auto &tTry = kTries[n / (34 * 34)];
+		const int m = n % (34 * 34), i = 2 + (m * 7 + 11) % 34, j = 2 + (m * 7 + 11) / 34 % 34;
+		bool bOpen = Floor(i - 1, j + 3, tTry.bAny);
+		for (int y = -tTry.nRim; y < 3 + tTry.nRim && bOpen; y++)
+			for (int x = -tTry.nRim; x < 2 + tTry.nRim && bOpen; x++)
+				bOpen = Floor(i + x, j + y, tTry.bAny);
 		const int nX = 2 * i + 18, nY = 2 * j + 19;
 		for (int t = 0; t < numtrigs && bOpen; t++)
-			bOpen = abs(trigs[t]._tx - nX) > 11 || abs(trigs[t]._ty - nY) > 11;
+			bOpen = abs(trigs[t]._tx - nX) > tTry.nAway || abs(trigs[t]._ty - nY) > tTry.nAway;
 		if (!bOpen)
 			continue;
 		for (int y = 0; y < 3; y++)
