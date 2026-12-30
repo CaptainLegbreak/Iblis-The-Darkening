@@ -16,6 +16,8 @@ import struct
 import sys
 
 # the DUNs Devilution's generators and their quest set pieces load (drlg_l1.cpp ... drlg_l4.cpp, quests.cpp)
+# lair: a cut quest's, The Darkening 2's alone (main's cut)
+CUT_DUNS = {'l3': ['lair']}
 DUNS = {
     'l1': ['banner1', 'banner2', 'skngdo', 'rnd6', 'vile1', 'vile2', 'sklkng1', 'sklkng2'],   # sklkng: Leoric's tomb   # vile1, vile2: Lazarus's lair (LoadSetMap)
     'l2': ['blind1', 'blind2', 'blood1', 'blood2', 'bonestr1', 'bonestr2', 'bonecha1', 'bonecha2'],   # bonecha: the Chamber of Bone
@@ -39,9 +41,10 @@ def dun_bytes(level):
     return struct.pack('<%dH' % len(words), *words)
 
 
-def main(levels, out):
+def main(levels, out, cut=False):
     written = 0
     for tileset, names in DUNS.items():
+        names = names + (CUT_DUNS.get(tileset, []) if cut else [])
         odir = os.path.join(out, 'data', 'global', 'darkening', 'levels', 'dun', tileset)
         os.makedirs(odir, exist_ok=True)
         for name in names:
