@@ -136,7 +136,7 @@ def build(out, strings, cut, read, write, art=None, palette=None, d2art=None):
             write(apath, uh, ur)
             opath = os.path.join(base, "objects.patch.txt")
             ohead, orows = read(opath)
-            body = dict(zip(ohead, next(r for r in orows if r[ohead.index("Name")] == "darkening:slainhero")), Name="darkening:traveller", OperateFn="0", PopulateFn="0", Selectable0="1", PreOperate="0")
+            body = dict(zip(ohead, next(r for r in orows if r[ohead.index("Name")] == "darkening:slainhero")), Name="darkening:traveller", **{"description - not loaded": "Darkening slain traveller"}, OperateFn="0", PopulateFn="0", Selectable0="1", PreOperate="0")
             write(opath, ohead, orows + [[body[c] for c in ohead]])
             strings["darkening:traveller"] = "Slain Traveller"
         write(path, head, recs)
@@ -155,7 +155,7 @@ def build(out, strings, cut, read, write, art=None, palette=None, d2art=None):
         path = os.path.join(base, "objects.patch.txt")
         ohead, orows = read(path)
         for name, like, shown in (("darkening:clearwater", "darkening:purifyingftn", "Pool of Clearwater"), ("darkening:wanderers_chest", "darkening:chest3", "Wanderer's Chest")):
-            row = dict(zip(ohead, next(r for r in orows if r[ohead.index("Name")] == like)), Name=name, OperateFn="0", PopulateFn="0", Selectable0="1", PreOperate="0")
+            row = dict(zip(ohead, next(r for r in orows if r[ohead.index("Name")] == like)), Name=name, **{"description - not loaded": shown}, OperateFn="0", PopulateFn="0", Selectable0="1", PreOperate="0")
             orows.append([row[c] for c in ohead])
             strings[name] = shown
         write(path, ohead, orows)
