@@ -29,7 +29,7 @@ it: the owner's decisions, each skill's numbers, what was checked and what wasn'
 | Monk, Prayer | Serenity, Resurrect, Bell of Light |
 | Monk, Shrines | Weird, Gloomy, Quiet, Holy, Cryptic and Spooky Blessing, Hidden Paths, Murphy's Curse: the Monk is complete (2026-12-28) |
 
-**Waiting for the owner:** nothing (2026-12-30). A cut quest he hasn't seen goes in `CUT_QUESTS_WAITING` in tools/engine_pack.py. A skill whose preview is with him goes in `WAITING` in tools/spell_pack.py, so that only a pack made with
+**Waiting for the owner:** the Wandering Trader (docs/CUT_QUESTS.md; its film sent 2026-12-30), in the pack only with `--preview-skills`. A cut quest he hasn't seen goes in `CUT_QUESTS_WAITING` in tools/engine_pack.py. A skill whose preview is with him goes in `WAITING` in tools/spell_pack.py, so that only a pack made with
 `--preview-skills` has it; when he says yes, it comes out of there and its notes in docs/CLASS_TREES.md change.
 
 **Next, in the owner's order:**
@@ -40,7 +40,7 @@ it: the owner's decisions, each skill's numbers, what was checked and what wasn'
 into his game; a passive goes straight in. Its art must not cover the character (owner, 2026-12-26, of Bursting Palm's blood): draw it under everyone. **Cut graphics first**
 (owner, 2026-12-28): an invented skill's picture is looked for among those Diablo II has and never uses, before one is drawn (docs/CUT_GRAPHICS.md lists them, `tools/cut_graphics.py` finds them again).
 
-**The engine side:** Iblis-Engine's patches 0600 to 0647, all on its main and in its docs/DIFFERENCES.md. The next free number in this work's block is 0648.
+**The engine side:** Iblis-Engine's patches 0600 to 0655, all on its main and in its docs/DIFFERENCES.md. The next free number is 0656.
 (The engine asked at most 16 worn behaviours until 0627; now 64.)
 
 **On the owner's PC** (`D:\Diablo II`, md5s read there 2026-12-26): `IblisEngine64-Darkening2.exe` 604f500a89ce0b06293571e3a9931ba8 and

@@ -1022,8 +1022,8 @@ CAMP_TOKENS = {"WA", "PS", "RC", "CI", "GH", "DC", "RG", "CK", "CW"}
 # Diablo's cut quests that are built (The Darkening 2's; native/src/darkening_quests.cpp finds each by its level), and those whose preview
 # is with the owner: packed only with --preview-skills
 CUT_QUESTS = ("Lair of the Worms", "The Butcher's Chamber", "Horazon's Sanctum", "Lights in the Wood", "Island of the Sunless Sea", "Shadowfang", "The Fallen Angel",
-              "The Strange Map", "Tremain's Charge", "Errands", "Errands (2)", "Errands (3)", "Errands (4)", "Errands (5)")
-CUT_QUESTS_WAITING = set()
+              "The Strange Map", "Tremain's Charge", "Errands", "Errands (2)", "Errands (3)", "Errands (4)", "Errands (5)", "The Wandering Trader")
+CUT_QUESTS_WAITING = {"The Wandering Trader"}
 
 # Diablo's set levels (enums.h _setlevels) as mod/excel/levels.txt names them
 SET_LEVELS = {"King Leoric's Tomb": "set_level_1", "Chamber of Bone": "set_level_2", "Poisoned Water Supply": "set_level_4",
@@ -1701,6 +1701,7 @@ def main():
             pal_ = [tuple(bgr[3 * v:3 * v + 3][::-1]) for v in range(256)]
             coal = [tuple((3 * r + 5 * g + 2 * b) // 10 * k // 100 for k in (42, 36, 33)) for r, g, b in pal_]
             monster_pack.PRIEST = [0] + [min(range(1, 255), key=lambda c: sum((x - y) ** 2 for x, y in zip(pal_[c], want))) for want in coal[1:]]
+        monster_pack.TRADER = "The Wandering Trader" in cut
         d2o = {t: read_first([MPQ(os.path.join(a.d2_data, n)) for n in ("Patch_D2.mpq", "d2exp.mpq", "d2data.mpq")],
                              "data\\global\\excel\\%s.txt" % t).decode("latin-1") for t in ("objects", "objtype")}
         oh_, orows_ = read_text(d2o["objects"])
@@ -2380,6 +2381,9 @@ def main():
         if done:
             strings["darkening:pegboy27"] = strings["darkening:pegboy27"].replace("Eren boy", "errand boy")   # the machine's hearing
             report.append(done)
+        if "The Wandering Trader" in cut:
+            import trader
+            report.append(trader.build(a.out, strings, read))
     json.dump(strings, open(os.path.join(a.out, "strings", "darkening.json"), "w", encoding="utf-8"),
               ensure_ascii=False, indent=0, sort_keys=True)
     manifest = {

@@ -34,6 +34,7 @@
 #include <stdlib.h>
 #include <time.h>
 #include <iterator>
+#include <algorithm>
 #include <map>
 #include <vector>
 #include <set>
@@ -2266,6 +2267,7 @@ static const char *CutVoice(const char *szClass, int nLine)
 }
 /* a game begins: what is counted by a game's seed starts again (a character's next game can have the seed of his last). The first
  * player's unit id comes again only in a new game: a player who joins or rejoins one has a new id */
+void TraderNewGame(unsigned int nSeed);   /* trader.h */
 static void NewGame(const IblisQuestEvent *pEvent)
 {
 	static std::map<unsigned int, std::set<unsigned int>> tJoined;
@@ -2280,6 +2282,7 @@ static void NewGame(const IblisQuestEvent *pEvent)
 		IzualGames().erase(nSeed);
 		DarkeningLairStage(nSeed, 0);
 		MapGames().erase(nSeed);
+		TraderNewGame(nSeed);
 		DarkeningHavenOpen(nSeed, 0);
 		for (auto it = PoisonKills().begin(); it != PoisonKills().end();)
 			it = (unsigned int)it->first == nSeed ? PoisonKills().erase(it) : std::next(it);
@@ -3746,6 +3749,8 @@ static bool LairEvent(const IblisQuestEvent *pEvent)
 	return true;
 }
 
+#include "trader.h"
+
 void QuestEvent(const IblisQuestEvent *pEvent)
 {
 	gszLogClass = pEvent->nSize >= (int)(offsetof(IblisQuestEvent, szPlayerClass) + sizeof(void *)) && pEvent->szPlayerClass ? pEvent->szPlayerClass : "";
@@ -3763,6 +3768,8 @@ void QuestEvent(const IblisQuestEvent *pEvent)
 		NewGame(pEvent);
 	if ((pEvent->nEvent == IBLIS_QUEST_KILL || pEvent->nEvent == IBLIS_QUEST_ENTER || pEvent->nEvent == IBLIS_QUEST_OBJECT || pEvent->nEvent == IBLIS_QUEST_PICKUP) && pEvent->nPlayerId)
 		ErrandEvent(pEvent);
+	if (TraderEvent(pEvent))
+		return;
 	if (ButcherChamberEvent(pEvent) || HorazonEvent(pEvent) || WoodsEvent(pEvent) || SeaEvent(pEvent) || ShadowEvent(pEvent) || IzualEvent(pEvent) || LairEvent(pEvent) || MapEvent(pEvent))
 		return;
 	if (pEvent->nEvent == IBLIS_QUEST_ENTER && pEvent->nPlayerId && IsWormLair(pEvent->nLevelId))
@@ -4532,6 +4539,7 @@ void RegisterQuests(const IblisEngine *pEngine)
 	pEngine->Register("quest.event", "darkening.quests", (void *)&QuestEvent);
 	pEngine->Register("level.populate", "darkening.town", (void *)&PlaceTown);
 	pEngine->Register("item.use", "d14", (void *)&DrinkSpectralElixir);   /* the Spectral Elixir's code (mod/excel/misc.txt) */
+	pEngine->Register("monster.ai", "dktrader", (void *)&TraderMind);
 	pEngine->Register("item.use", "dt2", (void *)&ReadStrangeBook);
 }
 

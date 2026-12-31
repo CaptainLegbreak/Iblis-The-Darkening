@@ -258,6 +258,27 @@ pays 200 gold for each level of the area. A game's house is filled once, so he a
 - **Chosen by Claude while building:** the house, its rooms and what stands in them, which demons, the gold.
 - With it, what the errands lay on a dungeon level is laid on that level alone: a quest's own place played as the same level (the Lair of the Worms as 9) could have got it before.
 
+## The Wandering Trader (waiting for the owner, 2026-12-30)
+
+Hellfire's pedlar: his pictures (standing and walking), his number and an empty line of text are in its files, and no code. In `rules/darkening/cut_quests.json` (`Q_TRADER`).
+
+- **When he comes:** the player is back in Old Tristram from a dungeon level deeper than any he had entered in that difficulty (levels 1 to 16 and 17 to 24 counted apart; the
+  quests' own places don't count). He comes from out of sight, as the player walks off from where he came in.
+- **What he does:** he walks the town's paths, the only one of its people who does, towards a player who is out of his sight, rests near him, and stands while he is talked to.
+- **The trade:** a ditty asks for a plain helm, shield or sword, one of the three at random. The box lists the plain ones the player carries (normal and superior, at most five). For one of them
+  he gives a magic one of its kind, identified, of the depth the player has seen, on a base no lesser than the plain one's: where nothing that good comes from that depth, his magic is on the plain one's
+  own base. No room in the inventory: it lies at the player's feet. Then he walks out of sight and is gone.
+- **When he doesn't trade:** he goes when the player next goes down. A new deepest level brings him again.
+- **With Hellfire's switch:** off without it, like Hellfire's other townsfolk.
+- **Ours:** the ditties' words, as Hellfire shipped none, and he is silent, as his recording (TRADER1.wav) isn't in its files.
+
+`native/src/trader.h`; `tools/trader.py` lists the helms, shields and swords (`data/darkening/trader.txt`); `tools/monster_pack.py` makes his pictures, his shadow turned from the file's last colour to
+black. He thinks with a mind of ours (`dktrader`), which needs Iblis-Engine 0655. The paths are worked out from the town's solid squares, with the way between two points straight and clear.
+
+**Checked** in the Linux test build (Normal, one player, test shortcuts for the levels and the plain things): he comes on entering the game with a visit due, and on coming back up from a level entered for
+the first time; not after one already seen; he goes when the player goes down; each of the three trades; nothing plain to give; a magic one not offered; a full inventory; a plain thing better than the depth gives;
+his leaving. The pack without him is the same as before. Not checked: Nightmare and Hell, a game with others, a Windows build.
+
 ## A new game counts afresh
 
 A character's next game can have the last one's seed, and the native library counts a level's dead by seed: a cellar half cleared in one game

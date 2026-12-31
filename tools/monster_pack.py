@@ -136,6 +136,10 @@ TOWNERS = [("TOWN_DEADGUY", "butch", "deadguy", 6, "Wounded Townsman", 0, -1, -1
 PRIESTS = [("TOWN_PRIEST", "priest", "priest8", 6, "darkening:ui:cut.tremain", 0, -1, -1),
            ("TOWN_PRIEST_BURNT", "butch", "deadguy", 6, "darkening:ui:cut.tremain", 1, -1, -1)]
 PRIEST = None
+# The Wandering Trader (tools/engine_pack.py sets TRADER): Hellfire's own pictures of him, never used, standing and walking, the only one of the people who does
+TRADERS = [("TOWN_TRADER", "trader", "tradern", 3, "The Wandering Trader", 0, -1, -1)]
+TRADER = False
+TRADER_AI = "dktrader"   # native/src/trader.h TraderMind
 # Diablo's AnimOrder (towners.cpp TownCtrlMsg steps a towner through its row's frames, from 1, up to its -1), as the
 # exe has it (tools/exearrays.py; Griswold's row keeps the exe's 15, 5, 1, which devilution notes as a bug)
 TOWNER_ANIM = os.path.join(HERE, "..", "mod", "darkening", "towner_anim.txt")
@@ -452,17 +456,23 @@ def main(art, out, d2_tables, table, report, avoid=()):
     # its one animation as NU in all eight directions (Diablo draws a towner the same whichever way), a monstats2 row
     # and an NPC row that stands still; darkening.town places them and darkening.quests answers their talk
     orders = anim_orders()
-    for tid, folder, cel, delay, name_str, keep, order, direction in TOWNERS + (PRIESTS if PRIEST else []):
+    for tid, folder, cel, delay, name_str, keep, order, direction in TOWNERS + (PRIESTS if PRIEST else []) + (TRADERS if TRADER else []):
         path = os.path.join(art, "towners", folder, cel + ".dc6")
         if not os.path.exists(path):
             report.append("towners: no converted art for %s (%s)" % (tid, path))
             continue
         nd, nf, blocks = ps.read_dc6(path)
         frames = [[bytearray(b) for b in blocks[k * nf:(k + 1) * nf]] for k in range(nd)]
-        for fr in frames:
+        walk = []
+        if tid == "TOWN_TRADER":
+            wd, wf, wb = ps.read_dc6(path.replace("tradern", "traderw"))
+            walk = [[bytearray(b) for b in wb[k * wf:(k + 1) * wf]] for k in range(wd)]
+        for fr in frames + walk:
             for blk in fr:
                 oy = struct.unpack_from("<i", blk, 16)[0]
                 struct.pack_into("<i", blk, 16, oy + 16)
+                if tid == "TOWN_TRADER":   # his shadow is in the file's last colour, where the others' are in black
+                    ps.remap_block(blk, list(range(255)) + [0])
                 if table:
                     ps.remap_block(blk, table)
                 if tid == "TOWN_PRIEST_BURNT":
@@ -481,13 +491,14 @@ def main(art, out, d2_tables, table, report, avoid=()):
         m2id = "darkening_%s" % tid.lower()
         # the same animation in each mode Diablo II may put a townsperson in (standing, walking, the NPC's own S1/SC)
         for mode in TOWNER_MODES:
+            frs, n = (walk, len(walk[0])) if walk and mode in ("WL", "RN") else (frames, nf)
             dc6 = os.path.join(out, "data", "global", "monsters", tk, "TR", "%sTRLIT%sHTH.dc6" % (tk, mode))
             os.makedirs(os.path.dirname(dc6), exist_ok=True)
-            ps.write_dc6(dc6, len(frames), frames)
+            ps.write_dc6(dc6, len(frs), frs)
             cof = os.path.join(out, "data", "global", "monsters", tk, "COF", "%s%sHTH.cof" % (tk, mode))
             os.makedirs(os.path.dirname(cof), exist_ok=True)
-            ps.write_cof(cof, "hth", nf, [0] * nf, ps.box(frames), 256)
-            records.append(["%s%sHTH" % (tk, mode), nf, speed(delay)] + [0] * nf)
+            ps.write_cof(cof, "hth", n, [0] * n, ps.box(frs), 256)
+            records.append(["%s%sHTH" % (tk, mode), n, speed(delay)] + [0] * n)
         row = dict(zip(m2_head, m2_template + [""] * (len(m2_head) - len(m2_template))))
         for c in ("HDv", "TRv", "LGv", "Rav", "Lav", "RHv", "LHv", "SHv") + tuple("S%dv" % i for i in range(1, 9)):
             row[c] = ""
@@ -510,6 +521,9 @@ def main(art, out, d2_tables, table, report, avoid=()):
                     "killable": "", "MinGrp": "1", "MaxGrp": "1", "Rarity": "0", "MonSound": "", "UMonSound": "",
                     "Velocity": "0", "Run": "0", "isSpawn": "1", "DescStr": "", "zoo": "0", "switchai": "0",
                     "lUndead": "", "hUndead": "", "demon": "", "threat": ""})
+        if tid == "TOWN_TRADER":
+            row.update({"AI": TRADER_AI, "Velocity": "3", "Run": "3", "aidel": "5", "aidel(N)": "5", "aidel(H)": "5"})
+            ais[TRADER_AI] = True
         ms_out.append([row.get(c, "") for c in out_head])
     ms_out += talkers
     m2_out += m2_talkers
