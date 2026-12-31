@@ -220,7 +220,7 @@ The pack with them has `data/darkening/errands.txt` (tools/errands.py): which ar
   gives three of **Adria's Potion** (Diablo's unused picture 16; all life and mana back), and from the next visit to town always sells it, for that difficulty.
 - **Chosen by Claude while building:** the chances, counts and sums; the potion's price, 1,000 gold; "Vial" for the design's Bundle of Reagents, as the unused picture shows a vial.
 
-## Errands, the next three: lost things (built 2026-12-30; waiting for the owner's word)
+## Errands, the next three: lost things (built 2026-12-30; in since the owner saw them: "continue", 2026-12-30)
 
 "Errands (3)" in tools/engine_pack.py. They come, show and end as the first ones do. Each names a dungeon level from four above to one below the deepest the player has been
 to (15 at the most); what is looked for lies there in every game until it is found.
