@@ -45,7 +45,8 @@ Not in it:
 ## The second version
 
 Being built here now, and not in the beta: The Darkening 2, where the Warrior, Rogue, Sorcerer and Monk are Diablo II classes, with three skill trees of
-ten each, class items and new uniques, in Diablo's world. [What it is and how far it is](docs/CLASS_TREES.md).
+ten each, class items and new uniques, in Diablo's world. [What it is and how far it is](docs/CLASS_TREES.md). The class skills are in, and so are Diablo's [cut quests](docs/CUT_QUESTS.md), eighteen
+errands from the townsfolk and Hellfire's unused Wandering Trader among them. The Black Reliquary and the Uber bosses are still to come.
 
 ## What's here
 
