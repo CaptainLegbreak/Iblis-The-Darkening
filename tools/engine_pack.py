@@ -1737,6 +1737,7 @@ def main():
         if "The Fallen Angel" in cut:   # the store's barrels: Diablo's, under a name of their own, with nothing of Diablo II's in them
             keg = list(next(r for r in orows if r[obh.index("Name")] == "darkening:barrel"))
             keg[obh.index("Name")], keg[obh.index("OperateFn")] = "darkening:key_barrel", "0"
+            keg[obh.index("description - not loaded")] = "Darkening key barrel"   # the row's key: a second row with a barrel's would replace the barrel
             keg[obh.index("PopulateFn")] = "0"
             orows.append(keg)
         if "Shadowfang" in cut:
@@ -1747,6 +1748,7 @@ def main():
             orows.append([forge.get(c, "") for c in obh])
             lever = list(next(r for r in orows if r[obh.index("Name")] == "darkening:lever"))
             lever[obh.index("Name")] = "darkening:forge_lever"
+            lever[obh.index("description - not loaded")] = "Darkening forge lever"
             if "Id" in obh:
                 lever[obh.index("Id")] = ""
             orows.append(lever)
@@ -2502,6 +2504,15 @@ def main():
         sys.exit("the Diablo I dungeons need the native libraries: build native/ and pass --native")
     if trees and d2t:
         manifest["itemEffects"] = {"stat": "item_d1effect", "strings": "DarkeningEffect", "once": False}
+    # a table's rows are told apart by their first column: a second row of one key takes the first's place in the game, without a word (2026-12-30:
+    # ordinary barrels, levers and great chests were gone so)
+    base = os.path.join(a.out, "patches", "base")
+    for name in sorted(os.listdir(base)):
+        if name.endswith(".patch.txt"):
+            keys = [r[0] for r in read(os.path.join(base, name))[1]]
+            twice = sorted({k for k in keys if keys.count(k) > 1})
+            if twice:
+                sys.exit("%s: more than one row with the key %s" % (name, ", ".join(twice)))
     json.dump(manifest, open(os.path.join(a.out, "manifest.json"), "w", encoding="utf-8"), indent=2,
               ensure_ascii=False)
     open(os.path.join(a.out, "deferred.txt"), "w", encoding="utf-8").write(
