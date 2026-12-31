@@ -258,7 +258,7 @@ pays 200 gold for each level of the area. A game's house is filled once, so he a
 - **Chosen by Claude while building:** the house, its rooms and what stands in them, which demons, the gold.
 - With it, what the errands lay on a dungeon level is laid on that level alone: a quest's own place played as the same level (the Lair of the Worms as 9) could have got it before.
 
-## The Wandering Trader (waiting for the owner, 2026-12-30)
+## The Wandering Trader (in, 2026-12-30: the owner's "Update the repo", after his film and the question whether to put him in)
 
 Hellfire's pedlar: his pictures (standing and walking), his number and an empty line of text are in its files, and no code. In `rules/darkening/cut_quests.json` (`Q_TRADER`).
 
