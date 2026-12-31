@@ -502,8 +502,12 @@ RIVER_SQUARES = 176
 # The Fallen Angel, "set:15": Belzebub's Temple of the Damned on Hell's tiles. Entered by a red portal amid the store of barrels on level 15 (exit 4), left by
 # the one back (exit 0)
 TEMPLE = ("Darkening - The Temple of the Damned", "Temple of the Damned", ("temple", "l4", "l4/l4_4.pal", [], "set:15"))
+# Pepin's errand of the demon (docs/CUT_QUESTS.md), "set:16": the sick villager's house, of a map of ours (tools/d1_duns.py HOUSE). Entered by the door of the house
+# with the barrel, east of Pepin's (the town's exit 8), shut but while the errand is open; left by the door in its far wall (exit 0)
+HOUSE = ("Darkening - The Sick Villager's House", "The Sick Villager's House", ("villagershouse", "l1", "l1/l1_2.pal", [], "set:16"))
+HOUSE_DOOR = {"to": None, "at": [75, 68], "label": "darkening:ui:cut.house", "pieces": [218, 1144] + list(range(849, 857)) + list(range(1152, 1157)), "near": 4}   # the door's wall and what its picture stands before
 CUT_LEVELS = [("Lair of the Worms", [WORMS]), ("The Butcher's Chamber", [BUTCHERS]), ("Horazon's Sanctum", SANCTUM),
-              ("Lights in the Wood", WOODS), ("Island of the Sunless Sea", [SEA]), ("Shadowfang", [RIVER]), ("The Fallen Angel", [TEMPLE])]
+              ("Lights in the Wood", WOODS), ("Island of the Sunless Sea", [SEA]), ("Shadowfang", [RIVER]), ("The Fallen Angel", [TEMPLE]), ("Errands (5)", [HOUSE])]
 POISON = ("Darkening - Poisoned Water Supply", "Poisoned Water Supply", ("pwater", "l3", "l3/l3pfoul.pal", [[1, 31]], "set:4"))
 
 
@@ -532,6 +536,9 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places, cut=())
         assert len(town["exits"]) == 8
         town["squareSets"] = dict(town["squareSets"], woods=[[x - 36 + WOOD_CRACK_AT[0], y - 78 + WOOD_CRACK_AT[1], p, sol]
                                                              for x, y, p, sol in town["squareSets"]["hell"] if x < 46])
+    if "Errands (5)" in cut:
+        town["exits"].append(dict(HOUSE_DOOR))
+        assert len(town["exits"]) == 9   # exit 8 (native/src/errands.h ErrandHouse)
     town["populate"] = "darkening.town"   # its people (native/src/darkening_quests.cpp PlaceTown)
     for n, (row_name, shown, (name, tileset, pal, cycle, param)) in enumerate(names + [LAIR, CHAMBER, POISON, TOMB] + [c for quest, lvls in CUT_LEVELS if quest in cut for c in lvls]):
         if tileset not in done:
@@ -576,6 +583,8 @@ def dungeons(levels, out, d2_pal, done, level_rows, preset_rows, places, cut=())
             exits = [{"to": None, "label": TRIG + "back", "labelValue": 12, "pieces": pieces(STAIR_PIECES["l3"][0])}]
         elif param == "set:12":
             exits = [{"to": None, "label": "darkening:ui:cut.passage", "pieces": pieces(TOWN_WARP_PIECES[1])}]
+        elif param == "set:16":
+            exits = [{"to": None, "label": "darkening:ui:cut.out", "pieces": [30, 32, 35, 39, 44, 45], "near": 4}]   # the door, and the earth behind that its picture stands before
         elif param in ("set:7", "set:10", "set:14", "set:15"):
             exits = [{"to": None, "as": "portal"}]
         elif param in ("set:8", "set:9"):

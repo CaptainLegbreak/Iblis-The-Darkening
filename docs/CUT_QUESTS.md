@@ -247,6 +247,17 @@ to (15 at the most); what is looked for lies there in every game until it is fou
 - **Chosen by Claude while building:** the design's spellbooks are skill points, as this pack has none (docs/CLASS_TREES.md); the counts and levels; the level required of both uniques,
   30 where the tables' rule gave 46 and 42, and 45% less strength and dexterity for the Bloodsworn Axe, so that it can be used when it is won; its picture, the traveller's in red.
 
+## Errands, the last: Pepin's Demon (built 2026-12-30; waiting for the owner's word)
+
+"Errands (5)" in tools/engine_pack.py. Pepin fled a demon in a sick villager's house and left its door open. The house is the one east of his with a barrel by its door (the town's exit 8, open
+while the errand is). One demon is in it: a unique of Diablo's of the demons' kind, from up to three levels above the deepest the player has been to. Told that it is dead, Pepin
+pays 200 gold for each level of the area. A game's house is filled once, so he asks it once a game at the most.
+
+- **The house** is a map of our own, two rooms of the Cathedral's pieces (`tools/d1_duns.py` HOUSE): Belzebub has none for this, as the errands aren't among its quests. It is played as the
+  dungeon level its demon is of, for what falls there; the dungeon's quests take no notice of it.
+- **Chosen by Claude while building:** the house, its rooms and what stands in them, which demons, the gold.
+- With it, what the errands lay on a dungeon level is laid on that level alone: a quest's own place played as the same level (the Lair of the Worms as 9) could have got it before.
+
 ## A new game counts afresh
 
 A character's next game can have the last one's seed, and the native library counts a level's dead by seed: a cellar half cleared in one game

@@ -105,7 +105,7 @@ enum { SET_LEVEL = 100 };
 /* 7, the Butcher's Old Chamber: Belzebub's cellar (tools/belzebub_maps.py's vilepit) */
 /* 8 to 10, Horazon's Sanctum, its Pit and its great hall, Belzebub's too (sanctum and hall made of its kit) */
 enum { SL_WORMLAIR = 6, SL_BUTCHERCHAMBER = 7, SL_SANCTUM = 8, SL_PIT = 9, SL_SANCTUMHALL = 10,
-	SL_PASSAGE = 11, SL_WOODS = 12, SL_SUNLESSSEA = 13, SL_RIVER = 14, SL_TEMPLE = 15 };   /* 11 and 12, Lights in the Wood: Belzebub's Underground Passage and Forest's Edge */
+	SL_PASSAGE = 11, SL_WOODS = 12, SL_SUNLESSSEA = 13, SL_RIVER = 14, SL_TEMPLE = 15, SL_HOUSE = 16 };   /* 11 and 12, Lights in the Wood: Belzebub's Underground Passage and Forest's Edge */
 static bool IsWoods(int nSetLevel)
 {
 	return nSetLevel == SL_PASSAGE || nSetLevel == SL_WOODS || nSetLevel == SL_SUNLESSSEA || nSetLevel == SL_RIVER || nSetLevel == SL_TEMPLE;   /* 13, the island, 14, the River of Flame, and 15, the Temple of the Damned: laid the same way */
@@ -121,15 +121,23 @@ static int ParamLevel(const char *szParam)
 	if (strncmp(szParam, "set:", 4) == 0)
 		return atoi(szParam + 4) == SL_VILEBETRAYER || atoi(szParam + 4) == SL_BONECHAMB || atoi(szParam + 4) == SL_POISONWATER
 		    || atoi(szParam + 4) == SL_SKELKING || atoi(szParam + 4) == SL_WORMLAIR || atoi(szParam + 4) == SL_BUTCHERCHAMBER || IsHorazons(atoi(szParam + 4))
-		    || IsWoods(atoi(szParam + 4)) ? SET_LEVEL + atoi(szParam + 4) : 0;
+		    || atoi(szParam + 4) == SL_HOUSE || IsWoods(atoi(szParam + 4)) ? SET_LEVEL + atoi(szParam + 4) : 0;
 	return atoi(szParam);
 }
 static bool IsSetLevel(int nLevel)
 {
 	return nLevel == SET_LEVEL + SL_VILEBETRAYER || nLevel == SET_LEVEL + SL_BONECHAMB || nLevel == SET_LEVEL + SL_POISONWATER
 	    || nLevel == SET_LEVEL + SL_SKELKING || nLevel == SET_LEVEL + SL_WORMLAIR || nLevel == SET_LEVEL + SL_BUTCHERCHAMBER || IsHorazons(nLevel - SET_LEVEL)
-	    || IsWoods(nLevel - SET_LEVEL);
+	    || nLevel == SET_LEVEL + SL_HOUSE || IsWoods(nLevel - SET_LEVEL);
 }
+/* 16, the sick villager's house of Pepin's errand (errands.h): the one demon in it, chosen for the player and kept by the game's seed and difficulty; the
+ * house is of that demon's dungeon level */
+static std::map<unsigned long long, int> &Houses()
+{
+	static std::map<unsigned long long, int> tHouses;
+	return tHouses;
+}
+static int gnHouseDemon = -1;   /* of the house being made, a row of UniqMonst */
 /* the dungeon level a level's monsters, items and drops are of: a set level's, its quest's (questlist _qlevel) */
 static int DungeonLevel(int nLevel)
 {
@@ -151,6 +159,8 @@ static int DungeonLevel(int nLevel)
 		return 12;
 	if (nLevel == SET_LEVEL + SL_RIVER)
 		return 14;
+	if (nLevel == SET_LEVEL + SL_HOUSE)
+		return gnHouseDemon < 0 ? 4 : UniqMonst[gnHouseDemon].mlevel;
 	if (nLevel == SET_LEVEL + SL_TEMPLE)
 		return 15;
 	if (IsWoods(nLevel - SET_LEVEL))
@@ -408,6 +418,26 @@ static void SetBoss(const char *szName, int nX, int nY)
 					}
 		return;
 	}
+}
+/* the sick villager's house (our own map, tools/d1_duns.py HOUSE, on the Cathedral's tiles): the front room with the door out in its far wall, a door in the
+ * wall between, and the demon behind it. The door out is a way (exit 0), not a door of Diablo's that opens */
+static void CreateHouse()
+{
+	static BYTE kRooms[] = { 17, 17, 30, 24, 17, 25, 30, 34 };   /* each with the walls that stand before it */
+	pLevelPieces = (BYTE *)gaLevelPieces;
+	LoadPreL1Dungeon("Levels\\L1Data\\Dk_House.DUN", 23, 18);
+	LoadL1Dungeon("Levels\\L1Data\\Dk_House.DUN", 23, 18);
+	DRLG_ListTrans(sizeof(kRooms) / 4, kRooms);
+	FillSolidBlockTbls();
+	AddL1Objs(0, 18, MAXDUNX, MAXDUNY);
+	static const int kThings[][3] = { { OBJ_BARREL, 28, 17 }, { OBJ_BARREL, 29, 17 }, { OBJ_BARREL, 29, 18 }, { OBJ_CANDLE2, 18, 18 }, { OBJ_BOOKSTAND, 18, 22 },
+		{ OBJ_CANDLE2, 18, 26 }, { OBJ_CANDLE2, 28, 32 }, { OBJ_DECAP, 20, 29 }, { OBJ_BARREL, 28, 26 }, { OBJ_CHEST1, 18, 32 } };
+	for (const auto &t : kThings)
+		if (!nSolidTable[dPiece[t[1]][t[2]]] && dObject[t[1]][t[2]] == 0)
+			AddObject(t[0], t[1], t[2]);
+	if (gnHouseDemon >= 0)
+		SetBoss(UniqMonst[gnHouseDemon].mName, 22, 30);
+	numtrigs = 0;
 }
 /* Horazon's Sanctum (docs/CUT_QUESTS.md): the walkways, the Pit and the great hall, Belzebub's (tools/belzebub_maps.py), on the
  * Cathedral's tiles. What a map leaves empty is the dark: no piece, and nobody walks there. Every square one can walk is of one see-through
@@ -865,6 +895,10 @@ static void CreateSetLevel(int nLevel)
 	}
 	if (setlvlnum == SL_BUTCHERCHAMBER) {
 		CreateButcherChamber();
+		return;
+	}
+	if (setlvlnum == SL_HOUSE) {
+		CreateHouse();
 		return;
 	}
 	if (IsHorazons(setlvlnum)) {
@@ -1479,6 +1513,12 @@ static int DungeonMake(IblisLevelRequest *pRequest)
 				tExit.nY = kAt[i][2];
 			}
 		}
+		if (setlevel && setlvlnum == SL_HOUSE && pRequest->nExits < IBLIS_LEVEL_EXITS) {   /* before the door in its far wall */
+			IblisLevelExit &tExit = pRequest->aExits[pRequest->nExits++];
+			tExit.nExit = 0;
+			tExit.nX = 23;
+			tExit.nY = 17;
+		}
 		if (setlevel && setlvlnum == SL_BUTCHERCHAMBER && pRequest->nExits < IBLIS_LEVEL_EXITS) {
 			IblisLevelExit &tExit = pRequest->aExits[pRequest->nExits++];
 			tExit.nExit = 0;
@@ -1765,6 +1805,10 @@ static void MakeLevel(int nLevel, unsigned int nGameSeed, int nDifficulty, int *
 	gbMaxPlayers = 1;
 	gnDifficulty = nDifficulty;
 	gaBountyNow.clear();
+	if (nLevel == SET_LEVEL + SL_HOUSE) {
+		const auto itHouse = Houses().find(((unsigned long long)(unsigned)nDifficulty << 32) | nGameSeed);
+		gnHouseDemon = itHouse == Houses().end() ? -1 : itHouse->second;
+	}
 	if (nLevel >= 1 && nLevel <= 16 && !Bounties().empty())
 		for (const int u : Bounties()[((unsigned long long)(unsigned)nDifficulty << 32) | nGameSeed])
 			if (UniqMonst[u].mlevel == nLevel)
@@ -3457,6 +3501,29 @@ extern "C" __declspec(dllexport) int DarkeningBountyPlanned(int nDungeonLevel, u
 	}
 	return n;
 #endif
+}
+/* the demon of the sick villager's house (this library's own, as the house is): one of the uniques about as deep as the player has been, for a roll; set for a
+ * game (u < 0: none); its monstats row */
+extern "C" int DarkeningHousePick(int nDeepest, unsigned int nRoll)
+{
+	const int nLast = nDeepest > 15 ? 15 : nDeepest < 3 ? 3 : nDeepest;
+	std::vector<int> aFit;
+	for (int u = UMT_BUTCHER + 1; UniqMonst[u].mtype != -1; u++)
+		if (UniqMonst[u].mlevel <= nLast && UniqMonst[u].mlevel > nLast - 4 && monsterdata[UniqMonst[u].mtype].mMonstClass == MC_DEMON && MonsterRow(-1, UniqMonst[u].mName))
+			aFit.push_back(u);
+	return aFit.empty() ? -1 : aFit[nRoll % aFit.size()];
+}
+extern "C" void DarkeningHouseSet(unsigned int nGameSeed, int nDifficulty, int u)
+{
+	const unsigned long long nKey = ((unsigned long long)(unsigned)nDifficulty << 32) | nGameSeed;
+	if (u < 0)
+		Houses().erase(nKey);
+	else
+		Houses()[nKey] = u;
+}
+extern "C" const char *DarkeningHouseRow(int u)
+{
+	return u > UMT_BUTCHER && u < 200 ? MonsterRow(-1, UniqMonst[u].mName) : 0;
 }
 /* a unique's monstats row, its name and the dungeon level it keeps to */
 extern "C" __declspec(dllexport) const char *DarkeningBountyRow(int u, const char **pszName, int *pnLevel)
@@ -6452,9 +6519,18 @@ extern "C" int DarkeningDungeonLevelOf(int nLevelId)
 	if (it == gaLevelParams.end())
 		return 0;
 	const int nLevel = ParamLevel(it->second.c_str());
+	if (nLevel == SET_LEVEL + SL_HOUSE)   /* in town: no quest of the dungeon level its demon is of has anything here */
+		return 0;
 	if (IsSetLevel(nLevel))
 		return DungeonLevel(nLevel);
 	return nLevel >= 1 && nLevel <= 24 ? nLevel : 0;
+}
+
+/* a place of a quest's own, not one of the dungeon's levels, whatever dungeon level it is played as */
+extern "C" int DarkeningIsSetPlace(int nLevelId)
+{
+	const auto it = gaLevelParams.find(nLevelId);
+	return it != gaLevelParams.end() && IsSetLevel(ParamLevel(it->second.c_str()));
 }
 
 void RegisterSpells(const IblisEngine *pEngine);

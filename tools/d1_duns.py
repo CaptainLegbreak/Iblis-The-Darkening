@@ -31,6 +31,17 @@ DUNS = {
     'town': [],
     'l4': ['vile1', 'warlord', 'warlord2', 'diab1', 'diab2a', 'diab2b', 'diab3a', 'diab3b', 'diab4a', 'diab4b'],
 }
+# ours: the sick villager's house of Pepin's errand, two rooms of the Cathedral's megatiles (the engine's walls: 26 a door, 18 to 24 the walls with earth behind)
+HOUSE = [[4, 2, 2, 26, 2, 2, 2, 23],
+         [1, 13, 13, 13, 13, 13, 13, 18],
+         [1, 13, 13, 13, 13, 13, 13, 18],
+         [1, 13, 13, 13, 13, 13, 13, 18],
+         [4, 2, 2, 2, 2, 26, 2, 18],
+         [1, 13, 13, 13, 13, 13, 13, 18],
+         [1, 13, 13, 13, 13, 13, 13, 18],
+         [1, 13, 13, 13, 13, 13, 13, 18],
+         [1, 13, 13, 13, 13, 13, 13, 18],
+         [24, 19, 19, 19, 19, 19, 19, 20]]
 LAYERS = ['items', 'monsters', 'objects', 'transparency']
 
 
@@ -62,6 +73,11 @@ def main(levels, out, cut=()):
                 sys.exit('%s is missing: convert the levels first (tools/%s)' % (src, 'belzebub_maps.py' if name.startswith('bz_') else 'convert_levels.py'))
             open(os.path.join(odir, name + '.dun'), 'wb').write(dun_bytes(json.load(open(src))))
             written += 1
+    if 'Errands (5)' in cut:
+        empty = {name: [] for name in LAYERS}
+        with open(os.path.join(out, 'data', 'global', 'darkening', 'levels', 'dun', 'l1', 'dk_house.dun'), 'wb') as f:
+            f.write(dun_bytes(dict(empty, megatiles={'width': len(HOUSE[0]), 'height': len(HOUSE), 'rows': HOUSE})))
+        written += 1
     print('d1_duns: %d DUN layouts written' % written)
 
 
