@@ -6,11 +6,11 @@ import re
 import dc6
 
 # by their order in rules/darkening/cut_quests.json, from 1
-GROUPS = {"Errands": (2, 3, 4, 5, 10, 11), "Errands (2)": (1, 8, 14, 16), "Errands (3)": (6, 9, 15), "Errands (4)": (12, 13, 17, 18)}
+GROUPS = {"Errands": (2, 3, 4, 5, 10, 11), "Errands (2)": (1, 8, 14, 16), "Errands (3)": (6, 9, 15), "Errands (4)": (12, 13, 17, 18), "Errands (5)": (7,)}
 TITLES = {2: "Griswold's Caravan", 3: "For Griswold: %s", 4: "For Griswold: %s", 5: "For Griswold: %s", 10: "Wirt's List", 11: "Wirt's Bargain",
           1: "Gillian's Dream: %s", 8: "Pepin's Reagents", 14: "Slay %s", 16: "Adria's Reagents",
           6: "Iron Figurine: Level %s", 9: "Clearwater: Level %s", 15: "Wanderer's Key: Level %s",
-          12: "Wirt's Strange Book", 13: "The Lost Traveller: Level %s", 17: "Adria: %s", 18: "Strange Device: Level %s"}
+          7: "The Villager's House", 12: "Wirt's Strange Book", 13: "The Lost Traveller: Level %s", 17: "Adria: %s", 18: "Strange Device: Level %s"}
 # Gillian's beasts: Diablo's monster types (enums.h _monster_id) by family
 FAMILIES = (("Zombie", "0-3"), ("Fallen One", "4-7 12-15"), ("Skeleton", "8-11 20-27"), ("Scavenger", "16-19"), ("Hidden", "28-33"), ("Goat Man", "34-37 42-45"),
             ("Winged Fiend", "38-41"), ("Acid Beast", "46-49"), ("Overlord", "52-55"), ("Magma Demon", "60-63"), ("Horned Demon", "64-67"), ("Storm Demon", "76-79"),
@@ -146,6 +146,8 @@ def build(out, strings, cut, read, write, art=None, palette=None, d2art=None):
         source = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "native", "devilution", "Source", "monstdat.cpp"), encoding="latin-1").read()
         for name in re.findall(r'^\t\{\s*MT_\w+,\s*"([^"]+)"', source[source.index("UniqMonst[] = {"):], re.M):
             strings["darkening:errand:14:" + name] = TITLES[14] % name
+    if "Errands (5)" in cut:
+        strings.update({"darkening:errand:7:D": "The Demon Slain: Tell Pepin", "darkening:ui:cut.house": "The sick villager's house", "darkening:ui:cut.out": "Out to town"})
     if "Errands (3)" in cut:
         for level in range(1, 16):
             for errand in (6, 9, 15):

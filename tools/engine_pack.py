@@ -1022,8 +1022,8 @@ CAMP_TOKENS = {"WA", "PS", "RC", "CI", "GH", "DC", "RG", "CK", "CW"}
 # Diablo's cut quests that are built (The Darkening 2's; native/src/darkening_quests.cpp finds each by its level), and those whose preview
 # is with the owner: packed only with --preview-skills
 CUT_QUESTS = ("Lair of the Worms", "The Butcher's Chamber", "Horazon's Sanctum", "Lights in the Wood", "Island of the Sunless Sea", "Shadowfang", "The Fallen Angel",
-              "The Strange Map", "Tremain's Charge", "Errands", "Errands (2)", "Errands (3)", "Errands (4)")
-CUT_QUESTS_WAITING = set()
+              "The Strange Map", "Tremain's Charge", "Errands", "Errands (2)", "Errands (3)", "Errands (4)", "Errands (5)")
+CUT_QUESTS_WAITING = {"Errands (5)"}
 
 # Diablo's set levels (enums.h _setlevels) as mod/excel/levels.txt names them
 SET_LEVELS = {"King Leoric's Tomb": "set_level_1", "Chamber of Bone": "set_level_2", "Poisoned Water Supply": "set_level_4",
@@ -1031,7 +1031,7 @@ SET_LEVELS = {"King Leoric's Tomb": "set_level_1", "Chamber of Bone": "set_level
               "The Butcher's Chamber": "cathedral_3", "Horazon's Sanctum": "catacombs_4", "Horazon's Pit": "catacombs_4",
               "Horazon's Great Hall": "catacombs_4", "Underground Passage": "caves_3",
               "Forest's Edge": "caves_3", "Island of the Sunless Sea": "caves_4", "The River of Flame": "hell_2",
-              "The Temple of the Damned": "hell_3"}   # the cut quests': of dungeon levels 9, 3, 8, 11, 12, 14 and 15
+              "The Temple of the Damned": "hell_3", "The Sick Villager's House": "catacombs_4"}   # the cut quests': of dungeon levels 9, 3, 8, 11, 12, 14 and 15
 
 
 def area_levels(mod, out, report):

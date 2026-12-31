@@ -8,7 +8,7 @@
  * its family, any of the three tiers. Kept per character and difficulty in the quest state, aErrands.
  *
  * Part of darkening_quests.cpp, in its namespace. */
-enum { ER_BOOK = 12, ER_TRAVELLER = 13, ER_SCROLLS = 17, ER_DEVICE = 18, ER_FIGURINE = 6, ER_CLEARWATER = 9, ER_CHEST = 15, ER_DREAM = 1, ER_REAGENTS = 8, ER_BOUNTY = 14, ER_POTIONS = 16, ER_CARAVAN = 2, ER_WEAPON = 3, ER_ARMOUR = 4, ER_ENCHANT = 5, ER_LIST = 10, ER_SALE = 11 };   /* their order in cut_quests.json, from 1 */
+enum { ER_DEMON = 7, ER_BOOK = 12, ER_TRAVELLER = 13, ER_SCROLLS = 17, ER_DEVICE = 18, ER_FIGURINE = 6, ER_CLEARWATER = 9, ER_CHEST = 15, ER_DREAM = 1, ER_REAGENTS = 8, ER_BOUNTY = 14, ER_POTIONS = 16, ER_CARAVAN = 2, ER_WEAPON = 3, ER_ARMOUR = 4, ER_ENCHANT = 5, ER_LIST = 10, ER_SALE = 11 };   /* their order in cut_quests.json, from 1 */
 enum { EP_SMITH = 0, EP_HEALER, EP_TAVERN, EP_WITCH, EP_BMAID, EP_PEGBOY };
 const struct ErrandInfo {
 	int nErrand, nWho;
@@ -27,6 +27,7 @@ const struct ErrandInfo {
 	{ ER_TRAVELLER, EP_TAVERN, "Ogden's Traveller", "darkening:tavown26", "darkening:tavown27", 0 },
 	{ ER_SCROLLS, EP_WITCH, "Adria's Scrolls", "darkening:witch30", "darkening:witch31", "darkening:witch32" },
 	{ ER_DEVICE, EP_WITCH, "Adria's Device", "darkening:witch33", "darkening:witch34", "darkening:witch37" },
+	{ ER_DEMON, EP_HEALER, "Pepin's Demon", "darkening:healer28", "darkening:healer29", "darkening:healer30" },
 	{ ER_DREAM, EP_BMAID, "Gillian's Dream", "darkening:bmaid29", "darkening:bmaid29", "darkening:bmaid30" },
 	{ ER_REAGENTS, EP_HEALER, "Pepin's Reagents", "darkening:healer31", "darkening:healer32", "darkening:healer33" },
 	{ ER_BOUNTY, EP_TAVERN, "Ogden's Bounty", "darkening:tavown30", "darkening:tavown31", "darkening:tavown32" },
@@ -130,6 +131,8 @@ void ErrandLogLine(int nWho, const Errand &e, bool bShown)
 		s += ":" + pWants->sName;
 	if (e.nErrand == ER_SCROLLS && pWants)
 		s += ":" + pWants->sName;
+	if (e.nErrand == ER_DEMON && e.nStep)
+		s += ":D";
 	if (e.nErrand == ER_TRAVELLER && e.nStep)
 		s += e.nStep == 1 ? ":O" : ":B";
 	if (e.nErrand == ER_DEVICE && e.nStep)
@@ -350,6 +353,11 @@ void ShowErrand(Talk &t, const QuestState &tState, const char *szNote = 0)
 		ErrandRow(10, "One lies somewhere on level " + std::to_string(e.aPick[1]) + " of the dungeon", 0);
 		if (gpEngine->QuestPlayerItem(kTomeShut, 0) < 1)
 			ErrandRow(ERRAND_GIVE_ROW, "Ask for the book again", S);
+	} else if (e.nErrand == ER_DEMON) {
+		ErrandRow(8, e.nStep ? "The demon is dead" : "Slay the demon in the villager's house", e.nStep ? BLUE : GOLD);
+		ErrandRow(10, "The house east of his, a barrel by its door", 0);
+		if (e.nStep)
+			ErrandRow(ERRAND_GIVE_ROW, "Tell him it is dead", S);
 	} else if (e.nErrand == ER_TRAVELLER) {
 		ErrandRow(8, !e.nStep ? "Find the traveller" : e.nStep == 1 ? "Show Ogden the Traveller's Axe" : "Slay a Balrog with the axe in hand", GOLD);
 		ErrandRow(10, !e.nStep ? "He was last seen near level " + std::to_string(e.aPick[1]) + " of the dungeon" : e.nStep == 1 ? "Have it with you when you speak to him" : "There are always some on level 13", 0);
@@ -547,6 +555,18 @@ void ErrandMenu(const IblisQuestEvent *pEvent)
 	}
 	if (e.nErrand == ER_DREAM || e.nErrand == ER_CHEST || e.nErrand == ER_TRAVELLER)
 		return;
+	if (e.nErrand == ER_DEMON) {
+		if (nRow != ERRAND_GIVE_ROW || !e.nStep) {
+			ShowErrand(t, tState);
+			return;
+		}
+		ErrandPay(pEvent, 200 * DarkeningAreaLevel(nDeepest, pEvent->nDifficulty, pEvent->nPlayerLevel));
+		const char *szThanks = p->szDone;
+		ErrandEnd(pEvent, tState, p->nWho, "done");
+		CutLine(szThanks);
+		ShowTalk(t, tState);
+		return;
+	}
 	if (e.nErrand == ER_BOOK && e.nStep) {
 		if (nRow == ERRAND_GIVE_ROW && gpEngine->QuestPlayerItem(kTomeShut, 0) < 1) {
 			ErrandFlasks(pEvent, kTomeShut, 1);
@@ -917,6 +937,24 @@ static int ErrandBounty(const IblisQuestEvent *pEvent, int nDeepest)
 	}
 	return -1;
 }
+/* the sick villager's house: its door open while the demon is wanted, and the games it has been open in, for its rooms are filled once */
+static std::set<unsigned int> &ErrandHouses()
+{
+	static std::set<unsigned int> tHouses;
+	return tHouses;
+}
+static int ErrandHouseLevel()
+{
+	return gpEngine->LevelIdByName("Darkening - The Sick Villager's House");
+}
+void ErrandHouse(const QuestState &tState)
+{
+	const int nTown = gpEngine->LevelIdByName("Darkening - Old Tristram"), nHouse = ErrandHouseLevel();
+	if (nHouse <= 0 || tState.aErrands[EP_HEALER].nErrand != ER_DEMON || tState.aErrands[EP_HEALER].nStep)
+		return;
+	gpEngine->ExitSet(nTown, 8, nHouse);
+	gpEngine->ExitSet(nHouse, 0, nTown);
+}
 /* a game begins: Ogden's creature is on its level in it, if the bounty is still open */
 void ErrandGame(const IblisQuestEvent *pEvent)
 {
@@ -927,8 +965,14 @@ void ErrandGame(const IblisQuestEvent *pEvent)
 	if (!CutQuestsOn())
 		return;
 	DarkeningBountySet(SeedOf(pEvent), pEvent->nDifficulty, -1);
+	ErrandHouses().erase(SeedOf(pEvent));
+	DarkeningHouseSet(SeedOf(pEvent), pEvent->nDifficulty, -1);
 	if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
 		return;
+	if (tState.aErrands[EP_HEALER].nErrand == ER_DEMON && !tState.aErrands[EP_HEALER].nStep) {
+		DarkeningHouseSet(SeedOf(pEvent), pEvent->nDifficulty, tState.aErrands[EP_HEALER].aPick[0]);
+		ErrandHouses().insert(SeedOf(pEvent));
+	}
 	if (tState.aErrands[EP_TAVERN].nErrand == ER_BOUNTY)
 		DarkeningBountySet(SeedOf(pEvent), pEvent->nDifficulty, tState.aErrands[EP_TAVERN].aPick[0]);
 	else if (tState.aErrands[EP_TAVERN].nErrand == ER_TRAVELLER && tState.aErrands[EP_TAVERN].nStep)
@@ -956,7 +1000,7 @@ void ErrandEvent(const IblisQuestEvent *pEvent)
 	    && ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
 		ErrandTomeOpens(pEvent, tState);
 	if (pEvent->nEvent == IBLIS_QUEST_ENTER) {
-		if (nDungeon > 0) {
+		if (nDungeon > 0 && !DarkeningIsSetPlace(pEvent->nLevelId)) {   /* a quest's own place is not the dungeon level it is played as */
 			ErrandEntered()[SeedOf(pEvent)].insert(nDungeon);
 			if (ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
 				ErrandLay(pEvent, tState, nDungeon);
@@ -975,6 +1019,20 @@ void ErrandEvent(const IblisQuestEvent *pEvent)
 			tState.aErrands[EP_TAVERN].nStep = 1;
 			WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
 			SendLog(tState);
+		}
+		return;
+	}
+	if (pEvent->nEvent == IBLIS_QUEST_KILL && pEvent->nLevelId == ErrandHouseLevel()) {
+		if (!pEvent->szMonster || !ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState) || tState.aErrands[EP_HEALER].nErrand != ER_DEMON || tState.aErrands[EP_HEALER].nStep)
+			return;
+		const char *szDemon = DarkeningHouseRow(tState.aErrands[EP_HEALER].aPick[0]);
+		if (szDemon && !_stricmp(szDemon, pEvent->szMonster)) {
+			ErrandLogLine(EP_HEALER, tState.aErrands[EP_HEALER], false);
+			tState.aErrands[EP_HEALER].nStep = 1;
+			WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+			SendLog(tState);
+			gpEngine->QuestSoundLater("darkening:questdon", 10);
+			gpEngine->Log("quests: the demon in the villager's house is dead");
 		}
 		return;
 	}
@@ -1061,7 +1119,8 @@ bool ErrandAsked(const IblisQuestEvent *pEvent, const Store &st)
 	std::vector<const ErrandInfo *> aCan;
 	const int nHad = tState.aCut[CQ_ERRANDS].nVar1;
 	const auto Can = [&](const ErrandInfo &e) {   /* the two that give a skill point, once a difficulty */
-		return e.nWho == nWho && Errands().aIn.count(e.nErrand) && !(e.nErrand == ER_SCROLLS && (nHad & EF_TAUGHT)) && !(e.nErrand == ER_BOOK && (nHad & EF_TOME));
+		return e.nWho == nWho && Errands().aIn.count(e.nErrand) && !(e.nErrand == ER_SCROLLS && (nHad & EF_TAUGHT)) && !(e.nErrand == ER_BOOK && (nHad & EF_TOME))
+		    && !(e.nErrand == ER_DEMON && (ErrandHouseLevel() <= 0 || ErrandHouses().count(SeedOf(pEvent))));   /* and the house, once a game */
 	};
 	for (const ErrandInfo &e : kErrands)   /* another than the last, where there is one */
 		if (Can(e) && e.nErrand != tState.aErrands[nWho].nLast)
@@ -1081,7 +1140,7 @@ bool ErrandAsked(const IblisQuestEvent *pEvent, const Store &st)
 	const int nLevel = DarkeningAreaLevel(nDeepest, pEvent->nDifficulty, pEvent->nPlayerLevel);
 	const int nWant = e.nErrand == ER_CARAVAN ? 3 : e.nErrand == ER_BOOK ? 3 : e.nErrand == ER_LIST ? 3 + ErrandRoll(3)
 	    : e.nErrand == ER_SALE || e.nErrand == ER_REAGENTS || e.nErrand == ER_POTIONS || e.nErrand == ER_BOUNTY || e.nErrand == ER_FIGURINE || e.nErrand == ER_CLEARWATER
-	            || e.nErrand == ER_CHEST || e.nErrand == ER_TRAVELLER || e.nErrand == ER_DEVICE ? 0 : 1;
+	            || e.nErrand == ER_CHEST || e.nErrand == ER_TRAVELLER || e.nErrand == ER_DEVICE || e.nErrand == ER_DEMON ? 0 : 1;
 	if (e.nErrand == ER_FIGURINE || e.nErrand == ER_CLEARWATER || e.nErrand == ER_CHEST) {
 		e.aPick[1] = (unsigned short)ErrandLevel(nDeepest, 0);
 		e.aPick[2] = (unsigned short)ErrandLevel(nDeepest, e.aPick[1]);
@@ -1096,6 +1155,14 @@ bool ErrandAsked(const IblisQuestEvent *pEvent, const Store &st)
 			;
 		if (e.nErrand == ER_CLEARWATER)
 			ErrandFlasks(pEvent, kFlask, ERRAND_FLASKS - gpEngine->QuestPlayerItem(kFlask, 0) - gpEngine->QuestPlayerItem(kClearwater, 0));
+	}
+	if (e.nErrand == ER_DEMON) {
+		const int u = DarkeningHousePick(nDeepest, (unsigned int)ErrandRoll(1000));
+		if (u < 0)
+			return false;
+		e.aPick[0] = (unsigned short)u;
+		DarkeningHouseSet(SeedOf(pEvent), pEvent->nDifficulty, u);
+		ErrandHouses().insert(SeedOf(pEvent));
 	}
 	if (e.nErrand == ER_TRAVELLER || e.nErrand == ER_DEVICE) {   /* he "ventured too close to the cathedral": its four levels */
 		e.aPick[1] = (unsigned short)(e.nErrand == ER_DEVICE ? ErrandLevel(nDeepest, 0) : 1 + ErrandRoll(nDeepest > 3 ? 4 : nDeepest + 1));
@@ -1123,6 +1190,7 @@ bool ErrandAsked(const IblisQuestEvent *pEvent, const Store &st)
 	tState.aErrands[nWho] = e;
 	WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
 	SendLog(tState);
+	ErrandHouse(tState);
 	CutLine(tInfo.szStart);
 	std::string s = std::string("quests: ") + pEvent->szPlayerName + " asked an errand: " + tInfo.szTitle;
 	for (int i = 0; i < e.nCount; i++)

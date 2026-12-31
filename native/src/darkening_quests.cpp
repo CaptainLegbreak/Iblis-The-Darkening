@@ -122,6 +122,10 @@ extern "C" int DarkeningBountyPlanned(int nDungeonLevel, unsigned int nGameSeed,
 extern "C" const char *DarkeningBountyRow(int u, const char **pszName, int *pnLevel);
 extern "C" int DarkeningErrandSpot(int nLevelId, unsigned int nGameSeed, int nDifficulty, int nArea, int nSalt, int *pnX, int *pnY);
 extern "C" int DarkeningMonsterTypeOf(const char *szMonster);
+extern "C" int DarkeningHousePick(int nDeepest, unsigned int nRoll);   /* the sick villager's house, and the next three */
+extern "C" void DarkeningHouseSet(unsigned int nGameSeed, int nDifficulty, int u);
+extern "C" const char *DarkeningHouseRow(int u);
+extern "C" int DarkeningIsSetPlace(int nLevelId);
 extern "C" int DarkeningTypeAt(int nType, int nDungeonLevel);
 extern "C" int DarkeningAreaLevel(int nDlvl, int nDifficulty, int nPlayerLevel);
 extern "C" int DarkeningErrandItem(IblisMonsterDrop *pDrop, int nLevel, int nDlvl, int nDifficulty, int nQuality, unsigned int nSeed);
@@ -4432,6 +4436,7 @@ void TownWarps(const IblisQuestEvent *pEvent)
 		gpEngine->ExitSet(nCrypt, 2, nTown);
 	}
 	WormDoor(tQuests);
+	ErrandHouse(tQuests);
 	WoodsWay(tQuests);
 	if (CutQuestsOn())
 		SendLog(tQuests);   /* the cellar may have been cleared by another player */
