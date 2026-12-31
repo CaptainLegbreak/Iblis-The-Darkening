@@ -4511,6 +4511,15 @@ int DrinkSpectralElixir(const IblisItemUse *pUse)
 	return 1;
 }
 
+/* Wirt's strange book, once it can be read (errands.h): a skill point, as these classes have no spellbooks */
+int ReadStrangeBook(const IblisItemUse *)
+{
+	if (gpEngine->nSize < (int)(offsetof(IblisEngine, UserAddStat) + sizeof(void *)) || !gpEngine->UserAddStat || !gpEngine->UserAddStat(5, 1))
+		return 2;
+	gpEngine->Log("quests: Wirt's strange book read: a skill point");
+	return 1;
+}
+
 void RegisterQuests(const IblisEngine *pEngine)
 {
 	if (pEngine->nSize < (int)(offsetof(IblisEngine, QuestText) + sizeof(void *)))
@@ -4518,6 +4527,7 @@ void RegisterQuests(const IblisEngine *pEngine)
 	pEngine->Register("quest.event", "darkening.quests", (void *)&QuestEvent);
 	pEngine->Register("level.populate", "darkening.town", (void *)&PlaceTown);
 	pEngine->Register("item.use", "d14", (void *)&DrinkSpectralElixir);   /* the Spectral Elixir's code (mod/excel/misc.txt) */
+	pEngine->Register("item.use", "dt2", (void *)&ReadStrangeBook);
 }
 
 /* the lever on level 14 has opened the way to the River of Flame in this game */

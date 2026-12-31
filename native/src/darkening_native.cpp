@@ -4876,6 +4876,11 @@ static int UseWanderersChest(const IblisObjectOperate *pOperate)
 		gpEngine->ObjectSetMode(0, 1);
 	return 1;
 }
+static int UseTraveller(const IblisObjectOperate *)   /* what he had is out (the quest's event comes first) */
+{
+	gpEngine->ObjectSetMode(0, 0);
+	return 1;
+}
 static int UseForgeLever(const IblisObjectOperate *pOperate)   /* over once it has opened the way (the quest's event comes first) */
 {
 	if (DarkeningForgeWay(pOperate->nGameSeed))
@@ -6472,6 +6477,7 @@ extern "C" IBLIS_MOD_EXPORT int IblisModInit(const IblisEngine *pEngine)
 	pEngine->Register("object.operate", "darkening:forge_lever", (void *)&UseForgeLever);
 	pEngine->Register("object.operate", "darkening:clearwater", (void *)&UseClearwater);
 	pEngine->Register("object.operate", "darkening:wanderers_chest", (void *)&UseWanderersChest);
+	pEngine->Register("object.operate", "darkening:traveller", (void *)&UseTraveller);
 	pEngine->Register("object.operate", "darkening:hellforge", (void *)&UseStays);
 	if (pEngine->nSize >= (int)(offsetof(IblisEngine, ObjectSpawnMonster) + sizeof(void *)))
 		for (int ot = 0; ot < (int)(sizeof(kObjectRow) / sizeof(kObjectRow[0])); ot++)   /* Diablo's barrels, chests and sarcophagi; the others fall back */
