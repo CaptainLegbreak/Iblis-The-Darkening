@@ -233,7 +233,7 @@ to (15 at the most); what is looked for lies there in every game until it is fou
 - **Chosen by Claude while building:** the levels, the numbers, the reward; the pool is Diablo's Purifying Spring and the chest one of its chests; the figurine is Diablo II's
   jade figurine in iron grey, the key Diablo II's own, the full flask Diablo's in blue (Diablo's unused pictures for the first two show an amulet and a spearhead).
 
-## Errands, four of the last five (built 2026-12-30; waiting for the owner's word)
+## Errands, four of the last five (built 2026-12-30; in since the owner saw them: "continue", 2026-12-30)
 
 "Errands (4)" in tools/engine_pack.py. They come, show and end as the first ones do. Pepin's demon, the eighteenth errand, is still to be built: it needs a house of its own.
 
