@@ -8,7 +8,7 @@
  * its family, any of the three tiers. Kept per character and difficulty in the quest state, aErrands.
  *
  * Part of darkening_quests.cpp, in its namespace. */
-enum { ER_FIGURINE = 6, ER_CLEARWATER = 9, ER_CHEST = 15, ER_DREAM = 1, ER_REAGENTS = 8, ER_BOUNTY = 14, ER_POTIONS = 16, ER_CARAVAN = 2, ER_WEAPON = 3, ER_ARMOUR = 4, ER_ENCHANT = 5, ER_LIST = 10, ER_SALE = 11 };   /* their order in cut_quests.json, from 1 */
+enum { ER_BOOK = 12, ER_TRAVELLER = 13, ER_SCROLLS = 17, ER_DEVICE = 18, ER_FIGURINE = 6, ER_CLEARWATER = 9, ER_CHEST = 15, ER_DREAM = 1, ER_REAGENTS = 8, ER_BOUNTY = 14, ER_POTIONS = 16, ER_CARAVAN = 2, ER_WEAPON = 3, ER_ARMOUR = 4, ER_ENCHANT = 5, ER_LIST = 10, ER_SALE = 11 };   /* their order in cut_quests.json, from 1 */
 enum { EP_SMITH = 0, EP_HEALER, EP_TAVERN, EP_WITCH, EP_BMAID, EP_PEGBOY };
 const struct ErrandInfo {
 	int nErrand, nWho;
@@ -23,6 +23,10 @@ const struct ErrandInfo {
 	{ ER_FIGURINE, EP_SMITH, "Griswold's Figurine", "darkening:bsmith39", "darkening:bsmith40", "darkening:bsmith43" },
 	{ ER_CLEARWATER, EP_HEALER, "Pepin's Clearwater", "darkening:healer34", "darkening:healer35", "darkening:healer36" },
 	{ ER_CHEST, EP_TAVERN, "The Wanderer's Chest", "darkening:tavown33", "darkening:tavown34", 0 },
+	{ ER_BOOK, EP_PEGBOY, "Wirt's Strange Book", "darkening:pegboy29", "darkening:pegboy30", "darkening:pegboy31" },
+	{ ER_TRAVELLER, EP_TAVERN, "Ogden's Traveller", "darkening:tavown26", "darkening:tavown27", 0 },
+	{ ER_SCROLLS, EP_WITCH, "Adria's Scrolls", "darkening:witch30", "darkening:witch31", "darkening:witch32" },
+	{ ER_DEVICE, EP_WITCH, "Adria's Device", "darkening:witch33", "darkening:witch34", "darkening:witch37" },
 	{ ER_DREAM, EP_BMAID, "Gillian's Dream", "darkening:bmaid29", "darkening:bmaid29", "darkening:bmaid30" },
 	{ ER_REAGENTS, EP_HEALER, "Pepin's Reagents", "darkening:healer31", "darkening:healer32", "darkening:healer33" },
 	{ ER_BOUNTY, EP_TAVERN, "Ogden's Bounty", "darkening:tavown30", "darkening:tavown31", "darkening:tavown32" },
@@ -30,10 +34,14 @@ const struct ErrandInfo {
 	{ ER_SALE, EP_PEGBOY, "Wirt's Bargain", "darkening:pegboy28", "darkening:pegboy28", 0 },
 };
 const char *const kErrandPeople[] = { "TOWN_SMITH", "TOWN_HEALER", "TOWN_TAVERN", "TOWN_WITCH", "TOWN_BMAID", "TOWN_PEGBOY" };
-enum { MENU_ERRAND = 200, ERRAND_TOPIC = 30000, ERRAND_GIVE_ROW = 16, ERRAND_AGAIN_ROW = 18, ERRAND_FORGET_ROW = 20, ERRAND_SALE_GOLD = 1000, ERRAND_FLASKS = 3, STAT_INDESTRUCTIBLE = 152 };
+enum { MENU_ERRAND = 200, ERRAND_TOPIC = 30000, ERRAND_GIVE_ROW = 16, ERRAND_AGAIN_ROW = 18, ERRAND_FORGET_ROW = 20, ERRAND_SALE_GOLD = 1000, ERRAND_FLASKS = 3, STAT_NEWSKILLS = 5, STAT_INDESTRUCTIBLE = 152,
+	MT_BALROG_FIRST = 85, MT_BALROG_LAST = 88 };   /* enums.h: the Slayer, the Guardian, the Vortex Lord and the Balrog */
 
 const char *const kReagents = "drg", *const kHorn = "dbh", *const kAdriasPotion = "dap",
-    *const kFigurine = "dif", *const kFlask = "dwf", *const kClearwater = "dwc", *const kKey = "dwk";
+    *const kFigurine = "dif", *const kFlask = "dwf", *const kClearwater = "dwc", *const kKey = "dwk",
+    *const kTomeShut = "dt1", *const kTome = "dt2", *const kEyepiece = "dce", *const kDevice = "dav";
+/* what a character has had of the errands in a difficulty, in aCut[CQ_ERRANDS].nVar1: Adria's potion for sale; the two that give a skill point, once each */
+enum { EF_POTION = 1, EF_TAUGHT = 2, EF_TOME = 4 };
 struct ErrandThing {
 	char cKind;   /* b, m, a, f */
 	char cPart;   /* w or a of a base; p or s of an affix */
@@ -120,7 +128,13 @@ void ErrandLogLine(int nWho, const Errand &e, bool bShown)
 		s += (pWants->cKind == 'a' ? std::string(":") + pWants->cPart + ":" : std::string(":")) + pWants->sCode;
 	if (pWants && e.nErrand == ER_DREAM)
 		s += ":" + pWants->sName;
-	if (e.nErrand == ER_CLEARWATER || (e.nErrand == ER_FIGURINE && !e.nStep))
+	if (e.nErrand == ER_SCROLLS && pWants)
+		s += ":" + pWants->sName;
+	if (e.nErrand == ER_TRAVELLER && e.nStep)
+		s += e.nStep == 1 ? ":O" : ":B";
+	if (e.nErrand == ER_DEVICE && e.nStep)
+		s += ":S";
+	if (e.nErrand == ER_CLEARWATER || (e.nErrand == ER_FIGURINE && !e.nStep) || (e.nErrand == ER_BOOK && e.nStep) || (e.nErrand == ER_DEVICE && !e.nStep) || (e.nErrand == ER_TRAVELLER && !e.nStep))
 		s += ":L" + std::to_string(e.aPick[1]);
 	if (e.nErrand == ER_CHEST)
 		s += e.nStep ? ":C" + std::to_string(e.aPick[2]) : ":L" + std::to_string(e.aPick[1]);
@@ -218,6 +232,34 @@ int ErrandMatch(const Errand &e, std::vector<ErrandItem> &aItems, int aFound[5])
 	}
 	return nFound;
 }
+/* how many scrolls of the spell Adria studies he has; with bTake those she wants go */
+static bool ErrandTake(const ErrandItem &t);
+static int ErrandScrolls(const Errand &e, bool bTake)
+{
+	int n = 0;
+	const ErrandThing *p = ErrandWants(e, 0);
+	for (const ErrandItem &t : ErrandItems())
+		if (p && t.pThing && t.pThing->cKind == 'm' && t.pThing->sName == p->sName && (!bTake || (n < e.aPick[1] && ErrandTake(t))))
+			n++;
+	return n;
+}
+/* the unique szUnique among what he wears and carries: its id and whether he wears it, or 0 */
+static unsigned int ErrandUnique(const char *szUnique, bool *pbWorn)
+{
+	IblisUserItem aItems[128];
+	const int n = gpEngine->UserItems(aItems, 128);
+	for (int i = 0; i < n && i < 128; i++) {
+		IblisUserItemInfo tInfo;
+		memset(&tInfo, 0, sizeof(tInfo));
+		tInfo.nSize = sizeof(tInfo);
+		if (aItems[i].nQuality != IBLIS_QUALITY_UNIQUE || aItems[i].nPlace > 1 || !gpEngine->UserItemInfo(aItems[i].nItemId, &tInfo) || strcmp(tInfo.szUnique, szUnique))
+			continue;
+		if (pbWorn)
+			*pbWorn = aItems[i].nPlace == 0;
+		return aItems[i].nItemId;
+	}
+	return 0;
+}
 /* Griswold's three: the items of the player's that his work could be done on, in the order the box shows them */
 std::vector<int> ErrandChoices(const Errand &e, const std::vector<ErrandItem> &aItems)
 {
@@ -227,6 +269,11 @@ std::vector<int> ErrandChoices(const Errand &e, const std::vector<ErrandItem> &a
 		const ErrandItem &t = aItems[k];
 		if (t.u.nPlace != 1 || !t.pThing || t.pThing->cKind != 'b')
 			continue;
+		if (e.nErrand == ER_DEVICE) {   /* the staff goes into the making: none rarer than a magic one */
+			if (ErrandFamily(*p, *t.pThing) && t.u.nQuality <= IBLIS_QUALITY_MAGIC)
+				aOut.push_back((int)k);
+			continue;
+		}
 		if (p->cKind == 'b' ? ErrandFamily(*p, *t.pThing) && (e.nErrand == ER_FIGURINE ? !gpEngine->UserItemTotal(t.u.nItemId, STAT_INDESTRUCTIBLE) : tolower((unsigned char)t.pThing->sCode[0]) != 'f')
 		                    : t.u.bIdentified && t.u.nQuality == IBLIS_QUALITY_MAGIC
 		            && p->sCode == (p->cPart == 's' ? t.tInfo.tSuffix.szName : t.tInfo.tPrefix.szName))
@@ -258,7 +305,7 @@ void ShowErrand(Talk &t, const QuestState &tState, const char *szNote = 0)
 	ErrandRow(2, p->szTitle, GOLD);
 	gpEngine->QuestMenuLine(5, 0, 0, IBLIS_MENU_LINE, -1);
 	const ErrandThing *pWants = ErrandWants(e, 0);
-	if (e.nErrand == ER_CARAVAN || e.nErrand == ER_LIST) {
+	if (e.nErrand == ER_CARAVAN || e.nErrand == ER_LIST || (e.nErrand == ER_BOOK && !e.nStep)) {
 		int aFound[5];
 		const int nFound = ErrandMatch(e, aItems, aFound);
 		for (int i = 0; i < e.nCount && i < 5; i++)
@@ -298,6 +345,25 @@ void ShowErrand(Talk &t, const QuestState &tState, const char *szNote = 0)
 			ErrandRow(ERRAND_GIVE_ROW, "Hand them over", S);
 		else if (nFull + nEmpty < ERRAND_FLASKS)
 			ErrandRow(ERRAND_GIVE_ROW, "Ask for new flasks", S);
+	} else if (e.nErrand == ER_BOOK) {
+		ErrandRow(8, "Find a Crystal Eyepiece", GOLD);
+		ErrandRow(10, "One lies somewhere on level " + std::to_string(e.aPick[1]) + " of the dungeon", 0);
+		if (gpEngine->QuestPlayerItem(kTomeShut, 0) < 1)
+			ErrandRow(ERRAND_GIVE_ROW, "Ask for the book again", S);
+	} else if (e.nErrand == ER_TRAVELLER) {
+		ErrandRow(8, !e.nStep ? "Find the traveller" : e.nStep == 1 ? "Show Ogden the Traveller's Axe" : "Slay a Balrog with the axe in hand", GOLD);
+		ErrandRow(10, !e.nStep ? "He was last seen near level " + std::to_string(e.aPick[1]) + " of the dungeon" : e.nStep == 1 ? "Have it with you when you speak to him" : "There are always some on level 13", 0);
+	} else if (pWants && e.nErrand == ER_SCROLLS) {
+		const int nHas = ErrandScrolls(e, false);
+		ErrandRow(8, pWants->sName, GOLD);
+		ErrandRow(10, "You have " + std::to_string(nHas) + " of the " + std::to_string(e.aPick[1]) + " she needs", nHas >= e.aPick[1] ? BLUE : 0);
+		if (nHas >= e.aPick[1])
+			ErrandRow(ERRAND_GIVE_ROW, "Hand them over", S);
+	} else if (e.nErrand == ER_DEVICE && !e.nStep) {
+		ErrandRow(8, "Find the Strange Device", GOLD);
+		ErrandRow(10, "It lies somewhere on level " + std::to_string(e.aPick[1]) + " of the dungeon", 0);
+		if (gpEngine->QuestPlayerItem(kDevice, 0) > 0)
+			ErrandRow(ERRAND_GIVE_ROW, "Give her the device", S);
 	} else if (e.nErrand == ER_CHEST) {
 		ErrandRow(8, e.nStep ? "Open the Wanderer's Chest" : "Find the Wanderer's Key", GOLD);
 		ErrandRow(10, "It is somewhere on level " + std::to_string(e.aPick[e.nStep ? 2 : 1]) + " of the dungeon", 0);
@@ -306,12 +372,12 @@ void ShowErrand(Talk &t, const QuestState &tState, const char *szNote = 0)
 		ErrandRow(10, pWants->sName, GOLD);
 	} else if (pWants) {
 		const std::vector<int> aChoices = ErrandChoices(e, aItems);
-		ErrandRow(6, e.nErrand == ER_ENCHANT ? "A magic item with the enchantment" : e.nErrand == ER_FIGURINE ? "To join with the metal:" : "To improve, plain or magic:", 0);
+		ErrandRow(6, e.nErrand == ER_ENCHANT ? "A magic item with the enchantment" : e.nErrand == ER_FIGURINE ? "To join with the metal:" : e.nErrand == ER_DEVICE ? "To hold the crystal, plain or magic:" : "To improve, plain or magic:", 0);
 		ErrandRow(8, (pWants->cPart == 's' && pWants->cKind == 'a' ? "of " : "") + pWants->sName, GOLD);
 		if (szNote || aChoices.empty())
 			ErrandRow(10, szNote ? szNote : "You have none with you", szNote ? IBLIS_MENU_RED : 0);
 		for (size_t i = 0; i < aChoices.size(); i++)
-			ErrandRow(ErrandChoiceRow((int)i, (int)aChoices.size()), (szNote ? "" : "Give him the ") + aItems[aChoices[i]].sName, S | BLUE);
+			ErrandRow(ErrandChoiceRow((int)i, (int)aChoices.size()), (szNote ? "" : e.nErrand == ER_DEVICE ? "Give her the " : "Give him the ") + aItems[aChoices[i]].sName, S | BLUE);
 	}
 	ErrandRow(ERRAND_AGAIN_ROW, p->nWho == EP_WITCH || p->nWho == EP_BMAID ? "Hear her again" : "Hear him again", S);
 	ErrandRow(ERRAND_FORGET_ROW, "Forget the errand", S);
@@ -417,6 +483,24 @@ static int ErrandRoll(int nRange)
 	return nRange > 0 ? (int)((nSeed >> 12) % (unsigned int)nRange) : 0;
 }
 
+static unsigned int SeedOf(const IblisQuestEvent *pEvent);   /* darkening_quests.cpp */
+static int ErrandLevel(int nDeepest, int nNot);
+static std::map<unsigned int, std::set<int>> &ErrandLaid();
+/* Wirt's book and a crystal eyepiece both his: it can be read, and the errand is over; true when so */
+static bool ErrandTomeOpens(const IblisQuestEvent *pEvent, QuestState &tState)
+{
+	const Errand &e = tState.aErrands[EP_PEGBOY];
+	if (e.nErrand != ER_BOOK || !e.nStep || gpEngine->QuestPlayerItem(kTomeShut, 0) < 1 || gpEngine->QuestPlayerItem(kEyepiece, 0) < 1)
+		return false;
+	gpEngine->QuestPlayerItem(kTomeShut, 1);
+	gpEngine->QuestPlayerItem(kEyepiece, 1);
+	ErrandFlasks(pEvent, kTome, 1);
+	tState.aCut[CQ_ERRANDS].nVar1 |= EF_TOME;
+	gpEngine->QuestSoundLater("darkening:questdon", 10);
+	gpEngine->UserMessageText("With the eyepiece, the book can be read");
+	ErrandEnd(pEvent, tState, EP_PEGBOY, "done");
+	return true;
+}
 /* a row of the errand's box chosen */
 void ErrandMenu(const IblisQuestEvent *pEvent)
 {
@@ -432,7 +516,7 @@ void ErrandMenu(const IblisQuestEvent *pEvent)
 	}
 	Errand &e = tState.aErrands[p->nWho];
 	if (nRow == ERRAND_AGAIN_ROW) {
-		CutLine(e.nErrand == ER_FIGURINE && e.nStep ? "darkening:bsmith42" : e.nErrand == ER_CHEST && e.nStep ? "darkening:tavown35" : p->szAgain);
+		CutLine(e.nErrand == ER_BOOK && e.nStep ? "darkening:pegboy31" : e.nErrand == ER_TRAVELLER && e.nStep > 1 ? "darkening:tavown29" : e.nErrand == ER_DEVICE && e.nStep ? "darkening:witch36" : e.nErrand == ER_FIGURINE && e.nStep ? "darkening:bsmith42" : e.nErrand == ER_CHEST && e.nStep ? "darkening:tavown35" : p->szAgain);
 		ShowErrand(t, tState);
 		return;
 	}
@@ -461,8 +545,71 @@ void ErrandMenu(const IblisQuestEvent *pEvent)
 		t.nStore = -1;
 		return;
 	}
-	if (e.nErrand == ER_DREAM || e.nErrand == ER_CHEST)
+	if (e.nErrand == ER_DREAM || e.nErrand == ER_CHEST || e.nErrand == ER_TRAVELLER)
 		return;
+	if (e.nErrand == ER_BOOK && e.nStep) {
+		if (nRow == ERRAND_GIVE_ROW && gpEngine->QuestPlayerItem(kTomeShut, 0) < 1) {
+			ErrandFlasks(pEvent, kTomeShut, 1);
+			if (ErrandTomeOpens(pEvent, tState)) {
+				ShowTalk(t, tState);
+				return;
+			}
+		}
+		ShowErrand(t, tState);
+		return;
+	}
+	if (e.nErrand == ER_BOOK) {   /* his things for the book, which wants an eyepiece to be read */
+		int aFound[5];
+		if (nRow != ERRAND_GIVE_ROW || ErrandMatch(e, aItems, aFound) != e.nCount) {
+			ShowErrand(t, tState);
+			return;
+		}
+		for (int i = 0; i < e.nCount && i < 5; i++)
+			ErrandTake(aItems[aFound[i]]);
+		ErrandFlasks(pEvent, kTomeShut, 1);
+		ErrandLogLine(p->nWho, e, false);
+		memset(e.aPick, 0, sizeof(e.aPick));
+		e.nCount = 0;
+		e.nStep = 1;
+		e.aPick[1] = (unsigned short)ErrandLevel(nDeepest, 0);
+		ErrandLaid()[SeedOf(pEvent)].erase(e.nErrand * 32 + e.aPick[1]);
+		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+		SendLog(tState);
+		gpEngine->Log("quests: Wirt's book is the player's");
+		CutLine(p->szDone);
+		ShowErrand(t, tState);
+		return;
+	}
+	if (e.nErrand == ER_DEVICE && !e.nStep) {   /* its crystal, and then the staff to focus it: a War Staff, which the Crystal-Bound Staff is */
+		const std::vector<ErrandThing> &aThings = Errands().aThings;
+		size_t k = 0;
+		while (k < aThings.size() && (aThings[k].cKind != 'b' || _stricmp(aThings[k].sCode.c_str(), "d9b")))
+			k++;
+		if (nRow != ERRAND_GIVE_ROW || k == aThings.size() || gpEngine->QuestPlayerItem(kDevice, 0) < 1) {
+			ShowErrand(t, tState);
+			return;
+		}
+		gpEngine->QuestPlayerItem(kDevice, 1);
+		ErrandLogLine(p->nWho, e, false);
+		e.aPick[0] = (unsigned short)k;
+		e.nCount = 1;
+		e.nStep = 1;
+		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+		SendLog(tState);
+		gpEngine->Log("quests: Adria has the Strange Device");
+		CutLine("darkening:witch35");
+		ShowErrand(t, tState);
+		return;
+	}
+	if (e.nErrand == ER_SCROLLS) {   /* what she has learnt from them she teaches: a skill point, as these classes have no spellbooks (docs/CLASS_TREES.md) */
+		if (nRow != ERRAND_GIVE_ROW || ErrandScrolls(e, false) < e.aPick[1] || !gpEngine->UserAddStat(STAT_NEWSKILLS, 1)) {
+			ShowErrand(t, tState);
+			return;
+		}
+		ErrandScrolls(e, true);
+		tState.aCut[CQ_ERRANDS].nVar1 |= EF_TAUGHT;
+		gpEngine->Log("quests: Adria has taught him: a skill point");
+	}
 	if (e.nErrand == ER_FIGURINE && !e.nStep) {   /* its metal, and then the right item to join with it */
 		if (nRow != ERRAND_GIVE_ROW || gpEngine->QuestPlayerItem(kFigurine, 0) < 1) {
 			ShowErrand(t, tState);
@@ -509,7 +656,7 @@ void ErrandMenu(const IblisQuestEvent *pEvent)
 		if (e.nErrand == ER_POTIONS) {   /* a sample, and she sells it from the player's next visit to town */
 			for (int i = 0; i < 3; i++)
 				ErrandPlain(pEvent, kAdriasPotion, i - 1);
-			tState.aCut[CQ_ERRANDS].nVar1 |= 1;
+			tState.aCut[CQ_ERRANDS].nVar1 |= EF_POTION;
 		}
 	} else if (e.nErrand == ER_BOUNTY) {
 		if (nRow != ERRAND_GIVE_ROW || gpEngine->QuestPlayerItem(kHorn, 0) < 1) {
@@ -543,7 +690,7 @@ void ErrandMenu(const IblisQuestEvent *pEvent)
 			snprintf(szLine, sizeof(szLine), "quests: %s's cut: %d gold", pEvent->szPlayerName, nPay);
 			gpEngine->Log(szLine);
 		}
-	} else {
+	} else if (e.nErrand != ER_SCROLLS) {
 		const std::vector<int> aChoices = ErrandChoices(e, aItems);
 		int nChoice = -1;
 		for (int i = 0; i < (int)aChoices.size(); i++)
@@ -554,6 +701,7 @@ void ErrandMenu(const IblisQuestEvent *pEvent)
 		const ErrandItem &tItem = aItems[aChoices[nChoice]];
 		const ErrandThing *pWants = ErrandWants(e, 0);
 		const unsigned int nNew = e.nErrand == ER_ENCHANT ? gpEngine->UserItemBestAffix(tItem.u.nItemId, pWants->cPart == 's')
+		    : e.nErrand == ER_DEVICE ? (unsigned int)gpEngine->UserItemBecome(tItem.u.nItemId, "e9b", 49, "Crystal-Bound Staff")
 		    : e.nErrand == ER_FIGURINE ? ErrandHeaven(tItem) : gpEngine->UserItemUpgrade(tItem.u.nItemId);
 		char szLine[200];
 		snprintf(szLine, sizeof(szLine), "quests: %s's %s (%u, %s) worked on: %u", pEvent->szPlayerName, tItem.sName.c_str(), tItem.u.nItemId, tItem.u.szCode, nNew);
@@ -569,8 +717,7 @@ void ErrandMenu(const IblisQuestEvent *pEvent)
 	ShowTalk(t, tState);
 }
 
-bool HasStoreBox();   /* darkening_quests.cpp, below, and the next two */
-static unsigned int SeedOf(const IblisQuestEvent *pEvent);
+bool HasStoreBox();   /* darkening_quests.cpp, below, and the next */
 /* the games whose Wanderer's Chest is open, and the errands' things a game has laid already (errand * 32 + dungeon level) */
 static std::set<unsigned int> &ErrandChests()
 {
@@ -593,6 +740,12 @@ static void ErrandLay(const IblisQuestEvent *pEvent, const QuestState &tState, i
 			szItem = kFigurine;
 		if (e.nErrand == ER_CHEST && !e.nStep && e.aPick[1] == nDungeon)
 			szItem = kKey;
+		if (e.nErrand == ER_BOOK && e.nStep && e.aPick[1] == nDungeon && gpEngine->QuestPlayerItem(kEyepiece, 0) < 1)
+			szItem = kEyepiece;
+		if (e.nErrand == ER_DEVICE && !e.nStep && e.aPick[1] == nDungeon && gpEngine->QuestPlayerItem(kDevice, 0) < 1)
+			szItem = kDevice;
+		if (e.nErrand == ER_TRAVELLER && !e.nStep && e.aPick[1] == nDungeon)
+			szObject = "darkening:traveller";
 		if (e.nErrand == ER_CHEST && e.aPick[2] == nDungeon)
 			szObject = "darkening:wanderers_chest", nThing = 31;
 		if (e.nErrand == ER_CLEARWATER && e.aPick[1] == nDungeon)
@@ -618,6 +771,16 @@ static void ErrandLay(const IblisQuestEvent *pEvent, const QuestState &tState, i
 		gpEngine->Log(szLine);
 	}
 }
+static std::map<unsigned int, std::set<int>> &ErrandEntered();
+/* the traveller's axe found, a Balrog there is in every game until it has tasted one's blood: Blackskull on his level, 13, and his kind with him */
+static void ErrandBalrog(const IblisQuestEvent *pEvent)
+{
+	const char *szName;
+	int nLevel;
+	for (int u = 0; u < 200; u++)
+		if (DarkeningBountyRow(u, &szName, &nLevel) && !strcmp(szName, "Blackskull") && !ErrandEntered()[SeedOf(pEvent)].count(nLevel))
+			DarkeningBountySet(SeedOf(pEvent), pEvent->nDifficulty, u);
+}
 /* the pool fills what flasks he has; the key opens the chest */
 static void ErrandUse(const IblisQuestEvent *pEvent, QuestState &tState)
 {
@@ -629,6 +792,26 @@ static void ErrandUse(const IblisQuestEvent *pEvent, QuestState &tState)
 		return;
 	}
 	Errand &e = tState.aErrands[EP_TAVERN];
+	if (strstr(pEvent->szObject, "darkening:traveller")) {   /* his weapon, beside him */
+		if (e.nErrand != ER_TRAVELLER || e.nStep)
+			return;
+		IblisMonsterDrop tAxe = {};
+		tAxe.nSize = sizeof(tAxe);
+		tAxe.nDifficulty = pEvent->nDifficulty;
+		tAxe.szItem = "d86";
+		tAxe.nItemLevel = 30;
+		tAxe.nQuality = IBLIS_QUALITY_UNIQUE;
+		tAxe.szUnique = "The Traveller's Axe";
+		if (!gpEngine->QuestDrop(&tAxe, (pEvent->nX - pEvent->nOriginX) >> 1, ((pEvent->nY - pEvent->nOriginY) >> 1) + 1))
+			return;
+		ErrandLogLine(EP_TAVERN, e, false);
+		e.nStep = 1;
+		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+		SendLog(tState);
+		ErrandBalrog(pEvent);
+		gpEngine->Log("quests: the traveller's axe lies by him");
+		return;
+	}
 	if (!strstr(pEvent->szObject, "wanderers_chest") || ErrandChests().count(SeedOf(pEvent)))
 		return;
 	if (e.nErrand != ER_CHEST || gpEngine->QuestPlayerItem(kKey, 0) < 1) {
@@ -694,6 +877,8 @@ static bool ErrandDraw(Errand &e, char cKind, int nLevel, int nDeepest)
 			continue;
 		if (cKind == 'b' && ((r.sCode[0] | 32) != 'd' || !DarkeningBaseDrops(r.sCode.c_str())))   /* a family by its first tier */
 			continue;
+		if (e.nErrand == ER_SCROLLS && (r.sName.compare(0, 10, "Scroll of ") || r.sName == "Scroll of Identify" || r.sName == "Scroll of Town Portal"))
+			continue;
 		if (cKind == 'f' && !ErrandFamilyNear(r, nDeepest))
 			continue;
 		if ((e.nErrand == ER_WEAPON && r.cPart != 'w') || (e.nErrand == ER_ARMOUR && r.cPart != 'a'))
@@ -742,8 +927,12 @@ void ErrandGame(const IblisQuestEvent *pEvent)
 	if (!CutQuestsOn())
 		return;
 	DarkeningBountySet(SeedOf(pEvent), pEvent->nDifficulty, -1);
-	if (ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState) && tState.aErrands[EP_TAVERN].nErrand == ER_BOUNTY)
+	if (!ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+		return;
+	if (tState.aErrands[EP_TAVERN].nErrand == ER_BOUNTY)
 		DarkeningBountySet(SeedOf(pEvent), pEvent->nDifficulty, tState.aErrands[EP_TAVERN].aPick[0]);
+	else if (tState.aErrands[EP_TAVERN].nErrand == ER_TRAVELLER && tState.aErrands[EP_TAVERN].nStep)
+		ErrandBalrog(pEvent);
 }
 static bool ErrandBareHands()
 {
@@ -763,6 +952,9 @@ void ErrandEvent(const IblisQuestEvent *pEvent)
 		return;
 	const int nDungeon = DarkeningDungeonLevelOf(pEvent->nLevelId);
 	QuestState tState;
+	if ((pEvent->nEvent == IBLIS_QUEST_ENTER || (pEvent->nEvent == IBLIS_QUEST_PICKUP && pEvent->szItem && !_stricmp(pEvent->szItem, kEyepiece)))
+	    && ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState))
+		ErrandTomeOpens(pEvent, tState);
 	if (pEvent->nEvent == IBLIS_QUEST_ENTER) {
 		if (nDungeon > 0) {
 			ErrandEntered()[SeedOf(pEvent)].insert(nDungeon);
@@ -801,6 +993,17 @@ void ErrandEvent(const IblisQuestEvent *pEvent)
 				gpEngine->QuestSoundLater("darkening:questdon", 10);
 				gpEngine->Log("quests: Ogden's creature is dead, and its horn lies there");
 			}
+	bool bWorn = false;
+	if (tOgden.nErrand == ER_TRAVELLER && tOgden.nStep) {   /* "it tasted the blood of a very specific kind of creature": a Balrog's */
+		const int nType = DarkeningMonsterTypeOf(pEvent->szMonster);
+		const unsigned int nAxe = nType >= MT_BALROG_FIRST && nType <= MT_BALROG_LAST ? ErrandUnique("The Traveller's Axe", &bWorn) : 0;
+		if (nAxe && bWorn && gpEngine->UserItemBecome(nAxe, "e86", 53, "Bloodsworn Axe")) {
+			gpEngine->QuestSoundLater("darkening:questdon", 10);
+			gpEngine->UserMessageText("The axe has tasted its blood");
+			ErrandEnd(pEvent, tState, EP_TAVERN, "done");
+			return;
+		}
+	}
 	Errand &tDream = tState.aErrands[EP_BMAID];
 	const ErrandThing *pFamily = tDream.nErrand == ER_DREAM && !tDream.nStep ? ErrandWants(tDream, 0) : 0;
 	if (pFamily && ErrandIsFamily(*pFamily, DarkeningMonsterTypeOf(pEvent->szMonster)) && ErrandBareHands()) {
@@ -824,7 +1027,7 @@ bool ErrandAsked(const IblisQuestEvent *pEvent, const Store &st)
 {
 	const int nWho = Errands().aIn.empty() ? -1 : ErrandPerson(st.szType);
 	Talk &t = TalkOf(pEvent->nPlayerId);
-	if (nWho < 0 || (t.nErrandAsked & (1 << nWho)) || !HasStoreBox() || gpEngine->nSize < (int)(offsetof(IblisEngine, UserItemTotal) + sizeof(void *)))
+	if (nWho < 0 || (t.nErrandAsked & (1 << nWho)) || !HasStoreBox() || gpEngine->nSize < (int)(offsetof(IblisEngine, UserItemBecome) + sizeof(void *)))
 		return false;
 	QuestState tState;
 	if (nWho == EP_BMAID && ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState) && tState.aErrands[nWho].nErrand == ER_DREAM && tState.aErrands[nWho].nStep) {
@@ -841,17 +1044,31 @@ bool ErrandAsked(const IblisQuestEvent *pEvent, const Store &st)
 		t.nErrandAsked |= 1 << nWho;
 		return true;
 	}
+	if (nWho == EP_TAVERN && ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState) && tState.aErrands[nWho].nErrand == ER_TRAVELLER && tState.aErrands[nWho].nStep == 1
+	    && ErrandUnique("The Traveller's Axe", 0)) {   /* "Yes, that is certainly the weapon that he wore", once */
+		ErrandLogLine(nWho, tState.aErrands[nWho], false);
+		tState.aErrands[nWho].nStep = 2;
+		WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
+		SendLog(tState);
+		CutLine("darkening:tavown28");
+		t.nErrandAsked |= 1 << nWho;
+		return true;
+	}
 	t.nErrandAsked |= 1 << nWho;
 	const int nDeepest = ErrandDeepest(pEvent);
 	if (nDeepest < 2 || !ReadState(pEvent->nPlayerId, pEvent->nDifficulty, tState) || tState.aErrands[nWho].nErrand || ErrandRoll(3))
 		return false;
 	std::vector<const ErrandInfo *> aCan;
+	const int nHad = tState.aCut[CQ_ERRANDS].nVar1;
+	const auto Can = [&](const ErrandInfo &e) {   /* the two that give a skill point, once a difficulty */
+		return e.nWho == nWho && Errands().aIn.count(e.nErrand) && !(e.nErrand == ER_SCROLLS && (nHad & EF_TAUGHT)) && !(e.nErrand == ER_BOOK && (nHad & EF_TOME));
+	};
 	for (const ErrandInfo &e : kErrands)   /* another than the last, where there is one */
-		if (e.nWho == nWho && Errands().aIn.count(e.nErrand) && e.nErrand != tState.aErrands[nWho].nLast)
+		if (Can(e) && e.nErrand != tState.aErrands[nWho].nLast)
 			aCan.push_back(&e);
 	if (aCan.empty())   /* one with a single errand asks it again */
 		for (const ErrandInfo &e : kErrands)
-			if (e.nWho == nWho && Errands().aIn.count(e.nErrand))
+			if (Can(e))
 				aCan.push_back(&e);
 	if (aCan.empty())
 		return false;
@@ -862,9 +1079,9 @@ bool ErrandAsked(const IblisQuestEvent *pEvent, const Store &st)
 	e.nLast = tState.aErrands[nWho].nLast;
 	/* what it asks for: things of up to the player's level; the enchantments low ones, "something easy" */
 	const int nLevel = DarkeningAreaLevel(nDeepest, pEvent->nDifficulty, pEvent->nPlayerLevel);
-	const int nWant = e.nErrand == ER_CARAVAN ? 3 : e.nErrand == ER_LIST ? 3 + ErrandRoll(3)
+	const int nWant = e.nErrand == ER_CARAVAN ? 3 : e.nErrand == ER_BOOK ? 3 : e.nErrand == ER_LIST ? 3 + ErrandRoll(3)
 	    : e.nErrand == ER_SALE || e.nErrand == ER_REAGENTS || e.nErrand == ER_POTIONS || e.nErrand == ER_BOUNTY || e.nErrand == ER_FIGURINE || e.nErrand == ER_CLEARWATER
-	            || e.nErrand == ER_CHEST ? 0 : 1;
+	            || e.nErrand == ER_CHEST || e.nErrand == ER_TRAVELLER || e.nErrand == ER_DEVICE ? 0 : 1;
 	if (e.nErrand == ER_FIGURINE || e.nErrand == ER_CLEARWATER || e.nErrand == ER_CHEST) {
 		e.aPick[1] = (unsigned short)ErrandLevel(nDeepest, 0);
 		e.aPick[2] = (unsigned short)ErrandLevel(nDeepest, e.aPick[1]);
@@ -880,6 +1097,14 @@ bool ErrandAsked(const IblisQuestEvent *pEvent, const Store &st)
 		if (e.nErrand == ER_CLEARWATER)
 			ErrandFlasks(pEvent, kFlask, ERRAND_FLASKS - gpEngine->QuestPlayerItem(kFlask, 0) - gpEngine->QuestPlayerItem(kClearwater, 0));
 	}
+	if (e.nErrand == ER_TRAVELLER || e.nErrand == ER_DEVICE) {   /* he "ventured too close to the cathedral": its four levels */
+		e.aPick[1] = (unsigned short)(e.nErrand == ER_DEVICE ? ErrandLevel(nDeepest, 0) : 1 + ErrandRoll(nDeepest > 3 ? 4 : nDeepest + 1));
+		ErrandLaid()[SeedOf(pEvent)].erase(e.nErrand * 32 + e.aPick[1]);
+	}
+	const char *const kOld[2] = { e.nErrand == ER_DEVICE ? kDevice : e.nErrand == ER_BOOK ? kTomeShut : 0, e.nErrand == ER_BOOK ? kEyepiece : 0 };
+	for (const char *szOld : kOld)   /* left of one given up */
+		while (szOld && gpEngine->QuestPlayerItem(szOld, 0) > 0 && gpEngine->QuestPlayerItem(szOld, 1) > 0)
+			;
 	if (e.nErrand == ER_REAGENTS || e.nErrand == ER_POTIONS)
 		e.aPick[0] = (unsigned short)(3 + ErrandRoll(3));
 	if (e.nErrand == ER_BOUNTY) {
@@ -891,8 +1116,10 @@ bool ErrandAsked(const IblisQuestEvent *pEvent, const Store &st)
 			;
 	}
 	for (int i = 0; i < nWant; i++)
-		if (!ErrandDraw(e, e.nErrand == ER_ENCHANT ? 'a' : e.nErrand == ER_DREAM ? 'f' : e.nErrand == ER_LIST && i + 1 < nWant ? 'm' : 'b', nLevel, nDeepest))
+		if (!ErrandDraw(e, e.nErrand == ER_ENCHANT ? 'a' : e.nErrand == ER_DREAM ? 'f' : e.nErrand == ER_SCROLLS || ((e.nErrand == ER_LIST || e.nErrand == ER_BOOK) && i + 1 < nWant) ? 'm' : 'b', nLevel, nDeepest))
 			return false;
+	if (e.nErrand == ER_SCROLLS)
+		e.aPick[1] = (unsigned short)(3 + ErrandRoll(3));
 	tState.aErrands[nWho] = e;
 	WriteState(pEvent->nPlayerId, pEvent->nDifficulty, tState);
 	SendLog(tState);

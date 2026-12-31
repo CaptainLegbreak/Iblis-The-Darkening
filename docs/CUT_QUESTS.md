@@ -233,6 +233,20 @@ to (15 at the most); what is looked for lies there in every game until it is fou
 - **Chosen by Claude while building:** the levels, the numbers, the reward; the pool is Diablo's Purifying Spring and the chest one of its chests; the figurine is Diablo II's
   jade figurine in iron grey, the key Diablo II's own, the full flask Diablo's in blue (Diablo's unused pictures for the first two show an amulet and a spearhead).
 
+## Errands, four of the last five (built 2026-12-30; waiting for the owner's word)
+
+"Errands (4)" in tools/engine_pack.py. They come, show and end as the first ones do. Pepin's demon, the eighteenth errand, is still to be built: it needs a house of its own.
+
+- **Wirt's Strange Book:** two potions or scrolls and a weapon or armor for a book nobody can read. A Crystal Eyepiece lies on the dungeon level named; with both his, the book can be
+  read, for a skill point. A lost book Wirt gives again. Once a character in each difficulty.
+- **Adria's Scrolls:** three to five scrolls of one spell (never Identify or Town Portal), for a skill point. Once a character in each difficulty.
+- **Adria's Device:** the Strange Device lies on the level named. She has its crystal out, and wants a War Staff, plain or magic, of any tier: it becomes the Crystal-Bound Staff.
+- **Ogden's Traveller:** he lies dead on one of the first four levels, his unique axe by him. Shown the axe, Ogden tells of the blood it wants: a Balrog's (any of the four kinds). One
+  slain with the axe in the hand, it becomes the Bloodsworn Axe there (Iblis-Engine 0654). As many games have no Balrog, Blackskull and his kind are on level 13 in every
+  game begun while the axe waits (as Ogden's bounties are kept there), and in the one it is found in if level 13 has not been entered.
+- **Chosen by Claude while building:** the design's spellbooks are skill points, as this pack has none (docs/CLASS_TREES.md); the counts and levels; the level required of both uniques,
+  30 where the tables' rule gave 46 and 42, and 45% less strength and dexterity for the Bloodsworn Axe, so that it can be used when it is won; its picture, the traveller's in red.
+
 ## A new game counts afresh
 
 A character's next game can have the last one's seed, and the native library counts a level's dead by seed: a cellar half cleared in one game
