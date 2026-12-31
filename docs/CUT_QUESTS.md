@@ -247,7 +247,7 @@ to (15 at the most); what is looked for lies there in every game until it is fou
 - **Chosen by Claude while building:** the design's spellbooks are skill points, as this pack has none (docs/CLASS_TREES.md); the counts and levels; the level required of both uniques,
   30 where the tables' rule gave 46 and 42, and 45% less strength and dexterity for the Bloodsworn Axe, so that it can be used when it is won; its picture, the traveller's in red.
 
-## Errands, the last: Pepin's Demon (built 2026-12-30; waiting for the owner's word)
+## Errands, the last: Pepin's Demon (built 2026-12-30; in since the owner saw it: "continue", 2026-12-30)
 
 "Errands (5)" in tools/engine_pack.py. Pepin fled a demon in a sick villager's house and left its door open. The house is the one east of his with a barrel by its door (the town's exit 8, open
 while the errand is). One demon is in it: a unique of Diablo's of the demons' kind, from up to three levels above the deepest the player has been to. Told that it is dead, Pepin
